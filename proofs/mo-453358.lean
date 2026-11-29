@@ -20,28 +20,11 @@ private theorem half_cover_of_packing {X : Type} [MetricSpace X] {N : ℕ}
   have hfar (c : X) (hcc : c ∈ C) : r / 2 ≤ dist y c := by
     by_contra! hclose
     exact hmiss (Set.mem_iUnion.mpr ⟨c, Set.mem_iUnion.mpr ⟨hcc, hclose⟩⟩)
-  have hyC : y ∉ C := by
-    intro hyC
-    have hw := hfar y hyC
-    rw [dist_self] at hw
-    linarith
-  have hnew : valid (insert y C) := by
-    constructor
-    · intro z hz
-      rcases Finset.mem_insert.mp hz with rfl | hz
-      · exact hy
-      · exact hc.1 hz
-    · intro a ha b hb hab
-      rcases Finset.mem_insert.mp ha with hay | haC
-      · subst a
-        rcases Finset.mem_insert.mp hb with hby | hbC
-        · exact (hab hby.symm).elim
-        · exact hfar b hbC
-      · rcases Finset.mem_insert.mp hb with hby | hbC
-        · subst b
-          rw [dist_comm]
-          exact hfar a haC
-        · exact hc.2 haC hbC hab
+  have hyC : y ∉ C := fun h => by linarith [hfar y h, dist_self y]
+  have hnew : valid (insert y C) :=
+    ⟨by rw [Finset.coe_insert]; exact Set.insert_subset hy hc.1,
+      by rw [Finset.coe_insert]
+         exact hc.2.insert fun b hb _ => ⟨hfar b hb, by rw [dist_comm]; exact hfar b hb⟩⟩
   have hmax : (insert y C).card ≤ Nat.findGreatest sizes N :=
     Nat.le_findGreatest (bound hnew) ⟨insert y C, rfl, hnew⟩
   rw [Finset.card_insert_of_notMem hyC, ← hC] at hmax
@@ -77,22 +60,16 @@ theorem OMA.solution : type_of% @OMA.S_mo_453358.main := by
     refine ⟨Nat.pow_pos (by omega), ?_⟩
     intro x r hr S hS hsep
     obtain ⟨C, hC, hc⟩ := iterated_cover h 2 x r hr
-    have he (y : S) : ∃ c ∈ C, (y : X) ∈ ball c (r / 4) := by
-      simpa only [show (2 : ℝ) ^ 2 = 4 by norm_num] using hc y (hS y.property)
-    choose f hfC hfBall using he
-    let F : X → X := fun y => if hy : y ∈ S then f ⟨y, hy⟩ else x
-    have hfMaps : Set.MapsTo F S (C : Set X) := by
-      intro y hy
-      simpa [F, hy] using hfC ⟨y, hy⟩
-    have hfInj : Set.InjOn F S := by
+    have he (y : X) (hy : y ∈ S) : ∃ c ∈ C, y ∈ ball c (r / 4) := by
+      simpa only [show (2 : ℝ) ^ 2 = 4 by norm_num] using hc y (hS hy)
+    choose! f hfC hfBall using he
+    have hfInj : Set.InjOn f S := by
       intro y hy z hz heq
       by_contra hne
-      have hcent : f ⟨y, hy⟩ = f ⟨z, hz⟩ := by simpa [F, hy, hz] using heq
-      have hy' : dist y (f ⟨y, hy⟩) < r / 4 := hfBall ⟨y, hy⟩
-      have hz' : dist z (f ⟨y, hy⟩) < r / 4 := hcent.symm ▸ hfBall ⟨z, hz⟩
-      have ht := dist_triangle_right y z (f ⟨y, hy⟩)
-      linarith [hsep hy hz hne]
-    apply (Set.encard_le_encard_of_injOn hfMaps hfInj).trans
+      have hy' : dist y (f y) < r / 4 := hfBall y hy
+      have hz' : dist z (f y) < r / 4 := heq ▸ hfBall z hz
+      linarith [hsep hy hz hne, dist_triangle_right y z (f y)]
+    apply (Set.encard_le_encard_of_injOn (fun y hy => hfC y hy) hfInj).trans
     rw [Set.encard_coe_eq_coe_finsetCard]
     exact_mod_cast hC
   · intro N hN k hk x r hr S hS hsep
@@ -110,13 +87,9 @@ theorem OMA.solution : type_of% @OMA.S_mo_453358.main := by
       have hb := bound c
       rw [← hD c, Set.encard_coe_eq_coe_finsetCard] at hb
       exact_mod_cast hb
-    have hT : S ⊆ (C.biUnion D : Set X) := by
-      intro y hy
+    have hT : S ⊆ (C.biUnion D : Set X) := fun y hy => by
       obtain ⟨c, hc, hyc⟩ := hcov y (hS hy)
-      exact Finset.mem_biUnion.mpr ⟨c, hc, by
-        change y ∈ (D c : Set X)
-        rw [hD]
-        exact ⟨hy, hyc⟩⟩
+      exact Finset.mem_biUnion.mpr ⟨c, hc, by rw [← Finset.mem_coe, hD]; exact ⟨hy, hyc⟩⟩
     have hcc : (C.biUnion D).card ≤ N ^ (l + 1) := by
       calc
         _ ≤ C.card * N := Finset.card_biUnion_le_card_mul _ _ _ fun c _ => hDc c

@@ -78,46 +78,6 @@ lemma prefix_abs_le (t : ℕ) (x : ℝ) : |realPrefix t x| ≤ (t : ℝ) := by
       push_cast
       constructor <;> linarith
 
-lemma prefix_intervalIntegrable (t : ℕ) (a b : ℝ) :
-    IntervalIntegrable (realPrefix t) volume a b := by
-  have hc : IntervalIntegrable (fun _ : ℝ => (t : ℝ)) volume a b := intervalIntegrable_const
-  apply hc.mono_fun' (prefix_measurable t).aestronglyMeasurable
-  exact Filter.Eventually.of_forall (fun x => by simpa only [Real.norm_eq_abs] using prefix_abs_le t x)
-
-lemma residue_plus (q : ℕ) (y : ℝ) (hy : y ∈ Set.Ioo (0 : ℝ) 1) :
-    residue ((2*((q : ℝ)+1)+y)⁻¹) = y := by
-  have hq : 0 ≤ (q : ℝ) := Nat.cast_nonneg q
-  have hf : ⌊(2*((q : ℝ)+1)+y)/2⌋₊ = q+1 := by
-    apply (Nat.floor_eq_iff (by linarith [hy.1])).mpr
-    constructor <;> push_cast <;> linarith [hy.1,hy.2]
-  unfold residue
-  rw [inv_inv, hf]
-  push_cast
-  ring
-
-lemma residue_minus (q : ℕ) (y : ℝ) (hy : y ∈ Set.Ioo (0 : ℝ) 1) :
-    residue ((2*((q : ℝ)+1)-y)⁻¹) = 2-y := by
-  have hq : 0 ≤ (q : ℝ) := Nat.cast_nonneg q
-  have hf : ⌊(2*((q : ℝ)+1)-y)/2⌋₊ = q := by
-    apply (Nat.floor_eq_iff (by linarith [hy.2])).mpr
-    constructor <;> push_cast <;> linarith [hy.1,hy.2]
-  unfold residue
-  rw [inv_inv, hf]
-  ring
-
-lemma prefix_plus (t q : ℕ) (y : ℝ) (hy : y ∈ Set.Ioo (0 : ℝ) 1) :
-    realPrefix (t+1) ((2*((q : ℝ)+1)+y)⁻¹) = 1-realPrefix t y := by
-  have hq : 0 ≤ (q : ℝ) := Nat.cast_nonneg q
-  have hn : (2*((q : ℝ)+1)+y)⁻¹ ≠ 0 := inv_ne_zero (by linarith [hy.1])
-  rw [realPrefix, if_neg hn, residue_plus q y hy, if_pos hy.2]
-
-lemma prefix_minus (t q : ℕ) (y : ℝ) (hy : y ∈ Set.Ioo (0 : ℝ) 1) :
-    realPrefix (t+1) ((2*((q : ℝ)+1)-y)⁻¹) = 1+realPrefix t y := by
-  have hq : 0 ≤ (q : ℝ) := Nat.cast_nonneg q
-  have hn : (2*((q : ℝ)+1)-y)⁻¹ ≠ 0 := inv_ne_zero (by linarith [hy.2])
-  rw [realPrefix, if_neg hn, residue_minus q y hy, if_neg (by linarith [hy.2] : ¬2-y<1),
-    show 2-(2-y)=y by ring]
-
 lemma residue_nat_ratio (a b : ℕ) (ha : 0 < a) :
     residue ((a : ℝ)/b) = ((b%(2*a) : ℕ) : ℝ)/a := by
   have haR : 0 < (a : ℝ) := by exact_mod_cast ha
@@ -168,7 +128,6 @@ theorem prefix_nat_ratio (t a b : ℕ) (hb : 0 < b) :
 
 end
 end ThetaLongHaul.RealECF
-
 
 /-! Independently authored fixed-depth continuity, derived in GRID_LIMIT_SKETCH.md.
 No external proof or unrefereed theorem is used. -/
@@ -222,13 +181,8 @@ lemma prefix_continuousAt_irrational (t : ℕ) {x : ℝ} (hx : Irrational x) :
       simp only [realPrefix,if_neg hy,if_neg (not_lt_of_ge hres.le)]
       rfl
 
-
 lemma irrational_ae (μ : Measure ℝ) [NullSingletonClass μ] : ∀ᵐ x ∂μ, Irrational x := by
   exact (Set.countable_range (fun q : ℚ => (q : ℝ))).ae_notMem μ
-
-lemma prefix_continuous_ae (t : ℕ) (μ : Measure ℝ) [NullSingletonClass μ] :
-    ∀ᵐ x ∂μ, ContinuousAt (realPrefix t) x :=
-  (irrational_ae μ).mono fun _ hx => prefix_continuousAt_irrational t hx
 
 def evenGrid (n : ℕ) (x : ℝ) : ℝ := 2*(⌊(x/2)*(n : ℝ)⌋₊ : ℝ)/(n : ℝ)
 
@@ -263,7 +217,6 @@ lemma integral_prefix_grid_tendsto (t : ℕ) :
   · filter_upwards [irrational_ae volume] with x hx hxin
     simp only [Set.uIoc_of_le (by norm_num : (0 : ℝ)≤1)] at hxin
     exact (prefix_continuousAt_irrational t hx).tendsto.comp (evenGrid_tendsto hxin.1.le)
-
 
 open Finset
 
@@ -367,7 +320,6 @@ lemma grid_integral_odd (t m : ℕ) :
     (grid_prefix_intervalIntegrable t (2*m+1) (evenCell (2*m+1) m) 1)
   rw [←ha,grid_integral_initial t (2*m+1) m (by omega),hr]
 
-
 lemma sum_even_Ico_reindex (m : ℕ) (f : ℕ → ℝ) (hf : f 0=0) :
     (∑ a ∈ (Ico 1 (2*m+1)).filter Even, f a)=∑ j ∈ range (m+1), f (2*j) := by
   rw [sum_range_eq_add_Ico (fun j => f (2*j)) (by omega : 0 < m+1)]
@@ -417,9 +369,6 @@ lemma grid_integral_eq_discrete (t m : ℕ) :
   rw [←hs]
   ring
 
-lemma prefix_zero_real (t : ℕ) : realPrefix t 0=0 := by
-  cases t <;> simp [realPrefix]
-
 lemma grid_discrete_error_bound (t m : ℕ) :
     |(depthPrefixSum t (2*m+1) : ℝ)/((2*m+1 : ℕ) : ℝ)-
       (1/2)*(∫ x in (0 : ℝ)..1, realPrefix t (evenGrid (2*m+1) x))| ≤
@@ -432,7 +381,6 @@ lemma grid_discrete_error_bound (t m : ℕ) :
       realPrefix t (evenCell (2*m+1) m)/(2*((2*m+1 : ℕ) : ℝ)) := by ring
   rw [he,abs_div,abs_of_pos (by positivity : (0 : ℝ) < 2*((2*m+1 : ℕ) : ℝ))]
   exact div_le_div_of_nonneg_right (prefix_abs_le t _) (by positivity)
-
 
 /-- A genuine fixed-depth discrete mean limit, for all odd denominators. No
 uniformity in fuel or bound on the final signed tail is claimed. -/
@@ -456,7 +404,6 @@ theorem depthPrefixSum_normalized_tendsto (t : ℕ) :
 
 end
 end ThetaLongHaul.RealECF
-
 
 namespace ThetaLongHaul.RealECF
 lemma realPrefix_eq_explicit_rec (t : ℕ) (x : ℝ) : realPrefix t x =

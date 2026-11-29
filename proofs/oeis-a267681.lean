@@ -2,6 +2,14 @@ import OMAStatements.S_oeis_a267681
 
 open OMA.S_oeis_a267681
 
+lemma pow4 (k : ℕ) : (4 : ℚ) ^ k = (2 ^ k : ℚ) ^ 2 * (5 ^ k : ℚ) ^ 0 := by
+  calc _ = (((2 : ℚ) ^ 2) * (5 ^ 0)) ^ k := by norm_num
+       _ = _ := by rw [mul_pow, pow_right_comm, pow_right_comm (5 : ℚ)]
+
+lemma pow16 (k : ℕ) : (16 : ℚ) ^ k = (2 ^ k : ℚ) ^ 4 * (5 ^ k : ℚ) ^ 0 := by
+  calc _ = (((2 : ℚ) ^ 4) * (5 ^ 0)) ^ k := by norm_num
+       _ = _ := by rw [mul_pow, pow_right_comm, pow_right_comm (5 : ℚ)]
+
 def blocks (w : List Bool) : ℕ → List Bool → List Bool
   | 0, tail => tail
   | k + 1, tail => w ++ blocks w k tail
@@ -130,15 +138,9 @@ lemma value0 (k : ℕ) : (a (2 * k + 2) : ℚ) = (-1) + (-10) * (4 : ℚ) ^ k + 
   have z0 := fun tail => (run11 k tail).1
   have y0 := fun tail => (run11 k tail).2
   simp only [encode_append, magnitude_append, e0, m0, e1, m1, z0, y0]
-  have p4 : (4 : ℚ) ^ k = (2 ^ k : ℚ) ^ 2 * (5 ^ k : ℚ) ^ 0 := by
-    calc _ = (((2 : ℚ) ^ 2) * (5 ^ 0)) ^ k := by norm_num
-         _ = _ := by rw [mul_pow, pow_right_comm, pow_right_comm (5 : ℚ)]
-  have p16 : (16 : ℚ) ^ k = (2 ^ k : ℚ) ^ 4 * (5 ^ k : ℚ) ^ 0 := by
-    calc _ = (((2 : ℚ) ^ 4) * (5 ^ 0)) ^ k := by norm_num
-         _ = _ := by rw [mul_pow, pow_right_comm, pow_right_comm (5 : ℚ)]
   push_cast
   norm_num [pow_succ, pow_add, pow_mul]
-  all_goals try simp only [p4, p16]
+  all_goals try simp only [pow4 k, pow16 k]
   all_goals ring
 
 lemma value1 (k : ℕ) : (a (2 * k + 3) : ℚ) = (-1) + (-28) * (4 : ℚ) ^ k + 128 * (16 : ℚ) ^ k := by
@@ -151,15 +153,9 @@ lemma value1 (k : ℕ) : (a (2 * k + 3) : ℚ) = (-1) + (-28) * (4 : ℚ) ^ k + 
   have z0 := fun tail => (run11 k tail).1
   have y0 := fun tail => (run11 k tail).2
   simp only [encode_append, magnitude_append, e0, m0, e1, m1, z0, y0]
-  have p4 : (4 : ℚ) ^ k = (2 ^ k : ℚ) ^ 2 * (5 ^ k : ℚ) ^ 0 := by
-    calc _ = (((2 : ℚ) ^ 2) * (5 ^ 0)) ^ k := by norm_num
-         _ = _ := by rw [mul_pow, pow_right_comm, pow_right_comm (5 : ℚ)]
-  have p16 : (16 : ℚ) ^ k = (2 ^ k : ℚ) ^ 4 * (5 ^ k : ℚ) ^ 0 := by
-    calc _ = (((2 : ℚ) ^ 4) * (5 ^ 0)) ^ k := by norm_num
-         _ = _ := by rw [mul_pow, pow_right_comm, pow_right_comm (5 : ℚ)]
   push_cast
   norm_num [pow_succ, pow_add, pow_mul]
-  all_goals try simp only [p4, p16]
+  all_goals try simp only [pow4 k, pow16 k]
   all_goals ring
 
 
@@ -193,15 +189,9 @@ lemma claim1 : ∀ n : ℕ, 4 < n → (a n : ℤ) = 5 * (a (n - 1) : ℤ) - 20 *
     simp only [v0, v1, v2, v3]
     try rw [hk]
     all_goals
-      have p4 : (4 : ℚ) ^ k = (2 ^ k : ℚ) ^ 2 * (5 ^ k : ℚ) ^ 0 := by
-        calc _ = (((2 : ℚ) ^ 2) * (5 ^ 0)) ^ k := by norm_num
-             _ = _ := by rw [mul_pow, pow_right_comm, pow_right_comm (5 : ℚ)]
-      have p16 : (16 : ℚ) ^ k = (2 ^ k : ℚ) ^ 4 * (5 ^ k : ℚ) ^ 0 := by
-        calc _ = (((2 : ℚ) ^ 4) * (5 ^ 0)) ^ k := by norm_num
-             _ = _ := by rw [mul_pow, pow_right_comm, pow_right_comm (5 : ℚ)]
       push_cast
       norm_num [pow_succ, pow_add, pow_mul]
-      all_goals try simp only [p4, p16]
+      all_goals try simp only [pow4 k, pow16 k]
       all_goals ring
   · have v0 : (a n : ℚ) = (-1) + (-28) * (4 : ℚ) ^ (k + 2) + 128 * (16 : ℚ) ^ (k + 2) := by
       rw [show n = 2 * (k + 2) + 3 by omega]
@@ -218,15 +208,9 @@ lemma claim1 : ∀ n : ℕ, 4 < n → (a n : ℤ) = 5 * (a (n - 1) : ℤ) - 20 *
     simp only [v0, v1, v2, v3]
     try rw [hk]
     all_goals
-      have p4 : (4 : ℚ) ^ k = (2 ^ k : ℚ) ^ 2 * (5 ^ k : ℚ) ^ 0 := by
-        calc _ = (((2 : ℚ) ^ 2) * (5 ^ 0)) ^ k := by norm_num
-             _ = _ := by rw [mul_pow, pow_right_comm, pow_right_comm (5 : ℚ)]
-      have p16 : (16 : ℚ) ^ k = (2 ^ k : ℚ) ^ 4 * (5 ^ k : ℚ) ^ 0 := by
-        calc _ = (((2 : ℚ) ^ 4) * (5 ^ 0)) ^ k := by norm_num
-             _ = _ := by rw [mul_pow, pow_right_comm, pow_right_comm (5 : ℚ)]
       push_cast
       norm_num [pow_succ, pow_add, pow_mul]
-      all_goals try simp only [p4, p16]
+      all_goals try simp only [pow4 k, pow16 k]
       all_goals ring
 
 lemma claim2Tail : ∀ n : ℕ, 4 < n → (a n : ℚ) = -(-16 * (a (n - 4) : ℚ) + 20 * (a (n - 3) : ℚ) + -5 * (a (n - 1) : ℚ)) := by
@@ -251,15 +235,9 @@ lemma claim2Tail : ∀ n : ℕ, 4 < n → (a n : ℚ) = -(-16 * (a (n - 4) : ℚ
     simp only [v0, v1, v2, v3]
     try rw [hk]
     all_goals
-      have p4 : (4 : ℚ) ^ k = (2 ^ k : ℚ) ^ 2 * (5 ^ k : ℚ) ^ 0 := by
-        calc _ = (((2 : ℚ) ^ 2) * (5 ^ 0)) ^ k := by norm_num
-             _ = _ := by rw [mul_pow, pow_right_comm, pow_right_comm (5 : ℚ)]
-      have p16 : (16 : ℚ) ^ k = (2 ^ k : ℚ) ^ 4 * (5 ^ k : ℚ) ^ 0 := by
-        calc _ = (((2 : ℚ) ^ 4) * (5 ^ 0)) ^ k := by norm_num
-             _ = _ := by rw [mul_pow, pow_right_comm, pow_right_comm (5 : ℚ)]
       push_cast
       norm_num [pow_succ, pow_add, pow_mul]
-      all_goals try simp only [p4, p16]
+      all_goals try simp only [pow4 k, pow16 k]
       all_goals ring
   · have v0 : (a n : ℚ) = (-1) + (-28) * (4 : ℚ) ^ (k + 2) + 128 * (16 : ℚ) ^ (k + 2) := by
       rw [show n = 2 * (k + 2) + 3 by omega]
@@ -276,15 +254,9 @@ lemma claim2Tail : ∀ n : ℕ, 4 < n → (a n : ℚ) = -(-16 * (a (n - 4) : ℚ
     simp only [v0, v1, v2, v3]
     try rw [hk]
     all_goals
-      have p4 : (4 : ℚ) ^ k = (2 ^ k : ℚ) ^ 2 * (5 ^ k : ℚ) ^ 0 := by
-        calc _ = (((2 : ℚ) ^ 2) * (5 ^ 0)) ^ k := by norm_num
-             _ = _ := by rw [mul_pow, pow_right_comm, pow_right_comm (5 : ℚ)]
-      have p16 : (16 : ℚ) ^ k = (2 ^ k : ℚ) ^ 4 * (5 ^ k : ℚ) ^ 0 := by
-        calc _ = (((2 : ℚ) ^ 4) * (5 ^ 0)) ^ k := by norm_num
-             _ = _ := by rw [mul_pow, pow_right_comm, pow_right_comm (5 : ℚ)]
       push_cast
       norm_num [pow_succ, pow_add, pow_mul]
-      all_goals try simp only [p4, p16]
+      all_goals try simp only [pow4 k, pow16 k]
       all_goals ring
 
 open PowerSeries in
@@ -324,15 +296,9 @@ lemma claim3 : ∀ n : ℕ, (a n : ℚ) = 2 * 4 ^ n - (((n % 2 : ℕ) : ℚ) * 2
     simp only [v0, power1, residue0, if_pos hpos, zexp]
     try rw [hk]
     all_goals
-      have p4 : (4 : ℚ) ^ k = (2 ^ k : ℚ) ^ 2 * (5 ^ k : ℚ) ^ 0 := by
-        calc _ = (((2 : ℚ) ^ 2) * (5 ^ 0)) ^ k := by norm_num
-             _ = _ := by rw [mul_pow, pow_right_comm, pow_right_comm (5 : ℚ)]
-      have p16 : (16 : ℚ) ^ k = (2 ^ k : ℚ) ^ 4 * (5 ^ k : ℚ) ^ 0 := by
-        calc _ = (((2 : ℚ) ^ 4) * (5 ^ 0)) ^ k := by norm_num
-             _ = _ := by rw [mul_pow, pow_right_comm, pow_right_comm (5 : ℚ)]
       push_cast
       norm_num [pow_succ, pow_add, pow_mul]
-      all_goals try simp only [p4, p16]
+      all_goals try simp only [pow4 k, pow16 k]
       all_goals ring
   · have v0 : (a n : ℚ) = (-1) + (-28) * (4 : ℚ) ^ k + 128 * (16 : ℚ) ^ k := by
       rw [show n = 2 * k + 3 by omega]
@@ -348,15 +314,9 @@ lemma claim3 : ∀ n : ℕ, (a n : ℚ) = 2 * 4 ^ n - (((n % 2 : ℕ) : ℚ) * 2
     simp only [v0, power1, residue0, if_pos hpos, zexp]
     try rw [hk]
     all_goals
-      have p4 : (4 : ℚ) ^ k = (2 ^ k : ℚ) ^ 2 * (5 ^ k : ℚ) ^ 0 := by
-        calc _ = (((2 : ℚ) ^ 2) * (5 ^ 0)) ^ k := by norm_num
-             _ = _ := by rw [mul_pow, pow_right_comm, pow_right_comm (5 : ℚ)]
-      have p16 : (16 : ℚ) ^ k = (2 ^ k : ℚ) ^ 4 * (5 ^ k : ℚ) ^ 0 := by
-        calc _ = (((2 : ℚ) ^ 4) * (5 ^ 0)) ^ k := by norm_num
-             _ = _ := by rw [mul_pow, pow_right_comm, pow_right_comm (5 : ℚ)]
       push_cast
       norm_num [pow_succ, pow_add, pow_mul]
-      all_goals try simp only [p4, p16]
+      all_goals try simp only [pow4 k, pow16 k]
       all_goals ring
 
 theorem OMA.solution : type_of% @OMA.S_oeis_a267681.main := by

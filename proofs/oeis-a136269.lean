@@ -35,39 +35,17 @@ lemma c_of_cube (M : ℕ) : c (M ^ 3) = M := by
 lemma step (a b : ℝ) (hb : 1 ≤ b) (hab : a ^ 3 = b ^ 3 + 1) :
     0 ≤ 3 / 4 * (a ^ 4 - b ^ 4) + (a - b) / 2 - a ∧
     3 / 4 * (a ^ 4 - b ^ 4) + (a - b) / 2 - a ≤ 1 / 36 * (1 / b ^ 2 - 1 / a ^ 2) := by
-  have hlt : b < a := by
-    by_contra h
-    push_neg at h
-    have hb0 : (0 : ℝ) ≤ b := by linarith
-    by_cases ha : 0 ≤ a
-    · have := pow_le_pow_left₀ ha h 3
-      linarith
-    · push_neg at ha
-      have h1 : a ^ 3 < 0 := Odd.pow_neg (by decide) ha
-      have h2 : 0 ≤ b ^ 3 := by positivity
-      linarith
+  have hlt : b < a := (Odd.strictMono_pow (by decide : Odd 3)).lt_iff_lt.1 (show b ^ 3 < a ^ 3 by linarith)
   have hb0 : 0 < b := by linarith
   have ha0 : 0 < a := by linarith
   have hd : 0 < a - b := by linarith
   have key : 3 / 4 * (a ^ 4 - b ^ 4) + (a - b) / 2 - a = (a - b) ^ 3 * (a + b) / 4 := by
-    have : 3 / 4 * (a ^ 4 - b ^ 4) - (a + b) / 2 * (a ^ 3 - b ^ 3) = (a - b) ^ 3 * (a + b) / 4 := by
-      ring
-    have h1 : a ^ 3 - b ^ 3 = 1 := by linarith
-    rw [h1] at this
-    linarith
+    linear_combination (a + b) / 2 * hab
   rw [key]
   refine ⟨by positivity, ?_⟩
-  have hq : (a - b) * (a ^ 2 + a * b + b ^ 2) = 1 := by
-    have : (a - b) * (a ^ 2 + a * b + b ^ 2) = a ^ 3 - b ^ 3 := by ring
-    linarith
-  have h3 : 3 * (a * b * (a - b)) ≤ 1 := by
-    have : (a - b) * (a ^ 2 + a * b + b ^ 2) - 3 * (a * b * (a - b)) = (a - b) ^ 3 := by ring
-    have h' : 0 ≤ (a - b) ^ 3 := by positivity
-    linarith
-  have h30 : 0 ≤ 3 * (a * b * (a - b)) := by positivity
-  have h4 : (3 * (a * b * (a - b))) ^ 2 ≤ 1 := by
-    have := pow_le_pow_left₀ h30 h3 2
-    simpa using this
+  have hq : (a - b) * (a ^ 2 + a * b + b ^ 2) = 1 := by linear_combination hab
+  have h3 : 3 * (a * b * (a - b)) ≤ 1 := by nlinarith [pow_pos hd 3]
+  have h4 : (3 * (a * b * (a - b))) ^ 2 ≤ 1 := pow_le_one₀ (by positivity) h3
   have e : 1 / 36 * (1 / b ^ 2 - 1 / a ^ 2) = (a - b) * (a + b) / (36 * (a ^ 2 * b ^ 2)) := by
     field_simp
     ring
@@ -102,10 +80,7 @@ lemma bounds (N : ℕ) (hN : 1 ≤ N) :
 
 theorem floor_formula (j : ℕ) :
     ⌊S (10 ^ (3 * (j + 1)))⌋ = 7500 * 10 ^ (4 * j) + 5 * 10 ^ j - 1 := by
-  have hN : (10 : ℕ) ^ (3 * (j + 1)) = (10 ^ (j + 1)) ^ 3 := by
-    rw [← pow_mul]
-    congr 1
-    ring
+  have hN : (10 : ℕ) ^ (3 * (j + 1)) = (10 ^ (j + 1)) ^ 3 := by ring
   rw [hN]
   have hc : c ((10 ^ (j + 1)) ^ 3) = 10 * 10 ^ j := by
     rw [c_of_cube]
@@ -114,14 +89,8 @@ theorem floor_formula (j : ℕ) :
   have hpos : 1 ≤ (10 ^ (j + 1)) ^ 3 := Nat.one_le_pow _ _ (Nat.one_le_pow _ _ (by norm_num))
   obtain ⟨b1, b2⟩ := bounds _ hpos
   rw [hc] at b1 b2
-  have hx : (1 : ℝ) ≤ 10 ^ j := one_le_pow₀ (by norm_num)
   have hinv : 1 / (10 * (10 : ℝ) ^ j) ^ 2 ≥ 0 := by positivity
-  have e4 : (10 * (10 : ℝ) ^ j) ^ 4 = 10000 * 10 ^ (4 * j) := by
-    rw [mul_pow, ← pow_mul]
-    congr 1
-    · norm_num
-    · congr 1
-      ring
+  have e4 : (10 * (10 : ℝ) ^ j) ^ 4 = 10000 * 10 ^ (4 * j) := by ring
   rw [e4] at b1 b2
   rw [Int.floor_eq_iff]
   push_cast
@@ -132,14 +101,6 @@ end A136269Proof
 theorem OMA.solution : type_of% @OMA.S_oeis_a136269.main := by
   intro k hk
   obtain ⟨j, rfl⟩ : ∃ j, k = j + 1 := ⟨k - 1, by omega⟩
-  have h := A136269Proof.floor_formula j
-  have ha : OMA.S_oeis_a136269.a (3 * (j + 1)) = 7500 * 10 ^ (4 * j) + 5 * 10 ^ j - 1 := h
-  rw [ha]
-  have hj : j + 1 - 1 = j := by omega
-  rw [hj]
-  have : (10 : ℚ) ^ (4 * (j + 1)) = 10000 * 10 ^ (4 * j) := by
-    rw [mul_add, pow_add]
-    ring
-  rw [this]
+  rw [show OMA.S_oeis_a136269.a (3 * (j + 1)) = _ from A136269Proof.floor_formula j, Nat.add_sub_cancel]
   push_cast
   ring

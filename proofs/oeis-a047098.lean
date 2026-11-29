@@ -30,14 +30,12 @@ private lemma c1 (p : ℕ) : ((3 * p).choose (p + 1) : ℚ) = b p * (2 * p) / (p
   rw [show 3 * p - p = 2 * p by omega] at h
   have h' : ((3 * p).choose (p + 1) : ℚ) * ((p : ℚ) + 1) = b p * (2 * p) := by
     unfold b; exact_mod_cast h
-  have : ((p : ℚ) + 1) ≠ 0 := by positivity
   field_simp; linarith
 
 private lemma c2 (p : ℕ) : ((3 * p + 1).choose (p + 1) : ℚ) = b p * (3 * p + 1) / (p + 1) := by
   have h := Nat.add_one_mul_choose_eq (3 * p) p
   have h' : ((3 * p + 1).choose (p + 1) : ℚ) * ((p : ℚ) + 1) = b p * (3 * p + 1) := by
     unfold b; have h2 := congrArg (fun x : ℕ => (x : ℚ)) h; push_cast at h2; linarith
-  have : ((p : ℚ) + 1) ≠ 0 := by positivity
   field_simp; linarith
 
 private lemma c3 (p : ℕ) : ((3 * p + 2).choose (p + 1) : ℚ) =
@@ -47,7 +45,6 @@ private lemma c3 (p : ℕ) : ((3 * p + 2).choose (p + 1) : ℚ) =
   have h' : ((3 * p + 2).choose (p + 1) : ℚ) * (2 * (p : ℚ) + 1) =
       ((3 * p + 1).choose (p + 1) : ℚ) * (3 * p + 2) := by
     exact_mod_cast h.symm
-  have : (2 * (p : ℚ) + 1) ≠ 0 := by positivity
   field_simp; linarith
 
 private lemma c4 (p : ℕ) : b (p + 1) = ((3 * p + 2).choose (p + 1) : ℚ) * (3 * p + 3) / (2 * p + 2) := by
@@ -55,14 +52,10 @@ private lemma c4 (p : ℕ) : b (p + 1) = ((3 * p + 2).choose (p + 1) : ℚ) * (3
   rw [show 3 * p + 2 + 1 - (p + 1) = 2 * p + 2 by omega] at h
   have h' : b (p + 1) * (2 * (p : ℚ) + 2) = ((3 * p + 2).choose (p + 1) : ℚ) * (3 * p + 3) := by
     unfold b; rw [show 3 * (p + 1) = 3 * p + 2 + 1 by ring]; have h2 := congrArg (fun x : ℕ => (x : ℚ)) h; push_cast at h2; linarith
-  have : (2 * (p : ℚ) + 2) ≠ 0 := by positivity
-  rw [eq_div_iff this]; exact h'
+  rw [eq_div_iff (by positivity)]; exact h'
 
 private lemma hb (p : ℕ) : b (p + 1) = b p * rb p := by
   rw [c4, c3, c2]; unfold rb
-  have : ((p : ℚ) + 1) ≠ 0 := by positivity
-  have : (2 * (p : ℚ) + 1) ≠ 0 := by positivity
-  have : (2 * (p : ℚ) + 2) ≠ 0 := by positivity
   field_simp
 
 private lemma hS (p : ℕ) : S (p + 1) = 8 * S p + b p * rho p := by
@@ -73,8 +66,6 @@ private lemma hS (p : ℕ) : S (p + 1) = 8 * S p + b p * rho p := by
   rw [e0, show 3 * p + 3 = 3 * p + 2 + 1 by ring, T_succ, show 3 * p + 2 = 3 * p + 1 + 1 by ring,
     T_succ, T_succ, e1, c3, c2, c1]
   unfold rho
-  have : ((p : ℚ) + 1) ≠ 0 := by positivity
-  have : (2 * (p : ℚ) + 1) ≠ 0 := by positivity
   field_simp; ring
 
 theorem OMA.solution : type_of% @OMA.S_oeis_a047098.main := by
@@ -99,15 +90,6 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a047098.main := by
     rw [s3, s2, s1, b3, b2, b1]
     unfold rho rb
     push_cast
-    have : ((p : ℚ) + 1) ≠ 0 := by positivity
-    have : ((p : ℚ) + 2) ≠ 0 := by positivity
-    have : ((p : ℚ) + 1 + 1) ≠ 0 := by positivity
-    have : ((p : ℚ) + 2 + 1) ≠ 0 := by positivity
-    have : (2 * (p : ℚ) + 1) ≠ 0 := by positivity
-    have : (2 * ((p : ℚ) + 1) + 1) ≠ 0 := by positivity
-    have : (2 * ((p : ℚ) + 2) + 1) ≠ 0 := by positivity
-    have : (2 * ((p : ℚ) + 1 + 1) + 1) ≠ 0 := by positivity
-    have : (2 * ((p : ℚ) + 2 + 1) + 1) ≠ 0 := by positivity
     field_simp
     ring
   have : ((2 * ((p + 3 : ℕ) : ℤ) * (2 * ((p + 3 : ℕ) : ℤ) - 1) * a (p + 3)

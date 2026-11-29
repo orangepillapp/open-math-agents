@@ -606,251 +606,128 @@ instance (b : ℕ) : Decidable (LocalBlock b) := inferInstanceAs
 instance (b : ℕ) : Decidable (NumericBlock b) := inferInstanceAs
   (Decidable (∀ j : Fin 8, NumericCheck (tableIndex (8 * b + j.val))))
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def numeric_block_0 : PLift (NumericBlock 0) := ⟨by decide +kernel⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def numeric_block_1 : PLift (NumericBlock 1) := ⟨by decide +kernel⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def numeric_block_2 : PLift (NumericBlock 2) := ⟨by decide +kernel⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def numeric_block_3 : PLift (NumericBlock 3) := ⟨by decide +kernel⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def numeric_block_4 : PLift (NumericBlock 4) := ⟨by decide +kernel⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def numeric_block_5 : PLift (NumericBlock 5) := ⟨by decide +kernel⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def numeric_block_6 : PLift (NumericBlock 6) := ⟨by decide +kernel⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def numeric_block_7 : PLift (NumericBlock 7) := ⟨by decide +kernel⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def numeric_block_8 : PLift (NumericBlock 8) := ⟨by decide +kernel⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def numeric_block_9 : PLift (NumericBlock 9) := ⟨by decide +kernel⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def numeric_block_10 : PLift (NumericBlock 10) := ⟨by decide +kernel⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def numeric_block_11 : PLift (NumericBlock 11) := ⟨by decide +kernel⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def numeric_block_12 : PLift (NumericBlock 12) := ⟨by decide +kernel⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def numeric_block_13 : PLift (NumericBlock 13) := ⟨by decide +kernel⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def numeric_block_14 : PLift (NumericBlock 14) := ⟨by decide +kernel⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def numeric_block_15 : PLift (NumericBlock 15) := ⟨by decide +kernel⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def numeric_block_16 : PLift (NumericBlock 16) := ⟨by decide +kernel⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def numeric_block_17 : PLift (NumericBlock 17) := ⟨by decide +kernel⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def numeric_block_18 : PLift (NumericBlock 18) := ⟨by decide +kernel⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def numeric_block_19 : PLift (NumericBlock 19) := ⟨by decide +kernel⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def numeric_block_20 : PLift (NumericBlock 20) := ⟨by decide +kernel⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def numeric_block_21 : PLift (NumericBlock 21) := ⟨by decide +kernel⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def numeric_block_22 : PLift (NumericBlock 22) := ⟨by decide +kernel⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def numeric_block_23 : PLift (NumericBlock 23) := ⟨by decide +kernel⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def numeric_block_24 : PLift (NumericBlock 24) := ⟨by decide +kernel⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def numeric_block_25 : PLift (NumericBlock 25) := ⟨by decide +kernel⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def numeric_block_26 : PLift (NumericBlock 26) := ⟨by decide +kernel⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def numeric_block_27 : PLift (NumericBlock 27) := ⟨by decide +kernel⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def numeric_block_28 : PLift (NumericBlock 28) := ⟨by decide +kernel⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def numeric_block_29 : PLift (NumericBlock 29) := ⟨by decide +kernel⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def numeric_block_30 : PLift (NumericBlock 30) := ⟨by decide +kernel⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def numeric_block_31 : PLift (NumericBlock 31) := ⟨by decide +kernel⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def numeric_block_32 : PLift (NumericBlock 32) := ⟨by decide +kernel⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def numeric_block_33 : PLift (NumericBlock 33) := ⟨by decide +kernel⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def numeric_block_34 : PLift (NumericBlock 34) := ⟨by decide +kernel⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def numeric_block_35 : PLift (NumericBlock 35) := ⟨by decide +kernel⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def numeric_block_36 : PLift (NumericBlock 36) := ⟨by decide +kernel⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def numeric_block_37 : PLift (NumericBlock 37) := ⟨by decide +kernel⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def numeric_block_38 : PLift (NumericBlock 38) := ⟨by decide +kernel⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def numeric_block_39 : PLift (NumericBlock 39) := ⟨by decide +kernel⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def numeric_block_40 : PLift (NumericBlock 40) := ⟨by decide +kernel⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def numeric_block_41 : PLift (NumericBlock 41) := ⟨by decide +kernel⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def numeric_block_42 : PLift (NumericBlock 42) := ⟨by decide +kernel⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def numeric_block_43 : PLift (NumericBlock 43) := ⟨by decide +kernel⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def numeric_block_44 : PLift (NumericBlock 44) := ⟨by decide +kernel⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def numeric_block_45 : PLift (NumericBlock 45) := ⟨by decide +kernel⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def numeric_block_46 : PLift (NumericBlock 46) := ⟨by decide +kernel⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def numeric_block_47 : PLift (NumericBlock 47) := ⟨by decide +kernel⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def numeric_block_48 : PLift (NumericBlock 48) := ⟨by decide +kernel⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def numeric_block_49 : PLift (NumericBlock 49) := ⟨by decide +kernel⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def numeric_block_50 : PLift (NumericBlock 50) := ⟨by decide +kernel⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def numeric_block_51 : PLift (NumericBlock 51) := ⟨by decide +kernel⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def numeric_block_52 : PLift (NumericBlock 52) := ⟨by decide +kernel⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def numeric_block_53 : PLift (NumericBlock 53) := ⟨by decide +kernel⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def numeric_block_54 : PLift (NumericBlock 54) := ⟨by decide +kernel⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def numeric_block_55 : PLift (NumericBlock 55) := ⟨by decide +kernel⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def numeric_block_56 : PLift (NumericBlock 56) := ⟨by decide +kernel⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def numeric_block_57 : PLift (NumericBlock 57) := ⟨by decide +kernel⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def numeric_block_58 : PLift (NumericBlock 58) := ⟨by decide +kernel⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def numeric_block_59 : PLift (NumericBlock 59) := ⟨by decide +kernel⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def numeric_block_60 : PLift (NumericBlock 60) := ⟨by decide +kernel⟩
 
-set_option maxRecDepth 100000 in
 theorem numeric_blocks : ∀ b : Fin 61, NumericBlock b.val := by
   intro b
   fin_cases b
@@ -916,251 +793,128 @@ theorem numeric_blocks : ∀ b : Fin 61, NumericBlock b.val := by
   · exact numeric_block_59.down
   · exact numeric_block_60.down
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def local_block_0 : PLift (LocalBlock 0) := ⟨by decide +kernel⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def local_block_1 : PLift (LocalBlock 1) := ⟨by decide +kernel⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def local_block_2 : PLift (LocalBlock 2) := ⟨by decide +kernel⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def local_block_3 : PLift (LocalBlock 3) := ⟨by decide +kernel⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def local_block_4 : PLift (LocalBlock 4) := ⟨by decide +kernel⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def local_block_5 : PLift (LocalBlock 5) := ⟨by decide +kernel⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def local_block_6 : PLift (LocalBlock 6) := ⟨by decide +kernel⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def local_block_7 : PLift (LocalBlock 7) := ⟨by decide +kernel⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def local_block_8 : PLift (LocalBlock 8) := ⟨by decide +kernel⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def local_block_9 : PLift (LocalBlock 9) := ⟨by decide +kernel⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def local_block_10 : PLift (LocalBlock 10) := ⟨by decide +kernel⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def local_block_11 : PLift (LocalBlock 11) := ⟨by decide +kernel⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def local_block_12 : PLift (LocalBlock 12) := ⟨by decide +kernel⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def local_block_13 : PLift (LocalBlock 13) := ⟨by decide +kernel⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def local_block_14 : PLift (LocalBlock 14) := ⟨by decide +kernel⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def local_block_15 : PLift (LocalBlock 15) := ⟨by decide +kernel⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def local_block_16 : PLift (LocalBlock 16) := ⟨by decide +kernel⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def local_block_17 : PLift (LocalBlock 17) := ⟨by decide +kernel⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def local_block_18 : PLift (LocalBlock 18) := ⟨by decide +kernel⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def local_block_19 : PLift (LocalBlock 19) := ⟨by decide +kernel⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def local_block_20 : PLift (LocalBlock 20) := ⟨by decide +kernel⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def local_block_21 : PLift (LocalBlock 21) := ⟨by decide +kernel⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def local_block_22 : PLift (LocalBlock 22) := ⟨by decide +kernel⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def local_block_23 : PLift (LocalBlock 23) := ⟨by decide +kernel⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def local_block_24 : PLift (LocalBlock 24) := ⟨by decide +kernel⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def local_block_25 : PLift (LocalBlock 25) := ⟨by decide +kernel⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def local_block_26 : PLift (LocalBlock 26) := ⟨by decide +kernel⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def local_block_27 : PLift (LocalBlock 27) := ⟨by decide +kernel⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def local_block_28 : PLift (LocalBlock 28) := ⟨by decide +kernel⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def local_block_29 : PLift (LocalBlock 29) := ⟨by decide +kernel⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def local_block_30 : PLift (LocalBlock 30) := ⟨by decide +kernel⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def local_block_31 : PLift (LocalBlock 31) := ⟨by decide +kernel⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def local_block_32 : PLift (LocalBlock 32) := ⟨by decide +kernel⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def local_block_33 : PLift (LocalBlock 33) := ⟨by decide +kernel⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def local_block_34 : PLift (LocalBlock 34) := ⟨by decide +kernel⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def local_block_35 : PLift (LocalBlock 35) := ⟨by decide +kernel⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def local_block_36 : PLift (LocalBlock 36) := ⟨by decide +kernel⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def local_block_37 : PLift (LocalBlock 37) := ⟨by decide +kernel⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def local_block_38 : PLift (LocalBlock 38) := ⟨by decide +kernel⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def local_block_39 : PLift (LocalBlock 39) := ⟨by decide +kernel⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def local_block_40 : PLift (LocalBlock 40) := ⟨by decide +kernel⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def local_block_41 : PLift (LocalBlock 41) := ⟨by decide +kernel⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def local_block_42 : PLift (LocalBlock 42) := ⟨by decide +kernel⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def local_block_43 : PLift (LocalBlock 43) := ⟨by decide +kernel⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def local_block_44 : PLift (LocalBlock 44) := ⟨by decide +kernel⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def local_block_45 : PLift (LocalBlock 45) := ⟨by decide +kernel⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def local_block_46 : PLift (LocalBlock 46) := ⟨by decide +kernel⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def local_block_47 : PLift (LocalBlock 47) := ⟨by decide +kernel⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def local_block_48 : PLift (LocalBlock 48) := ⟨by decide +kernel⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def local_block_49 : PLift (LocalBlock 49) := ⟨by decide +kernel⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def local_block_50 : PLift (LocalBlock 50) := ⟨by decide +kernel⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def local_block_51 : PLift (LocalBlock 51) := ⟨by decide +kernel⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def local_block_52 : PLift (LocalBlock 52) := ⟨by decide +kernel⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def local_block_53 : PLift (LocalBlock 53) := ⟨by decide +kernel⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def local_block_54 : PLift (LocalBlock 54) := ⟨by decide +kernel⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def local_block_55 : PLift (LocalBlock 55) := ⟨by decide +kernel⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def local_block_56 : PLift (LocalBlock 56) := ⟨by decide +kernel⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def local_block_57 : PLift (LocalBlock 57) := ⟨by decide +kernel⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def local_block_58 : PLift (LocalBlock 58) := ⟨by decide +kernel⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def local_block_59 : PLift (LocalBlock 59) := ⟨by decide +kernel⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def local_block_60 : PLift (LocalBlock 60) := ⟨by decide +kernel⟩
 
-set_option maxRecDepth 100000 in
 theorem local_blocks : ∀ b : Fin 61, LocalBlock b.val := by
   intro b
   fin_cases b
