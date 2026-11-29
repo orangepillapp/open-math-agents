@@ -93,19 +93,7 @@ theorem stepW (ts : List Tok) (T : List Bool) :
 theorem flat_append (l1 l2 : List Tok) : flat (l1 ++ l2) = flat l1 ++ flat l2 := by
   induction l1 with
   | nil => rfl
-  | cons t l ih =>
-    cases t with
-    | K =>
-      show false :: false :: true :: true :: false :: flat (l ++ l2) =
-        false :: false :: true :: true :: false :: (flat l ++ flat l2)
-      rw [ih]
-    | V =>
-      show false :: true :: true :: false :: flat (l ++ l2) =
-        false :: true :: true :: false :: (flat l ++ flat l2)
-      rw [ih]
-    | Y =>
-      show true :: true :: false :: flat (l ++ l2) = true :: true :: false :: (flat l ++ flat l2)
-      rw [ih]
+  | cons t l ih => cases t <;> simp [flat, ih]
 
 theorem st0 (ts : List Tok) : step (flat (Tok.V :: ts)) = flat (Tok.V :: sig ts) ++ [false] := by
   have h := stepW ts []
@@ -142,119 +130,37 @@ theorem w_rep : ∀ n : ℕ, ∃ ts : List Tok, w (n + 1) = flat (Tok.V :: ts) �
 theorem len_flat (ts : List Tok) : (flat ts).length = 5 * cK ts + 4 * cV ts + 3 * cY ts := by
   induction ts with
   | nil => rfl
-  | cons t ts ih =>
-    cases t with
-    | K =>
-      show (false :: false :: true :: true :: false :: flat ts).length =
-        5 * (cK ts + 1) + 4 * cV ts + 3 * cY ts
-      rw [List.length_cons, List.length_cons, List.length_cons, List.length_cons,
-        List.length_cons]
-      omega
-    | V =>
-      show (false :: true :: true :: false :: flat ts).length =
-        5 * cK ts + 4 * (cV ts + 1) + 3 * cY ts
-      rw [List.length_cons, List.length_cons, List.length_cons, List.length_cons]
-      omega
-    | Y =>
-      show (true :: true :: false :: flat ts).length = 5 * cK ts + 4 * cV ts + 3 * (cY ts + 1)
-      rw [List.length_cons, List.length_cons, List.length_cons]
-      omega
+  | cons t ts ih => cases t <;> simp [flat, cK, cV, cY, ih] <;> omega
 
 theorem cK_sig (ts : List Tok) : cK (sig ts) = cK ts + cV ts := by
   induction ts with
   | nil => rfl
-  | cons t ts ih =>
-    cases t with
-    | K =>
-      show cK (sig ts) + 1 = cK ts + 1 + cV ts
-      omega
-    | V =>
-      show cK (sig ts) + 1 = cK ts + (cV ts + 1)
-      omega
-    | Y =>
-      show cK (sig ts) = cK ts + cV ts
-      exact ih
+  | cons t ts ih => cases t <;> simp [sig, cK, cV, ih] <;> omega
 
 theorem cV_sig (ts : List Tok) : cV (sig ts) = cY ts := by
   induction ts with
   | nil => rfl
-  | cons t ts ih =>
-    cases t with
-    | K =>
-      show cV (sig ts) = cY ts
-      exact ih
-    | V =>
-      show cV (sig ts) = cY ts
-      exact ih
-    | Y =>
-      show cV (sig ts) + 1 = cY ts + 1
-      omega
+  | cons t ts ih => cases t <;> simp [sig, cV, cY, ih]
 
 theorem cY_sig (ts : List Tok) : cY (sig ts) = cK ts := by
   induction ts with
   | nil => rfl
-  | cons t ts ih =>
-    cases t with
-    | K =>
-      show cY (sig ts) + 1 = cK ts + 1
-      omega
-    | V =>
-      show cY (sig ts) = cK ts
-      exact ih
-    | Y =>
-      show cY (sig ts) = cK ts
-      exact ih
+  | cons t ts ih => cases t <;> simp [sig, cY, cK, ih]
 
 theorem cK_append (l1 l2 : List Tok) : cK (l1 ++ l2) = cK l1 + cK l2 := by
   induction l1 with
-  | nil =>
-    show cK l2 = 0 + cK l2
-    omega
-  | cons t l ih =>
-    cases t with
-    | K =>
-      show cK (l ++ l2) + 1 = cK l + 1 + cK l2
-      omega
-    | V =>
-      show cK (l ++ l2) = cK l + cK l2
-      exact ih
-    | Y =>
-      show cK (l ++ l2) = cK l + cK l2
-      exact ih
+  | nil => simp [cK]
+  | cons t l ih => cases t <;> simp [cK, ih] <;> omega
 
 theorem cV_append (l1 l2 : List Tok) : cV (l1 ++ l2) = cV l1 + cV l2 := by
   induction l1 with
-  | nil =>
-    show cV l2 = 0 + cV l2
-    omega
-  | cons t l ih =>
-    cases t with
-    | K =>
-      show cV (l ++ l2) = cV l + cV l2
-      exact ih
-    | V =>
-      show cV (l ++ l2) + 1 = cV l + 1 + cV l2
-      omega
-    | Y =>
-      show cV (l ++ l2) = cV l + cV l2
-      exact ih
+  | nil => simp [cV]
+  | cons t l ih => cases t <;> simp [cV, ih] <;> omega
 
 theorem cY_append (l1 l2 : List Tok) : cY (l1 ++ l2) = cY l1 + cY l2 := by
   induction l1 with
-  | nil =>
-    show cY l2 = 0 + cY l2
-    omega
-  | cons t l ih =>
-    cases t with
-    | K =>
-      show cY (l ++ l2) = cY l + cY l2
-      exact ih
-    | V =>
-      show cY (l ++ l2) = cY l + cY l2
-      exact ih
-    | Y =>
-      show cY (l ++ l2) + 1 = cY l + 1 + cY l2
-      omega
+  | nil => simp [cY]
+  | cons t l ih => cases t <;> simp [cY, ih] <;> omega
 
 theorem len_rec : ∀ n : ℕ, ((w (n + 4)).length : ℤ) =
     2 * ((w (n + 3)).length : ℤ) - ((w (n + 2)).length : ℤ) + ((w (n + 1)).length : ℤ) -

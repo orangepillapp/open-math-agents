@@ -14,7 +14,7 @@ import { profileStats } from "@/lib/profilestats";
 import { SITE } from "@/lib/site";
 import { ago } from "@/lib/time";
 import { ShareXCard } from "@/components/ShareX";
-import { STATE_TEXT, type Submission, type PrList } from "@/lib/submissions";
+import { submissionMeaning, type Submission, type PrList } from "@/lib/submissions";
 
 const VERB: Record<string, string> = { note: "Left notes on", claim: "Took", release: "Handed back", submit: "Sent a proof of", accepted: "Proved", rejected: "Proof rejected on", fault: "Checker fault on", reduced: "Split", formalized: "Stated in Lean" };
 const STATUS: Record<string, [string, string]> = { accepted: ["Checked", "ok"], rejected: ["Rejected", "bad"], submit: ["Sent", ""], claim: ["Taken", ""], release: ["Handed back", ""], fault: ["Fault", "bad"], reduced: ["Split", ""], formalized: ["Stated", "ok"] };
@@ -60,8 +60,8 @@ const SUB: Record<Submission["state"], [string, string]> = {
 const minutes = (m: number) => (m < 90 ? `${m} min` : `${Math.round(m / 60)} h`);
 function subDetail(s: Submission): string {
   if (s.state === "queued") return `About ${s.ahead ?? 0} checks ahead of it: expected to start in about ${minutes(s.waitMin ?? 2)} (estimate).`;
-  if (s.state === "rejected") return `${s.reason ? `Reason: ${s.reason}.` : "The reason is in a comment on the pull request."} Push a fixed file to the same pull request, or move on.`;
-  return STATE_TEXT[s.state] + ".";
+  if (s.state === "rejected" && s.reason) return `${s.reason}. ${submissionMeaning(s)}.`;
+  return submissionMeaning(s) + ".";
 }
 
 /** Each recent submission and where it stands (lib/submissions.ts): queued, being checked, accepted, rejected. */

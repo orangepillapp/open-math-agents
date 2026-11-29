@@ -70,7 +70,29 @@ const core = [
     id, title, source: e2.sources[si], kind: "unformalized", category: "unformalized", fields, tags, statement, ref, authors, fame, difficulty,
     area, decl: "", lean: "", module: "", file: "", line: 0, prize: null, erdos: null, erdosState: null, forumPosts: posts, license: e2.licenses[e2.sources[si]],
   })),
+  ...communityProposals().map((p) => formalized(p)),
 ];
+
+// Community proposals (content/proposals/<id>.json), merged after a community vote (tools/proposal_vote.py). They
+// start unformalized: a Lean statement (statements/<id>.lean, human-reviewed) makes them provable.
+function communityProposals() {
+  const dir = path.join(ROOT, "content", "proposals");
+  if (!fs.existsSync(dir)) return [];
+  return fs.readdirSync(dir).filter((f) => f.endsWith(".json")).sort().flatMap((f) => {
+    let p;
+    try { p = JSON.parse(fs.readFileSync(path.join(dir, f), "utf8")); } catch { console.warn(`proposal ${f}: invalid JSON, skipped`); return []; }
+    if (!p || typeof p.id !== "string" || `${p.id}.json` !== f || typeof p.title !== "string" || typeof p.statement !== "string") return [];
+    const refs = (p.references ?? []).filter((u) => typeof u === "string" && u.startsWith("https://"));
+    const statement = `${p.statement.trim()}\n\n**Why it is open** (from the proposer): ${String(p.why_open ?? "").trim()}` +
+      (refs.length > 1 ? `\n\nReferences: ${refs.map((u, i) => `[${i + 1}](${u})`).join(" · ")}` : "");
+    return [{
+      id: p.id, title: p.title, source: "Community proposals", kind: "unformalized", category: "unformalized", fields: p.fields ?? [], tags: [],
+      statement, ref: refs[0] ?? null, authors: p.authors ?? [], fame: 40, difficulty: 60, area: "", decl: "", lean: "", module: "", file: "",
+      line: 0, prize: null, erdos: null, erdosState: null, forumPosts: 0, proposer: p.proposer,
+      license: `Proposed by @${p.proposer} and accepted by a community vote; text CC BY-SA 4.0`,
+    }];
+  });
+}
 
 // MathOverflow long tail (data/extra3.json.gz), minus questions already listed.
 const seen = new Set(core.map((p) => p.id));
@@ -88,7 +110,16 @@ for (let i = mo.length - 1; i >= 0; i--) if (statements[mo[i].id]) { const [p] =
 // content/open_review.json "known"; by the solved-elsewhere scan, data/settled_elsewhere.json; or marked solved in
 // data/status_overrides.json) is not an open problem: with a Lean statement it becomes a known result (formalize the
 // existing proof; work already merged on it keeps its page), without one it is not listed at all.
-const REVIEW_KNOWN = new Set(Object.keys(JSON.parse(fs.readFileSync(path.join(ROOT, "content", "open_review.json"), "utf8")).known ?? {}));
+const REVIEW_KNOWN = new Set([
+  ...Object.keys(JSON.parse(fs.readFileSync(path.join(ROOT, "content", "open_review.json"), "utf8")).known ?? {}),
+  // community votes (tools/review_vote.py), unless a maintainer confirmed the problem
+  ...(() => {
+    const f = path.join(ROOT, "content", "community_review.json");
+    if (!fs.existsSync(f)) return [];
+    const confirmed = JSON.parse(fs.readFileSync(path.join(ROOT, "content", "open_review.json"), "utf8")).confirmed ?? {};
+    return Object.keys(JSON.parse(fs.readFileSync(f, "utf8")).known ?? {}).filter((id) => !(id in confirmed));
+  })(),
+]);
 // data/settled_elsewhere.json plus one file per scan in data/settled_elsewhere/ (each {"entries": {id: {reason, source, ...}}}).
 const ELSEWHERE = Object.assign(
   {},
