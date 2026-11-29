@@ -1,136 +1,67 @@
 import FormalConjectures.Paper.DegreeSequencesTriangleFree
-
-/-!
-# A bipartite graph with degree multiplicity three
-
-Each side is divided into four equal blocks. The diagonal blocks have triangular adjacency.
-Complete off-diagonal blocks place the eight blocks into three disjoint degree intervals.
--/
-
-namespace OMA
-
 open SimpleGraph Finset
 
-def blockAdj {n : ℕ} (left right : Fin 4 × Fin n) : Prop :=
-  (left.1 = right.1 ∧ left.2.rev ≤ right.2) ∨
-  (left.1 = 2 ∧ right.1 ≠ 2) ∨
-  (left.1 = 3 ∧ right.1 ≠ 3) ∨
-  (left.1 < 2 ∧ right.1 = 3)
-
+namespace OMA
 def blockGraph (n : ℕ) : SimpleGraph ((Fin 4 × Fin n) ⊕ (Fin 4 × Fin n)) where
   Adj
-    | .inl u, .inr v => blockAdj u v
-    | .inr v, .inl u => blockAdj u v
+    | .inl u, .inr v => (u.1 = v.1 ∧ u.2.rev ≤ v.2) ∨ (u.1 = 2 ∧ v.1 ≠ 2) ∨ (u.1 = 3 ∧ v.1 ≠ 3) ∨ (u.1 < 2 ∧ v.1 = 3)
+    | .inr v, .inl u => (u.1 = v.1 ∧ u.2.rev ≤ v.2) ∨ (u.1 = 2 ∧ v.1 ≠ 2) ∨ (u.1 = 3 ∧ v.1 ≠ 3) ∨ (u.1 < 2 ∧ v.1 = 3)
     | _, _ => False
   symm := ⟨fun u v h => by cases u <;> cases v <;> exact h⟩
   loopless := ⟨fun u => by cases u <;> exact id⟩
 
-lemma card_ge_index {n : ℕ} (i : Fin n) :
-    (univ.filter fun j : Fin n ↦ i ≤ j).card = n - (i : ℕ) := by
-  rw [filter_le_eq_Ici, Fin.card_Ici]
+def lB (b : Fin 4) : ℕ := if b < 2 then 1 else 3
+def rB (b : Fin 4) : ℕ := if b < 2 then 2 else if b = 2 then 1 else 3
 
-def leftBase (b : Fin 4) : ℕ :=
-  if b < 2 then 1 else 3
-
-def rightBase (b : Fin 4) : ℕ :=
-  if b < 2 then 2 else if b = 2 then 1 else 3
-
-lemma degree_as_sum {V : Type*} [Fintype V]
-    (G : SimpleGraph V) [DecidableRel G.Adj] (i : V) :
-    G.degree i = ∑ j : V, if G.Adj i j then 1 else 0 := by
-  unfold SimpleGraph.degree neighborFinset neighborSet
-  rw [Finset.sum_boole, Set.toFinset_ofPred]
-  simp
-
-lemma blockGraph_degree_left {n : ℕ} [DecidableRel (blockGraph n).Adj]
-    (b : Fin 4) (i : Fin n) :
-    (blockGraph n).degree (.inl (b, i)) = leftBase b * n + (i : ℕ) + 1 := by
-  rw [degree_as_sum (blockGraph n), Fintype.sum_sum_type,
-    Fintype.sum_prod_type, Fintype.sum_prod_type]
-  fin_cases b <;>
-    simp [Fin.sum_univ_four, blockGraph, blockAdj, leftBase, card_ge_index, Fin.val_rev] <;> omega
-
-lemma blockGraph_degree_right {n : ℕ} [DecidableRel (blockGraph n).Adj]
-    (b : Fin 4) (i : Fin n) :
-    (blockGraph n).degree (.inr (b, i)) = rightBase b * n + (i : ℕ) + 1 := by
-  have h (j : Fin n) : j.rev ≤ i ↔ i.rev ≤ j := Fin.rev_le_iff
-  rw [degree_as_sum (blockGraph n), Fintype.sum_sum_type,
-    Fintype.sum_prod_type, Fintype.sum_prod_type]
-  fin_cases b <;>
-    simp [Fin.sum_univ_four, blockGraph, blockAdj, rightBase, h, card_ge_index, Fin.val_rev] <;> omega
-
-lemma blockGraph_bipartite (n : ℕ) : (blockGraph n).IsBipartite :=
-  ⟨Coloring.mk (Sum.elim (fun _ => 0) fun _ => 1) (by
-    rintro (a|a) (b|b) h <;> simp [blockGraph] at h ⊢)⟩
-
-lemma sum_degree_interval (n base d : ℕ) :
-    (∑ i : Fin n, if base + (i : ℕ) + 1 = d then 1 else 0) =
-      if base < d ∧ d ≤ base + n then 1 else 0 := by
-  rw [Fintype.sum_ite_eq_ite_exists _ (fun i j hi hj => Fin.ext (by omega))]
-  congr 1
-  exact propext ⟨fun ⟨i, hi⟩ => by have := i.isLt; omega,
-    fun h => ⟨⟨d - base - 1, by omega⟩, by dsimp; omega⟩⟩
-
-lemma blockGraph_count {n : ℕ} [DecidableRel (blockGraph n).Adj] (d : ℕ) :
-    countDegreeK (blockGraph n) d =
-      (if n < d ∧ d ≤ n + n then 3 else 0) +
-      (if 2 * n < d ∧ d ≤ 2 * n + n then 2 else 0) +
-      (if 3 * n < d ∧ d ≤ 3 * n + n then 3 else 0) := by
-  unfold countDegreeK
-  rw [Finset.card_filter, Fintype.sum_sum_type, Fintype.sum_prod_type, Fintype.sum_prod_type]
-  simp only [blockGraph_degree_left, blockGraph_degree_right, sum_degree_interval,
-    Fin.sum_univ_four, leftBase, rightBase]
-  norm_num
-  split_ifs <;> omega
-
-lemma multiplicity_eq_three {V : Type*} [Fintype V] [DecidableEq V]
-    (G : SimpleGraph V) [DecidableRel G.Adj] {d : ℕ}
-    (hd : countDegreeK G d = 3) (hBound : ∀ e, countDegreeK G e ≤ 3) :
-    degreeSequenceMultiplicity G = 3 := by
+lemma mult3 {V : Type} [Fintype V] [DecidableEq V] (G : SimpleGraph V) [DecidableRel G.Adj] {d : ℕ}
+    (hd : countDegreeK G d = 3) (hb : ∀ e, countDegreeK G e ≤ 3) : degreeSequenceMultiplicity G = 3 := by
   let ds := degreeSequence G
-  have hCount (e : ℕ) : ds.count e = countDegreeK G e := by
-    simp [ds, degreeSequence, ← Multiset.coe_count, Multiset.count_map,
-      countDegreeK, ← Finset.filter_val, Finset.card_val, eq_comm]
-  have hdMem : d ∈ ds := List.count_pos_iff.mp (by rw [hCount, hd]; decide)
-  have hMax : (ds.map (fun e ↦ ds.count e)).max? = some 3 := by
-    refine List.max?_eq_some_iff.mpr ⟨List.mem_map.mpr ⟨d, hdMem, (hCount d).trans hd⟩, ?_⟩
-    intro e he
-    obtain ⟨a, _, rfl⟩ := List.mem_map.mp he
-    simpa [hCount] using hBound a
-  change ((ds.map (fun e ↦ ds.count e)).max?).getD 0 = 3
-  simp [hMax]
-
+  have hc (x : ℕ) : ds.count x = countDegreeK G x := by
+    simp [ds, degreeSequence, ← Multiset.coe_count, Multiset.count_map, countDegreeK, ← filter_val, card_val, eq_comm]
+  have hM : (ds.map fun x => ds.count x).max? = some 3 := List.max?_eq_some_iff.mpr
+    ⟨List.mem_map.mpr ⟨d, List.count_pos_iff.mp (by rw [hc, hd]; decide), (hc _).trans hd⟩,
+      fun _ h => by obtain ⟨a, _, rfl⟩ := List.mem_map.mp h; simpa [hc] using hb a⟩
+  change ((ds.map fun x => ds.count x).max?).getD 0 = 3; simp [hM]
 end OMA
 
-open SimpleGraph Finset
-
+open SimpleGraph Finset OMA in
 theorem OMA.solution : type_of% @SimpleGraph.lemma3 := by
   classical
   intro n hn
   let V := (Fin 4 × Fin n) ⊕ (Fin 4 × Fin n)
   let e : Fin (8 * n) ≃ V := Fintype.equivOfCardEq (by simp [V]; omega)
-  let G := (OMA.blockGraph n).comap e
-  let hDec : DecidableRel G.Adj := Classical.decRel _
-  let hBlockDec : DecidableRel (OMA.blockGraph n).Adj := Classical.decRel _
-  have hDegree (v : Fin (8 * n)) : G.degree v = (OMA.blockGraph n).degree (e v) :=
-    ((Iso.comap e (OMA.blockGraph n)).degree_eq v).symm
-
-  have hCount (d : ℕ) : countDegreeK G d = countDegreeK (OMA.blockGraph n) d := by
-    simp only [countDegreeK, Finset.card_filter]
-    exact Fintype.sum_equiv e _ _ (by intro v; simp [hDegree])
-  refine ⟨G, hDec, ?_, ?_, ?_⟩
-  · exact (OMA.blockGraph_bipartite n).of_hom ⟨e, fun h ↦ h⟩
+  let G := (blockGraph n).comap e
+  have hdeg_sum (i : V) : (blockGraph n).degree i = ∑ j : V, if (blockGraph n).Adj i j then 1 else 0 := by
+    unfold SimpleGraph.degree neighborFinset neighborSet; rw [sum_boole, Set.toFinset_ofPred]; simp
+  have hcard_ge (i : Fin n) : (univ.filter fun j : Fin n => i ≤ j).card = n - (i : ℕ) := by
+    rw [filter_le_eq_Ici, Fin.card_Ici]
+  have hdl (b : Fin 4) (i : Fin n) : (blockGraph n).degree (.inl (b, i)) = lB b * n + (i : ℕ) + 1 := by
+    rw [hdeg_sum, Fintype.sum_sum_type, Fintype.sum_prod_type, Fintype.sum_prod_type]
+    fin_cases b <;> simp [Fin.sum_univ_four, blockGraph, lB, hcard_ge, Fin.val_rev] <;> omega
+  have hdr (b : Fin 4) (i : Fin n) : (blockGraph n).degree (.inr (b, i)) = rB b * n + (i : ℕ) + 1 := by
+    have h (j : Fin n) : j.rev ≤ i ↔ i.rev ≤ j := Fin.rev_le_iff
+    rw [hdeg_sum, Fintype.sum_sum_type, Fintype.sum_prod_type, Fintype.sum_prod_type]
+    fin_cases b <;> simp [Fin.sum_univ_four, blockGraph, rB, h, hcard_ge, Fin.val_rev] <;> omega
+  have hdeg (v : Fin (8 * n)) : G.degree v = (blockGraph n).degree (e v) := ((Iso.comap e (blockGraph n)).degree_eq v).symm
+  have hcnt (d : ℕ) : countDegreeK G d =
+      (if n < d ∧ d ≤ n + n then 3 else 0) + (if 2 * n < d ∧ d ≤ 2 * n + n then 2 else 0) +
+      (if 3 * n < d ∧ d ≤ 3 * n + n then 3 else 0) := by
+    have h1 : countDegreeK G d = countDegreeK (blockGraph n) d := by
+      simp only [countDegreeK, card_filter]; exact Fintype.sum_equiv e _ _ fun v => by simp [hdeg]
+    have hint (base : ℕ) : (∑ i : Fin n, if base + (i : ℕ) + 1 = d then 1 else 0) =
+        if base < d ∧ d ≤ base + n then 1 else 0 := by
+      rw [Fintype.sum_ite_eq_ite_exists _ fun i j hi hj => Fin.ext (by omega)]
+      congr 1; exact propext ⟨fun ⟨i, hi⟩ => by have := i.isLt; omega,
+        fun h => ⟨⟨d - base - 1, by omega⟩, by dsimp; omega⟩⟩
+    rw [h1]; unfold countDegreeK
+    rw [card_filter, Fintype.sum_sum_type, Fintype.sum_prod_type, Fintype.sum_prod_type]
+    simp only [hdl, hdr, hint, Fin.sum_univ_four, lB, rB]; norm_num; split_ifs <;> omega
+  have hbip : (blockGraph n).IsBipartite := ⟨Coloring.mk (Sum.elim (fun _ => 0) fun _ => 1) fun {u v} h => by
+    cases u <;> cases v <;> simp [blockGraph] at h ⊢⟩
+  refine ⟨G, Classical.decRel _, hbip.of_hom ⟨e, fun h => h⟩, ?_, ?_⟩
   · let : Nonempty (Fin (8 * n)) := ⟨⟨0, by omega⟩⟩
-    let first : V := .inl (0, ⟨0, hn⟩)
-    refine le_antisymm ((G.minDegree_le_degree (e.symm first)).trans ?_)
-      (G.le_minDegree_of_forall_le_degree _ ?_)
-    · rw [hDegree, e.apply_symm_apply]
-      simp [first, OMA.blockGraph_degree_left, OMA.leftBase]
-    · intro v
-      rw [hDegree]
-      rcases e v with ⟨b, i⟩ | ⟨b, i⟩ <;>
-        simp only [OMA.blockGraph_degree_left, OMA.blockGraph_degree_right,
-          OMA.leftBase, OMA.rightBase] <;>
-        split_ifs <;> omega
-  · refine OMA.multiplicity_eq_three G (d := n + 1) ?_ (fun d => ?_) <;>
-      rw [hCount, OMA.blockGraph_count] <;> split_ifs <;> omega
+    refine le_antisymm ((G.minDegree_le_degree (e.symm (.inl (0, ⟨0, hn⟩)))).trans <| by
+        rw [hdeg, e.apply_symm_apply, hdl]; simp [lB])
+      (G.le_minDegree_of_forall_le_degree _ fun v => by
+        rw [hdeg]; rcases e v with ⟨b, i⟩ | ⟨b, i⟩ <;> simp only [hdl, hdr, lB, rB] <;> split_ifs <;> omega)
+  · refine mult3 G (d := n + 1) ?_ fun d => ?_ <;> rw [hcnt] <;> split_ifs <;> omega

@@ -18,6 +18,14 @@ private lemma exists_not_mem (A : Finset ℕ) : ∃ n : ℕ, n ∉ A := by
 private lemma mex_not_mem (A : Finset ℕ) : mex A ∉ A :=
   Nat.sInf_mem (exists_not_mem A)
 
+private lemma q2 (q m : ℕ) : (2 * q + 2) * m = 2 * m + 2 * q * m := by ring
+private lemma q3 (q m : ℕ) : (2 * q + 3) * m = 3 * m + 2 * q * m := by ring
+private lemma q5 (q m : ℕ) : (5 + 4 * q) * m = 5 * m + 2 * (2 * q * m) := by ring
+private lemma c2 (q m k : ℕ) : (2 * (q : ℤ) + 2) * (m : ℤ) + (k : ℤ) = (((2 * q + 2) * m + k : ℕ) : ℤ) := by push_cast; ring
+private lemma c3 (q m k : ℕ) : (2 * (q : ℤ) + 3) * (m : ℤ) + (k : ℤ) = (((2 * q + 3) * m + k : ℕ) : ℤ) := by push_cast; ring
+private lemma qz (q m : ℕ) : q = 0 → 2 * q * m = 0 := fun h => by simp [h]
+private lemma qp (q m : ℕ) : q ≠ 0 → 2 * m ≤ 2 * q * m := fun h => by have h1 : 1 ≤ q := Nat.pos_of_ne_zero h; nlinarith
+
 private lemma mex_le_of_not_mem {A : Finset ℕ} {n : ℕ} (hn : n ∉ A) : mex A ≤ n :=
   Nat.sInf_le hn
 
@@ -856,8 +864,8 @@ private lemma blk_mex_B_tail_lo (m k q α pos : ℕ) (hm : 1 ≤ m) (hk1 : 1 ≤
       mex {blkVal m k q α (pos - m),
            blkVal m k q α (pos - ((2 * q + 2) * m + k)),
            blkVal m k q α (pos - ((2 * q + 3) * m + k))} := by
-  have hqm2 : (2 * q + 2) * m = 2 * m + 2 * q * m := by ring
-  have hqm3 : (2 * q + 3) * m = 3 * m + 2 * q * m := by ring
+  have := q2 q m
+  have := q3 q m
   have hαlt : α < m := by omega
   set base := 2 * m - α + 2 * q * m
   set γ := α + k
@@ -904,12 +912,12 @@ private lemma blk_mex_B_tail_hi (m k q α pos : ℕ) (hm : 1 ≤ m) (hk1 : 1 ≤
       mex {blkVal m k q α (pos - m),
            blkVal m k q α (pos - ((2 * q + 2) * m + k)),
            blkVal m k q α (pos - ((2 * q + 3) * m + k))} := by
-  have hqm2 : (2 * q + 2) * m = 2 * m + 2 * q * m := by ring
-  have hqm3 : (2 * q + 3) * m = 3 * m + 2 * q * m := by ring
+  have := q2 q m
+  have := q3 q m
   have hqm4 : (4 + 4 * q) * m = 4 * m + 2 * (2 * q * m) := by ring
-  have hqm5 : (5 + 4 * q) * m = 5 * m + 2 * (2 * q * m) := by ring
-  have hqm_zero : q = 0 → 2 * q * m = 0 := fun h => by simp [h]
-  have hqm_pos : q ≠ 0 → 2 * m ≤ 2 * q * m := fun h => by have h1 : 1 ≤ q := Nat.pos_of_ne_zero h; nlinarith
+  have := q5 q m
+  have hqm_zero := qz q m
+  have hqm_pos := qp q m
   have h2q1m : (2 * q - 1) * m = 2 * q * m - m := by rw [Nat.sub_mul, Nat.one_mul]
   have hαlt : α < m := by omega
   set base := 2 * m - α + 2 * q * m
@@ -965,10 +973,10 @@ private lemma blk_mex_C_tail_lo (m k q α pos : ℕ) (hm : 1 ≤ m) (hk1 : 1 ≤
       mex {blkVal m k q α (pos - m),
            blkVal m k q α (pos - ((2 * q + 2) * m + k)),
            blkVal m k q α (pos - ((2 * q + 3) * m + k))} := by
-  have hqm2 : (2 * q + 2) * m = 2 * m + 2 * q * m := by ring
-  have hqm3 : (2 * q + 3) * m = 3 * m + 2 * q * m := by ring
-  have hqm_zero : q = 0 → 2 * q * m = 0 := fun h => by simp [h]
-  have hqm_pos : q ≠ 0 → 2 * m ≤ 2 * q * m := fun h => by have h1 : 1 ≤ q := Nat.pos_of_ne_zero h; nlinarith
+  have := q2 q m
+  have := q3 q m
+  have hqm_zero := qz q m
+  have hqm_pos := qp q m
   set base := 2 * m - α + 2 * q * m
   set β := α + k - m
   set t := pos - base
@@ -1022,11 +1030,11 @@ private lemma blk_mex_C_tail_hi (m k q α pos : ℕ) (hm : 1 ≤ m) (hk1 : 1 ≤
       mex {blkVal m k q α (pos - m),
            blkVal m k q α (pos - ((2 * q + 2) * m + k)),
            blkVal m k q α (pos - ((2 * q + 3) * m + k))} := by
-  have hqm2 : (2 * q + 2) * m = 2 * m + 2 * q * m := by ring
-  have hqm3 : (2 * q + 3) * m = 3 * m + 2 * q * m := by ring
-  have hqm5 : (5 + 4 * q) * m = 5 * m + 2 * (2 * q * m) := by ring
-  have hqm_zero : q = 0 → 2 * q * m = 0 := fun h => by simp [h]
-  have hqm_pos : q ≠ 0 → 2 * m ≤ 2 * q * m := fun h => by have h1 : 1 ≤ q := Nat.pos_of_ne_zero h; nlinarith
+  have := q2 q m
+  have := q3 q m
+  have := q5 q m
+  have hqm_zero := qz q m
+  have hqm_pos := qp q m
   have h2q1m : (2 * q - 1) * m = 2 * q * m - m := by rw [Nat.sub_mul, Nat.one_mul]
   have hL : blkLen m k q α = (5 + 4 * q) * m + 2 * k := by unfold blkLen; rw [if_neg (by omega)]
   set base := 2 * m - α + 2 * q * m
@@ -1161,10 +1169,10 @@ private lemma blk_mex_head_ins12_B_sink (m k q α_prev : ℕ) (isSink : Bool)
       mex {blkEval m k q α_prev isSink (pos - m),
            blkEval m k q α_prev isSink (pos - ((2 * q + 2) * m + k)),
            blkEval m k q α_prev isSink (pos - ((2 * q + 3) * m + k))} := by
-  have hqm2 : (2 * q + 2) * m = 2 * m + 2 * q * m := by ring
-  have hqm3 : (2 * q + 3) * m = 3 * m + 2 * q * m := by ring
-  have hs2z : (2 * (q : ℤ) + 2) * (m : ℤ) + (k : ℤ) = (((2 * q + 2) * m + k : ℕ) : ℤ) := by push_cast; ring
-  have hs3z : (2 * (q : ℤ) + 3) * (m : ℤ) + (k : ℤ) = (((2 * q + 3) * m + k : ℕ) : ℤ) := by push_cast; ring
+  have := q2 q m
+  have := q3 q m
+  have hs2z := c2 q m k
+  have hs3z := c3 q m k
   have hα0 : (α_prev + k) % m = 0 := by rw [hSink hs, Nat.sub_add_cancel (by omega), Nat.mod_self]
   rw [hs2z, hs3z,
       blkEval_ins12_v0 m k q α_prev isSink hm pos hlo hhi,
@@ -1188,11 +1196,11 @@ private lemma blk_mex_head_ins12_B_lt (m k q α_prev : ℕ) (isSink : Bool)
            blkEval m k q α_prev isSink (pos - ((2 * q + 3) * m + k))} := by
   have hprev_le : α_prev ≤ m - k := le_of_lt hprev_lt
   set α := (α_prev + k) % m
-  have hqm2 : (2 * q + 2) * m = 2 * m + 2 * q * m := by ring
-  have hqm3 : (2 * q + 3) * m = 3 * m + 2 * q * m := by ring
+  have := q2 q m
+  have := q3 q m
   have hqm4 : (4 + 4 * q) * m = 4 * m + 2 * (2 * q * m) := by ring
-  have hs2z : (2 * (q : ℤ) + 2) * (m : ℤ) + (k : ℤ) = (((2 * q + 2) * m + k : ℕ) : ℤ) := by push_cast; ring
-  have hs3z : (2 * (q : ℤ) + 3) * (m : ℤ) + (k : ℤ) = (((2 * q + 3) * m + k : ℕ) : ℤ) := by push_cast; ring
+  have hs2z := c2 q m k
+  have hs3z := c3 q m k
   have hαeq : α = α_prev + k := Nat.mod_eq_of_lt (by omega)
   have hLp : blkLen m k q α_prev = (4 + 4 * q) * m + 2 * k := by unfold blkLen; rw [if_pos hprev_lt]
   set u := pos - (2 * m - α)
@@ -1238,13 +1246,13 @@ private lemma blk_mex_head_ins12_B_eq (m k q α_prev : ℕ) (isSink : Bool)
            blkEval m k q α_prev isSink (pos - ((2 * q + 3) * m + k))} := by
   have hprev_le : α_prev ≤ m - k := le_of_eq hprev_eq
   set α := (α_prev + k) % m
-  have hqm2 : (2 * q + 2) * m = 2 * m + 2 * q * m := by ring
-  have hqm3 : (2 * q + 3) * m = 3 * m + 2 * q * m := by ring
-  have hqm5 : (5 + 4 * q) * m = 5 * m + 2 * (2 * q * m) := by ring
-  have hs2z : (2 * (q : ℤ) + 2) * (m : ℤ) + (k : ℤ) = (((2 * q + 2) * m + k : ℕ) : ℤ) := by push_cast; ring
-  have hs3z : (2 * (q : ℤ) + 3) * (m : ℤ) + (k : ℤ) = (((2 * q + 3) * m + k : ℕ) : ℤ) := by push_cast; ring
+  have := q2 q m
+  have := q3 q m
+  have := q5 q m
+  have hs2z := c2 q m k
+  have hs3z := c3 q m k
   have hα0 : α = 0 := by dsimp only [α]; rw [hprev_eq, Nat.sub_add_cancel (by omega), Nat.mod_self]
-  have hLp : blkLen m k q α_prev = (5 + 4 * q) * m + 2 * k := by unfold blkLen; rw [if_neg (by omega)]
+  have hLp : blkLen m k q α_prev = (5 + 4 * q) * m + 2 * k := if_neg (by omega)
   set u := pos - (2 * m - α)
   have h30_band : ∀ z : ℕ, z < 2 * q * m + 2 * m →
       blkVal m k q α_prev (2 * m - α_prev + 2 * q * m + (2 * m + k + z)) =
@@ -1291,12 +1299,12 @@ private lemma blkEval_ins12_C_v2 (m k q α_prev : ℕ) (isSink : Bool)
       let u := pos - (2 * m - (α_prev + k) % m)
       if u < k then 0 else if ((u - k) / m) % 2 = 0 then 3 else 0 := by
   set α := (α_prev + k) % m
-  have hqm2 : (2 * q + 2) * m = 2 * m + 2 * q * m := by ring
-  have hqm3 : (2 * q + 3) * m = 3 * m + 2 * q * m := by ring
-  have hqm5 : (5 + 4 * q) * m = 5 * m + 2 * (2 * q * m) := by ring
+  have := q2 q m
+  have := q3 q m
+  have := q5 q m
   have hαeq : α = α_prev + k - m := by
     dsimp only [α]; rw [Nat.mod_eq_sub_mod (by omega), Nat.mod_eq_of_lt (by omega)]
-  have hLp : blkLen m k q α_prev = (5 + 4 * q) * m + 2 * k := by unfold blkLen; rw [if_neg (by omega)]
+  have hLp : blkLen m k q α_prev = (5 + 4 * q) * m + 2 * k := if_neg (by omega)
   set u := pos - (2 * m - α)
   dsimp only
   rw [blkEval_sub_prev _ _ _ _ _ _ _ hm hk1 (by omega) (by omega) hs, hLp]
@@ -1314,11 +1322,11 @@ private lemma blkEval_ins12_C_v3 (m k q α_prev : ℕ) (isSink : Bool)
       let u := pos - (2 * m - α)
       if u < α then 2 else if u < k then 3 else if u < m + k then 0 else if ((u - k - m) / m) % 2 = 0 then 3 else 0 := by
   set α := (α_prev + k) % m
-  have hqm3 : (2 * q + 3) * m = 3 * m + 2 * q * m := by ring
-  have hqm5 : (5 + 4 * q) * m = 5 * m + 2 * (2 * q * m) := by ring
+  have := q3 q m
+  have := q5 q m
   have hαeq : α = α_prev + k - m := by
     dsimp only [α]; rw [Nat.mod_eq_sub_mod (by omega), Nat.mod_eq_of_lt (by omega)]
-  have hLp : blkLen m k q α_prev = (5 + 4 * q) * m + 2 * k := by unfold blkLen; rw [if_neg (by omega)]
+  have hLp : blkLen m k q α_prev = (5 + 4 * q) * m + 2 * k := if_neg (by omega)
   set u := pos - (2 * m - α)
   dsimp only
   rw [blkEval_sub_prev _ _ _ _ _ _ _ hm hk1 (by omega) le_rfl hs, hLp]
@@ -1342,8 +1350,8 @@ private lemma blk_mex_head_ins12_C (m k q α_prev : ℕ) (isSink : Bool)
            blkEval m k q α_prev isSink (pos - ((2 * q + 2) * m + k)),
            blkEval m k q α_prev isSink (pos - ((2 * q + 3) * m + k))} := by
   have hs : isSink ≠ true := fun h => by have := hSink h; omega
-  have hs2z : (2 * (q : ℤ) + 2) * (m : ℤ) + (k : ℤ) = (((2 * q + 2) * m + k : ℕ) : ℤ) := by push_cast; ring
-  have hs3z : (2 * (q : ℤ) + 3) * (m : ℤ) + (k : ℤ) = (((2 * q + 3) * m + k : ℕ) : ℤ) := by push_cast; ring
+  have hs2z := c2 q m k
+  have hs3z := c3 q m k
   set α := (α_prev + k) % m
   have hαeq : α = α_prev + k - m := by
     dsimp only [α]; rw [Nat.mod_eq_sub_mod (by omega), Nat.mod_eq_of_lt (by omega)]
@@ -1404,10 +1412,10 @@ private lemma blk_mex_head_A_B_sink (m k q α_prev : ℕ) (isSink : Bool)
       mex {blkEval m k q α_prev isSink (pos - m),
            blkEval m k q α_prev isSink (pos - ((2 * q + 2) * m + k)),
            blkEval m k q α_prev isSink (pos - ((2 * q + 3) * m + k))} := by
-  have hqm2 : (2 * q + 2) * m = 2 * m + 2 * q * m := by ring
-  have hqm3 : (2 * q + 3) * m = 3 * m + 2 * q * m := by ring
-  have hs2z : (2 * (q : ℤ) + 2) * (m : ℤ) + (k : ℤ) = (((2 * q + 2) * m + k : ℕ) : ℤ) := by push_cast; ring
-  have hs3z : (2 * (q : ℤ) + 3) * (m : ℤ) + (k : ℤ) = (((2 * q + 3) * m + k : ℕ) : ℤ) := by push_cast; ring
+  have := q2 q m
+  have := q3 q m
+  have hs2z := c2 q m k
+  have hs3z := c3 q m k
   have hα0 : (α_prev + k) % m = 0 := by rw [hSink hs, Nat.sub_add_cancel (by omega), Nat.mod_self]
   rw [hs2z, hs3z,
       blkEval_A_v0 m k q α_prev isSink pos hpos,
@@ -1431,14 +1439,14 @@ private lemma blk_mex_head_A_B_lt (m k q α_prev : ℕ) (isSink : Bool)
            blkEval m k q α_prev isSink (pos - ((2 * q + 3) * m + k))} := by
   have hprev_le : α_prev ≤ m - k := le_of_lt hprev_lt
   set α := (α_prev + k) % m
-  have hqm2 : (2 * q + 2) * m = 2 * m + 2 * q * m := by ring
-  have hqm3 : (2 * q + 3) * m = 3 * m + 2 * q * m := by ring
+  have := q2 q m
+  have := q3 q m
   have hqm4 : (4 + 4 * q) * m = 4 * m + 2 * (2 * q * m) := by ring
-  have hqm_zero : q = 0 → 2 * q * m = 0 := fun h => by simp [h]
-  have hqm_pos : q ≠ 0 → 2 * m ≤ 2 * q * m := fun h => by have h1 : 1 ≤ q := Nat.pos_of_ne_zero h; nlinarith
+  have hqm_zero := qz q m
+  have hqm_pos := qp q m
   have h2q1m : (2 * q - 1) * m = 2 * q * m - m := by rw [Nat.sub_mul, Nat.one_mul]
-  have hs2z : (2 * (q : ℤ) + 2) * (m : ℤ) + (k : ℤ) = (((2 * q + 2) * m + k : ℕ) : ℤ) := by push_cast; ring
-  have hs3z : (2 * (q : ℤ) + 3) * (m : ℤ) + (k : ℤ) = (((2 * q + 3) * m + k : ℕ) : ℤ) := by push_cast; ring
+  have hs2z := c2 q m k
+  have hs3z := c3 q m k
   have hαeq : α = α_prev + k := Nat.mod_eq_of_lt (by omega)
   have hLp : blkLen m k q α_prev = (4 + 4 * q) * m + 2 * k := by unfold blkLen; rw [if_pos hprev_lt]
   rw [hs2z, hs3z, blkEval_A_v0 m k q α_prev isSink pos hpos]
@@ -1494,12 +1502,12 @@ private lemma blkEval_A_B_eq_lo_v2 (m k q α_prev : ℕ) (isSink : Bool)
     (pos : ℕ) (hp1 : pos < m) :
     blkEval m k q α_prev isSink ((pos : ℤ) - (((2 * q + 2) * m + k : ℕ) : ℤ)) ≠ 1 := by
   have hprev_le : α_prev ≤ m - k := le_of_eq hprev_eq
-  have hqm2 : (2 * q + 2) * m = 2 * m + 2 * q * m := by ring
-  have hqm3 : (2 * q + 3) * m = 3 * m + 2 * q * m := by ring
-  have hqm5 : (5 + 4 * q) * m = 5 * m + 2 * (2 * q * m) := by ring
-  have hqm_zero : q = 0 → 2 * q * m = 0 := fun h => by simp [h]
-  have hqm_pos : q ≠ 0 → 2 * m ≤ 2 * q * m := fun h => by have h1 : 1 ≤ q := Nat.pos_of_ne_zero h; nlinarith
-  have hLp : blkLen m k q α_prev = (5 + 4 * q) * m + 2 * k := by unfold blkLen; rw [if_neg (by omega)]
+  have := q2 q m
+  have := q3 q m
+  have := q5 q m
+  have hqm_zero := qz q m
+  have hqm_pos := qp q m
+  have hLp : blkLen m k q α_prev = (5 + 4 * q) * m + 2 * k := if_neg (by omega)
   rw [blkEval_sub_prev _ _ _ _ _ _ _ hm hk1 (by omega) (by omega) hs, hLp]
   by_cases hpk : pos < k
   · rw [blkVal_B4 m k q α_prev _ hprev_le (by omega) (by omega) (by omega)]; omega
@@ -1517,13 +1525,13 @@ private lemma blk_mex_head_A_B_eq_lo (m k q α_prev : ℕ) (isSink : Bool)
            blkEval m k q α_prev isSink (pos - ((2 * q + 3) * m + k))} := by
   have hprev_le : α_prev ≤ m - k := le_of_eq hprev_eq
   set α := (α_prev + k) % m
-  have hqm2 : (2 * q + 2) * m = 2 * m + 2 * q * m := by ring
-  have hqm3 : (2 * q + 3) * m = 3 * m + 2 * q * m := by ring
-  have hqm5 : (5 + 4 * q) * m = 5 * m + 2 * (2 * q * m) := by ring
-  have hs2z : (2 * (q : ℤ) + 2) * (m : ℤ) + (k : ℤ) = (((2 * q + 2) * m + k : ℕ) : ℤ) := by push_cast; ring
-  have hs3z : (2 * (q : ℤ) + 3) * (m : ℤ) + (k : ℤ) = (((2 * q + 3) * m + k : ℕ) : ℤ) := by push_cast; ring
+  have := q2 q m
+  have := q3 q m
+  have := q5 q m
+  have hs2z := c2 q m k
+  have hs3z := c3 q m k
   have hα0 : α = 0 := by dsimp only [α]; rw [hprev_eq, Nat.sub_add_cancel (by omega), Nat.mod_self]
-  have hLp : blkLen m k q α_prev = (5 + 4 * q) * m + 2 * k := by unfold blkLen; rw [if_neg (by omega)]
+  have hLp : blkLen m k q α_prev = (5 + 4 * q) * m + 2 * k := if_neg (by omega)
   rw [hs2z, hs3z, blkEval_A_v0 m k q α_prev isSink pos (by omega), show (α_prev + k) % m = α from rfl, hα0, Nat.sub_zero,
       if_pos hp1,
       show blkEval m k q α_prev isSink ((pos : ℤ) - (m : ℤ)) = 0 by
@@ -1542,12 +1550,12 @@ private lemma blkEval_A_B_eq_hi_1_v2 (m k q α_prev : ℕ) (isSink : Bool)
     (pos : ℕ) (hp1 : ¬ pos < m) (hpk : pos < m + k) :
     blkEval m k q α_prev isSink ((pos : ℤ) - (((2 * q + 2) * m + k : ℕ) : ℤ)) = 3 := by
   have hprev_le : α_prev ≤ m - k := le_of_eq hprev_eq
-  have hqm2 : (2 * q + 2) * m = 2 * m + 2 * q * m := by ring
-  have hqm3 : (2 * q + 3) * m = 3 * m + 2 * q * m := by ring
-  have hqm5 : (5 + 4 * q) * m = 5 * m + 2 * (2 * q * m) := by ring
-  have hqm_zero : q = 0 → 2 * q * m = 0 := fun h => by simp [h]
-  have hqm_pos : q ≠ 0 → 2 * m ≤ 2 * q * m := fun h => by have h1 : 1 ≤ q := Nat.pos_of_ne_zero h; nlinarith
-  have hLp : blkLen m k q α_prev = (5 + 4 * q) * m + 2 * k := by unfold blkLen; rw [if_neg (by omega)]
+  have := q2 q m
+  have := q3 q m
+  have := q5 q m
+  have hqm_zero := qz q m
+  have hqm_pos := qp q m
+  have hLp : blkLen m k q α_prev = (5 + 4 * q) * m + 2 * k := if_neg (by omega)
   rw [blkEval_sub_prev _ _ _ _ _ _ _ hm hk1 (by omega) (by omega) hs, hLp]
   by_cases hq0 : q = 0
   · have := hqm_zero hq0; exact blkVal_B5 m k q α_prev _ hprev_le (by omega) (by omega) (by omega)
@@ -1565,12 +1573,12 @@ private lemma blk_mex_head_A_B_eq_hi_1 (m k q α_prev : ℕ) (isSink : Bool)
            blkEval m k q α_prev isSink (pos - ((2 * q + 3) * m + k))} := by
   have hprev_le : α_prev ≤ m - k := le_of_eq hprev_eq
   set α := (α_prev + k) % m
-  have hqm3 : (2 * q + 3) * m = 3 * m + 2 * q * m := by ring
-  have hqm5 : (5 + 4 * q) * m = 5 * m + 2 * (2 * q * m) := by ring
-  have hs2z : (2 * (q : ℤ) + 2) * (m : ℤ) + (k : ℤ) = (((2 * q + 2) * m + k : ℕ) : ℤ) := by push_cast; ring
-  have hs3z : (2 * (q : ℤ) + 3) * (m : ℤ) + (k : ℤ) = (((2 * q + 3) * m + k : ℕ) : ℤ) := by push_cast; ring
+  have := q3 q m
+  have := q5 q m
+  have hs2z := c2 q m k
+  have hs3z := c3 q m k
   have hα0 : α = 0 := by dsimp only [α]; rw [hprev_eq, Nat.sub_add_cancel (by omega), Nat.mod_self]
-  have hLp : blkLen m k q α_prev = (5 + 4 * q) * m + 2 * k := by unfold blkLen; rw [if_neg (by omega)]
+  have hLp : blkLen m k q α_prev = (5 + 4 * q) * m + 2 * k := if_neg (by omega)
   rw [hs2z, hs3z, blkEval_A_v0 m k q α_prev isSink pos (by omega), show (α_prev + k) % m = α from rfl, hα0, Nat.sub_zero,
       if_neg hp1, if_neg hp1,
       show blkEval m k q α_prev isSink ((pos : ℤ) - (m : ℤ)) = 1 by
@@ -1587,11 +1595,11 @@ private lemma blkEval_A_B_eq_hi_2_v3 (m k q α_prev : ℕ) (isSink : Bool)
     (pos : ℕ) (hpk : ¬ pos < m + k) (hpos : pos < 2 * m) :
     blkEval m k q α_prev isSink ((pos : ℤ) - (((2 * q + 3) * m + k : ℕ) : ℤ)) = 3 := by
   have hprev_le : α_prev ≤ m - k := le_of_eq hprev_eq
-  have hqm3 : (2 * q + 3) * m = 3 * m + 2 * q * m := by ring
-  have hqm5 : (5 + 4 * q) * m = 5 * m + 2 * (2 * q * m) := by ring
-  have hqm_zero : q = 0 → 2 * q * m = 0 := fun h => by simp [h]
-  have hqm_pos : q ≠ 0 → 2 * m ≤ 2 * q * m := fun h => by have h1 : 1 ≤ q := Nat.pos_of_ne_zero h; nlinarith
-  have hLp : blkLen m k q α_prev = (5 + 4 * q) * m + 2 * k := by unfold blkLen; rw [if_neg (by omega)]
+  have := q3 q m
+  have := q5 q m
+  have hqm_zero := qz q m
+  have hqm_pos := qp q m
+  have hLp : blkLen m k q α_prev = (5 + 4 * q) * m + 2 * k := if_neg (by omega)
   rw [blkEval_sub_prev _ _ _ _ _ _ _ hm hk1 (by omega) le_rfl hs, hLp]
   by_cases hq0 : q = 0
   · have := hqm_zero hq0; exact blkVal_B5 m k q α_prev _ hprev_le (by omega) (by omega) (by omega)
@@ -1605,12 +1613,12 @@ private lemma blkEval_A_B_eq_hi_2_v2 (m k q α_prev : ℕ) (isSink : Bool)
     (pos : ℕ) (hpk : ¬ pos < m + k) (hpos : pos < 2 * m) :
     blkEval m k q α_prev isSink ((pos : ℤ) - (((2 * q + 2) * m + k : ℕ) : ℤ)) = 0 := by
   have hprev_le : α_prev ≤ m - k := le_of_eq hprev_eq
-  have hqm2 : (2 * q + 2) * m = 2 * m + 2 * q * m := by ring
-  have hqm3 : (2 * q + 3) * m = 3 * m + 2 * q * m := by ring
-  have hqm5 : (5 + 4 * q) * m = 5 * m + 2 * (2 * q * m) := by ring
-  have hqm_zero : q = 0 → 2 * q * m = 0 := fun h => by simp [h]
-  have hqm_pos : q ≠ 0 → 2 * m ≤ 2 * q * m := fun h => by have h1 : 1 ≤ q := Nat.pos_of_ne_zero h; nlinarith
-  have hLp : blkLen m k q α_prev = (5 + 4 * q) * m + 2 * k := by unfold blkLen; rw [if_neg (by omega)]
+  have := q2 q m
+  have := q3 q m
+  have := q5 q m
+  have hqm_zero := qz q m
+  have hqm_pos := qp q m
+  have hLp : blkLen m k q α_prev = (5 + 4 * q) * m + 2 * k := if_neg (by omega)
   rw [blkEval_sub_prev _ _ _ _ _ _ _ hm hk1 (by omega) (by omega) hs, hLp]
   by_cases hq0 : q = 0
   · have := hqm_zero hq0; exact blkVal_BZ m k q α_prev _ hprev_le (by omega) (by omega)
@@ -1627,8 +1635,8 @@ private lemma blk_mex_head_A_B_eq_hi_2 (m k q α_prev : ℕ) (isSink : Bool)
            blkEval m k q α_prev isSink (pos - ((2 * q + 2) * m + k)),
            blkEval m k q α_prev isSink (pos - ((2 * q + 3) * m + k))} := by
   set α := (α_prev + k) % m
-  have hs2z : (2 * (q : ℤ) + 2) * (m : ℤ) + (k : ℤ) = (((2 * q + 2) * m + k : ℕ) : ℤ) := by push_cast; ring
-  have hs3z : (2 * (q : ℤ) + 3) * (m : ℤ) + (k : ℤ) = (((2 * q + 3) * m + k : ℕ) : ℤ) := by push_cast; ring
+  have hs2z := c2 q m k
+  have hs3z := c3 q m k
   have hα0 : α = 0 := by dsimp only [α]; rw [hprev_eq, Nat.sub_add_cancel (by omega), Nat.mod_self]
   rw [hs2z, hs3z, blkEval_A_v0 m k q α_prev isSink pos hpos, show (α_prev + k) % m = α from rfl, hα0, Nat.sub_zero,
       if_neg hp1, if_neg hp1,
@@ -1668,14 +1676,14 @@ private lemma blkEval_A_C_lo_v1 (m k q α_prev : ℕ) (isSink : Bool)
     (pos : ℕ) (hp1 : pos < m - (α_prev + k) % m) :
     blkEval m k q α_prev isSink ((pos : ℤ) - (m : ℤ)) = 0 := by
   set α := (α_prev + k) % m
-  have hqm3 : (2 * q + 3) * m = 3 * m + 2 * q * m := by ring
-  have hqm5 : (5 + 4 * q) * m = 5 * m + 2 * (2 * q * m) := by ring
-  have hqm_zero : q = 0 → 2 * q * m = 0 := fun h => by simp [h]
-  have hqm_pos : q ≠ 0 → 2 * m ≤ 2 * q * m := fun h => by have h1 : 1 ≤ q := Nat.pos_of_ne_zero h; nlinarith
+  have := q3 q m
+  have := q5 q m
+  have hqm_zero := qz q m
+  have hqm_pos := qp q m
   have h2q1m : (2 * q - 1) * m = 2 * q * m - m := by rw [Nat.sub_mul, Nat.one_mul]
   have hαeq : α = α_prev + k - m := by
     dsimp only [α]; rw [Nat.mod_eq_sub_mod (by omega), Nat.mod_eq_of_lt (by omega)]
-  have hLp : blkLen m k q α_prev = (5 + 4 * q) * m + 2 * k := by unfold blkLen; rw [if_neg (by omega)]
+  have hLp : blkLen m k q α_prev = (5 + 4 * q) * m + 2 * k := if_neg (by omega)
   rw [blkEval_sub_prev _ _ _ _ _ _ _ hm hk1 (by omega) (by omega) hs, hLp]
   by_cases hq0 : q = 0
   · have := hqm_zero hq0; exact blkVal_C8 m k q α_prev _ hαp hkm hprev_gt (by omega) (by omega) (by omega)
@@ -1693,14 +1701,14 @@ private lemma blk_mex_head_A_C_lo (m k q α_prev : ℕ) (isSink : Bool)
            blkEval m k q α_prev isSink (pos - ((2 * q + 2) * m + k)),
            blkEval m k q α_prev isSink (pos - ((2 * q + 3) * m + k))} := by
   set α := (α_prev + k) % m
-  have hqm2 : (2 * q + 2) * m = 2 * m + 2 * q * m := by ring
-  have hqm3 : (2 * q + 3) * m = 3 * m + 2 * q * m := by ring
-  have hqm5 : (5 + 4 * q) * m = 5 * m + 2 * (2 * q * m) := by ring
-  have hs2z : (2 * (q : ℤ) + 2) * (m : ℤ) + (k : ℤ) = (((2 * q + 2) * m + k : ℕ) : ℤ) := by push_cast; ring
-  have hs3z : (2 * (q : ℤ) + 3) * (m : ℤ) + (k : ℤ) = (((2 * q + 3) * m + k : ℕ) : ℤ) := by push_cast; ring
+  have := q2 q m
+  have := q3 q m
+  have := q5 q m
+  have hs2z := c2 q m k
+  have hs3z := c3 q m k
   have hαeq : α = α_prev + k - m := by
     dsimp only [α]; rw [Nat.mod_eq_sub_mod (by omega), Nat.mod_eq_of_lt (by omega)]
-  have hLp : blkLen m k q α_prev = (5 + 4 * q) * m + 2 * k := by unfold blkLen; rw [if_neg (by omega)]
+  have hLp : blkLen m k q α_prev = (5 + 4 * q) * m + 2 * k := if_neg (by omega)
   rw [hs2z, hs3z, blkEval_A_v0 m k q α_prev isSink pos (by omega), if_pos hp1,
       blkEval_A_C_lo_v1 m k q α_prev isSink hm hk1 hkm hαp hprev_gt hs pos hp1,
       show blkEval m k q α_prev isSink ((pos : ℤ) - (((2 * q + 3) * m + k : ℕ) : ℤ)) = 2 by
@@ -1723,14 +1731,14 @@ private lemma blk_mex_head_A_C_hi (m k q α_prev : ℕ) (isSink : Bool)
            blkEval m k q α_prev isSink (pos - ((2 * q + 2) * m + k)),
            blkEval m k q α_prev isSink (pos - ((2 * q + 3) * m + k))} := by
   set α := (α_prev + k) % m
-  have hqm2 : (2 * q + 2) * m = 2 * m + 2 * q * m := by ring
-  have hqm3 : (2 * q + 3) * m = 3 * m + 2 * q * m := by ring
-  have hqm5 : (5 + 4 * q) * m = 5 * m + 2 * (2 * q * m) := by ring
-  have hs2z : (2 * (q : ℤ) + 2) * (m : ℤ) + (k : ℤ) = (((2 * q + 2) * m + k : ℕ) : ℤ) := by push_cast; ring
-  have hs3z : (2 * (q : ℤ) + 3) * (m : ℤ) + (k : ℤ) = (((2 * q + 3) * m + k : ℕ) : ℤ) := by push_cast; ring
+  have := q2 q m
+  have := q3 q m
+  have := q5 q m
+  have hs2z := c2 q m k
+  have hs3z := c3 q m k
   have hαeq : α = α_prev + k - m := by
     dsimp only [α]; rw [Nat.mod_eq_sub_mod (by omega), Nat.mod_eq_of_lt (by omega)]
-  have hLp : blkLen m k q α_prev = (5 + 4 * q) * m + 2 * k := by unfold blkLen; rw [if_neg (by omega)]
+  have hLp : blkLen m k q α_prev = (5 + 4 * q) * m + 2 * k := if_neg (by omega)
   rw [hs2z, hs3z, blkEval_A_v0 m k q α_prev isSink pos hpos, if_neg hp1]
   by_cases hp2 : pos < m
   · rw [if_pos hp2,
@@ -1789,8 +1797,8 @@ private lemma blkVal_prev_tail_B_short (m k q α_prev w : ℕ)
       else if q = 0 then (if w ≤ m + k then 0 else 2)
       else (if w ≤ m + (α_prev + k) then 0 else 3) := by
   have hqm4 : (4 + 4 * q) * m = 4 * m + 2 * (2 * q * m) := by ring
-  have hqm_zero : q = 0 → 2 * q * m = 0 := fun h => by simp [h]
-  have hqm_pos : q ≠ 0 → 2 * m ≤ 2 * q * m := fun h => by have h1 : 1 ≤ q := Nat.pos_of_ne_zero h; nlinarith
+  have hqm_zero := qz q m
+  have hqm_pos := qp q m
   have h2q1m : (2 * q - 1) * m = 2 * q * m - m := by rw [Nat.sub_mul, Nat.one_mul]
   have h2q2m : (2 * q - 2) * m = 2 * q * m - 2 * m := by rw [Nat.sub_mul]
   have hLp : blkLen m k q α_prev = (4 + 4 * q) * m + 2 * k := by unfold blkLen; rw [if_pos hprev_lt]
@@ -1821,12 +1829,12 @@ private lemma blkVal_prev_tail_C (m k q α_prev w : ℕ)
       else if w ≤ m + (α_prev + k - m) then 0
       else if q = 0 ∧ m + k < w then 2
       else 3 := by
-  have hqm5 : (5 + 4 * q) * m = 5 * m + 2 * (2 * q * m) := by ring
-  have hqm_zero : q = 0 → 2 * q * m = 0 := fun h => by simp [h]
-  have hqm_pos : q ≠ 0 → 2 * m ≤ 2 * q * m := fun h => by have h1 : 1 ≤ q := Nat.pos_of_ne_zero h; nlinarith
+  have := q5 q m
+  have hqm_zero := qz q m
+  have hqm_pos := qp q m
   have h2q1m : (2 * q - 1) * m = 2 * q * m - m := by rw [Nat.sub_mul, Nat.one_mul]
   have h2q2m : (2 * q - 2) * m = 2 * q * m - 2 * m := by rw [Nat.sub_mul]
-  have hLp : blkLen m k q α_prev = (5 + 4 * q) * m + 2 * k := by unfold blkLen; rw [if_neg (by omega)]
+  have hLp : blkLen m k q α_prev = (5 + 4 * q) * m + 2 * k := if_neg (by omega)
   rw [hLp]
   by_cases h1 : w ≤ α_prev + k - m
   · rw [if_pos h1, blkVal_C9 m k q α_prev _ hαp hkm hprev_gt (by omega) (by omega)]
@@ -1858,7 +1866,7 @@ private lemma blkEval_B123_v0 (m k q α_prev : ℕ) (isSink : Bool)
       let t := pos - (2 * m - α + 2 * q * m)
       if t < α + k then 1 else if t < m then 3 else 2 := by
   set α := (α_prev + k) % m
-  have hqm3 : (2 * q + 3) * m = 3 * m + 2 * q * m := by ring
+  have := q3 q m
   have hαlt : α < m := Nat.mod_lt _ (by omega)
   set t := pos - (2 * m - α + 2 * q * m)
   dsimp only; rw [blkEval_nat]
@@ -1877,9 +1885,9 @@ private lemma blkEval_B123_v1 (m k q α_prev : ℕ) (isSink : Bool)
       let t := pos - (2 * m - α + 2 * q * m)
       if t < α + k then (if q = 0 ∧ t < α then 0 else 2) else if t < m then 2 else 1 := by
   set α := (α_prev + k) % m
-  have hqm3 : (2 * q + 3) * m = 3 * m + 2 * q * m := by ring
-  have hqm_zero : q = 0 → 2 * q * m = 0 := fun h => by simp [h]
-  have hqm_pos : q ≠ 0 → 2 * m ≤ 2 * q * m := fun h => by have h1 : 1 ≤ q := Nat.pos_of_ne_zero h; nlinarith
+  have := q3 q m
+  have hqm_zero := qz q m
+  have hqm_pos := qp q m
   have h2q1m : (2 * q - 1) * m = 2 * q * m - m := by rw [Nat.sub_mul, Nat.one_mul]
   have hαlt : α < m := Nat.mod_lt _ (by omega)
   set t := pos - (2 * m - α + 2 * q * m)
@@ -1903,8 +1911,8 @@ private lemma blkEval_v2_ge (m k q α_prev : ℕ) (isSink : Bool)
       let t := pos - (2 * m - α + 2 * q * m)
       if t < m + k then 1 else 0 := by
   set α := (α_prev + k) % m
-  have hqm2 : (2 * q + 2) * m = 2 * m + 2 * q * m := by ring
-  have hqm3 : (2 * q + 3) * m = 3 * m + 2 * q * m := by ring
+  have := q2 q m
+  have := q3 q m
   have hαlt : α < m := Nat.mod_lt _ (by omega)
   set t := pos - (2 * m - α + 2 * q * m)
   dsimp only; rw [blkEval_sub_nonneg _ _ _ _ _ _ _ hge]
@@ -1921,10 +1929,10 @@ private lemma blk_mex_head_B123_sink (m k q α_prev : ℕ) (isSink : Bool)
       mex {blkEval m k q α_prev isSink (pos - m),
            blkEval m k q α_prev isSink (pos - ((2 * q + 2) * m + k)),
            blkEval m k q α_prev isSink (pos - ((2 * q + 3) * m + k))} := by
-  have hqm2 : (2 * q + 2) * m = 2 * m + 2 * q * m := by ring
-  have hqm3 : (2 * q + 3) * m = 3 * m + 2 * q * m := by ring
-  have hs2z : (2 * (q : ℤ) + 2) * (m : ℤ) + (k : ℤ) = (((2 * q + 2) * m + k : ℕ) : ℤ) := by push_cast; ring
-  have hs3z : (2 * (q : ℤ) + 3) * (m : ℤ) + (k : ℤ) = (((2 * q + 3) * m + k : ℕ) : ℤ) := by push_cast; ring
+  have := q2 q m
+  have := q3 q m
+  have hs2z := c2 q m k
+  have hs3z := c3 q m k
   have hα0 : (α_prev + k) % m = 0 := by rw [hSink hs, Nat.sub_add_cancel (by omega), Nat.mod_self]
   set t := pos - (2 * m - (α_prev + k) % m + 2 * q * m)
   rw [hs2z, hs3z,
@@ -1950,10 +1958,10 @@ private lemma blk_mex_head_B123_B_lt (m k q α_prev : ℕ) (isSink : Bool)
            blkEval m k q α_prev isSink (pos - ((2 * q + 2) * m + k)),
            blkEval m k q α_prev isSink (pos - ((2 * q + 3) * m + k))} := by
   set α := (α_prev + k) % m
-  have hqm2 : (2 * q + 2) * m = 2 * m + 2 * q * m := by ring
-  have hqm3 : (2 * q + 3) * m = 3 * m + 2 * q * m := by ring
-  have hs2z : (2 * (q : ℤ) + 2) * (m : ℤ) + (k : ℤ) = (((2 * q + 2) * m + k : ℕ) : ℤ) := by push_cast; ring
-  have hs3z : (2 * (q : ℤ) + 3) * (m : ℤ) + (k : ℤ) = (((2 * q + 3) * m + k : ℕ) : ℤ) := by push_cast; ring
+  have := q2 q m
+  have := q3 q m
+  have hs2z := c2 q m k
+  have hs3z := c3 q m k
   have hαeq : α = α_prev + k := Nat.mod_eq_of_lt (by omega)
   set t := pos - (2 * m - α + 2 * q * m)
   rw [hs2z, hs3z,
@@ -1984,13 +1992,13 @@ private lemma blk_mex_head_B123_B_eq (m k q α_prev : ℕ) (isSink : Bool)
            blkEval m k q α_prev isSink (pos - ((2 * q + 3) * m + k))} := by
   have hprev_le : α_prev ≤ m - k := le_of_eq hprev_eq
   set α := (α_prev + k) % m
-  have hqm2 : (2 * q + 2) * m = 2 * m + 2 * q * m := by ring
-  have hqm3 : (2 * q + 3) * m = 3 * m + 2 * q * m := by ring
-  have hqm5 : (5 + 4 * q) * m = 5 * m + 2 * (2 * q * m) := by ring
-  have hs2z : (2 * (q : ℤ) + 2) * (m : ℤ) + (k : ℤ) = (((2 * q + 2) * m + k : ℕ) : ℤ) := by push_cast; ring
-  have hs3z : (2 * (q : ℤ) + 3) * (m : ℤ) + (k : ℤ) = (((2 * q + 3) * m + k : ℕ) : ℤ) := by push_cast; ring
+  have := q2 q m
+  have := q3 q m
+  have := q5 q m
+  have hs2z := c2 q m k
+  have hs3z := c3 q m k
   have hα0 : α = 0 := by dsimp only [α]; rw [hprev_eq, Nat.sub_add_cancel (by omega), Nat.mod_self]
-  have hLp : blkLen m k q α_prev = (5 + 4 * q) * m + 2 * k := by unfold blkLen; rw [if_neg (by omega)]
+  have hLp : blkLen m k q α_prev = (5 + 4 * q) * m + 2 * k := if_neg (by omega)
   set t := pos - (2 * m - α + 2 * q * m)
   have htail : ∀ w : ℕ, 1 ≤ w → w ≤ m + (α + k) → blkVal m k q α_prev (blkLen m k q α_prev - w) = if w ≤ m then 0 else 3 := by
     intro w hw1 hw2; rw [hLp]
@@ -2025,10 +2033,10 @@ private lemma blk_mex_head_B123_C (m k q α_prev : ℕ) (isSink : Bool)
            blkEval m k q α_prev isSink (pos - ((2 * q + 2) * m + k)),
            blkEval m k q α_prev isSink (pos - ((2 * q + 3) * m + k))} := by
   set α := (α_prev + k) % m
-  have hqm2 : (2 * q + 2) * m = 2 * m + 2 * q * m := by ring
-  have hqm3 : (2 * q + 3) * m = 3 * m + 2 * q * m := by ring
-  have hs2z : (2 * (q : ℤ) + 2) * (m : ℤ) + (k : ℤ) = (((2 * q + 2) * m + k : ℕ) : ℤ) := by push_cast; ring
-  have hs3z : (2 * (q : ℤ) + 3) * (m : ℤ) + (k : ℤ) = (((2 * q + 3) * m + k : ℕ) : ℤ) := by push_cast; ring
+  have := q2 q m
+  have := q3 q m
+  have hs2z := c2 q m k
+  have hs3z := c3 q m k
   have hs : isSink ≠ true := fun h => by have := hSink h; omega
   have hαeq : α = α_prev + k - m := by
     dsimp only [α]; rw [Nat.mod_eq_sub_mod (by omega), Nat.mod_eq_of_lt (by omega)]
@@ -2076,7 +2084,7 @@ private lemma blkEval_C123_v0 (m k q α_prev : ℕ) (isSink : Bool)
       let t := pos - (2 * m - α + 2 * q * m)
       if t < m then 1 else if t < 2 * m then 2 else 1 := by
   set α := (α_prev + k) % m
-  have hqm3 : (2 * q + 3) * m = 3 * m + 2 * q * m := by ring
+  have := q3 q m
   have hαlt : α < m := Nat.mod_lt _ (by omega)
   set t := pos - (2 * m - α + 2 * q * m)
   dsimp only; rw [blkEval_nat]
@@ -2095,9 +2103,9 @@ private lemma blkEval_C123_v1 (m k q α_prev : ℕ) (isSink : Bool)
       let t := pos - (2 * m - α + 2 * q * m)
       if t < m then (if q = 0 ∧ t < α then 0 else 2) else if t < 2 * m then 1 else 2 := by
   set α := (α_prev + k) % m
-  have hqm3 : (2 * q + 3) * m = 3 * m + 2 * q * m := by ring
-  have hqm_zero : q = 0 → 2 * q * m = 0 := fun h => by simp [h]
-  have hqm_pos : q ≠ 0 → 2 * m ≤ 2 * q * m := fun h => by have h1 : 1 ≤ q := Nat.pos_of_ne_zero h; nlinarith
+  have := q3 q m
+  have hqm_zero := qz q m
+  have hqm_pos := qp q m
   have h2q1m : (2 * q - 1) * m = 2 * q * m - m := by rw [Nat.sub_mul, Nat.one_mul]
   have hαlt : α < m := Nat.mod_lt _ (by omega)
   set t := pos - (2 * m - α + 2 * q * m)
@@ -2128,10 +2136,10 @@ private lemma blk_mex_head_C123_B (m k q α_prev : ℕ) (isSink : Bool)
            blkEval m k q α_prev isSink (pos - ((2 * q + 2) * m + k)),
            blkEval m k q α_prev isSink (pos - ((2 * q + 3) * m + k))} := by
   set α := (α_prev + k) % m
-  have hqm2 : (2 * q + 2) * m = 2 * m + 2 * q * m := by ring
-  have hqm3 : (2 * q + 3) * m = 3 * m + 2 * q * m := by ring
-  have hs2z : (2 * (q : ℤ) + 2) * (m : ℤ) + (k : ℤ) = (((2 * q + 2) * m + k : ℕ) : ℤ) := by push_cast; ring
-  have hs3z : (2 * (q : ℤ) + 3) * (m : ℤ) + (k : ℤ) = (((2 * q + 3) * m + k : ℕ) : ℤ) := by push_cast; ring
+  have := q2 q m
+  have := q3 q m
+  have hs2z := c2 q m k
+  have hs3z := c3 q m k
   have hs : isSink ≠ true := fun h => by have := hSink h; omega
   have hαeq : α = α_prev + k := Nat.mod_eq_of_lt (by omega)
   set t := pos - (2 * m - α + 2 * q * m)
@@ -2177,10 +2185,10 @@ private lemma blk_mex_head_C123_C_lo1 (m k q α_prev : ℕ) (isSink : Bool)
            blkEval m k q α_prev isSink (pos - ((2 * q + 2) * m + k)),
            blkEval m k q α_prev isSink (pos - ((2 * q + 3) * m + k))} := by
   set α := (α_prev + k) % m
-  have hqm2 : (2 * q + 2) * m = 2 * m + 2 * q * m := by ring
-  have hqm3 : (2 * q + 3) * m = 3 * m + 2 * q * m := by ring
-  have hs2z : (2 * (q : ℤ) + 2) * (m : ℤ) + (k : ℤ) = (((2 * q + 2) * m + k : ℕ) : ℤ) := by push_cast; ring
-  have hs3z : (2 * (q : ℤ) + 3) * (m : ℤ) + (k : ℤ) = (((2 * q + 3) * m + k : ℕ) : ℤ) := by push_cast; ring
+  have := q2 q m
+  have := q3 q m
+  have hs2z := c2 q m k
+  have hs3z := c3 q m k
   have hs : isSink ≠ true := fun h => by have := hSink h; omega
   have hαeq : α = α_prev + k - m := by
     dsimp only [α]; rw [Nat.mod_eq_sub_mod (by omega), Nat.mod_eq_of_lt (by omega)]
@@ -2214,10 +2222,10 @@ private lemma blk_mex_head_C123_C_lo2 (m k q α_prev : ℕ) (isSink : Bool)
            blkEval m k q α_prev isSink (pos - ((2 * q + 2) * m + k)),
            blkEval m k q α_prev isSink (pos - ((2 * q + 3) * m + k))} := by
   set α := (α_prev + k) % m
-  have hqm2 : (2 * q + 2) * m = 2 * m + 2 * q * m := by ring
-  have hqm3 : (2 * q + 3) * m = 3 * m + 2 * q * m := by ring
-  have hs2z : (2 * (q : ℤ) + 2) * (m : ℤ) + (k : ℤ) = (((2 * q + 2) * m + k : ℕ) : ℤ) := by push_cast; ring
-  have hs3z : (2 * (q : ℤ) + 3) * (m : ℤ) + (k : ℤ) = (((2 * q + 3) * m + k : ℕ) : ℤ) := by push_cast; ring
+  have := q2 q m
+  have := q3 q m
+  have hs2z := c2 q m k
+  have hs3z := c3 q m k
   have hs : isSink ≠ true := fun h => by have := hSink h; omega
   have hαeq : α = α_prev + k - m := by
     dsimp only [α]; rw [Nat.mod_eq_sub_mod (by omega), Nat.mod_eq_of_lt (by omega)]
@@ -2264,10 +2272,10 @@ private lemma blk_mex_head_C123_C_hi (m k q α_prev : ℕ) (isSink : Bool)
            blkEval m k q α_prev isSink (pos - ((2 * q + 2) * m + k)),
            blkEval m k q α_prev isSink (pos - ((2 * q + 3) * m + k))} := by
   set α := (α_prev + k) % m
-  have hqm2 : (2 * q + 2) * m = 2 * m + 2 * q * m := by ring
-  have hqm3 : (2 * q + 3) * m = 3 * m + 2 * q * m := by ring
-  have hs2z : (2 * (q : ℤ) + 2) * (m : ℤ) + (k : ℤ) = (((2 * q + 2) * m + k : ℕ) : ℤ) := by push_cast; ring
-  have hs3z : (2 * (q : ℤ) + 3) * (m : ℤ) + (k : ℤ) = (((2 * q + 3) * m + k : ℕ) : ℤ) := by push_cast; ring
+  have := q2 q m
+  have := q3 q m
+  have hs2z := c2 q m k
+  have hs3z := c3 q m k
   have hs : isSink ≠ true := fun h => by have := hSink h; omega
   have hαeq : α = α_prev + k - m := by
     dsimp only [α]; rw [Nat.mod_eq_sub_mod (by omega), Nat.mod_eq_of_lt (by omega)]
@@ -2341,8 +2349,8 @@ private lemma blk_mex_ok (m k q α_prev : ℕ) (isSink : Bool)
         have hev : ∀ d_s : ℕ, d_s ≤ pos → eval ((pos : ℤ) - d_s) = blkVal m k q α (pos - d_s) := by
           intro d_s hd; dsimp only [eval]; rw [if_neg (by omega)]; congr 1; omega
         have hev0 : eval pos = blkVal m k q α pos := by dsimp only [eval]; rw [if_neg (by omega)]; simp
-        have hs2z : (2 * (q : ℤ) + 2) * (m : ℤ) + (k : ℤ) = (((2 * q + 2) * m + k : ℕ) : ℤ) := by push_cast; ring
-        have hs3z : (2 * (q : ℤ) + 3) * (m : ℤ) + (k : ℤ) = (((2 * q + 3) * m + k : ℕ) : ℤ) := by push_cast; ring
+        have hs2z := c2 q m k
+        have hs3z := c3 q m k
         have hqm_23 : (2 * q + 2) * m + k ≤ (2 * q + 3) * m + k := by nlinarith
         rw [hev0, hs2z, hs3z, hev m (by omega), hev ((2 * q + 2) * m + k) (by omega), hev ((2 * q + 3) * m + k) (by omega)]
         by_cases hαle : α ≤ m - k
@@ -2440,8 +2448,8 @@ private lemma f2_rec (m k q : ℕ) (hm : 1 ≤ m) (hk1 : 1 ≤ k) (hkm : k < m) 
       · rw [if_pos (by omega), show x - s = 0 by omega]; rfl
       · rw [if_neg (by omega), show ((pos : ℤ) - (s : ℤ)).toNat = (x - s - 1) - blkOff m k q 0 by omega]
         exact f2_eq_at m k q hm hk1 (by omega) ⟨by omega, by omega⟩
-    have hs2z : (2 * (q : ℤ) + 2) * (m : ℤ) + (k : ℤ) = (((2 * q + 2) * m + k : ℕ) : ℤ) := by push_cast; ring
-    have hs3z : (2 * (q : ℤ) + 3) * (m : ℤ) + (k : ℤ) = (((2 * q + 3) * m + k : ℕ) : ℤ) := by push_cast; ring
+    have hs2z := c2 q m k
+    have hs3z := c3 q m k
     rw [hs2z, hs3z] at hmain'
     rw [hfx, hopt m hm, hopt ((2 * q + 2) * m + k) (by omega), hopt ((2 * q + 3) * m + k) (by omega)]
     exact hmain'
@@ -2474,8 +2482,8 @@ private lemma f2_rec (m k q : ℕ) (hm : 1 ≤ m) (hk1 : 1 ≤ k) (hkm : k < m) 
         have hinj1 : blkOff m k q (j + 1) ≤ x - s - 1 ∧ x - s - 1 < blkOff m k q (j + 1 + 1) := ⟨by omega, by omega⟩
         rw [f2_eq_at m k q hm hk1 hxs_pos hinj1]
         congr 1; omega
-    have hs2z : (2 * (q : ℤ) + 2) * (m : ℤ) + (k : ℤ) = (((2 * q + 2) * m + k : ℕ) : ℤ) := by push_cast; ring
-    have hs3z : (2 * (q : ℤ) + 3) * (m : ℤ) + (k : ℤ) = (((2 * q + 3) * m + k : ℕ) : ℤ) := by push_cast; ring
+    have hs2z := c2 q m k
+    have hs3z := c3 q m k
     have hqm_23 : (2 * q + 2) * m + k ≤ (2 * q + 3) * m + k := by nlinarith
     have hqm_13 : m ≤ (2 * q + 3) * m + k := by nlinarith
     rw [hs2z, hs3z] at hmain'
@@ -2759,7 +2767,7 @@ private lemma case2_main (m δ : ℕ) (hm : 1 ≤ m) (hδ : 1 ≤ δ) (hd : m < 
       have hlen : blkOff m k q M = blkOff m k q (M - 1) + blkLen m k q (m - k) := by
         have := (show blkOff m k q ((M - 1) + 1) = blkOff m k q (M - 1) + blkLen m k q ((k * (M - 1)) % m) from rfl)
         rw [Nat.sub_add_cancel hM_pos, hαM1] at this; exact this
-      have hqm5 : (5 + 4 * q) * m = 5 * m + 2 * (2 * q * m) := by ring
+      have := q5 q m
       have hLp : blkLen m k q (m - k) = (5 + 4 * q) * m + 2 * k := by unfold blkLen; rw [if_neg (by omega)]
       exact blkVal_BZ m k q (m - k) _ le_rfl (by omega) (by omega)
     · rw [show p + 1 = 1 + p by omega, hper 1 le_rfl]
@@ -2785,7 +2793,7 @@ private lemma case2_main (m δ : ℕ) (hm : 1 ≤ m) (hδ : 1 ≤ δ) (hd : m < 
       -- Only a wrap `B`-block (`α = m - k`) ends in `0`!
       have hαeq : α = m - k := by
         have hqm4 : (4 + 4 * q) * m = 4 * m + 2 * (2 * q * m) := by ring
-        have hqm5 : (5 + 4 * q) * m = 5 * m + 2 * (2 * q * m) := by ring
+        have := q5 q m
         by_contra hne
         unfold blkLen at hlast
         by_cases hlt : α < m - k

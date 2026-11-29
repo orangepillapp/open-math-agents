@@ -17,13 +17,7 @@ private def seeds (A : Finset (G × G)) : Finset (G × G × G) :=
 
 private lemma mem_seeds {A : Finset (G × G)} {x y z : G} :
     (x, y, z) ∈ seeds A ↔ (x, y) ∈ A ∧ x * y = z := by
-  rw [seeds, mem_map]
-  constructor
-  · rintro ⟨⟨a, b⟩, h, he⟩
-    cases he
-    exact ⟨h, rfl⟩
-  · rintro ⟨h, rfl⟩
-    exact ⟨(x, y), h, rfl⟩
+  simp [seeds, DFunLike.coe]
 
 private instance (A : Finset (G × G)) : ExplicitDisjoint (seeds A) where
   inj₀ _ _ _ _ h k := mul_right_cancel ((mem_seeds.1 h).2.trans (mem_seeds.1 k).2.symm)
@@ -41,11 +35,10 @@ private lemma triangle_count (A : Finset (G × G)) :
     simp [T, C, toTriangle_apply, is3Clique_triple_iff, mem_seeds]
     simp [mul_assoc, and_comm]
   have hcount : C.card = ((graph (seeds A)).cliqueFinset 3).card := by
-    refine card_nbij T (fun ⟨x, y, g⟩ h ↦ (hT x y g).2 h) ?_ ?_
-    · rintro ⟨x, y, g⟩ _ ⟨x', y', g'⟩ _ h
-      obtain ⟨rfl, h⟩ := Prod.mk.inj (toTriangle.injective h)
-      obtain ⟨rfl, hg⟩ := Prod.mk.inj h
-      simpa using hg
+    refine card_nbij T (fun _ h ↦ (hT ..).2 h) ?_ ?_
+    · rintro ⟨x, y, g⟩ - ⟨x', y', g'⟩ - h
+      have := toTriangle.injective h
+      aesop
     · intro s hs
       obtain ⟨u, v, w, huv, huw, hvw, rfl⟩ := SimpleGraph.is3Clique_iff.1 (mem_cliqueFinset_iff.1 hs)
       obtain ⟨x, y, z, heq, _⟩ := graph_triple huv huw hvw
@@ -55,10 +48,7 @@ private lemma triangle_count (A : Finset (G × G)) :
   congr 1
   · apply card_nbij' (fun t ↦ (t.1, t.2.1)) (fun p ↦ (p.1, p.2, 1)) <;>
       simp [C, Set.MapsTo, Set.LeftInvOn, Set.RightInvOn] <;> aesop
-  · unfold Green18.numBmzCorners
-    congr 1
-    ext ⟨x, y, g⟩
-    simp [C, and_comm]
+  · simp [C, Green18.numBmzCorners, filter_filter, and_comm]
 
 private def parts (G : Type*) : G ⊕ G ⊕ G ≃ Fin 3 × G where
   toFun := Sum.elim (Prod.mk 0) (Sum.elim (Prod.mk 1) (Prod.mk 2))
@@ -69,7 +59,6 @@ private def parts (G : Type*) : G ⊕ G ⊕ G ≃ Fin 3 × G where
 private lemma removal {G : Type*} [Fintype G] [DecidableEq G] [Nonempty G]
     {t : Finset (G × G × G)} {ε : ℝ} (h : (graph t).FarFromTriangleFree ε) :
     triangleRemovalBound ε * (3 * (Fintype.card G : ℝ)) ^ 3 ≤ ((graph t).cliqueFinset 3).card := by
-  classical
   let e := parts G
   have hf : ((graph t).map e.toEmbedding).FarFromTriangleFree ε := by
     apply farFromTriangleFree_iff.2
@@ -86,18 +75,11 @@ theorem OMA.solution :
   intro α hα
   let c := 27 * triangleRemovalBound (α / 9) / 2
   have hc : 0 < c := by dsimp [c]; positivity
-  refine ⟨c, hc, ⌈1 / c⌉₊ + 1, ?_⟩
-  intro G _ _ _ A hm hA
-  let m : ℝ := Fintype.card G
-  have hfar : (graph (seeds A)).FarFromTriangleFree (α / 9) := by
-    apply farFromTriangleFree
-    simp only [seeds, card_map, Nat.cast_pow, Nat.cast_add]
-    linarith only [hA]
-  have htri := removal hfar
-  rw [triangle_count A, Nat.cast_add] at htri
-  have hcard : (A.card : ℝ) ≤ m ^ 2 := by
-    simpa [m, Fintype.card_prod, sq] using (Nat.cast_le (α := ℝ)).2 A.card_le_univ
-  have hm' : 1 / c ≤ m := Nat.ceil_le.1 (Nat.le_of_succ_le hm)
-  have hlarge := mul_le_mul_of_nonneg_right ((div_le_iff₀ hc).1 hm') (sq_nonneg m)
-  dsimp only [m, c] at hlarge hcard ⊢
-  linarith only [htri, hlarge, hcard]
+  refine ⟨c, hc, ⌈1 / c⌉₊, fun G _ _ _ A hm hA ↦ ?_⟩
+  have htri := removal (farFromTriangleFree (t := seeds A) (ε := α / 9) (by simp [seeds]; linarith))
+  rw [triangle_count, Nat.cast_add] at htri
+  have hcard : (A.card : ℝ) ≤ Fintype.card G ^ 2 := by
+    exact_mod_cast A.card_le_univ.trans_eq (by simp [sq])
+  have := mul_le_mul_of_nonneg_right ((div_le_iff₀ hc).1 (Nat.ceil_le.1 hm)) (sq_nonneg (Fintype.card G : ℝ))
+  dsimp only [c] at *
+  linarith

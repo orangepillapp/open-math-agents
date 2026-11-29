@@ -1,6 +1,8 @@
 import OMAStatements.S_oeis_a272766
 
-namespace OMA.S_oeis_a272766
+open OMA.S_oeis_a272766
+
+namespace N
 
 
 theorem primorial_eleven : primorial 11 = 2310 := by
@@ -21,9 +23,8 @@ theorem conjecture_false :
   rw [primorial_eleven] at this
   exact not_term_2310 this
 
-theorem disproof : ¬ (∀ n : ℕ, 1 < primorial n → IsTerm (primorial n)) := conjecture_false
 
-end OMA.S_oeis_a272766
+end N
 
 theorem OMA.disproof : ¬ (type_of% @OMA.S_oeis_a272766.main) :=
-  OMA.S_oeis_a272766.disproof
+  N.conjecture_false

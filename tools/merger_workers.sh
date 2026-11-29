@@ -48,3 +48,30 @@ can_prepare_review_slot() {
   [[ "$free" =~ ^[0-9]+$ ]] && (( free >= SZ + 3072 )) || return 1
   NEW_CHECKOUT=1
 }
+
+# At most one idle checkout is being refreshed. The dispatcher keeps assigning
+# the oldest eligible rows to workers whose trusted copy is already ready.
+finish_slot_sync() {
+  [[ -n ${SYNC_PID:-} ]] || return 0
+  if [[ ${1:-} != wait ]] && kill -0 "$SYNC_PID" 2>/dev/null; then return 0; fi
+  if wait "$SYNC_PID"; then
+    SYNCED[$SYNC_SLOT]=$SYNC_REV
+    SYNCED_AT[$SYNC_SLOT]=$(date +%s)
+  else
+    SYNC_RETRY[$SYNC_SLOT]=$(( $(date +%s) + 30 ))
+    echo "merger: checkout refresh failed in slot $SYNC_SLOT, will retry" >&2
+  fi
+  SYNC_PID=""; SYNC_SLOT=""
+}
+
+ready_review_slot() {
+  local slot=$1
+  [[ ${SYNC_SLOT:-} != "$slot" ]] || return 1
+  if [[ -d "$ROOT/base_$slot" && ${SYNCED[$slot]:-} == "$TOOLS_REV" ]] &&
+      (( NOW - ${SYNCED_AT[$slot]:-0} < 900 )); then return 0; fi
+  [[ -z ${SYNC_PID:-} ]] && (( NOW >= ${SYNC_RETRY[$slot]:-0} )) || return 1
+  can_prepare_review_slot "$slot" || return 1
+  SYNC_SLOT=$slot; SYNC_REV=$TOOLS_REV
+  sync_slot "$slot" & SYNC_PID=$!
+  return 1
+}

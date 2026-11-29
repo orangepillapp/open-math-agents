@@ -70,18 +70,36 @@ for (( n=1; n<=25; n++ )); do
   printf -v row '%s\t%040d\t1\turl\t2026-01-01T00:00:00Z\tsuccess\tcheck-proof #%s\t' "$n" "$n" "$n"
   QL+=("$row")
 done
-sync_slot() { [[ ${SYNC_FAIL:-0} = 0 ]] && mkdir -p "$ROOT/base_$1"; }
+declare -A SYNCED=() SYNCED_AT=() SYNC_RETRY=()
+TOOLS_REV=version-one; SYNC_PID=""; SYNC_SLOT=""; MAXS=4
+sync_slot() {
+  [[ ${SYNC_FAIL:-0} = 0 ]] || return 1
+  while [[ -e "$ROOT/pause-copy" && ! -e "$ROOT/finish" ]]; do sleep .05; done
+  mkdir -p "$ROOT/base_$1"
+}
 verdict() { while [[ ! -e "$ROOT/finish" ]]; do sleep .05; done; }
 step() { NOW=$(date +%s); source ./admit.sh || return $?; }
 touch budget_low; step; [[ "$QI" = 0 ]]; rm budget_low
-SYNC_FAIL=1; step; [[ "$QI" = 0 && ! -e done/1.1 ]]; SYNC_FAIL=0
-step; [[ "$QI" = 3 && "$BUSY" = 3 ]]
-step; [[ "$QI" = 4 && "$BUSY" = 4 ]]
+SYNC_FAIL=1; step; finish_slot_sync wait
+[[ "$QI" = 0 && ! -e done/1.1 && ${SYNC_RETRY[1]} -gt "$NOW" ]]; SYNC_FAIL=0
+# Slot one is retrying. Slot two can prepare, then repeatedly serve eligible
+# rows while another checkout is blocked. A pending copy owns no queue row.
+step; finish_slot_sync wait
+touch pause-copy; step
+[[ "$QI" = 1 && "$SYNC_SLOT" = 3 && ! -e done/2.1 ]]
+kill "${SPID[2]}"; wait "${SPID[2]}" || true
+step; [[ "$QI" = 2 && "$SYNC_SLOT" = 3 && ! -e done/3.1 ]]
+# A trusted tools update during the delayed copy invalidates its result.
+TOOLS_REV=version-two; rm pause-copy; finish_slot_sync wait
+[[ ${SYNCED[3]} = version-one ]]
+SYNC_RETRY[1]=0
+for (( k=0; k<6; k++ )); do step; finish_slot_sync wait; done
+[[ "$QI" = 5 && "$BUSY" = 4 && ${SYNCED[3]} = version-two ]]
 # No admissions while high slots drain after an expiry, even if low slots are vacant.
 echo "use 40 $(( NOW - 1 ))" > "$control"
 kill "${SPID[1]}" "${SPID[2]}"
 wait "${SPID[1]}" || true; wait "${SPID[2]}" || true
-step; [[ "$QI" = 4 && "$BUSY" = 2 ]]
+step; [[ "$QI" = 5 && "$BUSY" = 2 ]]
 touch finish; wait
-step; [[ "$QI" = 6 ]]
+step; finish_slot_sync wait; step; [[ "$QI" -ge 6 ]]
 echo 'Timed worker capacity, disk limit, budget pause, expiry, and checkout retry passed.'

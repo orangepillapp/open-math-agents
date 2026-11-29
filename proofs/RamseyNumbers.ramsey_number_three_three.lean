@@ -5,8 +5,6 @@ open RamseyNumbers SimpleGraph
 
 -- A triangle-free neighborhood is independent. Applying this to both colors
 -- bounds their degrees at the same vertex, though those degrees add to five.
-set_option maxRecDepth 4000 in
-set_option maxHeartbeats 800000 in
 theorem OMA.solution : type_of% @RamseyNumbers.ramsey_number_three_three := by
   rw [classicalRamsey_eq_sInf]
   apply IsLeast.csInf_eq

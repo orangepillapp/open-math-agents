@@ -337,1178 +337,734 @@ private theorem width_of_blocks (i d blocks : ℕ)
 private theorem row_of_widths (i : ℕ) (h : below 6 (squareWidth i) = true) :
     squareRow i = true := h
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem square_0_0 : below 1 (squareBlock 0 0) = true :=
   by decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem square_0_1 : below 1 (squareBlock 0 1) = true :=
   by decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem square_0_2 : below 8 (squareBlock 0 2) = true :=
   by decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem square_0_3_8 : below 8 (squareBlock 0 3) = true :=
   by decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem square_0_3_16 : below 16 (squareBlock 0 3) = true :=
   below_extend 8 8 (squareBlock 0 3)
     (square_0_3_8) (by decide +kernel)
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem square_0_3_24 : below 24 (squareBlock 0 3) = true :=
   below_extend 16 8 (squareBlock 0 3)
     (square_0_3_16) (by decide +kernel)
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem square_0_3_32 : below 32 (squareBlock 0 3) = true :=
   below_extend 24 8 (squareBlock 0 3)
     (square_0_3_24) (by decide +kernel)
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem square_0_3_40 : below 40 (squareBlock 0 3) = true :=
   below_extend 32 8 (squareBlock 0 3)
     (square_0_3_32) (by decide +kernel)
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem square_0_3_48 : below 48 (squareBlock 0 3) = true :=
   below_extend 40 8 (squareBlock 0 3)
     (square_0_3_40) (by decide +kernel)
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem square_0_3_56 : below 56 (squareBlock 0 3) = true :=
   below_extend 48 8 (squareBlock 0 3)
     (square_0_3_48) (by decide +kernel)
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem square_0_3_64 : below 64 (squareBlock 0 3) = true :=
   below_extend 56 8 (squareBlock 0 3)
     (square_0_3_56) (by decide +kernel)
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem square_0_3 : below 71 (squareBlock 0 3) = true :=
   below_extend 64 7 (squareBlock 0 3)
     (square_0_3_64) (by decide +kernel)
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem square_0_4_8 : below 8 (squareBlock 0 4) = true :=
   by decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem square_0_4_16 : below 16 (squareBlock 0 4) = true :=
   below_extend 8 8 (squareBlock 0 4)
     (square_0_4_8) (by decide +kernel)
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem square_0_4_24 : below 24 (squareBlock 0 4) = true :=
   below_extend 16 8 (squareBlock 0 4)
     (square_0_4_16) (by decide +kernel)
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem square_0_4_32 : below 32 (squareBlock 0 4) = true :=
   below_extend 24 8 (squareBlock 0 4)
     (square_0_4_24) (by decide +kernel)
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem square_0_4_40 : below 40 (squareBlock 0 4) = true :=
   below_extend 32 8 (squareBlock 0 4)
     (square_0_4_32) (by decide +kernel)
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem square_0_4_48 : below 48 (squareBlock 0 4) = true :=
   below_extend 40 8 (squareBlock 0 4)
     (square_0_4_40) (by decide +kernel)
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem square_0_4_56 : below 56 (squareBlock 0 4) = true :=
   below_extend 48 8 (squareBlock 0 4)
     (square_0_4_48) (by decide +kernel)
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem square_0_4_64 : below 64 (squareBlock 0 4) = true :=
   below_extend 56 8 (squareBlock 0 4)
     (square_0_4_56) (by decide +kernel)
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem square_0_4_72 : below 72 (squareBlock 0 4) = true :=
   below_extend 64 8 (squareBlock 0 4)
     (square_0_4_64) (by decide +kernel)
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem square_0_4_80 : below 80 (squareBlock 0 4) = true :=
   below_extend 72 8 (squareBlock 0 4)
     (square_0_4_72) (by decide +kernel)
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem square_0_4_88 : below 88 (squareBlock 0 4) = true :=
   below_extend 80 8 (squareBlock 0 4)
     (square_0_4_80) (by decide +kernel)
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem square_0_4_96 : below 96 (squareBlock 0 4) = true :=
   below_extend 88 8 (squareBlock 0 4)
     (square_0_4_88) (by decide +kernel)
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem square_0_4_104 : below 104 (squareBlock 0 4) = true :=
   below_extend 96 8 (squareBlock 0 4)
     (square_0_4_96) (by decide +kernel)
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem square_0_4_112 : below 112 (squareBlock 0 4) = true :=
   below_extend 104 8 (squareBlock 0 4)
     (square_0_4_104) (by decide +kernel)
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem square_0_4_120 : below 120 (squareBlock 0 4) = true :=
   below_extend 112 8 (squareBlock 0 4)
     (square_0_4_112) (by decide +kernel)
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem square_0_4_128 : below 128 (squareBlock 0 4) = true :=
   below_extend 120 8 (squareBlock 0 4)
     (square_0_4_120) (by decide +kernel)
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem square_0_4_136 : below 136 (squareBlock 0 4) = true :=
   below_extend 128 8 (squareBlock 0 4)
     (square_0_4_128) (by decide +kernel)
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem square_0_4_144 : below 144 (squareBlock 0 4) = true :=
   below_extend 136 8 (squareBlock 0 4)
     (square_0_4_136) (by decide +kernel)
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem square_0_4_152 : below 152 (squareBlock 0 4) = true :=
   below_extend 144 8 (squareBlock 0 4)
     (square_0_4_144) (by decide +kernel)
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem square_0_4_160 : below 160 (squareBlock 0 4) = true :=
   below_extend 152 8 (squareBlock 0 4)
     (square_0_4_152) (by decide +kernel)
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem square_0_4_168 : below 168 (squareBlock 0 4) = true :=
   below_extend 160 8 (squareBlock 0 4)
     (square_0_4_160) (by decide +kernel)
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem square_0_4 : below 176 (squareBlock 0 4) = true :=
   below_extend 168 8 (squareBlock 0 4)
     (square_0_4_168) (by decide +kernel)
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem square_0_5_8 : below 8 (squareBlock 0 5) = true :=
   by decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem square_0_5_16 : below 16 (squareBlock 0 5) = true :=
   below_extend 8 8 (squareBlock 0 5)
     (square_0_5_8) (by decide +kernel)
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem square_0_5 : below 22 (squareBlock 0 5) = true :=
   below_extend 16 6 (squareBlock 0 5)
     (square_0_5_16) (by decide +kernel)
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem widths_0 : below 6 (squareWidth 0) = true :=
   @below_succ 5 (squareWidth 0) (@below_succ 4 (squareWidth 0) (@below_succ 3 (squareWidth 0) (@below_succ 2 (squareWidth 0) (@below_succ 1 (squareWidth 0) (@below_succ 0 (squareWidth 0) (below_zero (squareWidth 0)) (width_of_blocks 0 0 1 (by decide +kernel) square_0_0)) (width_of_blocks 0 1 1 (by decide +kernel) square_0_1)) (width_of_blocks 0 2 8 (by decide +kernel) square_0_2)) (width_of_blocks 0 3 71 (by decide +kernel) square_0_3)) (width_of_blocks 0 4 176 (by decide +kernel) square_0_4)) (width_of_blocks 0 5 22 (by decide +kernel) square_0_5)
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem square_1_0 : below 1 (squareBlock 1 0) = true :=
   by decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem square_1_1 : below 1 (squareBlock 1 1) = true :=
   by decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem square_1_2 : below 8 (squareBlock 1 2) = true :=
   by decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem square_1_3_8 : below 8 (squareBlock 1 3) = true :=
   by decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem square_1_3_16 : below 16 (squareBlock 1 3) = true :=
   below_extend 8 8 (squareBlock 1 3)
     (square_1_3_8) (by decide +kernel)
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem square_1_3_24 : below 24 (squareBlock 1 3) = true :=
   below_extend 16 8 (squareBlock 1 3)
     (square_1_3_16) (by decide +kernel)
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem square_1_3_32 : below 32 (squareBlock 1 3) = true :=
   below_extend 24 8 (squareBlock 1 3)
     (square_1_3_24) (by decide +kernel)
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem square_1_3_40 : below 40 (squareBlock 1 3) = true :=
   below_extend 32 8 (squareBlock 1 3)
     (square_1_3_32) (by decide +kernel)
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem square_1_3_48 : below 48 (squareBlock 1 3) = true :=
   below_extend 40 8 (squareBlock 1 3)
     (square_1_3_40) (by decide +kernel)
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem square_1_3 : below 51 (squareBlock 1 3) = true :=
   below_extend 48 3 (squareBlock 1 3)
     (square_1_3_48) (by decide +kernel)
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem square_1_4_8 : below 8 (squareBlock 1 4) = true :=
   by decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem square_1_4_16 : below 16 (squareBlock 1 4) = true :=
   below_extend 8 8 (squareBlock 1 4)
     (square_1_4_8) (by decide +kernel)
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem square_1_4_24 : below 24 (squareBlock 1 4) = true :=
   below_extend 16 8 (squareBlock 1 4)
     (square_1_4_16) (by decide +kernel)
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem square_1_4_32 : below 32 (squareBlock 1 4) = true :=
   below_extend 24 8 (squareBlock 1 4)
     (square_1_4_24) (by decide +kernel)
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem square_1_4_40 : below 40 (squareBlock 1 4) = true :=
   below_extend 32 8 (squareBlock 1 4)
     (square_1_4_32) (by decide +kernel)
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem square_1_4_48 : below 48 (squareBlock 1 4) = true :=
   below_extend 40 8 (squareBlock 1 4)
     (square_1_4_40) (by decide +kernel)
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem square_1_4_56 : below 56 (squareBlock 1 4) = true :=
   below_extend 48 8 (squareBlock 1 4)
     (square_1_4_48) (by decide +kernel)
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem square_1_4_64 : below 64 (squareBlock 1 4) = true :=
   below_extend 56 8 (squareBlock 1 4)
     (square_1_4_56) (by decide +kernel)
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem square_1_4_72 : below 72 (squareBlock 1 4) = true :=
   below_extend 64 8 (squareBlock 1 4)
     (square_1_4_64) (by decide +kernel)
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem square_1_4_80 : below 80 (squareBlock 1 4) = true :=
   below_extend 72 8 (squareBlock 1 4)
     (square_1_4_72) (by decide +kernel)
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem square_1_4_88 : below 88 (squareBlock 1 4) = true :=
   below_extend 80 8 (squareBlock 1 4)
     (square_1_4_80) (by decide +kernel)
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem square_1_4_96 : below 96 (squareBlock 1 4) = true :=
   below_extend 88 8 (squareBlock 1 4)
     (square_1_4_88) (by decide +kernel)
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem square_1_4_104 : below 104 (squareBlock 1 4) = true :=
   below_extend 96 8 (squareBlock 1 4)
     (square_1_4_96) (by decide +kernel)
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem square_1_4 : below 106 (squareBlock 1 4) = true :=
   below_extend 104 2 (squareBlock 1 4)
     (square_1_4_104) (by decide +kernel)
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem square_1_5 : below 1 (squareBlock 1 5) = true :=
   by decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem widths_1 : below 6 (squareWidth 1) = true :=
   @below_succ 5 (squareWidth 1) (@below_succ 4 (squareWidth 1) (@below_succ 3 (squareWidth 1) (@below_succ 2 (squareWidth 1) (@below_succ 1 (squareWidth 1) (@below_succ 0 (squareWidth 1) (below_zero (squareWidth 1)) (width_of_blocks 1 0 1 (by decide +kernel) square_1_0)) (width_of_blocks 1 1 1 (by decide +kernel) square_1_1)) (width_of_blocks 1 2 8 (by decide +kernel) square_1_2)) (width_of_blocks 1 3 51 (by decide +kernel) square_1_3)) (width_of_blocks 1 4 106 (by decide +kernel) square_1_4)) (width_of_blocks 1 5 1 (by decide +kernel) square_1_5)
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem square_2_0 : below 1 (squareBlock 2 0) = true :=
   by decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem square_2_1 : below 1 (squareBlock 2 1) = true :=
   by decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem square_2_2 : below 8 (squareBlock 2 2) = true :=
   by decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem square_2_3_8 : below 8 (squareBlock 2 3) = true :=
   by decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem square_2_3_16 : below 16 (squareBlock 2 3) = true :=
   below_extend 8 8 (squareBlock 2 3)
     (square_2_3_8) (by decide +kernel)
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem square_2_3_24 : below 24 (squareBlock 2 3) = true :=
   below_extend 16 8 (squareBlock 2 3)
     (square_2_3_16) (by decide +kernel)
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem square_2_3_32 : below 32 (squareBlock 2 3) = true :=
   below_extend 24 8 (squareBlock 2 3)
     (square_2_3_24) (by decide +kernel)
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem square_2_3 : below 35 (squareBlock 2 3) = true :=
   below_extend 32 3 (squareBlock 2 3)
     (square_2_3_32) (by decide +kernel)
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem square_2_4_8 : below 8 (squareBlock 2 4) = true :=
   by decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem square_2_4_16 : below 16 (squareBlock 2 4) = true :=
   below_extend 8 8 (squareBlock 2 4)
     (square_2_4_8) (by decide +kernel)
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem square_2_4_24 : below 24 (squareBlock 2 4) = true :=
   below_extend 16 8 (squareBlock 2 4)
     (square_2_4_16) (by decide +kernel)
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem square_2_4_32 : below 32 (squareBlock 2 4) = true :=
   below_extend 24 8 (squareBlock 2 4)
     (square_2_4_24) (by decide +kernel)
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem square_2_4_40 : below 40 (squareBlock 2 4) = true :=
   below_extend 32 8 (squareBlock 2 4)
     (square_2_4_32) (by decide +kernel)
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem square_2_4_48 : below 48 (squareBlock 2 4) = true :=
   below_extend 40 8 (squareBlock 2 4)
     (square_2_4_40) (by decide +kernel)
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem square_2_4 : below 55 (squareBlock 2 4) = true :=
   below_extend 48 7 (squareBlock 2 4)
     (square_2_4_48) (by decide +kernel)
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem square_2_5 : below 1 (squareBlock 2 5) = true :=
   by decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem widths_2 : below 6 (squareWidth 2) = true :=
   @below_succ 5 (squareWidth 2) (@below_succ 4 (squareWidth 2) (@below_succ 3 (squareWidth 2) (@below_succ 2 (squareWidth 2) (@below_succ 1 (squareWidth 2) (@below_succ 0 (squareWidth 2) (below_zero (squareWidth 2)) (width_of_blocks 2 0 1 (by decide +kernel) square_2_0)) (width_of_blocks 2 1 1 (by decide +kernel) square_2_1)) (width_of_blocks 2 2 8 (by decide +kernel) square_2_2)) (width_of_blocks 2 3 35 (by decide +kernel) square_2_3)) (width_of_blocks 2 4 55 (by decide +kernel) square_2_4)) (width_of_blocks 2 5 1 (by decide +kernel) square_2_5)
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem square_3_0 : below 1 (squareBlock 3 0) = true :=
   by decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem square_3_1 : below 1 (squareBlock 3 1) = true :=
   by decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem square_3_2 : below 8 (squareBlock 3 2) = true :=
   by decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem square_3_3_8 : below 8 (squareBlock 3 3) = true :=
   by decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem square_3_3_16 : below 16 (squareBlock 3 3) = true :=
   below_extend 8 8 (squareBlock 3 3)
     (square_3_3_8) (by decide +kernel)
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem square_3_3 : below 23 (squareBlock 3 3) = true :=
   below_extend 16 7 (squareBlock 3 3)
     (square_3_3_16) (by decide +kernel)
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem square_3_4_8 : below 8 (squareBlock 3 4) = true :=
   by decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem square_3_4_16 : below 16 (squareBlock 3 4) = true :=
   below_extend 8 8 (squareBlock 3 4)
     (square_3_4_8) (by decide +kernel)
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem square_3_4 : below 18 (squareBlock 3 4) = true :=
   below_extend 16 2 (squareBlock 3 4)
     (square_3_4_16) (by decide +kernel)
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem square_3_5 : below 1 (squareBlock 3 5) = true :=
   by decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem widths_3 : below 6 (squareWidth 3) = true :=
   @below_succ 5 (squareWidth 3) (@below_succ 4 (squareWidth 3) (@below_succ 3 (squareWidth 3) (@below_succ 2 (squareWidth 3) (@below_succ 1 (squareWidth 3) (@below_succ 0 (squareWidth 3) (below_zero (squareWidth 3)) (width_of_blocks 3 0 1 (by decide +kernel) square_3_0)) (width_of_blocks 3 1 1 (by decide +kernel) square_3_1)) (width_of_blocks 3 2 8 (by decide +kernel) square_3_2)) (width_of_blocks 3 3 23 (by decide +kernel) square_3_3)) (width_of_blocks 3 4 18 (by decide +kernel) square_3_4)) (width_of_blocks 3 5 1 (by decide +kernel) square_3_5)
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem square_4_0 : below 1 (squareBlock 4 0) = true :=
   by decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem square_4_1 : below 1 (squareBlock 4 1) = true :=
   by decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem square_4_2 : below 7 (squareBlock 4 2) = true :=
   by decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem square_4_3_8 : below 8 (squareBlock 4 3) = true :=
   by decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem square_4_3 : below 15 (squareBlock 4 3) = true :=
   below_extend 8 7 (squareBlock 4 3)
     (square_4_3_8) (by decide +kernel)
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem square_4_4 : below 1 (squareBlock 4 4) = true :=
   by decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem square_4_5 : below 1 (squareBlock 4 5) = true :=
   by decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem widths_4 : below 6 (squareWidth 4) = true :=
   @below_succ 5 (squareWidth 4) (@below_succ 4 (squareWidth 4) (@below_succ 3 (squareWidth 4) (@below_succ 2 (squareWidth 4) (@below_succ 1 (squareWidth 4) (@below_succ 0 (squareWidth 4) (below_zero (squareWidth 4)) (width_of_blocks 4 0 1 (by decide +kernel) square_4_0)) (width_of_blocks 4 1 1 (by decide +kernel) square_4_1)) (width_of_blocks 4 2 7 (by decide +kernel) square_4_2)) (width_of_blocks 4 3 15 (by decide +kernel) square_4_3)) (width_of_blocks 4 4 1 (by decide +kernel) square_4_4)) (width_of_blocks 4 5 1 (by decide +kernel) square_4_5)
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem square_5_0 : below 1 (squareBlock 5 0) = true :=
   by decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem square_5_1 : below 1 (squareBlock 5 1) = true :=
   by decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem square_5_2 : below 5 (squareBlock 5 2) = true :=
   by decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem square_5_3 : below 8 (squareBlock 5 3) = true :=
   by decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem square_5_4 : below 1 (squareBlock 5 4) = true :=
   by decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem square_5_5 : below 1 (squareBlock 5 5) = true :=
   by decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem widths_5 : below 6 (squareWidth 5) = true :=
   @below_succ 5 (squareWidth 5) (@below_succ 4 (squareWidth 5) (@below_succ 3 (squareWidth 5) (@below_succ 2 (squareWidth 5) (@below_succ 1 (squareWidth 5) (@below_succ 0 (squareWidth 5) (below_zero (squareWidth 5)) (width_of_blocks 5 0 1 (by decide +kernel) square_5_0)) (width_of_blocks 5 1 1 (by decide +kernel) square_5_1)) (width_of_blocks 5 2 5 (by decide +kernel) square_5_2)) (width_of_blocks 5 3 8 (by decide +kernel) square_5_3)) (width_of_blocks 5 4 1 (by decide +kernel) square_5_4)) (width_of_blocks 5 5 1 (by decide +kernel) square_5_5)
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem square_6_0 : below 1 (squareBlock 6 0) = true :=
   by decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem square_6_1 : below 1 (squareBlock 6 1) = true :=
   by decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem square_6_2 : below 3 (squareBlock 6 2) = true :=
   by decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem square_6_3 : below 4 (squareBlock 6 3) = true :=
   by decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem square_6_4 : below 1 (squareBlock 6 4) = true :=
   by decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem square_6_5 : below 1 (squareBlock 6 5) = true :=
   by decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem widths_6 : below 6 (squareWidth 6) = true :=
   @below_succ 5 (squareWidth 6) (@below_succ 4 (squareWidth 6) (@below_succ 3 (squareWidth 6) (@below_succ 2 (squareWidth 6) (@below_succ 1 (squareWidth 6) (@below_succ 0 (squareWidth 6) (below_zero (squareWidth 6)) (width_of_blocks 6 0 1 (by decide +kernel) square_6_0)) (width_of_blocks 6 1 1 (by decide +kernel) square_6_1)) (width_of_blocks 6 2 3 (by decide +kernel) square_6_2)) (width_of_blocks 6 3 4 (by decide +kernel) square_6_3)) (width_of_blocks 6 4 1 (by decide +kernel) square_6_4)) (width_of_blocks 6 5 1 (by decide +kernel) square_6_5)
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem square_7_0 : below 1 (squareBlock 7 0) = true :=
   by decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem square_7_1 : below 1 (squareBlock 7 1) = true :=
   by decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem square_7_2 : below 2 (squareBlock 7 2) = true :=
   by decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem square_7_3 : below 1 (squareBlock 7 3) = true :=
   by decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem square_7_4 : below 1 (squareBlock 7 4) = true :=
   by decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem square_7_5 : below 1 (squareBlock 7 5) = true :=
   by decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem widths_7 : below 6 (squareWidth 7) = true :=
   @below_succ 5 (squareWidth 7) (@below_succ 4 (squareWidth 7) (@below_succ 3 (squareWidth 7) (@below_succ 2 (squareWidth 7) (@below_succ 1 (squareWidth 7) (@below_succ 0 (squareWidth 7) (below_zero (squareWidth 7)) (width_of_blocks 7 0 1 (by decide +kernel) square_7_0)) (width_of_blocks 7 1 1 (by decide +kernel) square_7_1)) (width_of_blocks 7 2 2 (by decide +kernel) square_7_2)) (width_of_blocks 7 3 1 (by decide +kernel) square_7_3)) (width_of_blocks 7 4 1 (by decide +kernel) square_7_4)) (width_of_blocks 7 5 1 (by decide +kernel) square_7_5)
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem square_8_0 : below 1 (squareBlock 8 0) = true :=
   by decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem square_8_1 : below 1 (squareBlock 8 1) = true :=
   by decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem square_8_2 : below 2 (squareBlock 8 2) = true :=
   by decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem square_8_3 : below 1 (squareBlock 8 3) = true :=
   by decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem square_8_4 : below 1 (squareBlock 8 4) = true :=
   by decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem square_8_5 : below 1 (squareBlock 8 5) = true :=
   by decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem widths_8 : below 6 (squareWidth 8) = true :=
   @below_succ 5 (squareWidth 8) (@below_succ 4 (squareWidth 8) (@below_succ 3 (squareWidth 8) (@below_succ 2 (squareWidth 8) (@below_succ 1 (squareWidth 8) (@below_succ 0 (squareWidth 8) (below_zero (squareWidth 8)) (width_of_blocks 8 0 1 (by decide +kernel) square_8_0)) (width_of_blocks 8 1 1 (by decide +kernel) square_8_1)) (width_of_blocks 8 2 2 (by decide +kernel) square_8_2)) (width_of_blocks 8 3 1 (by decide +kernel) square_8_3)) (width_of_blocks 8 4 1 (by decide +kernel) square_8_4)) (width_of_blocks 8 5 1 (by decide +kernel) square_8_5)
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem square_9_0 : below 1 (squareBlock 9 0) = true :=
   by decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem square_9_1 : below 1 (squareBlock 9 1) = true :=
   by decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem square_9_2 : below 3 (squareBlock 9 2) = true :=
   by decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem square_9_3 : below 4 (squareBlock 9 3) = true :=
   by decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem square_9_4 : below 1 (squareBlock 9 4) = true :=
   by decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem square_9_5 : below 1 (squareBlock 9 5) = true :=
   by decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem widths_9 : below 6 (squareWidth 9) = true :=
   @below_succ 5 (squareWidth 9) (@below_succ 4 (squareWidth 9) (@below_succ 3 (squareWidth 9) (@below_succ 2 (squareWidth 9) (@below_succ 1 (squareWidth 9) (@below_succ 0 (squareWidth 9) (below_zero (squareWidth 9)) (width_of_blocks 9 0 1 (by decide +kernel) square_9_0)) (width_of_blocks 9 1 1 (by decide +kernel) square_9_1)) (width_of_blocks 9 2 3 (by decide +kernel) square_9_2)) (width_of_blocks 9 3 4 (by decide +kernel) square_9_3)) (width_of_blocks 9 4 1 (by decide +kernel) square_9_4)) (width_of_blocks 9 5 1 (by decide +kernel) square_9_5)
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem square_10_0 : below 1 (squareBlock 10 0) = true :=
   by decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem square_10_1 : below 1 (squareBlock 10 1) = true :=
   by decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem square_10_2 : below 2 (squareBlock 10 2) = true :=
   by decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem square_10_3 : below 1 (squareBlock 10 3) = true :=
   by decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem square_10_4 : below 1 (squareBlock 10 4) = true :=
   by decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem square_10_5 : below 1 (squareBlock 10 5) = true :=
   by decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem widths_10 : below 6 (squareWidth 10) = true :=
   @below_succ 5 (squareWidth 10) (@below_succ 4 (squareWidth 10) (@below_succ 3 (squareWidth 10) (@below_succ 2 (squareWidth 10) (@below_succ 1 (squareWidth 10) (@below_succ 0 (squareWidth 10) (below_zero (squareWidth 10)) (width_of_blocks 10 0 1 (by decide +kernel) square_10_0)) (width_of_blocks 10 1 1 (by decide +kernel) square_10_1)) (width_of_blocks 10 2 2 (by decide +kernel) square_10_2)) (width_of_blocks 10 3 1 (by decide +kernel) square_10_3)) (width_of_blocks 10 4 1 (by decide +kernel) square_10_4)) (width_of_blocks 10 5 1 (by decide +kernel) square_10_5)
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem square_11_0 : below 1 (squareBlock 11 0) = true :=
   by decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem square_11_1 : below 1 (squareBlock 11 1) = true :=
   by decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem square_11_2 : below 2 (squareBlock 11 2) = true :=
   by decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem square_11_3 : below 1 (squareBlock 11 3) = true :=
   by decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem square_11_4 : below 1 (squareBlock 11 4) = true :=
   by decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem square_11_5 : below 1 (squareBlock 11 5) = true :=
   by decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem widths_11 : below 6 (squareWidth 11) = true :=
   @below_succ 5 (squareWidth 11) (@below_succ 4 (squareWidth 11) (@below_succ 3 (squareWidth 11) (@below_succ 2 (squareWidth 11) (@below_succ 1 (squareWidth 11) (@below_succ 0 (squareWidth 11) (below_zero (squareWidth 11)) (width_of_blocks 11 0 1 (by decide +kernel) square_11_0)) (width_of_blocks 11 1 1 (by decide +kernel) square_11_1)) (width_of_blocks 11 2 2 (by decide +kernel) square_11_2)) (width_of_blocks 11 3 1 (by decide +kernel) square_11_3)) (width_of_blocks 11 4 1 (by decide +kernel) square_11_4)) (width_of_blocks 11 5 1 (by decide +kernel) square_11_5)
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem square_12_0 : below 1 (squareBlock 12 0) = true :=
   by decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem square_12_1 : below 1 (squareBlock 12 1) = true :=
   by decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem square_12_2 : below 1 (squareBlock 12 2) = true :=
   by decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem square_12_3 : below 1 (squareBlock 12 3) = true :=
   by decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem square_12_4 : below 1 (squareBlock 12 4) = true :=
   by decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem square_12_5 : below 1 (squareBlock 12 5) = true :=
   by decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem widths_12 : below 6 (squareWidth 12) = true :=
   @below_succ 5 (squareWidth 12) (@below_succ 4 (squareWidth 12) (@below_succ 3 (squareWidth 12) (@below_succ 2 (squareWidth 12) (@below_succ 1 (squareWidth 12) (@below_succ 0 (squareWidth 12) (below_zero (squareWidth 12)) (width_of_blocks 12 0 1 (by decide +kernel) square_12_0)) (width_of_blocks 12 1 1 (by decide +kernel) square_12_1)) (width_of_blocks 12 2 1 (by decide +kernel) square_12_2)) (width_of_blocks 12 3 1 (by decide +kernel) square_12_3)) (width_of_blocks 12 4 1 (by decide +kernel) square_12_4)) (width_of_blocks 12 5 1 (by decide +kernel) square_12_5)
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem square_13_0 : below 1 (squareBlock 13 0) = true :=
   by decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem square_13_1 : below 1 (squareBlock 13 1) = true :=
   by decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem square_13_2 : below 1 (squareBlock 13 2) = true :=
   by decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem square_13_3 : below 1 (squareBlock 13 3) = true :=
   by decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem square_13_4 : below 1 (squareBlock 13 4) = true :=
   by decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem square_13_5 : below 1 (squareBlock 13 5) = true :=
   by decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem widths_13 : below 6 (squareWidth 13) = true :=
   @below_succ 5 (squareWidth 13) (@below_succ 4 (squareWidth 13) (@below_succ 3 (squareWidth 13) (@below_succ 2 (squareWidth 13) (@below_succ 1 (squareWidth 13) (@below_succ 0 (squareWidth 13) (below_zero (squareWidth 13)) (width_of_blocks 13 0 1 (by decide +kernel) square_13_0)) (width_of_blocks 13 1 1 (by decide +kernel) square_13_1)) (width_of_blocks 13 2 1 (by decide +kernel) square_13_2)) (width_of_blocks 13 3 1 (by decide +kernel) square_13_3)) (width_of_blocks 13 4 1 (by decide +kernel) square_13_4)) (width_of_blocks 13 5 1 (by decide +kernel) square_13_5)
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem square_14_0 : below 1 (squareBlock 14 0) = true :=
   by decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem square_14_1 : below 1 (squareBlock 14 1) = true :=
   by decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem square_14_2 : below 1 (squareBlock 14 2) = true :=
   by decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem square_14_3 : below 1 (squareBlock 14 3) = true :=
   by decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem square_14_4 : below 1 (squareBlock 14 4) = true :=
   by decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem square_14_5 : below 1 (squareBlock 14 5) = true :=
   by decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem widths_14 : below 6 (squareWidth 14) = true :=
   @below_succ 5 (squareWidth 14) (@below_succ 4 (squareWidth 14) (@below_succ 3 (squareWidth 14) (@below_succ 2 (squareWidth 14) (@below_succ 1 (squareWidth 14) (@below_succ 0 (squareWidth 14) (below_zero (squareWidth 14)) (width_of_blocks 14 0 1 (by decide +kernel) square_14_0)) (width_of_blocks 14 1 1 (by decide +kernel) square_14_1)) (width_of_blocks 14 2 1 (by decide +kernel) square_14_2)) (width_of_blocks 14 3 1 (by decide +kernel) square_14_3)) (width_of_blocks 14 4 1 (by decide +kernel) square_14_4)) (width_of_blocks 14 5 1 (by decide +kernel) square_14_5)
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem square_15_0 : below 1 (squareBlock 15 0) = true :=
   by decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem square_15_1 : below 1 (squareBlock 15 1) = true :=
   by decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem square_15_2 : below 1 (squareBlock 15 2) = true :=
   by decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem square_15_3 : below 1 (squareBlock 15 3) = true :=
   by decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem square_15_4 : below 1 (squareBlock 15 4) = true :=
   by decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem square_15_5 : below 1 (squareBlock 15 5) = true :=
   by decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem widths_15 : below 6 (squareWidth 15) = true :=
   @below_succ 5 (squareWidth 15) (@below_succ 4 (squareWidth 15) (@below_succ 3 (squareWidth 15) (@below_succ 2 (squareWidth 15) (@below_succ 1 (squareWidth 15) (@below_succ 0 (squareWidth 15) (below_zero (squareWidth 15)) (width_of_blocks 15 0 1 (by decide +kernel) square_15_0)) (width_of_blocks 15 1 1 (by decide +kernel) square_15_1)) (width_of_blocks 15 2 1 (by decide +kernel) square_15_2)) (width_of_blocks 15 3 1 (by decide +kernel) square_15_3)) (width_of_blocks 15 4 1 (by decide +kernel) square_15_4)) (width_of_blocks 15 5 1 (by decide +kernel) square_15_5)
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem square_16_0 : below 1 (squareBlock 16 0) = true :=
   by decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem square_16_1 : below 1 (squareBlock 16 1) = true :=
   by decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem square_16_2 : below 1 (squareBlock 16 2) = true :=
   by decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem square_16_3 : below 1 (squareBlock 16 3) = true :=
   by decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem square_16_4 : below 1 (squareBlock 16 4) = true :=
   by decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem square_16_5 : below 1 (squareBlock 16 5) = true :=
   by decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem widths_16 : below 6 (squareWidth 16) = true :=
   @below_succ 5 (squareWidth 16) (@below_succ 4 (squareWidth 16) (@below_succ 3 (squareWidth 16) (@below_succ 2 (squareWidth 16) (@below_succ 1 (squareWidth 16) (@below_succ 0 (squareWidth 16) (below_zero (squareWidth 16)) (width_of_blocks 16 0 1 (by decide +kernel) square_16_0)) (width_of_blocks 16 1 1 (by decide +kernel) square_16_1)) (width_of_blocks 16 2 1 (by decide +kernel) square_16_2)) (width_of_blocks 16 3 1 (by decide +kernel) square_16_3)) (width_of_blocks 16 4 1 (by decide +kernel) square_16_4)) (width_of_blocks 16 5 1 (by decide +kernel) square_16_5)
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem square_17_0 : below 1 (squareBlock 17 0) = true :=
   by decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem square_17_1 : below 1 (squareBlock 17 1) = true :=
   by decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem square_17_2 : below 1 (squareBlock 17 2) = true :=
   by decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem square_17_3 : below 1 (squareBlock 17 3) = true :=
   by decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem square_17_4 : below 1 (squareBlock 17 4) = true :=
   by decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem square_17_5 : below 1 (squareBlock 17 5) = true :=
   by decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem widths_17 : below 6 (squareWidth 17) = true :=
   @below_succ 5 (squareWidth 17) (@below_succ 4 (squareWidth 17) (@below_succ 3 (squareWidth 17) (@below_succ 2 (squareWidth 17) (@below_succ 1 (squareWidth 17) (@below_succ 0 (squareWidth 17) (below_zero (squareWidth 17)) (width_of_blocks 17 0 1 (by decide +kernel) square_17_0)) (width_of_blocks 17 1 1 (by decide +kernel) square_17_1)) (width_of_blocks 17 2 1 (by decide +kernel) square_17_2)) (width_of_blocks 17 3 1 (by decide +kernel) square_17_3)) (width_of_blocks 17 4 1 (by decide +kernel) square_17_4)) (width_of_blocks 17 5 1 (by decide +kernel) square_17_5)
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem square_18_0 : below 1 (squareBlock 18 0) = true :=
   by decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem square_18_1 : below 1 (squareBlock 18 1) = true :=
   by decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem square_18_2 : below 1 (squareBlock 18 2) = true :=
   by decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem square_18_3 : below 1 (squareBlock 18 3) = true :=
   by decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem square_18_4 : below 1 (squareBlock 18 4) = true :=
   by decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem square_18_5 : below 1 (squareBlock 18 5) = true :=
   by decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem widths_18 : below 6 (squareWidth 18) = true :=
   @below_succ 5 (squareWidth 18) (@below_succ 4 (squareWidth 18) (@below_succ 3 (squareWidth 18) (@below_succ 2 (squareWidth 18) (@below_succ 1 (squareWidth 18) (@below_succ 0 (squareWidth 18) (below_zero (squareWidth 18)) (width_of_blocks 18 0 1 (by decide +kernel) square_18_0)) (width_of_blocks 18 1 1 (by decide +kernel) square_18_1)) (width_of_blocks 18 2 1 (by decide +kernel) square_18_2)) (width_of_blocks 18 3 1 (by decide +kernel) square_18_3)) (width_of_blocks 18 4 1 (by decide +kernel) square_18_4)) (width_of_blocks 18 5 1 (by decide +kernel) square_18_5)
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem square_19_0 : below 1 (squareBlock 19 0) = true :=
   by decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem square_19_1 : below 1 (squareBlock 19 1) = true :=
   by decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem square_19_2 : below 1 (squareBlock 19 2) = true :=
   by decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem square_19_3 : below 1 (squareBlock 19 3) = true :=
   by decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem square_19_4 : below 1 (squareBlock 19 4) = true :=
   by decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem square_19_5 : below 1 (squareBlock 19 5) = true :=
   by decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem widths_19 : below 6 (squareWidth 19) = true :=
   @below_succ 5 (squareWidth 19) (@below_succ 4 (squareWidth 19) (@below_succ 3 (squareWidth 19) (@below_succ 2 (squareWidth 19) (@below_succ 1 (squareWidth 19) (@below_succ 0 (squareWidth 19) (below_zero (squareWidth 19)) (width_of_blocks 19 0 1 (by decide +kernel) square_19_0)) (width_of_blocks 19 1 1 (by decide +kernel) square_19_1)) (width_of_blocks 19 2 1 (by decide +kernel) square_19_2)) (width_of_blocks 19 3 1 (by decide +kernel) square_19_3)) (width_of_blocks 19 4 1 (by decide +kernel) square_19_4)) (width_of_blocks 19 5 1 (by decide +kernel) square_19_5)
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem square_20_0 : below 1 (squareBlock 20 0) = true :=
   by decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem square_20_1 : below 1 (squareBlock 20 1) = true :=
   by decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem square_20_2 : below 1 (squareBlock 20 2) = true :=
   by decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem square_20_3 : below 1 (squareBlock 20 3) = true :=
   by decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem square_20_4 : below 1 (squareBlock 20 4) = true :=
   by decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem square_20_5 : below 1 (squareBlock 20 5) = true :=
   by decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem widths_20 : below 6 (squareWidth 20) = true :=
   @below_succ 5 (squareWidth 20) (@below_succ 4 (squareWidth 20) (@below_succ 3 (squareWidth 20) (@below_succ 2 (squareWidth 20) (@below_succ 1 (squareWidth 20) (@below_succ 0 (squareWidth 20) (below_zero (squareWidth 20)) (width_of_blocks 20 0 1 (by decide +kernel) square_20_0)) (width_of_blocks 20 1 1 (by decide +kernel) square_20_1)) (width_of_blocks 20 2 1 (by decide +kernel) square_20_2)) (width_of_blocks 20 3 1 (by decide +kernel) square_20_3)) (width_of_blocks 20 4 1 (by decide +kernel) square_20_4)) (width_of_blocks 20 5 1 (by decide +kernel) square_20_5)
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem square_21_0 : below 1 (squareBlock 21 0) = true :=
   by decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem square_21_1 : below 1 (squareBlock 21 1) = true :=
   by decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem square_21_2 : below 1 (squareBlock 21 2) = true :=
   by decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem square_21_3 : below 1 (squareBlock 21 3) = true :=
   by decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem square_21_4 : below 1 (squareBlock 21 4) = true :=
   by decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem square_21_5 : below 1 (squareBlock 21 5) = true :=
   by decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem widths_21 : below 6 (squareWidth 21) = true :=
   @below_succ 5 (squareWidth 21) (@below_succ 4 (squareWidth 21) (@below_succ 3 (squareWidth 21) (@below_succ 2 (squareWidth 21) (@below_succ 1 (squareWidth 21) (@below_succ 0 (squareWidth 21) (below_zero (squareWidth 21)) (width_of_blocks 21 0 1 (by decide +kernel) square_21_0)) (width_of_blocks 21 1 1 (by decide +kernel) square_21_1)) (width_of_blocks 21 2 1 (by decide +kernel) square_21_2)) (width_of_blocks 21 3 1 (by decide +kernel) square_21_3)) (width_of_blocks 21 4 1 (by decide +kernel) square_21_4)) (width_of_blocks 21 5 1 (by decide +kernel) square_21_5)
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem all_widths_8 : below 8 (squareRow) = true :=
   @below_succ 7 (squareRow) (@below_succ 6 (squareRow) (@below_succ 5 (squareRow) (@below_succ 4 (squareRow) (@below_succ 3 (squareRow) (@below_succ 2 (squareRow) (@below_succ 1 (squareRow) (@below_succ 0 (squareRow) (below_zero (squareRow)) (row_of_widths 0 widths_0)) (row_of_widths 1 widths_1)) (row_of_widths 2 widths_2)) (row_of_widths 3 widths_3)) (row_of_widths 4 widths_4)) (row_of_widths 5 widths_5)) (row_of_widths 6 widths_6)) (row_of_widths 7 widths_7)
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem all_widths_16 : below 16 (squareRow) = true :=
   @below_succ 15 (squareRow) (@below_succ 14 (squareRow) (@below_succ 13 (squareRow) (@below_succ 12 (squareRow) (@below_succ 11 (squareRow) (@below_succ 10 (squareRow) (@below_succ 9 (squareRow) (@below_succ 8 (squareRow) (all_widths_8) (row_of_widths 8 widths_8)) (row_of_widths 9 widths_9)) (row_of_widths 10 widths_10)) (row_of_widths 11 widths_11)) (row_of_widths 12 widths_12)) (row_of_widths 13 widths_13)) (row_of_widths 14 widths_14)) (row_of_widths 15 widths_15)
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem all_widths : below 22 (squareRow) = true :=
   @below_succ 21 (squareRow) (@below_succ 20 (squareRow) (@below_succ 19 (squareRow) (@below_succ 18 (squareRow) (@below_succ 17 (squareRow) (@below_succ 16 (squareRow) (all_widths_16) (row_of_widths 16 widths_16)) (row_of_widths 17 widths_17)) (row_of_widths 18 widths_18)) (row_of_widths 19 widths_19)) (row_of_widths 20 widths_20)) (row_of_widths 21 widths_21)
 
@@ -1598,1332 +1154,874 @@ private theorem grid_of_powers (start stride blocks : ℕ)
     (h : below 9 (perPower start stride blocks) = true) :
     grid start stride blocks = true := h
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem small_blocks_0_8 : below 8 (perBlock 0 4 0) = true :=
   by decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem small_blocks_0 : below 16 (perBlock 0 4 0) = true :=
   below_extend 8 8 (perBlock 0 4 0)
     (small_blocks_0_8) (by decide +kernel)
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem small_exps_1_0_8 : below 8 (perExponent 0 4 1 0) = true :=
   by decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem small_exps_1_0_16 : below 16 (perExponent 0 4 1 0) = true :=
   below_extend 8 8 (perExponent 0 4 1 0)
     (small_exps_1_0_8) (by decide +kernel)
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem small_exps_1_0 : below 22 (perExponent 0 4 1 0) = true :=
   below_extend 16 6 (perExponent 0 4 1 0)
     (small_exps_1_0_16) (by decide +kernel)
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem small_exps_1_1_8 : below 8 (perExponent 0 4 1 1) = true :=
   by decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem small_exps_1_1_16 : below 16 (perExponent 0 4 1 1) = true :=
   below_extend 8 8 (perExponent 0 4 1 1)
     (small_exps_1_1_8) (by decide +kernel)
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem small_exps_1_1 : below 22 (perExponent 0 4 1 1) = true :=
   below_extend 16 6 (perExponent 0 4 1 1)
     (small_exps_1_1_16) (by decide +kernel)
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem small_exps_1_2_8 : below 8 (perExponent 0 4 1 2) = true :=
   by decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem small_exps_1_2_16 : below 16 (perExponent 0 4 1 2) = true :=
   below_extend 8 8 (perExponent 0 4 1 2)
     (small_exps_1_2_8) (by decide +kernel)
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem small_exps_1_2 : below 22 (perExponent 0 4 1 2) = true :=
   below_extend 16 6 (perExponent 0 4 1 2)
     (small_exps_1_2_16) (by decide +kernel)
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem small_blocks_1_8 : below 8 (perBlock 0 4 1) = true :=
   @below_succ 7 (perBlock 0 4 1) (@below_succ 6 (perBlock 0 4 1) (@below_succ 5 (perBlock 0 4 1) (@below_succ 4 (perBlock 0 4 1) (@below_succ 3 (perBlock 0 4 1) (@below_succ 2 (perBlock 0 4 1) (@below_succ 1 (perBlock 0 4 1) (@below_succ 0 (perBlock 0 4 1) (below_zero (perBlock 0 4 1)) (small_exps_1_0)) (small_exps_1_1)) (small_exps_1_2)) (by decide +kernel)) (by decide +kernel)) (by decide +kernel)) (by decide +kernel)) (by decide +kernel)
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem small_blocks_1 : below 16 (perBlock 0 4 1) = true :=
   below_extend 8 8 (perBlock 0 4 1)
     (small_blocks_1_8) (by decide +kernel)
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem small_exps_2_0_8 : below 8 (perExponent 0 4 2 0) = true :=
   by decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem small_exps_2_0_16 : below 16 (perExponent 0 4 2 0) = true :=
   below_extend 8 8 (perExponent 0 4 2 0)
     (small_exps_2_0_8) (by decide +kernel)
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem small_exps_2_0 : below 22 (perExponent 0 4 2 0) = true :=
   below_extend 16 6 (perExponent 0 4 2 0)
     (small_exps_2_0_16) (by decide +kernel)
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem small_exps_2_1_8 : below 8 (perExponent 0 4 2 1) = true :=
   by decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem small_exps_2_1_16 : below 16 (perExponent 0 4 2 1) = true :=
   below_extend 8 8 (perExponent 0 4 2 1)
     (small_exps_2_1_8) (by decide +kernel)
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem small_exps_2_1 : below 22 (perExponent 0 4 2 1) = true :=
   below_extend 16 6 (perExponent 0 4 2 1)
     (small_exps_2_1_16) (by decide +kernel)
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem small_exps_2_2_8 : below 8 (perExponent 0 4 2 2) = true :=
   by decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem small_exps_2_2_16 : below 16 (perExponent 0 4 2 2) = true :=
   below_extend 8 8 (perExponent 0 4 2 2)
     (small_exps_2_2_8) (by decide +kernel)
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem small_exps_2_2 : below 22 (perExponent 0 4 2 2) = true :=
   below_extend 16 6 (perExponent 0 4 2 2)
     (small_exps_2_2_16) (by decide +kernel)
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem small_blocks_2_8 : below 8 (perBlock 0 4 2) = true :=
   @below_succ 7 (perBlock 0 4 2) (@below_succ 6 (perBlock 0 4 2) (@below_succ 5 (perBlock 0 4 2) (@below_succ 4 (perBlock 0 4 2) (@below_succ 3 (perBlock 0 4 2) (@below_succ 2 (perBlock 0 4 2) (@below_succ 1 (perBlock 0 4 2) (@below_succ 0 (perBlock 0 4 2) (below_zero (perBlock 0 4 2)) (small_exps_2_0)) (small_exps_2_1)) (small_exps_2_2)) (by decide +kernel)) (by decide +kernel)) (by decide +kernel)) (by decide +kernel)) (by decide +kernel)
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem small_blocks_2 : below 16 (perBlock 0 4 2) = true :=
   below_extend 8 8 (perBlock 0 4 2)
     (small_blocks_2_8) (by decide +kernel)
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem small_exps_3_0_8 : below 8 (perExponent 0 4 3 0) = true :=
   by decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem small_exps_3_0_16 : below 16 (perExponent 0 4 3 0) = true :=
   below_extend 8 8 (perExponent 0 4 3 0)
     (small_exps_3_0_8) (by decide +kernel)
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem small_exps_3_0 : below 22 (perExponent 0 4 3 0) = true :=
   below_extend 16 6 (perExponent 0 4 3 0)
     (small_exps_3_0_16) (by decide +kernel)
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem small_exps_3_1_8 : below 8 (perExponent 0 4 3 1) = true :=
   by decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem small_exps_3_1_16 : below 16 (perExponent 0 4 3 1) = true :=
   below_extend 8 8 (perExponent 0 4 3 1)
     (small_exps_3_1_8) (by decide +kernel)
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem small_exps_3_1 : below 22 (perExponent 0 4 3 1) = true :=
   below_extend 16 6 (perExponent 0 4 3 1)
     (small_exps_3_1_16) (by decide +kernel)
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem small_exps_3_2_8 : below 8 (perExponent 0 4 3 2) = true :=
   by decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem small_exps_3_2_16 : below 16 (perExponent 0 4 3 2) = true :=
   below_extend 8 8 (perExponent 0 4 3 2)
     (small_exps_3_2_8) (by decide +kernel)
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem small_exps_3_2 : below 22 (perExponent 0 4 3 2) = true :=
   below_extend 16 6 (perExponent 0 4 3 2)
     (small_exps_3_2_16) (by decide +kernel)
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem small_blocks_3_8 : below 8 (perBlock 0 4 3) = true :=
   @below_succ 7 (perBlock 0 4 3) (@below_succ 6 (perBlock 0 4 3) (@below_succ 5 (perBlock 0 4 3) (@below_succ 4 (perBlock 0 4 3) (@below_succ 3 (perBlock 0 4 3) (@below_succ 2 (perBlock 0 4 3) (@below_succ 1 (perBlock 0 4 3) (@below_succ 0 (perBlock 0 4 3) (below_zero (perBlock 0 4 3)) (small_exps_3_0)) (small_exps_3_1)) (small_exps_3_2)) (by decide +kernel)) (by decide +kernel)) (by decide +kernel)) (by decide +kernel)) (by decide +kernel)
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem small_blocks_3 : below 16 (perBlock 0 4 3) = true :=
   below_extend 8 8 (perBlock 0 4 3)
     (small_blocks_3_8) (by decide +kernel)
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem small_exps_4_0_8 : below 8 (perExponent 0 4 4 0) = true :=
   by decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem small_exps_4_0_16 : below 16 (perExponent 0 4 4 0) = true :=
   below_extend 8 8 (perExponent 0 4 4 0)
     (small_exps_4_0_8) (by decide +kernel)
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem small_exps_4_0 : below 22 (perExponent 0 4 4 0) = true :=
   below_extend 16 6 (perExponent 0 4 4 0)
     (small_exps_4_0_16) (by decide +kernel)
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem small_exps_4_1_8 : below 8 (perExponent 0 4 4 1) = true :=
   by decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem small_exps_4_1_16 : below 16 (perExponent 0 4 4 1) = true :=
   below_extend 8 8 (perExponent 0 4 4 1)
     (small_exps_4_1_8) (by decide +kernel)
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem small_exps_4_1 : below 22 (perExponent 0 4 4 1) = true :=
   below_extend 16 6 (perExponent 0 4 4 1)
     (small_exps_4_1_16) (by decide +kernel)
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem small_exps_4_2_8 : below 8 (perExponent 0 4 4 2) = true :=
   by decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem small_exps_4_2_16 : below 16 (perExponent 0 4 4 2) = true :=
   below_extend 8 8 (perExponent 0 4 4 2)
     (small_exps_4_2_8) (by decide +kernel)
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem small_exps_4_2 : below 22 (perExponent 0 4 4 2) = true :=
   below_extend 16 6 (perExponent 0 4 4 2)
     (small_exps_4_2_16) (by decide +kernel)
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem small_blocks_4_8 : below 8 (perBlock 0 4 4) = true :=
   @below_succ 7 (perBlock 0 4 4) (@below_succ 6 (perBlock 0 4 4) (@below_succ 5 (perBlock 0 4 4) (@below_succ 4 (perBlock 0 4 4) (@below_succ 3 (perBlock 0 4 4) (@below_succ 2 (perBlock 0 4 4) (@below_succ 1 (perBlock 0 4 4) (@below_succ 0 (perBlock 0 4 4) (below_zero (perBlock 0 4 4)) (small_exps_4_0)) (small_exps_4_1)) (small_exps_4_2)) (by decide +kernel)) (by decide +kernel)) (by decide +kernel)) (by decide +kernel)) (by decide +kernel)
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem small_blocks_4 : below 16 (perBlock 0 4 4) = true :=
   below_extend 8 8 (perBlock 0 4 4)
     (small_blocks_4_8) (by decide +kernel)
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem small_exps_5_0_8 : below 8 (perExponent 0 4 5 0) = true :=
   by decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem small_exps_5_0_16 : below 16 (perExponent 0 4 5 0) = true :=
   below_extend 8 8 (perExponent 0 4 5 0)
     (small_exps_5_0_8) (by decide +kernel)
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem small_exps_5_0 : below 22 (perExponent 0 4 5 0) = true :=
   below_extend 16 6 (perExponent 0 4 5 0)
     (small_exps_5_0_16) (by decide +kernel)
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem small_exps_5_1_8 : below 8 (perExponent 0 4 5 1) = true :=
   by decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem small_exps_5_1_16 : below 16 (perExponent 0 4 5 1) = true :=
   below_extend 8 8 (perExponent 0 4 5 1)
     (small_exps_5_1_8) (by decide +kernel)
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem small_exps_5_1 : below 22 (perExponent 0 4 5 1) = true :=
   below_extend 16 6 (perExponent 0 4 5 1)
     (small_exps_5_1_16) (by decide +kernel)
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem small_exps_5_2_8 : below 8 (perExponent 0 4 5 2) = true :=
   by decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem small_exps_5_2_16 : below 16 (perExponent 0 4 5 2) = true :=
   below_extend 8 8 (perExponent 0 4 5 2)
     (small_exps_5_2_8) (by decide +kernel)
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem small_exps_5_2 : below 22 (perExponent 0 4 5 2) = true :=
   below_extend 16 6 (perExponent 0 4 5 2)
     (small_exps_5_2_16) (by decide +kernel)
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem small_blocks_5_8 : below 8 (perBlock 0 4 5) = true :=
   @below_succ 7 (perBlock 0 4 5) (@below_succ 6 (perBlock 0 4 5) (@below_succ 5 (perBlock 0 4 5) (@below_succ 4 (perBlock 0 4 5) (@below_succ 3 (perBlock 0 4 5) (@below_succ 2 (perBlock 0 4 5) (@below_succ 1 (perBlock 0 4 5) (@below_succ 0 (perBlock 0 4 5) (below_zero (perBlock 0 4 5)) (small_exps_5_0)) (small_exps_5_1)) (small_exps_5_2)) (by decide +kernel)) (by decide +kernel)) (by decide +kernel)) (by decide +kernel)) (by decide +kernel)
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem small_blocks_5 : below 16 (perBlock 0 4 5) = true :=
   below_extend 8 8 (perBlock 0 4 5)
     (small_blocks_5_8) (by decide +kernel)
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem small_exps_6_0_8 : below 8 (perExponent 0 4 6 0) = true :=
   by decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem small_exps_6_0_16 : below 16 (perExponent 0 4 6 0) = true :=
   below_extend 8 8 (perExponent 0 4 6 0)
     (small_exps_6_0_8) (by decide +kernel)
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem small_exps_6_0 : below 22 (perExponent 0 4 6 0) = true :=
   below_extend 16 6 (perExponent 0 4 6 0)
     (small_exps_6_0_16) (by decide +kernel)
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem small_exps_6_1_8 : below 8 (perExponent 0 4 6 1) = true :=
   by decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem small_exps_6_1_16 : below 16 (perExponent 0 4 6 1) = true :=
   below_extend 8 8 (perExponent 0 4 6 1)
     (small_exps_6_1_8) (by decide +kernel)
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem small_exps_6_1 : below 22 (perExponent 0 4 6 1) = true :=
   below_extend 16 6 (perExponent 0 4 6 1)
     (small_exps_6_1_16) (by decide +kernel)
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem small_exps_6_2_8 : below 8 (perExponent 0 4 6 2) = true :=
   by decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem small_exps_6_2_16 : below 16 (perExponent 0 4 6 2) = true :=
   below_extend 8 8 (perExponent 0 4 6 2)
     (small_exps_6_2_8) (by decide +kernel)
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem small_exps_6_2 : below 22 (perExponent 0 4 6 2) = true :=
   below_extend 16 6 (perExponent 0 4 6 2)
     (small_exps_6_2_16) (by decide +kernel)
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem small_blocks_6_8 : below 8 (perBlock 0 4 6) = true :=
   @below_succ 7 (perBlock 0 4 6) (@below_succ 6 (perBlock 0 4 6) (@below_succ 5 (perBlock 0 4 6) (@below_succ 4 (perBlock 0 4 6) (@below_succ 3 (perBlock 0 4 6) (@below_succ 2 (perBlock 0 4 6) (@below_succ 1 (perBlock 0 4 6) (@below_succ 0 (perBlock 0 4 6) (below_zero (perBlock 0 4 6)) (small_exps_6_0)) (small_exps_6_1)) (small_exps_6_2)) (by decide +kernel)) (by decide +kernel)) (by decide +kernel)) (by decide +kernel)) (by decide +kernel)
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem small_blocks_6 : below 16 (perBlock 0 4 6) = true :=
   below_extend 8 8 (perBlock 0 4 6)
     (small_blocks_6_8) (by decide +kernel)
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem small_exps_7_0_8 : below 8 (perExponent 0 4 7 0) = true :=
   by decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem small_exps_7_0_16 : below 16 (perExponent 0 4 7 0) = true :=
   below_extend 8 8 (perExponent 0 4 7 0)
     (small_exps_7_0_8) (by decide +kernel)
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem small_exps_7_0 : below 22 (perExponent 0 4 7 0) = true :=
   below_extend 16 6 (perExponent 0 4 7 0)
     (small_exps_7_0_16) (by decide +kernel)
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem small_exps_7_1_8 : below 8 (perExponent 0 4 7 1) = true :=
   by decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem small_exps_7_1_16 : below 16 (perExponent 0 4 7 1) = true :=
   below_extend 8 8 (perExponent 0 4 7 1)
     (small_exps_7_1_8) (by decide +kernel)
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem small_exps_7_1 : below 22 (perExponent 0 4 7 1) = true :=
   below_extend 16 6 (perExponent 0 4 7 1)
     (small_exps_7_1_16) (by decide +kernel)
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem small_exps_7_2_8 : below 8 (perExponent 0 4 7 2) = true :=
   by decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem small_exps_7_2_16 : below 16 (perExponent 0 4 7 2) = true :=
   below_extend 8 8 (perExponent 0 4 7 2)
     (small_exps_7_2_8) (by decide +kernel)
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem small_exps_7_2 : below 22 (perExponent 0 4 7 2) = true :=
   below_extend 16 6 (perExponent 0 4 7 2)
     (small_exps_7_2_16) (by decide +kernel)
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem small_blocks_7_8 : below 8 (perBlock 0 4 7) = true :=
   @below_succ 7 (perBlock 0 4 7) (@below_succ 6 (perBlock 0 4 7) (@below_succ 5 (perBlock 0 4 7) (@below_succ 4 (perBlock 0 4 7) (@below_succ 3 (perBlock 0 4 7) (@below_succ 2 (perBlock 0 4 7) (@below_succ 1 (perBlock 0 4 7) (@below_succ 0 (perBlock 0 4 7) (below_zero (perBlock 0 4 7)) (small_exps_7_0)) (small_exps_7_1)) (small_exps_7_2)) (by decide +kernel)) (by decide +kernel)) (by decide +kernel)) (by decide +kernel)) (by decide +kernel)
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem small_blocks_7 : below 16 (perBlock 0 4 7) = true :=
   below_extend 8 8 (perBlock 0 4 7)
     (small_blocks_7_8) (by decide +kernel)
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem small_exps_8_0_8 : below 8 (perExponent 0 4 8 0) = true :=
   by decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem small_exps_8_0_16 : below 16 (perExponent 0 4 8 0) = true :=
   below_extend 8 8 (perExponent 0 4 8 0)
     (small_exps_8_0_8) (by decide +kernel)
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem small_exps_8_0 : below 22 (perExponent 0 4 8 0) = true :=
   below_extend 16 6 (perExponent 0 4 8 0)
     (small_exps_8_0_16) (by decide +kernel)
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem small_exps_8_1_8 : below 8 (perExponent 0 4 8 1) = true :=
   by decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem small_exps_8_1_16 : below 16 (perExponent 0 4 8 1) = true :=
   below_extend 8 8 (perExponent 0 4 8 1)
     (small_exps_8_1_8) (by decide +kernel)
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem small_exps_8_1 : below 22 (perExponent 0 4 8 1) = true :=
   below_extend 16 6 (perExponent 0 4 8 1)
     (small_exps_8_1_16) (by decide +kernel)
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem small_exps_8_2_8 : below 8 (perExponent 0 4 8 2) = true :=
   by decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem small_exps_8_2_16 : below 16 (perExponent 0 4 8 2) = true :=
   below_extend 8 8 (perExponent 0 4 8 2)
     (small_exps_8_2_8) (by decide +kernel)
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem small_exps_8_2 : below 22 (perExponent 0 4 8 2) = true :=
   below_extend 16 6 (perExponent 0 4 8 2)
     (small_exps_8_2_16) (by decide +kernel)
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem small_blocks_8_8 : below 8 (perBlock 0 4 8) = true :=
   @below_succ 7 (perBlock 0 4 8) (@below_succ 6 (perBlock 0 4 8) (@below_succ 5 (perBlock 0 4 8) (@below_succ 4 (perBlock 0 4 8) (@below_succ 3 (perBlock 0 4 8) (@below_succ 2 (perBlock 0 4 8) (@below_succ 1 (perBlock 0 4 8) (@below_succ 0 (perBlock 0 4 8) (below_zero (perBlock 0 4 8)) (small_exps_8_0)) (small_exps_8_1)) (small_exps_8_2)) (by decide +kernel)) (by decide +kernel)) (by decide +kernel)) (by decide +kernel)) (by decide +kernel)
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem small_blocks_8 : below 16 (perBlock 0 4 8) = true :=
   below_extend 8 8 (perBlock 0 4 8)
     (small_blocks_8_8) (by decide +kernel)
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem small_all_8 : below 8 (perPower 0 4 16) = true :=
   @below_succ 7 (perPower 0 4 16) (@below_succ 6 (perPower 0 4 16) (@below_succ 5 (perPower 0 4 16) (@below_succ 4 (perPower 0 4 16) (@below_succ 3 (perPower 0 4 16) (@below_succ 2 (perPower 0 4 16) (@below_succ 1 (perPower 0 4 16) (@below_succ 0 (perPower 0 4 16) (below_zero (perPower 0 4 16)) (small_blocks_0)) (small_blocks_1)) (small_blocks_2)) (small_blocks_3)) (small_blocks_4)) (small_blocks_5)) (small_blocks_6)) (small_blocks_7)
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem small_all : below 9 (perPower 0 4 16) = true :=
   @below_succ 8 (perPower 0 4 16) (small_all_8) (small_blocks_8)
 
 private theorem small_grid : grid 0 4 16 = true := grid_of_powers 0 4 16 small_all
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem large_blocks_0_8 : below 8 (perBlock 64 8 0) = true :=
   by decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem large_blocks_0_16 : below 16 (perBlock 64 8 0) = true :=
   below_extend 8 8 (perBlock 64 8 0)
     (large_blocks_0_8) (by decide +kernel)
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem large_blocks_0_24 : below 24 (perBlock 64 8 0) = true :=
   below_extend 16 8 (perBlock 64 8 0)
     (large_blocks_0_16) (by decide +kernel)
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem large_blocks_0_32 : below 32 (perBlock 64 8 0) = true :=
   below_extend 24 8 (perBlock 64 8 0)
     (large_blocks_0_24) (by decide +kernel)
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem large_blocks_0_40 : below 40 (perBlock 64 8 0) = true :=
   below_extend 32 8 (perBlock 64 8 0)
     (large_blocks_0_32) (by decide +kernel)
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem large_blocks_0_48 : below 48 (perBlock 64 8 0) = true :=
   below_extend 40 8 (perBlock 64 8 0)
     (large_blocks_0_40) (by decide +kernel)
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem large_blocks_0_56 : below 56 (perBlock 64 8 0) = true :=
   below_extend 48 8 (perBlock 64 8 0)
     (large_blocks_0_48) (by decide +kernel)
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem large_blocks_0_64 : below 64 (perBlock 64 8 0) = true :=
   below_extend 56 8 (perBlock 64 8 0)
     (large_blocks_0_56) (by decide +kernel)
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem large_blocks_0_72 : below 72 (perBlock 64 8 0) = true :=
   below_extend 64 8 (perBlock 64 8 0)
     (large_blocks_0_64) (by decide +kernel)
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem large_blocks_0_80 : below 80 (perBlock 64 8 0) = true :=
   below_extend 72 8 (perBlock 64 8 0)
     (large_blocks_0_72) (by decide +kernel)
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem large_blocks_0_88 : below 88 (perBlock 64 8 0) = true :=
   below_extend 80 8 (perBlock 64 8 0)
     (large_blocks_0_80) (by decide +kernel)
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem large_blocks_0_96 : below 96 (perBlock 64 8 0) = true :=
   below_extend 88 8 (perBlock 64 8 0)
     (large_blocks_0_88) (by decide +kernel)
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem large_blocks_0_104 : below 104 (perBlock 64 8 0) = true :=
   below_extend 96 8 (perBlock 64 8 0)
     (large_blocks_0_96) (by decide +kernel)
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem large_blocks_0_112 : below 112 (perBlock 64 8 0) = true :=
   below_extend 104 8 (perBlock 64 8 0)
     (large_blocks_0_104) (by decide +kernel)
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem large_blocks_0 : below 117 (perBlock 64 8 0) = true :=
   below_extend 112 5 (perBlock 64 8 0)
     (large_blocks_0_112) (by decide +kernel)
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem large_blocks_1_8 : below 8 (perBlock 64 8 1) = true :=
   by decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem large_blocks_1_16 : below 16 (perBlock 64 8 1) = true :=
   below_extend 8 8 (perBlock 64 8 1)
     (large_blocks_1_8) (by decide +kernel)
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem large_blocks_1_24 : below 24 (perBlock 64 8 1) = true :=
   below_extend 16 8 (perBlock 64 8 1)
     (large_blocks_1_16) (by decide +kernel)
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem large_blocks_1_32 : below 32 (perBlock 64 8 1) = true :=
   below_extend 24 8 (perBlock 64 8 1)
     (large_blocks_1_24) (by decide +kernel)
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem large_blocks_1_40 : below 40 (perBlock 64 8 1) = true :=
   below_extend 32 8 (perBlock 64 8 1)
     (large_blocks_1_32) (by decide +kernel)
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem large_blocks_1_48 : below 48 (perBlock 64 8 1) = true :=
   below_extend 40 8 (perBlock 64 8 1)
     (large_blocks_1_40) (by decide +kernel)
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem large_blocks_1_56 : below 56 (perBlock 64 8 1) = true :=
   below_extend 48 8 (perBlock 64 8 1)
     (large_blocks_1_48) (by decide +kernel)
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem large_blocks_1_64 : below 64 (perBlock 64 8 1) = true :=
   below_extend 56 8 (perBlock 64 8 1)
     (large_blocks_1_56) (by decide +kernel)
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem large_blocks_1_72 : below 72 (perBlock 64 8 1) = true :=
   below_extend 64 8 (perBlock 64 8 1)
     (large_blocks_1_64) (by decide +kernel)
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem large_blocks_1_80 : below 80 (perBlock 64 8 1) = true :=
   below_extend 72 8 (perBlock 64 8 1)
     (large_blocks_1_72) (by decide +kernel)
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem large_blocks_1_88 : below 88 (perBlock 64 8 1) = true :=
   below_extend 80 8 (perBlock 64 8 1)
     (large_blocks_1_80) (by decide +kernel)
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem large_blocks_1_96 : below 96 (perBlock 64 8 1) = true :=
   below_extend 88 8 (perBlock 64 8 1)
     (large_blocks_1_88) (by decide +kernel)
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem large_blocks_1_104 : below 104 (perBlock 64 8 1) = true :=
   below_extend 96 8 (perBlock 64 8 1)
     (large_blocks_1_96) (by decide +kernel)
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem large_blocks_1_112 : below 112 (perBlock 64 8 1) = true :=
   below_extend 104 8 (perBlock 64 8 1)
     (large_blocks_1_104) (by decide +kernel)
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem large_blocks_1 : below 117 (perBlock 64 8 1) = true :=
   below_extend 112 5 (perBlock 64 8 1)
     (large_blocks_1_112) (by decide +kernel)
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem large_blocks_2_8 : below 8 (perBlock 64 8 2) = true :=
   by decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem large_blocks_2_16 : below 16 (perBlock 64 8 2) = true :=
   below_extend 8 8 (perBlock 64 8 2)
     (large_blocks_2_8) (by decide +kernel)
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem large_blocks_2_24 : below 24 (perBlock 64 8 2) = true :=
   below_extend 16 8 (perBlock 64 8 2)
     (large_blocks_2_16) (by decide +kernel)
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem large_blocks_2_32 : below 32 (perBlock 64 8 2) = true :=
   below_extend 24 8 (perBlock 64 8 2)
     (large_blocks_2_24) (by decide +kernel)
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem large_blocks_2_40 : below 40 (perBlock 64 8 2) = true :=
   below_extend 32 8 (perBlock 64 8 2)
     (large_blocks_2_32) (by decide +kernel)
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem large_blocks_2_48 : below 48 (perBlock 64 8 2) = true :=
   below_extend 40 8 (perBlock 64 8 2)
     (large_blocks_2_40) (by decide +kernel)
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem large_blocks_2_56 : below 56 (perBlock 64 8 2) = true :=
   below_extend 48 8 (perBlock 64 8 2)
     (large_blocks_2_48) (by decide +kernel)
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem large_blocks_2_64 : below 64 (perBlock 64 8 2) = true :=
   below_extend 56 8 (perBlock 64 8 2)
     (large_blocks_2_56) (by decide +kernel)
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem large_blocks_2_72 : below 72 (perBlock 64 8 2) = true :=
   below_extend 64 8 (perBlock 64 8 2)
     (large_blocks_2_64) (by decide +kernel)
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem large_blocks_2_80 : below 80 (perBlock 64 8 2) = true :=
   below_extend 72 8 (perBlock 64 8 2)
     (large_blocks_2_72) (by decide +kernel)
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem large_blocks_2_88 : below 88 (perBlock 64 8 2) = true :=
   below_extend 80 8 (perBlock 64 8 2)
     (large_blocks_2_80) (by decide +kernel)
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem large_blocks_2_96 : below 96 (perBlock 64 8 2) = true :=
   below_extend 88 8 (perBlock 64 8 2)
     (large_blocks_2_88) (by decide +kernel)
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem large_blocks_2_104 : below 104 (perBlock 64 8 2) = true :=
   below_extend 96 8 (perBlock 64 8 2)
     (large_blocks_2_96) (by decide +kernel)
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem large_blocks_2_112 : below 112 (perBlock 64 8 2) = true :=
   below_extend 104 8 (perBlock 64 8 2)
     (large_blocks_2_104) (by decide +kernel)
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem large_blocks_2 : below 117 (perBlock 64 8 2) = true :=
   below_extend 112 5 (perBlock 64 8 2)
     (large_blocks_2_112) (by decide +kernel)
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem large_blocks_3_8 : below 8 (perBlock 64 8 3) = true :=
   by decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem large_blocks_3_16 : below 16 (perBlock 64 8 3) = true :=
   below_extend 8 8 (perBlock 64 8 3)
     (large_blocks_3_8) (by decide +kernel)
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem large_blocks_3_24 : below 24 (perBlock 64 8 3) = true :=
   below_extend 16 8 (perBlock 64 8 3)
     (large_blocks_3_16) (by decide +kernel)
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem large_blocks_3_32 : below 32 (perBlock 64 8 3) = true :=
   below_extend 24 8 (perBlock 64 8 3)
     (large_blocks_3_24) (by decide +kernel)
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem large_blocks_3_40 : below 40 (perBlock 64 8 3) = true :=
   below_extend 32 8 (perBlock 64 8 3)
     (large_blocks_3_32) (by decide +kernel)
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem large_blocks_3_48 : below 48 (perBlock 64 8 3) = true :=
   below_extend 40 8 (perBlock 64 8 3)
     (large_blocks_3_40) (by decide +kernel)
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem large_blocks_3_56 : below 56 (perBlock 64 8 3) = true :=
   below_extend 48 8 (perBlock 64 8 3)
     (large_blocks_3_48) (by decide +kernel)
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem large_blocks_3_64 : below 64 (perBlock 64 8 3) = true :=
   below_extend 56 8 (perBlock 64 8 3)
     (large_blocks_3_56) (by decide +kernel)
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem large_blocks_3_72 : below 72 (perBlock 64 8 3) = true :=
   below_extend 64 8 (perBlock 64 8 3)
     (large_blocks_3_64) (by decide +kernel)
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem large_blocks_3_80 : below 80 (perBlock 64 8 3) = true :=
   below_extend 72 8 (perBlock 64 8 3)
     (large_blocks_3_72) (by decide +kernel)
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem large_blocks_3_88 : below 88 (perBlock 64 8 3) = true :=
   below_extend 80 8 (perBlock 64 8 3)
     (large_blocks_3_80) (by decide +kernel)
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem large_blocks_3_96 : below 96 (perBlock 64 8 3) = true :=
   below_extend 88 8 (perBlock 64 8 3)
     (large_blocks_3_88) (by decide +kernel)
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem large_blocks_3_104 : below 104 (perBlock 64 8 3) = true :=
   below_extend 96 8 (perBlock 64 8 3)
     (large_blocks_3_96) (by decide +kernel)
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem large_blocks_3_112 : below 112 (perBlock 64 8 3) = true :=
   below_extend 104 8 (perBlock 64 8 3)
     (large_blocks_3_104) (by decide +kernel)
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem large_blocks_3 : below 117 (perBlock 64 8 3) = true :=
   below_extend 112 5 (perBlock 64 8 3)
     (large_blocks_3_112) (by decide +kernel)
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem large_blocks_4_8 : below 8 (perBlock 64 8 4) = true :=
   by decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem large_blocks_4_16 : below 16 (perBlock 64 8 4) = true :=
   below_extend 8 8 (perBlock 64 8 4)
     (large_blocks_4_8) (by decide +kernel)
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem large_blocks_4_24 : below 24 (perBlock 64 8 4) = true :=
   below_extend 16 8 (perBlock 64 8 4)
     (large_blocks_4_16) (by decide +kernel)
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem large_blocks_4_32 : below 32 (perBlock 64 8 4) = true :=
   below_extend 24 8 (perBlock 64 8 4)
     (large_blocks_4_24) (by decide +kernel)
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem large_blocks_4_40 : below 40 (perBlock 64 8 4) = true :=
   below_extend 32 8 (perBlock 64 8 4)
     (large_blocks_4_32) (by decide +kernel)
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem large_blocks_4_48 : below 48 (perBlock 64 8 4) = true :=
   below_extend 40 8 (perBlock 64 8 4)
     (large_blocks_4_40) (by decide +kernel)
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem large_blocks_4_56 : below 56 (perBlock 64 8 4) = true :=
   below_extend 48 8 (perBlock 64 8 4)
     (large_blocks_4_48) (by decide +kernel)
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem large_blocks_4_64 : below 64 (perBlock 64 8 4) = true :=
   below_extend 56 8 (perBlock 64 8 4)
     (large_blocks_4_56) (by decide +kernel)
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem large_blocks_4_72 : below 72 (perBlock 64 8 4) = true :=
   below_extend 64 8 (perBlock 64 8 4)
     (large_blocks_4_64) (by decide +kernel)
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem large_blocks_4_80 : below 80 (perBlock 64 8 4) = true :=
   below_extend 72 8 (perBlock 64 8 4)
     (large_blocks_4_72) (by decide +kernel)
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem large_blocks_4_88 : below 88 (perBlock 64 8 4) = true :=
   below_extend 80 8 (perBlock 64 8 4)
     (large_blocks_4_80) (by decide +kernel)
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem large_blocks_4_96 : below 96 (perBlock 64 8 4) = true :=
   below_extend 88 8 (perBlock 64 8 4)
     (large_blocks_4_88) (by decide +kernel)
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem large_blocks_4_104 : below 104 (perBlock 64 8 4) = true :=
   below_extend 96 8 (perBlock 64 8 4)
     (large_blocks_4_96) (by decide +kernel)
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem large_blocks_4_112 : below 112 (perBlock 64 8 4) = true :=
   below_extend 104 8 (perBlock 64 8 4)
     (large_blocks_4_104) (by decide +kernel)
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem large_blocks_4 : below 117 (perBlock 64 8 4) = true :=
   below_extend 112 5 (perBlock 64 8 4)
     (large_blocks_4_112) (by decide +kernel)
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem large_blocks_5_8 : below 8 (perBlock 64 8 5) = true :=
   by decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem large_blocks_5_16 : below 16 (perBlock 64 8 5) = true :=
   below_extend 8 8 (perBlock 64 8 5)
     (large_blocks_5_8) (by decide +kernel)
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem large_blocks_5_24 : below 24 (perBlock 64 8 5) = true :=
   below_extend 16 8 (perBlock 64 8 5)
     (large_blocks_5_16) (by decide +kernel)
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem large_blocks_5_32 : below 32 (perBlock 64 8 5) = true :=
   below_extend 24 8 (perBlock 64 8 5)
     (large_blocks_5_24) (by decide +kernel)
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem large_blocks_5_40 : below 40 (perBlock 64 8 5) = true :=
   below_extend 32 8 (perBlock 64 8 5)
     (large_blocks_5_32) (by decide +kernel)
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem large_blocks_5_48 : below 48 (perBlock 64 8 5) = true :=
   below_extend 40 8 (perBlock 64 8 5)
     (large_blocks_5_40) (by decide +kernel)
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem large_blocks_5_56 : below 56 (perBlock 64 8 5) = true :=
   below_extend 48 8 (perBlock 64 8 5)
     (large_blocks_5_48) (by decide +kernel)
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem large_blocks_5_64 : below 64 (perBlock 64 8 5) = true :=
   below_extend 56 8 (perBlock 64 8 5)
     (large_blocks_5_56) (by decide +kernel)
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem large_blocks_5_72 : below 72 (perBlock 64 8 5) = true :=
   below_extend 64 8 (perBlock 64 8 5)
     (large_blocks_5_64) (by decide +kernel)
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem large_blocks_5_80 : below 80 (perBlock 64 8 5) = true :=
   below_extend 72 8 (perBlock 64 8 5)
     (large_blocks_5_72) (by decide +kernel)
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem large_blocks_5_88 : below 88 (perBlock 64 8 5) = true :=
   below_extend 80 8 (perBlock 64 8 5)
     (large_blocks_5_80) (by decide +kernel)
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem large_blocks_5_96 : below 96 (perBlock 64 8 5) = true :=
   below_extend 88 8 (perBlock 64 8 5)
     (large_blocks_5_88) (by decide +kernel)
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem large_blocks_5_104 : below 104 (perBlock 64 8 5) = true :=
   below_extend 96 8 (perBlock 64 8 5)
     (large_blocks_5_96) (by decide +kernel)
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem large_blocks_5_112 : below 112 (perBlock 64 8 5) = true :=
   below_extend 104 8 (perBlock 64 8 5)
     (large_blocks_5_104) (by decide +kernel)
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem large_blocks_5 : below 117 (perBlock 64 8 5) = true :=
   below_extend 112 5 (perBlock 64 8 5)
     (large_blocks_5_112) (by decide +kernel)
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem large_blocks_6_8 : below 8 (perBlock 64 8 6) = true :=
   by decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem large_blocks_6_16 : below 16 (perBlock 64 8 6) = true :=
   below_extend 8 8 (perBlock 64 8 6)
     (large_blocks_6_8) (by decide +kernel)
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem large_blocks_6_24 : below 24 (perBlock 64 8 6) = true :=
   below_extend 16 8 (perBlock 64 8 6)
     (large_blocks_6_16) (by decide +kernel)
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem large_blocks_6_32 : below 32 (perBlock 64 8 6) = true :=
   below_extend 24 8 (perBlock 64 8 6)
     (large_blocks_6_24) (by decide +kernel)
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem large_blocks_6_40 : below 40 (perBlock 64 8 6) = true :=
   below_extend 32 8 (perBlock 64 8 6)
     (large_blocks_6_32) (by decide +kernel)
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem large_blocks_6_48 : below 48 (perBlock 64 8 6) = true :=
   below_extend 40 8 (perBlock 64 8 6)
     (large_blocks_6_40) (by decide +kernel)
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem large_blocks_6_56 : below 56 (perBlock 64 8 6) = true :=
   below_extend 48 8 (perBlock 64 8 6)
     (large_blocks_6_48) (by decide +kernel)
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem large_blocks_6_64 : below 64 (perBlock 64 8 6) = true :=
   below_extend 56 8 (perBlock 64 8 6)
     (large_blocks_6_56) (by decide +kernel)
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem large_blocks_6_72 : below 72 (perBlock 64 8 6) = true :=
   below_extend 64 8 (perBlock 64 8 6)
     (large_blocks_6_64) (by decide +kernel)
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem large_blocks_6_80 : below 80 (perBlock 64 8 6) = true :=
   below_extend 72 8 (perBlock 64 8 6)
     (large_blocks_6_72) (by decide +kernel)
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem large_blocks_6_88 : below 88 (perBlock 64 8 6) = true :=
   below_extend 80 8 (perBlock 64 8 6)
     (large_blocks_6_80) (by decide +kernel)
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem large_blocks_6_96 : below 96 (perBlock 64 8 6) = true :=
   below_extend 88 8 (perBlock 64 8 6)
     (large_blocks_6_88) (by decide +kernel)
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem large_blocks_6_104 : below 104 (perBlock 64 8 6) = true :=
   below_extend 96 8 (perBlock 64 8 6)
     (large_blocks_6_96) (by decide +kernel)
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem large_blocks_6_112 : below 112 (perBlock 64 8 6) = true :=
   below_extend 104 8 (perBlock 64 8 6)
     (large_blocks_6_104) (by decide +kernel)
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem large_blocks_6 : below 117 (perBlock 64 8 6) = true :=
   below_extend 112 5 (perBlock 64 8 6)
     (large_blocks_6_112) (by decide +kernel)
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem large_blocks_7_8 : below 8 (perBlock 64 8 7) = true :=
   by decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem large_blocks_7_16 : below 16 (perBlock 64 8 7) = true :=
   below_extend 8 8 (perBlock 64 8 7)
     (large_blocks_7_8) (by decide +kernel)
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem large_blocks_7_24 : below 24 (perBlock 64 8 7) = true :=
   below_extend 16 8 (perBlock 64 8 7)
     (large_blocks_7_16) (by decide +kernel)
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem large_blocks_7_32 : below 32 (perBlock 64 8 7) = true :=
   below_extend 24 8 (perBlock 64 8 7)
     (large_blocks_7_24) (by decide +kernel)
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem large_blocks_7_40 : below 40 (perBlock 64 8 7) = true :=
   below_extend 32 8 (perBlock 64 8 7)
     (large_blocks_7_32) (by decide +kernel)
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem large_blocks_7_48 : below 48 (perBlock 64 8 7) = true :=
   below_extend 40 8 (perBlock 64 8 7)
     (large_blocks_7_40) (by decide +kernel)
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem large_blocks_7_56 : below 56 (perBlock 64 8 7) = true :=
   below_extend 48 8 (perBlock 64 8 7)
     (large_blocks_7_48) (by decide +kernel)
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem large_blocks_7_64 : below 64 (perBlock 64 8 7) = true :=
   below_extend 56 8 (perBlock 64 8 7)
     (large_blocks_7_56) (by decide +kernel)
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem large_blocks_7_72 : below 72 (perBlock 64 8 7) = true :=
   below_extend 64 8 (perBlock 64 8 7)
     (large_blocks_7_64) (by decide +kernel)
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem large_blocks_7_80 : below 80 (perBlock 64 8 7) = true :=
   below_extend 72 8 (perBlock 64 8 7)
     (large_blocks_7_72) (by decide +kernel)
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem large_blocks_7_88 : below 88 (perBlock 64 8 7) = true :=
   below_extend 80 8 (perBlock 64 8 7)
     (large_blocks_7_80) (by decide +kernel)
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem large_blocks_7_96 : below 96 (perBlock 64 8 7) = true :=
   below_extend 88 8 (perBlock 64 8 7)
     (large_blocks_7_88) (by decide +kernel)
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem large_blocks_7_104 : below 104 (perBlock 64 8 7) = true :=
   below_extend 96 8 (perBlock 64 8 7)
     (large_blocks_7_96) (by decide +kernel)
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem large_blocks_7_112 : below 112 (perBlock 64 8 7) = true :=
   below_extend 104 8 (perBlock 64 8 7)
     (large_blocks_7_104) (by decide +kernel)
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem large_blocks_7 : below 117 (perBlock 64 8 7) = true :=
   below_extend 112 5 (perBlock 64 8 7)
     (large_blocks_7_112) (by decide +kernel)
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem large_blocks_8_8 : below 8 (perBlock 64 8 8) = true :=
   by decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem large_blocks_8_16 : below 16 (perBlock 64 8 8) = true :=
   below_extend 8 8 (perBlock 64 8 8)
     (large_blocks_8_8) (by decide +kernel)
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem large_blocks_8_24 : below 24 (perBlock 64 8 8) = true :=
   below_extend 16 8 (perBlock 64 8 8)
     (large_blocks_8_16) (by decide +kernel)
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem large_blocks_8_32 : below 32 (perBlock 64 8 8) = true :=
   below_extend 24 8 (perBlock 64 8 8)
     (large_blocks_8_24) (by decide +kernel)
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem large_blocks_8_40 : below 40 (perBlock 64 8 8) = true :=
   below_extend 32 8 (perBlock 64 8 8)
     (large_blocks_8_32) (by decide +kernel)
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem large_blocks_8_48 : below 48 (perBlock 64 8 8) = true :=
   below_extend 40 8 (perBlock 64 8 8)
     (large_blocks_8_40) (by decide +kernel)
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem large_blocks_8_56 : below 56 (perBlock 64 8 8) = true :=
   below_extend 48 8 (perBlock 64 8 8)
     (large_blocks_8_48) (by decide +kernel)
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem large_blocks_8_64 : below 64 (perBlock 64 8 8) = true :=
   below_extend 56 8 (perBlock 64 8 8)
     (large_blocks_8_56) (by decide +kernel)
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem large_blocks_8_72 : below 72 (perBlock 64 8 8) = true :=
   below_extend 64 8 (perBlock 64 8 8)
     (large_blocks_8_64) (by decide +kernel)
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem large_blocks_8_80 : below 80 (perBlock 64 8 8) = true :=
   below_extend 72 8 (perBlock 64 8 8)
     (large_blocks_8_72) (by decide +kernel)
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem large_blocks_8_88 : below 88 (perBlock 64 8 8) = true :=
   below_extend 80 8 (perBlock 64 8 8)
     (large_blocks_8_80) (by decide +kernel)
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem large_blocks_8_96 : below 96 (perBlock 64 8 8) = true :=
   below_extend 88 8 (perBlock 64 8 8)
     (large_blocks_8_88) (by decide +kernel)
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem large_blocks_8_104 : below 104 (perBlock 64 8 8) = true :=
   below_extend 96 8 (perBlock 64 8 8)
     (large_blocks_8_96) (by decide +kernel)
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem large_blocks_8_112 : below 112 (perBlock 64 8 8) = true :=
   below_extend 104 8 (perBlock 64 8 8)
     (large_blocks_8_104) (by decide +kernel)
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem large_blocks_8 : below 117 (perBlock 64 8 8) = true :=
   below_extend 112 5 (perBlock 64 8 8)
     (large_blocks_8_112) (by decide +kernel)
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem large_all_8 : below 8 (perPower 64 8 117) = true :=
   @below_succ 7 (perPower 64 8 117) (@below_succ 6 (perPower 64 8 117) (@below_succ 5 (perPower 64 8 117) (@below_succ 4 (perPower 64 8 117) (@below_succ 3 (perPower 64 8 117) (@below_succ 2 (perPower 64 8 117) (@below_succ 1 (perPower 64 8 117) (@below_succ 0 (perPower 64 8 117) (below_zero (perPower 64 8 117)) (large_blocks_0)) (large_blocks_1)) (large_blocks_2)) (large_blocks_3)) (large_blocks_4)) (large_blocks_5)) (large_blocks_6)) (large_blocks_7)
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem large_all : below 9 (perPower 64 8 117) = true :=
   @below_succ 8 (perPower 64 8 117) (large_all_8) (large_blocks_8)
 

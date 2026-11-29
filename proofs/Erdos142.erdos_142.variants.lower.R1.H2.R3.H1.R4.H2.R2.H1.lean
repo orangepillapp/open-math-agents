@@ -1,68 +1,45 @@
 import OMAReductions.R_Erdos142_erdos_142_variants_lower_R1_H2_R3_H1_R4_H2_R2
-import Mathlib
 
-namespace OMA.S18f
-open Erdos142
+open Finset
 
-theorem free_explicit {k : ℕ} (hk : 2 ≤ k) {S : Set ℕ} (hS : S.IsAPOfLengthFree k) :
-    ¬ ∃ a d : ℕ, 0 < d ∧ ∀ i < k, a + i * d ∈ S := by
-  rintro ⟨a, d, hd, h⟩
-  have hinj : Function.Injective (fun n : ℕ => a + n * d) := by
-    intro x y hxy
-    have : x * d = y * d := by simpa using hxy
-    exact Nat.eq_of_mul_eq_mul_right hd this
-  have hset : {x | ∃ (n : ℕ) (_ : (n : ℕ∞) < (k : ℕ∞)), a + n • d = x} =
-      ((Finset.range k).image (fun n : ℕ => a + n * d) : Set ℕ) := by
-    ext x
-    simp only [Set.mem_setOf_eq, Finset.coe_image, Finset.coe_range, Set.mem_image, Set.mem_Iio,
-      Nat.cast_lt, exists_prop, smul_eq_mul]
-  have h1 := hS {x | ∃ (n : ℕ) (_ : (n : ℕ∞) < (k : ℕ∞)), a + n • d = x} (by
-    rintro x ⟨n, hn, rfl⟩
-    exact h n (by exact_mod_cast hn)) ⟨a, d, by
-      show Set.encard _ = _
-      rw [hset, Set.encard_coe_eq_coe_finsetCard, Finset.card_image_of_injective _ hinj,
-        Finset.card_range], rfl⟩
-  have : k ≤ 1 := by exact_mod_cast h1
-  omega
 
-theorem explicit_free {k : ℕ} {S : Set ℕ}
-    (h : ¬ ∃ a d : ℕ, 0 < d ∧ ∀ i < k, a + i * d ∈ S) : S.IsAPOfLengthFree k := by
-  rintro t ht ⟨a, d, hcard, heq⟩
-  by_contra hk
-  have hk1 : (1 : ℕ∞) < (k : ℕ∞) := not_le.mp hk
-  have hk2 : 1 < k := by exact_mod_cast hk1
-  rcases Nat.eq_zero_or_pos d with rfl | hd
-  · have ht1 : t = {a} := by
-      rw [heq]
-      ext x
-      simp only [Set.mem_setOf_eq, smul_zero, add_zero, Set.mem_singleton_iff, exists_prop]
-      constructor
-      · rintro ⟨n, hn, rfl⟩; rfl
-      · rintro rfl; exact ⟨0, by exact_mod_cast (by omega : 0 < k), rfl⟩
-    have h1 : Set.encard t = 1 := by rw [ht1]; simp
-    have h2 : Set.encard t = (k : ℕ∞) := hcard
-    rw [h1] at h2
-    have : (1 : ℕ) = k := by exact_mod_cast h2
-    omega
-  · refine h ⟨a, d, hd, fun i hi => ht ?_⟩
-    rw [heq]
-    exact ⟨i, by exact_mod_cast hi, by simp⟩
-
-theorem bdd (k N : ℕ) : BddAbove {n | ∃ S : Finset ℕ, ∃ _ : S ⊆ Finset.Icc 1 N,
-    ∃ _ : (S : Set ℕ).IsAPOfLengthFree k, S.card = n} := by
-  refine ⟨N, ?_⟩
-  rintro n ⟨S, hS, -, rfl⟩
-  simpa using Finset.card_le_card hS
-
-theorem le_r {k N : ℕ} {S : Finset ℕ} (hS : S ⊆ Finset.Icc 1 N)
-    (hf : (S : Set ℕ).IsAPOfLengthFree k) : S.card ≤ r k N :=
-  le_csSup (bdd k N) ⟨S, hS, hf, rfl⟩
-
-end OMA.S18f
 
 
 theorem OMA.solution : OMA.R_Erdos142_erdos_142_variants_lower_R1_H2_R3_H1_R4_H2_R2.H1 := by
-  intro k k' S hk hkk' hS
-  refine OMA.S18f.explicit_free ?_
-  rintro ⟨a, d, hd, h⟩
-  exact OMA.S18f.free_explicit hk hS ⟨a, d, hd, fun i hi => h i (by omega)⟩
+  intro k k' S hk hkk' hfree t ht hAP
+  exfalso
+  obtain ⟨a, d, ch, heq⟩ := hAP
+  rcases Nat.eq_zero_or_pos d with rfl | hd
+  · have htsing : t = {a} := by
+      rw [heq]
+      ext x
+      simp only [smul_zero, add_zero, Set.mem_ofPred_eq, Set.mem_singleton_iff]
+      constructor
+      · rintro ⟨n, -, rfl⟩
+        rfl
+      · rintro rfl
+        exact ⟨0, by exact_mod_cast (by omega : 0 < k'), rfl⟩
+    rw [htsing] at ch
+    simp at ch
+    have : k' = 1 := by exact_mod_cast ch.symm
+    omega
+  · have hinj : Function.Injective (fun i : ℕ => a + i * d) := by
+      intro i j hij
+      have : i * d = j * d := by simpa using hij
+      exact Nat.eq_of_mul_eq_mul_right hd this
+    have D3 : Set.IsAPOfLength (((range k).image (fun i => a + i * d) : Finset ℕ) : Set ℕ) (k : ℕ∞) := by
+      refine ⟨a, d, ?_, ?_⟩
+      · show Set.encard _ = _
+        rw [Set.encard_coe_eq_coe_finsetCard, card_image_of_injective _ hinj, card_range]
+      · ext x
+        simp [smul_eq_mul]
+    have l4 : (((range k).image (fun i => a + i * d) : Finset ℕ) : Set ℕ) ⊆ S := by
+      intro x hx
+      simp only [coe_image, coe_range, Set.mem_image, Set.mem_Iio] at hx
+      obtain ⟨i, hi, rfl⟩ := hx
+      apply ht
+      rw [heq]
+      exact ⟨i, by exact_mod_cast (by omega : i < k'), by simp [smul_eq_mul]⟩
+    have hle := hfree _ l4 D3
+    have hk1 : k ≤ 1 := by exact_mod_cast hle
+    omega

@@ -70,19 +70,12 @@ theorem scan_spec : ∀ n m, scan n ((2 * 4 ^ m - 1) % M) = true →
     · have h' := ih (m + 1) (by rw [step]; exact h.2) i (by omega)
       rwa [show m + 1 + i = m + (i + 1) by omega] at h'
 
-set_option maxRecDepth 20000 in
 theorem c0 : scan 1000 ((2 * 4 ^ (3 + 1000 * 0) - 1) % M) = true := by decide +kernel
-set_option maxRecDepth 20000 in
 theorem c1 : scan 1000 ((2 * 4 ^ (3 + 1000 * 1) - 1) % M) = true := by decide +kernel
-set_option maxRecDepth 20000 in
 theorem c2 : scan 1000 ((2 * 4 ^ (3 + 1000 * 2) - 1) % M) = true := by decide +kernel
-set_option maxRecDepth 20000 in
 theorem c3 : scan 1000 ((2 * 4 ^ (3 + 1000 * 3) - 1) % M) = true := by decide +kernel
-set_option maxRecDepth 20000 in
 theorem c4 : scan 1000 ((2 * 4 ^ (3 + 1000 * 4) - 1) % M) = true := by decide +kernel
-set_option maxRecDepth 20000 in
 theorem c5 : scan 1000 ((2 * 4 ^ (3 + 1000 * 5) - 1) % M) = true := by decide +kernel
-set_option maxRecDepth 20000 in
 theorem c6 : scan 1000 ((2 * 4 ^ (3 + 1000 * 6) - 1) % M) = true := by decide +kernel
 
 theorem key (m : ℕ) (h3 : 3 ≤ m) (h6561 : m ≤ 6561) :

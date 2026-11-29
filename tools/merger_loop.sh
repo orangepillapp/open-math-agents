@@ -4,7 +4,7 @@
 # verdict job per proof. Never checks out or runs pull request code.
 # GitHub's API budget for GITHUB_TOKEN is shared by every job of the repository, so polling is kept cheap: the runs
 # in progress are listed every loop (1-2 calls) and a run that leaves that list is read once; a full scan of the last
-# three hours runs every 10 minutes, in 30-minute slices (GitHub returns at most 1,000 runs per query: a single query
+# three hours runs every 10 minutes, in bounded time slices (GitHub returns at most 1,000 runs per query: a single query
 # over hours silently dropped the oldest runs, whose proofs then waited for hours without a verdict).
 # v3: a green check run means accepted and its title carries the PR number, so accepted runs need no artifact
 # download; the loop also restarts itself on a new version of this script pushed to main (state kept in done/).
@@ -133,7 +133,14 @@ ORDER_DIR=$(mktemp -d "$ROOT/merger-order.XXXXXXXX") || ORDER_DIR=""
 ORDER_ROWS="$ROOT/review-rows"; mkdir -p "$ORDER_ROWS" || ORDER_DIR=""
 ORDER_SEQ=0; ORDER_BROKEN=0; LAST_ORDER_RETRY=0
 declare -A SLOT_HEADS=() SLOT_TICKET=() SLOT_ROW=() SLOT_FAST=()
-wait_slots() { local i; for i in "${!SPID[@]}"; do [ -n "${SPID[$i]:-}" ] && wait "${SPID[$i]}" 2>/dev/null; SPID[$i]=""; done; }
+wait_slots() {
+  local i
+  for i in "${!SPID[@]}"; do
+    [ -n "${SPID[$i]:-}" ] && wait "${SPID[$i]}" 2>/dev/null
+    SPID[$i]=""
+  done
+  finish_slot_sync wait
+}
 iso() { date -u -d "@$1" +%Y-%m-%dT%H:%M:%SZ; }
 nap() { local S=$1 L=$(( END - $(date -u +%s) )); [ "$S" -gt "$L" ] && S=$L; [ "$S" -gt 0 ] && sleep "$S"; return 0; }
 # The merger's state (the queue, what was given, refused merges to retry, credits to resend) is pushed every 5 minutes
@@ -216,24 +223,46 @@ refresh() {  # main moved on (merges): pull it; each verdict slot's copy is sync
   BASE_REV=$(git -C "$ROOT/base" rev-parse HEAD 2>/dev/null || date +%s%N)
   TOOLS_REV=$(git -C "$ROOT/base" rev-parse HEAD:tools 2>/dev/null || echo "$BASE_REV")
 }
-declare -A SYNCED SYNCED_AT
-sync_slot() {  # $1 slot: bring its copy of main up to date (rsync: only what changed), never while it works
-  # Only when tools/ changed, or every 15 minutes: verdict_one.sh fetches main's statements, reductions and data
-  # itself and git_merge.sh fetches main, so a slot needs a fresh copy for the code only. (Re-syncing every slot after
-  # each refresh, one after the other in the dispatcher, left the slots without new work for most of the time.)
-  [ -d "$ROOT/base_$1" ] && [ "${SYNCED[$1]:-}" = "$TOOLS_REV" ] && [ $(( $(date +%s) - ${SYNCED_AT[$1]:-0} )) -lt 900 ] && return 0
+declare -A SYNCED=() SYNCED_AT=() SYNC_RETRY=()
+SYNC_PID=""; SYNC_SLOT=""; SYNC_REV=""
+sync_slot() {
   ( flock -w 300 7 || exit 1
     if command -v rsync >/dev/null; then rsync -a --delete "$ROOT/base/" "$ROOT/base_$1/"; else rm -rf "$ROOT/base_$1"; cp -a "$ROOT/base" "$ROOT/base_$1"; fi
   ) 7> "$ROOT/base.lock" || return 1
-  SYNCED[$1]=$TOOLS_REV; SYNCED_AT[$1]=$(date +%s)
 }
-scan() {  # completed runs created in the last $1 seconds, in 30-minute slices (at most 1,000 runs per query)
-  local NOW A B FLOOR; NOW=$(date -u +%s); FLOOR=$(( START - INITIAL_BACK ))
-  A=$(( NOW - $1 )); [ "$A" -lt "$FLOOR" ] && A=$FLOOR      # never before what this merger is responsible for
-  for (( ; A < NOW; A += 1800 )); do
-    B=$(( A + 1800 ))
-    gh api --paginate "repos/$REPO/actions/workflows/check-proof.yml/runs?status=completed&per_page=100&created=$(iso $A)..$(iso $B)" \
-      --jq ".workflow_runs[] | select(.conclusion != \"cancelled\") | $JQ_RUN" 2>/dev/null || true
+# GitHub limits a filtered Actions listing to 1,000 runs even when it
+# reports a larger total. Read page one once and subdivide a saturated
+# interval before requesting the rest. The endpoints include both seconds.
+scan_window() {
+  local lo=$1 hi=$2 mid url first count rows
+  [[ ! -e "$ROOT/budget_low" ]] || return 1
+  url="repos/$REPO/actions/workflows/check-proof.yml/runs?status=completed&per_page=100&created=$(iso "$lo")..$(iso "$hi")"
+  rows=".workflow_runs[] | select(.conclusion != \"cancelled\") | $JQ_RUN"
+  first=$(gh api "$url" --jq ".total_count, ($rows)") || return 1
+  count=${first%%$'\n'*}
+  [[ "$count" =~ ^[0-9]+$ ]] || return 1
+  if (( count >= 1000 && lo < hi )); then
+    mid=$(( (lo + hi) / 2 ))
+    scan_window "$lo" "$mid" && scan_window "$(( mid + 1 ))" "$hi"
+    return
+  fi
+  if [[ "$first" == *$'\n'* ]]; then printf '%s\n' "${first#*$'\n'}"; fi
+  if (( count > 100 )); then
+    [[ ! -e "$ROOT/budget_low" ]] || return 1
+    gh api --paginate "$url&page=2" --jq "$rows" || return 1
+  fi
+  if (( count > 1000 )); then
+    echo "merger: more than 1,000 completed checks created in second $lo; batch recovery also needed" >&2
+  fi
+}
+scan() {
+  local now lo hi floor
+  now=$(date -u +%s); floor=$(( START - INITIAL_BACK )); lo=$(( now - $1 ))
+  (( lo >= floor )) || lo=$floor
+  while (( lo <= now )); do
+    hi=$(( lo + 599 )); (( hi <= now )) || hi=$now
+    scan_window "$lo" "$hi" || return 1
+    lo=$(( hi + 1 ))
   done
 }
 publish_pending() {  # the open pull requests, by problem id (their title), to the site: the desk stops handing them out
@@ -383,15 +412,43 @@ spool() { local F="$SPOOL/.c.$BASHPID.$(date +%s%N)"; cat > "$F"; [ -s "$F" ] &&
 #   the pending list for the site, the backlog pass and the saved state;
 # - the dispatcher (this shell): merges what the pollers found into the queue (oldest pull request first) and keeps
 #   every slot busy; it also refreshes main and restarts in place on a new version of this script.
+poll_finished_runs() {
+  local id row sha attempt rest page
+  local -a departed=()
+  mapfile -t departed < <(comm -23 prev_ids now_ids)
+  local -A listed=() expected=()
+  # Most departures are successful proof checks. A single page can serve many
+  # of these reads. Match the run, head and attempt observed in progress;
+  # slow checks, retries and failed reads use the usual individual lookup.
+  if (( ${#departed[@]} >= 4 )) && page=$(gh api \
+      "repos/$REPO/actions/workflows/check-proof.yml/runs?status=success&per_page=100" \
+      --jq ".workflow_runs[] | select(.status == \"completed\" and .conclusion == \"success\") | $JQ_RUN" 2>/dev/null); then
+    while IFS=$'\t' read -r id sha attempt rest; do
+      [[ -n "$id" ]] && expected[$id]="$sha.$attempt"
+    done < prev_inprog.tsv
+    while IFS= read -r row; do
+      IFS=$'\t' read -r id sha attempt rest <<< "$row"
+      if [[ "$id" =~ ^[0-9]+$ && ${expected[$id]:-} == "$sha.$attempt" ]]; then
+        listed[$id]=$row
+      fi
+    done <<< "$page"
+  fi
+  for id in "${departed[@]}"; do
+    if [[ -n ${listed[$id]:-} ]]; then
+      printf '%s\n' "${listed[$id]}"
+    else
+      gh api "repos/$REPO/actions/runs/$id" --jq "select(.status == \"completed\" and .conclusion != \"cancelled\") | $JQ_RUN" 2>/dev/null \
+        || echo "$id" >> watch.txt
+    fi
+  done
+}
 fast_poll() {
   while [ "$(date -u +%s)" -lt "$END" ]; do
     local T=$(date -u +%s); app_token; budget
     { gh api --paginate "repos/$REPO/actions/workflows/check-proof.yml/runs?status=in_progress&per_page=100" --jq ".workflow_runs[] | $JQ_RUN" > inprog.tsv 2>/dev/null || cp prev_inprog.tsv inprog.tsv
-      cut -f1 inprog.tsv | sort > now_ids; cut -f1 prev_inprog.tsv | sort > prev_ids
-      for LID in $(comm -23 prev_ids now_ids); do
-        gh api "repos/$REPO/actions/runs/$LID" --jq "select(.status == \"completed\" and .conclusion != \"cancelled\") | $JQ_RUN" 2>/dev/null \
-          || echo "$LID" >> watch.txt
-      done
+      # A changing Actions listing can repeat a run across its page boundary.
+      cut -f1 inprog.tsv | sort -u > now_ids; cut -f1 prev_inprog.tsv | sort -u > prev_ids
+      poll_finished_runs
       mv inprog.tsv prev_inprog.tsv
       mv watch.txt watch.cur 2>/dev/null || : > watch.cur; touch watch.txt
       for WID in $(sort -u watch.cur); do
@@ -533,6 +590,7 @@ while [ "$(date -u +%s)" -lt "$END" ]; do
   fi
   review_worker_target "$NOW"
   HIGH_SLOT=$(( ${HIGH_SLOT:-0} > TARGET_SLOTS ? HIGH_SLOT : TARGET_SLOTS ))
+  finish_slot_sync
   running_reviews
   BUSY=0; NEW_CHECKOUT=0
   for (( i=1; i<=HIGH_SLOT; i++ )); do
@@ -543,13 +601,13 @@ while [ "$(date -u +%s)" -lt "$END" ]; do
     fi
     unset "SLOT_HEADS[$i]" "SLOT_TICKET[$i]" "SLOT_ROW[$i]" "SLOT_FAST[$i]"
     (( QI < ${#QL[@]} )) && can_admit_review_slot "$i" || continue
-    can_prepare_review_slot "$i" || continue
+    ready_review_slot "$i" || continue
     PICKED_HEAD=""
     if [[ "$OMA_ORDER_MODE" = use ]]; then pick_merger_row || continue; fi
     ROW=${QL[$QI]}
     IFS=$'\t' read -r ID SHA ATT URL UPD CONC TITLE MODE <<< "$ROW"; QI=$((QI + 1))
     [ -e "done/$ID.$ATT" ] && continue
-    if ! sync_slot "$i" || ! can_admit_review_slot "$i"; then QI=$(( QI - 1 )); break; fi
+    if ! can_admit_review_slot "$i"; then QI=$(( QI - 1 )); break; fi
     TRACK=0
     if [[ "$OMA_ORDER_MODE" != off || ( "$ORDER_BROKEN" = 0 && -f "$ORDER_ROWS/$ID.$ATT" ) ]]; then TRACK=1; fi
     if [[ "$TRACK" = 1 ]] && ! reserve_merger_turn "$ROW" "$ID.$ATT"; then

@@ -135,62 +135,18 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a158704.main := by
     Finset.filter_subset _ _, ?_⟩
   intro j hj
   have key := OMA.A158704.last v n hev
+  have h1 : OMA.A158704.s v 1 = !v.testBit 0 := rfl
+  have h2 (k : ℕ) : OMA.A158704.s v (k + 2) = xor (!v.testBit (k + 1)) (OMA.A158704.s v k) := rfl
   cases j with
   | zero =>
     rw [OMA.A158704.card0]
-    have h1 : (1 ∈ (Finset.range (4 * n + 3)).filter (fun i => OMA.A158704.s v i = true)) ↔
-        v.testBit 0 = false := by
-      rw [Finset.mem_filter, Finset.mem_range]
-      have h2 : OMA.A158704.s v 1 = !v.testBit 0 := rfl
-      rw [h2]
-      constructor
-      · intro h
-        simpa using h.2
-      · intro h
-        exact ⟨by omega, by simp [h]⟩
-    cases hb : v.testBit 0
-    · rw [if_pos (h1.mpr hb)]
-      simp
-    · have h3 : ¬ (1 ∈ (Finset.range (4 * n + 3)).filter
-          (fun i => OMA.A158704.s v i = true)) := by
-        intro h
-        have := h1.mp h
-        rw [hb] at this
-        exact Bool.noConfusion this
-      rw [if_neg h3]
-      simp
+    simp [h1, show 1 < 4 * n + 3 by omega]
+    split <;> simp_all
   | succ k =>
     rw [OMA.A158704.card1]
-    have hk : (k ∈ (Finset.range (4 * n + 3)).filter (fun i => OMA.A158704.s v i = true)) ↔
-        OMA.A158704.s v k = true := by
-      rw [Finset.mem_filter, Finset.mem_range]
-      constructor
-      · intro h
-        exact h.2
-      · intro h
-        exact ⟨by omega, h⟩
     by_cases hk2 : k + 2 < 4 * n + 3
-    · have hk3 : (k + 2 ∈ (Finset.range (4 * n + 3)).filter
-          (fun i => OMA.A158704.s v i = true)) ↔
-          xor (!v.testBit (k + 1)) (OMA.A158704.s v k) = true := by
-        rw [Finset.mem_filter, Finset.mem_range]
-        have h2 : OMA.A158704.s v (k + 2) = xor (!v.testBit (k + 1)) (OMA.A158704.s v k) := rfl
-        rw [h2]
-        constructor
-        · intro h
-          exact h.2
-        · intro h
-          exact ⟨hk2, h⟩
-      simp only [hk, hk3]
+    · simp only [Finset.mem_filter, Finset.mem_range, h2, hk2, true_and, show k < 4 * n + 3 by omega]
       cases OMA.A158704.s v k <;> cases v.testBit (k + 1) <;> simp
-    · have hk4 : k = 4 * n + 1 := by omega
-      subst hk4
-      have hk3 : ¬ (4 * n + 1 + 2 ∈ (Finset.range (4 * n + 3)).filter
-          (fun i => OMA.A158704.s v i = true)) := by
-        rw [Finset.mem_filter, Finset.mem_range]
-        intro h
-        omega
-      rw [if_neg hk3]
-      simp only [hk]
-      rw [key]
+    · obtain rfl : k = 4 * n + 1 := by omega
+      simp [key]
       cases v.testBit (4 * n + 1 + 1) <;> simp

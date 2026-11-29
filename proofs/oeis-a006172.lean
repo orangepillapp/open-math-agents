@@ -16,10 +16,7 @@ open OMA.S_oeis_a006172 in
 theorem OMA.solution : type_of% @OMA.S_oeis_a006172.main := by
   obtain ⟨F, hF⟩ : ∃ F : ℕ → ℤ, ∀ n, F n = (Nat.fib (2 * n + 1) : ℤ) := ⟨_, fun _ => rfl⟩
   obtain ⟨G, hG⟩ : ∃ G : ℕ → ℤ, ∀ n, G n = (-1) ^ n * L n := ⟨_, fun _ => rfl⟩
-  have ha : ∀ n, a n = 1 + F n + G n := by
-    intro n
-    rw [hF n, hG n]
-    rfl
+  have ha : ∀ n, a n = 1 + F n + G n := by aesop
   have hFr : ∀ n, F (n + 2) = 3 * F (n + 1) - F n := by
     intro n
     rw [hF (n + 2), hF (n + 1), hF n]
@@ -30,12 +27,9 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a006172.main := by
       Nat.fib_add_two (n := 2 * n + 2)
     have e3 : Nat.fib (2 * n + 3) = Nat.fib (2 * n + 1) + Nat.fib (2 * n + 2) :=
       Nat.fib_add_two (n := 2 * n + 1)
-    have e1' : (Nat.fib (2 * n + 5) : ℤ) = (Nat.fib (2 * n + 3) : ℤ) + (Nat.fib (2 * n + 4) : ℤ) := by
-      exact_mod_cast e1
-    have e2' : (Nat.fib (2 * n + 4) : ℤ) = (Nat.fib (2 * n + 2) : ℤ) + (Nat.fib (2 * n + 3) : ℤ) := by
-      exact_mod_cast e2
-    have e3' : (Nat.fib (2 * n + 3) : ℤ) = (Nat.fib (2 * n + 1) : ℤ) + (Nat.fib (2 * n + 2) : ℤ) := by
-      exact_mod_cast e3
+    have e1' : (Nat.fib (2 * n + 5) : ℤ) = (Nat.fib (2 * n + 3) : ℤ) + (Nat.fib (2 * n + 4) : ℤ) := by omega
+    have e2' : (Nat.fib (2 * n + 4) : ℤ) = (Nat.fib (2 * n + 2) : ℤ) + (Nat.fib (2 * n + 3) : ℤ) := by omega
+    have e3' : (Nat.fib (2 * n + 3) : ℤ) = (Nat.fib (2 * n + 1) : ℤ) + (Nat.fib (2 * n + 2) : ℤ) := by omega
     linarith
   have hGr : ∀ n, G (n + 2) = G n - G (n + 1) := by
     intro n
@@ -43,78 +37,30 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a006172.main := by
     have hL : L (n + 2) = L (n + 1) + L n := rfl
     rw [hL]
     ring
-  have hrec : ∀ k, a (k + 5) = 3 * a (k + 4) + a (k + 3) - 7 * a (k + 2) + 5 * a (k + 1) - a k := by
-    intro k
-    simp only [ha]
-    have f5 : F (k + 5) = 3 * F (k + 4) - F (k + 3) := hFr (k + 3)
-    have f3 : F (k + 3) = 3 * F (k + 2) - F (k + 1) := hFr (k + 1)
-    have f2 : F (k + 2) = 3 * F (k + 1) - F k := hFr k
-    have g5 : G (k + 5) = G (k + 3) - G (k + 4) := hGr (k + 3)
-    have g4 : G (k + 4) = G (k + 2) - G (k + 3) := hGr (k + 2)
-    have g3 : G (k + 3) = G (k + 1) - G (k + 2) := hGr (k + 1)
-    have g2 : G (k + 2) = G k - G (k + 1) := hGr k
-    linear_combination f5 - 2 * f3 + f2 + g5 - 4 * g4 + 4 * g3 - g2
+  have hrec : ∀ k, a (k + 5) = 3 * a (k + 4) + a (k + 3) - 7 * a (k + 2) + 5 * a (k + 1) - a k := by grind
   have hq : ∀ m, 5 ≤ m → (a m : ℚ) = 3 * (a (m - 1) : ℚ) + (a (m - 2) : ℚ) - 7 * (a (m - 3) : ℚ) +
       5 * (a (m - 4) : ℚ) - (a (m - 5) : ℚ) := by
     intro m hm
-    obtain ⟨k, rfl⟩ := Nat.exists_eq_add_of_le' (by omega : 5 ≤ m)
-    simp (disch := omega) only [Nat.add_sub_assoc, Nat.reduceSub, Nat.add_zero]
+    obtain ⟨k, rfl⟩ : ∃ k, m = k + 5 := ⟨m - 5, by omega⟩
+    rw [show k + 5 - 1 = k + 4 by omega, show k + 5 - 2 = k + 3 by omega,
+      show k + 5 - 3 = k + 2 by omega, show k + 5 - 4 = k + 1 by omega,
+      show k + 5 - 5 = k by omega]
     exact_mod_cast hrec k
-  have F0 : F 0 = 1 := by
-    rw [hF]
-    decide
-  have F1 : F 1 = 2 := by
-    rw [hF]
-    decide
-  have F2 : F 2 = 5 := by
-    rw [hF]
-    decide
-  have F3 : F 3 = 13 := by
-    rw [hF]
-    decide
-  have F4 : F 4 = 34 := by
-    rw [hF]
-    decide
-  have G0 : G 0 = 2 := by
-    rw [hG]
-    decide
-  have G1 : G 1 = -1 := by
-    rw [hG]
-    decide
-  have G2 : G 2 = 3 := by
-    rw [hG]
-    decide
-  have G3 : G 3 = -4 := by
-    rw [hG]
-    decide
-  have G4 : G 4 = 7 := by
-    rw [hG]
-    decide
-  have q0 : (a 0 : ℚ) = 4 := by
-    have h : a 0 = 4 := by
-      rw [ha, F0, G0]
-      norm_num
-    exact_mod_cast h
-  have q1 : (a 1 : ℚ) = 2 := by
-    have h : a 1 = 2 := by
-      rw [ha, F1, G1]
-      norm_num
-    exact_mod_cast h
-  have q2 : (a 2 : ℚ) = 9 := by
-    have h : a 2 = 9 := by
-      rw [ha, F2, G2]
-      norm_num
-    exact_mod_cast h
-  have q3 : (a 3 : ℚ) = 10 := by
-    have h : a 3 = 10 := by
-      rw [ha, F3, G3]
-      norm_num
-    exact_mod_cast h
-  have q4 : (a 4 : ℚ) = 42 := by
-    have h : a 4 = 42 := by
-      rw [ha, F4, G4]
-      norm_num
-    exact_mod_cast h
+  have F0 : F 0 = 1 := by tauto
+  have F1 : F 1 = 2 := by tauto
+  have F2 : F 2 = 5 := by grind
+  have F3 : F 3 = 13 := by grind
+  have F4 : F 4 = 34 := by grind
+  have G0 : G 0 = 2 := by tauto
+  have G1 : G 1 = -1 := by tauto
+  have G2 : G 2 = 3 := by grind
+  have G3 : G 3 = -4 := by grind
+  have G4 : G 4 = 7 := by grind
+  have q0 : (a 0 : ℚ) = 4 := by tauto
+  have q1 : (a 1 : ℚ) = 2 := by tauto
+  have q2 : (a 2 : ℚ) = 9 := by tauto
+  have q3 : (a 3 : ℚ) = 10 := by tauto
+  have q4 : (a 4 : ℚ) = 42 := by tauto
   have e : PowerSeries.mk (fun n => (a n : ℚ)) * ((PowerSeries.X - 1) *
       (PowerSeries.X ^ 2 - PowerSeries.X - 1) * (PowerSeries.X ^ 2 - 3 * PowerSeries.X + 1)) =
       PowerSeries.mk (fun n => (a n : ℚ))
@@ -126,7 +72,9 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a006172.main := by
         - (PowerSeries.C : ℚ →+* PowerSeries ℚ) 5 *
           (PowerSeries.mk (fun n => (a n : ℚ)) * PowerSeries.X ^ 4)
         + PowerSeries.mk (fun n => (a n : ℚ)) * PowerSeries.X ^ 5 := by
-    simp only [map_ofNat]
+    rw [map_ofNat (PowerSeries.C : ℚ →+* PowerSeries ℚ) 3,
+      map_ofNat (PowerSeries.C : ℚ →+* PowerSeries ℚ) 7,
+      map_ofNat (PowerSeries.C : ℚ →+* PowerSeries ℚ) 5]
     ring
   have e2 : (4 - 10 * PowerSeries.X - PowerSeries.X ^ 2 + 9 * PowerSeries.X ^ 3 -
       3 * PowerSeries.X ^ 4 : PowerSeries ℚ) =
@@ -135,7 +83,10 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a006172.main := by
         - PowerSeries.X ^ 2
         + (PowerSeries.C : ℚ →+* PowerSeries ℚ) 9 * PowerSeries.X ^ 3
         - (PowerSeries.C : ℚ →+* PowerSeries ℚ) 3 * PowerSeries.X ^ 4 := by
-    simp only [map_ofNat]
+    rw [map_ofNat (PowerSeries.C : ℚ →+* PowerSeries ℚ) 4,
+      map_ofNat (PowerSeries.C : ℚ →+* PowerSeries ℚ) 10,
+      map_ofNat (PowerSeries.C : ℚ →+* PowerSeries ℚ) 9,
+      map_ofNat (PowerSeries.C : ℚ →+* PowerSeries ℚ) 3]
     ring
   have hB : PowerSeries.mk (fun n => (a n : ℚ)) * ((PowerSeries.X - 1) *
       (PowerSeries.X ^ 2 - PowerSeries.X - 1) * (PowerSeries.X ^ 2 - 3 * PowerSeries.X + 1)) =
@@ -151,7 +102,7 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a006172.main := by
       · norm_num [q0, q1]
       · norm_num [q0, q1, q2]
       · norm_num [q0, q1, q2, q3]
-      · norm_num [q0, q1, q2, q3, q4]
+      · grind
     · simp (disch := omega) only [if_pos, if_neg]
       linarith [hq m hm]
   refine ⟨fun h => ?_, hB⟩

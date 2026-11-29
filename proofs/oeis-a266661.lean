@@ -3,28 +3,25 @@ import Mathlib
 
 namespace A266661Aux
 
-open OMA.S_oeis_a266661 in
+open OMA.S_oeis_a266661
+
 lemma rule_iff (l c r : Bool) : rule l c r = true ↔
     ((¬ l = true ∧ ¬ c = true ∧ ¬ r = true) ∨ (¬ l = true ∧ ¬ c = true ∧ r = true) ∨ (¬ l = true ∧ c = true ∧ ¬ r = true) ∨ (¬ l = true ∧ c = true ∧ r = true) ∨ (l = true ∧ ¬ c = true ∧ r = true)) := by
   cases l <;> cases c <;> cases r <;> decide
 
-open OMA.S_oeis_a266661 in
 lemma s0 (i : ℤ) : row 0 i = true ↔ i = 0 := by
   simp [row]
 
-open OMA.S_oeis_a266661 in
 lemma s1 (i : ℤ) : row 1 i = true ↔ ¬(i = 1) := by
   rw [show (1 : ℕ) = 0 + 1 from rfl, row, rule_iff]
   simp only [s0]
   omega
 
-open OMA.S_oeis_a266661 in
 lemma s2 (i : ℤ) : row 2 i = true ↔ i = 1 ∨ i = 2 := by
   rw [show (2 : ℕ) = 1 + 1 from rfl, row, rule_iff]
   simp only [s1]
   omega
 
-open OMA.S_oeis_a266661 in
 lemma state (t : ℕ) (ht : 2 ≤ t) : ∀ i : ℤ, row t i = true ↔
     ((t % 2 = 0 ∧ (i = (t : ℤ) - 1 ∨ i = t)) ∨ (t % 2 = 1 ∧ ¬(i = (t : ℤ) - 1 ∨ i = t))) := by
   induction t, ht using Nat.le_induction with
@@ -44,7 +41,6 @@ lemma geom2 (m : ℕ) : ∑ e ∈ Finset.range m, (2 : ℤ) ^ e = 2 ^ m - 1 := b
   | zero => simp
   | succ m ih => rw [Finset.sum_range_succ, ih]; ring
 
-open OMA.S_oeis_a266661 in
 lemma a_even (n : ℕ) (hn : 2 ≤ n) (he : n % 2 = 0) : ((a n : ℕ) : ℤ) = 3 := by
   unfold a
   push_cast
@@ -67,7 +63,6 @@ lemma a_even (n : ℕ) (hn : 2 ≤ n) (he : n % 2 = 0) : ((a n : ℕ) : ℤ) = 3
   have h1 : 1 < 2 * n + 1 := by omega
   simp [h1]
 
-open OMA.S_oeis_a266661 in
 lemma a_odd (n : ℕ) (hn : 2 ≤ n) (ho : n % 2 = 1) : ((a n : ℕ) : ℤ) = 2 ^ (2 * n + 1) - 4 := by
   unfold a
   push_cast
@@ -91,7 +86,6 @@ lemma a_odd (n : ℕ) (hn : 2 ≤ n) (ho : n % 2 = 1) : ((a n : ℕ) : ℤ) = 2 
   simp [h1]
   ring
 
-open OMA.S_oeis_a266661 in
 lemma a_rec (m : ℕ) : ((a (m + 6) : ℕ) : ℤ) = 17 * a (m + 4) - 16 * a (m + 2) := by
   rcases Nat.even_or_odd m with he | ho
   · have e := Nat.even_iff.mp he
@@ -103,27 +97,21 @@ lemma a_rec (m : ℕ) : ((a (m + 6) : ℕ) : ℤ) = 17 * a (m + 4) - 16 * a (m +
       a_odd (m + 2) (by omega) (by omega)]
     ring
 
-open OMA.S_oeis_a266661 in
 lemma a_0 : ((a 0 : ℕ) : ℤ) = 1 := by
   have h : a 0 = 1 := by decide
   rw [h]; norm_num
 
-open OMA.S_oeis_a266661 in
 lemma a_1 : ((a 1 : ℕ) : ℤ) = 6 := by
   have h : a 1 = 6 := by decide
   rw [h]; norm_num
 
-open OMA.S_oeis_a266661 in
 lemma a_2 : ((a 2 : ℕ) : ℤ) = 3 := a_even 2 (by norm_num) (by norm_num)
 
-open OMA.S_oeis_a266661 in
 lemma a_3 : ((a 3 : ℕ) : ℤ) = 124 := by
   rw [a_odd 3 (by norm_num) (by norm_num)]; norm_num
 
-open OMA.S_oeis_a266661 in
 lemma a_4 : ((a 4 : ℕ) : ℤ) = 3 := a_even 4 (by norm_num) (by norm_num)
 
-open OMA.S_oeis_a266661 in
 lemma a_5 : ((a 5 : ℕ) : ℤ) = 2044 := by
   rw [a_odd 5 (by norm_num) (by norm_num)]; norm_num
 

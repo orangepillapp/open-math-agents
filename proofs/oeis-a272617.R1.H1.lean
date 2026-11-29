@@ -1,5 +1,4 @@
 import OMAReductions.R_oeis_a272617_R1
-import Mathlib
 
 -- Credit: @bhcir
 -- A compositeness certificate for the finite subproblem of OEIS A272617.
@@ -72,8 +71,6 @@ private def factors : List (ℕ × ℕ) :=
 private def checkFactor (v : ℕ × ℕ) : Bool :=
   decide (1 < v.2 ∧ v.2 < a v.1 ∧ a v.1 % v.2 = 0)
 
-set_option maxRecDepth 30000 in
-set_option maxHeartbeats 0 in
 private theorem factors_checked : factors.all checkFactor = true := by decide +kernel
 
 private theorem checked_composite {n : ℕ} (h : n ∈ factors.map Prod.fst) : ¬(a n).Prime := by
@@ -86,113 +83,69 @@ private theorem checked_composite {n : ℕ} (h : n ∈ factors.map Prod.fst) : �
 /- For the remaining terms, base two violates Fermat's little theorem.
 The second argument is the number of hexadecimal digits of the term. -/
 
-set_option maxRecDepth 30000 in
-set_option maxHeartbeats 0 in
 private theorem term73 : ¬(a 73).Prime :=
   compositeByPower _ 228 (by decide +kernel) (by decide +kernel)
 
-set_option maxRecDepth 30000 in
-set_option maxHeartbeats 0 in
 private theorem term133 : ¬(a 133).Prime :=
   compositeByPower _ 483 (by decide +kernel) (by decide +kernel)
 
-set_option maxRecDepth 30000 in
-set_option maxHeartbeats 0 in
 private theorem term163 : ¬(a 163).Prime :=
   compositeByPower _ 633 (by decide +kernel) (by decide +kernel)
 
-set_option maxRecDepth 30000 in
-set_option maxHeartbeats 0 in
 private theorem term211 : ¬(a 211).Prime :=
   compositeByPower _ 872 (by decide +kernel) (by decide +kernel)
 
-set_option maxRecDepth 30000 in
-set_option maxHeartbeats 0 in
 private theorem term301 : ¬(a 301).Prime :=
   compositeByPower _ 1321 (by decide +kernel) (by decide +kernel)
 
-set_option maxRecDepth 30000 in
-set_option maxHeartbeats 0 in
 private theorem term337 : ¬(a 337).Prime :=
   compositeByPower _ 1500 (by decide +kernel) (by decide +kernel)
 
-set_option maxRecDepth 30000 in
-set_option maxHeartbeats 0 in
 private theorem term397 : ¬(a 397).Prime :=
   compositeByPower _ 1799 (by decide +kernel) (by decide +kernel)
 
-set_option maxRecDepth 30000 in
-set_option maxHeartbeats 0 in
 private theorem term439 : ¬(a 439).Prime :=
   compositeByPower _ 2008 (by decide +kernel) (by decide +kernel)
 
-set_option maxRecDepth 30000 in
-set_option maxHeartbeats 0 in
 private theorem term451 : ¬(a 451).Prime :=
   compositeByPower _ 2068 (by decide +kernel) (by decide +kernel)
 
-set_option maxRecDepth 30000 in
-set_option maxHeartbeats 0 in
 private theorem term571 : ¬(a 571).Prime :=
   compositeByPower _ 2666 (by decide +kernel) (by decide +kernel)
 
-set_option maxRecDepth 30000 in
-set_option maxHeartbeats 0 in
 private theorem term577 : ¬(a 577).Prime :=
   compositeByPower _ 2696 (by decide +kernel) (by decide +kernel)
 
-set_option maxRecDepth 30000 in
-set_option maxHeartbeats 0 in
 private theorem term583 : ¬(a 583).Prime :=
   compositeByPower _ 2726 (by decide +kernel) (by decide +kernel)
 
-set_option maxRecDepth 30000 in
-set_option maxHeartbeats 0 in
 private theorem term601 : ¬(a 601).Prime :=
   compositeByPower _ 2816 (by decide +kernel) (by decide +kernel)
 
-set_option maxRecDepth 30000 in
-set_option maxHeartbeats 0 in
 private theorem term607 : ¬(a 607).Prime :=
   compositeByPower _ 2846 (by decide +kernel) (by decide +kernel)
 
-set_option maxRecDepth 30000 in
-set_option maxHeartbeats 0 in
 private theorem term613 : ¬(a 613).Prime :=
   compositeByPower _ 2875 (by decide +kernel) (by decide +kernel)
 
-set_option maxRecDepth 30000 in
-set_option maxHeartbeats 0 in
 private theorem term637 : ¬(a 637).Prime :=
   compositeByPower _ 2995 (by decide +kernel) (by decide +kernel)
 
-set_option maxRecDepth 30000 in
-set_option maxHeartbeats 0 in
 private theorem term643 : ¬(a 643).Prime :=
   compositeByPower _ 3025 (by decide +kernel) (by decide +kernel)
 
-set_option maxRecDepth 30000 in
-set_option maxHeartbeats 0 in
 private theorem term679 : ¬(a 679).Prime :=
   compositeByPower _ 3204 (by decide +kernel) (by decide +kernel)
 
-set_option maxRecDepth 30000 in
-set_option maxHeartbeats 0 in
 private theorem term697 : ¬(a 697).Prime :=
   compositeByPower _ 3294 (by decide +kernel) (by decide +kernel)
 
-set_option maxRecDepth 30000 in
-set_option maxHeartbeats 0 in
 private theorem term787 : ¬(a 787).Prime :=
   compositeByPower _ 3743 (by decide +kernel) (by decide +kernel)
 
-set_option maxRecDepth 30000 in
-set_option maxHeartbeats 0 in
 private theorem term871 : ¬(a 871).Prime :=
   compositeByPower _ 4161 (by decide +kernel) (by decide +kernel)
 
-set_option maxRecDepth 30000 in
-set_option maxHeartbeats 0 in
 private theorem cover : ∀ k : Fin 1000, 1 < k.val → k.val % 6 = 1 → k.val % 5 ≠ 0 →
     k.val ∈ factors.map Prod.fst ++ [73, 133, 163, 211, 301, 337, 397, 439, 451, 571, 577, 583,
    601, 607, 613, 637, 643, 679, 697, 787, 871] := by decide +kernel

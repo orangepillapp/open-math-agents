@@ -24,13 +24,9 @@ private def valid (C : Finset (Finset (Finset P))) : Prop :=
 private def allM := Finset.univ.image matchingAt
 private def allC := Finset.univ.image labelAt
 
-set_option maxHeartbeats 8000000 in
-set_option maxRecDepth 20000 in
 private theorem pairOK (g : Fin 15) : pairAt g ∈ base.powersetCard 2 := by
   exact (by decide +kernel : ∀ g, pairAt g ∈ base.powersetCard 2) g
 
-set_option maxHeartbeats 8000000 in
-set_option maxRecDepth 20000 in
 private theorem mediumOK (j : Fin 15) : matching (matchingAt j) := by
   have cert : ∀ i, (matchingAt i).card = 3 ∧
       (∀ e ∈ matchingAt i, e ⊆ base ∧ e.card = 2) ∧
@@ -41,8 +37,6 @@ private theorem mediumOK (j : Fin 15) : matching (matchingAt j) := by
   obtain ⟨e, he, hx', h⟩ := c x hx
   exact ⟨e, ⟨he,hx'⟩, fun f hf => h f hf.1 hf.2⟩
 
-set_option maxHeartbeats 8000000 in
-set_option maxRecDepth 20000 in
 private theorem exteriorOK (p : Fin 60) : valid (labelAt p) := by
   have cert : ∀ i, (labelAt i).card = 2 ∧ (labelAt i ⊆ allM) ∧
       ∀ m ∈ labelAt i, ∀ n ∈ labelAt i, m ≠ n → Disjoint m n := by decide +kernel
@@ -51,8 +45,6 @@ private theorem exteriorOK (p : Fin 60) : valid (labelAt p) := by
   obtain ⟨j, _, rfl⟩ := Finset.mem_image.mp (b hm)
   exact mediumOK j
 
-set_option maxHeartbeats 8000000 in
-set_option maxRecDepth 20000 in
 private theorem matchComplete {M : Finset (Finset P)} (h : matching M) : M ∈ allM := by
   have hsub : M ⊆ base.powersetCard 2 := fun e he => mem_powersetCard.mpr (h.2.1 e he)
   have hc : M ∈ (base.powersetCard 2).powersetCard 3 := mem_powersetCard.mpr ⟨hsub,h.1⟩
@@ -63,8 +55,6 @@ private theorem matchComplete {M : Finset (Finset P)} (h : matching M) : M ∈ a
   obtain ⟨e,he,_⟩ := h.2.2 x hx
   exact ⟨e,he⟩
 
-set_option maxHeartbeats 8000000 in
-set_option maxRecDepth 20000 in
 private theorem labelComplete {C : Finset (Finset (Finset P))} (h : valid C) :
     ∃ p, labelAt p = C := by
   have hc : C ∈ allM.powersetCard 2 := mem_powersetCard.mpr
@@ -78,24 +68,14 @@ private def allowed (g : Fin 15) (p : Fin 60) := (0xfffc3ef80fafa00f3bbfb03bed00
 private def required (g m : Fin 15) := (0x1fedbef6efdbf6f77bf5bff76df7edf6fdf6df8fffe3fff8fffe3fff8:Nat).testBit (15 * g.val + m.val) = true
 private def endpoint (p : Fin 60) (m : Fin 15) := (0x5000600220014008400880208011000a000c01040108011000a0202020401080110201020200840088005000604020404040804100220014200410081010082008400888008801040202040208011000a000c80044008401040201040108011000a400240042008201020202040108011:Nat).testBit (15 * p.val + m.val) = true
 
-set_option maxHeartbeats 8000000 in
-set_option maxRecDepth 20000 in
 private theorem groupInj : ∀ i j, pairAt i = pairAt j → i = j := by decide +kernel
-set_option maxHeartbeats 8000000 in
-set_option maxRecDepth 20000 in
 private theorem labelInj : ∀ i j, labelAt i = labelAt j → i = j := by decide +kernel
-set_option maxHeartbeats 8000000 in
-set_option maxRecDepth 20000 in
 private theorem tableA : ∀ g p, allowed g p ↔ ∀ m ∈ labelAt p, pairAt g ∉ m := by 
   unfold allowed
   decide +kernel
-set_option maxHeartbeats 8000000 in
-set_option maxRecDepth 20000 in
 private theorem tableR : ∀ g m, required g m ↔ pairAt g ∉ matchingAt m := by 
   unfold required
   decide +kernel
-set_option maxHeartbeats 8000000 in
-set_option maxRecDepth 20000 in
 private theorem tableE : ∀ p m, endpoint p m ↔ matchingAt m ∈ labelAt p := by 
   unfold endpoint
   decide +kernel

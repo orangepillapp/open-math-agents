@@ -1,6 +1,8 @@
 import OMAStatements.S_oeis_a160191
 import Mathlib
 
+open OMA.S_oeis_a160191
+
 /-!
 Credit: @ivillar
 Proof: the Lucas numbers modulo 8 have period 12, so residue(n+12) = residue(n) and
@@ -64,11 +66,11 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a160191.main := by
     · interval_cases n <;> decide
     · obtain ⟨m, rfl⟩ : ∃ m, n = m + 12 := ⟨n - 12, by omega⟩
       have hm := ih m (by omega)
-      have t1 : OMA.S_oeis_a160191.term (m + 12 + 12) = OMA.S_oeis_a160191.term (m + 12) +
-          8 * OMA.S_oeis_a160191.earlierCount (OMA.S_oeis_a160191.residue (m + 12)) 12 :=
+      have t1 : term (m + 12 + 12) = term (m + 12) +
+          8 * earlierCount (residue (m + 12)) 12 :=
         term_per (m + 12)
-      have t2 : OMA.S_oeis_a160191.term (m + 12 + 6) = OMA.S_oeis_a160191.term (m + 6) +
-          8 * OMA.S_oeis_a160191.earlierCount (OMA.S_oeis_a160191.residue (m + 6)) 12 := by
+      have t2 : term (m + 12 + 6) = term (m + 6) +
+          8 * earlierCount (residue (m + 6)) 12 := by
         rw [show m + 12 + 6 = (m + 6) + 12 by ring]
         exact term_per (m + 6)
       have t3 := term_per m

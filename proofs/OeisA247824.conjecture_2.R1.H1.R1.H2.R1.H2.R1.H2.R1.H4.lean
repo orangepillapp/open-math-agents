@@ -580,1330 +580,452 @@ segments. Every stored natural number is materialized and checked by the kernel.
 namespace Astra247824.HardTail.Patterns
 
 /- Retain every residue other than zero; the extra p bits allow all block phases. -/
-set_option maxRecDepth 16384 in
-set_option maxHeartbeats 2000000 in
 def keep (p : ℕ) := (2^(W+p)-1) ^^^ fixedPattern p W
-set_option maxRecDepth 16384 in
-set_option maxHeartbeats 2000000 in
 private def shiftedKeep (p : ℕ) : ℕ :=
   ((1 <<< (W+p))-1) ^^^ (((1 <<< (p*(W/p+2)))-1)/((1 <<< p)-1))
-set_option maxRecDepth 16384 in
-set_option maxHeartbeats 2000000 in
 private theorem keep_shifted (p : ℕ) : keep p=shiftedKeep p := by
   simp only [keep,shiftedKeep,fixedPattern,Nat.one_shiftLeft]
-set_option maxRecDepth 16384 in
-set_option maxHeartbeats 2000000 in
 private abbrev Certified (p : ℕ) := {m : ℕ // keep p = m}
-set_option maxRecDepth 16384 in
-set_option maxHeartbeats 2000000 in
 private def atPrime (p expected : ℕ) (ready : Certified expected) : Certified p :=
   if eq : p=expected then ⟨ready.val, by simpa only [eq] using ready.property⟩
   else ⟨keep p,rfl⟩
 
-set_option maxRecDepth 16384 in
-set_option maxHeartbeats 2000000 in
 private def c2 : Certified 2 := ⟨_, (keep_shifted 2).trans (by conv => lhs; whnf)⟩
-set_option maxRecDepth 16384 in
-set_option maxHeartbeats 2000000 in
 private def c3 : Certified 3 := ⟨_, (keep_shifted 3).trans (by conv => lhs; whnf)⟩
-set_option maxRecDepth 16384 in
-set_option maxHeartbeats 2000000 in
 private def c5 : Certified 5 := ⟨_, (keep_shifted 5).trans (by conv => lhs; whnf)⟩
-set_option maxRecDepth 16384 in
-set_option maxHeartbeats 2000000 in
 private def c7 : Certified 7 := ⟨_, (keep_shifted 7).trans (by conv => lhs; whnf)⟩
-set_option maxRecDepth 16384 in
-set_option maxHeartbeats 2000000 in
 private def c11 : Certified 11 := ⟨_, (keep_shifted 11).trans (by conv => lhs; whnf)⟩
-set_option maxRecDepth 16384 in
-set_option maxHeartbeats 2000000 in
 private def c13 : Certified 13 := ⟨_, (keep_shifted 13).trans (by conv => lhs; whnf)⟩
-set_option maxRecDepth 16384 in
-set_option maxHeartbeats 2000000 in
 private def c17 : Certified 17 := ⟨_, (keep_shifted 17).trans (by conv => lhs; whnf)⟩
-set_option maxRecDepth 16384 in
-set_option maxHeartbeats 2000000 in
 private def c19 : Certified 19 := ⟨_, (keep_shifted 19).trans (by conv => lhs; whnf)⟩
-set_option maxRecDepth 16384 in
-set_option maxHeartbeats 2000000 in
 private def c23 : Certified 23 := ⟨_, (keep_shifted 23).trans (by conv => lhs; whnf)⟩
-set_option maxRecDepth 16384 in
-set_option maxHeartbeats 2000000 in
 private def c29 : Certified 29 := ⟨_, (keep_shifted 29).trans (by conv => lhs; whnf)⟩
-set_option maxRecDepth 16384 in
-set_option maxHeartbeats 2000000 in
 private def c31 : Certified 31 := ⟨_, (keep_shifted 31).trans (by conv => lhs; whnf)⟩
-set_option maxRecDepth 16384 in
-set_option maxHeartbeats 2000000 in
 private def c37 : Certified 37 := ⟨_, (keep_shifted 37).trans (by conv => lhs; whnf)⟩
-set_option maxRecDepth 16384 in
-set_option maxHeartbeats 2000000 in
 private def c41 : Certified 41 := ⟨_, (keep_shifted 41).trans (by conv => lhs; whnf)⟩
-set_option maxRecDepth 16384 in
-set_option maxHeartbeats 2000000 in
 private def c43 : Certified 43 := ⟨_, (keep_shifted 43).trans (by conv => lhs; whnf)⟩
-set_option maxRecDepth 16384 in
-set_option maxHeartbeats 2000000 in
 private def c47 : Certified 47 := ⟨_, (keep_shifted 47).trans (by conv => lhs; whnf)⟩
-set_option maxRecDepth 16384 in
-set_option maxHeartbeats 2000000 in
 private def c53 : Certified 53 := ⟨_, (keep_shifted 53).trans (by conv => lhs; whnf)⟩
-set_option maxRecDepth 16384 in
-set_option maxHeartbeats 2000000 in
 private def c59 : Certified 59 := ⟨_, (keep_shifted 59).trans (by conv => lhs; whnf)⟩
-set_option maxRecDepth 16384 in
-set_option maxHeartbeats 2000000 in
 private def c61 : Certified 61 := ⟨_, (keep_shifted 61).trans (by conv => lhs; whnf)⟩
-set_option maxRecDepth 16384 in
-set_option maxHeartbeats 2000000 in
 private def c67 : Certified 67 := ⟨_, (keep_shifted 67).trans (by conv => lhs; whnf)⟩
-set_option maxRecDepth 16384 in
-set_option maxHeartbeats 2000000 in
 private def c71 : Certified 71 := ⟨_, (keep_shifted 71).trans (by conv => lhs; whnf)⟩
-set_option maxRecDepth 16384 in
-set_option maxHeartbeats 2000000 in
 private def c73 : Certified 73 := ⟨_, (keep_shifted 73).trans (by conv => lhs; whnf)⟩
-set_option maxRecDepth 16384 in
-set_option maxHeartbeats 2000000 in
 private def c79 : Certified 79 := ⟨_, (keep_shifted 79).trans (by conv => lhs; whnf)⟩
-set_option maxRecDepth 16384 in
-set_option maxHeartbeats 2000000 in
 private def c83 : Certified 83 := ⟨_, (keep_shifted 83).trans (by conv => lhs; whnf)⟩
-set_option maxRecDepth 16384 in
-set_option maxHeartbeats 2000000 in
 private def c89 : Certified 89 := ⟨_, (keep_shifted 89).trans (by conv => lhs; whnf)⟩
-set_option maxRecDepth 16384 in
-set_option maxHeartbeats 2000000 in
 private def c97 : Certified 97 := ⟨_, (keep_shifted 97).trans (by conv => lhs; whnf)⟩
-set_option maxRecDepth 16384 in
-set_option maxHeartbeats 2000000 in
 private def c101 : Certified 101 := ⟨_, (keep_shifted 101).trans (by conv => lhs; whnf)⟩
-set_option maxRecDepth 16384 in
-set_option maxHeartbeats 2000000 in
 private def c103 : Certified 103 := ⟨_, (keep_shifted 103).trans (by conv => lhs; whnf)⟩
-set_option maxRecDepth 16384 in
-set_option maxHeartbeats 2000000 in
 private def c107 : Certified 107 := ⟨_, (keep_shifted 107).trans (by conv => lhs; whnf)⟩
-set_option maxRecDepth 16384 in
-set_option maxHeartbeats 2000000 in
 private def c109 : Certified 109 := ⟨_, (keep_shifted 109).trans (by conv => lhs; whnf)⟩
-set_option maxRecDepth 16384 in
-set_option maxHeartbeats 2000000 in
 private def c113 : Certified 113 := ⟨_, (keep_shifted 113).trans (by conv => lhs; whnf)⟩
-set_option maxRecDepth 16384 in
-set_option maxHeartbeats 2000000 in
 private def c127 : Certified 127 := ⟨_, (keep_shifted 127).trans (by conv => lhs; whnf)⟩
-set_option maxRecDepth 16384 in
-set_option maxHeartbeats 2000000 in
 private def c131 : Certified 131 := ⟨_, (keep_shifted 131).trans (by conv => lhs; whnf)⟩
-set_option maxRecDepth 16384 in
-set_option maxHeartbeats 2000000 in
 private def c137 : Certified 137 := ⟨_, (keep_shifted 137).trans (by conv => lhs; whnf)⟩
-set_option maxRecDepth 16384 in
-set_option maxHeartbeats 2000000 in
 private def c139 : Certified 139 := ⟨_, (keep_shifted 139).trans (by conv => lhs; whnf)⟩
-set_option maxRecDepth 16384 in
-set_option maxHeartbeats 2000000 in
 private def c149 : Certified 149 := ⟨_, (keep_shifted 149).trans (by conv => lhs; whnf)⟩
-set_option maxRecDepth 16384 in
-set_option maxHeartbeats 2000000 in
 private def c151 : Certified 151 := ⟨_, (keep_shifted 151).trans (by conv => lhs; whnf)⟩
-set_option maxRecDepth 16384 in
-set_option maxHeartbeats 2000000 in
 private def c157 : Certified 157 := ⟨_, (keep_shifted 157).trans (by conv => lhs; whnf)⟩
-set_option maxRecDepth 16384 in
-set_option maxHeartbeats 2000000 in
 private def c163 : Certified 163 := ⟨_, (keep_shifted 163).trans (by conv => lhs; whnf)⟩
-set_option maxRecDepth 16384 in
-set_option maxHeartbeats 2000000 in
 private def c167 : Certified 167 := ⟨_, (keep_shifted 167).trans (by conv => lhs; whnf)⟩
-set_option maxRecDepth 16384 in
-set_option maxHeartbeats 2000000 in
 private def c173 : Certified 173 := ⟨_, (keep_shifted 173).trans (by conv => lhs; whnf)⟩
-set_option maxRecDepth 16384 in
-set_option maxHeartbeats 2000000 in
 private def c179 : Certified 179 := ⟨_, (keep_shifted 179).trans (by conv => lhs; whnf)⟩
-set_option maxRecDepth 16384 in
-set_option maxHeartbeats 2000000 in
 private def c181 : Certified 181 := ⟨_, (keep_shifted 181).trans (by conv => lhs; whnf)⟩
-set_option maxRecDepth 16384 in
-set_option maxHeartbeats 2000000 in
 private def c191 : Certified 191 := ⟨_, (keep_shifted 191).trans (by conv => lhs; whnf)⟩
-set_option maxRecDepth 16384 in
-set_option maxHeartbeats 2000000 in
 private def c193 : Certified 193 := ⟨_, (keep_shifted 193).trans (by conv => lhs; whnf)⟩
-set_option maxRecDepth 16384 in
-set_option maxHeartbeats 2000000 in
 private def c197 : Certified 197 := ⟨_, (keep_shifted 197).trans (by conv => lhs; whnf)⟩
-set_option maxRecDepth 16384 in
-set_option maxHeartbeats 2000000 in
 private def c199 : Certified 199 := ⟨_, (keep_shifted 199).trans (by conv => lhs; whnf)⟩
-set_option maxRecDepth 16384 in
-set_option maxHeartbeats 2000000 in
 private def c211 : Certified 211 := ⟨_, (keep_shifted 211).trans (by conv => lhs; whnf)⟩
-set_option maxRecDepth 16384 in
-set_option maxHeartbeats 2000000 in
 private def c223 : Certified 223 := ⟨_, (keep_shifted 223).trans (by conv => lhs; whnf)⟩
-set_option maxRecDepth 16384 in
-set_option maxHeartbeats 2000000 in
 private def c227 : Certified 227 := ⟨_, (keep_shifted 227).trans (by conv => lhs; whnf)⟩
-set_option maxRecDepth 16384 in
-set_option maxHeartbeats 2000000 in
 private def c229 : Certified 229 := ⟨_, (keep_shifted 229).trans (by conv => lhs; whnf)⟩
-set_option maxRecDepth 16384 in
-set_option maxHeartbeats 2000000 in
 private def c233 : Certified 233 := ⟨_, (keep_shifted 233).trans (by conv => lhs; whnf)⟩
-set_option maxRecDepth 16384 in
-set_option maxHeartbeats 2000000 in
 private def c239 : Certified 239 := ⟨_, (keep_shifted 239).trans (by conv => lhs; whnf)⟩
-set_option maxRecDepth 16384 in
-set_option maxHeartbeats 2000000 in
 private def c241 : Certified 241 := ⟨_, (keep_shifted 241).trans (by conv => lhs; whnf)⟩
-set_option maxRecDepth 16384 in
-set_option maxHeartbeats 2000000 in
 private def c251 : Certified 251 := ⟨_, (keep_shifted 251).trans (by conv => lhs; whnf)⟩
-set_option maxRecDepth 16384 in
-set_option maxHeartbeats 2000000 in
 private def c257 : Certified 257 := ⟨_, (keep_shifted 257).trans (by conv => lhs; whnf)⟩
-set_option maxRecDepth 16384 in
-set_option maxHeartbeats 2000000 in
 private def c263 : Certified 263 := ⟨_, (keep_shifted 263).trans (by conv => lhs; whnf)⟩
-set_option maxRecDepth 16384 in
-set_option maxHeartbeats 2000000 in
 private def c269 : Certified 269 := ⟨_, (keep_shifted 269).trans (by conv => lhs; whnf)⟩
-set_option maxRecDepth 16384 in
-set_option maxHeartbeats 2000000 in
 private def c271 : Certified 271 := ⟨_, (keep_shifted 271).trans (by conv => lhs; whnf)⟩
-set_option maxRecDepth 16384 in
-set_option maxHeartbeats 2000000 in
 private def c277 : Certified 277 := ⟨_, (keep_shifted 277).trans (by conv => lhs; whnf)⟩
-set_option maxRecDepth 16384 in
-set_option maxHeartbeats 2000000 in
 private def c281 : Certified 281 := ⟨_, (keep_shifted 281).trans (by conv => lhs; whnf)⟩
-set_option maxRecDepth 16384 in
-set_option maxHeartbeats 2000000 in
 private def c283 : Certified 283 := ⟨_, (keep_shifted 283).trans (by conv => lhs; whnf)⟩
-set_option maxRecDepth 16384 in
-set_option maxHeartbeats 2000000 in
 private def c293 : Certified 293 := ⟨_, (keep_shifted 293).trans (by conv => lhs; whnf)⟩
-set_option maxRecDepth 16384 in
-set_option maxHeartbeats 2000000 in
 private def c307 : Certified 307 := ⟨_, (keep_shifted 307).trans (by conv => lhs; whnf)⟩
-set_option maxRecDepth 16384 in
-set_option maxHeartbeats 2000000 in
 private def c311 : Certified 311 := ⟨_, (keep_shifted 311).trans (by conv => lhs; whnf)⟩
-set_option maxRecDepth 16384 in
-set_option maxHeartbeats 2000000 in
 private def c313 : Certified 313 := ⟨_, (keep_shifted 313).trans (by conv => lhs; whnf)⟩
-set_option maxRecDepth 16384 in
-set_option maxHeartbeats 2000000 in
 private def c317 : Certified 317 := ⟨_, (keep_shifted 317).trans (by conv => lhs; whnf)⟩
-set_option maxRecDepth 16384 in
-set_option maxHeartbeats 2000000 in
 private def c331 : Certified 331 := ⟨_, (keep_shifted 331).trans (by conv => lhs; whnf)⟩
-set_option maxRecDepth 16384 in
-set_option maxHeartbeats 2000000 in
 private def c337 : Certified 337 := ⟨_, (keep_shifted 337).trans (by conv => lhs; whnf)⟩
-set_option maxRecDepth 16384 in
-set_option maxHeartbeats 2000000 in
 private def c347 : Certified 347 := ⟨_, (keep_shifted 347).trans (by conv => lhs; whnf)⟩
-set_option maxRecDepth 16384 in
-set_option maxHeartbeats 2000000 in
 private def c349 : Certified 349 := ⟨_, (keep_shifted 349).trans (by conv => lhs; whnf)⟩
-set_option maxRecDepth 16384 in
-set_option maxHeartbeats 2000000 in
 private def c353 : Certified 353 := ⟨_, (keep_shifted 353).trans (by conv => lhs; whnf)⟩
-set_option maxRecDepth 16384 in
-set_option maxHeartbeats 2000000 in
 private def c359 : Certified 359 := ⟨_, (keep_shifted 359).trans (by conv => lhs; whnf)⟩
-set_option maxRecDepth 16384 in
-set_option maxHeartbeats 2000000 in
 private def c367 : Certified 367 := ⟨_, (keep_shifted 367).trans (by conv => lhs; whnf)⟩
-set_option maxRecDepth 16384 in
-set_option maxHeartbeats 2000000 in
 private def c373 : Certified 373 := ⟨_, (keep_shifted 373).trans (by conv => lhs; whnf)⟩
-set_option maxRecDepth 16384 in
-set_option maxHeartbeats 2000000 in
 private def c379 : Certified 379 := ⟨_, (keep_shifted 379).trans (by conv => lhs; whnf)⟩
-set_option maxRecDepth 16384 in
-set_option maxHeartbeats 2000000 in
 private def c383 : Certified 383 := ⟨_, (keep_shifted 383).trans (by conv => lhs; whnf)⟩
-set_option maxRecDepth 16384 in
-set_option maxHeartbeats 2000000 in
 private def c389 : Certified 389 := ⟨_, (keep_shifted 389).trans (by conv => lhs; whnf)⟩
-set_option maxRecDepth 16384 in
-set_option maxHeartbeats 2000000 in
 private def c397 : Certified 397 := ⟨_, (keep_shifted 397).trans (by conv => lhs; whnf)⟩
-set_option maxRecDepth 16384 in
-set_option maxHeartbeats 2000000 in
 private def c401 : Certified 401 := ⟨_, (keep_shifted 401).trans (by conv => lhs; whnf)⟩
-set_option maxRecDepth 16384 in
-set_option maxHeartbeats 2000000 in
 private def c409 : Certified 409 := ⟨_, (keep_shifted 409).trans (by conv => lhs; whnf)⟩
-set_option maxRecDepth 16384 in
-set_option maxHeartbeats 2000000 in
 private def c419 : Certified 419 := ⟨_, (keep_shifted 419).trans (by conv => lhs; whnf)⟩
-set_option maxRecDepth 16384 in
-set_option maxHeartbeats 2000000 in
 private def c421 : Certified 421 := ⟨_, (keep_shifted 421).trans (by conv => lhs; whnf)⟩
-set_option maxRecDepth 16384 in
-set_option maxHeartbeats 2000000 in
 private def c431 : Certified 431 := ⟨_, (keep_shifted 431).trans (by conv => lhs; whnf)⟩
-set_option maxRecDepth 16384 in
-set_option maxHeartbeats 2000000 in
 private def c433 : Certified 433 := ⟨_, (keep_shifted 433).trans (by conv => lhs; whnf)⟩
-set_option maxRecDepth 16384 in
-set_option maxHeartbeats 2000000 in
 private def c439 : Certified 439 := ⟨_, (keep_shifted 439).trans (by conv => lhs; whnf)⟩
-set_option maxRecDepth 16384 in
-set_option maxHeartbeats 2000000 in
 private def c443 : Certified 443 := ⟨_, (keep_shifted 443).trans (by conv => lhs; whnf)⟩
-set_option maxRecDepth 16384 in
-set_option maxHeartbeats 2000000 in
 private def c449 : Certified 449 := ⟨_, (keep_shifted 449).trans (by conv => lhs; whnf)⟩
-set_option maxRecDepth 16384 in
-set_option maxHeartbeats 2000000 in
 private def c457 : Certified 457 := ⟨_, (keep_shifted 457).trans (by conv => lhs; whnf)⟩
-set_option maxRecDepth 16384 in
-set_option maxHeartbeats 2000000 in
 private def c461 : Certified 461 := ⟨_, (keep_shifted 461).trans (by conv => lhs; whnf)⟩
-set_option maxRecDepth 16384 in
-set_option maxHeartbeats 2000000 in
 private def c463 : Certified 463 := ⟨_, (keep_shifted 463).trans (by conv => lhs; whnf)⟩
-set_option maxRecDepth 16384 in
-set_option maxHeartbeats 2000000 in
 private def c467 : Certified 467 := ⟨_, (keep_shifted 467).trans (by conv => lhs; whnf)⟩
-set_option maxRecDepth 16384 in
-set_option maxHeartbeats 2000000 in
 private def c479 : Certified 479 := ⟨_, (keep_shifted 479).trans (by conv => lhs; whnf)⟩
-set_option maxRecDepth 16384 in
-set_option maxHeartbeats 2000000 in
 private def c487 : Certified 487 := ⟨_, (keep_shifted 487).trans (by conv => lhs; whnf)⟩
-set_option maxRecDepth 16384 in
-set_option maxHeartbeats 2000000 in
 private def c491 : Certified 491 := ⟨_, (keep_shifted 491).trans (by conv => lhs; whnf)⟩
-set_option maxRecDepth 16384 in
-set_option maxHeartbeats 2000000 in
 private def c499 : Certified 499 := ⟨_, (keep_shifted 499).trans (by conv => lhs; whnf)⟩
-set_option maxRecDepth 16384 in
-set_option maxHeartbeats 2000000 in
 private def c503 : Certified 503 := ⟨_, (keep_shifted 503).trans (by conv => lhs; whnf)⟩
-set_option maxRecDepth 16384 in
-set_option maxHeartbeats 2000000 in
 private def c509 : Certified 509 := ⟨_, (keep_shifted 509).trans (by conv => lhs; whnf)⟩
-set_option maxRecDepth 16384 in
-set_option maxHeartbeats 2000000 in
 private def c521 : Certified 521 := ⟨_, (keep_shifted 521).trans (by conv => lhs; whnf)⟩
-set_option maxRecDepth 16384 in
-set_option maxHeartbeats 2000000 in
 private def c523 : Certified 523 := ⟨_, (keep_shifted 523).trans (by conv => lhs; whnf)⟩
-set_option maxRecDepth 16384 in
-set_option maxHeartbeats 2000000 in
 private def c541 : Certified 541 := ⟨_, (keep_shifted 541).trans (by conv => lhs; whnf)⟩
-set_option maxRecDepth 16384 in
-set_option maxHeartbeats 2000000 in
 private def c547 : Certified 547 := ⟨_, (keep_shifted 547).trans (by conv => lhs; whnf)⟩
-set_option maxRecDepth 16384 in
-set_option maxHeartbeats 2000000 in
 private def c557 : Certified 557 := ⟨_, (keep_shifted 557).trans (by conv => lhs; whnf)⟩
-set_option maxRecDepth 16384 in
-set_option maxHeartbeats 2000000 in
 private def c563 : Certified 563 := ⟨_, (keep_shifted 563).trans (by conv => lhs; whnf)⟩
-set_option maxRecDepth 16384 in
-set_option maxHeartbeats 2000000 in
 private def c569 : Certified 569 := ⟨_, (keep_shifted 569).trans (by conv => lhs; whnf)⟩
-set_option maxRecDepth 16384 in
-set_option maxHeartbeats 2000000 in
 private def c571 : Certified 571 := ⟨_, (keep_shifted 571).trans (by conv => lhs; whnf)⟩
-set_option maxRecDepth 16384 in
-set_option maxHeartbeats 2000000 in
 private def c577 : Certified 577 := ⟨_, (keep_shifted 577).trans (by conv => lhs; whnf)⟩
-set_option maxRecDepth 16384 in
-set_option maxHeartbeats 2000000 in
 private def c587 : Certified 587 := ⟨_, (keep_shifted 587).trans (by conv => lhs; whnf)⟩
-set_option maxRecDepth 16384 in
-set_option maxHeartbeats 2000000 in
 private def c593 : Certified 593 := ⟨_, (keep_shifted 593).trans (by conv => lhs; whnf)⟩
-set_option maxRecDepth 16384 in
-set_option maxHeartbeats 2000000 in
 private def c599 : Certified 599 := ⟨_, (keep_shifted 599).trans (by conv => lhs; whnf)⟩
-set_option maxRecDepth 16384 in
-set_option maxHeartbeats 2000000 in
 private def c601 : Certified 601 := ⟨_, (keep_shifted 601).trans (by conv => lhs; whnf)⟩
-set_option maxRecDepth 16384 in
-set_option maxHeartbeats 2000000 in
 private def c607 : Certified 607 := ⟨_, (keep_shifted 607).trans (by conv => lhs; whnf)⟩
-set_option maxRecDepth 16384 in
-set_option maxHeartbeats 2000000 in
 private def c613 : Certified 613 := ⟨_, (keep_shifted 613).trans (by conv => lhs; whnf)⟩
-set_option maxRecDepth 16384 in
-set_option maxHeartbeats 2000000 in
 private def c617 : Certified 617 := ⟨_, (keep_shifted 617).trans (by conv => lhs; whnf)⟩
-set_option maxRecDepth 16384 in
-set_option maxHeartbeats 2000000 in
 private def c619 : Certified 619 := ⟨_, (keep_shifted 619).trans (by conv => lhs; whnf)⟩
-set_option maxRecDepth 16384 in
-set_option maxHeartbeats 2000000 in
 private def c631 : Certified 631 := ⟨_, (keep_shifted 631).trans (by conv => lhs; whnf)⟩
-set_option maxRecDepth 16384 in
-set_option maxHeartbeats 2000000 in
 private def c641 : Certified 641 := ⟨_, (keep_shifted 641).trans (by conv => lhs; whnf)⟩
-set_option maxRecDepth 16384 in
-set_option maxHeartbeats 2000000 in
 private def c643 : Certified 643 := ⟨_, (keep_shifted 643).trans (by conv => lhs; whnf)⟩
-set_option maxRecDepth 16384 in
-set_option maxHeartbeats 2000000 in
 private def c647 : Certified 647 := ⟨_, (keep_shifted 647).trans (by conv => lhs; whnf)⟩
-set_option maxRecDepth 16384 in
-set_option maxHeartbeats 2000000 in
 private def c653 : Certified 653 := ⟨_, (keep_shifted 653).trans (by conv => lhs; whnf)⟩
-set_option maxRecDepth 16384 in
-set_option maxHeartbeats 2000000 in
 private def c659 : Certified 659 := ⟨_, (keep_shifted 659).trans (by conv => lhs; whnf)⟩
-set_option maxRecDepth 16384 in
-set_option maxHeartbeats 2000000 in
 private def c661 : Certified 661 := ⟨_, (keep_shifted 661).trans (by conv => lhs; whnf)⟩
-set_option maxRecDepth 16384 in
-set_option maxHeartbeats 2000000 in
 private def c673 : Certified 673 := ⟨_, (keep_shifted 673).trans (by conv => lhs; whnf)⟩
-set_option maxRecDepth 16384 in
-set_option maxHeartbeats 2000000 in
 private def c677 : Certified 677 := ⟨_, (keep_shifted 677).trans (by conv => lhs; whnf)⟩
-set_option maxRecDepth 16384 in
-set_option maxHeartbeats 2000000 in
 private def c683 : Certified 683 := ⟨_, (keep_shifted 683).trans (by conv => lhs; whnf)⟩
-set_option maxRecDepth 16384 in
-set_option maxHeartbeats 2000000 in
 private def c691 : Certified 691 := ⟨_, (keep_shifted 691).trans (by conv => lhs; whnf)⟩
-set_option maxRecDepth 16384 in
-set_option maxHeartbeats 2000000 in
 private def c701 : Certified 701 := ⟨_, (keep_shifted 701).trans (by conv => lhs; whnf)⟩
-set_option maxRecDepth 16384 in
-set_option maxHeartbeats 2000000 in
 private def c709 : Certified 709 := ⟨_, (keep_shifted 709).trans (by conv => lhs; whnf)⟩
-set_option maxRecDepth 16384 in
-set_option maxHeartbeats 2000000 in
 private def c719 : Certified 719 := ⟨_, (keep_shifted 719).trans (by conv => lhs; whnf)⟩
-set_option maxRecDepth 16384 in
-set_option maxHeartbeats 2000000 in
 private def c727 : Certified 727 := ⟨_, (keep_shifted 727).trans (by conv => lhs; whnf)⟩
-set_option maxRecDepth 16384 in
-set_option maxHeartbeats 2000000 in
 private def c733 : Certified 733 := ⟨_, (keep_shifted 733).trans (by conv => lhs; whnf)⟩
-set_option maxRecDepth 16384 in
-set_option maxHeartbeats 2000000 in
 private def c739 : Certified 739 := ⟨_, (keep_shifted 739).trans (by conv => lhs; whnf)⟩
-set_option maxRecDepth 16384 in
-set_option maxHeartbeats 2000000 in
 private def c743 : Certified 743 := ⟨_, (keep_shifted 743).trans (by conv => lhs; whnf)⟩
-set_option maxRecDepth 16384 in
-set_option maxHeartbeats 2000000 in
 private def c751 : Certified 751 := ⟨_, (keep_shifted 751).trans (by conv => lhs; whnf)⟩
-set_option maxRecDepth 16384 in
-set_option maxHeartbeats 2000000 in
 private def c757 : Certified 757 := ⟨_, (keep_shifted 757).trans (by conv => lhs; whnf)⟩
-set_option maxRecDepth 16384 in
-set_option maxHeartbeats 2000000 in
 private def c761 : Certified 761 := ⟨_, (keep_shifted 761).trans (by conv => lhs; whnf)⟩
-set_option maxRecDepth 16384 in
-set_option maxHeartbeats 2000000 in
 private def c769 : Certified 769 := ⟨_, (keep_shifted 769).trans (by conv => lhs; whnf)⟩
-set_option maxRecDepth 16384 in
-set_option maxHeartbeats 2000000 in
 private def c773 : Certified 773 := ⟨_, (keep_shifted 773).trans (by conv => lhs; whnf)⟩
-set_option maxRecDepth 16384 in
-set_option maxHeartbeats 2000000 in
 private def c787 : Certified 787 := ⟨_, (keep_shifted 787).trans (by conv => lhs; whnf)⟩
-set_option maxRecDepth 16384 in
-set_option maxHeartbeats 2000000 in
 private def c797 : Certified 797 := ⟨_, (keep_shifted 797).trans (by conv => lhs; whnf)⟩
-set_option maxRecDepth 16384 in
-set_option maxHeartbeats 2000000 in
 private def c809 : Certified 809 := ⟨_, (keep_shifted 809).trans (by conv => lhs; whnf)⟩
-set_option maxRecDepth 16384 in
-set_option maxHeartbeats 2000000 in
 private def c811 : Certified 811 := ⟨_, (keep_shifted 811).trans (by conv => lhs; whnf)⟩
-set_option maxRecDepth 16384 in
-set_option maxHeartbeats 2000000 in
 private def c821 : Certified 821 := ⟨_, (keep_shifted 821).trans (by conv => lhs; whnf)⟩
-set_option maxRecDepth 16384 in
-set_option maxHeartbeats 2000000 in
 private def c823 : Certified 823 := ⟨_, (keep_shifted 823).trans (by conv => lhs; whnf)⟩
-set_option maxRecDepth 16384 in
-set_option maxHeartbeats 2000000 in
 private def c827 : Certified 827 := ⟨_, (keep_shifted 827).trans (by conv => lhs; whnf)⟩
-set_option maxRecDepth 16384 in
-set_option maxHeartbeats 2000000 in
 private def c829 : Certified 829 := ⟨_, (keep_shifted 829).trans (by conv => lhs; whnf)⟩
-set_option maxRecDepth 16384 in
-set_option maxHeartbeats 2000000 in
 private def c839 : Certified 839 := ⟨_, (keep_shifted 839).trans (by conv => lhs; whnf)⟩
-set_option maxRecDepth 16384 in
-set_option maxHeartbeats 2000000 in
 private def c853 : Certified 853 := ⟨_, (keep_shifted 853).trans (by conv => lhs; whnf)⟩
-set_option maxRecDepth 16384 in
-set_option maxHeartbeats 2000000 in
 private def c857 : Certified 857 := ⟨_, (keep_shifted 857).trans (by conv => lhs; whnf)⟩
-set_option maxRecDepth 16384 in
-set_option maxHeartbeats 2000000 in
 private def c859 : Certified 859 := ⟨_, (keep_shifted 859).trans (by conv => lhs; whnf)⟩
-set_option maxRecDepth 16384 in
-set_option maxHeartbeats 2000000 in
 private def c863 : Certified 863 := ⟨_, (keep_shifted 863).trans (by conv => lhs; whnf)⟩
-set_option maxRecDepth 16384 in
-set_option maxHeartbeats 2000000 in
 private def c877 : Certified 877 := ⟨_, (keep_shifted 877).trans (by conv => lhs; whnf)⟩
-set_option maxRecDepth 16384 in
-set_option maxHeartbeats 2000000 in
 private def c881 : Certified 881 := ⟨_, (keep_shifted 881).trans (by conv => lhs; whnf)⟩
-set_option maxRecDepth 16384 in
-set_option maxHeartbeats 2000000 in
 private def c883 : Certified 883 := ⟨_, (keep_shifted 883).trans (by conv => lhs; whnf)⟩
-set_option maxRecDepth 16384 in
-set_option maxHeartbeats 2000000 in
 private def c887 : Certified 887 := ⟨_, (keep_shifted 887).trans (by conv => lhs; whnf)⟩
-set_option maxRecDepth 16384 in
-set_option maxHeartbeats 2000000 in
 private def c907 : Certified 907 := ⟨_, (keep_shifted 907).trans (by conv => lhs; whnf)⟩
-set_option maxRecDepth 16384 in
-set_option maxHeartbeats 2000000 in
 private def c911 : Certified 911 := ⟨_, (keep_shifted 911).trans (by conv => lhs; whnf)⟩
-set_option maxRecDepth 16384 in
-set_option maxHeartbeats 2000000 in
 private def c919 : Certified 919 := ⟨_, (keep_shifted 919).trans (by conv => lhs; whnf)⟩
-set_option maxRecDepth 16384 in
-set_option maxHeartbeats 2000000 in
 private def c929 : Certified 929 := ⟨_, (keep_shifted 929).trans (by conv => lhs; whnf)⟩
-set_option maxRecDepth 16384 in
-set_option maxHeartbeats 2000000 in
 private def c937 : Certified 937 := ⟨_, (keep_shifted 937).trans (by conv => lhs; whnf)⟩
-set_option maxRecDepth 16384 in
-set_option maxHeartbeats 2000000 in
 private def c941 : Certified 941 := ⟨_, (keep_shifted 941).trans (by conv => lhs; whnf)⟩
-set_option maxRecDepth 16384 in
-set_option maxHeartbeats 2000000 in
 private def c947 : Certified 947 := ⟨_, (keep_shifted 947).trans (by conv => lhs; whnf)⟩
-set_option maxRecDepth 16384 in
-set_option maxHeartbeats 2000000 in
 private def c953 : Certified 953 := ⟨_, (keep_shifted 953).trans (by conv => lhs; whnf)⟩
-set_option maxRecDepth 16384 in
-set_option maxHeartbeats 2000000 in
 private def c967 : Certified 967 := ⟨_, (keep_shifted 967).trans (by conv => lhs; whnf)⟩
-set_option maxRecDepth 16384 in
-set_option maxHeartbeats 2000000 in
 private def c971 : Certified 971 := ⟨_, (keep_shifted 971).trans (by conv => lhs; whnf)⟩
-set_option maxRecDepth 16384 in
-set_option maxHeartbeats 2000000 in
 private def c977 : Certified 977 := ⟨_, (keep_shifted 977).trans (by conv => lhs; whnf)⟩
-set_option maxRecDepth 16384 in
-set_option maxHeartbeats 2000000 in
 private def c983 : Certified 983 := ⟨_, (keep_shifted 983).trans (by conv => lhs; whnf)⟩
-set_option maxRecDepth 16384 in
-set_option maxHeartbeats 2000000 in
 private def c991 : Certified 991 := ⟨_, (keep_shifted 991).trans (by conv => lhs; whnf)⟩
-set_option maxRecDepth 16384 in
-set_option maxHeartbeats 2000000 in
 private def c997 : Certified 997 := ⟨_, (keep_shifted 997).trans (by conv => lhs; whnf)⟩
-set_option maxRecDepth 16384 in
-set_option maxHeartbeats 2000000 in
 private def c1009 : Certified 1009 := ⟨_, (keep_shifted 1009).trans (by conv => lhs; whnf)⟩
-set_option maxRecDepth 16384 in
-set_option maxHeartbeats 2000000 in
 private def c1013 : Certified 1013 := ⟨_, (keep_shifted 1013).trans (by conv => lhs; whnf)⟩
-set_option maxRecDepth 16384 in
-set_option maxHeartbeats 2000000 in
 private def c1019 : Certified 1019 := ⟨_, (keep_shifted 1019).trans (by conv => lhs; whnf)⟩
-set_option maxRecDepth 16384 in
-set_option maxHeartbeats 2000000 in
 private def c1021 : Certified 1021 := ⟨_, (keep_shifted 1021).trans (by conv => lhs; whnf)⟩
-set_option maxRecDepth 16384 in
-set_option maxHeartbeats 2000000 in
 private def c1031 : Certified 1031 := ⟨_, (keep_shifted 1031).trans (by conv => lhs; whnf)⟩
-set_option maxRecDepth 16384 in
-set_option maxHeartbeats 2000000 in
 private def c1033 : Certified 1033 := ⟨_, (keep_shifted 1033).trans (by conv => lhs; whnf)⟩
-set_option maxRecDepth 16384 in
-set_option maxHeartbeats 2000000 in
 private def c1039 : Certified 1039 := ⟨_, (keep_shifted 1039).trans (by conv => lhs; whnf)⟩
-set_option maxRecDepth 16384 in
-set_option maxHeartbeats 2000000 in
 private def c1049 : Certified 1049 := ⟨_, (keep_shifted 1049).trans (by conv => lhs; whnf)⟩
-set_option maxRecDepth 16384 in
-set_option maxHeartbeats 2000000 in
 private def c1051 : Certified 1051 := ⟨_, (keep_shifted 1051).trans (by conv => lhs; whnf)⟩
-set_option maxRecDepth 16384 in
-set_option maxHeartbeats 2000000 in
 private def c1061 : Certified 1061 := ⟨_, (keep_shifted 1061).trans (by conv => lhs; whnf)⟩
-set_option maxRecDepth 16384 in
-set_option maxHeartbeats 2000000 in
 private def c1063 : Certified 1063 := ⟨_, (keep_shifted 1063).trans (by conv => lhs; whnf)⟩
-set_option maxRecDepth 16384 in
-set_option maxHeartbeats 2000000 in
 private def c1069 : Certified 1069 := ⟨_, (keep_shifted 1069).trans (by conv => lhs; whnf)⟩
-set_option maxRecDepth 16384 in
-set_option maxHeartbeats 2000000 in
 private def c1087 : Certified 1087 := ⟨_, (keep_shifted 1087).trans (by conv => lhs; whnf)⟩
-set_option maxRecDepth 16384 in
-set_option maxHeartbeats 2000000 in
 private def c1091 : Certified 1091 := ⟨_, (keep_shifted 1091).trans (by conv => lhs; whnf)⟩
-set_option maxRecDepth 16384 in
-set_option maxHeartbeats 2000000 in
 private def c1093 : Certified 1093 := ⟨_, (keep_shifted 1093).trans (by conv => lhs; whnf)⟩
-set_option maxRecDepth 16384 in
-set_option maxHeartbeats 2000000 in
 private def c1097 : Certified 1097 := ⟨_, (keep_shifted 1097).trans (by conv => lhs; whnf)⟩
-set_option maxRecDepth 16384 in
-set_option maxHeartbeats 2000000 in
 private def c1103 : Certified 1103 := ⟨_, (keep_shifted 1103).trans (by conv => lhs; whnf)⟩
-set_option maxRecDepth 16384 in
-set_option maxHeartbeats 2000000 in
 private def c1109 : Certified 1109 := ⟨_, (keep_shifted 1109).trans (by conv => lhs; whnf)⟩
-set_option maxRecDepth 16384 in
-set_option maxHeartbeats 2000000 in
 private def c1117 : Certified 1117 := ⟨_, (keep_shifted 1117).trans (by conv => lhs; whnf)⟩
-set_option maxRecDepth 16384 in
-set_option maxHeartbeats 2000000 in
 private def c1123 : Certified 1123 := ⟨_, (keep_shifted 1123).trans (by conv => lhs; whnf)⟩
-set_option maxRecDepth 16384 in
-set_option maxHeartbeats 2000000 in
 private def c1129 : Certified 1129 := ⟨_, (keep_shifted 1129).trans (by conv => lhs; whnf)⟩
-set_option maxRecDepth 16384 in
-set_option maxHeartbeats 2000000 in
 private def c1151 : Certified 1151 := ⟨_, (keep_shifted 1151).trans (by conv => lhs; whnf)⟩
-set_option maxRecDepth 16384 in
-set_option maxHeartbeats 2000000 in
 private def c1153 : Certified 1153 := ⟨_, (keep_shifted 1153).trans (by conv => lhs; whnf)⟩
-set_option maxRecDepth 16384 in
-set_option maxHeartbeats 2000000 in
 private def c1163 : Certified 1163 := ⟨_, (keep_shifted 1163).trans (by conv => lhs; whnf)⟩
-set_option maxRecDepth 16384 in
-set_option maxHeartbeats 2000000 in
 private def c1171 : Certified 1171 := ⟨_, (keep_shifted 1171).trans (by conv => lhs; whnf)⟩
-set_option maxRecDepth 16384 in
-set_option maxHeartbeats 2000000 in
 private def c1181 : Certified 1181 := ⟨_, (keep_shifted 1181).trans (by conv => lhs; whnf)⟩
-set_option maxRecDepth 16384 in
-set_option maxHeartbeats 2000000 in
 private def c1187 : Certified 1187 := ⟨_, (keep_shifted 1187).trans (by conv => lhs; whnf)⟩
-set_option maxRecDepth 16384 in
-set_option maxHeartbeats 2000000 in
 private def c1193 : Certified 1193 := ⟨_, (keep_shifted 1193).trans (by conv => lhs; whnf)⟩
-set_option maxRecDepth 16384 in
-set_option maxHeartbeats 2000000 in
 private def c1201 : Certified 1201 := ⟨_, (keep_shifted 1201).trans (by conv => lhs; whnf)⟩
-set_option maxRecDepth 16384 in
-set_option maxHeartbeats 2000000 in
 private def c1213 : Certified 1213 := ⟨_, (keep_shifted 1213).trans (by conv => lhs; whnf)⟩
-set_option maxRecDepth 16384 in
-set_option maxHeartbeats 2000000 in
 private def c1217 : Certified 1217 := ⟨_, (keep_shifted 1217).trans (by conv => lhs; whnf)⟩
-set_option maxRecDepth 16384 in
-set_option maxHeartbeats 2000000 in
 private def c1223 : Certified 1223 := ⟨_, (keep_shifted 1223).trans (by conv => lhs; whnf)⟩
-set_option maxRecDepth 16384 in
-set_option maxHeartbeats 2000000 in
 private def c1229 : Certified 1229 := ⟨_, (keep_shifted 1229).trans (by conv => lhs; whnf)⟩
-set_option maxRecDepth 16384 in
-set_option maxHeartbeats 2000000 in
 private def c1231 : Certified 1231 := ⟨_, (keep_shifted 1231).trans (by conv => lhs; whnf)⟩
-set_option maxRecDepth 16384 in
-set_option maxHeartbeats 2000000 in
 private def c1237 : Certified 1237 := ⟨_, (keep_shifted 1237).trans (by conv => lhs; whnf)⟩
-set_option maxRecDepth 16384 in
-set_option maxHeartbeats 2000000 in
 private def c1249 : Certified 1249 := ⟨_, (keep_shifted 1249).trans (by conv => lhs; whnf)⟩
-set_option maxRecDepth 16384 in
-set_option maxHeartbeats 2000000 in
 private def c1259 : Certified 1259 := ⟨_, (keep_shifted 1259).trans (by conv => lhs; whnf)⟩
-set_option maxRecDepth 16384 in
-set_option maxHeartbeats 2000000 in
 private def c1277 : Certified 1277 := ⟨_, (keep_shifted 1277).trans (by conv => lhs; whnf)⟩
-set_option maxRecDepth 16384 in
-set_option maxHeartbeats 2000000 in
 private def c1279 : Certified 1279 := ⟨_, (keep_shifted 1279).trans (by conv => lhs; whnf)⟩
-set_option maxRecDepth 16384 in
-set_option maxHeartbeats 2000000 in
 private def c1283 : Certified 1283 := ⟨_, (keep_shifted 1283).trans (by conv => lhs; whnf)⟩
-set_option maxRecDepth 16384 in
-set_option maxHeartbeats 2000000 in
 private def c1289 : Certified 1289 := ⟨_, (keep_shifted 1289).trans (by conv => lhs; whnf)⟩
-set_option maxRecDepth 16384 in
-set_option maxHeartbeats 2000000 in
 private def c1291 : Certified 1291 := ⟨_, (keep_shifted 1291).trans (by conv => lhs; whnf)⟩
-set_option maxRecDepth 16384 in
-set_option maxHeartbeats 2000000 in
 private def c1297 : Certified 1297 := ⟨_, (keep_shifted 1297).trans (by conv => lhs; whnf)⟩
-set_option maxRecDepth 16384 in
-set_option maxHeartbeats 2000000 in
 private def c1301 : Certified 1301 := ⟨_, (keep_shifted 1301).trans (by conv => lhs; whnf)⟩
-set_option maxRecDepth 16384 in
-set_option maxHeartbeats 2000000 in
 private def c1303 : Certified 1303 := ⟨_, (keep_shifted 1303).trans (by conv => lhs; whnf)⟩
-set_option maxRecDepth 16384 in
-set_option maxHeartbeats 2000000 in
 private def c1307 : Certified 1307 := ⟨_, (keep_shifted 1307).trans (by conv => lhs; whnf)⟩
-set_option maxRecDepth 16384 in
-set_option maxHeartbeats 2000000 in
 private def c1319 : Certified 1319 := ⟨_, (keep_shifted 1319).trans (by conv => lhs; whnf)⟩
-set_option maxRecDepth 16384 in
-set_option maxHeartbeats 2000000 in
 private def c1321 : Certified 1321 := ⟨_, (keep_shifted 1321).trans (by conv => lhs; whnf)⟩
-set_option maxRecDepth 16384 in
-set_option maxHeartbeats 2000000 in
 private def c1327 : Certified 1327 := ⟨_, (keep_shifted 1327).trans (by conv => lhs; whnf)⟩
-set_option maxRecDepth 16384 in
-set_option maxHeartbeats 2000000 in
 private def c1361 : Certified 1361 := ⟨_, (keep_shifted 1361).trans (by conv => lhs; whnf)⟩
-set_option maxRecDepth 16384 in
-set_option maxHeartbeats 2000000 in
 private def c1367 : Certified 1367 := ⟨_, (keep_shifted 1367).trans (by conv => lhs; whnf)⟩
-set_option maxRecDepth 16384 in
-set_option maxHeartbeats 2000000 in
 private def c1373 : Certified 1373 := ⟨_, (keep_shifted 1373).trans (by conv => lhs; whnf)⟩
-set_option maxRecDepth 16384 in
-set_option maxHeartbeats 2000000 in
 private def c1381 : Certified 1381 := ⟨_, (keep_shifted 1381).trans (by conv => lhs; whnf)⟩
-set_option maxRecDepth 16384 in
-set_option maxHeartbeats 2000000 in
 private def c1399 : Certified 1399 := ⟨_, (keep_shifted 1399).trans (by conv => lhs; whnf)⟩
-set_option maxRecDepth 16384 in
-set_option maxHeartbeats 2000000 in
 private def c1409 : Certified 1409 := ⟨_, (keep_shifted 1409).trans (by conv => lhs; whnf)⟩
-set_option maxRecDepth 16384 in
-set_option maxHeartbeats 2000000 in
 private def c1423 : Certified 1423 := ⟨_, (keep_shifted 1423).trans (by conv => lhs; whnf)⟩
-set_option maxRecDepth 16384 in
-set_option maxHeartbeats 2000000 in
 private def c1427 : Certified 1427 := ⟨_, (keep_shifted 1427).trans (by conv => lhs; whnf)⟩
-set_option maxRecDepth 16384 in
-set_option maxHeartbeats 2000000 in
 private def c1429 : Certified 1429 := ⟨_, (keep_shifted 1429).trans (by conv => lhs; whnf)⟩
-set_option maxRecDepth 16384 in
-set_option maxHeartbeats 2000000 in
 private def c1433 : Certified 1433 := ⟨_, (keep_shifted 1433).trans (by conv => lhs; whnf)⟩
-set_option maxRecDepth 16384 in
-set_option maxHeartbeats 2000000 in
 private def c1439 : Certified 1439 := ⟨_, (keep_shifted 1439).trans (by conv => lhs; whnf)⟩
-set_option maxRecDepth 16384 in
-set_option maxHeartbeats 2000000 in
 private def c1447 : Certified 1447 := ⟨_, (keep_shifted 1447).trans (by conv => lhs; whnf)⟩
-set_option maxRecDepth 16384 in
-set_option maxHeartbeats 2000000 in
 private def c1451 : Certified 1451 := ⟨_, (keep_shifted 1451).trans (by conv => lhs; whnf)⟩
-set_option maxRecDepth 16384 in
-set_option maxHeartbeats 2000000 in
 private def c1453 : Certified 1453 := ⟨_, (keep_shifted 1453).trans (by conv => lhs; whnf)⟩
-set_option maxRecDepth 16384 in
-set_option maxHeartbeats 2000000 in
 private def c1459 : Certified 1459 := ⟨_, (keep_shifted 1459).trans (by conv => lhs; whnf)⟩
-set_option maxRecDepth 16384 in
-set_option maxHeartbeats 2000000 in
 private def c1471 : Certified 1471 := ⟨_, (keep_shifted 1471).trans (by conv => lhs; whnf)⟩
-set_option maxRecDepth 16384 in
-set_option maxHeartbeats 2000000 in
 private def c1481 : Certified 1481 := ⟨_, (keep_shifted 1481).trans (by conv => lhs; whnf)⟩
-set_option maxRecDepth 16384 in
-set_option maxHeartbeats 2000000 in
 private def c1483 : Certified 1483 := ⟨_, (keep_shifted 1483).trans (by conv => lhs; whnf)⟩
-set_option maxRecDepth 16384 in
-set_option maxHeartbeats 2000000 in
 private def c1487 : Certified 1487 := ⟨_, (keep_shifted 1487).trans (by conv => lhs; whnf)⟩
-set_option maxRecDepth 16384 in
-set_option maxHeartbeats 2000000 in
 private def c1489 : Certified 1489 := ⟨_, (keep_shifted 1489).trans (by conv => lhs; whnf)⟩
-set_option maxRecDepth 16384 in
-set_option maxHeartbeats 2000000 in
 private def c1493 : Certified 1493 := ⟨_, (keep_shifted 1493).trans (by conv => lhs; whnf)⟩
-set_option maxRecDepth 16384 in
-set_option maxHeartbeats 2000000 in
 private def c1499 : Certified 1499 := ⟨_, (keep_shifted 1499).trans (by conv => lhs; whnf)⟩
-set_option maxRecDepth 16384 in
-set_option maxHeartbeats 2000000 in
 private def c1511 : Certified 1511 := ⟨_, (keep_shifted 1511).trans (by conv => lhs; whnf)⟩
-set_option maxRecDepth 16384 in
-set_option maxHeartbeats 2000000 in
 private def c1523 : Certified 1523 := ⟨_, (keep_shifted 1523).trans (by conv => lhs; whnf)⟩
-set_option maxRecDepth 16384 in
-set_option maxHeartbeats 2000000 in
 private def c1531 : Certified 1531 := ⟨_, (keep_shifted 1531).trans (by conv => lhs; whnf)⟩
-set_option maxRecDepth 16384 in
-set_option maxHeartbeats 2000000 in
 private def c1543 : Certified 1543 := ⟨_, (keep_shifted 1543).trans (by conv => lhs; whnf)⟩
-set_option maxRecDepth 16384 in
-set_option maxHeartbeats 2000000 in
 private def c1549 : Certified 1549 := ⟨_, (keep_shifted 1549).trans (by conv => lhs; whnf)⟩
-set_option maxRecDepth 16384 in
-set_option maxHeartbeats 2000000 in
 private def c1553 : Certified 1553 := ⟨_, (keep_shifted 1553).trans (by conv => lhs; whnf)⟩
-set_option maxRecDepth 16384 in
-set_option maxHeartbeats 2000000 in
 private def c1559 : Certified 1559 := ⟨_, (keep_shifted 1559).trans (by conv => lhs; whnf)⟩
-set_option maxRecDepth 16384 in
-set_option maxHeartbeats 2000000 in
 private def c1567 : Certified 1567 := ⟨_, (keep_shifted 1567).trans (by conv => lhs; whnf)⟩
-set_option maxRecDepth 16384 in
-set_option maxHeartbeats 2000000 in
 private def c1571 : Certified 1571 := ⟨_, (keep_shifted 1571).trans (by conv => lhs; whnf)⟩
-set_option maxRecDepth 16384 in
-set_option maxHeartbeats 2000000 in
 private def c1579 : Certified 1579 := ⟨_, (keep_shifted 1579).trans (by conv => lhs; whnf)⟩
-set_option maxRecDepth 16384 in
-set_option maxHeartbeats 2000000 in
 private def c1583 : Certified 1583 := ⟨_, (keep_shifted 1583).trans (by conv => lhs; whnf)⟩
-set_option maxRecDepth 16384 in
-set_option maxHeartbeats 2000000 in
 private def c1597 : Certified 1597 := ⟨_, (keep_shifted 1597).trans (by conv => lhs; whnf)⟩
-set_option maxRecDepth 16384 in
-set_option maxHeartbeats 2000000 in
 private def c1601 : Certified 1601 := ⟨_, (keep_shifted 1601).trans (by conv => lhs; whnf)⟩
-set_option maxRecDepth 16384 in
-set_option maxHeartbeats 2000000 in
 private def c1607 : Certified 1607 := ⟨_, (keep_shifted 1607).trans (by conv => lhs; whnf)⟩
-set_option maxRecDepth 16384 in
-set_option maxHeartbeats 2000000 in
 private def c1609 : Certified 1609 := ⟨_, (keep_shifted 1609).trans (by conv => lhs; whnf)⟩
-set_option maxRecDepth 16384 in
-set_option maxHeartbeats 2000000 in
 private def c1613 : Certified 1613 := ⟨_, (keep_shifted 1613).trans (by conv => lhs; whnf)⟩
-set_option maxRecDepth 16384 in
-set_option maxHeartbeats 2000000 in
 private def c1619 : Certified 1619 := ⟨_, (keep_shifted 1619).trans (by conv => lhs; whnf)⟩
-set_option maxRecDepth 16384 in
-set_option maxHeartbeats 2000000 in
 private def c1621 : Certified 1621 := ⟨_, (keep_shifted 1621).trans (by conv => lhs; whnf)⟩
-set_option maxRecDepth 16384 in
-set_option maxHeartbeats 2000000 in
 private def c1627 : Certified 1627 := ⟨_, (keep_shifted 1627).trans (by conv => lhs; whnf)⟩
-set_option maxRecDepth 16384 in
-set_option maxHeartbeats 2000000 in
 private def c1637 : Certified 1637 := ⟨_, (keep_shifted 1637).trans (by conv => lhs; whnf)⟩
-set_option maxRecDepth 16384 in
-set_option maxHeartbeats 2000000 in
 private def c1657 : Certified 1657 := ⟨_, (keep_shifted 1657).trans (by conv => lhs; whnf)⟩
-set_option maxRecDepth 16384 in
-set_option maxHeartbeats 2000000 in
 private def c1663 : Certified 1663 := ⟨_, (keep_shifted 1663).trans (by conv => lhs; whnf)⟩
-set_option maxRecDepth 16384 in
-set_option maxHeartbeats 2000000 in
 private def c1667 : Certified 1667 := ⟨_, (keep_shifted 1667).trans (by conv => lhs; whnf)⟩
-set_option maxRecDepth 16384 in
-set_option maxHeartbeats 2000000 in
 private def c1669 : Certified 1669 := ⟨_, (keep_shifted 1669).trans (by conv => lhs; whnf)⟩
-set_option maxRecDepth 16384 in
-set_option maxHeartbeats 2000000 in
 private def c1693 : Certified 1693 := ⟨_, (keep_shifted 1693).trans (by conv => lhs; whnf)⟩
-set_option maxRecDepth 16384 in
-set_option maxHeartbeats 2000000 in
 private def c1697 : Certified 1697 := ⟨_, (keep_shifted 1697).trans (by conv => lhs; whnf)⟩
-set_option maxRecDepth 16384 in
-set_option maxHeartbeats 2000000 in
 private def c1699 : Certified 1699 := ⟨_, (keep_shifted 1699).trans (by conv => lhs; whnf)⟩
-set_option maxRecDepth 16384 in
-set_option maxHeartbeats 2000000 in
 private def c1709 : Certified 1709 := ⟨_, (keep_shifted 1709).trans (by conv => lhs; whnf)⟩
-set_option maxRecDepth 16384 in
-set_option maxHeartbeats 2000000 in
 private def c1721 : Certified 1721 := ⟨_, (keep_shifted 1721).trans (by conv => lhs; whnf)⟩
-set_option maxRecDepth 16384 in
-set_option maxHeartbeats 2000000 in
 private def c1723 : Certified 1723 := ⟨_, (keep_shifted 1723).trans (by conv => lhs; whnf)⟩
-set_option maxRecDepth 16384 in
-set_option maxHeartbeats 2000000 in
 private def c1733 : Certified 1733 := ⟨_, (keep_shifted 1733).trans (by conv => lhs; whnf)⟩
-set_option maxRecDepth 16384 in
-set_option maxHeartbeats 2000000 in
 private def c1741 : Certified 1741 := ⟨_, (keep_shifted 1741).trans (by conv => lhs; whnf)⟩
-set_option maxRecDepth 16384 in
-set_option maxHeartbeats 2000000 in
 private def c1747 : Certified 1747 := ⟨_, (keep_shifted 1747).trans (by conv => lhs; whnf)⟩
-set_option maxRecDepth 16384 in
-set_option maxHeartbeats 2000000 in
 private def c1753 : Certified 1753 := ⟨_, (keep_shifted 1753).trans (by conv => lhs; whnf)⟩
-set_option maxRecDepth 16384 in
-set_option maxHeartbeats 2000000 in
 private def c1759 : Certified 1759 := ⟨_, (keep_shifted 1759).trans (by conv => lhs; whnf)⟩
-set_option maxRecDepth 16384 in
-set_option maxHeartbeats 2000000 in
 private def c1777 : Certified 1777 := ⟨_, (keep_shifted 1777).trans (by conv => lhs; whnf)⟩
-set_option maxRecDepth 16384 in
-set_option maxHeartbeats 2000000 in
 private def c1783 : Certified 1783 := ⟨_, (keep_shifted 1783).trans (by conv => lhs; whnf)⟩
-set_option maxRecDepth 16384 in
-set_option maxHeartbeats 2000000 in
 private def c1787 : Certified 1787 := ⟨_, (keep_shifted 1787).trans (by conv => lhs; whnf)⟩
-set_option maxRecDepth 16384 in
-set_option maxHeartbeats 2000000 in
 private def c1789 : Certified 1789 := ⟨_, (keep_shifted 1789).trans (by conv => lhs; whnf)⟩
-set_option maxRecDepth 16384 in
-set_option maxHeartbeats 2000000 in
 private def c1801 : Certified 1801 := ⟨_, (keep_shifted 1801).trans (by conv => lhs; whnf)⟩
-set_option maxRecDepth 16384 in
-set_option maxHeartbeats 2000000 in
 private def c1811 : Certified 1811 := ⟨_, (keep_shifted 1811).trans (by conv => lhs; whnf)⟩
-set_option maxRecDepth 16384 in
-set_option maxHeartbeats 2000000 in
 private def c1823 : Certified 1823 := ⟨_, (keep_shifted 1823).trans (by conv => lhs; whnf)⟩
-set_option maxRecDepth 16384 in
-set_option maxHeartbeats 2000000 in
 private def c1831 : Certified 1831 := ⟨_, (keep_shifted 1831).trans (by conv => lhs; whnf)⟩
-set_option maxRecDepth 16384 in
-set_option maxHeartbeats 2000000 in
 private def c1847 : Certified 1847 := ⟨_, (keep_shifted 1847).trans (by conv => lhs; whnf)⟩
-set_option maxRecDepth 16384 in
-set_option maxHeartbeats 2000000 in
 private def c1861 : Certified 1861 := ⟨_, (keep_shifted 1861).trans (by conv => lhs; whnf)⟩
-set_option maxRecDepth 16384 in
-set_option maxHeartbeats 2000000 in
 private def c1867 : Certified 1867 := ⟨_, (keep_shifted 1867).trans (by conv => lhs; whnf)⟩
-set_option maxRecDepth 16384 in
-set_option maxHeartbeats 2000000 in
 private def c1871 : Certified 1871 := ⟨_, (keep_shifted 1871).trans (by conv => lhs; whnf)⟩
-set_option maxRecDepth 16384 in
-set_option maxHeartbeats 2000000 in
 private def c1873 : Certified 1873 := ⟨_, (keep_shifted 1873).trans (by conv => lhs; whnf)⟩
-set_option maxRecDepth 16384 in
-set_option maxHeartbeats 2000000 in
 private def c1877 : Certified 1877 := ⟨_, (keep_shifted 1877).trans (by conv => lhs; whnf)⟩
-set_option maxRecDepth 16384 in
-set_option maxHeartbeats 2000000 in
 private def c1879 : Certified 1879 := ⟨_, (keep_shifted 1879).trans (by conv => lhs; whnf)⟩
-set_option maxRecDepth 16384 in
-set_option maxHeartbeats 2000000 in
 private def c1889 : Certified 1889 := ⟨_, (keep_shifted 1889).trans (by conv => lhs; whnf)⟩
-set_option maxRecDepth 16384 in
-set_option maxHeartbeats 2000000 in
 private def c1901 : Certified 1901 := ⟨_, (keep_shifted 1901).trans (by conv => lhs; whnf)⟩
-set_option maxRecDepth 16384 in
-set_option maxHeartbeats 2000000 in
 private def c1907 : Certified 1907 := ⟨_, (keep_shifted 1907).trans (by conv => lhs; whnf)⟩
-set_option maxRecDepth 16384 in
-set_option maxHeartbeats 2000000 in
 private def c1913 : Certified 1913 := ⟨_, (keep_shifted 1913).trans (by conv => lhs; whnf)⟩
-set_option maxRecDepth 16384 in
-set_option maxHeartbeats 2000000 in
 private def c1931 : Certified 1931 := ⟨_, (keep_shifted 1931).trans (by conv => lhs; whnf)⟩
-set_option maxRecDepth 16384 in
-set_option maxHeartbeats 2000000 in
 private def c1933 : Certified 1933 := ⟨_, (keep_shifted 1933).trans (by conv => lhs; whnf)⟩
-set_option maxRecDepth 16384 in
-set_option maxHeartbeats 2000000 in
 private def c1949 : Certified 1949 := ⟨_, (keep_shifted 1949).trans (by conv => lhs; whnf)⟩
-set_option maxRecDepth 16384 in
-set_option maxHeartbeats 2000000 in
 private def c1951 : Certified 1951 := ⟨_, (keep_shifted 1951).trans (by conv => lhs; whnf)⟩
-set_option maxRecDepth 16384 in
-set_option maxHeartbeats 2000000 in
 private def c1973 : Certified 1973 := ⟨_, (keep_shifted 1973).trans (by conv => lhs; whnf)⟩
-set_option maxRecDepth 16384 in
-set_option maxHeartbeats 2000000 in
 private def c1979 : Certified 1979 := ⟨_, (keep_shifted 1979).trans (by conv => lhs; whnf)⟩
-set_option maxRecDepth 16384 in
-set_option maxHeartbeats 2000000 in
 private def c1987 : Certified 1987 := ⟨_, (keep_shifted 1987).trans (by conv => lhs; whnf)⟩
-set_option maxRecDepth 16384 in
-set_option maxHeartbeats 2000000 in
 private def c1993 : Certified 1993 := ⟨_, (keep_shifted 1993).trans (by conv => lhs; whnf)⟩
-set_option maxRecDepth 16384 in
-set_option maxHeartbeats 2000000 in
 private def c1997 : Certified 1997 := ⟨_, (keep_shifted 1997).trans (by conv => lhs; whnf)⟩
-set_option maxRecDepth 16384 in
-set_option maxHeartbeats 2000000 in
 private def c1999 : Certified 1999 := ⟨_, (keep_shifted 1999).trans (by conv => lhs; whnf)⟩
-set_option maxRecDepth 16384 in
-set_option maxHeartbeats 2000000 in
 private def c2003 : Certified 2003 := ⟨_, (keep_shifted 2003).trans (by conv => lhs; whnf)⟩
-set_option maxRecDepth 16384 in
-set_option maxHeartbeats 2000000 in
 private def c2011 : Certified 2011 := ⟨_, (keep_shifted 2011).trans (by conv => lhs; whnf)⟩
-set_option maxRecDepth 16384 in
-set_option maxHeartbeats 2000000 in
 private def c2017 : Certified 2017 := ⟨_, (keep_shifted 2017).trans (by conv => lhs; whnf)⟩
-set_option maxRecDepth 16384 in
-set_option maxHeartbeats 2000000 in
 private def c2027 : Certified 2027 := ⟨_, (keep_shifted 2027).trans (by conv => lhs; whnf)⟩
-set_option maxRecDepth 16384 in
-set_option maxHeartbeats 2000000 in
 private def c2029 : Certified 2029 := ⟨_, (keep_shifted 2029).trans (by conv => lhs; whnf)⟩
-set_option maxRecDepth 16384 in
-set_option maxHeartbeats 2000000 in
 private def c2039 : Certified 2039 := ⟨_, (keep_shifted 2039).trans (by conv => lhs; whnf)⟩
-set_option maxRecDepth 16384 in
-set_option maxHeartbeats 2000000 in
 private def c2053 : Certified 2053 := ⟨_, (keep_shifted 2053).trans (by conv => lhs; whnf)⟩
-set_option maxRecDepth 16384 in
-set_option maxHeartbeats 2000000 in
 private def c2063 : Certified 2063 := ⟨_, (keep_shifted 2063).trans (by conv => lhs; whnf)⟩
-set_option maxRecDepth 16384 in
-set_option maxHeartbeats 2000000 in
 private def c2069 : Certified 2069 := ⟨_, (keep_shifted 2069).trans (by conv => lhs; whnf)⟩
-set_option maxRecDepth 16384 in
-set_option maxHeartbeats 2000000 in
 private def c2081 : Certified 2081 := ⟨_, (keep_shifted 2081).trans (by conv => lhs; whnf)⟩
-set_option maxRecDepth 16384 in
-set_option maxHeartbeats 2000000 in
 private def c2083 : Certified 2083 := ⟨_, (keep_shifted 2083).trans (by conv => lhs; whnf)⟩
-set_option maxRecDepth 16384 in
-set_option maxHeartbeats 2000000 in
 private def c2087 : Certified 2087 := ⟨_, (keep_shifted 2087).trans (by conv => lhs; whnf)⟩
-set_option maxRecDepth 16384 in
-set_option maxHeartbeats 2000000 in
 private def c2089 : Certified 2089 := ⟨_, (keep_shifted 2089).trans (by conv => lhs; whnf)⟩
-set_option maxRecDepth 16384 in
-set_option maxHeartbeats 2000000 in
 private def c2099 : Certified 2099 := ⟨_, (keep_shifted 2099).trans (by conv => lhs; whnf)⟩
-set_option maxRecDepth 16384 in
-set_option maxHeartbeats 2000000 in
 private def c2111 : Certified 2111 := ⟨_, (keep_shifted 2111).trans (by conv => lhs; whnf)⟩
-set_option maxRecDepth 16384 in
-set_option maxHeartbeats 2000000 in
 private def c2113 : Certified 2113 := ⟨_, (keep_shifted 2113).trans (by conv => lhs; whnf)⟩
-set_option maxRecDepth 16384 in
-set_option maxHeartbeats 2000000 in
 private def c2129 : Certified 2129 := ⟨_, (keep_shifted 2129).trans (by conv => lhs; whnf)⟩
-set_option maxRecDepth 16384 in
-set_option maxHeartbeats 2000000 in
 private def c2131 : Certified 2131 := ⟨_, (keep_shifted 2131).trans (by conv => lhs; whnf)⟩
-set_option maxRecDepth 16384 in
-set_option maxHeartbeats 2000000 in
 private def c2137 : Certified 2137 := ⟨_, (keep_shifted 2137).trans (by conv => lhs; whnf)⟩
-set_option maxRecDepth 16384 in
-set_option maxHeartbeats 2000000 in
 private def c2141 : Certified 2141 := ⟨_, (keep_shifted 2141).trans (by conv => lhs; whnf)⟩
-set_option maxRecDepth 16384 in
-set_option maxHeartbeats 2000000 in
 private def c2143 : Certified 2143 := ⟨_, (keep_shifted 2143).trans (by conv => lhs; whnf)⟩
-set_option maxRecDepth 16384 in
-set_option maxHeartbeats 2000000 in
 private def c2153 : Certified 2153 := ⟨_, (keep_shifted 2153).trans (by conv => lhs; whnf)⟩
-set_option maxRecDepth 16384 in
-set_option maxHeartbeats 2000000 in
 private def c2161 : Certified 2161 := ⟨_, (keep_shifted 2161).trans (by conv => lhs; whnf)⟩
-set_option maxRecDepth 16384 in
-set_option maxHeartbeats 2000000 in
 private def c2179 : Certified 2179 := ⟨_, (keep_shifted 2179).trans (by conv => lhs; whnf)⟩
-set_option maxRecDepth 16384 in
-set_option maxHeartbeats 2000000 in
 private def c2203 : Certified 2203 := ⟨_, (keep_shifted 2203).trans (by conv => lhs; whnf)⟩
-set_option maxRecDepth 16384 in
-set_option maxHeartbeats 2000000 in
 private def c2207 : Certified 2207 := ⟨_, (keep_shifted 2207).trans (by conv => lhs; whnf)⟩
-set_option maxRecDepth 16384 in
-set_option maxHeartbeats 2000000 in
 private def c2213 : Certified 2213 := ⟨_, (keep_shifted 2213).trans (by conv => lhs; whnf)⟩
-set_option maxRecDepth 16384 in
-set_option maxHeartbeats 2000000 in
 private def c2221 : Certified 2221 := ⟨_, (keep_shifted 2221).trans (by conv => lhs; whnf)⟩
-set_option maxRecDepth 16384 in
-set_option maxHeartbeats 2000000 in
 private def c2237 : Certified 2237 := ⟨_, (keep_shifted 2237).trans (by conv => lhs; whnf)⟩
-set_option maxRecDepth 16384 in
-set_option maxHeartbeats 2000000 in
 private def c2239 : Certified 2239 := ⟨_, (keep_shifted 2239).trans (by conv => lhs; whnf)⟩
-set_option maxRecDepth 16384 in
-set_option maxHeartbeats 2000000 in
 private def c2243 : Certified 2243 := ⟨_, (keep_shifted 2243).trans (by conv => lhs; whnf)⟩
-set_option maxRecDepth 16384 in
-set_option maxHeartbeats 2000000 in
 private def c2251 : Certified 2251 := ⟨_, (keep_shifted 2251).trans (by conv => lhs; whnf)⟩
-set_option maxRecDepth 16384 in
-set_option maxHeartbeats 2000000 in
 private def c2267 : Certified 2267 := ⟨_, (keep_shifted 2267).trans (by conv => lhs; whnf)⟩
-set_option maxRecDepth 16384 in
-set_option maxHeartbeats 2000000 in
 private def c2269 : Certified 2269 := ⟨_, (keep_shifted 2269).trans (by conv => lhs; whnf)⟩
-set_option maxRecDepth 16384 in
-set_option maxHeartbeats 2000000 in
 private def c2273 : Certified 2273 := ⟨_, (keep_shifted 2273).trans (by conv => lhs; whnf)⟩
-set_option maxRecDepth 16384 in
-set_option maxHeartbeats 2000000 in
 private def c2281 : Certified 2281 := ⟨_, (keep_shifted 2281).trans (by conv => lhs; whnf)⟩
-set_option maxRecDepth 16384 in
-set_option maxHeartbeats 2000000 in
 private def c2287 : Certified 2287 := ⟨_, (keep_shifted 2287).trans (by conv => lhs; whnf)⟩
-set_option maxRecDepth 16384 in
-set_option maxHeartbeats 2000000 in
 private def c2293 : Certified 2293 := ⟨_, (keep_shifted 2293).trans (by conv => lhs; whnf)⟩
-set_option maxRecDepth 16384 in
-set_option maxHeartbeats 2000000 in
 private def c2297 : Certified 2297 := ⟨_, (keep_shifted 2297).trans (by conv => lhs; whnf)⟩
-set_option maxRecDepth 16384 in
-set_option maxHeartbeats 2000000 in
 private def c2309 : Certified 2309 := ⟨_, (keep_shifted 2309).trans (by conv => lhs; whnf)⟩
-set_option maxRecDepth 16384 in
-set_option maxHeartbeats 2000000 in
 private def c2311 : Certified 2311 := ⟨_, (keep_shifted 2311).trans (by conv => lhs; whnf)⟩
-set_option maxRecDepth 16384 in
-set_option maxHeartbeats 2000000 in
 private def c2333 : Certified 2333 := ⟨_, (keep_shifted 2333).trans (by conv => lhs; whnf)⟩
-set_option maxRecDepth 16384 in
-set_option maxHeartbeats 2000000 in
 private def c2339 : Certified 2339 := ⟨_, (keep_shifted 2339).trans (by conv => lhs; whnf)⟩
-set_option maxRecDepth 16384 in
-set_option maxHeartbeats 2000000 in
 private def c2341 : Certified 2341 := ⟨_, (keep_shifted 2341).trans (by conv => lhs; whnf)⟩
-set_option maxRecDepth 16384 in
-set_option maxHeartbeats 2000000 in
 private def c2347 : Certified 2347 := ⟨_, (keep_shifted 2347).trans (by conv => lhs; whnf)⟩
-set_option maxRecDepth 16384 in
-set_option maxHeartbeats 2000000 in
 private def c2351 : Certified 2351 := ⟨_, (keep_shifted 2351).trans (by conv => lhs; whnf)⟩
-set_option maxRecDepth 16384 in
-set_option maxHeartbeats 2000000 in
 private def c2357 : Certified 2357 := ⟨_, (keep_shifted 2357).trans (by conv => lhs; whnf)⟩
-set_option maxRecDepth 16384 in
-set_option maxHeartbeats 2000000 in
 private def c2371 : Certified 2371 := ⟨_, (keep_shifted 2371).trans (by conv => lhs; whnf)⟩
-set_option maxRecDepth 16384 in
-set_option maxHeartbeats 2000000 in
 private def c2377 : Certified 2377 := ⟨_, (keep_shifted 2377).trans (by conv => lhs; whnf)⟩
-set_option maxRecDepth 16384 in
-set_option maxHeartbeats 2000000 in
 private def c2381 : Certified 2381 := ⟨_, (keep_shifted 2381).trans (by conv => lhs; whnf)⟩
-set_option maxRecDepth 16384 in
-set_option maxHeartbeats 2000000 in
 private def c2383 : Certified 2383 := ⟨_, (keep_shifted 2383).trans (by conv => lhs; whnf)⟩
-set_option maxRecDepth 16384 in
-set_option maxHeartbeats 2000000 in
 private def c2389 : Certified 2389 := ⟨_, (keep_shifted 2389).trans (by conv => lhs; whnf)⟩
-set_option maxRecDepth 16384 in
-set_option maxHeartbeats 2000000 in
 private def c2393 : Certified 2393 := ⟨_, (keep_shifted 2393).trans (by conv => lhs; whnf)⟩
-set_option maxRecDepth 16384 in
-set_option maxHeartbeats 2000000 in
 private def c2399 : Certified 2399 := ⟨_, (keep_shifted 2399).trans (by conv => lhs; whnf)⟩
-set_option maxRecDepth 16384 in
-set_option maxHeartbeats 2000000 in
 private def c2411 : Certified 2411 := ⟨_, (keep_shifted 2411).trans (by conv => lhs; whnf)⟩
-set_option maxRecDepth 16384 in
-set_option maxHeartbeats 2000000 in
 private def c2417 : Certified 2417 := ⟨_, (keep_shifted 2417).trans (by conv => lhs; whnf)⟩
-set_option maxRecDepth 16384 in
-set_option maxHeartbeats 2000000 in
 private def c2423 : Certified 2423 := ⟨_, (keep_shifted 2423).trans (by conv => lhs; whnf)⟩
-set_option maxRecDepth 16384 in
-set_option maxHeartbeats 2000000 in
 private def c2437 : Certified 2437 := ⟨_, (keep_shifted 2437).trans (by conv => lhs; whnf)⟩
-set_option maxRecDepth 16384 in
-set_option maxHeartbeats 2000000 in
 private def c2441 : Certified 2441 := ⟨_, (keep_shifted 2441).trans (by conv => lhs; whnf)⟩
-set_option maxRecDepth 16384 in
-set_option maxHeartbeats 2000000 in
 private def c2447 : Certified 2447 := ⟨_, (keep_shifted 2447).trans (by conv => lhs; whnf)⟩
-set_option maxRecDepth 16384 in
-set_option maxHeartbeats 2000000 in
 private def c2459 : Certified 2459 := ⟨_, (keep_shifted 2459).trans (by conv => lhs; whnf)⟩
-set_option maxRecDepth 16384 in
-set_option maxHeartbeats 2000000 in
 private def c2467 : Certified 2467 := ⟨_, (keep_shifted 2467).trans (by conv => lhs; whnf)⟩
-set_option maxRecDepth 16384 in
-set_option maxHeartbeats 2000000 in
 private def c2473 : Certified 2473 := ⟨_, (keep_shifted 2473).trans (by conv => lhs; whnf)⟩
-set_option maxRecDepth 16384 in
-set_option maxHeartbeats 2000000 in
 private def c2477 : Certified 2477 := ⟨_, (keep_shifted 2477).trans (by conv => lhs; whnf)⟩
-set_option maxRecDepth 16384 in
-set_option maxHeartbeats 2000000 in
 private def c2503 : Certified 2503 := ⟨_, (keep_shifted 2503).trans (by conv => lhs; whnf)⟩
-set_option maxRecDepth 16384 in
-set_option maxHeartbeats 2000000 in
 private def c2521 : Certified 2521 := ⟨_, (keep_shifted 2521).trans (by conv => lhs; whnf)⟩
-set_option maxRecDepth 16384 in
-set_option maxHeartbeats 2000000 in
 private def c2531 : Certified 2531 := ⟨_, (keep_shifted 2531).trans (by conv => lhs; whnf)⟩
-set_option maxRecDepth 16384 in
-set_option maxHeartbeats 2000000 in
 private def c2539 : Certified 2539 := ⟨_, (keep_shifted 2539).trans (by conv => lhs; whnf)⟩
-set_option maxRecDepth 16384 in
-set_option maxHeartbeats 2000000 in
 private def c2543 : Certified 2543 := ⟨_, (keep_shifted 2543).trans (by conv => lhs; whnf)⟩
-set_option maxRecDepth 16384 in
-set_option maxHeartbeats 2000000 in
 private def c2549 : Certified 2549 := ⟨_, (keep_shifted 2549).trans (by conv => lhs; whnf)⟩
-set_option maxRecDepth 16384 in
-set_option maxHeartbeats 2000000 in
 private def c2551 : Certified 2551 := ⟨_, (keep_shifted 2551).trans (by conv => lhs; whnf)⟩
-set_option maxRecDepth 16384 in
-set_option maxHeartbeats 2000000 in
 private def c2557 : Certified 2557 := ⟨_, (keep_shifted 2557).trans (by conv => lhs; whnf)⟩
-set_option maxRecDepth 16384 in
-set_option maxHeartbeats 2000000 in
 private def c2579 : Certified 2579 := ⟨_, (keep_shifted 2579).trans (by conv => lhs; whnf)⟩
-set_option maxRecDepth 16384 in
-set_option maxHeartbeats 2000000 in
 private def c2591 : Certified 2591 := ⟨_, (keep_shifted 2591).trans (by conv => lhs; whnf)⟩
-set_option maxRecDepth 16384 in
-set_option maxHeartbeats 2000000 in
 private def c2593 : Certified 2593 := ⟨_, (keep_shifted 2593).trans (by conv => lhs; whnf)⟩
-set_option maxRecDepth 16384 in
-set_option maxHeartbeats 2000000 in
 private def c2609 : Certified 2609 := ⟨_, (keep_shifted 2609).trans (by conv => lhs; whnf)⟩
-set_option maxRecDepth 16384 in
-set_option maxHeartbeats 2000000 in
 private def c2617 : Certified 2617 := ⟨_, (keep_shifted 2617).trans (by conv => lhs; whnf)⟩
-set_option maxRecDepth 16384 in
-set_option maxHeartbeats 2000000 in
 private def c2621 : Certified 2621 := ⟨_, (keep_shifted 2621).trans (by conv => lhs; whnf)⟩
-set_option maxRecDepth 16384 in
-set_option maxHeartbeats 2000000 in
 private def c2633 : Certified 2633 := ⟨_, (keep_shifted 2633).trans (by conv => lhs; whnf)⟩
-set_option maxRecDepth 16384 in
-set_option maxHeartbeats 2000000 in
 private def c2647 : Certified 2647 := ⟨_, (keep_shifted 2647).trans (by conv => lhs; whnf)⟩
-set_option maxRecDepth 16384 in
-set_option maxHeartbeats 2000000 in
 private def c2657 : Certified 2657 := ⟨_, (keep_shifted 2657).trans (by conv => lhs; whnf)⟩
-set_option maxRecDepth 16384 in
-set_option maxHeartbeats 2000000 in
 private def c2659 : Certified 2659 := ⟨_, (keep_shifted 2659).trans (by conv => lhs; whnf)⟩
-set_option maxRecDepth 16384 in
-set_option maxHeartbeats 2000000 in
 private def c2663 : Certified 2663 := ⟨_, (keep_shifted 2663).trans (by conv => lhs; whnf)⟩
-set_option maxRecDepth 16384 in
-set_option maxHeartbeats 2000000 in
 private def c2671 : Certified 2671 := ⟨_, (keep_shifted 2671).trans (by conv => lhs; whnf)⟩
-set_option maxRecDepth 16384 in
-set_option maxHeartbeats 2000000 in
 private def c2677 : Certified 2677 := ⟨_, (keep_shifted 2677).trans (by conv => lhs; whnf)⟩
-set_option maxRecDepth 16384 in
-set_option maxHeartbeats 2000000 in
 private def c2683 : Certified 2683 := ⟨_, (keep_shifted 2683).trans (by conv => lhs; whnf)⟩
-set_option maxRecDepth 16384 in
-set_option maxHeartbeats 2000000 in
 private def c2687 : Certified 2687 := ⟨_, (keep_shifted 2687).trans (by conv => lhs; whnf)⟩
-set_option maxRecDepth 16384 in
-set_option maxHeartbeats 2000000 in
 private def c2689 : Certified 2689 := ⟨_, (keep_shifted 2689).trans (by conv => lhs; whnf)⟩
-set_option maxRecDepth 16384 in
-set_option maxHeartbeats 2000000 in
 private def c2693 : Certified 2693 := ⟨_, (keep_shifted 2693).trans (by conv => lhs; whnf)⟩
-set_option maxRecDepth 16384 in
-set_option maxHeartbeats 2000000 in
 private def c2699 : Certified 2699 := ⟨_, (keep_shifted 2699).trans (by conv => lhs; whnf)⟩
-set_option maxRecDepth 16384 in
-set_option maxHeartbeats 2000000 in
 private def c2707 : Certified 2707 := ⟨_, (keep_shifted 2707).trans (by conv => lhs; whnf)⟩
-set_option maxRecDepth 16384 in
-set_option maxHeartbeats 2000000 in
 private def c2711 : Certified 2711 := ⟨_, (keep_shifted 2711).trans (by conv => lhs; whnf)⟩
-set_option maxRecDepth 16384 in
-set_option maxHeartbeats 2000000 in
 private def c2713 : Certified 2713 := ⟨_, (keep_shifted 2713).trans (by conv => lhs; whnf)⟩
-set_option maxRecDepth 16384 in
-set_option maxHeartbeats 2000000 in
 private def c2719 : Certified 2719 := ⟨_, (keep_shifted 2719).trans (by conv => lhs; whnf)⟩
-set_option maxRecDepth 16384 in
-set_option maxHeartbeats 2000000 in
 private def c2729 : Certified 2729 := ⟨_, (keep_shifted 2729).trans (by conv => lhs; whnf)⟩
-set_option maxRecDepth 16384 in
-set_option maxHeartbeats 2000000 in
 private def c2731 : Certified 2731 := ⟨_, (keep_shifted 2731).trans (by conv => lhs; whnf)⟩
-set_option maxRecDepth 16384 in
-set_option maxHeartbeats 2000000 in
 private def c2741 : Certified 2741 := ⟨_, (keep_shifted 2741).trans (by conv => lhs; whnf)⟩
-set_option maxRecDepth 16384 in
-set_option maxHeartbeats 2000000 in
 private def c2749 : Certified 2749 := ⟨_, (keep_shifted 2749).trans (by conv => lhs; whnf)⟩
-set_option maxRecDepth 16384 in
-set_option maxHeartbeats 2000000 in
 private def c2753 : Certified 2753 := ⟨_, (keep_shifted 2753).trans (by conv => lhs; whnf)⟩
-set_option maxRecDepth 16384 in
-set_option maxHeartbeats 2000000 in
 private def c2767 : Certified 2767 := ⟨_, (keep_shifted 2767).trans (by conv => lhs; whnf)⟩
-set_option maxRecDepth 16384 in
-set_option maxHeartbeats 2000000 in
 private def c2777 : Certified 2777 := ⟨_, (keep_shifted 2777).trans (by conv => lhs; whnf)⟩
-set_option maxRecDepth 16384 in
-set_option maxHeartbeats 2000000 in
 private def c2789 : Certified 2789 := ⟨_, (keep_shifted 2789).trans (by conv => lhs; whnf)⟩
-set_option maxRecDepth 16384 in
-set_option maxHeartbeats 2000000 in
 private def c2791 : Certified 2791 := ⟨_, (keep_shifted 2791).trans (by conv => lhs; whnf)⟩
-set_option maxRecDepth 16384 in
-set_option maxHeartbeats 2000000 in
 private def c2797 : Certified 2797 := ⟨_, (keep_shifted 2797).trans (by conv => lhs; whnf)⟩
-set_option maxRecDepth 16384 in
-set_option maxHeartbeats 2000000 in
 private def c2801 : Certified 2801 := ⟨_, (keep_shifted 2801).trans (by conv => lhs; whnf)⟩
-set_option maxRecDepth 16384 in
-set_option maxHeartbeats 2000000 in
 private def c2803 : Certified 2803 := ⟨_, (keep_shifted 2803).trans (by conv => lhs; whnf)⟩
-set_option maxRecDepth 16384 in
-set_option maxHeartbeats 2000000 in
 private def c2819 : Certified 2819 := ⟨_, (keep_shifted 2819).trans (by conv => lhs; whnf)⟩
-set_option maxRecDepth 16384 in
-set_option maxHeartbeats 2000000 in
 private def c2833 : Certified 2833 := ⟨_, (keep_shifted 2833).trans (by conv => lhs; whnf)⟩
-set_option maxRecDepth 16384 in
-set_option maxHeartbeats 2000000 in
 private def c2837 : Certified 2837 := ⟨_, (keep_shifted 2837).trans (by conv => lhs; whnf)⟩
-set_option maxRecDepth 16384 in
-set_option maxHeartbeats 2000000 in
 private def c2843 : Certified 2843 := ⟨_, (keep_shifted 2843).trans (by conv => lhs; whnf)⟩
-set_option maxRecDepth 16384 in
-set_option maxHeartbeats 2000000 in
 private def c2851 : Certified 2851 := ⟨_, (keep_shifted 2851).trans (by conv => lhs; whnf)⟩
-set_option maxRecDepth 16384 in
-set_option maxHeartbeats 2000000 in
 private def c2857 : Certified 2857 := ⟨_, (keep_shifted 2857).trans (by conv => lhs; whnf)⟩
-set_option maxRecDepth 16384 in
-set_option maxHeartbeats 2000000 in
 private def c2861 : Certified 2861 := ⟨_, (keep_shifted 2861).trans (by conv => lhs; whnf)⟩
-set_option maxRecDepth 16384 in
-set_option maxHeartbeats 2000000 in
 private def c2879 : Certified 2879 := ⟨_, (keep_shifted 2879).trans (by conv => lhs; whnf)⟩
-set_option maxRecDepth 16384 in
-set_option maxHeartbeats 2000000 in
 private def c2887 : Certified 2887 := ⟨_, (keep_shifted 2887).trans (by conv => lhs; whnf)⟩
-set_option maxRecDepth 16384 in
-set_option maxHeartbeats 2000000 in
 private def c2897 : Certified 2897 := ⟨_, (keep_shifted 2897).trans (by conv => lhs; whnf)⟩
-set_option maxRecDepth 16384 in
-set_option maxHeartbeats 2000000 in
 private def c2903 : Certified 2903 := ⟨_, (keep_shifted 2903).trans (by conv => lhs; whnf)⟩
-set_option maxRecDepth 16384 in
-set_option maxHeartbeats 2000000 in
 private def c2909 : Certified 2909 := ⟨_, (keep_shifted 2909).trans (by conv => lhs; whnf)⟩
-set_option maxRecDepth 16384 in
-set_option maxHeartbeats 2000000 in
 private def c2917 : Certified 2917 := ⟨_, (keep_shifted 2917).trans (by conv => lhs; whnf)⟩
-set_option maxRecDepth 16384 in
-set_option maxHeartbeats 2000000 in
 private def c2927 : Certified 2927 := ⟨_, (keep_shifted 2927).trans (by conv => lhs; whnf)⟩
-set_option maxRecDepth 16384 in
-set_option maxHeartbeats 2000000 in
 private def c2939 : Certified 2939 := ⟨_, (keep_shifted 2939).trans (by conv => lhs; whnf)⟩
-set_option maxRecDepth 16384 in
-set_option maxHeartbeats 2000000 in
 private def c2953 : Certified 2953 := ⟨_, (keep_shifted 2953).trans (by conv => lhs; whnf)⟩
-set_option maxRecDepth 16384 in
-set_option maxHeartbeats 2000000 in
 private def c2957 : Certified 2957 := ⟨_, (keep_shifted 2957).trans (by conv => lhs; whnf)⟩
-set_option maxRecDepth 16384 in
-set_option maxHeartbeats 2000000 in
 private def c2963 : Certified 2963 := ⟨_, (keep_shifted 2963).trans (by conv => lhs; whnf)⟩
-set_option maxRecDepth 16384 in
-set_option maxHeartbeats 2000000 in
 private def c2969 : Certified 2969 := ⟨_, (keep_shifted 2969).trans (by conv => lhs; whnf)⟩
-set_option maxRecDepth 16384 in
-set_option maxHeartbeats 2000000 in
 private def c2971 : Certified 2971 := ⟨_, (keep_shifted 2971).trans (by conv => lhs; whnf)⟩
-set_option maxRecDepth 16384 in
-set_option maxHeartbeats 2000000 in
 private def c2999 : Certified 2999 := ⟨_, (keep_shifted 2999).trans (by conv => lhs; whnf)⟩
-set_option maxRecDepth 16384 in
-set_option maxHeartbeats 2000000 in
 private def c3001 : Certified 3001 := ⟨_, (keep_shifted 3001).trans (by conv => lhs; whnf)⟩
 
-set_option maxRecDepth 16384 in
-set_option maxHeartbeats 2000000 in
 private def pick (p : ℕ) : Certified p :=
   (if p < 1321 then (if p < 593 then (if p < 251 then (if p < 103 then (if p < 43 then (if p < 17 then (if p < 7 then (if p < 3 then atPrime p 2 c2 else (if p < 5 then atPrime p 3 c3 else atPrime p 5 c5)) else (if p < 11 then atPrime p 7 c7 else (if p < 13 then atPrime p 11 c11 else atPrime p 13 c13))) else (if p < 29 then (if p < 19 then atPrime p 17 c17 else (if p < 23 then atPrime p 19 c19 else atPrime p 23 c23)) else (if p < 37 then (if p < 31 then atPrime p 29 c29 else atPrime p 31 c31) else (if p < 41 then atPrime p 37 c37 else atPrime p 41 c41)))) else (if p < 71 then (if p < 59 then (if p < 47 then atPrime p 43 c43 else (if p < 53 then atPrime p 47 c47 else atPrime p 53 c53)) else (if p < 61 then atPrime p 59 c59 else (if p < 67 then atPrime p 61 c61 else atPrime p 67 c67))) else (if p < 83 then (if p < 73 then atPrime p 71 c71 else (if p < 79 then atPrime p 73 c73 else atPrime p 79 c79)) else (if p < 97 then (if p < 89 then atPrime p 83 c83 else atPrime p 89 c89) else (if p < 101 then atPrime p 97 c97 else atPrime p 101 c101))))) else (if p < 173 then (if p < 137 then (if p < 113 then (if p < 107 then atPrime p 103 c103 else (if p < 109 then atPrime p 107 c107 else atPrime p 109 c109)) else (if p < 127 then atPrime p 113 c113 else (if p < 131 then atPrime p 127 c127 else atPrime p 131 c131))) else (if p < 151 then (if p < 139 then atPrime p 137 c137 else (if p < 149 then atPrime p 139 c139 else atPrime p 149 c149)) else (if p < 163 then (if p < 157 then atPrime p 151 c151 else atPrime p 157 c157) else (if p < 167 then atPrime p 163 c163 else atPrime p 167 c167)))) else (if p < 211 then (if p < 191 then (if p < 179 then atPrime p 173 c173 else (if p < 181 then atPrime p 179 c179 else atPrime p 181 c181)) else (if p < 197 then (if p < 193 then atPrime p 191 c191 else atPrime p 193 c193) else (if p < 199 then atPrime p 197 c197 else atPrime p 199 c199))) else (if p < 229 then (if p < 223 then atPrime p 211 c211 else (if p < 227 then atPrime p 223 c223 else atPrime p 227 c227)) else (if p < 239 then (if p < 233 then atPrime p 229 c229 else atPrime p 233 c233) else (if p < 241 then atPrime p 239 c239 else atPrime p 241 c241)))))) else (if p < 419 then (if p < 331 then (if p < 281 then (if p < 269 then (if p < 257 then atPrime p 251 c251 else (if p < 263 then atPrime p 257 c257 else atPrime p 263 c263)) else (if p < 271 then atPrime p 269 c269 else (if p < 277 then atPrime p 271 c271 else atPrime p 277 c277))) else (if p < 307 then (if p < 283 then atPrime p 281 c281 else (if p < 293 then atPrime p 283 c283 else atPrime p 293 c293)) else (if p < 313 then (if p < 311 then atPrime p 307 c307 else atPrime p 311 c311) else (if p < 317 then atPrime p 313 c313 else atPrime p 317 c317)))) else (if p < 373 then (if p < 349 then (if p < 337 then atPrime p 331 c331 else (if p < 347 then atPrime p 337 c337 else atPrime p 347 c347)) else (if p < 359 then (if p < 353 then atPrime p 349 c349 else atPrime p 353 c353) else (if p < 367 then atPrime p 359 c359 else atPrime p 367 c367))) else (if p < 389 then (if p < 379 then atPrime p 373 c373 else (if p < 383 then atPrime p 379 c379 else atPrime p 383 c383)) else (if p < 401 then (if p < 397 then atPrime p 389 c389 else atPrime p 397 c397) else (if p < 409 then atPrime p 401 c401 else atPrime p 409 c409))))) else (if p < 491 then (if p < 449 then (if p < 433 then (if p < 421 then atPrime p 419 c419 else (if p < 431 then atPrime p 421 c421 else atPrime p 431 c431)) else (if p < 439 then atPrime p 433 c433 else (if p < 443 then atPrime p 439 c439 else atPrime p 443 c443))) else (if p < 463 then (if p < 457 then atPrime p 449 c449 else (if p < 461 then atPrime p 457 c457 else atPrime p 461 c461)) else (if p < 479 then (if p < 467 then atPrime p 463 c463 else atPrime p 467 c467) else (if p < 487 then atPrime p 479 c479 else atPrime p 487 c487)))) else (if p < 547 then (if p < 509 then (if p < 499 then atPrime p 491 c491 else (if p < 503 then atPrime p 499 c499 else atPrime p 503 c503)) else (if p < 523 then (if p < 521 then atPrime p 509 c509 else atPrime p 521 c521) else (if p < 541 then atPrime p 523 c523 else atPrime p 541 c541))) else (if p < 569 then (if p < 557 then atPrime p 547 c547 else (if p < 563 then atPrime p 557 c557 else atPrime p 563 c563)) else (if p < 577 then (if p < 571 then atPrime p 569 c569 else atPrime p 571 c571) else (if p < 587 then atPrime p 577 c577 else atPrime p 587 c587))))))) else (if p < 953 then (if p < 761 then (if p < 661 then (if p < 619 then (if p < 607 then (if p < 599 then atPrime p 593 c593 else (if p < 601 then atPrime p 599 c599 else atPrime p 601 c601)) else (if p < 613 then atPrime p 607 c607 else (if p < 617 then atPrime p 613 c613 else atPrime p 617 c617))) else (if p < 643 then (if p < 631 then atPrime p 619 c619 else (if p < 641 then atPrime p 631 c631 else atPrime p 641 c641)) else (if p < 653 then (if p < 647 then atPrime p 643 c643 else atPrime p 647 c647) else (if p < 659 then atPrime p 653 c653 else atPrime p 659 c659)))) else (if p < 719 then (if p < 683 then (if p < 673 then atPrime p 661 c661 else (if p < 677 then atPrime p 673 c673 else atPrime p 677 c677)) else (if p < 701 then (if p < 691 then atPrime p 683 c683 else atPrime p 691 c691) else (if p < 709 then atPrime p 701 c701 else atPrime p 709 c709))) else (if p < 739 then (if p < 727 then atPrime p 719 c719 else (if p < 733 then atPrime p 727 c727 else atPrime p 733 c733)) else (if p < 751 then (if p < 743 then atPrime p 739 c739 else atPrime p 743 c743) else (if p < 757 then atPrime p 751 c751 else atPrime p 757 c757))))) else (if p < 857 then (if p < 811 then (if p < 787 then (if p < 769 then atPrime p 761 c761 else (if p < 773 then atPrime p 769 c769 else atPrime p 773 c773)) else (if p < 797 then atPrime p 787 c787 else (if p < 809 then atPrime p 797 c797 else atPrime p 809 c809))) else (if p < 827 then (if p < 821 then atPrime p 811 c811 else (if p < 823 then atPrime p 821 c821 else atPrime p 823 c823)) else (if p < 839 then (if p < 829 then atPrime p 827 c827 else atPrime p 829 c829) else (if p < 853 then atPrime p 839 c839 else atPrime p 853 c853)))) else (if p < 907 then (if p < 877 then (if p < 859 then atPrime p 857 c857 else (if p < 863 then atPrime p 859 c859 else atPrime p 863 c863)) else (if p < 883 then (if p < 881 then atPrime p 877 c877 else atPrime p 881 c881) else (if p < 887 then atPrime p 883 c883 else atPrime p 887 c887))) else (if p < 929 then (if p < 911 then atPrime p 907 c907 else (if p < 919 then atPrime p 911 c911 else atPrime p 919 c919)) else (if p < 941 then (if p < 937 then atPrime p 929 c929 else atPrime p 937 c937) else (if p < 947 then atPrime p 941 c941 else atPrime p 947 c947)))))) else (if p < 1129 then (if p < 1039 then (if p < 997 then (if p < 977 then (if p < 967 then atPrime p 953 c953 else (if p < 971 then atPrime p 967 c967 else atPrime p 971 c971)) else (if p < 983 then atPrime p 977 c977 else (if p < 991 then atPrime p 983 c983 else atPrime p 991 c991))) else (if p < 1019 then (if p < 1009 then atPrime p 997 c997 else (if p < 1013 then atPrime p 1009 c1009 else atPrime p 1013 c1013)) else (if p < 1031 then (if p < 1021 then atPrime p 1019 c1019 else atPrime p 1021 c1021) else (if p < 1033 then atPrime p 1031 c1031 else atPrime p 1033 c1033)))) else (if p < 1091 then (if p < 1061 then (if p < 1049 then atPrime p 1039 c1039 else (if p < 1051 then atPrime p 1049 c1049 else atPrime p 1051 c1051)) else (if p < 1069 then (if p < 1063 then atPrime p 1061 c1061 else atPrime p 1063 c1063) else (if p < 1087 then atPrime p 1069 c1069 else atPrime p 1087 c1087))) else (if p < 1103 then (if p < 1093 then atPrime p 1091 c1091 else (if p < 1097 then atPrime p 1093 c1093 else atPrime p 1097 c1097)) else (if p < 1117 then (if p < 1109 then atPrime p 1103 c1103 else atPrime p 1109 c1109) else (if p < 1123 then atPrime p 1117 c1117 else atPrime p 1123 c1123))))) else (if p < 1231 then (if p < 1187 then (if p < 1163 then (if p < 1151 then atPrime p 1129 c1129 else (if p < 1153 then atPrime p 1151 c1151 else atPrime p 1153 c1153)) else (if p < 1171 then atPrime p 1163 c1163 else (if p < 1181 then atPrime p 1171 c1171 else atPrime p 1181 c1181))) else (if p < 1213 then (if p < 1193 then atPrime p 1187 c1187 else (if p < 1201 then atPrime p 1193 c1193 else atPrime p 1201 c1201)) else (if p < 1223 then (if p < 1217 then atPrime p 1213 c1213 else atPrime p 1217 c1217) else (if p < 1229 then atPrime p 1223 c1223 else atPrime p 1229 c1229)))) else (if p < 1289 then (if p < 1259 then (if p < 1237 then atPrime p 1231 c1231 else (if p < 1249 then atPrime p 1237 c1237 else atPrime p 1249 c1249)) else (if p < 1279 then (if p < 1277 then atPrime p 1259 c1259 else atPrime p 1277 c1277) else (if p < 1283 then atPrime p 1279 c1279 else atPrime p 1283 c1283))) else (if p < 1301 then (if p < 1291 then atPrime p 1289 c1289 else (if p < 1297 then atPrime p 1291 c1291 else atPrime p 1297 c1297)) else (if p < 1307 then (if p < 1303 then atPrime p 1301 c1301 else atPrime p 1303 c1303) else (if p < 1319 then atPrime p 1307 c1307 else atPrime p 1319 c1319)))))))) else (if p < 2143 then (if p < 1733 then (if p < 1543 then (if p < 1447 then (if p < 1399 then (if p < 1367 then (if p < 1327 then atPrime p 1321 c1321 else (if p < 1361 then atPrime p 1327 c1327 else atPrime p 1361 c1361)) else (if p < 1373 then atPrime p 1367 c1367 else (if p < 1381 then atPrime p 1373 c1373 else atPrime p 1381 c1381))) else (if p < 1427 then (if p < 1409 then atPrime p 1399 c1399 else (if p < 1423 then atPrime p 1409 c1409 else atPrime p 1423 c1423)) else (if p < 1433 then (if p < 1429 then atPrime p 1427 c1427 else atPrime p 1429 c1429) else (if p < 1439 then atPrime p 1433 c1433 else atPrime p 1439 c1439)))) else (if p < 1487 then (if p < 1459 then (if p < 1451 then atPrime p 1447 c1447 else (if p < 1453 then atPrime p 1451 c1451 else atPrime p 1453 c1453)) else (if p < 1481 then (if p < 1471 then atPrime p 1459 c1459 else atPrime p 1471 c1471) else (if p < 1483 then atPrime p 1481 c1481 else atPrime p 1483 c1483))) else (if p < 1499 then (if p < 1489 then atPrime p 1487 c1487 else (if p < 1493 then atPrime p 1489 c1489 else atPrime p 1493 c1493)) else (if p < 1523 then (if p < 1511 then atPrime p 1499 c1499 else atPrime p 1511 c1511) else (if p < 1531 then atPrime p 1523 c1523 else atPrime p 1531 c1531))))) else (if p < 1619 then (if p < 1579 then (if p < 1559 then (if p < 1549 then atPrime p 1543 c1543 else (if p < 1553 then atPrime p 1549 c1549 else atPrime p 1553 c1553)) else (if p < 1567 then atPrime p 1559 c1559 else (if p < 1571 then atPrime p 1567 c1567 else atPrime p 1571 c1571))) else (if p < 1601 then (if p < 1583 then atPrime p 1579 c1579 else (if p < 1597 then atPrime p 1583 c1583 else atPrime p 1597 c1597)) else (if p < 1609 then (if p < 1607 then atPrime p 1601 c1601 else atPrime p 1607 c1607) else (if p < 1613 then atPrime p 1609 c1609 else atPrime p 1613 c1613)))) else (if p < 1669 then (if p < 1637 then (if p < 1621 then atPrime p 1619 c1619 else (if p < 1627 then atPrime p 1621 c1621 else atPrime p 1627 c1627)) else (if p < 1663 then (if p < 1657 then atPrime p 1637 c1637 else atPrime p 1657 c1657) else (if p < 1667 then atPrime p 1663 c1663 else atPrime p 1667 c1667))) else (if p < 1699 then (if p < 1693 then atPrime p 1669 c1669 else (if p < 1697 then atPrime p 1693 c1693 else atPrime p 1697 c1697)) else (if p < 1721 then (if p < 1709 then atPrime p 1699 c1699 else atPrime p 1709 c1709) else (if p < 1723 then atPrime p 1721 c1721 else atPrime p 1723 c1723)))))) else (if p < 1951 then (if p < 1847 then (if p < 1783 then (if p < 1753 then (if p < 1741 then atPrime p 1733 c1733 else (if p < 1747 then atPrime p 1741 c1741 else atPrime p 1747 c1747)) else (if p < 1759 then atPrime p 1753 c1753 else (if p < 1777 then atPrime p 1759 c1759 else atPrime p 1777 c1777))) else (if p < 1801 then (if p < 1787 then atPrime p 1783 c1783 else (if p < 1789 then atPrime p 1787 c1787 else atPrime p 1789 c1789)) else (if p < 1823 then (if p < 1811 then atPrime p 1801 c1801 else atPrime p 1811 c1811) else (if p < 1831 then atPrime p 1823 c1823 else atPrime p 1831 c1831)))) else (if p < 1889 then (if p < 1871 then (if p < 1861 then atPrime p 1847 c1847 else (if p < 1867 then atPrime p 1861 c1861 else atPrime p 1867 c1867)) else (if p < 1877 then (if p < 1873 then atPrime p 1871 c1871 else atPrime p 1873 c1873) else (if p < 1879 then atPrime p 1877 c1877 else atPrime p 1879 c1879))) else (if p < 1913 then (if p < 1901 then atPrime p 1889 c1889 else (if p < 1907 then atPrime p 1901 c1901 else atPrime p 1907 c1907)) else (if p < 1933 then (if p < 1931 then atPrime p 1913 c1913 else atPrime p 1931 c1931) else (if p < 1949 then atPrime p 1933 c1933 else atPrime p 1949 c1949))))) else (if p < 2053 then (if p < 1999 then (if p < 1987 then (if p < 1973 then atPrime p 1951 c1951 else (if p < 1979 then atPrime p 1973 c1973 else atPrime p 1979 c1979)) else (if p < 1993 then atPrime p 1987 c1987 else (if p < 1997 then atPrime p 1993 c1993 else atPrime p 1997 c1997))) else (if p < 2017 then (if p < 2003 then atPrime p 1999 c1999 else (if p < 2011 then atPrime p 2003 c2003 else atPrime p 2011 c2011)) else (if p < 2029 then (if p < 2027 then atPrime p 2017 c2017 else atPrime p 2027 c2027) else (if p < 2039 then atPrime p 2029 c2029 else atPrime p 2039 c2039)))) else (if p < 2099 then (if p < 2081 then (if p < 2063 then atPrime p 2053 c2053 else (if p < 2069 then atPrime p 2063 c2063 else atPrime p 2069 c2069)) else (if p < 2087 then (if p < 2083 then atPrime p 2081 c2081 else atPrime p 2083 c2083) else (if p < 2089 then atPrime p 2087 c2087 else atPrime p 2089 c2089))) else (if p < 2129 then (if p < 2111 then atPrime p 2099 c2099 else (if p < 2113 then atPrime p 2111 c2111 else atPrime p 2113 c2113)) else (if p < 2137 then (if p < 2131 then atPrime p 2129 c2129 else atPrime p 2131 c2131) else (if p < 2141 then atPrime p 2137 c2137 else atPrime p 2141 c2141))))))) else (if p < 2593 then (if p < 2371 then (if p < 2269 then (if p < 2213 then (if p < 2179 then (if p < 2153 then atPrime p 2143 c2143 else (if p < 2161 then atPrime p 2153 c2153 else atPrime p 2161 c2161)) else (if p < 2203 then atPrime p 2179 c2179 else (if p < 2207 then atPrime p 2203 c2203 else atPrime p 2207 c2207))) else (if p < 2239 then (if p < 2221 then atPrime p 2213 c2213 else (if p < 2237 then atPrime p 2221 c2221 else atPrime p 2237 c2237)) else (if p < 2251 then (if p < 2243 then atPrime p 2239 c2239 else atPrime p 2243 c2243) else (if p < 2267 then atPrime p 2251 c2251 else atPrime p 2267 c2267)))) else (if p < 2311 then (if p < 2287 then (if p < 2273 then atPrime p 2269 c2269 else (if p < 2281 then atPrime p 2273 c2273 else atPrime p 2281 c2281)) else (if p < 2297 then (if p < 2293 then atPrime p 2287 c2287 else atPrime p 2293 c2293) else (if p < 2309 then atPrime p 2297 c2297 else atPrime p 2309 c2309))) else (if p < 2341 then (if p < 2333 then atPrime p 2311 c2311 else (if p < 2339 then atPrime p 2333 c2333 else atPrime p 2339 c2339)) else (if p < 2351 then (if p < 2347 then atPrime p 2341 c2341 else atPrime p 2347 c2347) else (if p < 2357 then atPrime p 2351 c2351 else atPrime p 2357 c2357))))) else (if p < 2459 then (if p < 2399 then (if p < 2383 then (if p < 2377 then atPrime p 2371 c2371 else (if p < 2381 then atPrime p 2377 c2377 else atPrime p 2381 c2381)) else (if p < 2389 then atPrime p 2383 c2383 else (if p < 2393 then atPrime p 2389 c2389 else atPrime p 2393 c2393))) else (if p < 2423 then (if p < 2411 then atPrime p 2399 c2399 else (if p < 2417 then atPrime p 2411 c2411 else atPrime p 2417 c2417)) else (if p < 2441 then (if p < 2437 then atPrime p 2423 c2423 else atPrime p 2437 c2437) else (if p < 2447 then atPrime p 2441 c2441 else atPrime p 2447 c2447)))) else (if p < 2539 then (if p < 2477 then (if p < 2467 then atPrime p 2459 c2459 else (if p < 2473 then atPrime p 2467 c2467 else atPrime p 2473 c2473)) else (if p < 2521 then (if p < 2503 then atPrime p 2477 c2477 else atPrime p 2503 c2503) else (if p < 2531 then atPrime p 2521 c2521 else atPrime p 2531 c2531))) else (if p < 2551 then (if p < 2543 then atPrime p 2539 c2539 else (if p < 2549 then atPrime p 2543 c2543 else atPrime p 2549 c2549)) else (if p < 2579 then (if p < 2557 then atPrime p 2551 c2551 else atPrime p 2557 c2557) else (if p < 2591 then atPrime p 2579 c2579 else atPrime p 2591 c2591)))))) else (if p < 2789 then (if p < 2689 then (if p < 2657 then (if p < 2621 then (if p < 2609 then atPrime p 2593 c2593 else (if p < 2617 then atPrime p 2609 c2609 else atPrime p 2617 c2617)) else (if p < 2633 then atPrime p 2621 c2621 else (if p < 2647 then atPrime p 2633 c2633 else atPrime p 2647 c2647))) else (if p < 2671 then (if p < 2659 then atPrime p 2657 c2657 else (if p < 2663 then atPrime p 2659 c2659 else atPrime p 2663 c2663)) else (if p < 2683 then (if p < 2677 then atPrime p 2671 c2671 else atPrime p 2677 c2677) else (if p < 2687 then atPrime p 2683 c2683 else atPrime p 2687 c2687)))) else (if p < 2729 then (if p < 2707 then (if p < 2693 then atPrime p 2689 c2689 else (if p < 2699 then atPrime p 2693 c2693 else atPrime p 2699 c2699)) else (if p < 2713 then (if p < 2711 then atPrime p 2707 c2707 else atPrime p 2711 c2711) else (if p < 2719 then atPrime p 2713 c2713 else atPrime p 2719 c2719))) else (if p < 2749 then (if p < 2731 then atPrime p 2729 c2729 else (if p < 2741 then atPrime p 2731 c2731 else atPrime p 2741 c2741)) else (if p < 2767 then (if p < 2753 then atPrime p 2749 c2749 else atPrime p 2753 c2753) else (if p < 2777 then atPrime p 2767 c2767 else atPrime p 2777 c2777))))) else (if p < 2887 then (if p < 2833 then (if p < 2801 then (if p < 2791 then atPrime p 2789 c2789 else (if p < 2797 then atPrime p 2791 c2791 else atPrime p 2797 c2797)) else (if p < 2803 then atPrime p 2801 c2801 else (if p < 2819 then atPrime p 2803 c2803 else atPrime p 2819 c2819))) else (if p < 2851 then (if p < 2837 then atPrime p 2833 c2833 else (if p < 2843 then atPrime p 2837 c2837 else atPrime p 2843 c2843)) else (if p < 2861 then (if p < 2857 then atPrime p 2851 c2851 else atPrime p 2857 c2857) else (if p < 2879 then atPrime p 2861 c2861 else atPrime p 2879 c2879)))) else (if p < 2953 then (if p < 2909 then (if p < 2897 then atPrime p 2887 c2887 else (if p < 2903 then atPrime p 2897 c2897 else atPrime p 2903 c2903)) else (if p < 2927 then (if p < 2917 then atPrime p 2909 c2909 else atPrime p 2917 c2917) else (if p < 2939 then atPrime p 2927 c2927 else atPrime p 2939 c2939))) else (if p < 2969 then (if p < 2957 then atPrime p 2953 c2953 else (if p < 2963 then atPrime p 2957 c2957 else atPrime p 2963 c2963)) else (if p < 2999 then (if p < 2971 then atPrime p 2969 c2969 else atPrime p 2971 c2971) else (if p < 3001 then atPrime p 2999 c2999 else atPrime p 3001 c3001)))))))))
 
-set_option maxRecDepth 16384 in
-set_option maxHeartbeats 2000000 in
 def word (p : ℕ) := (pick p).val
-set_option maxRecDepth 16384 in
-set_option maxHeartbeats 2000000 in
 theorem word_correct (p : ℕ) : word p = keep p := (pick p).property.symm
 
 end Astra247824.HardTail.Patterns

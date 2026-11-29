@@ -1,5 +1,4 @@
 import OMAReductions.R_wpc_prouhet_tarry_escott_R1
-import Mathlib
 
 /-! Explicit ideal Prouhet–Tarry–Escott solutions of degrees `k ≤ 9` and `k = 11` (sizes 1–10 and
 12; Prouhet, Tarry, Escott, Letac, Smyth, Kuosa–Meyrignac–Chen), each checked by computation. -/
@@ -12,8 +11,6 @@ lemma ideal_of {k : ℕ} {A B : Multiset ℤ} (h1 : A.card = k + 1) (h2 : B.card
     IsIdealSolution k A B :=
   ⟨h1, h2, Multiset.disjoint_left.mpr fun ha => h3 _ ha, h4⟩
 
-set_option maxHeartbeats 4000000 in
-set_option maxRecDepth 100000 in
 theorem OMA.solution : OMA.R_wpc_prouhet_tarry_escott_R1.H1 := by
   intro k hk
   obtain rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl :

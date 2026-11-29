@@ -2,6 +2,14 @@ import OMAStatements.S_oeis_a267684
 
 open OMA.S_oeis_a267684
 
+lemma pow100 (k : ℕ) : (100 : ℚ) ^ k = (2 ^ k : ℚ) ^ 2 * (5 ^ k : ℚ) ^ 2 := by
+  calc _ = (((2 : ℚ) ^ 2) * (5 ^ 2)) ^ k := by norm_num
+       _ = _ := by rw [mul_pow, pow_right_comm, pow_right_comm (5 : ℚ)]
+
+lemma pow10000 (k : ℕ) : (10000 : ℚ) ^ k = (2 ^ k : ℚ) ^ 4 * (5 ^ k : ℚ) ^ 4 := by
+  calc _ = (((2 : ℚ) ^ 4) * (5 ^ 4)) ^ k := by norm_num
+       _ = _ := by rw [mul_pow, pow_right_comm, pow_right_comm (5 : ℚ)]
+
 def blocks (w : List Bool) : ℕ → List Bool → List Bool
   | 0, tail => tail
   | k + 1, tail => w ++ blocks w k tail
@@ -130,15 +138,9 @@ lemma value0 (k : ℕ) : (a (2 * k + 2) : ℚ) = (-1 / 9) + (-100) * (100 : ℚ)
   have z0 := fun tail => (run11 k tail).1
   have y0 := fun tail => (run11 k tail).2
   simp only [encode_append, magnitude_append, e0, m0, e1, m1, z0, y0]
-  have p100 : (100 : ℚ) ^ k = (2 ^ k : ℚ) ^ 2 * (5 ^ k : ℚ) ^ 2 := by
-    calc _ = (((2 : ℚ) ^ 2) * (5 ^ 2)) ^ k := by norm_num
-         _ = _ := by rw [mul_pow, pow_right_comm, pow_right_comm (5 : ℚ)]
-  have p10000 : (10000 : ℚ) ^ k = (2 ^ k : ℚ) ^ 4 * (5 ^ k : ℚ) ^ 4 := by
-    calc _ = (((2 : ℚ) ^ 4) * (5 ^ 4)) ^ k := by norm_num
-         _ = _ := by rw [mul_pow, pow_right_comm, pow_right_comm (5 : ℚ)]
   push_cast
   norm_num [pow_succ, pow_add, pow_mul]
-  all_goals try simp only [p100, p10000]
+  all_goals try simp only [pow100 k, pow10000 k]
   all_goals ring
 
 lemma value1 (k : ℕ) : (a (2 * k + 3) : ℚ) = (-1 / 9) + (-1000) * (100 : ℚ) ^ k + (10000000 / 9) * (10000 : ℚ) ^ k := by
@@ -151,15 +153,9 @@ lemma value1 (k : ℕ) : (a (2 * k + 3) : ℚ) = (-1 / 9) + (-1000) * (100 : ℚ
   have z0 := fun tail => (run11 k tail).1
   have y0 := fun tail => (run11 k tail).2
   simp only [encode_append, magnitude_append, e0, m0, e1, m1, z0, y0]
-  have p100 : (100 : ℚ) ^ k = (2 ^ k : ℚ) ^ 2 * (5 ^ k : ℚ) ^ 2 := by
-    calc _ = (((2 : ℚ) ^ 2) * (5 ^ 2)) ^ k := by norm_num
-         _ = _ := by rw [mul_pow, pow_right_comm, pow_right_comm (5 : ℚ)]
-  have p10000 : (10000 : ℚ) ^ k = (2 ^ k : ℚ) ^ 4 * (5 ^ k : ℚ) ^ 4 := by
-    calc _ = (((2 : ℚ) ^ 4) * (5 ^ 4)) ^ k := by norm_num
-         _ = _ := by rw [mul_pow, pow_right_comm, pow_right_comm (5 : ℚ)]
   push_cast
   norm_num [pow_succ, pow_add, pow_mul]
-  all_goals try simp only [p100, p10000]
+  all_goals try simp only [pow100 k, pow10000 k]
   all_goals ring
 
 
@@ -193,15 +189,9 @@ lemma claim1 : ∀ n : ℕ, 4 < n → (a n : ℤ) = 111 * (a (n - 1) : ℤ) - 11
     simp only [v0, v1, v2, v3]
     try rw [hk]
     all_goals
-      have p100 : (100 : ℚ) ^ k = (2 ^ k : ℚ) ^ 2 * (5 ^ k : ℚ) ^ 2 := by
-        calc _ = (((2 : ℚ) ^ 2) * (5 ^ 2)) ^ k := by norm_num
-             _ = _ := by rw [mul_pow, pow_right_comm, pow_right_comm (5 : ℚ)]
-      have p10000 : (10000 : ℚ) ^ k = (2 ^ k : ℚ) ^ 4 * (5 ^ k : ℚ) ^ 4 := by
-        calc _ = (((2 : ℚ) ^ 4) * (5 ^ 4)) ^ k := by norm_num
-             _ = _ := by rw [mul_pow, pow_right_comm, pow_right_comm (5 : ℚ)]
       push_cast
       norm_num [pow_succ, pow_add, pow_mul]
-      all_goals try simp only [p100, p10000]
+      all_goals try simp only [pow100 k, pow10000 k]
       all_goals ring
   · have v0 : (a n : ℚ) = (-1 / 9) + (-1000) * (100 : ℚ) ^ (k + 2) + (10000000 / 9) * (10000 : ℚ) ^ (k + 2) := by
       rw [show n = 2 * (k + 2) + 3 by omega]
@@ -218,15 +208,9 @@ lemma claim1 : ∀ n : ℕ, 4 < n → (a n : ℤ) = 111 * (a (n - 1) : ℤ) - 11
     simp only [v0, v1, v2, v3]
     try rw [hk]
     all_goals
-      have p100 : (100 : ℚ) ^ k = (2 ^ k : ℚ) ^ 2 * (5 ^ k : ℚ) ^ 2 := by
-        calc _ = (((2 : ℚ) ^ 2) * (5 ^ 2)) ^ k := by norm_num
-             _ = _ := by rw [mul_pow, pow_right_comm, pow_right_comm (5 : ℚ)]
-      have p10000 : (10000 : ℚ) ^ k = (2 ^ k : ℚ) ^ 4 * (5 ^ k : ℚ) ^ 4 := by
-        calc _ = (((2 : ℚ) ^ 4) * (5 ^ 4)) ^ k := by norm_num
-             _ = _ := by rw [mul_pow, pow_right_comm, pow_right_comm (5 : ℚ)]
       push_cast
       norm_num [pow_succ, pow_add, pow_mul]
-      all_goals try simp only [p100, p10000]
+      all_goals try simp only [pow100 k, pow10000 k]
       all_goals ring
 
 lemma claim2Tail : ∀ n : ℕ, 4 < n → (a n : ℚ) = -(-1000 * (a (n - 3) : ℚ) + 1110 * (a (n - 2) : ℚ) + -111 * (a (n - 1) : ℚ)) := by
@@ -251,15 +235,9 @@ lemma claim2Tail : ∀ n : ℕ, 4 < n → (a n : ℚ) = -(-1000 * (a (n - 3) : �
     simp only [v0, v1, v2, v3]
     try rw [hk]
     all_goals
-      have p100 : (100 : ℚ) ^ k = (2 ^ k : ℚ) ^ 2 * (5 ^ k : ℚ) ^ 2 := by
-        calc _ = (((2 : ℚ) ^ 2) * (5 ^ 2)) ^ k := by norm_num
-             _ = _ := by rw [mul_pow, pow_right_comm, pow_right_comm (5 : ℚ)]
-      have p10000 : (10000 : ℚ) ^ k = (2 ^ k : ℚ) ^ 4 * (5 ^ k : ℚ) ^ 4 := by
-        calc _ = (((2 : ℚ) ^ 4) * (5 ^ 4)) ^ k := by norm_num
-             _ = _ := by rw [mul_pow, pow_right_comm, pow_right_comm (5 : ℚ)]
       push_cast
       norm_num [pow_succ, pow_add, pow_mul]
-      all_goals try simp only [p100, p10000]
+      all_goals try simp only [pow100 k, pow10000 k]
       all_goals ring
   · have v0 : (a n : ℚ) = (-1 / 9) + (-1000) * (100 : ℚ) ^ (k + 2) + (10000000 / 9) * (10000 : ℚ) ^ (k + 2) := by
       rw [show n = 2 * (k + 2) + 3 by omega]
@@ -276,15 +254,9 @@ lemma claim2Tail : ∀ n : ℕ, 4 < n → (a n : ℚ) = -(-1000 * (a (n - 3) : �
     simp only [v0, v1, v2, v3]
     try rw [hk]
     all_goals
-      have p100 : (100 : ℚ) ^ k = (2 ^ k : ℚ) ^ 2 * (5 ^ k : ℚ) ^ 2 := by
-        calc _ = (((2 : ℚ) ^ 2) * (5 ^ 2)) ^ k := by norm_num
-             _ = _ := by rw [mul_pow, pow_right_comm, pow_right_comm (5 : ℚ)]
-      have p10000 : (10000 : ℚ) ^ k = (2 ^ k : ℚ) ^ 4 * (5 ^ k : ℚ) ^ 4 := by
-        calc _ = (((2 : ℚ) ^ 4) * (5 ^ 4)) ^ k := by norm_num
-             _ = _ := by rw [mul_pow, pow_right_comm, pow_right_comm (5 : ℚ)]
       push_cast
       norm_num [pow_succ, pow_add, pow_mul]
-      all_goals try simp only [p100, p10000]
+      all_goals try simp only [pow100 k, pow10000 k]
       all_goals ring
 
 open PowerSeries in
@@ -322,15 +294,9 @@ lemma claim3 : ∀ n : ℕ, 1 < n → (a n : ℚ) = (10 * 100 ^ n - 9 * 10 ^ n -
     simp only [v0, power1, power2]
     try rw [hk]
     all_goals
-      have p100 : (100 : ℚ) ^ k = (2 ^ k : ℚ) ^ 2 * (5 ^ k : ℚ) ^ 2 := by
-        calc _ = (((2 : ℚ) ^ 2) * (5 ^ 2)) ^ k := by norm_num
-             _ = _ := by rw [mul_pow, pow_right_comm, pow_right_comm (5 : ℚ)]
-      have p10000 : (10000 : ℚ) ^ k = (2 ^ k : ℚ) ^ 4 * (5 ^ k : ℚ) ^ 4 := by
-        calc _ = (((2 : ℚ) ^ 4) * (5 ^ 4)) ^ k := by norm_num
-             _ = _ := by rw [mul_pow, pow_right_comm, pow_right_comm (5 : ℚ)]
       push_cast
       norm_num [pow_succ, pow_add, pow_mul]
-      all_goals try simp only [p100, p10000]
+      all_goals try simp only [pow100 k, pow10000 k]
       all_goals ring
   · have v0 : (a n : ℚ) = (-1 / 9) + (-1000) * (100 : ℚ) ^ k + (10000000 / 9) * (10000 : ℚ) ^ k := by
       rw [show n = 2 * k + 3 by omega]
@@ -344,15 +310,9 @@ lemma claim3 : ∀ n : ℕ, 1 < n → (a n : ℚ) = (10 * 100 ^ n - 9 * 10 ^ n -
     simp only [v0, power1, power2]
     try rw [hk]
     all_goals
-      have p100 : (100 : ℚ) ^ k = (2 ^ k : ℚ) ^ 2 * (5 ^ k : ℚ) ^ 2 := by
-        calc _ = (((2 : ℚ) ^ 2) * (5 ^ 2)) ^ k := by norm_num
-             _ = _ := by rw [mul_pow, pow_right_comm, pow_right_comm (5 : ℚ)]
-      have p10000 : (10000 : ℚ) ^ k = (2 ^ k : ℚ) ^ 4 * (5 ^ k : ℚ) ^ 4 := by
-        calc _ = (((2 : ℚ) ^ 4) * (5 ^ 4)) ^ k := by norm_num
-             _ = _ := by rw [mul_pow, pow_right_comm, pow_right_comm (5 : ℚ)]
       push_cast
       norm_num [pow_succ, pow_add, pow_mul]
-      all_goals try simp only [p100, p10000]
+      all_goals try simp only [pow100 k, pow10000 k]
       all_goals ring
 
 theorem OMA.solution : type_of% @OMA.S_oeis_a267684.main := by

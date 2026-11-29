@@ -126,10 +126,10 @@ lemma tot_vals : (∑ m : Move, cnt 0 (some m)) = 12 ∧ (∑ m : Move, cnt 1 (s
 open OMA.S_oeis_a333299 in
 lemma a_vals : a 1 = 12 ∧ a 2 = 114 ∧ a 3 = 1068 ∧ a 4 = 10011 := by
   obtain ⟨t0, t1, t2, t3⟩ := tot_vals
-  have h1 : a 1 = ((∑ m : Move, cnt 0 (some m) : ℕ) : ℚ) := a_succ 0
-  have h2 : a 2 = ((∑ m : Move, cnt 1 (some m) : ℕ) : ℚ) := a_succ 1
-  have h3 : a 3 = ((∑ m : Move, cnt 2 (some m) : ℕ) : ℚ) := a_succ 2
-  have h4 : a 4 = ((∑ m : Move, cnt 3 (some m) : ℕ) : ℚ) := a_succ 3
+  have h1 := a_succ 0
+  have h2 := a_succ 1
+  have h3 := a_succ 2
+  have h4 := a_succ 3
   rw [t0] at h1
   rw [t1] at h2
   rw [t2] at h3
@@ -142,11 +142,11 @@ lemma a_vals : a 1 = 12 ∧ a 2 = 114 ∧ a 3 = 1068 ∧ a 4 = 10011 := by
 
 open OMA.S_oeis_a333299 in
 lemma a_rec (h : ℕ) : a (h + 5) = 8 * a (h + 4) + 12 * a (h + 3) + 8 * a (h + 2) + 2 * a (h + 1) := by
-  have e5 : a (h + 5) = ((∑ m : Move, cnt (h + 4) (some m) : ℕ) : ℚ) := a_succ (h + 4)
-  have e4 : a (h + 4) = ((∑ m : Move, cnt (h + 3) (some m) : ℕ) : ℚ) := a_succ (h + 3)
-  have e3 : a (h + 3) = ((∑ m : Move, cnt (h + 2) (some m) : ℕ) : ℚ) := a_succ (h + 2)
-  have e2 : a (h + 2) = ((∑ m : Move, cnt (h + 1) (some m) : ℕ) : ℚ) := a_succ (h + 1)
-  have e1 : a (h + 1) = ((∑ m : Move, cnt h (some m) : ℕ) : ℚ) := a_succ h
+  have e5 := a_succ (h + 4)
+  have e4 := a_succ (h + 3)
+  have e3 := a_succ (h + 2)
+  have e2 := a_succ (h + 1)
+  have e1 := a_succ h
   have key : (∑ m : Move, cnt (h + 4) (some m))
       = 8 * (∑ m : Move, cnt (h + 3) (some m)) + 12 * (∑ m : Move, cnt (h + 2) (some m))
         + 8 * (∑ m : Move, cnt (h + 1) (some m)) + 2 * (∑ m : Move, cnt h (some m)) := by

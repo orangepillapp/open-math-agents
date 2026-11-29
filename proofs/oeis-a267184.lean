@@ -42,28 +42,19 @@ theorem gf : mk (fun n => (a n : ℤ)) * ((1 - X) ^ 2 * (1 + X) * (1 + X ^ 2)) =
   simp only [map_add, map_zsmul, coeff_mul_X_pow', hF, coeff_mk, coeff_X_pow, smul_eq_mul]
   by_cases h : 5 < n
   · have hr := recur n h
-    simp only [show 1 ≤ n by omega, show 4 ≤ n by omega, show 5 ≤ n by omega, show n ≠ 0 by omega,
-      show n ≠ 1 by omega, show n ≠ 2 by omega, show n ≠ 3 by omega, show n ≠ 4 by omega,
-      show n ≠ 5 by omega, if_true, if_false]
+    simp (disch := omega) only [if_pos, if_neg]
     linarith
   · interval_cases n <;> simp [v0, v1, v2, v3, v4, v5]
 
-theorem c1 (q : ℕ) : a (4 * q + 1) = q + 4 := by
+theorem c (k q : ℕ) (hk : 0 < k) : a (4 * q + k) = a k + q := by
   induction q with
-  | zero => exact v1
-  | succ q ih => rw [show 4 * (q + 1) + 1 = 4 * q + 1 + 4 by ring, step _ (by omega), ih]
-theorem c2 (q : ℕ) : a (4 * q + 2) = q + 2 := by
-  induction q with
-  | zero => exact v2
-  | succ q ih => rw [show 4 * (q + 1) + 2 = 4 * q + 2 + 4 by ring, step _ (by omega), ih]
-theorem c3 (q : ℕ) : a (4 * q + 3) = q + 5 := by
-  induction q with
-  | zero => exact v3
-  | succ q ih => rw [show 4 * (q + 1) + 3 = 4 * q + 3 + 4 by ring, step _ (by omega), ih]
-theorem c4 (q : ℕ) : a (4 * q + 4) = q := by
-  induction q with
-  | zero => exact v4
-  | succ q ih => rw [show 4 * (q + 1) + 4 = 4 * q + 4 + 4 by ring, step _ (by omega), ih]
+  | zero => simp
+  | succ q ih => rw [show 4 * (q + 1) + k = 4 * q + k + 4 by ring, step _ (by omega), ih]; omega
+
+theorem c1 (q : ℕ) : a (4 * q + 1) = q + 4 := by rw [c 1 q (by norm_num), v1]; omega
+theorem c2 (q : ℕ) : a (4 * q + 2) = q + 2 := by rw [c 2 q (by norm_num), v2]; omega
+theorem c3 (q : ℕ) : a (4 * q + 3) = q + 5 := by rw [c 3 q (by norm_num), v3]; omega
+theorem c4 (q : ℕ) : a (4 * q + 4) = q := by rw [c 4 q (by norm_num), v4]; omega
 
 theorem fne (n : ℕ) : (n.factorial : ℚ) ≠ 0 := by exact_mod_cast Nat.factorial_ne_zero n
 
