@@ -20,10 +20,10 @@ private theorem prime_other_of_not_pow {n p : ℕ} (hn : 1 < n)
   exact hnot (n.factorization p) (by simpa [hs] using
     Nat.prod_primeFactors_pow_factorization (by omega : n ≠ 0))
 
-private theorem prime_other_of_not_dvd {n p : ℕ} (hn : 1 < n) (hpn : ¬ p ∣ n) :
+private theorem prime_other_of_not_dvd {n p : ℕ} (hn : 1 < n) (hpn : n % p ≠ 0) :
     ∃ q, q.Prime ∧ q ∣ n ∧ q ≠ p := by
   obtain ⟨q, hq, hqn⟩ := Nat.exists_prime_and_dvd hn.ne'
-  exact ⟨q, hq, hqn, fun h => hpn (h ▸ hqn)⟩
+  exact ⟨q, hq, hqn, fun h => hpn (Nat.mod_eq_zero_of_dvd (h ▸ hqn))⟩
 
 private theorem odd_prime_of_mod {n t : ℕ} (h : 2 ^ t < n)
     (hmod : n % 2 ^ (t + 1) ≠ 0) : ∃ q, q.Prime ∧ q ∣ n ∧ q ≠ 2 := by
@@ -40,21 +40,11 @@ private theorem three_even (r : ℕ) : 3 ^ (r + r) % 8 = 1 := by
   rwa [← pow_mul, two_mul, one_pow] at hr
 
 private theorem three_odd (r : ℕ) : 3 ^ (r + r + 1) % 8 = 3 := by
-  have he : 3 ^ (r + r) ≡ 1 [MOD 8] := three_even r
-  have h : 3 ≡ 3 [MOD 8] := rfl
-  have hh := he.mul h
-  change (3 ^ (r + r) * 3) % 8 = 3 at hh
-  rwa [pow_succ]
+  rw [pow_succ, Nat.mul_mod, three_even]
 
 private theorem square_sub_one (x : ℕ) (hx : 1 ≤ x) :
     x ^ 2 - 1 = (x - 1) * (x + 1) := by
-  have h : (x - 1) * (x + 1) + 1 = x ^ 2 := by
-    calc
-      _ = ((x - 1) + 1) ^ 2 := by
-        rw [show x + 1 = (x - 1) + 2 by omega]
-        ring
-      _ = _ := by rw [Nat.sub_add_cancel hx]
-  omega
+  simpa [mul_comm] using Nat.sq_sub_sq x 1
 
 private theorem odd_neighbors_three_pow (s : ℕ) (hx : 10 ≤ 3 ^ s) :
     (∃ q, q.Prime ∧ q ∣ 3^s - 1 ∧ q ≠ 2) ∧
@@ -96,9 +86,7 @@ private theorem nonthree_neighbors_two_pow (r : ℕ) (hx : 10 ≤ 2 ^ r) :
     (∃ q, q.Prime ∧ q ∣ 2^r + 1 ∧ q ≠ 3) := by
   have hr : 3 ≤ r := by
     by_contra! h
-    have := Nat.pow_le_pow_right (by decide : 0 < 2) (show r ≤ 2 by omega)
-    norm_num at this
-    omega
+    interval_cases r <;> simp at hx
   have hm : 2 ^ r % 8 = 0 := Nat.mod_eq_zero_of_dvd (Nat.pow_dvd_pow 2 hr)
   constructor <;> apply prime_other_of_not_pow (by omega) <;> intro e he
   · rcases Nat.even_or_odd e with ⟨j, hj⟩ | ⟨j, hj⟩
@@ -123,14 +111,10 @@ private theorem nonthree_neighbors_two_pow (r : ℕ) (hx : 10 ≤ 2 ^ r) :
       obtain ⟨k, _, hk⟩ := (Nat.dvd_prime_pow Nat.prime_two).mp h₂
       have hi' : 2 ≤ i := by
         by_contra! h
-        have := Nat.pow_le_pow_right (by decide : 0 < 2) (show i ≤ 1 by omega)
-        norm_num at this
-        omega
+        interval_cases i <;> simp at hi <;> omega
       have hk' : 2 ≤ k := by
         by_contra! h
-        have := Nat.pow_le_pow_right (by decide : 0 < 2) (show k ≤ 1 by omega)
-        norm_num at this
-        omega
+        interval_cases k <;> simp at hk <;> omega
       have hm₁ : (y - 1) % 4 = 0 := Nat.mod_eq_zero_of_dvd (hi ▸ Nat.pow_dvd_pow 2 hi')
       have hm₂ : (y + 1) % 4 = 0 := Nat.mod_eq_zero_of_dvd (hk ▸ Nat.pow_dvd_pow 2 hk')
       omega
@@ -182,8 +166,8 @@ private theorem two_case (r s c : ℕ) (hc : c ≠ 0) (h2 : 2 ∣ c)
     have he : (2^(r+1)*3^s) % 2 = 0 := Nat.mod_eq_zero_of_dvd
       (dvd_mul_of_dvd_left (Nat.pow_dvd_pow 2 (Nat.succ_pos r)) _)
     exact enough_factors hc h Nat.prime_two h2
-      (prime_other_of_not_dvd (by omega) (fun hd => by have := Nat.mod_eq_zero_of_dvd hd; omega))
-      (prime_other_of_not_dvd (by omega) (fun hd => by have := Nat.mod_eq_zero_of_dvd hd; omega))
+      (prime_other_of_not_dvd (by omega) (by omega))
+      (prime_other_of_not_dvd (by omega) (by omega))
       (Or.inl rfl)
 
 private theorem three_case (r s : ℕ) (hr : 0 < r)
@@ -199,8 +183,8 @@ private theorem three_case (r s : ℕ) (hr : 0 < r)
     have h3 : (2^r*3^(s+1)) % 3 = 0 := Nat.mod_eq_zero_of_dvd
       (dvd_mul_of_dvd_right (Nat.pow_dvd_pow 3 (Nat.succ_pos s)) _)
     exact enough_factors (by decide) h Nat.prime_three (dvd_refl 3)
-      (prime_other_of_not_dvd (by omega) (fun hd => by have := Nat.mod_eq_zero_of_dvd hd; omega))
-      (prime_other_of_not_dvd (by omega) (fun hd => by have := Nat.mod_eq_zero_of_dvd hd; omega))
+      (prime_other_of_not_dvd (by omega) (by omega))
+      (prime_other_of_not_dvd (by omega) (by omega))
       (Or.inr he)
 
 private theorem root_large {c x : ℕ} (hc : c ≤ 4) (h : 325 ≤ c*x^2) : 10 ≤ x := by
