@@ -270,7 +270,7 @@ Apache License
 -- Source: PoincareMT/Proofs/M76/Mathlib/OrthogonalKernelProjection.lean
 section
 
-/-!
+/-
 # Orthogonal projectors onto surjective kernels
 
 The kernel of a surjective operator varies continuously in the actual
@@ -361,7 +361,7 @@ end
 -- Source: PoincareMT/Proofs/M76/Mathlib/FrameProjectionFormula.lean
 section
 
-/-!
+/-
 # Recovering normalized projections from their kernels
 
 For a fixed frame inclusion, the normalized projection is recovered
@@ -472,7 +472,7 @@ end
 -- Source: PoincareMT/Proofs/M76/Mathlib/PlaneProjectionSmoothness.lean
 section
 
-/-!
+/-
 # Smoothness of the geometric kernel and frame coordinates
 
 The checked Gram formulas are smooth on their natural invertibility
@@ -539,7 +539,7 @@ end
 -- Source: PoincareMT/Proofs/M76/Mathlib/BasisEvaluation.lean
 section
 
-/-!
+/-
 # Operator coordinates given by a finite basis
 
 Evaluation on a finite basis identifies continuous linear maps with
@@ -587,7 +587,7 @@ end
 -- Source: PoincareMT/Proofs/M76/Mathlib/EuclideanPlaneTopology.lean
 section
 
-/-!
+/-
 # Euclidean subspaces in orthogonal-projector topology
 
 Subspaces are topologized by their actual orthogonal projectors, the
@@ -641,44 +641,6 @@ theorem EuclideanSubspace.continuous_iff_projector {X : Type*} [TopologicalSpace
     Continuous f ↔ Continuous (fun x => (f x).subspace.starProjection) :=
   continuous_induced_rng
 
-/-- Orthogonal projectors determine their subspaces, so the plane
-coordinates are faithful. See Cairns p. 800 and M76 derivation 28. -/
-theorem EuclideanSubspace.projector_injective :
-    Function.Injective (fun K : EuclideanSubspace E => K.subspace.starProjection) := by
-  intro K L he
-  apply EuclideanSubspace.ext
-  have h := congrArg (fun Q : E →L[ℝ] E => Q.range) he
-  simpa only [Submodule.range_starProjection] using h
-
-/-- The geometric plane topology is exactly convergence of all
-projector matrix coordinates in any finite basis. In an orthonormal
-basis these are direction-cosine coordinates.
-See Cairns p. 800 and M76 derivation 28. -/
-theorem EuclideanSubspace.continuous_iff_projector_coordinates
-    {ι X : Type*} [Finite ι] [TopologicalSpace X] (b : Module.Basis ι ℝ E)
-    {f : X → EuclideanSubspace E} :
-    Continuous f ↔ ∀ i j, Continuous (fun x => b.repr ((f x).subspace.starProjection (b i)) j) := by
-  classical
-  let := Fintype.ofFinite ι
-  rw [continuous_iff_projector]
-  constructor
-  · intro h i j
-    exact (continuous_apply j).comp (b.equivFunL.continuous.comp (h.clm_apply continuous_const))
-  · intro h
-    have hvec : ∀ i, Continuous (fun x => (f x).subspace.starProjection (b i)) := by
-      intro i
-      have hc : Continuous (fun x => b.equivFunL ((f x).subspace.starProjection (b i))) :=
-        continuous_pi (fun j => h i j)
-      simpa only [Function.comp_def, ContinuousLinearEquiv.symm_apply_apply] using
-        b.equivFunL.symm.continuous.comp hc
-    have he : Continuous (fun x => b.evaluationContinuousLinearEquiv
-        (f x).subspace.starProjection) := by
-      apply continuous_pi
-      intro i
-      simpa only [Module.Basis.evaluationContinuousLinearEquiv_apply] using hvec i
-    simpa only [Function.comp_def, ContinuousLinearEquiv.symm_apply_apply] using
-      b.evaluationContinuousLinearEquiv.symm.continuous.comp he
-
 end Geometry
 
 end
@@ -686,7 +648,7 @@ end
 -- Source: PoincareMT/Proofs/M76/Mathlib/SmoothPlaneLeaves.lean
 section
 
-/-!
+/-
 # Smooth affine-leaf fields in geometric plane coordinates
 
 Smoothness is measured by the actual orthogonal projectors; local
@@ -778,7 +740,7 @@ end
 -- Source: PoincareMT/Proofs/M76/Mathlib/RadialSimplex.lean
 section
 
-/-!
+/-
 # Central projection of linearly independent simplices
 
 The convex hull of linearly independent position vectors is disjoint from
@@ -862,43 +824,12 @@ theorem LinearIndependent.injOn_normalize_convexHull {s : Set E}
   obtain ⟨L, hL⟩ := hs.exists_eq_one_on_convexHull
   exact L.injOn_normalize_of_eq_one hL
 
-/-- All points of the projected simplex lie on the unit sphere.
-See Cairns p. 802 and M76 derivation 16. -/
-theorem LinearIndependent.normalize_convexHull_subset_sphere {s : Set E}
-    (hs : LinearIndependent ℝ ((↑) : s → E)) :
-    NormedSpace.normalize '' convexHull ℝ s ⊆ Metric.sphere (0 : E) 1 := by
-  rintro _ ⟨x, hx, rfl⟩
-  rw [Metric.mem_sphere, dist_zero_right]
-  exact norm_normalize (fun h => hs.zero_notMem_convexHull (h ▸ hx))
-
-/-- A finite simplex of independent position vectors is homeomorphic to
-its spherical image under central projection. See Cairns p. 802 and
-M76 derivation 16. -/
-noncomputable def LinearIndependent.radialSimplexHomeomorph {s : Finset E}
-    (hs : LinearIndependent ℝ ((↑) : s → E)) :
-    convexHull ℝ (s : Set E) ≃ₜ NormedSpace.normalize '' convexHull ℝ (s : Set E) := by
-  letI : CompactSpace (convexHull ℝ (s : Set E)) :=
-    isCompact_iff_compactSpace.mp (s.finite_toSet.isCompact_convexHull ℝ)
-  apply Continuous.homeoOfEquivCompactToT2
-    (f := Equiv.Set.imageOfInjOn _ _ hs.injOn_normalize_convexHull)
-  have hc : ContinuousOn (NormedSpace.normalize : E → E) (convexHull ℝ (s : Set E)) := by
-    intro x hx
-    exact (continuousAt_normalize_of_ne_zero
-      (fun h => hs.zero_notMem_convexHull (h ▸ hx))).continuousWithinAt
-  exact hc.domRestrict.subtype_mk _
-
-/-- The central-projection homeomorphism agrees with normalization.
-See M76 derivation 16. -/
-theorem LinearIndependent.radialSimplexHomeomorph_apply {s : Finset E}
-    (hs : LinearIndependent ℝ ((↑) : s → E)) (x : convexHull ℝ (s : Set E)) :
-    (hs.radialSimplexHomeomorph x : E) = normalize x.val := rfl
-
 end
 
 -- Source: PoincareMT/Proofs/M76/Mathlib/RadialConvexHull.lean
 section
 
-/-!
+/-
 # Positive vertex rescaling and spherical convex hulls
 
 Positive rescaling of individual vertices preserves their cone hull and,
@@ -1003,7 +934,7 @@ end
 -- Source: PoincareMT/Proofs/M76/Mathlib/BasisConeCoordinates.lean
 section
 
-/-!
+/-
 # Nonnegative cones in finite basis coordinates
 
 The cone generated by selected independent source vertices is exactly
@@ -1021,90 +952,7 @@ namespace Module.Basis
 variable {ι E : Type*}
   [NormedAddCommGroup E] [NormedSpace ℝ E]
 
-/-- The nonnegative cone supported on selected basis coordinates.
-The empty set gives the zero cone. See Cairns p. 800 and M76 derivation 27. -/
-def nonnegativeCone (b : Basis ι ℝ E) (s : Set ι) : ConvexCone ℝ E where
-  carrier := {x | (∀ i, 0 ≤ b.repr x i) ∧ ∀ i ∉ s, b.repr x i = 0}
-  smul_mem' := by
-    intro c hc x hx
-    constructor
-    · intro i
-      simpa only [map_smul, Finsupp.smul_apply, smul_eq_mul] using mul_nonneg hc.le (hx.1 i)
-    · intro i hi
-      simp only [map_smul, Finsupp.smul_apply, smul_eq_mul, hx.2 i hi, mul_zero]
-  add_mem' := by
-    intro x hx y hy
-    constructor
-    · intro i
-      simpa only [map_add, Finsupp.add_apply] using add_nonneg (hx.1 i) (hy.1 i)
-    · intro i hi
-      simp only [map_add, Finsupp.add_apply, hx.2 i hi, hy.2 i hi, add_zero]
-
-/-- Membership is nonnegativity together with the support restriction.
-See Cairns p. 800 and M76 derivation 27. -/
-theorem mem_nonnegativeCone_iff (b : Basis ι ℝ E) (s : Set ι) (x : E) :
-    x ∈ b.nonnegativeCone s ↔ (∀ i, 0 ≤ b.repr x i) ∧ ∀ i ∉ s, b.repr x i = 0 := Iff.rfl
-
 variable [Finite ι]
-
-/-- Nonnegative supported coordinates are exactly the cone generated
-by the selected basis vectors and zero. See Cairns pp. 799--800 and
-M76 derivation 27. -/
-theorem nonnegativeCone_eq_hull (b : Basis ι ℝ E) (s : Set ι) :
-    b.nonnegativeCone s = ConvexCone.hull ℝ (insert 0 (b '' s)) := by
-  classical
-  let := Fintype.ofFinite ι
-  apply le_antisymm
-  · intro x hx
-    let C := ConvexCone.hull ℝ (insert (0 : E) (b '' s))
-    have hzero : (0 : E) ∈ C := ConvexCone.subset_hull (mem_insert _ _)
-    have hterm : ∀ i : ι, b.repr x i • b i ∈ C := by
-      intro i
-      by_cases hi : i ∈ s
-      · rcases (hx.1 i).eq_or_lt with hc | hc
-        · rw [← hc, zero_smul]
-          exact hzero
-        · exact C.smul_mem hc (ConvexCone.subset_hull (mem_insert_of_mem _ ⟨i, hi, rfl⟩))
-      · rw [hx.2 i hi, zero_smul]
-        exact hzero
-    rw [← b.sum_repr x]
-    exact Finset.sum_induction _ (fun y => y ∈ C) (fun _ _ hx hy => C.add_mem hx hy)
-      hzero (fun i _ => hterm i)
-  · apply ConvexCone.hull_min
-    rintro x (rfl | hx)
-    · constructor <;> simp
-    · obtain ⟨i, hi, rfl⟩ := hx
-      constructor
-      · intro j
-        simp only [repr_self_apply]
-        split_ifs <;> norm_num
-      · intro j hj
-        have hij : i ≠ j := fun he => hj (he ▸ hi)
-        simp only [repr_self_apply, if_neg hij]
-
-/-- Each nonnegative coordinate cone is closed in the ambient norm
-topology. See Cairns p. 800 and M76 derivation 27. -/
-theorem isClosed_nonnegativeCone (b : Basis ι ℝ E) (s : Set ι) :
-    IsClosed (b.nonnegativeCone s : Set E) := by
-  classical
-  let := Fintype.ofFinite ι
-  have hc : ∀ i, Continuous (fun x : E => b.repr x i) :=
-    fun i => (continuous_apply i).comp b.equivFunL.continuous
-  change IsClosed {x : E | (∀ i, 0 ≤ b.repr x i) ∧ ∀ i ∉ s, b.repr x i = 0}
-  simp only [Set.ofPred_and, Set.ofPred_forall]
-  exact (isClosed_iInter (fun i => isClosed_le (continuous_const (y := (0 : ℝ)))
-    (hc i))).inter (isClosed_iInter (fun i =>
-      isClosed_iInter (fun _ : i ∉ s =>
-        isClosed_eq (hc i) (continuous_const (y := (0 : ℝ))))))
-
-/-- A vector in a coordinate cone is a positive multiple of a point
-in the bounded simplex containing zero. See Cairns p. 799 and
-M76 derivation 27. -/
-theorem exists_pos_smul_mem_simplex_of_mem_nonnegativeCone (b : Basis ι ℝ E)
-    {s : Set ι} {x : E} (hx : x ∈ b.nonnegativeCone s) :
-    ∃ r : ℝ, 0 < r ∧ ∃ y ∈ convexHull ℝ (insert 0 (b '' s)), r • y = x := by
-  rw [b.nonnegativeCone_eq_hull, ← ConvexCone.hull_convexHull] at hx
-  exact (ConvexCone.mem_hull_of_convex (convex_convexHull ℝ _)).mp hx
 
 end Module.Basis
 
@@ -1113,7 +961,7 @@ end
 -- Source: PoincareMT/Proofs/M76/Mathlib/BasisSecantCones.lean
 section
 
-/-!
+/-
 # Closed secant cones of independent simplices
 
 Differences of nonnegative basis cones are given by closed coordinate
@@ -1131,107 +979,6 @@ variable {ι E F : Type*}
   [NormedAddCommGroup E] [NormedSpace ℝ E]
   [NormedAddCommGroup F] [NormedSpace ℝ F]
 
-/-- Coordinate sign conditions for differences of two nonnegative
-basis cones. See Cairns p. 800 and M76 derivation 27. -/
-def secantCone (b : Basis ι ℝ E) (s t : Set ι) : Set E :=
-  {x | (∀ i ∉ t, 0 ≤ b.repr x i) ∧ ∀ i ∉ s, b.repr x i ≤ 0}
-
-/-- A difference cone of independent simplices is closed, including
-when either face is empty. See Cairns p. 800 and M76 derivation 27. -/
-theorem isClosed_secantCone [Finite ι] (b : Basis ι ℝ E) (s t : Set ι) :
-    IsClosed (b.secantCone s t) := by
-  classical
-  let := Fintype.ofFinite ι
-  have hc : ∀ i, Continuous (fun x : E => b.repr x i) :=
-    fun i => (continuous_apply i).comp b.equivFunL.continuous
-  change IsClosed {x : E | (∀ i ∉ t, 0 ≤ b.repr x i) ∧ ∀ i ∉ s, b.repr x i ≤ 0}
-  simp only [Set.ofPred_and, Set.ofPred_forall]
-  exact (isClosed_iInter (fun i => isClosed_iInter (fun _ : i ∉ t =>
-    isClosed_le (continuous_const (y := (0 : ℝ))) (hc i)))).inter
-    (isClosed_iInter (fun i => isClosed_iInter (fun _ : i ∉ s =>
-      isClosed_le (hc i) (continuous_const (y := (0 : ℝ))))))
-
-/-- Nonnegative rescaling preserves the secant-direction cone.
-See Cairns p. 800 and M76 derivation 27. -/
-theorem smul_mem_secantCone (b : Basis ι ℝ E) {s t : Set ι} {x : E}
-    (hx : x ∈ b.secantCone s t) {r : ℝ} (hr : 0 ≤ r) : r • x ∈ b.secantCone s t := by
-  constructor
-  · intro i hi
-    simpa only [map_smul, Finsupp.smul_apply, smul_eq_mul] using mul_nonneg hr (hx.1 i hi)
-  · intro i hi
-    simpa only [map_smul, Finsupp.smul_apply, smul_eq_mul] using
-      mul_nonpos_of_nonneg_of_nonpos hr (hx.2 i hi)
-
-/-- The sign conditions describe exactly differences of vectors in
-the two nonnegative coordinate cones. See Cairns p. 800 and M76 derivation 27. -/
-theorem mem_secantCone_iff [Finite ι] (b : Basis ι ℝ E) (s t : Set ι) (z : E) :
-    z ∈ b.secantCone s t ↔ ∃ x ∈ b.nonnegativeCone s,
-      ∃ y ∈ b.nonnegativeCone t, z = x - y := by
-  classical
-  let := Fintype.ofFinite ι
-  constructor
-  · intro hz
-    let x := b.equivFunL.symm (fun i => max (b.repr z i) 0)
-    let y := b.equivFunL.symm (fun i => max (-b.repr z i) 0)
-    have hx : ∀ i, b.repr x i = max (b.repr z i) 0 :=
-      fun i => congrFun (b.equivFunL.apply_symm_apply _) i
-    have hy : ∀ i, b.repr y i = max (-b.repr z i) 0 :=
-      fun i => congrFun (b.equivFunL.apply_symm_apply _) i
-    refine ⟨x, ⟨fun i => ?_, fun i hi => ?_⟩,
-      y, ⟨fun i => ?_, fun i hi => ?_⟩, ?_⟩
-    · rw [hx]
-      exact le_max_right _ _
-    · rw [hx, max_eq_right (hz.2 i hi)]
-    · rw [hy]
-      exact le_max_right _ _
-    · rw [hy, max_eq_right (neg_nonpos.mpr (hz.1 i hi))]
-    · apply b.repr.injective
-      ext i
-      simp only [map_sub, Finsupp.sub_apply, hx, hy, max_zero_sub_eq_self]
-  · rintro ⟨x, hx, y, hy, rfl⟩
-    constructor
-    · intro i hi
-      simpa only [map_sub, Finsupp.sub_apply, hy.2 i hi, sub_zero] using hx.1 i
-    · intro i hi
-      simpa only [map_sub, Finsupp.sub_apply, hx.2 i hi, zero_sub] using neg_nonpos.mpr (hy.1 i)
-
-/-- Injectivity on two bounded cone simplices excludes nonzero kernel
-vectors from their full difference cone. The rescaling is common to
-the two points. See Cairns p. 799 and M76 derivation 27. -/
-theorem eq_zero_of_mem_secantCone_of_injOn [Finite ι] (b : Basis ι ℝ E) {s t : Set ι}
-    (Q : E →L[ℝ] F)
-    (hQ : InjOn Q (convexHull ℝ (insert 0 (b '' s)) ∪ convexHull ℝ (insert 0 (b '' t))))
-    {z : E} (hz : z ∈ b.secantCone s t) (hQz : Q z = 0) : z = 0 := by
-  obtain ⟨x, hx, y, hy, rfl⟩ := (b.mem_secantCone_iff s t z).mp hz
-  obtain ⟨r, hr, u, hu, hru⟩ := b.exists_pos_smul_mem_simplex_of_mem_nonnegativeCone hx
-  obtain ⟨q, hq, v, hv, hqv⟩ := b.exists_pos_smul_mem_simplex_of_mem_nonnegativeCone hy
-  have hsum : 0 < r + q := add_pos hr hq
-  let u' : E := (r / (r + q)) • u
-  let v' : E := (q / (r + q)) • v
-  have hu' : u' ∈ convexHull ℝ (insert 0 (b '' s)) :=
-    (convex_convexHull ℝ _).smul_mem_of_zero_mem
-      (subset_convexHull ℝ _ (mem_insert _ _)) hu
-      ⟨div_nonneg hr.le hsum.le, (div_le_one hsum).mpr (by linarith)⟩
-  have hv' : v' ∈ convexHull ℝ (insert 0 (b '' t)) :=
-    (convex_convexHull ℝ _).smul_mem_of_zero_mem
-      (subset_convexHull ℝ _ (mem_insert _ _)) hv
-      ⟨div_nonneg hq.le hsum.le, (div_le_one hsum).mpr (by linarith)⟩
-  have hru' : (r + q) • u' = x := by
-    dsimp only [u']
-    rw [smul_smul, mul_div_cancel₀ _ hsum.ne', hru]
-  have hqv' : (r + q) • v' = y := by
-    dsimp only [v']
-    rw [smul_smul, mul_div_cancel₀ _ hsum.ne', hqv]
-  have he : (r + q) • Q u' = (r + q) • Q v' := by
-    rw [← map_smul, ← map_smul, hru', hqv']
-    exact sub_eq_zero.mp (by simpa only [map_sub] using hQz)
-  have he' : Q u' = Q v' := by
-    have h := congrArg (fun w : F => (r + q)⁻¹ • w) he
-    simpa only [inv_smul_smul₀ hsum.ne'] using h
-  have huv := hQ (Or.inl hu') (Or.inr hv') he'
-  have hxy : x = y := hru'.symm.trans ((congrArg (fun w : E => (r + q) • w) huv).trans hqv')
-  exact sub_eq_zero.mpr hxy
-
 end Module.Basis
 
 end
@@ -1239,7 +986,7 @@ end
 -- Source: PoincareMT/Proofs/M76/Mathlib/BasisFaceSpanProjection.lean
 section
 
-/-!
+/-
 # Face-span injectivity from bounded simplex injectivity
 
 The difference cone of one independent simplex with itself is its
@@ -1256,45 +1003,6 @@ namespace Module.Basis
 variable {ι E F : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
   [NormedAddCommGroup F] [NormedSpace ℝ F]
 
-/-- A face's difference cone with itself is its entire linear span.
-See Cairns p. 799 and M76 derivation 29. -/
-theorem secantCone_self_eq_span (b : Basis ι ℝ E) (s : Set ι) :
-    b.secantCone s s = (Submodule.span ℝ (b '' s) : Set E) := by
-  ext x
-  constructor
-  · intro hx
-    apply b.mem_span_image.mpr
-    intro i hi
-    by_contra his
-    exact Finsupp.mem_support_iff.mp hi (le_antisymm (hx.2 i his) (hx.1 i his))
-  · intro hx
-    have hs := b.mem_span_image.mp hx
-    have hz : ∀ i ∉ s, b.repr x i = 0 := by
-      intro i hi
-      exact Finsupp.notMem_support_iff.mp (fun h => hi (hs h))
-    exact ⟨fun i hi => (hz i hi).ge, fun i hi => (hz i hi).le⟩
-
-/-- Injectivity on the bounded cone simplex implies injectivity on
-the entire face span. See Cairns p. 799 and M76 derivation 29. -/
-theorem injOn_span_of_injOn_simplex [Finite ι] (b : Basis ι ℝ E) {s : Set ι}
-    (Q : E →L[ℝ] F) (hQ : InjOn Q (convexHull ℝ (insert 0 (b '' s)))) :
-    InjOn Q (Submodule.span ℝ (b '' s)) := by
-  intro x hx y hy he
-  apply sub_eq_zero.mp
-  apply b.eq_zero_of_mem_secantCone_of_injOn (s := s) (t := s) Q
-    (by simpa only [union_self] using hQ)
-  · rw [b.secantCone_self_eq_span]
-    exact (Submodule.span ℝ (b '' s)).sub_mem hx hy
-  · rw [map_sub, he, sub_self]
-
-/-- Projected face vectors stay linearly independent when the full
-bounded cone simplex is embedded. See Cairns p. 799 and M76 derivation 29. -/
-theorem linearIndepOn_of_injOn_simplex [Finite ι] (b : Basis ι ℝ E) {s : Set ι}
-    (Q : E →L[ℝ] F) (hQ : InjOn Q (convexHull ℝ (insert 0 (b '' s)))) :
-    LinearIndepOn ℝ (fun i => Q (b i)) s :=
-  (b.linearIndependent.linearIndepOn s).map_injOn Q.toLinearMap
-    (b.injOn_span_of_injOn_simplex Q hQ)
-
 end Module.Basis
 
 end
@@ -1302,7 +1010,7 @@ end
 -- Source: PoincareMT/Proofs/M76/Mathlib/AffineOnFaces.lean
 section
 
-/-!
+/-
 # Maps affine on simplicial faces
 
 The elementary piecewise-affine map data used in Hamilton 1976, p. 64,
@@ -1342,24 +1050,6 @@ theorem AffineOnFaces.congr (hf : K.AffineOnFaces f) (hfg : EqOn f g K.space) :
   obtain ⟨a, ha⟩ := hf s hs
   exact ⟨a, fun _ hx => (hfg (convexHull_subset_space hs hx)).symm.trans (ha hx)⟩
 
-/-- Affine behavior is preserved when every new face lies in an old one.
-This includes restriction and subdivision; see M76 derivation 07. -/
-theorem AffineOnFaces.of_face_containment (hf : K.AffineOnFaces f)
-    (hLK : ∀ s ∈ L.faces, ∃ t ∈ K.faces,
-      convexHull ℝ (s : Set E) ⊆ convexHull ℝ (t : Set E)) : L.AffineOnFaces f := by
-  intro s hs
-  obtain ⟨t, ht, hst⟩ := hLK s hs
-  obtain ⟨a, ha⟩ := hf t ht
-  exact ⟨a, fun _ hx => ha (hst hx)⟩
-
-/-- Postcomposition with a globally affine map preserves affine behavior on
-the same faces. See M76 derivation 07. -/
-theorem AffineOnFaces.postcomp (hf : K.AffineOnFaces f) (b : F →ᴬ[ℝ] G) :
-    K.AffineOnFaces (b ∘ f) := by
-  intro s hs
-  obtain ⟨a, ha⟩ := hf s hs
-  exact ⟨b.comp a, fun _ hx => congrArg b (ha hx)⟩
-
 /-- A map affine on the faces of a locally finite complex is continuous on
 its carrier. See Hamilton's locally finite triangulations and M76 derivation 07. -/
 theorem AffineOnFaces.continuousOn_of_locallyFinite (hf : K.AffineOnFaces f)
@@ -1388,7 +1078,7 @@ end
 -- Source: PoincareMT/Proofs/M76/Mathlib/AffineFaceMaps.lean
 section
 
-/-!
+/-
 # Images and aligned compositions of face-affine maps
 
 A map affine on each face takes that face onto the convex hull of the vertex
@@ -1462,7 +1152,7 @@ end
 -- Source: PoincareMT/Proofs/M76/Mathlib/SimplicialLinearImage.lean
 section
 
-/-!
+/-
 # Geometric linear images of independent complexes
 
 A linear map injective on every face span and on the carrier takes
@@ -1481,108 +1171,6 @@ variable {E F : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
   [NormedAddCommGroup F] [NormedSpace ℝ F]
   {K : SimplicialComplex ℝ E}
 
-private theorem linear_image_convexHull (Q : E →L[ℝ] F) (s : Set E) :
-    Q '' convexHull ℝ s = convexHull ℝ (Q '' s) := by
-  simpa only [LinearMap.coe_toAffineMap, ContinuousLinearMap.coe_coe] using
-    Q.toLinearMap.toAffineMap.image_convexHull s
-
-/-- Independent position vectors stay independent under a linear
-map injective on their span. See Cairns p. 799 and M76 derivation 29. -/
-theorem linearIndependent_linear_face_image (Q : E →L[ℝ] F) {s : Finset E}
-    (hlin : LinearIndependent ℝ ((↑) : s → E))
-    (hQ : InjOn Q (Submodule.span ℝ (s : Set E))) :
-    LinearIndependent ℝ ((↑) : ↥(Q '' (s : Set E)) → F) := by
-  have hs : LinearIndepOn ℝ id (s : Set E) := hlin
-  have hmap := hs.map_injOn Q.toLinearMap
-    (by simpa only [image_id, ContinuousLinearMap.coe_coe] using hQ)
-  simpa only [LinearIndepOn, Function.comp_def, id_eq, ContinuousLinearMap.coe_coe]
-    using hmap.id_image
-
-/-- Linear image of a complex whose face spans and entire carrier
-are embedded. All faces are exact images of source faces.
-See Cairns p. 799 and M76 derivation 29. -/
-noncomputable def linearImage (K : SimplicialComplex ℝ E)
-    (hlin : ∀ s ∈ K.faces, LinearIndependent ℝ ((↑) : s → E))
-    (Q : E →L[ℝ] F) (hspan : ∀ s ∈ K.faces, InjOn Q (Submodule.span ℝ (s : Set E)))
-    (hinj : InjOn Q K.space) : SimplicialComplex ℝ F := by
-  classical
-  refine { K.toPreAbstractSimplicialComplex.map Q with
-    indep := ?_
-    inter_subset_convexHull := ?_ }
-  · rintro _ ⟨s, hs, rfl⟩
-    have h := linearIndependent_linear_face_image Q (hlin s hs) (hspan s hs)
-    change AffineIndependent ℝ ((↑) : ↥((s.image Q : Finset F) : Set F) → F)
-    rw [Finset.coe_image]
-    exact h.affineIndependent
-  · rintro _ _ ⟨s, hs, rfl⟩ ⟨t, ht, rfl⟩ x ⟨hxs, hxt⟩
-    simp only [Finset.coe_image] at hxs hxt ⊢
-    rw [← linear_image_convexHull] at hxs hxt
-    obtain ⟨y, hy, hyx⟩ := hxs
-    obtain ⟨z, hz, hzx⟩ := hxt
-    have he : y = z := hinj (convexHull_subset_space hs hy)
-      (convexHull_subset_space ht hz) (hyx.trans hzx.symm)
-    have hyinter := K.inter_subset_convexHull hs ht ⟨hy, he.symm ▸ hz⟩
-    have hximage : x ∈ convexHull ℝ (Q '' ((s : Set E) ∩ t)) := by
-      rw [← linear_image_convexHull]
-      exact ⟨y, hyinter, hyx⟩
-    apply convexHull_mono (s := Q '' ((s : Set E) ∩ t)) ?_ hximage
-    rintro _ ⟨u, hu, rfl⟩
-    exact ⟨⟨u, hu.1, rfl⟩, ⟨u, hu.2, rfl⟩⟩
-
-/-- The faces of the linear image are the exact mapped finite faces.
-See Cairns p. 799 and M76 derivation 29. -/
-theorem linearImage_faces [DecidableEq F]
-    (hlin : ∀ s ∈ K.faces, LinearIndependent ℝ ((↑) : s → E))
-    (Q : E →L[ℝ] F) (hspan : ∀ s ∈ K.faces, InjOn Q (Submodule.span ℝ (s : Set E)))
-    (hinj : InjOn Q K.space) :
-    (K.linearImage hlin Q hspan hinj).faces =
-      (fun s : Finset E => s.image Q) '' K.faces := by
-  classical
-  change (fun s : Finset E => @Finset.image E F (Classical.decEq F) Q s) '' K.faces = _
-  congr 1
-  funext s
-  ext x
-  simp only [Finset.mem_image]
-
-/-- Every image face still has independent position vectors.
-See Cairns p. 799 and M76 derivation 29. -/
-theorem linearIndependent_linearImage_face
-    (hlin : ∀ s ∈ K.faces, LinearIndependent ℝ ((↑) : s → E))
-    (Q : E →L[ℝ] F) (hspan : ∀ s ∈ K.faces, InjOn Q (Submodule.span ℝ (s : Set E)))
-    (hinj : InjOn Q K.space) {t : Finset F} (ht : t ∈ (K.linearImage hlin Q hspan hinj).faces) :
-    LinearIndependent ℝ ((↑) : t → F) := by
-  classical
-  rw [linearImage_faces] at ht
-  obtain ⟨s, hs, rfl⟩ := ht
-  change LinearIndependent ℝ ((↑) : ↥((s.image Q : Finset F) : Set F) → F)
-  rw [Finset.coe_image]
-  exact linearIndependent_linear_face_image Q (hlin s hs) (hspan s hs)
-
-/-- The image-complex carrier is the actual linear image of the
-source carrier. See Cairns p. 799 and M76 derivation 29. -/
-theorem linearImage_space
-    (hlin : ∀ s ∈ K.faces, LinearIndependent ℝ ((↑) : s → E))
-    (Q : E →L[ℝ] F) (hspan : ∀ s ∈ K.faces, InjOn Q (Submodule.span ℝ (s : Set E)))
-    (hinj : InjOn Q K.space) :
-    (K.linearImage hlin Q hspan hinj).space = Q '' K.space := by
-  classical
-  ext y
-  constructor
-  · intro hy
-    obtain ⟨t, ht, hyt⟩ := mem_space_iff.mp hy
-    rw [linearImage_faces] at ht
-    obtain ⟨s, hs, rfl⟩ := ht
-    rw [Finset.coe_image, ← linear_image_convexHull] at hyt
-    obtain ⟨x, hx, hxy⟩ := hyt
-    exact ⟨x, convexHull_subset_space hs hx, hxy⟩
-  · rintro ⟨x, hx, rfl⟩
-    obtain ⟨s, hs, hxs⟩ := mem_space_iff.mp hx
-    apply convexHull_subset_space (s := s.image Q)
-      (show s.image Q ∈ (K.linearImage hlin Q hspan hinj).faces from
-        (linearImage_faces hlin Q hspan hinj) ▸ mem_image_of_mem _ hs)
-    rw [Finset.coe_image, ← linear_image_convexHull]
-    exact mem_image_of_mem Q hxs
-
 end Geometry.SimplicialComplex
 
 end
@@ -1590,7 +1178,7 @@ end
 -- Source: PoincareMT/Proofs/M76/Mathlib/ClosedConeProjectionBound.lean
 section
 
-/-!
+/-
 # Uniform lower bounds for projections on closed direction sets
 
 On a closed positively homogeneous set in a finite-dimensional space,
@@ -1608,57 +1196,6 @@ namespace ContinuousLinearMap
 variable {E F : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
   [NormedAddCommGroup F] [NormedSpace ℝ F]
 
-/-- A kernel avoiding a closed set of directions has a uniform lower
-projection bound. The empty direction set and zero-dimensional source
-are allowed. See Cairns p. 800 and M76 derivation 27. -/
-theorem exists_pos_norm_lower_bound_on_cone [FiniteDimensional ℝ E]
-    (Q : E →L[ℝ] F) {C : Set E} (hclosed : IsClosed C)
-    (hsmul : ∀ x ∈ C, ∀ r : ℝ, 0 < r → r • x ∈ C)
-    (hker : ∀ x ∈ C, Q x = 0 → x = 0) :
-    ∃ c : ℝ, 0 < c ∧ ∀ x ∈ C, c * ‖x‖ ≤ ‖Q x‖ := by
-  have hcompact : IsCompact (Metric.sphere (0 : E) 1 ∩ C) :=
-    (isCompact_sphere (0 : E) 1).inter_right hclosed
-  obtain ⟨c, hc, hb⟩ := hcompact.exists_forall_le' Q.continuous.norm.continuousOn
-    (a := (0 : ℝ)) (fun x hx => by
-      apply norm_pos_iff.mpr
-      intro he
-      have hx0 := hker x hx.2 he
-      simpa [hx0] using hx.1)
-  refine ⟨c, hc, fun x hx => ?_⟩
-  by_cases hx0 : x = 0
-  · simp [hx0]
-  have hnx : normalize x ∈ Metric.sphere (0 : E) 1 ∩ C :=
-    ⟨by simpa [Metric.mem_sphere] using norm_normalize hx0,
-      hsmul x hx ‖x‖⁻¹ (inv_pos.mpr (norm_pos_iff.mpr hx0))⟩
-  calc
-    c * ‖x‖ = ‖x‖ * c := mul_comm _ _
-    _ ≤ ‖x‖ * ‖Q (normalize x)‖ := mul_le_mul_of_nonneg_left (hb _ hnx) (norm_nonneg x)
-    _ = ‖Q (‖x‖ • normalize x)‖ := by
-      rw [map_smul, norm_smul, Real.norm_of_nonneg (norm_nonneg x)]
-    _ = ‖Q x‖ := by rw [norm_smul_normalize]
-
-/-- A positive projection lower bound loses at most half its value
-under a sufficiently small operator perturbation.
-See Cairns pp. 798--800 and M76 derivation 27. -/
-theorem norm_lower_bound_of_perturbation (Q R : E →L[ℝ] F) {C : Set E} {c : ℝ}
-    (hb : ∀ x ∈ C, c * ‖x‖ ≤ ‖Q x‖) (hR : ‖Q - R‖ ≤ c / 2) :
-    ∀ x ∈ C, (c / 2) * ‖x‖ ≤ ‖R x‖ := by
-  intro x hx
-  have hdiff : ‖Q x‖ - ‖R x‖ ≤ (c / 2) * ‖x‖ :=
-    (norm_sub_norm_le (Q x) (R x)).trans
-      ((Q - R).le_opNorm x |>.trans (mul_le_mul_of_nonneg_right hR (norm_nonneg x)))
-  have h := hb x hx
-  linarith
-
-/-- The quantitative projection bound separates every direction from
-every vector in the kernel. This is the distance form of the secant
-angle condition; see Cairns p. 799 and M76 derivation 27. -/
-theorem norm_lower_bound_le_kernel_distance (Q : E →L[ℝ] F) {C : Set E} {c : ℝ}
-    (hb : ∀ x ∈ C, c * ‖x‖ ≤ ‖Q x‖) {x k : E} (hx : x ∈ C) (hk : Q k = 0) :
-    c * ‖x‖ ≤ ‖Q‖ * ‖x - k‖ := by
-  have he : Q (x - k) = Q x := by rw [map_sub, hk, sub_zero]
-  exact (hb x hx).trans (he ▸ Q.le_opNorm (x - k))
-
 end ContinuousLinearMap
 
 end
@@ -1666,7 +1203,7 @@ end
 -- Source: PoincareMT/Proofs/M76/Mathlib/SimplicialStar.lean
 section
 
-/-!
+/-
 # Closed stars and links in geometric simplicial complexes
 
 The closed star of a vertex consists of the faces that can be joined to
@@ -1682,19 +1219,6 @@ namespace Geometry.SimplicialComplex
 variable {𝕜 E : Type*} [Ring 𝕜] [PartialOrder 𝕜] [AddCommGroup E] [Module 𝕜 E]
   [DecidableEq E]
 
-/-- The closed star contains exactly the faces that can be joined to
-the specified vertex. See Cairns pp. 800--802 and M76 derivation 16. -/
-def closedStar (K : SimplicialComplex 𝕜 E) (p : E) : SimplicialComplex 𝕜 E where
-  faces := {s | s ∈ K.faces ∧ insert p s ∈ K.faces}
-  indep hs := K.indep hs.1
-  isRelLowerSet_faces := by
-    intro s hs
-    refine ⟨K.nonempty_of_mem_faces hs.1, ?_⟩
-    intro t hts ht
-    exact ⟨K.down_closed hs.1 hts ht,
-      K.down_closed hs.2 (Finset.insert_subset_insert p hts) (Finset.insert_nonempty p t)⟩
-  inter_subset_convexHull hs ht := K.inter_subset_convexHull hs.1 ht.1
-
 /-- The link contains the closed-star faces omitting its vertex.
 See Cairns pp. 800--802 and M76 derivation 16. -/
 def link (K : SimplicialComplex 𝕜 E) (p : E) : SimplicialComplex 𝕜 E where
@@ -1708,18 +1232,6 @@ def link (K : SimplicialComplex 𝕜 E) (p : E) : SimplicialComplex 𝕜 E where
       K.down_closed hs.2.2 (Finset.insert_subset_insert p hts) (Finset.insert_nonempty p t)⟩
   inter_subset_convexHull hs ht := K.inter_subset_convexHull hs.1 ht.1
 
-/-- Taking a closed star preserves finiteness. See M76 derivation 16. -/
-theorem finite_closedStar_faces {K : SimplicialComplex 𝕜 E} (hK : K.faces.Finite) (p : E) :
-    (K.closedStar p).faces.Finite := hK.subset (fun _ hs => hs.1)
-
-/-- Taking a link preserves finiteness. See M76 derivation 16. -/
-theorem finite_link_faces {K : SimplicialComplex 𝕜 E} (hK : K.faces.Finite) (p : E) :
-    (K.link p).faces.Finite := hK.subset (fun _ hs => hs.1)
-
-/-- Every link face belongs to the closed star. See M76 derivation 16. -/
-theorem link_le_closedStar (K : SimplicialComplex 𝕜 E) (p : E) :
-    K.link p ≤ K.closedStar p := fun _ hs => ⟨hs.1, hs.2.2⟩
-
 end Geometry.SimplicialComplex
 
 end
@@ -1727,7 +1239,7 @@ end
 -- Source: PoincareMT/Proofs/M76/Mathlib/FinitePolyhedronMaps.lean
 section
 
-/-!
+/-
 # Homeomorphisms from finite polyhedron maps
 
 A finite complex has compact carrier. An injective map affine on its faces
@@ -1761,23 +1273,11 @@ noncomputable def AffineOnFaces.homeomorphImage (hf : K.AffineOnFaces f)
   exact Continuous.homeoOfEquivCompactToT2 (f := Equiv.Set.imageOfInjOn f K.space hinj)
     ((hf.continuousOn hK).domRestrict.subtype_mk _)
 
-/-- The induced homeomorphism has the original function as its forward map.
-See M76 derivation 08. -/
-theorem AffineOnFaces.homeomorphImage_apply (hf : K.AffineOnFaces f)
-    (hK : K.faces.Finite) (hinj : InjOn f K.space) (x : K.space) :
-    (hf.homeomorphImage hK hinj x : F) = f x := rfl
-
 /-- A face-affine bijection from a finite complex to a prescribed subset is
 a homeomorphism for the subspace topology. See M76 derivation 08. -/
 noncomputable def AffineOnFaces.homeomorphOfBijOn (hf : K.AffineOnFaces f)
     (hK : K.faces.Finite) {S : Set F} (hbij : BijOn f K.space S) : K.space ≃ₜ S :=
   (hf.homeomorphImage hK hbij.injOn).trans (Homeomorph.setCongr hbij.image_eq)
-
-/-- The homeomorphism onto a prescribed target agrees with the original map.
-See M76 derivation 08. -/
-theorem AffineOnFaces.homeomorphOfBijOn_apply (hf : K.AffineOnFaces f)
-    (hK : K.faces.Finite) {S : Set F} (hbij : BijOn f K.space S) (x : K.space) :
-    (hf.homeomorphOfBijOn hK hbij x : F) = f x := rfl
 
 end Geometry.SimplicialComplex
 
@@ -1786,7 +1286,7 @@ end
 -- Source: PoincareMT/Proofs/M76/Mathlib/RadialStar.lean
 section
 
-/-!
+/-
 # Central projection of the link of a straight star
 
 The simplicial intersection law makes radial projection injective on the
@@ -1802,156 +1302,6 @@ namespace Geometry.SimplicialComplex
 variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [DecidableEq E]
   {K : SimplicialComplex ℝ E}
 
-/-- Position vectors of a face in the link of zero are linearly
-independent. See Cairns p. 802 and M76 derivation 16. -/
-theorem linearIndependent_of_mem_link_zero {s : Finset E} (hs : s ∈ (K.link 0).faces) :
-    LinearIndependent ℝ ((↑) : s → E) := by
-  have hnonzero : ∀ v ∈ (s : Set E), v ≠ (0 : E) := fun v hv h => hs.2.1 (h ▸ hv)
-  have h := (linearIndependent_set_iff_affineIndependent_vadd_union_singleton
-    ℝ hnonzero (0 : E)).mpr
-  apply h
-  let f : ↥({(0 : E)} ∪ (fun v : E => v +ᵥ (0 : E)) '' (s : Set E)) →
-      ↥(insert (0 : E) s) := fun v => ⟨v.val, by simpa [vadd_eq_add] using v.property⟩
-  exact (K.indep hs.2.2).comp_embedding
-    ⟨f, fun x y hxy => Subtype.ext
-      (congrArg (fun z : ↥(insert (0 : E) s) => (z : E)) hxy)⟩
-
-/-- The link of zero does not contain zero. See M76 derivation 16. -/
-theorem zero_notMem_link_space (K : SimplicialComplex ℝ E) : (0 : E) ∉ (K.link 0).space := by
-  intro hzero
-  obtain ⟨s, hs, hx⟩ := mem_space_iff.mp hzero
-  exact (linearIndependent_of_mem_link_zero hs).zero_notMem_convexHull hx
-
-/-- If two link points have the same direction and the first is nearer
-the origin, the simplicial intersection law puts them in one common face.
-See M76 derivation 16. -/
-theorem eq_of_normalize_eq_of_norm_le_on_link {x y : E}
-    (hx : x ∈ (K.link 0).space) (hy : y ∈ (K.link 0).space)
-    (hxy : NormedSpace.normalize x = NormedSpace.normalize y) (hnorm : ‖x‖ ≤ ‖y‖) : x = y := by
-  obtain ⟨s, hs, hxs⟩ := mem_space_iff.mp hx
-  obtain ⟨t, ht, hyt⟩ := mem_space_iff.mp hy
-  have hy0 : y ≠ 0 := fun h =>
-    (linearIndependent_of_mem_link_zero ht).zero_notMem_convexHull (h ▸ hyt)
-  have hys : y ∈ convexHull ℝ ((insert 0 t : Finset E) : Set E) :=
-    convexHull_mono (by intro z hz; exact Finset.mem_insert_of_mem hz) hyt
-  have hratio : ‖x‖ / ‖y‖ ∈ Icc (0 : ℝ) 1 :=
-    ⟨div_nonneg (norm_nonneg _) (norm_nonneg _), (div_le_one (norm_pos_iff.mpr hy0)).mpr hnorm⟩
-  have hxeq : x = (‖x‖ / ‖y‖) • y := by
-    calc
-      x = ‖x‖ • NormedSpace.normalize x := (norm_smul_normalize x).symm
-      _ = ‖x‖ • NormedSpace.normalize y := by rw [hxy]
-      _ = (‖x‖ / ‖y‖) • y := by rw [NormedSpace.normalize, smul_smul, div_eq_mul_inv]
-  have hxcone : x ∈ convexHull ℝ ((insert 0 t : Finset E) : Set E) := by
-    rw [hxeq]
-    exact (convex_convexHull ℝ _).smul_mem_of_zero_mem
-      (subset_convexHull ℝ _ (Finset.mem_insert_self _ _)) hys hratio
-  have hinter := K.inter_subset_convexHull hs.1 ht.2.2 ⟨hxs, hxcone⟩
-  rw [Finset.coe_insert, Set.inter_insert_of_notMem hs.2.1] at hinter
-  have hxt : x ∈ convexHull ℝ (t : Set E) := convexHull_mono inter_subset_right hinter
-  exact (linearIndependent_of_mem_link_zero ht).injOn_normalize_convexHull hxt hyt hxy
-
-/-- Central projection is injective on the entire link, across different
-faces as well as within a face. See Cairns p. 802 and M76 derivation 16. -/
-theorem injOn_normalize_link (K : SimplicialComplex ℝ E) :
-    InjOn (NormedSpace.normalize : E → E) (K.link 0).space := by
-  intro x hx y hy hxy
-  rcases le_total ‖x‖ ‖y‖ with hle | hle
-  · exact eq_of_normalize_eq_of_norm_le_on_link hx hy hxy hle
-  · exact (eq_of_normalize_eq_of_norm_le_on_link hy hx hxy.symm hle).symm
-
-/-- A finite star's link is homeomorphic to its image under central
-projection. See Cairns p. 802 and M76 derivation 16. -/
-noncomputable def radialLinkHomeomorph (K : SimplicialComplex ℝ E) (hK : K.faces.Finite) :
-    (K.link 0).space ≃ₜ NormedSpace.normalize '' (K.link 0).space := by
-  letI : CompactSpace (K.link 0).space := isCompact_iff_compactSpace.mp
-    (isCompact_space_of_finite _ (finite_link_faces hK 0))
-  apply Continuous.homeoOfEquivCompactToT2
-    (f := Equiv.Set.imageOfInjOn _ _ (injOn_normalize_link K))
-  have hc : ContinuousOn (NormedSpace.normalize : E → E) (K.link 0).space := by
-    intro x hx
-    have hx0 : x ≠ 0 := fun h => zero_notMem_link_space K (by simpa only [h] using hx)
-    exact (continuousAt_normalize_of_ne_zero hx0).continuousWithinAt
-  exact hc.domRestrict.subtype_mk _
-
-/-- The link homeomorphism is the geometric central projection.
-See M76 derivation 16. -/
-theorem radialLinkHomeomorph_apply (K : SimplicialComplex ℝ E) (hK : K.faces.Finite)
-    (x : (K.link 0).space) :
-    (K.radialLinkHomeomorph hK x : E) = NormedSpace.normalize x.val := rfl
-
-/-- Every nonzero point of the closed star lies on a segment from zero
-to a link point, with strictly positive parameter. See Cairns p. 802 and
-M76 derivation 16. -/
-theorem exists_linkPoint_smul {x : E} (hx : x ∈ (K.closedStar 0).space) (hx0 : x ≠ 0) :
-    ∃ y ∈ (K.link 0).space, ∃ r ∈ Ioc (0 : ℝ) 1, x = r • y := by
-  obtain ⟨s, hs, hxs⟩ := mem_space_iff.mp hx
-  have hu : (s.erase 0).Nonempty := by
-    apply Finset.nonempty_iff_ne_empty.mpr
-    intro he
-    rcases (Finset.erase_eq_empty_iff s 0).mp he with he | he
-    · simp [he] at hxs
-    · exact hx0 (by simpa [he] using hxs)
-  have hulink : s.erase 0 ∈ (K.link 0).faces :=
-    ⟨K.down_closed hs.1 (Finset.erase_subset _ _) hu, Finset.notMem_erase _ _,
-      K.down_closed hs.2 (Finset.insert_subset_insert _ (Finset.erase_subset _ _))
-        (Finset.insert_nonempty _ _)⟩
-  have hxcone : x ∈ convexHull ℝ ((insert 0 (s.erase 0) : Finset E) : Set E) :=
-    convexHull_mono (Finset.insert_erase_subset _ _) hxs
-  rw [Finset.coe_insert, convexHull_insert hu, mem_convexJoin] at hxcone
-  obtain ⟨p, hp, y, hy, a, b, ha, hb, hab, heq⟩ := hxcone
-  rw [mem_singleton_iff] at hp
-  subst p
-  simp only [smul_zero, zero_add] at heq
-  have hb0 : b ≠ 0 := by
-    intro hb0
-    rw [hb0, zero_smul] at heq
-    exact hx0 heq.symm
-  exact ⟨y, convexHull_subset_space hulink hy, b, ⟨lt_of_le_of_ne hb hb0.symm, by linarith⟩,
-    heq.symm⟩
-
-/-- A star containing a neighborhood of its center projects onto every
-unit direction. See Cairns p. 802 and M76 derivation 16. -/
-theorem normalize_image_link_eq_sphere (K : SimplicialComplex ℝ E)
-    (hzero : (0 : E) ∈ interior (K.closedStar 0).space) :
-    NormedSpace.normalize '' (K.link 0).space = Metric.sphere (0 : E) 1 := by
-  apply Subset.antisymm
-  · rintro _ ⟨x, hx, rfl⟩
-    rw [Metric.mem_sphere, dist_zero_right]
-    exact norm_normalize (fun h => zero_notMem_link_space K (by simpa only [h] using hx))
-  · intro z hz
-    have hznorm : ‖z‖ = 1 := by simpa [Metric.mem_sphere] using hz
-    have hz0 : z ≠ 0 := by intro h; simp [h] at hznorm
-    obtain ⟨r, hr, hball⟩ := Metric.mem_nhds_iff.mp (mem_interior_iff_mem_nhds.mp hzero)
-    have hx : (r / 2) • z ∈ (K.closedStar 0).space := by
-      apply hball
-      rw [Metric.mem_ball, dist_zero_right, norm_smul, Real.norm_of_nonneg (by positivity), hznorm,
-        mul_one]
-      linarith
-    have hx0 : (r / 2) • z ≠ 0 := smul_ne_zero (by positivity) hz0
-    obtain ⟨y, hy, c, hc, hcy⟩ := exists_linkPoint_smul hx hx0
-    refine ⟨y, hy, ?_⟩
-    calc
-      NormedSpace.normalize y = NormedSpace.normalize (c • y) :=
-        (normalize_smul_of_pos hc.1 y).symm
-      _ = NormedSpace.normalize ((r / 2) • z) := congrArg NormedSpace.normalize hcy.symm
-      _ = NormedSpace.normalize z := normalize_smul_of_pos (by positivity) z
-      _ = z := normalize_eq_self_of_norm_eq_one hznorm
-
-/-- The link of a finite straight star containing a neighborhood of its
-center is homeomorphic to the unit sphere by central projection.
-See Cairns p. 802 and M76 derivation 16. -/
-noncomputable def radialLinkSphereHomeomorph (K : SimplicialComplex ℝ E)
-    (hK : K.faces.Finite) (hzero : (0 : E) ∈ interior (K.closedStar 0).space) :
-    (K.link 0).space ≃ₜ Metric.sphere (0 : E) 1 :=
-  (K.radialLinkHomeomorph hK).trans (Homeomorph.setCongr (K.normalize_image_link_eq_sphere hzero))
-
-/-- The link-to-sphere homeomorphism is the central projection itself.
-See M76 derivation 16. -/
-theorem radialLinkSphereHomeomorph_apply (K : SimplicialComplex ℝ E)
-    (hK : K.faces.Finite) (hzero : (0 : E) ∈ interior (K.closedStar 0).space)
-    (x : (K.link 0).space) :
-    (K.radialLinkSphereHomeomorph hK hzero x : E) = NormedSpace.normalize x.val := rfl
-
 end Geometry.SimplicialComplex
 
 end
@@ -1959,7 +1309,7 @@ end
 -- Source: PoincareMT/Proofs/M76/Mathlib/RadialRescaling.lean
 section
 
-/-!
+/-
 # Positive radial rescaling of simplicial complexes
 
 For a complex with linearly independent faces and radially injective
@@ -2052,23 +1402,6 @@ def radialRescale (K : SimplicialComplex ℝ E)
     exact convexHull_mono (Set.image_inter_subset _ _ _)
       (radial_rescale_common_face hlin hinj r hr hs ht hz hzt rfl).2
 
-/-- The faces after radial rescaling are exactly the vertex images of
-the original faces. See Cairns p. 801 and M76 derivation 17. -/
-theorem radialRescale_faces (K : SimplicialComplex ℝ E)
-    (hlin : ∀ s ∈ K.faces, LinearIndependent ℝ ((↑) : s → E))
-    (hinj : InjOn (NormedSpace.normalize : E → E) K.space)
-    (r : E → ℝ) (hr : ∀ x ∈ K.vertices, 0 < r x) :
-    (K.radialRescale hlin hinj r hr).faces =
-      (fun s : Finset E => s.image (fun x => r x • x)) '' K.faces := rfl
-
-/-- A finite complex remains finite after radial rescaling.
-See Cairns Lemma 5.3 and M76 derivation 17. -/
-theorem finite_radialRescale_faces (hK : K.faces.Finite)
-    (hlin : ∀ s ∈ K.faces, LinearIndependent ℝ ((↑) : s → E))
-    (hinj : InjOn (NormedSpace.normalize : E → E) K.space)
-    (r : E → ℝ) (hr : ∀ x ∈ K.vertices, 0 < r x) :
-    (K.radialRescale hlin hinj r hr).faces.Finite := hK.image _
-
 /-- The rescaled vertices retain linear independence on each face.
 See Cairns p. 801 and M76 derivation 17. -/
 theorem linearIndependent_radialRescale_face
@@ -2095,31 +1428,6 @@ theorem injOn_normalize_radialRescale
   simp only [Finset.coe_image] at hzs hwt
   exact (radial_rescale_common_face hlin hinj r hr hs ht hzs hwt hzw).1
 
-/-- Positive vertex rescaling preserves the entire spherical carrier.
-See Cairns Lemma 5.3, pp. 801--802 and M76 derivation 17. -/
-theorem normalize_image_radialRescale_space
-    (hlin : ∀ s ∈ K.faces, LinearIndependent ℝ ((↑) : s → E))
-    (hinj : InjOn (NormedSpace.normalize : E → E) K.space)
-    (r : E → ℝ) (hr : ∀ x ∈ K.vertices, 0 < r x) :
-    NormedSpace.normalize '' (K.radialRescale hlin hinj r hr).space =
-      NormedSpace.normalize '' K.space := by
-  apply Subset.antisymm
-  · rintro _ ⟨z, hz, rfl⟩
-    obtain ⟨_, ⟨s, hs, rfl⟩, hzs⟩ := mem_space_iff.mp hz
-    rw [Finset.coe_image] at hzs
-    have h := normalize_image_convexHull_pos_smul (hlin s hs).zero_notMem_convexHull r
-      (fun x hx => hr x (face_subset_vertices hs hx))
-    obtain ⟨x, hx, he⟩ := h.subset ⟨z, hzs, rfl⟩
-    exact ⟨x, convexHull_subset_space hs hx, he⟩
-  · rintro _ ⟨x, hx, rfl⟩
-    obtain ⟨s, hs, hxs⟩ := mem_space_iff.mp hx
-    have h := normalize_image_convexHull_pos_smul (hlin s hs).zero_notMem_convexHull r
-      (fun x hx => hr x (face_subset_vertices hs hx))
-    obtain ⟨z, hz, he⟩ := h.symm.subset ⟨x, hxs, rfl⟩
-    refine ⟨z, convexHull_subset_space (K := K.radialRescale hlin hinj r hr)
-      (show s.image (fun x => r x • x) ∈ _ from ⟨s, hs, rfl⟩) ?_, he⟩
-    simpa only [Finset.coe_image] using hz
-
 end Geometry.SimplicialComplex
 
 end
@@ -2127,7 +1435,7 @@ end
 -- Source: PoincareMT/Proofs/M76/Mathlib/AffineInterpolation.lean
 section
 
-/-!
+/-
 # Continuous affine interpolation at independent points
 
 Prescribed values on an affinely independent set in a finite-dimensional
@@ -2169,7 +1477,7 @@ end
 -- Source: PoincareMT/Proofs/M76/Mathlib/AffineVertexExtension.lean
 section
 
-/-!
+/-
 # Extension and uniqueness of simplicial vertex maps
 
 Vertex values determine a face-affine map on its carrier. In a
@@ -2246,7 +1554,7 @@ end
 -- Source: PoincareMT/Proofs/M76/Mathlib/SimplicialHomeomorph.lean
 section
 
-/-!
+/-
 # Polyhedral homeomorphisms from inverse vertex maps
 
 Mutually inverse vertex maps preserving faces extend to mutually inverse
@@ -2336,7 +1644,7 @@ end
 -- Source: PoincareMT/Proofs/M76/Mathlib/RadialRescalingHomeomorph.lean
 section
 
-/-!
+/-
 # Piecewise affine homeomorphisms for radial vertex rescaling
 
 Positive vertex rescaling gives a face-preserving vertex bijection,
@@ -2367,73 +1675,7 @@ theorem injOn_pos_smul_vertices
 
 variable [DecidableEq E]
 
-/-- The rescaled complex has exactly the rescaled original vertices.
-See Cairns Lemma 5.3 and M76 derivation 17. -/
-theorem radialRescale_vertices
-    (hlin : ∀ s ∈ K.faces, LinearIndependent ℝ ((↑) : s → E))
-    (hinj : InjOn (NormedSpace.normalize : E → E) K.space)
-    (r : E → ℝ) (hr : ∀ x ∈ K.vertices, 0 < r x) :
-    (K.radialRescale hlin hinj r hr).vertices = (fun x => r x • x) '' K.vertices := by
-  ext y
-  constructor
-  · intro hy
-    obtain ⟨s, hs, he⟩ := hy
-    change s.image (fun x => r x • x) = {y} at he
-    have hyimage : y ∈ s.image (fun x => r x • x) := by rw [he]; simp
-    obtain ⟨x, hx, hxy⟩ := Finset.mem_image.mp hyimage
-    exact ⟨x, face_subset_vertices hs hx, hxy⟩
-  · rintro ⟨x, hx, rfl⟩
-    exact ⟨{x}, hx, by simp⟩
-
 variable [FiniteDimensional ℝ E]
-
-/-- Radial vertex rescaling extends to a carrier homeomorphism with
-affine formulas on every face in both directions. Positivity is required
-only on vertices. See Cairns Lemma 5.3 and M76 derivation 17. -/
-theorem exists_radialRescale_homeomorph (K : SimplicialComplex ℝ E)
-    (hK : K.faces.Finite)
-    (hlin : ∀ s ∈ K.faces, LinearIndependent ℝ ((↑) : s → E))
-    (hinj : InjOn (NormedSpace.normalize : E → E) K.space)
-    (r : E → ℝ) (hr : ∀ x ∈ K.vertices, 0 < r x) :
-    ∃ (f g : E → E) (e : K.space ≃ₜ (K.radialRescale hlin hinj r hr).space),
-      K.AffineOnFaces f ∧ (K.radialRescale hlin hinj r hr).AffineOnFaces g ∧
-      EqOn f (fun x => r x • x) K.vertices ∧
-      (∀ x : K.space, (e x : E) = f x) ∧
-      (∀ y : (K.radialRescale hlin hinj r hr).space, (e.symm y : E) = g y) := by
-  let v : E → E := fun x => r x • x
-  let w : E → E := Function.invFunOn v K.vertices
-  have hv := injOn_pos_smul_vertices hinj r hr
-  obtain ⟨f, g, e, hf, hg, hfv, _, hef, heg⟩ :=
-    K.exists_homeomorph_of_vertex_maps (K.radialRescale hlin hinj r hr) hK v w
-      (fun s hs => ⟨s.image v, ⟨s, hs, rfl⟩, by simp⟩)
-      (by
-        rintro _ ⟨s, hs, rfl⟩
-        refine ⟨s, hs, ?_⟩
-        rw [Finset.coe_image]
-        exact (hv.invFunOn_image (face_subset_vertices hs)).subset)
-      hv.leftInvOn_invFunOn
-      (by
-        rw [radialRescale_vertices]
-        exact (surjOn_image v K.vertices).rightInvOn_invFunOn)
-  exact ⟨f, g, e, hf, hg, hfv, hef, heg⟩
-
-/-- The preceding rescaling construction applies to the link of zero
-in any finite straight complex. See Cairns p. 802 and M76 derivation 17. -/
-theorem exists_link_radialRescale_homeomorph (K : SimplicialComplex ℝ E)
-    (hK : K.faces.Finite) (r : E → ℝ)
-    (hr : ∀ x ∈ (K.link 0).vertices, 0 < r x) :
-    ∃ (f g : E → E)
-      (e : (K.link 0).space ≃ₜ
-        ((K.link 0).radialRescale (fun _ hs => linearIndependent_of_mem_link_zero hs)
-          (injOn_normalize_link K) r hr).space),
-      (K.link 0).AffineOnFaces f ∧
-      ((K.link 0).radialRescale (fun _ hs => linearIndependent_of_mem_link_zero hs)
-        (injOn_normalize_link K) r hr).AffineOnFaces g ∧
-      EqOn f (fun x => r x • x) (K.link 0).vertices ∧
-      (∀ x : (K.link 0).space, (e x : E) = f x) ∧
-      (∀ y, (e.symm y : E) = g y) :=
-  (K.link 0).exists_radialRescale_homeomorph (finite_link_faces hK 0)
-    (fun _ hs => linearIndependent_of_mem_link_zero hs) (injOn_normalize_link K) r hr
 
 end Geometry.SimplicialComplex
 
@@ -2442,7 +1684,7 @@ end
 -- Source: PoincareMT/Proofs/M76/Mathlib/RadialEmbeddingSpace.lean
 section
 
-/-!
+/-
 # Radial embeddings in vertex coordinates
 
 A faithful geometric realization whose faces have independent position
@@ -2553,7 +1795,7 @@ end
 -- Source: PoincareMT/Proofs/M76/Mathlib/IndependentRealization.lean
 section
 
-/-!
+/-
 # General-position geometric realizations
 
 Independent position vectors realize every abstract simplicial complex
@@ -2578,49 +1820,6 @@ private theorem image_face_subset_range {A : AbstractSimplicialComplex ι}
   obtain ⟨s, _, rfl⟩ := ht
   simpa only [Finset.coe_image] using image_subset_range v s
 
-/-- The geometric realization whose vertices are an independent
-family, with exactly the prescribed labelled faces.
-See Cairns pp. 798--799 and M76 derivation 26. -/
-noncomputable def independentComplex (A : AbstractSimplicialComplex ι)
-    (hv : LinearIndependent ℝ v) : SimplicialComplex ℝ E := by
-  classical
-  refine { A.toPreAbstractSimplicialComplex.map v with
-    indep := fun hs => (hv.linearIndepOn_id.mono (image_face_subset_range hs)).affineIndependent
-    inter_subset_convexHull := ?_ }
-  intro s t hs ht
-  have hsub : ((s ∪ t : Finset E) : Set E) ⊆ range v := by
-    simpa only [Finset.coe_union] using
-      union_subset (image_face_subset_range hs) (image_face_subset_range ht)
-  exact ((hv.linearIndepOn_id.mono hsub).affineIndependent.convexHull_inter').symm.subset
-
-/-- Faces of the independent realization are precisely the labelled
-abstract faces. See Cairns p. 799 and M76 derivation 26. -/
-theorem independentComplex_faces (A : AbstractSimplicialComplex ι)
-    (hv : LinearIndependent ℝ v) :
-    (A.independentComplex hv).faces =
-      {t : Finset E | ∃ s ∈ A.faces, (t : Set E) = v '' (s : Set ι)} := by
-  classical
-  ext t
-  change (∃ s ∈ A.faces, s.image v = t) ↔ _
-  constructor
-  · rintro ⟨s, hs, rfl⟩
-    exact ⟨s, hs, Finset.coe_image⟩
-  · rintro ⟨s, hs, he⟩
-    exact ⟨s, hs, Finset.coe_injective (Finset.coe_image.trans he.symm)⟩
-
-/-- Every abstract complex has a faithful radial realization on any
-linearly independent assignment of position vectors.
-See Cairns pp. 798--799 and M76 derivation 26. -/
-theorem isRadialEmbedding_of_linearIndependent (A : AbstractSimplicialComplex ι)
-    (hv : LinearIndependent ℝ v) : A.IsRadialEmbedding v := by
-  classical
-  refine ⟨hv.injective, A.independentComplex hv, A.independentComplex_faces hv,
-    fun _ ht => hv.linearIndepOn_id.mono (image_face_subset_range ht), ?_⟩
-  apply hv.linearIndepOn_id.injOn_normalize_convexHull.mono
-  intro x hx
-  obtain ⟨s, hs, hxs⟩ := SimplicialComplex.mem_space_iff.mp hx
-  exact convexHull_mono (image_face_subset_range hs) hxs
-
 end AbstractSimplicialComplex
 
 end
@@ -2628,7 +1827,7 @@ end
 -- Source: PoincareMT/Proofs/M76/Mathlib/ConeSimplex.lean
 section
 
-/-!
+/-
 # Simplices coned to the origin
 
 Independent position vectors give an affinely independent simplex after
@@ -2679,20 +1878,12 @@ theorem exists_pos_smul_of_mem_convexHull_insert_zero {s : Set E} {x : E}
     exact hx0 heq.symm
   exact ⟨y, hy, b, ⟨lt_of_le_of_ne hb hb0.symm, by linarith⟩, heq.symm⟩
 
-/-- The segment from zero to a base-hull point lies in the coned hull.
-See Cairns pp. 799, 802 and M76 derivation 19. -/
-theorem smul_mem_convexHull_insert_zero {s : Set E} {x : E} (hx : x ∈ convexHull ℝ s)
-    {r : ℝ} (hr : r ∈ Icc (0 : ℝ) 1) : r • x ∈ convexHull ℝ (insert (0 : E) s) :=
-  (convex_convexHull ℝ _).smul_mem_of_zero_mem
-    (subset_convexHull ℝ _ (Set.mem_insert _ _))
-    (convexHull_mono (Set.subset_insert _ _) hx) hr
-
 end
 
 -- Source: PoincareMT/Proofs/M76/Mathlib/SimplicialCone.lean
 section
 
-/-!
+/-
 # Geometric cones on radial simplicial complexes
 
 Adjoining the origin to every face of a radially embedded complex gives
@@ -2812,14 +2003,6 @@ def coneAtZero (K : SimplicialComplex ℝ E)
           (Finset.nonempty_iff_ne_empty.mpr he)
   inter_subset_convexHull hs ht := cone_faces_inter_subset hlin hinj hs.2 ht.2
 
-/-- Face membership in the geometric cone is given by deleting its
-center. See Cairns p. 799 and M76 derivation 19. -/
-theorem mem_coneAtZero_faces
-    (hlin : ∀ s ∈ K.faces, LinearIndependent ℝ ((↑) : s → E))
-    (hinj : InjOn (NormedSpace.normalize : E → E) K.space) (s : Finset E) :
-    s ∈ (K.coneAtZero hlin hinj).faces ↔
-      s.Nonempty ∧ (s.erase 0 = ∅ ∨ s.erase 0 ∈ K.faces) := Iff.rfl
-
 /-- The cone contains its center, even for an empty base complex.
 See Cairns p. 799 and M76 derivation 19. -/
 theorem zero_mem_coneAtZero_vertices
@@ -2838,34 +2021,6 @@ theorem le_coneAtZero
     (hlin s hs).zero_notMem_convexHull (subset_convexHull ℝ _ h)
   exact ⟨K.nonempty_of_mem_faces hs, Or.inr (by rwa [Finset.erase_eq_of_notMem hs0])⟩
 
-/-- The link of the cone center is exactly the original complex.
-See Cairns p. 802 and M76 derivation 19. -/
-theorem link_coneAtZero
-    (hlin : ∀ s ∈ K.faces, LinearIndependent ℝ ((↑) : s → E))
-    (hinj : InjOn (NormedSpace.normalize : E → E) K.space) :
-    (K.coneAtZero hlin hinj).link 0 = K := by
-  ext s
-  constructor
-  · intro hs
-    have hbase := hs.1.2
-    rw [Finset.erase_eq_of_notMem hs.2.1] at hbase
-    exact hbase.resolve_left hs.1.1.ne_empty
-  · intro hs
-    have hs0 : (0 : E) ∉ s := fun h =>
-      (hlin s hs).zero_notMem_convexHull (subset_convexHull ℝ _ h)
-    exact ⟨le_coneAtZero hlin hinj hs, hs0, Finset.insert_nonempty _ _,
-      Or.inr (by rwa [Finset.erase_insert hs0])⟩
-
-/-- Every face of a geometric cone belongs to the closed star of its
-center. See Cairns p. 799 and M76 derivation 19. -/
-theorem closedStar_coneAtZero
-    (hlin : ∀ s ∈ K.faces, LinearIndependent ℝ ((↑) : s → E))
-    (hinj : InjOn (NormedSpace.normalize : E → E) K.space) :
-    (K.coneAtZero hlin hinj).closedStar 0 = K.coneAtZero hlin hinj := by
-  ext s
-  refine ⟨fun hs => hs.1, fun hs => ⟨hs, Finset.insert_nonempty _ _, ?_⟩⟩
-  simpa only [Finset.erase_insert_eq_erase] using hs.2
-
 end Geometry.SimplicialComplex
 
 end
@@ -2873,7 +2028,7 @@ end
 -- Source: PoincareMT/Proofs/M76/Mathlib/ConicalStar.lean
 section
 
-/-!
+/-
 # Finite cones and reconstruction of closed stars
 
 A geometric cone has precisely its base vertices and its center, remains
@@ -2939,37 +2094,6 @@ theorem finite_coneAtZero_faces (hK : K.faces.Finite)
     · exact Or.inr ⟨s.erase 0, hface, Finset.insert_erase hs0⟩
     · exact Or.inl (by simpa only [Finset.erase_eq_of_notMem hs0] using hface)
 
-/-- A closed star of an actual vertex is exactly the cone on its link.
-The vertex hypothesis includes the isolated-center case. See Cairns
-pp. 799, 802 and M76 derivation 19. -/
-theorem coneAtZero_link_eq_closedStar (K : SimplicialComplex ℝ E)
-    (hzero : (0 : E) ∈ K.vertices) :
-    (K.link 0).coneAtZero (fun _ hs => linearIndependent_of_mem_link_zero hs)
-      (injOn_normalize_link K) = K.closedStar 0 := by
-  ext s
-  constructor
-  · intro hs
-    rcases hs.2 with he | hlink
-    · rcases (Finset.erase_eq_empty_iff s 0).mp he with he | he
-      · exact (hs.1.ne_empty he).elim
-      · subst s
-        refine ⟨hzero, ?_⟩
-        rw [Finset.insert_eq_of_mem (Finset.mem_singleton_self (0 : E))]
-        exact hzero
-    · have hsubset : s ⊆ insert (0 : E) (s.erase 0) := Finset.insert_erase_subset _ _
-      refine ⟨K.down_closed hlink.2.2 hsubset hs.1, ?_⟩
-      exact K.down_closed hlink.2.2
-        ((Finset.insert_subset_insert 0 hsubset).trans (by simp)) (Finset.insert_nonempty _ _)
-  · intro hs
-    refine ⟨K.nonempty_of_mem_faces hs.1, ?_⟩
-    by_cases he : s.erase 0 = ∅
-    · exact Or.inl he
-    · right
-      exact ⟨K.down_closed hs.1 (Finset.erase_subset _ _) (Finset.nonempty_iff_ne_empty.mpr he),
-        Finset.notMem_erase _ _,
-        K.down_closed hs.2 (Finset.insert_subset_insert 0 (Finset.erase_subset _ _))
-          (Finset.insert_nonempty _ _)⟩
-
 end Geometry.SimplicialComplex
 
 end
@@ -2977,7 +2101,7 @@ end
 -- Source: PoincareMT/Proofs/M76/Mathlib/ConicalVertexMaps.lean
 section
 
-/-!
+/-
 # Extending simplicial vertex maps over cones
 
 Inverse face-preserving vertex maps fixing zero induce piecewise affine
@@ -3024,42 +2148,6 @@ theorem coneAtZero_face_images
 
 variable [FiniteDimensional ℝ E] [FiniteDimensional ℝ F]
 
-/-- Inverse vertex maps preserving base faces and fixing zero induce a
-PL homeomorphism of the cones. See Cairns pp. 799, 801--802 and
-M76 derivation 20. -/
-theorem exists_cone_homeomorph_of_vertex_maps (K : SimplicialComplex ℝ E)
-    (L : SimplicialComplex ℝ F) (hK : K.faces.Finite)
-    (hlinK : ∀ s ∈ K.faces, LinearIndependent ℝ ((↑) : s → E))
-    (hinjK : InjOn (NormedSpace.normalize : E → E) K.space)
-    (hlinL : ∀ s ∈ L.faces, LinearIndependent ℝ ((↑) : s → F))
-    (hinjL : InjOn (NormedSpace.normalize : F → F) L.space)
-    (v : E → F) (w : F → E) (hv0 : v 0 = 0) (hw0 : w 0 = 0)
-    (hv : ∀ s ∈ K.faces, ∃ t ∈ L.faces, v '' (s : Set E) ⊆ (t : Set F))
-    (hw : ∀ t ∈ L.faces, ∃ s ∈ K.faces, w '' (t : Set F) ⊆ (s : Set E))
-    (hleft : LeftInvOn w v K.vertices) (hright : RightInvOn w v L.vertices) :
-    ∃ (f : E → F) (g : F → E)
-      (e : (K.coneAtZero hlinK hinjK).space ≃ₜ (L.coneAtZero hlinL hinjL).space),
-      (K.coneAtZero hlinK hinjK).AffineOnFaces f ∧
-      (L.coneAtZero hlinL hinjL).AffineOnFaces g ∧
-      EqOn f v (K.coneAtZero hlinK hinjK).vertices ∧
-      EqOn g w (L.coneAtZero hlinL hinjL).vertices ∧
-      (∀ x : (K.coneAtZero hlinK hinjK).space, (e x : F) = f x) ∧
-      (∀ y : (L.coneAtZero hlinL hinjL).space, (e.symm y : E) = g y) := by
-  apply (K.coneAtZero hlinK hinjK).exists_homeomorph_of_vertex_maps
-    (L.coneAtZero hlinL hinjL) (finite_coneAtZero_faces hK hlinK hinjK) v w
-    (coneAtZero_face_images hlinK hinjK hlinL hinjL v hv0 hv)
-    (coneAtZero_face_images hlinL hinjL hlinK hinjK w hw0 hw)
-  · intro x hx
-    rw [coneAtZero_vertices] at hx
-    rcases hx with hx | hx
-    · rw [hx, hv0, hw0]
-    · exact hleft hx
-  · intro y hy
-    rw [coneAtZero_vertices] at hy
-    rcases hy with hy | hy
-    · rw [hy, hw0, hv0]
-    · exact hright hy
-
 end Geometry.SimplicialComplex
 
 end
@@ -3067,7 +2155,7 @@ end
 -- Source: PoincareMT/Proofs/M76/Mathlib/ConicalLinearProjection.lean
 section
 
-/-!
+/-
 # Linear projections realizing conical homeomorphisms
 
 A linear map inducing a faithful correspondence of radial link faces
@@ -3085,103 +2173,7 @@ variable {E F : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [DecidableEq E
   [NormedAddCommGroup F] [NormedSpace ℝ F] [DecidableEq F]
   {K : SimplicialComplex ℝ E} {L : SimplicialComplex ℝ F}
 
-omit [DecidableEq E] in
-/-- Exact images of all faces give the exact image of the vertex set.
-See Cairns p. 799 and M76 derivation 26. -/
-theorem vertices_image_of_faces {v : E → F}
-    (hfaces : L.faces = (fun s : Finset E => s.image v) '' K.faces) :
-    L.vertices = v '' K.vertices := by
-  ext y
-  constructor
-  · intro hy
-    change {y} ∈ L.faces at hy
-    rw [hfaces] at hy
-    obtain ⟨s, hs, he⟩ := hy
-    dsimp only at he
-    have hmem : y ∈ s.image v := by rw [he]; simp
-    obtain ⟨x, hx, hxy⟩ := Finset.mem_image.mp hmem
-    exact ⟨x, K.down_closed hs (Finset.singleton_subset_iff.mpr hx)
-      (Finset.singleton_nonempty _), hxy⟩
-  · rintro ⟨x, hx, rfl⟩
-    change {v x} ∈ L.faces
-    rw [hfaces]
-    exact ⟨{x}, hx, by simp⟩
-
 variable [FiniteDimensional ℝ E] [FiniteDimensional ℝ F]
-
-/-- A linear map with faithful radial face images is a homeomorphism
-on the full cone, with a face-affine inverse. The forward map is the
-given linear projection itself. See Cairns p. 799 and M76 derivation 26. -/
-theorem exists_cone_homeomorph_of_linear_map (K : SimplicialComplex ℝ E)
-    (L : SimplicialComplex ℝ F) (hK : K.faces.Finite)
-    (hlinK : ∀ s ∈ K.faces, LinearIndependent ℝ ((↑) : s → E))
-    (hinjK : InjOn (NormedSpace.normalize : E → E) K.space)
-    (hlinL : ∀ s ∈ L.faces, LinearIndependent ℝ ((↑) : s → F))
-    (hinjL : InjOn (NormedSpace.normalize : F → F) L.space)
-    (Q : E →L[ℝ] F) (hQ : InjOn Q K.vertices)
-    (hfaces : L.faces = (fun s : Finset E => s.image Q) '' K.faces) :
-    ∃ (g : F → E)
-      (e : (K.coneAtZero hlinK hinjK).space ≃ₜ (L.coneAtZero hlinL hinjL).space),
-      (L.coneAtZero hlinL hinjL).AffineOnFaces g ∧
-      (∀ x : (K.coneAtZero hlinK hinjK).space, (e x : F) = Q x) ∧
-      (∀ y : (L.coneAtZero hlinL hinjL).space, (e.symm y : E) = g y) := by
-  let w : F → E := fun y => if y = 0 then 0 else Function.invFunOn Q K.vertices y
-  have hvertices := vertices_image_of_faces hfaces
-  have hleft : LeftInvOn w Q K.vertices := by
-    intro x hx
-    have hvx : Q x ∈ L.vertices := hvertices ▸ mem_image_of_mem Q hx
-    have hne : Q x ≠ 0 := by
-      intro he
-      apply (hlinL {Q x} hvx).zero_notMem_convexHull
-      simp [he]
-    dsimp only [w]
-    rw [if_neg hne]
-    exact hQ.leftInvOn_invFunOn hx
-  have hvfaces : ∀ s ∈ K.faces, ∃ t ∈ L.faces,
-      Q '' (s : Set E) ⊆ (t : Set F) := by
-    intro s hs
-    exact ⟨s.image Q, hfaces ▸ mem_image_of_mem _ hs, by simp⟩
-  have hwfaces : ∀ t ∈ L.faces, ∃ s ∈ K.faces,
-      w '' (t : Set F) ⊆ (s : Set E) := by
-    intro t ht
-    rw [hfaces] at ht
-    obtain ⟨s, hs, rfl⟩ := ht
-    refine ⟨s, hs, ?_⟩
-    rw [Finset.coe_image]
-    rintro _ ⟨_, ⟨x, hx, rfl⟩, rfl⟩
-    rw [hleft (K.down_closed hs (Finset.singleton_subset_iff.mpr hx)
-      (Finset.singleton_nonempty _))]
-    exact hx
-  have hright : RightInvOn w Q L.vertices := by
-    intro y hy
-    rw [hvertices] at hy
-    obtain ⟨x, hx, rfl⟩ := hy
-    rw [hleft hx]
-  obtain ⟨f, g, e, hf, hg, hfv, _, hef, heg⟩ :=
-    K.exists_cone_homeomorph_of_vertex_maps L hK hlinK hinjK hlinL hinjL
-      Q w (map_zero Q) (by simp [w]) hvfaces hwfaces hleft hright
-  have hfQ : EqOn f Q (K.coneAtZero hlinK hinjK).space :=
-    hf.eqOn_of_eqOn_vertices
-      ((K.coneAtZero hlinK hinjK).affineOnFaces_affine Q.toContinuousAffineMap) hfv
-  exact ⟨g, e, hg, fun x => (hef x).trans (hfQ x.property), heg⟩
-
-/-- The same ambient linear map is injective on the source cone.
-See Cairns p. 799 and M76 derivation 26. -/
-theorem linear_injOn_cone_of_face_images (K : SimplicialComplex ℝ E)
-    (L : SimplicialComplex ℝ F) (hK : K.faces.Finite)
-    (hlinK : ∀ s ∈ K.faces, LinearIndependent ℝ ((↑) : s → E))
-    (hinjK : InjOn (NormedSpace.normalize : E → E) K.space)
-    (hlinL : ∀ s ∈ L.faces, LinearIndependent ℝ ((↑) : s → F))
-    (hinjL : InjOn (NormedSpace.normalize : F → F) L.space)
-    (Q : E →L[ℝ] F) (hQ : InjOn Q K.vertices)
-    (hfaces : L.faces = (fun s : Finset E => s.image Q) '' K.faces) :
-    InjOn Q (K.coneAtZero hlinK hinjK).space := by
-  obtain ⟨_, e, _, he, _⟩ := K.exists_cone_homeomorph_of_linear_map L hK
-    hlinK hinjK hlinL hinjL Q hQ hfaces
-  intro x hx y hy hxy
-  have hexy : e ⟨x, hx⟩ = e ⟨y, hy⟩ :=
-    Subtype.ext ((he ⟨x, hx⟩).trans (hxy.trans (he ⟨y, hy⟩).symm))
-  exact congrArg Subtype.val (e.injective hexy)
 
 end Geometry.SimplicialComplex
 
@@ -3190,7 +2182,7 @@ end
 -- Source: PoincareMT/Proofs/M76/Mathlib/RadialRescalingHomotopy.lean
 section
 
-/-!
+/-
 # A continuous PL deformation for radial vertex rescaling
 
 Linear interpolation between the identity and a positive radial vertex
@@ -3230,85 +2222,6 @@ theorem radial_interpolation_pos {r t : ℝ} (hr : 0 < r) (ht : t ∈ Icc (0 : �
 
 variable [DecidableEq E] [FiniteDimensional ℝ E] {f : E → E}
 
-/-- At each time, the explicit interpolation is the homeomorphism
-onto the complex with interpolated vertex radii. The inverse remains
-affine on every target face. See Cairns Lemma 5.3 and M76 derivation 17. -/
-theorem exists_radial_interpolation_homeomorph
-    (hK : K.faces.Finite)
-    (hlin : ∀ s ∈ K.faces, LinearIndependent ℝ ((↑) : s → E))
-    (hinj : InjOn (NormedSpace.normalize : E → E) K.space)
-    (r : E → ℝ) (hr : ∀ x ∈ K.vertices, 0 < r x)
-    (hf : K.AffineOnFaces f) (hfv : EqOn f (fun x => r x • x) K.vertices)
-    {t : ℝ} (ht : t ∈ Icc (0 : ℝ) 1) :
-    ∃ (g : E → E)
-      (e : K.space ≃ₜ
-        (K.radialRescale hlin hinj (fun x => 1 - t + t * r x)
-          (fun x hx => radial_interpolation_pos (hr x hx) ht)).space),
-      (K.radialRescale hlin hinj (fun x => 1 - t + t * r x)
-        (fun x hx => radial_interpolation_pos (hr x hx) ht)).AffineOnFaces g ∧
-      (∀ x : K.space, (e x : E) = (1 - t) • (x : E) + t • f x) ∧
-      (∀ y, (e.symm y : E) = g y) := by
-  obtain ⟨F, g, e, hF, hg, hFv, heF, heg⟩ :=
-    K.exists_radialRescale_homeomorph hK hlin hinj (fun x => 1 - t + t * r x)
-      (fun x hx => radial_interpolation_pos (hr x hx) ht)
-  have hinterp := (K.affineOnFaces_affine (ContinuousAffineMap.id ℝ E)).interpolate hf t
-  have heq : EqOn F (fun x => (1 - t) • x + t • f x) K.space :=
-    hF.eqOn_of_eqOn_vertices hinterp (fun x hx => by
-      simp only [hFv hx, hfv hx, add_smul, mul_smul])
-  exact ⟨g, e, hg, fun x => (heF x).trans (heq x.property), heg⟩
-
-/-- The explicit radial vertex interpolation is a homotopy through
-embeddings affine on the fixed source faces. See Cairns Lemma 5.3,
-pp. 801--802 and M76 derivation 17. -/
-noncomputable def radialRescaleHomotopy
-    (hK : K.faces.Finite)
-    (hlin : ∀ s ∈ K.faces, LinearIndependent ℝ ((↑) : s → E))
-    (hinj : InjOn (NormedSpace.normalize : E → E) K.space)
-    (r : E → ℝ) (hr : ∀ x ∈ K.vertices, 0 < r x)
-    (hf : K.AffineOnFaces f) (hfv : EqOn f (fun x => r x • x) K.vertices) :
-    ContinuousMap.HomotopyWith
-      (⟨Subtype.val, continuous_subtype_val⟩ : C(K.space, E))
-      ⟨fun x => f x, (hf.continuousOn hK).domRestrict⟩
-      (fun F => Topology.IsEmbedding F ∧
-        ∃ g : E → E, K.AffineOnFaces g ∧ ∀ x : K.space, g x = F x) where
-  toFun tx := (1 - (tx.1 : ℝ)) • (tx.2 : E) + (tx.1 : ℝ) • f tx.2
-  continuous_toFun := by
-    have ht : Continuous (fun tx : I × K.space => (tx.1 : ℝ)) :=
-      continuous_subtype_val.comp continuous_fst
-    have hx : Continuous (fun tx : I × K.space => (tx.2 : E)) :=
-      continuous_subtype_val.comp continuous_snd
-    have hfx : Continuous (fun tx : I × K.space => f tx.2) :=
-      (hf.continuousOn hK).domRestrict.comp continuous_snd
-    exact ((continuous_const.sub ht).smul hx).add (ht.smul hfx)
-  map_zero_left x := by simp
-  map_one_left x := by
-    change (1 - (1 : ℝ)) • (x : E) + (1 : ℝ) • f x = f x
-    simp
-  prop' t := by
-    obtain ⟨g, e, _, he, _⟩ :=
-      exists_radial_interpolation_homeomorph hK hlin hinj r hr hf hfv t.property
-    refine ⟨?_, fun x => (1 - (t : ℝ)) • x + (t : ℝ) • f x,
-      (K.affineOnFaces_affine (ContinuousAffineMap.id ℝ E)).interpolate hf t, fun _ => rfl⟩
-    have h := (Topology.IsEmbedding.subtypeVal).comp e.isEmbedding
-    convert h using 1
-    ext x
-    exact (he x).symm
-
-/-- A vertex whose target radius is unchanged is fixed for the whole
-radial interpolation. See Cairns p. 801 and M76 derivation 17. -/
-theorem radialRescaleHomotopy_fixed_vertex
-    (hK : K.faces.Finite)
-    (hlin : ∀ s ∈ K.faces, LinearIndependent ℝ ((↑) : s → E))
-    (hinj : InjOn (NormedSpace.normalize : E → E) K.space)
-    (r : E → ℝ) (hr : ∀ x ∈ K.vertices, 0 < r x)
-    (hf : K.AffineOnFaces f) (hfv : EqOn f (fun x => r x • x) K.vertices)
-    {x : E} (hx : x ∈ K.vertices) (hxr : r x = 1) (t : I) :
-    radialRescaleHomotopy hK hlin hinj r hr hf hfv (t, ⟨x, vertices_subset_space hx⟩) = x := by
-  change (1 - (t : ℝ)) • x + (t : ℝ) • f x = x
-  simp only [hfv hx, hxr, one_smul]
-  rw [← add_smul]
-  simp
-
 end Geometry.SimplicialComplex
 
 end
@@ -3316,7 +2229,7 @@ end
 -- Source: PoincareMT/Proofs/M76/Mathlib/RadialEmbeddingNormalization.lean
 section
 
-/-!
+/-
 # Normalization of radial embedding spaces
 
 The vertex-coordinate space of radial embeddings deforms onto its
@@ -3357,12 +2270,6 @@ theorem RadialEmbedding.continuous_normalized :
 See Cairns p. 801 and M76 derivation 18. -/
 theorem RadialEmbedding.norm_normalized (v : A.RadialEmbedding E) (i : ι) :
     ‖v.normalized.val i‖ = 1 := norm_normalize (v.property.ne_zero i)
-
-/-- Normalization fixes an embedding whose vertices are already unit
-vectors. See Cairns Lemma 5.3 and M76 derivation 18. -/
-theorem RadialEmbedding.normalized_eq_self (v : A.RadialEmbedding E)
-    (hv : ∀ i, ‖v.val i‖ = 1) : v.normalized = v :=
-  Subtype.ext (funext fun i => normalize_eq_self_of_norm_eq_one (hv i))
 
 /-- Move each vertex along its segment to the unit sphere. Positive
 radial scaling keeps the result in the radial embedding space.
@@ -3411,59 +2318,11 @@ See Cairns p. 801 and M76 derivation 18. -/
     NormedSpace.normalize (v.val i)
   simp
 
-/-- The entire deformation fixes the unit-vertex subspace.
-See Cairns Lemma 5.3 and M76 derivation 18. -/
-theorem RadialEmbedding.interpolate_eq_self (v : A.RadialEmbedding E)
-    (hv : ∀ i, ‖v.val i‖ = 1) (t : I) : v.interpolate t = v := by
-  apply Subtype.ext
-  funext i
-  change (1 - (t : ℝ)) • v.val i + (t : ℝ) • NormedSpace.normalize (v.val i) = v.val i
-  rw [normalize_eq_self_of_norm_eq_one (hv i), ← add_smul]
-  simp
-
-/-- The radial normalization as an actual homotopy of vertex spaces.
-See Cairns Lemma 5.3 and M76 derivation 18. -/
-noncomputable def radialNormalizationHomotopy (A : AbstractSimplicialComplex ι)
-    (E : Type*) [NormedAddCommGroup E] [NormedSpace ℝ E] :
-    ContinuousMap.Homotopy (ContinuousMap.id (A.RadialEmbedding E))
-      ⟨RadialEmbedding.normalized, RadialEmbedding.continuous_normalized⟩ where
-  toFun tv := tv.2.interpolate tv.1
-  continuous_toFun := RadialEmbedding.continuous_interpolate
-  map_zero_left v := v.interpolate_zero
-  map_one_left v := v.interpolate_one
-
 /-- The unit-vertex subspace, with its inherited vertex topology.
 See Cairns' normalized mapping space on p. 801 and M76 derivation 18. -/
 abbrev UnitRadialEmbedding (A : AbstractSimplicialComplex ι) (E : Type*)
     [NormedAddCommGroup E] [NormedSpace ℝ E] :=
   {v : A.RadialEmbedding E // ∀ i, ‖v.val i‖ = 1}
-
-/-- The full radial embedding space and its unit-vertex subspace are
-homotopy equivalent via normalization and inclusion. This precedes the
-coordinate-change quotient in Cairns Lemma 5.3; see M76 derivation 18. -/
-noncomputable def radialNormalizationHomotopyEquiv (A : AbstractSimplicialComplex ι)
-    (E : Type*) [NormedAddCommGroup E] [NormedSpace ℝ E] :
-    ContinuousMap.HomotopyEquiv (A.RadialEmbedding E) (A.UnitRadialEmbedding E) where
-  toFun := ⟨fun v => ⟨v.normalized, v.norm_normalized⟩,
-    RadialEmbedding.continuous_normalized.subtype_mk _⟩
-  invFun := ⟨Subtype.val, continuous_subtype_val⟩
-  left_inv := ⟨(radialNormalizationHomotopy A E).symm⟩
-  right_inv := by
-    have heq : (⟨fun v : A.RadialEmbedding E => ⟨v.normalized, v.norm_normalized⟩,
-        RadialEmbedding.continuous_normalized.subtype_mk _⟩ :
-          C(A.RadialEmbedding E, A.UnitRadialEmbedding E)).comp
-        ⟨Subtype.val, continuous_subtype_val⟩ = ContinuousMap.id (A.UnitRadialEmbedding E) := by
-      apply ContinuousMap.ext
-      intro v
-      exact Subtype.ext (v.val.normalized_eq_self v.property)
-    rw [heq]
-
-/-- Contractibility transfers exactly between a radial vertex space
-and its unit-vertex subspace. See Cairns pp. 801, 807 and M76 derivation 18. -/
-theorem contractible_radialEmbedding_iff (A : AbstractSimplicialComplex ι)
-    (E : Type*) [NormedAddCommGroup E] [NormedSpace ℝ E] :
-    ContractibleSpace (A.RadialEmbedding E) ↔ ContractibleSpace (A.UnitRadialEmbedding E) :=
-  (radialNormalizationHomotopyEquiv A E).contractibleSpace_iff
 
 end AbstractSimplicialComplex
 
@@ -3472,7 +2331,7 @@ end
 -- Source: PoincareMT/Proofs/M76/Mathlib/FixedRadialNormalization.lean
 section
 
-/-!
+/-
 # Radial normalization relative to prescribed unit vertices
 
 The radial deformation restricts to realizations fixing any chosen set
@@ -3510,24 +2369,12 @@ noncomputable def FixedRadialEmbedding.normalized (hw : ∀ i ∈ s, ‖w i‖ =
     change NormedSpace.normalize (v.val.val i) = w i
     rw [v.property hi, normalize_eq_self_of_norm_eq_one (hw i hi)]⟩
 
-/-- Forget the unit condition while preserving the prescribed values.
-See Cairns Lemma 5.3 and M76 derivation 24. -/
-def FixedUnitRadialEmbedding.toFixedRadial (v : A.FixedUnitRadialEmbedding s w) :
-    A.FixedRadialEmbedding s w := ⟨v.val.val, v.property⟩
-
 /-- Constrained vertex normalization is continuous in vertex topology.
 See Cairns p. 801 and M76 derivation 24. -/
 theorem FixedRadialEmbedding.continuous_normalized (hw : ∀ i ∈ s, ‖w i‖ = 1) :
     Continuous (FixedRadialEmbedding.normalized hw :
       A.FixedRadialEmbedding s w → A.FixedUnitRadialEmbedding s w) :=
   ((RadialEmbedding.continuous_normalized.comp continuous_subtype_val).subtype_mk _).subtype_mk _
-
-/-- Forgetting the unit condition is continuous.
-See Cairns p. 801 and M76 derivation 24. -/
-theorem FixedUnitRadialEmbedding.continuous_toFixedRadial :
-    Continuous (FixedUnitRadialEmbedding.toFixedRadial :
-      A.FixedUnitRadialEmbedding s w → A.FixedRadialEmbedding s w) :=
-  (continuous_subtype_val.comp continuous_subtype_val).subtype_mk _
 
 /-- The straight radial deformation preserves all prescribed unit
 vertices at every time. See Cairns Lemma 5.3 and M76 derivation 24. -/
@@ -3546,37 +2393,6 @@ theorem FixedRadialEmbedding.continuous_interpolate (hw : ∀ i ∈ s, ‖w i‖
   (RadialEmbedding.continuous_interpolate.comp
     (continuous_fst.prodMk (continuous_subtype_val.comp continuous_snd))).subtype_mk _
 
-/-- Radial normalization is a homotopy equivalence relative to any
-prescribed collection of unit vertices, including an empty collection.
-See Cairns Lemma 5.3 and M76 derivation 24. -/
-noncomputable def fixedRadialNormalizationHomotopyEquiv (A : AbstractSimplicialComplex ι)
-    (s : Set ι) (w : ι → E) (hw : ∀ i ∈ s, ‖w i‖ = 1) :
-    ContinuousMap.HomotopyEquiv (A.FixedRadialEmbedding s w) (A.FixedUnitRadialEmbedding s w) := by
-  let f : C(A.FixedRadialEmbedding s w, A.FixedUnitRadialEmbedding s w) :=
-    ⟨FixedRadialEmbedding.normalized hw, FixedRadialEmbedding.continuous_normalized hw⟩
-  let g : C(A.FixedUnitRadialEmbedding s w, A.FixedRadialEmbedding s w) :=
-    ⟨FixedUnitRadialEmbedding.toFixedRadial, FixedUnitRadialEmbedding.continuous_toFixedRadial⟩
-  let H : ContinuousMap.Homotopy (ContinuousMap.id (A.FixedRadialEmbedding s w)) (g.comp f) :=
-    { toFun := fun tv => tv.2.interpolate hw tv.1
-      continuous_toFun := FixedRadialEmbedding.continuous_interpolate hw
-      map_zero_left := fun v => Subtype.ext v.val.interpolate_zero
-      map_one_left := fun v => Subtype.ext v.val.interpolate_one }
-  refine ⟨f, g, ⟨H.symm⟩, ?_⟩
-  have heq : f.comp g = ContinuousMap.id (A.FixedUnitRadialEmbedding s w) := by
-    apply ContinuousMap.ext
-    intro v
-    exact Subtype.ext (Subtype.ext (v.val.val.normalized_eq_self v.val.property))
-  rw [heq]
-
-/-- Contractibility transfers between radial realizations with fixed
-unit coordinates and their unit-vertex subspace.
-See Cairns pp. 801, 807 and M76 derivation 24. -/
-theorem contractible_fixedRadialEmbedding_iff (A : AbstractSimplicialComplex ι)
-    (s : Set ι) (w : ι → E) (hw : ∀ i ∈ s, ‖w i‖ = 1) :
-    ContractibleSpace (A.FixedRadialEmbedding s w) ↔
-      ContractibleSpace (A.FixedUnitRadialEmbedding s w) :=
-  (fixedRadialNormalizationHomotopyEquiv A s w hw).contractibleSpace_iff
-
 end AbstractSimplicialComplex
 
 end
@@ -3584,7 +2400,7 @@ end
 -- Source: PoincareMT/Proofs/M76/Mathlib/BasisRadialProjection.lean
 section
 
-/-!
+/-
 # Radial realizations in ambient linear-map coordinates
 
 When the source vertices form a basis of their span, their radial
@@ -3610,38 +2426,6 @@ abbrev BasisRadialProjection (A : AbstractSimplicialComplex ι) (b : Module.Basi
     (F : Type*) [NormedAddCommGroup F] [NormedSpace ℝ F] :=
   {Q : E →L[ℝ] F // A.IsRadialEmbedding (fun i => Q (b i))}
 
-/-- Evaluation on the source vertex basis identifies the linear-map
-model with the actual radial vertex space.
-See Cairns p. 801 and M76 derivation 25. -/
-noncomputable def basisRadialProjectionHomeomorph (A : AbstractSimplicialComplex ι)
-    (b : Module.Basis ι ℝ E) (F : Type*) [NormedAddCommGroup F] [NormedSpace ℝ F] :
-    A.BasisRadialProjection b F ≃ₜ A.RadialEmbedding F :=
-  b.evaluationContinuousLinearEquiv.toHomeomorph.subtype (fun Q => by
-    change A.IsRadialEmbedding (fun i => Q (b i)) ↔
-      A.IsRadialEmbedding (b.evaluationContinuousLinearEquiv Q)
-    have he : b.evaluationContinuousLinearEquiv Q = fun i => Q (b i) :=
-      funext (b.evaluationContinuousLinearEquiv_apply Q)
-    rw [he])
-
-/-- The linear-map model with selected column values fixed.
-See Cairns p. 801 and M76 derivation 25. -/
-abbrev FixedBasisRadialProjection (A : AbstractSimplicialComplex ι) (b : Module.Basis ι ℝ E)
-    (s : Set ι) (w : ι → F) :=
-  {Q : A.BasisRadialProjection b F // EqOn (fun i => Q.val (b i)) w s}
-
-/-- Fixed source-basis columns correspond exactly to fixed vertex
-coordinates, with both subspace topologies unchanged.
-See Cairns p. 801 and M76 derivation 25. -/
-noncomputable def fixedBasisRadialProjectionHomeomorph (A : AbstractSimplicialComplex ι)
-    (b : Module.Basis ι ℝ E) (s : Set ι) (w : ι → F) :
-    A.FixedBasisRadialProjection b s w ≃ₜ A.FixedRadialEmbedding s w :=
-  (basisRadialProjectionHomeomorph A b F).subtype (fun Q => by
-    change EqOn (fun i => Q.val (b i)) w s ↔
-      EqOn (b.evaluationContinuousLinearEquiv Q.val) w s
-    have he : b.evaluationContinuousLinearEquiv Q.val = fun i => Q.val (b i) :=
-      funext (b.evaluationContinuousLinearEquiv_apply Q.val)
-    rw [he])
-
 end AbstractSimplicialComplex
 
 end
@@ -3649,7 +2433,7 @@ end
 -- Source: PoincareMT/Proofs/M76/Mathlib/RadialRealizationCones.lean
 section
 
-/-!
+/-
 # Geometric cones of labelled radial realizations
 
 The actual geometric complexes underlying faithful radial vertex data
@@ -3690,103 +2474,11 @@ theorem RadialEmbedding.complex_injOn_normalize (v : A.RadialEmbedding E) :
     InjOn (NormedSpace.normalize : E → E) v.complex.space :=
   v.property.2.choose_spec.2.2
 
-/-- Face images can equivalently be expressed as finite-set images.
-See Cairns p. 801 and M76 derivation 26. -/
-theorem RadialEmbedding.complex_faces_image [DecidableEq E] (v : A.RadialEmbedding E) :
-    v.complex.faces = (fun s : Finset ι => s.image v.val) '' A.faces := by
-  rw [v.complex_faces]
-  ext t
-  constructor
-  · rintro ⟨s, hs, he⟩
-    exact ⟨s, hs, Finset.coe_injective (Finset.coe_image.trans he.symm)⟩
-  · rintro ⟨s, hs, rfl⟩
-    exact ⟨s, hs, Finset.coe_image⟩
-
-/-- The realized vertices are exactly the labelled vertex range.
-See Cairns p. 801 and M76 derivation 26. -/
-theorem RadialEmbedding.complex_vertices (v : A.RadialEmbedding E) :
-    v.complex.vertices = range v.val := by
-  classical
-  ext y
-  change {y} ∈ v.complex.faces ↔ _
-  rw [v.complex_faces_image]
-  constructor
-  · rintro ⟨s, _, he⟩
-    dsimp only at he
-    have hy : y ∈ s.image v.val := by rw [he]; simp
-    obtain ⟨i, _, hi⟩ := Finset.mem_image.mp hy
-    exact ⟨i, hi⟩
-  · rintro ⟨i, rfl⟩
-    exact ⟨{i}, A.singleton_mem i, by simp⟩
-
-/-- Finite labels give a finite geometric complex.
-See Cairns pp. 799, 801 and M76 derivation 26. -/
-theorem RadialEmbedding.finite_complex_faces [Finite ι] (v : A.RadialEmbedding E) :
-    v.complex.faces.Finite := by
-  classical
-  let := Fintype.ofFinite ι
-  rw [v.complex_faces_image]
-  exact (Set.toFinite A.faces).image _
-
 /-- Cone the realized radial link to the origin.
 See Cairns pp. 799, 801 and M76 derivation 26. -/
 noncomputable def RadialEmbedding.cone (v : A.RadialEmbedding E) : SimplicialComplex ℝ E := by
   classical
   exact v.complex.coneAtZero v.complex_linearIndependent v.complex_injOn_normalize
-
-/-- A vertex-compatible linear map restricts to a PL homeomorphism of
-the two full cones. See Cairns p. 799 and M76 derivation 26. -/
-theorem RadialEmbedding.exists_cone_homeomorph_of_linearMap [Finite ι]
-    [FiniteDimensional ℝ E] [FiniteDimensional ℝ F]
-    (v : A.RadialEmbedding E) (w : A.RadialEmbedding F)
-    (Q : E →L[ℝ] F) (hQ : ∀ i, Q (v.val i) = w.val i) :
-    ∃ (g : F → E) (e : v.cone.space ≃ₜ w.cone.space),
-      w.cone.AffineOnFaces g ∧ (∀ x : v.cone.space, (e x : F) = Q x) ∧
-      (∀ y : w.cone.space, (e.symm y : E) = g y) := by
-  classical
-  apply v.complex.exists_cone_homeomorph_of_linear_map w.complex v.finite_complex_faces
-    v.complex_linearIndependent v.complex_injOn_normalize
-    w.complex_linearIndependent w.complex_injOn_normalize Q
-  · intro x hx y hy he
-    rw [v.complex_vertices] at hx hy
-    obtain ⟨i, rfl⟩ := hx
-    obtain ⟨j, rfl⟩ := hy
-    rw [hQ, hQ] at he
-    exact congrArg v.val (w.property.1 he)
-  · rw [v.complex_faces_image, w.complex_faces_image, Set.image_image]
-    congr 1
-    funext s
-    rw [Finset.image_image]
-    congr 1
-    exact funext hQ |>.symm
-
-/-- A vertex-compatible linear map is injective on the full cone.
-See Cairns p. 799 and M76 derivation 26. -/
-theorem RadialEmbedding.injOn_cone_of_linearMap [Finite ι]
-    [FiniteDimensional ℝ E] [FiniteDimensional ℝ F]
-    (v : A.RadialEmbedding E) (w : A.RadialEmbedding F)
-    (Q : E →L[ℝ] F) (hQ : ∀ i, Q (v.val i) = w.val i) : InjOn Q v.cone.space := by
-  obtain ⟨_, e, _, he, _⟩ := v.exists_cone_homeomorph_of_linearMap w Q hQ
-  intro x hx y hy hxy
-  have hexy : e ⟨x, hx⟩ = e ⟨y, hy⟩ :=
-    Subtype.ext ((he ⟨x, hx⟩).trans (hxy.trans (he ⟨y, hy⟩).symm))
-  exact congrArg Subtype.val (e.injective hexy)
-
-/-- A source basis is a faithful radial realization of any labelled
-complex on the same index type. See Cairns p. 799 and M76 derivation 26. -/
-noncomputable def basisRadialEmbedding (A : AbstractSimplicialComplex ι)
-    (b : Module.Basis ι ℝ E) : A.RadialEmbedding E :=
-  ⟨b, A.isRadialEmbedding_of_linearIndependent b.linearIndependent⟩
-
-/-- A point of the operator-coordinate model is geometrically
-injective on the cone of the source basis realization.
-See Cairns p. 799 and M76 derivation 26. -/
-theorem BasisRadialProjection.injOn_basisCone [Finite ι]
-    [FiniteDimensional ℝ F] {b : Module.Basis ι ℝ E}
-    (Q : A.BasisRadialProjection b F) : InjOn Q.val (A.basisRadialEmbedding b).cone.space := by
-  let := b.finiteDimensional_of_finite
-  exact (A.basisRadialEmbedding b).injOn_cone_of_linearMap
-    ⟨fun i => Q.val (b i), Q.property⟩ Q.val (fun _ => rfl)
 
 end AbstractSimplicialComplex
 
@@ -3795,7 +2487,7 @@ end
 -- Source: PoincareMT/Proofs/M76/Mathlib/RadialConeCarriers.lean
 section
 
-/-!
+/-
 # Labelled simplices in radial cone carriers
 
 The cone of a radial realization is the union of its labelled bounded
@@ -3811,47 +2503,6 @@ namespace AbstractSimplicialComplex
 variable {ι E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
   {A : AbstractSimplicialComplex ι}
 
-/-- The cone carrier is the union of the bounded labelled simplices
-obtained by adjoining zero. The extra empty label face accounts for
-the center when there are no vertices. See Cairns p. 799 and
-M76 derivation 27. -/
-theorem RadialEmbedding.cone_space (v : A.RadialEmbedding E) :
-    v.cone.space = ⋃ s ∈ insert ∅ A.faces,
-      convexHull ℝ (insert 0 (v.val '' (s : Set ι))) := by
-  classical
-  ext x
-  constructor
-  · intro hx
-    obtain ⟨t, ht, hxt⟩ := SimplicialComplex.mem_space_iff.mp hx
-    have ht' : t.Nonempty ∧ (t.erase 0 = ∅ ∨ t.erase 0 ∈ v.complex.faces) := ht
-    have hsub : (t : Set E) ⊆ insert 0 (t.erase 0 : Set E) := by
-      simpa only [Finset.coe_insert] using
-        (show (t : Set E) ⊆ (insert 0 (t.erase 0) : Finset E) from
-          Finset.insert_erase_subset _ _)
-    rcases ht'.2 with he | he
-    · refine mem_iUnion₂.mpr ⟨∅, mem_insert _ _, ?_⟩
-      have h := convexHull_mono hsub hxt
-      simpa only [he, Finset.coe_empty, Set.image_empty] using h
-    · rw [v.complex_faces] at he
-      obtain ⟨s, hs, hts⟩ := he
-      exact mem_iUnion₂.mpr ⟨s, mem_insert_of_mem _ hs,
-        convexHull_mono (hts ▸ hsub) hxt⟩
-  · intro hx
-    obtain ⟨s, hs, hxs⟩ := mem_iUnion₂.mp hx
-    rcases hs with rfl | hs
-    · have hx0 : x = 0 := by simpa using hxs
-      subst x
-      exact SimplicialComplex.vertices_subset_space
-        (SimplicialComplex.zero_mem_coneAtZero_vertices
-          v.complex_linearIndependent v.complex_injOn_normalize)
-    · have hface : s.image v.val ∈ v.complex.faces := by
-        rw [v.complex_faces_image]
-        exact mem_image_of_mem _ hs
-      have hcone := SimplicialComplex.insert_zero_mem_coneAtZero_faces
-        v.complex_linearIndependent v.complex_injOn_normalize hface
-      apply SimplicialComplex.convexHull_subset_space hcone
-      simpa only [Finset.coe_insert, Finset.coe_image] using hxs
-
 end AbstractSimplicialComplex
 
 end
@@ -3859,7 +2510,7 @@ end
 -- Source: PoincareMT/Proofs/M76/Mathlib/UniformSecantProjection.lean
 section
 
-/-!
+/-
 # Uniform secant bounds for general-position star projections
 
 A linear map injective on a finite union of basis cone simplices has
@@ -3877,50 +2528,6 @@ variable {ι E F : Type*} [Finite ι]
   [NormedAddCommGroup E] [NormedSpace ℝ E]
   [NormedAddCommGroup F] [NormedSpace ℝ F]
 
-/-- A projection injective on a union of bounded independent cone
-simplices has a uniform positive lower secant bound. No manifold or
-intersection-law premise is needed for this estimate.
-See Cairns p. 799 and M76 derivation 27. -/
-theorem exists_pos_secant_bound_of_injOn (b : Basis ι ℝ E)
-    (faces : Set (Finset ι)) (Q : E →L[ℝ] F)
-    (hQ : InjOn Q (⋃ s ∈ faces, convexHull ℝ (insert 0 (b '' (s : Set ι))))) :
-    ∃ c : ℝ, 0 < c ∧ ∀ x ∈ (⋃ s ∈ faces, convexHull ℝ (insert 0 (b '' (s : Set ι)))),
-      ∀ y ∈ (⋃ s ∈ faces, convexHull ℝ (insert 0 (b '' (s : Set ι)))),
-      c * ‖x - y‖ ≤ ‖Q x - Q y‖ := by
-  classical
-  let := Fintype.ofFinite ι
-  let := b.finiteDimensional_of_finite
-  let C : Set E := ⋃ s ∈ faces, ⋃ t ∈ faces, b.secantCone (s : Set ι) (t : Set ι)
-  have hclosed : IsClosed C :=
-    (Set.toFinite faces).isClosed_biUnion (fun s _ =>
-      (Set.toFinite faces).isClosed_biUnion (fun t _ => b.isClosed_secantCone s t))
-  have hsmul : ∀ x ∈ C, ∀ r : ℝ, 0 < r → r • x ∈ C := by
-    intro x hx r hr
-    obtain ⟨s, hs, hx⟩ := mem_iUnion₂.mp hx
-    obtain ⟨t, ht, hxt⟩ := mem_iUnion₂.mp hx
-    exact mem_iUnion₂.mpr ⟨s, hs, mem_iUnion₂.mpr
-      ⟨t, ht, b.smul_mem_secantCone hxt hr.le⟩⟩
-  have hker : ∀ x ∈ C, Q x = 0 → x = 0 := by
-    intro x hx he
-    obtain ⟨s, hs, hx⟩ := mem_iUnion₂.mp hx
-    obtain ⟨t, ht, hxt⟩ := mem_iUnion₂.mp hx
-    apply b.eq_zero_of_mem_secantCone_of_injOn Q (hQ.mono ?_) hxt he
-    exact union_subset (subset_iUnion₂_of_subset s hs Subset.rfl)
-      (subset_iUnion₂_of_subset t ht Subset.rfl)
-  obtain ⟨c, hc, hb⟩ := Q.exists_pos_norm_lower_bound_on_cone hclosed hsmul hker
-  refine ⟨c, hc, fun x hx y hy => ?_⟩
-  obtain ⟨s, hs, hxs⟩ := mem_iUnion₂.mp hx
-  obtain ⟨t, ht, hyt⟩ := mem_iUnion₂.mp hy
-  have hxc : x ∈ b.nonnegativeCone (s : Set ι) := by
-    rw [b.nonnegativeCone_eq_hull, ← ConvexCone.hull_convexHull]
-    exact ConvexCone.subset_hull hxs
-  have hyc : y ∈ b.nonnegativeCone (t : Set ι) := by
-    rw [b.nonnegativeCone_eq_hull, ← ConvexCone.hull_convexHull]
-    exact ConvexCone.subset_hull hyt
-  have hxy : x - y ∈ C := mem_iUnion₂.mpr ⟨s, hs, mem_iUnion₂.mpr ⟨t, ht,
-    (b.mem_secantCone_iff s t (x - y)).mpr ⟨x, hxc, y, hyc, rfl⟩⟩⟩
-  simpa only [map_sub] using hb (x - y) hxy
-
 end Module.Basis
 
 namespace AbstractSimplicialComplex
@@ -3930,18 +2537,6 @@ variable {ι E F : Type*} [Finite ι]
   [NormedAddCommGroup F] [NormedSpace ℝ F] [FiniteDimensional ℝ F]
   {A : AbstractSimplicialComplex ι} {b : Module.Basis ι ℝ E}
 
-/-- Every radial basis projection satisfies a uniform secant bound
-on its actual source star. This supplies the quantitative geometric
-part of Cairns' transversality condition, not merely injectivity of
-the vertex list. See Cairns p. 799 and M76 derivation 27. -/
-theorem BasisRadialProjection.exists_pos_secant_bound (Q : A.BasisRadialProjection b F) :
-    ∃ c : ℝ, 0 < c ∧ ∀ x ∈ (A.basisRadialEmbedding b).cone.space,
-      ∀ y ∈ (A.basisRadialEmbedding b).cone.space,
-      c * ‖x - y‖ ≤ ‖Q.val x - Q.val y‖ := by
-  have hQ := Q.injOn_basisCone
-  rw [RadialEmbedding.cone_space] at hQ ⊢
-  exact b.exists_pos_secant_bound_of_injOn (insert ∅ A.faces) Q.val hQ
-
 end AbstractSimplicialComplex
 
 end
@@ -3949,7 +2544,7 @@ end
 -- Source: PoincareMT/Proofs/M76/Mathlib/BasisProjectionConverse.lean
 section
 
-/-!
+/-
 # Geometric converse for radial basis projections
 
 Injectivity of a linear projection on the entire independent source
@@ -3966,108 +2561,6 @@ namespace AbstractSimplicialComplex
 variable {ι E F : Type*} [Finite ι] [NormedAddCommGroup E] [NormedSpace ℝ E]
   [NormedAddCommGroup F] [NormedSpace ℝ F]
 
-/-- A linear map embedding the full basis cone gives a faithful
-radial realization of the labelled link. Both face independence and
-radial injectivity follow from the geometric premise.
-See Cairns p. 799 and M76 derivation 29. -/
-theorem isRadialEmbedding_of_injOn_basisCone (A : AbstractSimplicialComplex ι)
-    (b : Module.Basis ι ℝ E) (Q : E →L[ℝ] F)
-    (hQ : InjOn Q (A.basisRadialEmbedding b).cone.space) :
-    A.IsRadialEmbedding (fun i => Q (b i)) := by
-  classical
-  let v := A.basisRadialEmbedding b
-  let K := v.complex
-  have hsimplex : ∀ s ∈ A.faces,
-      convexHull ℝ (insert 0 (b '' (s : Set ι))) ⊆ v.cone.space := by
-    intro s hs
-    rw [v.cone_space]
-    exact subset_iUnion₂_of_subset s (mem_insert_of_mem _ hs) Subset.rfl
-  have hbase : K.space ⊆ v.cone.space := by
-    intro x hx
-    obtain ⟨s, hs, hxs⟩ := SimplicialComplex.mem_space_iff.mp hx
-    exact SimplicialComplex.convexHull_subset_space
-      (SimplicialComplex.le_coneAtZero v.complex_linearIndependent v.complex_injOn_normalize hs) hxs
-  have hzero : (0 : E) ∈ v.cone.space :=
-    SimplicialComplex.vertices_subset_space
-      (SimplicialComplex.zero_mem_coneAtZero_vertices
-        v.complex_linearIndependent v.complex_injOn_normalize)
-  have hvertices : ∀ i, b i ∈ v.cone.space := by
-    intro i
-    apply hbase
-    apply SimplicialComplex.vertices_subset_space
-    rw [v.complex_vertices]
-    exact mem_range_self i
-  have hspan : ∀ t ∈ K.faces, InjOn Q (Submodule.span ℝ (t : Set E)) := by
-    intro t ht
-    rw [v.complex_faces] at ht
-    obtain ⟨s, hs, hts⟩ := ht
-    change (t : Set E) = b '' (s : Set ι) at hts
-    rw [hts]
-    exact b.injOn_span_of_injOn_simplex Q (hQ.mono (hsimplex s hs))
-  let L := K.linearImage v.complex_linearIndependent Q hspan (hQ.mono hbase)
-  have hfaces : L.faces = {t : Finset F |
-      ∃ s ∈ A.faces, (t : Set F) = (fun i => Q (b i)) '' (s : Set ι)} := by
-    rw [SimplicialComplex.linearImage_faces, v.complex_faces_image, Set.image_image]
-    ext t
-    constructor
-    · rintro ⟨s, hs, rfl⟩
-      exact ⟨s, hs, by simp only [Finset.coe_image, Set.image_image]; rfl⟩
-    · rintro ⟨s, hs, he⟩
-      refine ⟨s, hs, Finset.coe_injective ?_⟩
-      simpa only [Finset.coe_image, Set.image_image] using
-        (show (fun i => Q (v.val i)) '' (s : Set ι) = (t : Set F) from he.symm)
-  refine ⟨fun i j he => b.injective (hQ (hvertices i) (hvertices j) he), L, hfaces,
-    fun t ht => SimplicialComplex.linearIndependent_linearImage_face
-      v.complex_linearIndependent Q hspan (hQ.mono hbase) ht, ?_⟩
-  intro x hx y hy he
-  rw [SimplicialComplex.linearImage_space] at hx hy
-  obtain ⟨u, hu, rfl⟩ := hx
-  obtain ⟨w, hw, rfl⟩ := hy
-  obtain ⟨s', hs', hus⟩ := SimplicialComplex.mem_space_iff.mp hu
-  obtain ⟨t', ht', hwt⟩ := SimplicialComplex.mem_space_iff.mp hw
-  have hu0 : u ≠ 0 := fun he =>
-    (v.complex_linearIndependent s' hs').zero_notMem_convexHull (he ▸ hus)
-  have hw0 : w ≠ 0 := fun he =>
-    (v.complex_linearIndependent t' ht').zero_notMem_convexHull (he ▸ hwt)
-  have hQu : Q u ≠ 0 := fun he => hu0 (hQ (hbase hu) hzero (he.trans (map_zero Q).symm))
-  have hQw : Q w ≠ 0 := fun he => hw0 (hQ (hbase hw) hzero (he.trans (map_zero Q).symm))
-  rw [v.complex_faces] at hs' ht'
-  obtain ⟨s, hs, hss'⟩ := hs'
-  obtain ⟨t, ht, htt'⟩ := ht'
-  have huc : u ∈ b.nonnegativeCone (s : Set ι) := by
-    rw [b.nonnegativeCone_eq_hull, ← ConvexCone.hull_convexHull]
-    apply ConvexCone.subset_hull
-    exact convexHull_mono (subset_insert 0 (b '' (s : Set ι))) (hss' ▸ hus)
-  have hwc : w ∈ b.nonnegativeCone (t : Set ι) := by
-    rw [b.nonnegativeCone_eq_hull, ← ConvexCone.hull_convexHull]
-    apply ConvexCone.subset_hull
-    exact convexHull_mono (subset_insert 0 (b '' (t : Set ι))) (htt' ▸ hwt)
-  have hru : 0 < ‖Q u‖⁻¹ := inv_pos.mpr (norm_pos_iff.mpr hQu)
-  have hrw : 0 < ‖Q w‖⁻¹ := inv_pos.mpr (norm_pos_iff.mpr hQw)
-  have hdir : ‖Q u‖⁻¹ • u = ‖Q w‖⁻¹ • w := by
-    apply sub_eq_zero.mp
-    apply b.eq_zero_of_mem_secantCone_of_injOn (s := s) (t := t) Q
-      (hQ.mono (union_subset (hsimplex s hs) (hsimplex t ht)))
-    · exact (b.mem_secantCone_iff _ _ _).mpr
-        ⟨_, (b.nonnegativeCone s).smul_mem hru huc,
-          _, (b.nonnegativeCone t).smul_mem hrw hwc, rfl⟩
-    · simpa only [map_sub, map_smul, NormedSpace.normalize] using sub_eq_zero.mpr he
-  have hnorm : normalize u = normalize w := by
-    calc
-      normalize u = normalize (‖Q u‖⁻¹ • u) := (normalize_smul_of_pos hru u).symm
-      _ = normalize (‖Q w‖⁻¹ • w) := congrArg NormedSpace.normalize hdir
-      _ = normalize w := normalize_smul_of_pos hrw w
-  exact congrArg Q (v.complex_injOn_normalize hu hw hnorm)
-
-/-- Radial operator coordinates are equivalent to injective linear
-projections of the actual full source star.
-See Cairns pp. 799, 801 and M76 derivation 29. -/
-theorem isRadialEmbedding_iff_injOn_basisCone [FiniteDimensional ℝ F]
-    (A : AbstractSimplicialComplex ι) (b : Module.Basis ι ℝ E) (Q : E →L[ℝ] F) :
-    A.IsRadialEmbedding (fun i => Q (b i)) ↔ InjOn Q (A.basisRadialEmbedding b).cone.space :=
-  ⟨fun h => BasisRadialProjection.injOn_basisCone (⟨Q, h⟩ : A.BasisRadialProjection b F),
-    A.isRadialEmbedding_of_injOn_basisCone b Q⟩
-
 end AbstractSimplicialComplex
 
 end
@@ -4075,7 +2568,7 @@ end
 -- Source: PoincareMT/Proofs/M76/Mathlib/ComplementPlaneCoordinates.lean
 section
 
-/-!
+/-
 # Complementary planes and normalized projection coordinates
 
 Planes complementary to a fixed coordinate subspace are homeomorphic
@@ -4210,7 +2703,7 @@ end
 -- Source: PoincareMT/Proofs/M76/Mathlib/SecantTransversality.lean
 section
 
-/-!
+/-
 # Geometric secant transversality
 
 A plane is transverse to a set when all its secants have a uniform
@@ -4233,30 +2726,6 @@ See Cairns pp. 799--800 and M76 derivation 30. -/
 def IsSecantTransverse (K : Submodule ℝ E) (S : Set E) : Prop :=
   ∃ c : ℝ, 0 < c ∧ ∀ x ∈ S, ∀ y ∈ S,
     c * ‖x - y‖ ≤ ‖(x - y) - K.starProjection (x - y)‖
-
-/-- A positive lower projection bound implies the geometric secant
-condition for its kernel, including for a zero operator on a singleton.
-See Cairns p. 799 and M76 derivation 30. -/
-theorem isSecantTransverse_ker_of_lower_bound (Q : E →L[ℝ] F) {S : Set E}
-    {c : ℝ} (hc : 0 < c)
-    (hb : ∀ x ∈ S, ∀ y ∈ S, c * ‖x - y‖ ≤ ‖Q x - Q y‖) :
-    Q.ker.IsSecantTransverse S := by
-  have hden : 0 < ‖Q‖ + 1 := by positivity
-  refine ⟨c / (‖Q‖ + 1), div_pos hc hden, fun x hx y hy => ?_⟩
-  have hk : Q (Q.ker.starProjection (x - y)) = 0 :=
-    Q.ker.starProjection_apply_mem (x - y)
-  have hop : ‖Q x - Q y‖ ≤ ‖Q‖ * ‖(x - y) - Q.ker.starProjection (x - y)‖ := by
-    calc
-      ‖Q x - Q y‖ = ‖Q ((x - y) - Q.ker.starProjection (x - y))‖ := by
-        rw [map_sub, hk, map_sub, sub_zero]
-      _ ≤ _ := Q.le_opNorm ((x - y) - Q.ker.starProjection (x - y))
-  calc
-    c / (‖Q‖ + 1) * ‖x - y‖ = (c * ‖x - y‖) / (‖Q‖ + 1) := by ring
-    _ ≤ ‖(x - y) - Q.ker.starProjection (x - y)‖ := by
-      apply (div_le_iff₀ hden).mpr
-      have hn := norm_nonneg ((x - y) - Q.ker.starProjection (x - y))
-      have hxy := hb x hx y hy
-      nlinarith
 
 /-- Geometric transversality implies injectivity of any linear map
 with the specified kernel. See Cairns p. 799 and M76 derivation 30. -/
@@ -4330,7 +2799,7 @@ end
 -- Source: PoincareMT/Proofs/M76/Mathlib/BasisTransversePlanes.lean
 section
 
-/-!
+/-
 # Transverse planes of independent source stars
 
 Geometric secant transversality is equivalent to the radial realization
@@ -4353,17 +2822,6 @@ See Cairns pp. 799--801 and M76 derivation 30. -/
 abbrev TransverseComplementPlaneSpace (U : Submodule ℝ E) (S : Set E) :=
   {K : U.ComplementPlaneSpace // K.val.subspace.IsSecantTransverse S}
 
-/-- The complementary-plane correspondence restricts to transverse
-kernels with their actual geometric secant condition.
-See Cairns Lemma 5.1, p. 801, and M76 derivation 30. -/
-noncomputable def transversePlaneRetractionHomeomorph (U : Submodule ℝ E) (S : Set E) :
-    U.TransverseComplementPlaneSpace S ≃ₜ
-      {Q : U.RetractionSpace // Q.val.ker.IsSecantTransverse S} :=
-  U.complementPlaneHomeomorph.subtype (fun K => by
-    change K.val.subspace.IsSecantTransverse S ↔
-      (U.complementRetraction K).val.ker.IsSecantTransverse S
-    rw [U.ker_complementRetraction K])
-
 end Submodule
 
 namespace AbstractSimplicialComplex
@@ -4372,36 +2830,6 @@ variable {ι E F : Type*} [Finite ι]
   [NormedAddCommGroup E] [InnerProductSpace ℝ E] [FiniteDimensional ℝ E]
   [NormedAddCommGroup F] [NormedSpace ℝ F] [FiniteDimensional ℝ F]
 
-/-- The kernel-plane angle condition is exactly faithful radial
-realization for the images of the independent source vertices.
-See Cairns pp. 799--801 and M76 derivation 30. -/
-theorem isRadialEmbedding_iff_isSecantTransverse_ker (A : AbstractSimplicialComplex ι)
-    (b : Module.Basis ι ℝ E) (Q : E →L[ℝ] F) :
-    A.IsRadialEmbedding (fun i => Q (b i)) ↔
-      Q.ker.IsSecantTransverse (A.basisRadialEmbedding b).cone.space := by
-  classical
-  let := Fintype.ofFinite ι
-  constructor
-  · intro h
-    obtain ⟨c, hc, hb⟩ :=
-      BasisRadialProjection.exists_pos_secant_bound (⟨Q, h⟩ : A.BasisRadialProjection b F)
-    exact Submodule.isSecantTransverse_ker_of_lower_bound Q hc hb
-  · intro h
-    exact A.isRadialEmbedding_of_injOn_basisCone b Q (h.injOn Q rfl)
-
-/-- Transverse planes of a full basis star are homeomorphic to radial
-retractions onto the chosen coordinate plane. Both topologies are
-the pre-existing geometric and operator subspace topologies.
-See Cairns Lemma 5.1, p. 801, and M76 derivation 30. -/
-noncomputable def basisTransversePlaneHomeomorph (A : AbstractSimplicialComplex ι)
-    (b : Module.Basis ι ℝ E) (U : Submodule ℝ E) :
-    U.TransverseComplementPlaneSpace (A.basisRadialEmbedding b).cone.space ≃ₜ
-      {Q : U.RetractionSpace // A.IsRadialEmbedding (fun i => Q.val (b i))} :=
-  (U.transversePlaneRetractionHomeomorph (A.basisRadialEmbedding b).cone.space).trans
-    (Homeomorph.setCongr (by
-      ext Q
-      exact (A.isRadialEmbedding_iff_isSecantTransverse_ker b Q.val).symm))
-
 end AbstractSimplicialComplex
 
 end
@@ -4409,7 +2837,7 @@ end
 -- Source: PoincareMT/Proofs/M76/Mathlib/FramePlaneCoordinates.lean
 section
 
-/-!
+/-
 # Coordinates in an arbitrary independent frame
 
 The normalized kernel correspondence can use an arbitrary injective
@@ -4488,17 +2916,6 @@ variable {ι E F : Type*} [Finite ι]
   [NormedAddCommGroup E] [InnerProductSpace ℝ E] [FiniteDimensional ℝ E]
   [NormedAddCommGroup F] [NormedSpace ℝ F] [FiniteDimensional ℝ F]
 
-/-- The geometric transverse-plane correspondence in independent
-frame coordinates, with exact radial realization as its range.
-See Cairns Lemma 5.1, p. 801, and M76 derivation 30. -/
-noncomputable def frameBasisPlaneHomeomorph (A : AbstractSimplicialComplex ι)
-    (b : Module.Basis ι ℝ E) (J : F →L[ℝ] E) (hJ : Function.Injective J) :
-    J.range.TransverseComplementPlaneSpace (A.basisRadialEmbedding b).cone.space ≃ₜ
-      {Q : J.FrameProjectionSpace // A.IsRadialEmbedding (fun i => Q.val (b i))} :=
-  (J.frameComplementPlaneHomeomorph hJ).subtype (fun K => by
-    rw [A.isRadialEmbedding_iff_isSecantTransverse_ker,
-      J.ker_frameComplementPlaneHomeomorph hJ])
-
 end AbstractSimplicialComplex
 
 end
@@ -4506,7 +2923,7 @@ end
 -- Source: PoincareMT/Proofs/M76/Mathlib/GeometricFrameField.lean
 section
 
-/-!
+/-
 # A common-frame representative of a geometric smooth leaf field
 
 Where the planes complement a fixed frame, their Gram formula
@@ -4583,7 +3000,7 @@ end
 -- Source: PoincareMT/Proofs/M76/Mathlib/TransversePlaneDimension.lean
 section
 
-/-!
+/-
 # The dimension and face-complement condition for transverse planes
 
 For an independent source star, a transverse plane meets each face
@@ -4633,29 +3050,6 @@ namespace AbstractSimplicialComplex
 variable {ι E : Type*} [Finite ι]
   [NormedAddCommGroup E] [InnerProductSpace ℝ E] [FiniteDimensional ℝ E]
 
-/-- A transverse kernel misses the entire span of any source face,
-including vectors outside its bounded cone simplex.
-See Cairns pp. 799--801 and M76 derivation 31. -/
-theorem disjoint_faceSpan_of_isSecantTransverse (A : AbstractSimplicialComplex ι)
-    (b : Module.Basis ι ℝ E) {s : Finset ι} (hs : s ∈ A.faces)
-    {K : Submodule ℝ E} (hK : K.IsSecantTransverse (A.basisRadialEmbedding b).cone.space) :
-    Disjoint (Submodule.span ℝ (b '' (s : Set ι))) K := by
-  let R := ContinuousLinearMap.id ℝ E - K.starProjection
-  have hker : R.ker = K := by
-    ext x
-    change (x - K.starProjection x = 0) ↔ x ∈ K
-    rw [sub_eq_zero, eq_comm, K.starProjection_eq_self_iff]
-  have hsimplex : convexHull ℝ (insert 0 (b '' (s : Set ι))) ⊆
-      (A.basisRadialEmbedding b).cone.space := by
-    rw [RadialEmbedding.cone_space]
-    exact subset_iUnion₂_of_subset s (mem_insert_of_mem _ hs) Subset.rfl
-  have hinj := b.injOn_span_of_injOn_simplex R ((hK.injOn R hker).mono hsimplex)
-  apply Submodule.disjoint_def.mpr
-  intro x hx hk
-  apply hinj hx (Submodule.zero_mem _)
-  change x - K.starProjection x = 0 - K.starProjection 0
-  rw [K.starProjection_eq_self_iff.mpr hk, map_zero, sub_self, sub_self]
-
 end AbstractSimplicialComplex
 
 end
@@ -4663,7 +3057,7 @@ end
 -- Source: PoincareMT/Proofs/M76/Mathlib/SmoothTransverseFrames.lean
 section
 
-/-!
+/-
 # Common-frame neighborhoods for smooth transverse plane fields
 
 Geometric transversality is open. A coface frame and the codimension
@@ -4724,7 +3118,7 @@ end
 -- Source: PoincareMT/Proofs/M76/Mathlib/RadialBallQuotient.lean
 section
 
-/-!
+/-
 # The closed ball as a quotient of radial sphere coordinates
 
 The radial map from the unit interval times the unit sphere onto
@@ -4823,7 +3217,7 @@ end
 -- Source: PoincareMT/Proofs/M76/Mathlib/ContractibleBallExtension.lean
 section
 
-/-!
+/-
 # Extending sphere maps into contractible targets
 
 A nullhomotopy descends through radial sphere coordinates to the
@@ -4894,7 +3288,7 @@ end
 -- Source: PoincareMT/Proofs/M76/Mathlib/ContractibleConvexExtension.lean
 section
 
-/-!
+/-
 # Extending frontier maps across convex cores
 
 Gauge coordinates carry a bounded convex body's closure and frontier
@@ -4943,7 +3337,7 @@ end
 -- Source: PoincareMT/Proofs/M76/Mathlib/ContractibleMappingSpace.lean
 section
 
-/-!
+/-
 # Contracting a space of continuous parameter families
 
 A contraction of the target induces a contraction of the compact-open
@@ -4988,7 +3382,7 @@ end
 -- Source: PoincareMT/Proofs/M76/Mathlib/ParametricConvexExtension.lean
 section
 
-/-!
+/-
 # Continuous core extension retaining all slice parameters
 
 Currying into a contractible compact-open mapping space extends
@@ -5025,7 +3419,7 @@ end
 -- Source: PoincareMT/Proofs/M76/Mathlib/ConvexCoreCollar.lean
 section
 
-/-!
+/-
 # A smaller convex core inside a prescribed collar
 
 A compact convex body with nonempty interior contains a smaller
@@ -5098,7 +3492,7 @@ end
 -- Source: PoincareMT/Proofs/M76/Mathlib/ParametricCorePasting.lean
 section
 
-/-!
+/-
 # Pasting a core filling uniformly in the slice parameters
 
 The parameterized frontier extension pastes to the existing map
@@ -5211,7 +3605,7 @@ end
 -- Source: PoincareMT/Proofs/M76/Mathlib/AffineFrameNormalization.lean
 section
 
-/-!
+/-
 # Smooth affine normalization to a fixed projection frame
 
 A fixed right inverse gives an affine retraction onto all
@@ -5292,7 +3686,7 @@ end
 -- Source: PoincareMT/Proofs/M76/Mathlib/NormalizedFieldExtension.lean
 section
 
-/-!
+/-
 # Ambient extension of normalized operator fields
 
 Finite-dimensional Tietze extension followed by affine frame
@@ -5334,7 +3728,7 @@ end
 -- Source: PoincareMT/Proofs/M76/Mathlib/ParametricNormalizedExtension.lean
 section
 
-/-!
+/-
 # Normalized ambient extension of a parameterized transverse filling
 
 Compact-open neighborhoods supply a uniform collar for all parameters
@@ -5423,7 +3817,7 @@ end
 -- Source: PoincareMT/Proofs/M76/Mathlib/RelativeSmoothOpenTarget.lean
 section
 
-/-!
+/-
 # Relative smooth approximation preserving an open target
 
 Compactness gives a positive tolerance inside an open target.
@@ -5466,7 +3860,7 @@ end
 -- Source: PoincareMT/Proofs/M76/Mathlib/RelativeTransverseSmoothing.lean
 section
 
-/-!
+/-
 # Relative smoothing of normalized transverse fields
 
 Smooth approximation in the open preimage of the transverse-plane
@@ -5520,7 +3914,7 @@ end
 -- Source: PoincareMT/Proofs/M76/Mathlib/RelativeTransverseGerms.lean
 section
 
-/-!
+/-
 # Relative transverse smoothing preserving whole germs
 
 Fix a closed neighborhood of the prescribed relative set during
@@ -5562,7 +3956,7 @@ end
 -- Source: PoincareMT/Proofs/M76/Mathlib/ParametricSmoothCore.lean
 section
 
-/-!
+/-
 # Smooth core filling with full-slice parameters and preserved germs
 
 Fill on a compact parameter neighborhood, extend to the ambient
@@ -5617,7 +4011,7 @@ end
 -- Source: PoincareMT/Proofs/M76/Mathlib/NormalizedFieldGerms.lean
 section
 
-/-!
+/-
 # Extending local normalized field germs
 
 Normalized Tietze extension on a closed neighborhood retains the
@@ -5658,7 +4052,7 @@ end
 -- Source: PoincareMT/Proofs/M76/Mathlib/SmoothLocalInverse.lean
 section
 
-/-!
+/-
 # A smooth inverse on an open neighborhood
 
 Restrict the inverse-function chart to the open set where the
@@ -5675,32 +4069,6 @@ namespace ContDiff
 
 variable {E F : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [CompleteSpace E]
   [NormedAddCommGroup F] [NormedSpace ℝ F]
-
-/-- An invertible derivative of a globally smooth map supplies a
-local inverse smooth throughout its open target, including order
-infinity. See Cairns pp. 804--805 and M76 derivation 52. -/
-theorem exists_smooth_openPartialHomeomorph {f : E → F} {n : ℕ∞ω}
-    (hf : ContDiff ℝ n f) (hn : n ≠ 0) {x : E} (A : E ≃L[ℝ] F)
-    (hA : HasFDerivAt f (A : E →L[ℝ] F) x) :
-    ∃ e : OpenPartialHomeomorph E F, (e : E → F) = f ∧ x ∈ e.source ∧
-      ContDiffOn ℝ n e.symm e.target := by
-  let V := {y : E | (fderiv ℝ f y).IsInvertible}
-  have hV : IsOpen V := ContinuousLinearEquiv.isOpen.preimage (hf.continuous_fderiv hn)
-  let e := (hf.contDiffAt.toOpenPartialHomeomorph f hA hn).restrOpen V hV
-  refine ⟨e, rfl, ?_, ?_⟩
-  · refine ⟨hf.contDiffAt.mem_toOpenPartialHomeomorph_source hA hn, ?_⟩
-    change (fderiv ℝ f x).IsInvertible
-    rw [hA.fderiv]
-    exact ContinuousLinearMap.isInvertible_equiv
-  · intro y hy
-    have hmem := e.map_target hy
-    obtain ⟨B, hB⟩ := hmem.2
-    apply ContDiffAt.contDiffWithinAt
-    apply e.contDiffAt_symm (f₀' := B) hy
-    · change HasFDerivAt f (B : E →L[ℝ] F) (e.symm y)
-      rw [hB]
-      exact (hf.differentiable hn).differentiableAt.hasFDerivAt
-    · exact hf.contDiffAt
 
 /-- An injective smooth map on an open set of invertible
 derivatives has a smooth inverse on its entire image. This
@@ -5741,7 +4109,7 @@ end
 -- Source: PoincareMT/Proofs/M76/Mathlib/AffineLeafCoordinates.lean
 section
 
-/-!
+/-
 # Local coordinates along a smooth family of affine leaves
 
 A normalized projection field along an affine base parametrizes
@@ -5792,45 +4160,7 @@ theorem contDiff_affineLeafMap (a : F →ᴬ[ℝ] E) {Q : F → E →L[ℝ] F}
   exact ((a.contDiff.comp contDiff_fst).add hz).sub
     (a.contLinear.contDiff.comp ((hQ.comp contDiff_fst).clm_apply hz))
 
-/-- At the zero section, variation of the projection field makes
-no contribution to the derivative. See Cairns p. 805 and M76 derivation 52. -/
-theorem hasFDerivAt_affineLeafMap_zero (a : F →ᴬ[ℝ] E)
-    {Q : F → E →L[ℝ] F} {x0 : F} (hQ : DifferentiableAt ℝ Q x0) :
-    HasFDerivAt (a.affineLeafMap Q x0)
-      (a.contLinear.coprod (Q x0).ker.subtypeL) (x0, 0) := by
-  let H := (Q x0).ker
-  have hx : HasFDerivAt (fun z : F × H => a z.1)
-      (a.contLinear.comp (ContinuousLinearMap.fst ℝ F H)) (x0, 0) :=
-    a.hasFDerivAt.comp (x0, (0 : H)) (ContinuousLinearMap.fst ℝ F H).hasFDerivAt
-  have hz : HasFDerivAt (fun z : F × H => (z.2 : E))
-      (H.subtypeL.comp (ContinuousLinearMap.snd ℝ F H)) (x0, 0) :=
-    H.subtypeL.hasFDerivAt.comp (x0, (0 : H))
-      (ContinuousLinearMap.snd ℝ F H).hasFDerivAt
-  have hq : HasFDerivAt (fun z : F × H => Q z.1)
-      ((fderiv ℝ Q x0).comp (ContinuousLinearMap.fst ℝ F H)) (x0, 0) :=
-    hQ.hasFDerivAt.comp (x0, (0 : H)) (ContinuousLinearMap.fst ℝ F H).hasFDerivAt
-  have hd := (hx.add hz).sub (a.contLinear.hasFDerivAt.comp (x0, (0 : H))
-    (hq.clm_apply hz))
-  convert! hd using 1
-  apply ContinuousLinearMap.ext
-  intro z
-  have hz0 : Q x0 (z.2 : E) = 0 := z.2.property
-  simp [ContinuousLinearMap.coprod_apply, hz0]
-
 variable [CompleteSpace E] [CompleteSpace F]
-
-/-- A smooth normalized field on an affine base gives local
-unique leaf coordinates with a smooth inverse throughout the
-open target. See Cairns pp. 804--805 and M76 derivation 52. -/
-theorem exists_smooth_affineLeaf_chart (a : F →ᴬ[ℝ] E)
-    {Q : F → E →L[ℝ] F} (hQ : ContDiff ℝ ∞ Q) (x0 : F)
-    (hnorm : Function.RightInverse a.contLinear (Q x0)) :
-    ∃ e : OpenPartialHomeomorph (F × (Q x0).ker) E,
-      (e : F × (Q x0).ker → E) = a.affineLeafMap Q x0 ∧
-      (x0, 0) ∈ e.source ∧ ContDiffOn ℝ ∞ e.symm e.target := by
-  let A := (ContinuousLinearEquiv.equivOfRightInverse (Q x0) a.contLinear hnorm).symm
-  apply (a.contDiff_affineLeafMap hQ x0).exists_smooth_openPartialHomeomorph (by simp) A
-  exact a.hasFDerivAt_affineLeafMap_zero (hQ.differentiable (by simp)).differentiableAt
 
 end ContinuousAffineMap
 
@@ -5839,7 +4169,7 @@ end
 -- Source: PoincareMT/Proofs/M76/Mathlib/AffineLeafInverse.lean
 section
 
-/-!
+/-
 # Exact inverse coordinates on affine leaves
 
 The fixed-kernel projection recovers the normal coordinate. This
@@ -5934,7 +4264,7 @@ end
 -- Source: PoincareMT/Proofs/M76/Mathlib/AffineLeafInjectivity.lean
 section
 
-/-!
+/-
 # Uniform injectivity of affine-leaf tubes
 
 Fixed complementary coordinates reduce collisions of affine leaves
@@ -6051,7 +4381,7 @@ end
 -- Source: PoincareMT/Proofs/M76/Mathlib/AffineLeafDifferential.lean
 section
 
-/-!
+/-
 # Invertible leaf differentials along the entire zero section
 
 Keep one reference kernel while moving the basepoint. The leaf
@@ -6140,7 +4470,7 @@ end
 -- Source: PoincareMT/Proofs/M76/Mathlib/CompactAffineLeafChart.lean
 section
 
-/-!
+/-
 # A single smooth leaf chart around an entire compact core
 
 Enlarge the compact base into a convex compact ball, use the
@@ -6199,7 +4529,7 @@ end
 -- Source: PoincareMT/Proofs/M76/Mathlib/KernelLeafConstancy.lean
 section
 
-/-!
+/-
 # Propagating local kernel-leaf constancy along segments
 
 A continuous operator field locally constant along its own kernel
@@ -6254,7 +4584,7 @@ end
 -- Source: PoincareMT/Proofs/M76/Mathlib/AffineLeafGerm.lean
 section
 
-/-!
+/-
 # Uniqueness of ambient leaf germs from a full transverse slice
 
 An ambient field locally constant along its kernel planes is
@@ -6316,7 +4646,7 @@ end
 -- Source: PoincareMT/Proofs/M76/Mathlib/CompactLeafGluing.lean
 section
 
-/-!
+/-
 # Compact leaf extensions matching an existing ambient field
 
 Full-slice germ uniqueness upgrades a compact affine-leaf tube
@@ -6392,7 +4722,7 @@ end
 -- Source: PoincareMT/Proofs/M76/Mathlib/ParametricLeafGluing.lean
 section
 
-/-!
+/-
 # One smooth transverse leaf attachment across a compact face core
 
 Extend the old full-slice germ, fill and smooth with the extra slice
@@ -6509,7 +4839,7 @@ end
 -- Source: PoincareMT/Proofs/M76/Mathlib/CompactParameterThickening.lean
 section
 
-/-!
+/-
 # Uniform thickening of a compact slice set
 
 An open neighborhood of the image of a compact zero section
@@ -6549,7 +4879,7 @@ end
 -- Source: PoincareMT/Proofs/M76/Mathlib/GeometricCoreAttachment.lean
 section
 
-/-!
+/-
 # A geometric smooth leaf attachment from compact boundary data
 
 The common-frame restriction, compact thickening and full-slice
@@ -6642,7 +4972,7 @@ end
 -- Source: PoincareMT/Proofs/M76/Mathlib/ConvexCoreDecomposition.lean
 section
 
-/-!
+/-
 # Exact compact core and collar attachments
 
 The inner convex core and its exterior collar cover the old body
@@ -6678,15 +5008,6 @@ theorem collar_union_inner_eq {C D : Set X} (hDC : D ⊆ C) :
     · exact Or.inr hxd
     · exact Or.inl ⟨hx, fun hxi => hxd (interior_subset hxi)⟩
 
-/-- A carrier meeting a body only on its frontier is disjoint
-from every core in the body's interior.
-See Cairns pp. 803--805 and M76 derivation 61. -/
-theorem disjoint_innerCore_of_inter_subset_frontier {A C D : Set X}
-    (hAC : A ∩ C ⊆ frontier C) (hD : D ⊆ interior C) : Disjoint A D := by
-  apply disjoint_left.mpr
-  intro x hxA hxD
-  exact (hAC ⟨hxA, interior_subset (hD hxD)⟩).2 (hD hxD)
-
 variable [AddCommGroup X] [Module ℝ X] [T2Space X]
   [IsTopologicalAddGroup X] [ContinuousSMul ℝ X]
 
@@ -6710,7 +5031,7 @@ end
 -- Source: PoincareMT/Proofs/M76/Mathlib/ClosedGermNeighborhoods.lean
 section
 
-/-!
+/-
 # Shrinking neighborhoods to a prescribed common germ
 
 Two closed sets have open neighborhoods whose overlap lies in any
@@ -6761,7 +5082,7 @@ end
 -- Source: PoincareMT/Proofs/M76/Mathlib/SmoothLeafGermGluing.lean
 section
 
-/-!
+/-
 # Gluing geometric smooth leaf germs near closed sets
 
 Shrink the two open domains so their overlap lies in the equality
@@ -6819,7 +5140,7 @@ end
 -- Source: PoincareMT/Proofs/M76/Mathlib/ConvexCellLeafAttachment.lean
 section
 
-/-!
+/-
 # Attaching an embedded convex cell to a geometric smooth leaf field
 
 Choose an inner core with old transverse collar, attach the core,
@@ -6936,7 +5257,7 @@ end
 -- Source: PoincareMT/Proofs/M76/Mathlib/TangentSecantSaturation.lean
 section
 
-/-!
+/-
 # Secants of a star and its tangent saturation
 
 A star containing a relative neighborhood of its central face has
@@ -6954,94 +5275,12 @@ namespace Set
 variable {E F : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
   [NormedAddCommGroup F] [NormedSpace ℝ F]
 
-/-- A neighborhood of zero relative to a subspace contains a
-positive multiple of every vector in that subspace.
-See Cairns pp. 799--800 and M76 derivation 34. -/
-theorem exists_pos_smul_mem_of_submodule_nhds (L : Submodule ℝ E) {C : Set E}
-    (hC : L.subtype ⁻¹' C ∈ 𝓝 (0 : L)) {v : E} (hv : v ∈ L) :
-    ∃ r : ℝ, 0 < r ∧ r • v ∈ C := by
-  have hcont : Continuous (fun r : ℝ => r • (⟨v, hv⟩ : L)) :=
-    continuous_id.smul continuous_const
-  have hpre : {r : ℝ | r • (⟨v, hv⟩ : L) ∈ L.subtype ⁻¹' C} ∈ 𝓝 (0 : ℝ) :=
-    hcont.continuousAt.preimage_mem_nhds (by simpa only [zero_smul] using hC)
-  obtain ⟨r, hr, hb⟩ := Metric.mem_nhds_iff.mp hpre
-  refine ⟨r / 2, half_pos hr, hb ?_⟩
-  simpa only [Metric.mem_ball, dist_zero_right, Real.norm_eq_abs, abs_of_pos (half_pos hr)]
-    using half_lt_self hr
-
-/-- Every tangent-saturated secant has a positive rescaling that is
-an actual secant of the bounded star.
-See Cairns Section 3(B), p. 799, Section 4(C), p. 800, and M76 derivation 34. -/
-theorem exists_pos_secant_of_mem_add_submodule (L : Submodule ℝ E) {C S : Set E}
-    (hzero : (0 : E) ∈ C) (hstar : ∀ p ∈ C, StarConvex ℝ p S)
-    (habsorb : ∀ l ∈ L, ∃ r : ℝ, 0 < r ∧ r • l ∈ C)
-    {x y : E} (hx : x ∈ S + (L : Set E)) (hy : y ∈ S + (L : Set E)) :
-    ∃ r : ℝ, 0 < r ∧ ∃ u ∈ S, ∃ v ∈ S, u - v = r • (x - y) := by
-  obtain ⟨x, hx, l, hl, rfl⟩ := hx
-  obtain ⟨y, hy, m, hm, rfl⟩ := hy
-  obtain ⟨t, ht, htc⟩ := habsorb (l - m) (L.sub_mem hl hm)
-  have hden : 0 < 1 + t := by linarith
-  let a : ℝ := 1 / (1 + t)
-  let r : ℝ := t / (1 + t)
-  have ha : 0 < a := div_pos one_pos hden
-  have hr : 0 < r := div_pos ht hden
-  have hsum : a + r = 1 := by
-    dsimp only [a, r]
-    rw [← add_div, div_self hden.ne']
-  have har : a * t = r := by dsimp only [a, r]; ring
-  refine ⟨r, hr, a • (t • (l - m)) + r • x,
-    hstar _ htc hx ha.le hr.le hsum, a • (0 : E) + r • y,
-    hstar _ hzero hy ha.le hr.le hsum, ?_⟩
-  rw [smul_smul, har, smul_zero, zero_add]
-  simp only [smul_add, smul_sub]
-  abel
-
-/-- Linear injectivity on the star is equivalent to injectivity on
-its entire tangent saturation.
-See Cairns pp. 799--800 and M76 derivation 34. -/
-theorem injOn_add_submodule_iff (L : Submodule ℝ E) {C S : Set E}
-    (hzero : (0 : E) ∈ C) (hstar : ∀ p ∈ C, StarConvex ℝ p S)
-    (habsorb : ∀ l ∈ L, ∃ r : ℝ, 0 < r ∧ r • l ∈ C) (Q : E →L[ℝ] F) :
-    InjOn Q (S + (L : Set E)) ↔ InjOn Q S := by
-  constructor
-  · intro h
-    apply h.mono
-    intro x hx
-    exact ⟨x, hx, 0, L.zero_mem, add_zero x⟩
-  · intro h x hx y hy he
-    obtain ⟨r, hr, u, hu, v, hv, huv⟩ :=
-      exists_pos_secant_of_mem_add_submodule L hzero hstar habsorb hx hy
-    have hQ : Q (u - v) = 0 := by rw [huv, map_smul, map_sub, he, sub_self, smul_zero]
-    have hsame : u = v := h hu hv (sub_eq_zero.mp (by simpa only [map_sub] using hQ))
-    have hscaled : r • (x - y) = 0 := by rw [← huv, hsame, sub_self]
-    exact sub_eq_zero.mp ((smul_eq_zero.mp hscaled).resolve_left hr.ne')
-
 end Set
 
 namespace Submodule
 
 variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
   [FiniteDimensional ℝ E]
-
-/-- The geometric secant-angle condition is unchanged by tangent
-saturation of a star. The same positive constant works on both sets.
-See Cairns pp. 799--800 and M76 derivation 34. -/
-theorem isSecantTransverse_add_submodule_iff (K L : Submodule ℝ E) {C S : Set E}
-    (hzero : (0 : E) ∈ C) (hstar : ∀ p ∈ C, StarConvex ℝ p S)
-    (habsorb : ∀ l ∈ L, ∃ r : ℝ, 0 < r ∧ r • l ∈ C) :
-    K.IsSecantTransverse (S + (L : Set E)) ↔ K.IsSecantTransverse S := by
-  constructor
-  · intro h
-    exact h.mono (fun x hx => ⟨x, hx, 0, L.zero_mem, add_zero x⟩)
-  · rintro ⟨c, hc, hb⟩
-    refine ⟨c, hc, fun x hx y hy => ?_⟩
-    obtain ⟨r, hr, u, hu, v, hv, huv⟩ :=
-      Set.exists_pos_secant_of_mem_add_submodule L hzero hstar habsorb hx hy
-    have h := hb u hu v hv
-    rw [huv, map_smul, ← smul_sub, norm_smul, norm_smul, Real.norm_of_nonneg hr.le] at h
-    have hscaled : r * (c * ‖x - y‖) ≤ r * ‖(x - y) - K.starProjection (x - y)‖ := by
-      nlinarith only [h]
-    exact (mul_le_mul_iff_right₀ hr).mp (by nlinarith only [hscaled])
 
 end Submodule
 
@@ -7050,7 +5289,7 @@ end
 -- Source: PoincareMT/Proofs/M76/Mathlib/FaceStarSaturation.lean
 section
 
-/-!
+/-
 # Closed face stars and tangent saturation
 
 The closed star of a face is star-convex at every point of that
@@ -7086,11 +5325,6 @@ def closedFaceStar (K : SimplicialComplex 𝕜 E) (s : Finset E) : SimplicialCom
         (Finset.union_nonempty.mpr (Or.inr hu))⟩
   inter_subset_convexHull ht hu := K.inter_subset_convexHull ht.1 hu.1
 
-/-- Closed face stars are subcomplexes of the original complex.
-See Cairns p. 799 and M76 derivation 34. -/
-theorem closedFaceStar_le (K : SimplicialComplex 𝕜 E) (s : Finset E) :
-    K.closedFaceStar s ≤ K := fun _ ht => ht.1
-
 /-- Enlarging the central face shrinks its closed star.
 See Cairns Section 4(B), p. 800 and M76 derivation 49. -/
 theorem closedFaceStar_antitone (K : SimplicialComplex 𝕜 E) : Antitone K.closedFaceStar := by
@@ -7098,28 +5332,9 @@ theorem closedFaceStar_antitone (K : SimplicialComplex 𝕜 E) : Antitone K.clos
   refine ⟨hr.1, K.down_closed hr.2 (Finset.union_subset_union hst Finset.Subset.rfl) ?_⟩
   exact Finset.union_nonempty.mpr (Or.inr (K.nonempty_of_mem_faces hr.1))
 
-/-- Taking the closed star of a face preserves finiteness.
-See Cairns p. 799 and M76 derivation 34. -/
-theorem finite_closedFaceStar_faces {K : SimplicialComplex 𝕜 E}
-    (hK : K.faces.Finite) (s : Finset E) : (K.closedFaceStar s).faces.Finite :=
-  hK.subset (K.closedFaceStar_le s)
-
 end Algebraic
 
 variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [DecidableEq E]
-
-/-- Every point of the central convex face is a star center of its
-closed geometric star. See Cairns p. 799 and M76 derivation 34. -/
-theorem starConvex_closedFaceStar (K : SimplicialComplex ℝ E) (s : Finset E)
-    {p : E} (hp : p ∈ convexHull ℝ (s : Set E)) : StarConvex ℝ p (K.closedFaceStar s).space := by
-  intro x hx a b ha hb hab
-  obtain ⟨t, ht, hxt⟩ := mem_space_iff.mp hx
-  have hst : s ∪ t ∈ (K.closedFaceStar s).faces :=
-    ⟨ht.2, by simpa only [← Finset.union_assoc, Finset.union_self] using ht.2⟩
-  apply convexHull_subset_space hst
-  exact (convex_convexHull ℝ _)
-    (convexHull_mono (by simp only [Finset.coe_union]; exact subset_union_left) hp)
-    (convexHull_mono (by simp only [Finset.coe_union]; exact subset_union_right) hxt) ha hb hab
 
 end Geometry.SimplicialComplex
 
@@ -7128,19 +5343,6 @@ namespace Submodule
 variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
   [FiniteDimensional ℝ E] [DecidableEq E]
 
-/-- For an actual closed face star with a relative central
-neighborhood, tangent saturation preserves the geometric plane
-condition. See Cairns pp. 799--800 and M76 derivation 34. -/
-theorem isSecantTransverse_closedFaceStar_add_iff
-    (K : Geometry.SimplicialComplex ℝ E) (s : Finset E) (P L : Submodule ℝ E)
-    (hzero : (0 : E) ∈ convexHull ℝ (s : Set E))
-    (hface : L.subtype ⁻¹' convexHull ℝ (s : Set E) ∈ 𝓝 (0 : L)) :
-    P.IsSecantTransverse ((K.closedFaceStar s).space + (L : Set E)) ↔
-      P.IsSecantTransverse (K.closedFaceStar s).space :=
-  P.isSecantTransverse_add_submodule_iff L hzero
-    (fun _ hp => K.starConvex_closedFaceStar s hp)
-    (fun _ hl => Set.exists_pos_smul_mem_of_submodule_nhds L hface hl)
-
 end Submodule
 
 end
@@ -7148,7 +5350,7 @@ end
 -- Source: PoincareMT/Proofs/M76/Mathlib/VertexAbstractComplex.lean
 section
 
-/-!
+/-
 # Abstract complexes on the actual vertex type
 
 Restrict a geometric complex's labels to its vertices. This gives an
@@ -7167,73 +5369,11 @@ section General
 
 variable {𝕜 E : Type*} [Ring 𝕜] [PartialOrder 𝕜] [AddCommGroup E] [Module 𝕜 E]
 
-/-- Restrict the abstract vertex type to the actual geometric vertices,
-so that every singleton is a face. See Cairns p. 801 and M76 derivation 18. -/
-def vertexAbstractComplex (K : SimplicialComplex 𝕜 E) : AbstractSimplicialComplex K.vertices where
-  faces := {s | s.map (Function.Embedding.subtype _) ∈ K.faces}
-  isRelLowerSet_faces := by
-    intro s hs
-    refine ⟨Finset.map_nonempty.mp (K.nonempty_of_mem_faces hs), ?_⟩
-    intro t hts ht
-    exact K.down_closed hs (Finset.map_subset_map.mpr hts) (Finset.map_nonempty.mpr ht)
-  singleton_mem v := by
-    change ({v} : Finset K.vertices).map (Function.Embedding.subtype _) ∈ K.faces
-    rw [Finset.map_singleton]
-    exact v.property
-
-/-- Forgetting subtype labels recovers exactly the original face
-collection. See Cairns p. 801 and M76 derivation 18. -/
-theorem faces_eq_vertexAbstractComplex_images (K : SimplicialComplex 𝕜 E) :
-    K.faces = {t : Finset E | ∃ s ∈ K.vertexAbstractComplex.faces,
-      (t : Set E) = Subtype.val '' (s : Set K.vertices)} := by
-  classical
-  ext t
-  constructor
-  · intro ht
-    have hv : ∀ x ∈ t, x ∈ K.vertices := by
-      intro x hx
-      rw [vertices_eq]
-      exact mem_iUnion₂.mpr ⟨t, ht, hx⟩
-    have he := Finset.subtype_map_of_mem hv
-    refine ⟨t.subtype (fun x => x ∈ K.vertices), ?_, ?_⟩
-    · change (t.subtype (fun x => x ∈ K.vertices)).map (Function.Embedding.subtype _) ∈ K.faces
-      rwa [he]
-    · simpa only [Finset.coe_map, Function.Embedding.coe_subtype] using
-        (congrArg (fun s : Finset E => (s : Set E)) he).symm
-  · rintro ⟨s, hs, he⟩
-    have heq : s.map (Function.Embedding.subtype _) = t := by
-      apply Finset.coe_injective
-      simpa only [Finset.coe_map, Function.Embedding.coe_subtype] using he.symm
-    change s.map (Function.Embedding.subtype _) ∈ K.faces at hs
-    rwa [heq] at hs
-
-/-- Restricting to actual vertex labels preserves finiteness of the
-face collection. See Cairns p. 801 and M76 derivation 18. -/
-theorem finite_vertexAbstractComplex_faces {K : SimplicialComplex 𝕜 E}
-    (hK : K.faces.Finite) : K.vertexAbstractComplex.faces.Finite :=
-  Set.Finite.preimage (Finset.map_injective (Function.Embedding.subtype _)).injOn hK
-
 end General
 
 variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
 
-/-- Forgetting vertex labels is a radial embedding of an independent,
-radially injective geometric complex. See Cairns p. 801 and M76 derivation 18. -/
-theorem isRadialEmbedding_vertex_inclusion (K : SimplicialComplex ℝ E)
-    (hlin : ∀ s ∈ K.faces, LinearIndependent ℝ ((↑) : s → E))
-    (hinj : InjOn (NormedSpace.normalize : E → E) K.space) :
-    K.vertexAbstractComplex.IsRadialEmbedding ((↑) : K.vertices → E) :=
-  ⟨Subtype.val_injective, K, K.faces_eq_vertexAbstractComplex_images, hlin, hinj⟩
-
 variable [DecidableEq E]
-
-/-- The link of zero in a straight complex is an actual radial vertex
-embedding, supplying the input to the normalization deformation.
-See Cairns p. 802 and M76 derivation 18. -/
-theorem isRadialEmbedding_link_vertex_inclusion (K : SimplicialComplex ℝ E) :
-    (K.link 0).vertexAbstractComplex.IsRadialEmbedding ((↑) : (K.link 0).vertices → E) :=
-  (K.link 0).isRadialEmbedding_vertex_inclusion
-    (fun _ hs => linearIndependent_of_mem_link_zero hs) (injOn_normalize_link K)
 
 end Geometry.SimplicialComplex
 
@@ -7242,7 +5382,7 @@ end
 -- Source: PoincareMT/Proofs/M76/Mathlib/FaceLinkProjection.lean
 section
 
-/-!
+/-
 # Face links and affine projections of their closed stars
 
 An affine map collapsing a nonempty central face sends its closed
@@ -7261,135 +5401,10 @@ section Algebraic
 variable {𝕜 E : Type*} [Ring 𝕜] [PartialOrder 𝕜] [AddCommGroup E] [Module 𝕜 E]
   [DecidableEq E]
 
-/-- The link of a face contains its disjoint faces which can be
-joined to the entire central face. See Cairns p. 800 and M76 derivation 37. -/
-def faceLink (K : SimplicialComplex 𝕜 E) (s : Finset E) : SimplicialComplex 𝕜 E where
-  faces := {t | t ∈ K.faces ∧ Disjoint s t ∧ s ∪ t ∈ K.faces}
-  indep ht := K.indep ht.1
-  isRelLowerSet_faces := by
-    intro t ht
-    refine ⟨K.nonempty_of_mem_faces ht.1, ?_⟩
-    intro u hut hu
-    exact ⟨K.down_closed ht.1 hut hu, ht.2.1.mono_right hut,
-      K.down_closed ht.2.2 (Finset.union_subset_union Subset.rfl hut)
-        (Finset.union_nonempty.mpr (Or.inr hu))⟩
-  inter_subset_convexHull ht hu := K.inter_subset_convexHull ht.1 hu.1
-
-/-- A face link is a subcomplex of its closed face star.
-See Cairns p. 800 and M76 derivation 37. -/
-theorem faceLink_le_closedFaceStar (K : SimplicialComplex 𝕜 E) (s : Finset E) :
-    K.faceLink s ≤ K.closedFaceStar s := fun _ ht => ⟨ht.1, ht.2.2⟩
-
-/-- The link of a face of a finite complex is finite.
-See Cairns p. 800 and M76 derivation 37. -/
-theorem finite_faceLink_faces {K : SimplicialComplex 𝕜 E}
-    (hK : K.faces.Finite) (s : Finset E) : (K.faceLink s).faces.Finite :=
-  hK.subset (fun _ ht => ht.1)
-
-/-- A link vertex is an original vertex outside the central face.
-See Cairns p. 800 and M76 derivation 37. -/
-theorem faceLink_vertices_subset (K : SimplicialComplex 𝕜 E) (s : Finset E) :
-    (K.faceLink s).vertices ⊆ K.vertices \ (s : Set E) := by
-  intro x hx
-  refine ⟨hx.1, ?_⟩
-  intro hxs
-  exact Finset.disjoint_left.mp hx.2.1 hxs (Finset.mem_singleton_self x)
-
-/-- Removing the central vertices from any closed-star face gives
-either the empty face or a face of the link.
-See Cairns p. 800 and M76 derivation 37. -/
-theorem sdiff_mem_faceLink_or_empty (K : SimplicialComplex 𝕜 E) (s : Finset E)
-    {t : Finset E} (ht : t ∈ (K.closedFaceStar s).faces) :
-    t \ s ∈ insert ∅ (K.faceLink s).faces := by
-  by_cases he : t \ s = ∅
-  · exact Or.inl he
-  · exact Or.inr ⟨K.down_closed ht.1 Finset.sdiff_subset
-      (Finset.nonempty_iff_ne_empty.mpr he),
-      Finset.disjoint_left.mpr (fun _ hx hy => (Finset.mem_sdiff.mp hy).2 hx),
-      by simpa only [Finset.union_sdiff_self_eq_union] using ht.2⟩
-
 end Algebraic
 
 variable {E F : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
   [NormedAddCommGroup F] [NormedSpace ℝ F] [DecidableEq E]
-
-private theorem image_union_of_zero_on (f : E →ᵃ[ℝ] F) {s : Finset E}
-    (hs : s.Nonempty) (hf : ∀ x ∈ s, f x = 0) (t : Finset E) :
-    f '' ((s ∪ t : Finset E) : Set E) = insert 0 (f '' (t : Set E)) := by
-  rw [Finset.coe_union, image_union]
-  have hsimage : f '' (s : Set E) = {0} := by
-    apply Subset.antisymm
-    · rintro _ ⟨x, hx, rfl⟩
-      exact hf x hx
-    · obtain ⟨x, hx⟩ := hs
-      rintro _ rfl
-      exact ⟨x, hx, hf x hx⟩
-  rw [hsimage, singleton_union]
-
-/-- An affine collapse of a nonempty central face maps its actual
-closed star onto the cones on the mapped link faces. The extra empty
-face supplies the cone center. See Cairns p. 800 and M76 derivation 37. -/
-theorem affine_image_closedFaceStar (K : SimplicialComplex ℝ E)
-    {s : Finset E} (hs : s ∈ K.faces) (f : E →ᵃ[ℝ] F)
-    (hf : ∀ x ∈ s, f x = 0) :
-    f '' (K.closedFaceStar s).space =
-      ⋃ t ∈ insert ∅ (K.faceLink s).faces,
-        convexHull ℝ (insert 0 (f '' (t : Set E))) := by
-  have hsne := K.nonempty_of_mem_faces hs
-  ext y
-  constructor
-  · rintro ⟨x, hx, rfl⟩
-    obtain ⟨t, ht, hxt⟩ := mem_space_iff.mp hx
-    refine mem_iUnion₂.mpr ⟨t \ s, K.sdiff_mem_faceLink_or_empty s ht, ?_⟩
-    have hsub : (t : Set E) ⊆ ((s ∪ (t \ s) : Finset E) : Set E) := by
-      rw [Finset.union_sdiff_self_eq_union]
-      exact Finset.subset_union_right
-    have hximage : f x ∈ f '' convexHull ℝ ((s ∪ (t \ s) : Finset E) : Set E) :=
-      mem_image_of_mem f (convexHull_mono hsub hxt)
-    rwa [f.image_convexHull, image_union_of_zero_on f hsne hf] at hximage
-  · intro hy
-    obtain ⟨t, ht, hyt⟩ := mem_iUnion₂.mp hy
-    have hst : s ∪ t ∈ (K.closedFaceStar s).faces := by
-      rcases ht with rfl | ht
-      · change s ∪ ∅ ∈ K.faces ∧ s ∪ (s ∪ ∅) ∈ K.faces
-        simpa only [Finset.union_empty, Finset.union_self] using And.intro hs hs
-      · exact ⟨ht.2.2, by simpa only [← Finset.union_assoc, Finset.union_self] using ht.2.2⟩
-    rw [← image_union_of_zero_on f hsne hf, ← f.image_convexHull] at hyt
-    obtain ⟨x, hx, rfl⟩ := hyt
-    exact mem_image_of_mem f (convexHull_subset_space hst hx)
-
-/-- A radial realization of the projected actual link has a cone
-carrier equal to the affine image of the original closed face star.
-See Cairns p. 800 and M76 derivation 37. -/
-theorem affine_image_closedFaceStar_eq_radialCone (K : SimplicialComplex ℝ E)
-    {s : Finset E} (hs : s ∈ K.faces) (f : E →ᵃ[ℝ] F)
-    (hf : ∀ x ∈ s, f x = 0)
-    (hr : (K.faceLink s).vertexAbstractComplex.IsRadialEmbedding
-      (fun v : (K.faceLink s).vertices => f v)) :
-    f '' (K.closedFaceStar s).space =
-      (RadialEmbedding.cone
-        (⟨_, hr⟩ : (K.faceLink s).vertexAbstractComplex.RadialEmbedding F)).space := by
-  rw [K.affine_image_closedFaceStar hs f hf, AbstractSimplicialComplex.RadialEmbedding.cone_space]
-  ext y
-  constructor
-  · intro hy
-    obtain ⟨t, ht, hyt⟩ := mem_iUnion₂.mp hy
-    rcases ht with rfl | ht
-    · exact mem_iUnion₂.mpr ⟨∅, Or.inl rfl, by simpa only [Finset.coe_empty, image_empty] using hyt⟩
-    · rw [(K.faceLink s).faces_eq_vertexAbstractComplex_images] at ht
-      obtain ⟨r, hr, htr⟩ := ht
-      refine mem_iUnion₂.mpr ⟨r, Or.inr hr, ?_⟩
-      simpa only [htr, image_image, Function.comp_def] using hyt
-  · intro hy
-    obtain ⟨r, hr, hyr⟩ := mem_iUnion₂.mp hy
-    let t := r.map (Function.Embedding.subtype (fun x => x ∈ (K.faceLink s).vertices))
-    have ht : t ∈ insert ∅ (K.faceLink s).faces := by
-      rcases hr with rfl | hr
-      · exact Or.inl (Finset.map_empty _)
-      · exact Or.inr hr
-    refine mem_iUnion₂.mpr ⟨t, ht, ?_⟩
-    simpa only [t, Finset.coe_map, Function.Embedding.coe_subtype, image_image,
-      Function.comp_def] using hyr
 
 end Geometry.SimplicialComplex
 
@@ -7398,7 +5413,7 @@ end
 -- Source: PoincareMT/Proofs/M76/Mathlib/AffineNormalIndependence.lean
 section
 
-/-!
+/-
 # Independent normal vectors to an affine face
 
 Collapsing the direction space of part of an affinely independent
@@ -7415,76 +5430,12 @@ section Algebraic
 variable {𝕜 ι E F : Type*} [DivisionRing 𝕜] [AddCommGroup E] [Module 𝕜 E]
   [AddCommGroup F] [Module 𝕜 F]
 
-/-- Projecting an affinely independent family along the direction
-space of a nonempty subfamily leaves independent vectors at all
-remaining labels. The center may be any point of the central affine
-span. See Cairns pp. 799--800 and M76 derivation 37. -/
-theorem AffineIndependent.linearIndependent_collapse_direction {v : ι → E}
-    (hv : AffineIndependent 𝕜 v) {s : Set ι} (hs : s.Nonempty) {p : E}
-    (hp : p ∈ affineSpan 𝕜 (v '' s)) (Q : E →ₗ[𝕜] F)
-    (hker : Q.ker = (affineSpan 𝕜 (v '' s)).direction) :
-    LinearIndependent 𝕜 (fun i : {i // i ∉ s} => Q (v i - p)) := by
-  classical
-  obtain ⟨i0, hi0⟩ := hs
-  let v0 : {i : ι // i ≠ i0} → E := fun i => v i - v i0
-  have hv0 : LinearIndependent 𝕜 v0 := by
-    simpa only [vsub_eq_sub] using
-      (affineIndependent_iff_linearIndependent_vsub 𝕜 v i0).mp hv
-  let outer : {i // i ∉ s} → {i : ι // i ≠ i0} :=
-    fun i => ⟨i.val, fun he => i.property (he ▸ hi0)⟩
-  have hout : Function.Injective outer := by
-    intro i j hij
-    exact Subtype.ext (congrArg (fun z : {i : ι // i ≠ i0} => z.val) hij)
-  let central : Set {i : ι // i ≠ i0} := {i | i.val ∈ s}
-  have hd : Disjoint (range outer) central := by
-    apply disjoint_left.mpr
-    rintro _ ⟨i, rfl⟩ hi
-    exact i.property hi
-  have hdir : (affineSpan 𝕜 (v '' s)).direction =
-      Submodule.span 𝕜 (v0 '' central) := by
-    rw [direction_affineSpan, vectorSpan_image_eq_span_vsub_set_right_ne 𝕜 v hi0]
-    congr 1
-    rw [image_image]
-    ext x
-    constructor
-    · rintro ⟨i, hi, rfl⟩
-      exact ⟨⟨i, hi.2⟩, hi.1, rfl⟩
-    · rintro ⟨i, hi, rfl⟩
-      exact ⟨i.val, ⟨hi, i.property⟩, rfl⟩
-  have hmap : LinearIndependent 𝕜 (Q ∘ (v0 ∘ outer)) := by
-    apply (hv0.comp outer hout).map
-    rw [hker, hdir, Set.range_comp]
-    exact hv0.disjoint_span_image hd
-  have hpa : Q (p - v i0) = 0 := by
-    apply LinearMap.mem_ker.mp
-    rw [hker]
-    exact (affineSpan 𝕜 (v '' s)).vsub_mem_direction hp
-      (mem_affineSpan 𝕜 (mem_image_of_mem v hi0))
-  have he : (fun i : {i // i ∉ s} => Q (v i - p)) = Q ∘ (v0 ∘ outer) := by
-    funext i
-    change Q (v i - p) = Q (v i - v i0)
-    have hvp : v i - p = (v i - v i0) - (p - v i0) := by abel
-    rw [hvp, map_sub, hpa, sub_zero]
-  rwa [he]
-
 end Algebraic
 
 section Orthogonal
 
 variable {ι E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
   [FiniteDimensional ℝ E]
-
-/-- Orthogonal projection normal to a central affine face preserves
-independence of the remaining displacement vectors of a family in
-general position. See Cairns p. 800 and M76 derivation 37. -/
-theorem AffineIndependent.linearIndependent_orthogonal_normal {v : ι → E}
-    (hv : AffineIndependent ℝ v) {s : Set ι} (hs : s.Nonempty) {p : E}
-    (hp : p ∈ affineSpan ℝ (v '' s)) :
-    LinearIndependent ℝ (fun i : {i // i ∉ s} =>
-      (affineSpan ℝ (v '' s)).directionᗮ.orthogonalProjectionOnto (v i - p)) := by
-  apply hv.linearIndependent_collapse_direction hs hp
-  exact Submodule.ker_orthogonalProjectionOnto.trans
-    (Submodule.orthogonal_orthogonal _)
 
 end Orthogonal
 
@@ -7493,7 +5444,7 @@ end
 -- Source: PoincareMT/Proofs/M76/Mathlib/NormalFaceStar.lean
 section
 
-/-!
+/-
 # The normal link of an actual geometric face star
 
 The actual orthogonal normal projection of a closed face star in
@@ -7509,93 +5460,12 @@ namespace Submodule
 variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
   [FiniteDimensional ℝ E]
 
-/-- Affine orthogonal projection to the normal space of a plane
-through the specified center. See Cairns p. 800 and M76 derivation 37. -/
-noncomputable def normalAffineProjection (L : Submodule ℝ E) (p : E) : E →ᵃ[ℝ] ↥(Lᗮ) :=
-  Lᗮ.orthogonalProjectionOnto.toLinearMap.toAffineMap.comp
-    (AffineEquiv.vaddConst ℝ p).symm.toAffineMap
-
-/-- The normal affine projection acts on the displacement from its
-center. See Cairns p. 800 and M76 derivation 37. -/
-theorem normalAffineProjection_apply (L : Submodule ℝ E) (p x : E) :
-    L.normalAffineProjection p x = Lᗮ.orthogonalProjectionOnto (x - p) := rfl
-
-/-- Every point of the centered tangent plane has zero normal
-projection. See Cairns p. 800 and M76 derivation 37. -/
-theorem normalAffineProjection_eq_zero (L : Submodule ℝ E) (p : E) {x : E}
-    (hx : x - p ∈ L) : L.normalAffineProjection p x = 0 :=
-  L.orthogonalProjectionOnto_orthogonal_apply_eq_zero hx
-
 end Submodule
 
 namespace Geometry.SimplicialComplex
 
 variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
   [FiniteDimensional ℝ E] [DecidableEq E]
-
-/-- In general position, the projected vertices of the actual face
-link are linearly independent in the normal space.
-See Cairns pp. 799--800 and M76 derivation 37. -/
-theorem linearIndependent_faceLink_normal (K : SimplicialComplex ℝ E)
-    (hv : AffineIndependent ℝ ((↑) : K.vertices → E))
-    {s : Finset E} (hs : s ∈ K.faces) {p : E}
-    (hp : p ∈ affineSpan ℝ (s : Set E)) :
-    LinearIndependent ℝ (fun v : (K.faceLink s).vertices =>
-      (affineSpan ℝ (s : Set E)).direction.normalAffineProjection p v) := by
-  let central : Set K.vertices := {v | v.val ∈ s}
-  have hsvertices : (s : Set E) ⊆ K.vertices := by
-    intro x hx
-    rw [vertices_eq]
-    exact mem_iUnion₂.mpr ⟨s, hs, hx⟩
-  have hcentral : ((↑) : K.vertices → E) '' central = (s : Set E) := by
-    ext x
-    constructor
-    · rintro ⟨v, hv, rfl⟩
-      exact hv
-    · intro hx
-      exact ⟨⟨x, hsvertices hx⟩, hx, rfl⟩
-  have hcne : central.Nonempty := by
-    obtain ⟨x, hx⟩ := K.nonempty_of_mem_faces hs
-    exact ⟨⟨x, hsvertices hx⟩, hx⟩
-  have hp' : p ∈ affineSpan ℝ (((↑) : K.vertices → E) '' central) := by
-    rwa [hcentral]
-  have hnormal := hv.linearIndependent_orthogonal_normal hcne hp'
-  rw [hcentral] at hnormal
-  let outer : (K.faceLink s).vertices → {v : K.vertices // v ∉ central} :=
-    fun v => ⟨⟨v.val, (K.faceLink_vertices_subset s v.property).1⟩,
-      (K.faceLink_vertices_subset s v.property).2⟩
-  have houter : Function.Injective outer := by
-    intro v w hvw
-    exact Subtype.ext (congrArg
-      (fun z : {v : K.vertices // v ∉ central} => z.val.val) hvw)
-  exact hnormal.comp outer houter
-
-/-- The normal projection of the actual link gives a faithful
-independent radial realization on its actual vertex labels.
-See Cairns p. 800 and M76 derivation 37. -/
-noncomputable def faceNormalRadialEmbedding (K : SimplicialComplex ℝ E)
-    (hv : AffineIndependent ℝ ((↑) : K.vertices → E))
-    {s : Finset E} (hs : s ∈ K.faces) {p : E}
-    (hp : p ∈ affineSpan ℝ (s : Set E)) :
-    (K.faceLink s).vertexAbstractComplex.RadialEmbedding
-      ↥((affineSpan ℝ (s : Set E)).directionᗮ) :=
-  ⟨_, (K.faceLink s).vertexAbstractComplex.isRadialEmbedding_of_linearIndependent
-    (K.linearIndependent_faceLink_normal hv hs hp)⟩
-
-/-- The normal image of the original closed face star is exactly
-the conical carrier of its actual normal link, including empty links.
-See Cairns Section 4, p. 800, and M76 derivation 37. -/
-theorem normal_image_closedFaceStar (K : SimplicialComplex ℝ E)
-    (hv : AffineIndependent ℝ ((↑) : K.vertices → E))
-    {s : Finset E} (hs : s ∈ K.faces) {p : E}
-    (hp : p ∈ affineSpan ℝ (s : Set E)) :
-    (affineSpan ℝ (s : Set E)).direction.normalAffineProjection p ''
-      (K.closedFaceStar s).space =
-        (RadialEmbedding.cone (K.faceNormalRadialEmbedding hv hs hp)).space := by
-  apply K.affine_image_closedFaceStar_eq_radialCone hs
-  intro x hx
-  exact Submodule.normalAffineProjection_eq_zero _ p
-    ((affineSpan ℝ (s : Set E)).vsub_mem_direction (mem_affineSpan ℝ hx) hp)
 
 end Geometry.SimplicialComplex
 
@@ -7604,7 +5474,7 @@ end
 -- Source: PoincareMT/Proofs/M76/Mathlib/OrthogonalCylinderCoordinates.lean
 section
 
-/-!
+/-
 # Orthogonal cylinder coordinates for tangent saturation
 
 Centered normal and tangent coordinates map the tangent saturation
@@ -7645,73 +5515,6 @@ noncomputable def normalTangentEquiv (L : Submodule ℝ E) : E ≃L[ℝ] (↥(L�
   continuous_invFun := (continuous_subtype_val.comp continuous_fst).add
     (continuous_subtype_val.comp continuous_snd)
 
-/-- The normal coordinate is the actual orthogonal projection.
-See Cairns p. 800 and M76 derivation 38. -/
-theorem normalTangentEquiv_fst (L : Submodule ℝ E) (x : E) :
-    (L.normalTangentEquiv x).1 = Lᗮ.orthogonalProjectionOnto x := rfl
-
-/-- The tangent coordinate is the actual orthogonal projection.
-See Cairns p. 800 and M76 derivation 38. -/
-theorem normalTangentEquiv_snd (L : Submodule ℝ E) (x : E) :
-    (L.normalTangentEquiv x).2 = L.orthogonalProjectionOnto x := rfl
-
-/-- The inverse orthogonal coordinates add the included components.
-See Cairns p. 800 and M76 derivation 38. -/
-theorem normalTangentEquiv_symm_apply (L : Submodule ℝ E) (y : ↥(Lᗮ) × L) :
-    L.normalTangentEquiv.symm y = (y.1 : E) + (y.2 : E) := rfl
-
-/-- Center the normal and tangent coordinates at an actual point
-of the central face. See Cairns p. 800 and M76 derivation 38. -/
-noncomputable def normalTangentCoordinates (L : Submodule ℝ E) (p : E) :
-    E ≃ₜ (↥(Lᗮ) × L) where
-  toFun x := L.normalTangentEquiv (x - p)
-  invFun y := L.normalTangentEquiv.symm y + p
-  left_inv x := by
-    dsimp only
-    rw [ContinuousLinearEquiv.symm_apply_apply, sub_add_cancel]
-  right_inv y := by
-    dsimp only
-    rw [add_sub_cancel_right, ContinuousLinearEquiv.apply_symm_apply]
-  continuous_toFun := L.normalTangentEquiv.continuous.comp (continuous_id.sub continuous_const)
-  continuous_invFun := L.normalTangentEquiv.symm.continuous.add continuous_const
-
-/-- Centered orthogonal coordinates act on displacements from the
-center. See Cairns p. 800 and M76 derivation 38. -/
-theorem normalTangentCoordinates_apply (L : Submodule ℝ E) (p x : E) :
-    L.normalTangentCoordinates p x = L.normalTangentEquiv (x - p) := rfl
-
-/-- The centered normal coordinate equals the affine normal map.
-See Cairns p. 800 and M76 derivation 38. -/
-theorem normalTangentCoordinates_fst (L : Submodule ℝ E) (p x : E) :
-    (L.normalTangentCoordinates p x).1 = L.normalAffineProjection p x := rfl
-
-/-- The full tangent saturation becomes exactly the normal-image
-cylinder in centered orthogonal coordinates, for every source set.
-See Cairns p. 800 and M76 derivation 38. -/
-theorem image_normalTangentCoordinates_add (L : Submodule ℝ E) (p : E) (S : Set E) :
-    L.normalTangentCoordinates p '' (S + (L : Set E)) =
-      (L.normalAffineProjection p '' S) ×ˢ (univ : Set L) := by
-  ext y
-  constructor
-  · rintro ⟨z, ⟨x, hx, l, hl, rfl⟩, rfl⟩
-    refine ⟨⟨x, hx, ?_⟩, mem_univ _⟩
-    change Lᗮ.orthogonalProjectionOnto (x - p) =
-      Lᗮ.orthogonalProjectionOnto ((x + l) - p)
-    have he : (x + l) - p = (x - p) + l := by abel
-    rw [he, map_add, L.orthogonalProjectionOnto_orthogonal_apply_eq_zero hl, add_zero]
-  · rintro ⟨⟨x, hx, hn⟩, _⟩
-    let l : L := y.2 - L.orthogonalProjectionOnto (x - p)
-    refine ⟨x + (l : E), ⟨x, hx, l, l.property, rfl⟩, ?_⟩
-    apply Prod.ext
-    · change Lᗮ.orthogonalProjectionOnto ((x + (l : E)) - p) = y.1
-      have he : (x + (l : E)) - p = (x - p) + l := by abel
-      rw [he, map_add, L.orthogonalProjectionOnto_orthogonal_apply_eq_zero l.property, add_zero]
-      exact hn
-    · change L.orthogonalProjectionOnto ((x + (l : E)) - p) = y.2
-      have he : (x + (l : E)) - p = (x - p) + l := by abel
-      rw [he, map_add, L.orthogonalProjectionOnto_mem_subspace_eq_self]
-      exact add_sub_cancel _ _
-
 end Submodule
 
 end
@@ -7719,7 +5522,7 @@ end
 -- Source: PoincareMT/Proofs/M76/Mathlib/ContractibleIntrinsicExtension.lean
 section
 
-/-!
+/-
 # Extending maps from the intrinsic frontier of a convex core
 
 Work in the direction space of the core's affine span. Intrinsic
@@ -7736,65 +5539,6 @@ namespace ContinuousMap
 variable {E Y : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
   [FiniteDimensional ℝ E] [TopologicalSpace Y] [ContractibleSpace Y]
 
-/-- A map from the entire intrinsic frontier of a nonempty
-compact convex set into a contractible target extends over the set.
-This includes lower-dimensional cores in a larger ambient space.
-See Cairns p. 804 and M76 derivation 43. -/
-theorem exists_intrinsicFrontier_extension_of_contractible {s : Set E}
-    (hs : IsCompact s) (hc : Convex ℝ s) (hne : s.Nonempty)
-    (f : C(intrinsicFrontier ℝ s, Y)) :
-    ∃ g : C(s, Y), ∀ x : intrinsicFrontier ℝ s,
-      g ⟨x, intrinsicFrontier_subset hs.isClosed x.property⟩ = f x := by
-  obtain ⟨p, hp⟩ := hne
-  let A := affineSpan ℝ s
-  let pA : A := ⟨p, subset_affineSpan ℝ s hp⟩
-  let : Nonempty A := ⟨pA⟩
-  let e : A.direction ≃ᵃⁱ[ℝ] A := AffineIsometryEquiv.vaddConst ℝ pA
-  let a : A.direction →ᵃⁱ[ℝ] E := A.subtypeₐᵢ.comp e.toAffineIsometry
-  let C : Set A.direction := a ⁻¹' s
-  let B : Set A := Subtype.val ⁻¹' s
-  have hrange : s ⊆ range a := by
-    intro x hx
-    refine ⟨e.symm ⟨x, subset_affineSpan ℝ s hx⟩, ?_⟩
-    exact congrArg Subtype.val (e.apply_symm_apply ⟨x, subset_affineSpan ℝ s hx⟩)
-  have hCcompact : IsCompact C := a.isometry.isEmbedding.isInducing.isCompact_preimage' hs hrange
-  have hCconvex : Convex ℝ C := hc.affine_preimage a.toAffineMap
-  have hCinterior : (interior C).Nonempty := by
-    obtain ⟨_, q, hq, rfl⟩ := Set.Nonempty.intrinsicInterior hc ⟨p, hp⟩
-    change (interior (e.toHomeomorph ⁻¹' B)).Nonempty
-    rw [← e.toHomeomorph.preimage_interior]
-    refine ⟨e.symm q, ?_⟩
-    change e (e.symm q) ∈ interior B
-    rwa [e.apply_symm_apply]
-  have hfrontier : a '' frontier C = intrinsicFrontier ℝ s := by
-    change (Subtype.val ∘ e.toHomeomorph) '' frontier (e.toHomeomorph ⁻¹' B) =
-      Subtype.val '' frontier B
-    rw [← e.toHomeomorph.preimage_frontier]
-    calc
-      (Subtype.val ∘ e.toHomeomorph) '' (e.toHomeomorph ⁻¹' frontier B) =
-          Subtype.val '' (e.toHomeomorph '' (e.toHomeomorph ⁻¹' frontier B)) := by
-        rw [image_image]
-        rfl
-      _ = Subtype.val '' frontier B := by
-        rw [e.toHomeomorph.surjective.image_preimage]
-  let b : C ≃ₜ s := a.isometry.isEmbedding.homeomorphOfSubsetRange hrange
-  let d : frontier C ≃ₜ intrinsicFrontier ℝ s :=
-    (a.isometry.isEmbedding.homeomorphImage (frontier C)).trans (Homeomorph.setCongr hfrontier)
-  obtain ⟨g, hg⟩ := exists_convexBody_extension_of_contractible hCcompact.isClosed hCconvex
-    hCinterior hCcompact.isBounded (f.comp ⟨d, d.continuous⟩)
-  refine ⟨g.comp ⟨b.symm, b.symm.continuous⟩, ?_⟩
-  intro x
-  let z := d.symm x
-  have hdz : a z = (x : E) := congrArg Subtype.val (d.apply_symm_apply x)
-  have hcomm : b.symm ⟨x, intrinsicFrontier_subset hs.isClosed x.property⟩ =
-      ⟨z, hCcompact.isClosed.frontier_subset z.property⟩ := by
-    apply b.injective
-    rw [b.apply_symm_apply]
-    exact Subtype.ext hdz.symm
-  change g (b.symm ⟨x, intrinsicFrontier_subset hs.isClosed x.property⟩) = f x
-  rw [hcomm, hg]
-  exact congrArg f (d.apply_symm_apply x)
-
 end ContinuousMap
 
 end
@@ -7802,7 +5546,7 @@ end
 -- Source: PoincareMT/Proofs/M76/Mathlib/IntrinsicConvexCoordinates.lean
 section
 
-/-!
+/-
 # Intrinsic affine coordinates of a compact convex set
 
 Translation from its affine-span direction space makes a nonempty
@@ -7889,7 +5633,7 @@ end
 -- Source: PoincareMT/Proofs/M76/Mathlib/NestedDirectionCoordinates.lean
 section
 
-/-!
+/-
 # A full frame adapted to a smaller affine direction
 
 Orthogonal decomposition inside a containing direction space supplies
@@ -7961,7 +5705,7 @@ end
 -- Source: PoincareMT/Proofs/M76/Mathlib/IntrinsicCellLeafAttachment.lean
 section
 
-/-!
+/-
 # Attaching a convex cell in its intrinsic affine span
 
 A containing direction space supplies the full transverse frame.
@@ -8044,7 +5788,7 @@ end
 -- Source: PoincareMT/Proofs/M76/Mathlib/NormalizedTransverseTarget.lean
 section
 
-/-!
+/-
 # Contractibility of normalized transverse operator targets
 
 The geometric transverse-complement plane coordinates identify the
@@ -8102,7 +5846,7 @@ end
 -- Source: PoincareMT/Proofs/M76/Mathlib/FaceLinkDimension.lean
 section
 
-/-!
+/-
 # Face dimensions and low-dimensional links
 
 Disjoint-coface incidence bounds the size of link faces. Maximal-size
@@ -8120,55 +5864,6 @@ section Combinatorial
 
 variable {𝕜 E : Type*} [Ring 𝕜] [PartialOrder 𝕜] [AddCommGroup E] [Module 𝕜 E]
   [DecidableEq E]
-
-/-- A central face and a link face have disjoint vertices, so
-their combined size obeys the original face-size bound.
-See Cairns pp. 800, 807 and M76 derivation 42. -/
-theorem card_add_card_le_of_mem_faceLink (K : SimplicialComplex 𝕜 E)
-    {m : ℕ} (hbound : ∀ t ∈ K.faces, t.card ≤ m) (s : Finset E)
-    {t : Finset E} (ht : t ∈ (K.faceLink s).faces) : s.card + t.card ≤ m := by
-  have h := hbound (s ∪ t) ht.2.2
-  rwa [Finset.card_union_of_disjoint ht.2.1] at h
-
-/-- A face attaining the global face-size bound has empty link.
-See Cairns p. 807 and M76 derivation 42. -/
-theorem faceLink_faces_eq_empty_of_card_eq (K : SimplicialComplex 𝕜 E)
-    {m : ℕ} (hbound : ∀ t ∈ K.faces, t.card ≤ m) {s : Finset E} (hs : s.card = m) :
-    (K.faceLink s).faces = ∅ := by
-  apply Set.eq_empty_iff_forall_notMem.mpr
-  intro t ht
-  have h := K.card_add_card_le_of_mem_faceLink hbound s ht
-  have htpos := Finset.card_pos.mpr ((K.faceLink s).nonempty_of_mem_faces ht)
-  omega
-
-omit [DecidableEq E] in
-/-- A complex with singleton faces and exactly two vertices
-consists of exactly those two distinct singleton faces.
-See Cairns p. 807 and M76 derivation 42. -/
-theorem exists_faces_eq_two_singletons (K : SimplicialComplex 𝕜 E)
-    (hbound : ∀ t ∈ K.faces, t.card ≤ 1) (hvertices : K.vertices.ncard = 2) :
-    ∃ u v : E, u ≠ v ∧ K.faces = {({u} : Finset E), {v}} := by
-  classical
-  obtain ⟨u, v, huv, he⟩ := Set.ncard_eq_two.mp hvertices
-  refine ⟨u, v, huv, ?_⟩
-  ext t
-  constructor
-  · intro ht
-    have htpos := Finset.card_pos.mpr (K.nonempty_of_mem_faces ht)
-    have htle := hbound t ht
-    obtain ⟨x, rfl⟩ := Finset.card_eq_one.mp (show t.card = 1 by omega)
-    have hx : x ∈ K.vertices := ht
-    rw [he] at hx
-    rcases hx with rfl | rfl
-    · exact Or.inl rfl
-    · exact Or.inr rfl
-  · rintro (rfl | rfl)
-    · change u ∈ K.vertices
-      rw [he]
-      exact Or.inl rfl
-    · change v ∈ K.vertices
-      rw [he]
-      exact Or.inr rfl
 
 end Combinatorial
 
@@ -8195,7 +5890,7 @@ end
 -- Source: PoincareMT/Proofs/M76/Mathlib/IntrinsicFaceSaturation.lean
 section
 
-/-!
+/-
 # Intrinsic face centers supply tangent saturation
 
 An intrinsic-interior point of a central convex face absorbs every
@@ -8232,85 +5927,12 @@ theorem exists_pos_smul_add_mem_of_intrinsicInterior {C : Set E} {p l : E}
   simpa only [Metric.mem_ball, dist_zero_right, Real.norm_eq_abs, abs_of_pos (half_pos hr)]
     using half_lt_self hr
 
-/-- A star at every point of a central set absorbs tangent-saturated
-secants whenever that central set has an intrinsic-interior point.
-See Cairns pp. 799--800 and M76 derivation 35. -/
-theorem exists_pos_secant_of_mem_add_direction {C S : Set E} {p : E}
-    (hp : p ∈ intrinsicInterior ℝ C) (hstar : ∀ q ∈ C, StarConvex ℝ q S)
-    {x y : E} (hx : x ∈ S + ((affineSpan ℝ C).direction : Set E))
-    (hy : y ∈ S + ((affineSpan ℝ C).direction : Set E)) :
-    ∃ r : ℝ, 0 < r ∧ ∃ u ∈ S, ∃ v ∈ S, u - v = r • (x - y) := by
-  obtain ⟨x, hx, l, hl, rfl⟩ := hx
-  obtain ⟨y, hy, m, hm, rfl⟩ := hy
-  obtain ⟨t, ht, htc⟩ := exists_pos_smul_add_mem_of_intrinsicInterior hp
-    ((affineSpan ℝ C).direction.sub_mem hl hm)
-  have hden : 0 < 1 + t := by linarith
-  let a : ℝ := 1 / (1 + t)
-  let r : ℝ := t / (1 + t)
-  have ha : 0 < a := div_pos one_pos hden
-  have hr : 0 < r := div_pos ht hden
-  have hsum : a + r = 1 := by
-    dsimp only [a, r]
-    rw [← add_div, div_self hden.ne']
-  have har : a * t = r := by dsimp only [a, r]; ring
-  refine ⟨r, hr, a • (t • (l - m) + p) + r • x,
-    hstar _ htc hx ha.le hr.le hsum, a • p + r • y,
-    hstar _ (intrinsicInterior_subset hp) hy ha.le hr.le hsum, ?_⟩
-  rw [smul_add, smul_smul, har]
-  simp only [smul_add, smul_sub]
-  abel
-
 end Set
 
 namespace Submodule
 
 variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
   [FiniteDimensional ℝ E]
-
-/-- A secant-angle bound transfers whenever every target secant can
-be positively rescaled into a source secant.
-See Cairns p. 799 and M76 derivation 35. -/
-theorem IsSecantTransverse.of_secant_rescaling {K : Submodule ℝ E} {S T : Set E}
-    (hK : K.IsSecantTransverse S)
-    (hscale : ∀ x ∈ T, ∀ y ∈ T,
-      ∃ r : ℝ, 0 < r ∧ ∃ u ∈ S, ∃ v ∈ S, u - v = r • (x - y)) :
-    K.IsSecantTransverse T := by
-  obtain ⟨c, hc, hb⟩ := hK
-  refine ⟨c, hc, fun x hx y hy => ?_⟩
-  obtain ⟨r, hr, u, hu, v, hv, huv⟩ := hscale x hx y hy
-  have h := hb u hu v hv
-  rw [huv, map_smul, ← smul_sub, norm_smul, norm_smul, Real.norm_of_nonneg hr.le] at h
-  exact (mul_le_mul_iff_right₀ hr).mp (by nlinarith only [h])
-
-/-- Intrinsic interior of the central set suffices for geometric
-transversality to be invariant under its full tangent saturation.
-See Cairns pp. 799--800 and M76 derivation 35. -/
-theorem isSecantTransverse_add_direction_iff (K : Submodule ℝ E) {C S : Set E} {p : E}
-    (hp : p ∈ intrinsicInterior ℝ C) (hstar : ∀ q ∈ C, StarConvex ℝ q S) :
-    K.IsSecantTransverse (S + ((affineSpan ℝ C).direction : Set E)) ↔
-      K.IsSecantTransverse S := by
-  constructor
-  · intro h
-    exact h.mono (fun x hx => ⟨x, hx, 0, (affineSpan ℝ C).direction.zero_mem, add_zero x⟩)
-  · intro h
-    exact h.of_secant_rescaling (fun _ hx _ hy =>
-      Set.exists_pos_secant_of_mem_add_direction hp hstar hx hy)
-
-/-- For every actual nonempty geometric face, the closed star and
-its saturation by the face directions have the same transverse planes.
-No relative-neighborhood assumption remains.
-See Cairns pp. 799--800 and M76 derivation 35. -/
-theorem isSecantTransverse_closedFaceStar_tangent_iff [DecidableEq E]
-    (K : Geometry.SimplicialComplex ℝ E) {s : Finset E} (hs : s ∈ K.faces)
-    (P : Submodule ℝ E) :
-    P.IsSecantTransverse ((K.closedFaceStar s).space +
-      ((affineSpan ℝ (s : Set E)).direction : Set E)) ↔
-      P.IsSecantTransverse (K.closedFaceStar s).space := by
-  have hne : (convexHull ℝ (s : Set E)).Nonempty :=
-    (Finset.coe_nonempty.mpr (K.nonempty_of_mem_faces hs)).convexHull
-  obtain ⟨p, hp⟩ := Set.Nonempty.intrinsicInterior (convex_convexHull ℝ _) hne
-  simpa only [affineSpan_convexHull] using P.isSecantTransverse_add_direction_iff hp
-    (fun _ hq => K.starConvex_closedFaceStar s hq)
 
 end Submodule
 
@@ -8319,7 +5941,7 @@ end
 -- Source: PoincareMT/Proofs/M76/Mathlib/ConvexFaceTransversality.lean
 section
 
-/-!
+/-
 # Transverse planes miss convex face directions
 
 Intrinsic interior allows every direction of a nonempty convex
@@ -8378,7 +6000,7 @@ end
 -- Source: PoincareMT/Proofs/M76/Mathlib/SimplicialFaceLeafAttachment.lean
 section
 
-/-!
+/-
 # Smooth leaf attachment of an actual simplicial face
 
 A containing full-dimensional coface supplies the transverse frame.
@@ -8446,7 +6068,7 @@ end
 -- Source: PoincareMT/Proofs/M76/Mathlib/AffineIntrinsicFrontier.lean
 section
 
-/-!
+/-
 # Intrinsic frontiers under affine embeddings of the span
 
 An affine map injective on the affine span preserves the intrinsic
@@ -8504,7 +6126,7 @@ end
 -- Source: PoincareMT/Proofs/M76/Mathlib/StdSimplexCore.lean
 section
 
-/-!
+/-
 # Closed barycentric cores
 
 The closed core of a simplex has all barycentric coordinates at
@@ -8536,60 +6158,11 @@ theorem isClosed_stdSimplexCore (η : ℝ) : IsClosed (stdSimplexCore ι η) := 
   exact (isClosed_iInter (fun i => isClosed_le continuous_const (continuous_apply i))).inter
     (isClosed_eq (continuous_finsetSum _ (fun i _ => continuous_apply i)) continuous_const)
 
-/-- A barycentric core is convex, including at degenerate
-thresholds. See Cairns pp. 802--803 and M76 derivation 44. -/
-theorem convex_stdSimplexCore (η : ℝ) : Convex ℝ (stdSimplexCore ι η) := by
-  intro q hq r hr a b ha hb hab
-  refine ⟨fun i => ?_, ?_⟩
-  · change η ≤ a * q i + b * r i
-    calc
-      η = a * η + b * η := by rw [← add_mul, hab, one_mul]
-      _ ≤ a * q i + b * r i := add_le_add
-        (mul_le_mul_of_nonneg_left (hq.1 i) ha) (mul_le_mul_of_nonneg_left (hr.1 i) hb)
-  · simp only [Pi.add_apply, Pi.smul_apply, smul_eq_mul, Finset.sum_add_distrib,
-      ← Finset.mul_sum, hq.2, hr.2, mul_one, hab]
-
-/-- At a nonnegative threshold the closed core is a subset of
-the original simplex. See Cairns pp. 802--803 and M76 derivation 44. -/
-theorem stdSimplexCore_subset_stdSimplex {η : ℝ} (hη : 0 ≤ η) :
-    stdSimplexCore ι η ⊆ stdSimplex ℝ ι :=
-  fun _ hq => ⟨fun i => hη.trans (hq.1 i), hq.2⟩
-
-/-- A closed core is compact as a closed subset of its simplex.
-See Cairns pp. 802--803 and M76 derivation 44. -/
-theorem isCompact_stdSimplexCore {η : ℝ} (hη : 0 ≤ η) :
-    IsCompact (stdSimplexCore ι η) :=
-  (isCompact_stdSimplex ℝ ι).of_isClosed_subset (isClosed_stdSimplexCore ι η)
-    (stdSimplexCore_subset_stdSimplex ι hη)
-
 variable [Nonempty ι]
-
-/-- The barycenter belongs to the closed core below the reciprocal
-vertex-count threshold. See Cairns pp. 802--803 and M76 derivation 44. -/
-theorem nonempty_stdSimplexCore {η : ℝ} (hη : (Fintype.card ι : ℝ) * η < 1) :
-    (stdSimplexCore ι η).Nonempty := by
-  have hn : 0 < (Fintype.card ι : ℝ) := Nat.cast_pos.mpr Fintype.card_pos
-  refine ⟨fun _ => (Fintype.card ι : ℝ)⁻¹, fun i => ?_, ?_⟩
-  · rw [inv_eq_one_div, le_div_iff₀ hn]
-    nlinarith [hη]
-  · simp
 
 namespace ContinuousMap
 
 variable {Y : Type*} [TopologicalSpace Y] [ContractibleSpace Y]
-
-/-- Exact extension from the whole boundary of a closed simplex
-core into any contractible target. The frontier is intrinsic to
-the affine hyperplane of barycentric coordinates.
-See Cairns p. 804 and M76 derivations 43--44. -/
-theorem exists_stdSimplexCore_extension {η : ℝ} (hη : 0 ≤ η)
-    (hbound : (Fintype.card ι : ℝ) * η < 1)
-    (f : C(intrinsicFrontier ℝ (stdSimplexCore ι η), Y)) :
-    ∃ g : C(stdSimplexCore ι η, Y),
-      ∀ x : intrinsicFrontier ℝ (stdSimplexCore ι η),
-        g ⟨x, intrinsicFrontier_subset (isClosed_stdSimplexCore ι η) x.property⟩ = f x :=
-  exists_intrinsicFrontier_extension_of_contractible (isCompact_stdSimplexCore ι hη)
-    (convex_stdSimplexCore ι η) (nonempty_stdSimplexCore ι hbound) f
 
 end ContinuousMap
 
@@ -8598,7 +6171,7 @@ end
 -- Source: PoincareMT/Proofs/M76/Mathlib/SimplexCoreBox.lean
 section
 
-/-!
+/-
 # Barycentric boxes around simplex cores
 
 For a partition of the simplex's vertices into a face and its
@@ -8660,13 +6233,6 @@ theorem boxScale_mul {η : ℝ} (hden : 1 - (Fintype.card ι : ℝ) * η ≠ 0)
       1 - (Fintype.card ι : ℝ) * η - ∑ j, v j := by
   rw [boxScale, sub_mul, one_mul, div_mul_cancel₀ _ hden]
 
-/-- The radial factor depends continuously on the outside
-coordinates, with a fixed threshold. See Cairns p. 803 and M76 derivation 44. -/
-theorem continuous_boxScale (ι : Type*) [Fintype ι] (η : ℝ) :
-    Continuous (boxScale ι η : (κ → ℝ) → ℝ) := by
-  unfold boxScale
-  fun_prop
-
 variable (ι κ)
 
 /-- The point on the box over a core point with prescribed
@@ -8683,65 +6249,6 @@ noncomputable def boxBase (η : ℝ) (z : (ι → ℝ) × (κ → ℝ)) : ι →
 
 variable {ι κ}
 
-/-- A core point and complementary cube coordinate give a point
-of the closed core neighborhood. See Cairns p. 803 and M76 derivation 44. -/
-theorem boxPoint_mem {η : ℝ} (hη : 0 ≤ η)
-    (hbound : ((Fintype.card ι : ℝ) + Fintype.card κ) * η < 1)
-    {q : ι → ℝ} (hq : q ∈ stdSimplexCore ι η)
-    {v : κ → ℝ} (hv : v ∈ Icc 0 (fun _ => η)) :
-    boxPoint ι κ η q v ∈ boxRegion ι κ η := by
-  have ha := boxScale_pos hη hbound hv
-  refine ⟨fun i => ?_, hv, ?_⟩
-  · change η ≤ η + boxScale ι η v * (q i - η)
-    exact le_add_of_nonneg_right (mul_nonneg ha.le (sub_nonneg.mpr (hq.1 i)))
-  · change (∑ i, (η + boxScale ι η v * (q i - η))) + ∑ j, v j = 1
-    simp only [Finset.sum_add_distrib, ← Finset.mul_sum, Finset.sum_sub_distrib,
-      Finset.sum_const, Finset.card_univ, nsmul_eq_mul, hq.2]
-    rw [boxScale_mul (boxDenominator_pos hη hbound).ne']
-    ring
-
-/-- The inverse formula stays in the core, with barycentric sum
-exactly one. See Cairns p. 803 and M76 derivation 44. -/
-theorem boxBase_mem {η : ℝ} (hη : 0 ≤ η)
-    (hbound : ((Fintype.card ι : ℝ) + Fintype.card κ) * η < 1)
-    {z : (ι → ℝ) × (κ → ℝ)} (hz : z ∈ boxRegion ι κ η) :
-    boxBase ι κ η z ∈ stdSimplexCore ι η := by
-  have ha := boxScale_pos hη hbound hz.2.1
-  have hsum : (∑ i, z.1 i) - (Fintype.card ι : ℝ) * η =
-      boxScale ι η z.2 * (1 - (Fintype.card ι : ℝ) * η) := by
-    rw [boxScale_mul (boxDenominator_pos hη hbound).ne']
-    linarith [hz.2.2]
-  refine ⟨fun i => ?_, ?_⟩
-  · change η ≤ η + (z.1 i - η) / boxScale ι η z.2
-    exact le_add_of_nonneg_right (div_nonneg (sub_nonneg.mpr (hz.1 i)) ha.le)
-  · change (∑ i, (η + (z.1 i - η) / boxScale ι η z.2)) = 1
-    simp only [Finset.sum_add_distrib, ← Finset.sum_div, Finset.sum_sub_distrib,
-      Finset.sum_const, Finset.card_univ, nsmul_eq_mul]
-    rw [hsum, mul_div_cancel_left₀ _ ha.ne']
-    ring
-
-/-- Recover the core point from its box coordinates wherever
-the radial factor is nonzero. See Cairns p. 803 and M76 derivation 44. -/
-theorem boxBase_boxPoint (η : ℝ) (q : ι → ℝ) (v : κ → ℝ)
-    (ha : boxScale ι η v ≠ 0) :
-    boxBase ι κ η (boxPoint ι κ η q v) = q := by
-  funext i
-  simp only [boxBase, boxPoint, add_sub_cancel_left]
-  rw [mul_div_cancel_left₀ _ ha]
-  ring
-
-/-- Recover a box point from its core base and outside
-coordinates. See Cairns p. 803 and M76 derivation 44. -/
-theorem boxPoint_boxBase (η : ℝ) (z : (ι → ℝ) × (κ → ℝ))
-    (ha : boxScale ι η z.2 ≠ 0) :
-    boxPoint ι κ η (boxBase ι κ η z) z.2 = z := by
-  apply Prod.ext
-  · funext i
-    simp only [boxPoint, boxBase, add_sub_cancel_left]
-    rw [mul_div_cancel₀ _ ha]
-    ring
-  · rfl
-
 end StdSimplexCore
 
 end
@@ -8749,7 +6256,7 @@ end
 -- Source: PoincareMT/Proofs/M76/Mathlib/CoreProjectionAlgebra.lean
 section
 
-/-!
+/-
 # Nested barycentric core projections
 
 Core projections are rational barycentric formulas. Their residual
@@ -8764,77 +6271,6 @@ namespace StdSimplexCore
 
 variable {ι : Type*} [DecidableEq ι]
 
-/-- The barycentric mass above the threshold on a finite face.
-See Cairns pp. 803--804 and M76 derivation 45. -/
-noncomputable def residualMass (s : Finset ι) (η : ℝ) (q : ι → ℝ) : ℝ :=
-  ∑ i ∈ s, (q i - η)
-
-/-- The totalized core projection formula. Its geometric use
-requires positive residual mass and a positive core-size factor.
-See Cairns pp. 803--804 and M76 derivation 45. -/
-noncomputable def projectToFace (s : Finset ι) (η : ℝ) (q : ι → ℝ) : ι → ℝ :=
-  fun i => if i ∈ s then
-    η + (q i - η) * (1 - (s.card : ℝ) * η) / residualMass s η q else 0
-
-/-- A core projection has barycentric sum one on its face
-whenever the residual mass is nonzero.
-See Cairns p. 803 and M76 derivation 45. -/
-theorem sum_projectToFace (s : Finset ι) (η : ℝ) (q : ι → ℝ)
-    (hm : residualMass s η q ≠ 0) : ∑ i ∈ s, projectToFace s η q i = 1 := by
-  have he : (∑ i ∈ s, projectToFace s η q i) =
-      ∑ i ∈ s, (η + (q i - η) * (1 - (s.card : ℝ) * η) / residualMass s η q) := by
-    apply Finset.sum_congr rfl
-    intro i hi
-    simp only [projectToFace, if_pos hi]
-  rw [he, Finset.sum_add_distrib, ← Finset.sum_div, ← Finset.sum_mul]
-  change (∑ _i ∈ s, η) + residualMass s η q * (1 - (s.card : ℝ) * η) /
-    residualMass s η q = 1
-  rw [mul_div_cancel_left₀ _ hm]
-  simp only [Finset.sum_const, nsmul_eq_mul]
-  ring
-
-/-- Already normalized coordinates supported on a face are
-fixed by its core projection.
-See Cairns p. 803 and M76 derivation 45. -/
-theorem projectToFace_eq_self (s : Finset ι) (η : ℝ) (q : ι → ℝ)
-    (hsum : ∑ i ∈ s, q i = 1) (hsupport : ∀ i ∉ s, q i = 0)
-    (hden : 1 - (s.card : ℝ) * η ≠ 0) : projectToFace s η q = q := by
-  have hm : residualMass s η q = 1 - (s.card : ℝ) * η := by
-    simp only [residualMass, Finset.sum_sub_distrib, hsum, Finset.sum_const, nsmul_eq_mul]
-  funext i
-  by_cases hi : i ∈ s
-  · simp only [projectToFace, if_pos hi, hm, mul_div_cancel_right₀ _ hden]
-    ring
-  · simp only [projectToFace, if_neg hi, hsupport i hi]
-
-/-- A nested face's residual mass transforms by the outer
-projection's scalar factor. This identity needs no cancellation
-hypotheses. See Cairns pp. 803--805 and M76 derivation 45. -/
-theorem residualMass_projectToFace {r s : Finset ι} (hrs : r ⊆ s)
-    (η : ℝ) (q : ι → ℝ) :
-    residualMass r η (projectToFace s η q) =
-      residualMass r η q * (1 - (s.card : ℝ) * η) / residualMass s η q := by
-  unfold residualMass
-  rw [Finset.sum_mul, Finset.sum_div]
-  apply Finset.sum_congr rfl
-  intro i hi
-  simp only [projectToFace, if_pos (hrs hi), add_sub_cancel_left, residualMass]
-
-/-- Nested core projections compose exactly wherever all
-denominators used in cancellation are nonzero.
-See Cairns pp. 803--805 and M76 derivation 45. -/
-theorem projectToFace_projectToFace {r s : Finset ι} (hrs : r ⊆ s)
-    (η : ℝ) (q : ι → ℝ) (hden : 1 - (s.card : ℝ) * η ≠ 0)
-    (hr : residualMass r η q ≠ 0) (hs : residualMass s η q ≠ 0) :
-    projectToFace r η (projectToFace s η q) = projectToFace r η q := by
-  funext i
-  by_cases hi : i ∈ r
-  · simp only [projectToFace, if_pos hi, if_pos (hrs hi), add_sub_cancel_left]
-    rw [residualMass_projectToFace hrs]
-    have hden' : 1 - η * (s.card : ℝ) ≠ 0 := by simpa only [mul_comm] using hden
-    field_simp [hden', hr, hs]
-  · simp only [projectToFace, if_neg hi]
-
 end StdSimplexCore
 
 end
@@ -8842,7 +6278,7 @@ end
 -- Source: PoincareMT/Proofs/M76/Mathlib/SimplexCoreBoxCoordinates.lean
 section
 
-/-!
+/-
 # Product coordinates for closed core neighborhoods
 
 The barycentric box maps are inverse homeomorphisms. Their formulas
@@ -8867,82 +6303,6 @@ theorem contDiff_boxScale (ι : Type*) [Fintype ι] (η : ℝ) (n : ℕ∞ω) :
   unfold boxScale
   fun_prop
 
-/-- The box-point formula is smooth on the entire coordinate
-vector space. See Cairns pp. 803--804 and M76 derivation 44. -/
-theorem contDiff_boxPoint (ι κ : Type*) [Fintype ι] [Fintype κ] (η : ℝ) (n : ℕ∞ω) :
-    ContDiff ℝ n (fun z : (ι → ℝ) × (κ → ℝ) => boxPoint ι κ η z.1 z.2) := by
-  unfold boxPoint
-  apply ContDiff.prodMk
-  · apply contDiff_pi.mpr
-    intro i
-    exact contDiff_const.add (((contDiff_boxScale ι η n).comp contDiff_snd).mul
-      (((contDiff_apply ℝ ℝ i).comp contDiff_fst).sub contDiff_const))
-  · exact contDiff_snd
-
-/-- The core-base formula is smooth wherever its radial factor
-is nonzero. See Cairns pp. 803--804 and M76 derivation 44. -/
-theorem contDiffAt_boxBase (η : ℝ) (n : ℕ∞ω) (z : (ι → ℝ) × (κ → ℝ))
-    (hz : boxScale ι η z.2 ≠ 0) : ContDiffAt ℝ n (boxBase ι κ η) z := by
-  apply contDiffAt_pi.mpr
-  intro i
-  exact contDiffAt_const.add
-    ((((contDiff_apply ℝ ℝ i).comp contDiff_fst).contDiffAt.sub contDiffAt_const).div
-      ((contDiff_boxScale ι η n).comp contDiff_snd).contDiffAt hz)
-
-/-- Each closed core neighborhood is the product of its core
-with the complementary closed cube, including all common faces.
-See Cairns p. 803 and M76 derivation 44. -/
-noncomputable def boxHomeomorph {η : ℝ} (hη : 0 ≤ η)
-    (hbound : ((Fintype.card ι : ℝ) + Fintype.card κ) * η < 1) :
-    (stdSimplexCore ι η × Icc (0 : κ → ℝ) (fun _ => η)) ≃ₜ boxRegion ι κ η where
-  toFun z := ⟨boxPoint ι κ η z.1 z.2, boxPoint_mem hη hbound z.1.property z.2.property⟩
-  invFun z := (⟨boxBase ι κ η z, boxBase_mem hη hbound z.property⟩,
-    ⟨z.val.2, z.property.2.1⟩)
-  left_inv z := by
-    apply Prod.ext
-    · apply Subtype.ext
-      change boxBase ι κ η (boxPoint ι κ η z.1.val z.2.val) = z.1.val
-      exact boxBase_boxPoint η z.1.val z.2.val
-        (boxScale_pos (ι := ι) hη hbound z.2.property).ne'
-    · rfl
-  right_inv z := by
-    apply Subtype.ext
-    change boxPoint ι κ η (boxBase ι κ η z.val) z.val.2 = z.val
-    exact boxPoint_boxBase η z.val (boxScale_pos (ι := ι) hη hbound z.property.2.1).ne'
-  continuous_toFun := by
-    apply Continuous.subtype_mk
-    exact (contDiff_boxPoint ι κ η 0).continuous.comp
-      ((continuous_subtype_val.comp continuous_fst).prodMk
-        (continuous_subtype_val.comp continuous_snd))
-  continuous_invFun := by
-    apply Continuous.prodMk
-    · apply Continuous.subtype_mk
-      rw [continuous_iff_continuousAt]
-      intro z
-      exact (contDiffAt_boxBase η 0 z.val
-        (boxScale_pos (ι := ι) hη hbound z.property.2.1).ne').continuousAt.comp
-          continuous_subtype_val.continuousAt
-    · exact (continuous_snd.comp continuous_subtype_val).subtype_mk _
-
-/-- Extending a core map constantly over each box is continuous.
-The target has only its given topology.
-See Cairns (8.1), p. 804 and M76 derivation 44. -/
-noncomputable def boxExtension {Y : Type*} [TopologicalSpace Y] {η : ℝ} (hη : 0 ≤ η)
-    (hbound : ((Fintype.card ι : ℝ) + Fintype.card κ) * η < 1)
-    (f : C(stdSimplexCore ι η, Y)) : C(boxRegion ι κ η, Y) :=
-  f.comp ⟨fun z => ((boxHomeomorph hη hbound).symm z).1,
-    continuous_fst.comp (boxHomeomorph hη hbound).symm.continuous⟩
-
-/-- The extended field has exactly its core value at every point
-of the corresponding box. See Cairns (8.1), p. 804 and M76 derivation 44. -/
-theorem boxExtension_boxPoint {Y : Type*} [TopologicalSpace Y] {η : ℝ} (hη : 0 ≤ η)
-    (hbound : ((Fintype.card ι : ℝ) + Fintype.card κ) * η < 1)
-    (f : C(stdSimplexCore ι η, Y)) (q : stdSimplexCore ι η)
-    (v : Icc (0 : κ → ℝ) (fun _ => η)) :
-    boxExtension hη hbound f ((boxHomeomorph hη hbound) (q, v)) = f q := by
-  change f (((boxHomeomorph hη hbound).symm ((boxHomeomorph hη hbound) (q, v))).1) = f q
-  rw [Homeomorph.symm_apply_apply]
-
 end StdSimplexCore
 
 end
@@ -8950,7 +6310,7 @@ end
 -- Source: PoincareMT/Proofs/M76/Mathlib/StdSimplexCoreBoundary.lean
 section
 
-/-!
+/-
 # The intrinsic boundary of a barycentric core
 
 Strict barycentric inequalities characterize the intrinsic interior.
@@ -9047,7 +6407,7 @@ end
 -- Source: PoincareMT/Proofs/M76/Mathlib/SimplexCoreRegions.lean
 section
 
-/-!
+/-
 # The closed core regions cover a simplex
 
 Partitioning barycentric coordinates by a face gives the box
@@ -9064,114 +6424,7 @@ namespace StdSimplexCore
 
 variable {ι : Type*} [Fintype ι]
 
-/-- The closed core region associated with a face of a simplex,
-using the full simplex's barycentric coordinates.
-See Cairns (7.1)--(7.3), pp. 802--803 and M76 derivation 44. -/
-def faceRegion (s : Finset ι) (η : ℝ) : Set (ι → ℝ) :=
-  {q | q ∈ stdSimplex ℝ ι ∧ (∀ i ∈ s, η ≤ q i) ∧ ∀ i ∉ s, q i ≤ η}
-
-/-- Every core region is closed, retaining all its attachment
-faces. See Cairns p. 803 and M76 derivation 44. -/
-theorem isClosed_faceRegion (s : Finset ι) (η : ℝ) : IsClosed (faceRegion s η) := by
-  have he : faceRegion s η = stdSimplex ℝ ι ∩
-      (⋂ i ∈ s, {q : ι → ℝ | η ≤ q i}) ∩ (⋂ i ∉ s, {q : ι → ℝ | q i ≤ η}) := by
-    ext q
-    simp only [faceRegion, mem_ofPred_eq, mem_inter_iff, mem_iInter, and_assoc]
-  rw [he]
-  exact ((isClosed_stdSimplex ℝ ι).inter (isClosed_iInter fun i =>
-    isClosed_iInter fun _ => isClosed_le continuous_const (continuous_apply i))).inter
-      (isClosed_iInter fun i => isClosed_iInter fun _ =>
-        isClosed_le (continuous_apply i) continuous_const)
-
-/-- Core regions are compact subsets of their simplex.
-See Cairns p. 803 and M76 derivation 44. -/
-theorem isCompact_faceRegion (s : Finset ι) (η : ℝ) : IsCompact (faceRegion s η) :=
-  (isCompact_stdSimplex ℝ ι).of_isClosed_subset (isClosed_faceRegion s η) (fun _ h => h.1)
-
-/-- The closed regions cover the simplex. The chosen face is
-nonempty and lies in the positive support of the point.
-See Cairns p. 803 and M76 derivation 44. -/
-theorem exists_mem_faceRegion {η : ℝ} (hη : 0 ≤ η)
-    (hbound : (Fintype.card ι : ℝ) * η < 1) {q : ι → ℝ}
-    (hq : q ∈ stdSimplex ℝ ι) :
-    ∃ s : Finset ι, s.Nonempty ∧ (∀ i ∈ s, 0 < q i) ∧ q ∈ faceRegion s η := by
-  classical
-  let s := Finset.univ.filter (fun i => η < q i)
-  have hs : s.Nonempty := by
-    by_contra hn
-    have hle : ∀ i, q i ≤ η := by
-      intro i
-      by_contra hi
-      exact hn ⟨i, Finset.mem_filter.mpr ⟨Finset.mem_univ i, lt_of_not_ge hi⟩⟩
-    have hsum : (∑ i, q i) ≤ (Fintype.card ι : ℝ) * η := by
-      simpa using Finset.sum_le_sum (s := Finset.univ) (fun i _ => hle i)
-    linarith [hq.2]
-  refine ⟨s, hs, ?_, hq, ?_, ?_⟩
-  · intro i hi
-    exact hη.trans_lt (Finset.mem_filter.mp hi).2
-  · intro i hi
-    exact (Finset.mem_filter.mp hi).2.le
-  · intro i hi
-    exact le_of_not_gt (fun h => hi (Finset.mem_filter.mpr ⟨Finset.mem_univ i, h⟩))
-
-/-- On two intersecting regions, a coordinate belonging to only
-the first face must equal the threshold.
-See Cairns Section 7(B), p. 803 and M76 derivation 44. -/
-theorem coordinate_eq_of_mem_faceRegions {s t : Finset ι} {η : ℝ} {q : ι → ℝ}
-    (hs : q ∈ faceRegion s η) (ht : q ∈ faceRegion t η)
-    {i : ι} (hi : i ∈ s) (hit : i ∉ t) : q i = η :=
-  le_antisymm (ht.2.2 i hit) (hs.2.1 i hi)
-
-/-- Distinct regions of no larger face dimension meet only on
-threshold coordinates of the first face.
-See Cairns Section 7(B), p. 803 and M76 derivation 44. -/
-theorem exists_threshold_of_mem_faceRegions {s t : Finset ι} {η : ℝ} {q : ι → ℝ}
-    (hs : q ∈ faceRegion s η) (ht : q ∈ faceRegion t η)
-    (hne : s ≠ t) (hcard : t.card ≤ s.card) : ∃ i ∈ s, i ∉ t ∧ q i = η := by
-  have hnot : ¬s ⊆ t := fun h => hne (Finset.eq_of_subset_of_card_le h hcard)
-  obtain ⟨i, hi, hit⟩ := Finset.not_subset.mp hnot
-  exact ⟨i, hi, hit, coordinate_eq_of_mem_faceRegions hs ht hi hit⟩
-
 variable [DecidableEq ι]
-
-/-- Splitting the barycentric coordinates into a face and its
-complement gives exactly the previously checked box region.
-See Cairns p. 803 and M76 derivation 44. -/
-noncomputable def faceRegionBoxHomeomorph (s : Finset ι) {η : ℝ} (hη : 0 ≤ η) :
-    faceRegion s η ≃ₜ boxRegion s {i // i ∉ s} η := by
-  classical
-  let e := Homeomorph.piEquivPiSubtypeProd (fun i => i ∈ s) (fun _ => ℝ)
-  apply e.subtype
-  intro q
-  change q ∈ faceRegion s η ↔
-    (∀ i : s, η ≤ q i) ∧ (fun i : {i // i ∉ s} => q i) ∈ Icc 0 (fun _ => η) ∧
-      (∑ i : s, q i) + ∑ i : {i // i ∉ s}, q i = 1
-  have hsum : (∑ i : s, q i) + ∑ i : {i // i ∉ s}, q i = ∑ i, q i := by
-    convert Fintype.sum_subtype_add_sum_subtype (fun i => i ∈ s) q using 1
-    congr 1
-    congr 1
-    ext i
-    simp
-  rw [hsum]
-  constructor
-  · intro hq
-    exact ⟨fun i => hq.2.1 i i.property,
-      ⟨fun i => hq.1.1 i, fun i => hq.2.2 i i.property⟩, hq.1.2⟩
-  · rintro ⟨hi, hv, hsum⟩
-    refine ⟨⟨fun i => ?_, hsum⟩, fun i his => hi ⟨i, his⟩, fun i his => hv.2 ⟨i, his⟩⟩
-    by_cases his : i ∈ s
-    · exact hη.trans (hi ⟨i, his⟩)
-    · exact hv.1 ⟨i, his⟩
-
-/-- Every face region has product coordinates by its closed
-core and complementary cube. See Cairns p. 803 and M76 derivation 44. -/
-noncomputable def faceRegionProductHomeomorph (s : Finset ι) {η : ℝ} (hη : 0 ≤ η)
-    (hbound : (Fintype.card ι : ℝ) * η < 1) :
-    (stdSimplexCore s η × Icc (0 : {i // i ∉ s} → ℝ) (fun _ => η)) ≃ₜ faceRegion s η := by
-  classical
-  have hc : (Fintype.card s : ℝ) + Fintype.card {i // i ∉ s} = Fintype.card ι := by
-    simpa using Fintype.sum_subtype_add_sum_subtype (fun i => i ∈ s) (fun _ => (1 : ℝ))
-  exact (boxHomeomorph hη (hc ▸ hbound)).trans (faceRegionBoxHomeomorph s hη).symm
 
 end StdSimplexCore
 
@@ -9180,7 +6433,7 @@ end
 -- Source: PoincareMT/Proofs/M76/Mathlib/CoreRegionBoundary.lean
 section
 
-/-!
+/-
 # Boundary attachments between core regions
 
 In product coordinates, any overlap with an earlier face region
@@ -9197,43 +6450,7 @@ namespace StdSimplexCore
 
 variable {ι : Type*} [Fintype ι]
 
-/-- The full simplex's threshold bound also holds for each
-face. See Cairns pp. 802--803 and M76 derivation 44. -/
-theorem face_threshold_bound (s : Finset ι) {η : ℝ} (hη : 0 ≤ η)
-    (hbound : (Fintype.card ι : ℝ) * η < 1) : (Fintype.card s : ℝ) * η < 1 := by
-  apply lt_of_le_of_lt (mul_le_mul_of_nonneg_right ?_ hη) hbound
-  rw [Fintype.card_coe]
-  exact_mod_cast (show s.card ≤ Fintype.card ι from Finset.card_le_univ s)
-
 variable [DecidableEq ι]
-
-/-- A threshold coordinate of a region point places its core
-base on the intrinsic frontier of the core.
-See Cairns Section 7(B), p. 803 and M76 derivation 44. -/
-theorem faceRegion_base_mem_intrinsicFrontier (s : Finset ι) (hs : s.Nonempty)
-    {η : ℝ} (hη : 0 ≤ η) (hbound : (Fintype.card ι : ℝ) * η < 1)
-    (q : faceRegion s η) {i : ι} (hi : i ∈ s) (he : q.val i = η) :
-    (((faceRegionProductHomeomorph s hη hbound).symm q).1 : s → ℝ) ∈
-      intrinsicFrontier ℝ (stdSimplexCore s η) := by
-  have : Nonempty s := by
-    obtain ⟨j, hj⟩ := hs
-    exact ⟨⟨j, hj⟩⟩
-  apply (mem_intrinsicFrontier_stdSimplexCore_iff (face_threshold_bound s hη hbound)).mpr
-  refine ⟨((faceRegionProductHomeomorph s hη hbound).symm q).1.property, ⟨i, hi⟩, ?_⟩
-  change η + (q.val i - η) / _ = η
-  rw [he, sub_self, zero_div, add_zero]
-
-/-- Every intersection with a distinct region of no larger face
-dimension attaches over the intrinsic core boundary. All common
-faces are retained. See Cairns Section 7(B), p. 803 and M76 derivation 44. -/
-theorem faceRegion_base_mem_intrinsicFrontier_of_overlap (s t : Finset ι)
-    (hs : s.Nonempty) {η : ℝ} (hη : 0 ≤ η)
-    (hbound : (Fintype.card ι : ℝ) * η < 1) (q : faceRegion s η)
-    (ht : q.val ∈ faceRegion t η) (hne : s ≠ t) (hcard : t.card ≤ s.card) :
-    (((faceRegionProductHomeomorph s hη hbound).symm q).1 : s → ℝ) ∈
-      intrinsicFrontier ℝ (stdSimplexCore s η) := by
-  obtain ⟨i, hi, _, he⟩ := exists_threshold_of_mem_faceRegions q.property ht hne hcard
-  exact faceRegion_base_mem_intrinsicFrontier s hs hη hbound q hi he
 
 end StdSimplexCore
 
@@ -9242,7 +6459,7 @@ end
 -- Source: PoincareMT/Proofs/M76/Mathlib/CoreProjectionCoordinates.lean
 section
 
-/-!
+/-
 # Rational core projections are the geometric box bases
 
 Region membership supplies positive residual mass. The rational
@@ -9260,97 +6477,6 @@ namespace StdSimplexCore
 
 variable {ι : Type*} [Fintype ι] [DecidableEq ι]
 
-/-- Residual mass on a face is the product of its core-size
-factor and the box radial factor.
-See Cairns p. 803 and M76 derivation 45. -/
-theorem residualMass_eq_boxScale_mul (s : Finset ι) {η : ℝ} (hη : 0 ≤ η)
-    (hbound : (Fintype.card ι : ℝ) * η < 1) (q : faceRegion s η) :
-    residualMass s η q.val = boxScale s η (fun j : {i // i ∉ s} => q.val j) *
-      (1 - (Fintype.card s : ℝ) * η) := by
-  have hsum : (∑ i : s, q.val i) + ∑ j : {i // i ∉ s}, q.val j = 1 :=
-    ((faceRegionBoxHomeomorph s hη) q).property.2.2
-  have hm : residualMass s η q.val = (∑ i : s, q.val i) - (Fintype.card s : ℝ) * η := by
-    simp only [residualMass, Finset.sum_sub_distrib, Finset.sum_const, nsmul_eq_mul,
-      Finset.sum_coe_sort, Fintype.card_coe]
-  rw [hm, boxScale_mul (sub_pos.mpr (face_threshold_bound s hη hbound)).ne']
-  linarith
-
-omit [DecidableEq ι] in
-/-- A region point has strictly positive face residual mass,
-including all its boundary attachments.
-See Cairns pp. 803--804 and M76 derivation 45. -/
-theorem residualMass_pos_of_mem_faceRegion (s : Finset ι) {η : ℝ} (hη : 0 ≤ η)
-    (hbound : (Fintype.card ι : ℝ) * η < 1) (q : faceRegion s η) :
-    0 < residualMass s η q.val := by
-  classical
-  have hc : (Fintype.card s : ℝ) + Fintype.card {i // i ∉ s} = Fintype.card ι := by
-    simpa using Fintype.sum_subtype_add_sum_subtype (fun i => i ∈ s) (fun _ => (1 : ℝ))
-  have ha := boxScale_pos (ι := s) hη (hc ▸ hbound)
-    ((faceRegionBoxHomeomorph s hη) q).property.2.1
-  rw [residualMass_eq_boxScale_mul s hη hbound q]
-  exact mul_pos ha (sub_pos.mpr (face_threshold_bound s hη hbound))
-
-/-- The rational projection restricted to its face is exactly
-the geometric core base from the product homeomorphism.
-See Cairns pp. 803--804 and M76 derivation 45. -/
-theorem projectToFace_eq_boxBase (s : Finset ι) {η : ℝ} (hη : 0 ≤ η)
-    (hbound : (Fintype.card ι : ℝ) * η < 1) (q : faceRegion s η) :
-    (fun i : s => projectToFace s η q.val i) =
-      (((faceRegionProductHomeomorph s hη hbound).symm q).1 : s → ℝ) := by
-  have hden : 1 - (s.card : ℝ) * η ≠ 0 := by
-    simpa only [Fintype.card_coe] using (sub_pos.mpr (face_threshold_bound s hη hbound)).ne'
-  funext i
-  simp only [projectToFace, if_pos i.property]
-  change η + (q.val i - η) * (1 - (s.card : ℝ) * η) / residualMass s η q.val =
-    η + (q.val i - η) / boxScale s η (fun j : {i // i ∉ s} => q.val j)
-  rw [residualMass_eq_boxScale_mul s hη hbound q, Fintype.card_coe,
-    mul_div_mul_right _ _ hden]
-
-/-- The projection of a region point lies in the actual closed
-face core in barycentric coordinates.
-See Cairns pp. 803--804 and M76 derivation 45. -/
-theorem projectToFace_mem_core (s : Finset ι) {η : ℝ} (hη : 0 ≤ η)
-    (hbound : (Fintype.card ι : ℝ) * η < 1) (q : faceRegion s η) :
-    (fun i : s => projectToFace s η q.val i) ∈ stdSimplexCore s η := by
-  rw [projectToFace_eq_boxBase s hη hbound q]
-  exact ((faceRegionProductHomeomorph s hη hbound).symm q).1.property
-
-/-- The core projection remains in the original full simplex.
-See Cairns pp. 803--804 and M76 derivation 45. -/
-theorem projectToFace_mem_stdSimplex (s : Finset ι) {η : ℝ} (hη : 0 ≤ η)
-    (hbound : (Fintype.card ι : ℝ) * η < 1) (q : faceRegion s η) :
-    projectToFace s η q.val ∈ stdSimplex ℝ ι := by
-  have hcore := projectToFace_mem_core s hη hbound q
-  refine ⟨fun i => ?_, ?_⟩
-  · by_cases hi : i ∈ s
-    · exact hη.trans (hcore.1 ⟨i, hi⟩)
-    · simp only [projectToFace, if_neg hi, le_refl]
-  · have hsum : (∑ i, projectToFace s η q.val i) = ∑ i ∈ s, projectToFace s η q.val i := by
-      symm
-      apply Fintype.sum_subset
-      intro i hi
-      by_contra his
-      exact hi (by simp only [projectToFace, if_neg his])
-    rw [hsum]
-    exact sum_projectToFace s η q.val (residualMass_pos_of_mem_faceRegion s hη hbound q).ne'
-
-/-- The rational core projection is smooth wherever its
-residual mass is nonzero. See Cairns pp. 804--805 and M76 derivation 45. -/
-theorem contDiffAt_projectToFace (s : Finset ι) (η : ℝ) (n : ℕ∞ω) (q : ι → ℝ)
-    (hq : residualMass s η q ≠ 0) : ContDiffAt ℝ n (projectToFace s η) q := by
-  have hm : ContDiff ℝ n (residualMass s η) := by
-    unfold residualMass
-    fun_prop
-  apply contDiffAt_pi.mpr
-  intro i
-  by_cases hi : i ∈ s
-  · simp only [projectToFace, if_pos hi]
-    exact contDiffAt_const.add
-      ((((contDiff_apply ℝ ℝ i).contDiffAt.sub contDiffAt_const).mul contDiffAt_const).div
-        hm.contDiffAt hq)
-  · simpa only [projectToFace, if_neg hi] using
-      (contDiffAt_const : ContDiffAt ℝ n (fun _ : ι → ℝ => (0 : ℝ)) q)
-
 end StdSimplexCore
 
 end
@@ -9358,7 +6484,7 @@ end
 -- Source: PoincareMT/Proofs/M76/Mathlib/BarycentricCoreComplex.lean
 section
 
-/-!
+/-
 # Core regions on a finite barycentric complex
 
 Global barycentric coordinates make the box bases independent of
@@ -9414,24 +6540,6 @@ See Cairns pp. 802--803 and M76 derivation 49. -/
 def barycentricFace (s : Finset ι) : Set (ι → ℝ) :=
   {q | q ∈ stdSimplex ℝ ι ∧ ∀ i ∉ s, q i = 0}
 
-omit [DecidableEq ι] in
-/-- A face simplex is closed in the common coordinate space.
-See Cairns p. 803 and M76 derivation 49. -/
-theorem isClosed_barycentricFace (s : Finset ι) : IsClosed (barycentricFace s) := by
-  have he : barycentricFace s = stdSimplex ℝ ι ∩
-      ⋂ i ∉ s, {q : ι → ℝ | q i = 0} := by
-    ext q
-    simp only [barycentricFace, mem_ofPred_eq, mem_inter_iff, mem_iInter]
-  rw [he]
-  exact (isClosed_stdSimplex ℝ ι).inter (isClosed_iInter fun i =>
-    isClosed_iInter fun _ => isClosed_eq (continuous_apply i) continuous_const)
-
-omit [DecidableEq ι] in
-/-- Every face simplex is compact. See Cairns p. 803 and
-M76 derivation 49. -/
-theorem isCompact_barycentricFace (s : Finset ι) : IsCompact (barycentricFace s) :=
-  (isCompact_stdSimplex ℝ ι).of_isClosed_subset (isClosed_barycentricFace s) (fun _ h => h.1)
-
 /-- Zero extension embeds a closed core into its actual face simplex.
 See Cairns pp. 802--803 and M76 derivation 49. -/
 theorem faceInclusion_mem_barycentricFace (s : Finset ι) {η : ℝ} (hη : 0 ≤ η)
@@ -9443,47 +6551,6 @@ theorem faceInclusion_mem_barycentricFace (s : Finset ι) {η : ℝ} (hη : 0 �
     exact hη.trans (hq.1 ⟨i, hi⟩)
   · rw [faceInclusion_apply_notMem s q hi]
 
-/-- An embedded core lies in its own closed face region.
-See Cairns p. 803 and M76 derivation 49. -/
-theorem faceInclusion_mem_faceRegion (s : Finset ι) {η : ℝ} (hη : 0 ≤ η)
-    {q : s → ℝ} (hq : q ∈ stdSimplexCore s η) : faceInclusion s q ∈ faceRegion s η := by
-  refine ⟨(faceInclusion_mem_barycentricFace s hη hq).1, ?_, ?_⟩
-  · intro i hi
-    rw [faceInclusion_apply_mem s q hi]
-    exact hq.1 ⟨i, hi⟩
-  · intro i hi
-    simpa only [faceInclusion_apply_notMem s q hi] using hη
-
-/-- The rational core base belongs to its actual face simplex.
-See Cairns pp. 803--805 and M76 derivation 49. -/
-theorem projectToFace_mem_barycentricFace (s : Finset ι) {η : ℝ} (hη : 0 ≤ η)
-    (hbound : (Fintype.card ι : ℝ) * η < 1) {q : ι → ℝ}
-    (hq : q ∈ faceRegion s η) : projectToFace s η q ∈ barycentricFace s := by
-  refine ⟨projectToFace_mem_stdSimplex s hη hbound ⟨q, hq⟩, ?_⟩
-  intro i hi
-  simp only [projectToFace, if_neg hi]
-
-omit [Fintype ι] in
-/-- Zero extension recovers the full rational projection from its
-face coordinates. See Cairns pp. 803--805 and M76 derivation 49. -/
-theorem faceInclusion_projectToFace (s : Finset ι) (η : ℝ) (q : ι → ℝ) :
-    faceInclusion s (fun i : s => projectToFace s η q i) = projectToFace s η q := by
-  ext i
-  by_cases hi : i ∈ s
-  · exact faceInclusion_apply_mem s _ hi
-  · simp only [faceInclusion_apply_notMem s _ hi, projectToFace, if_neg hi]
-
-omit [DecidableEq ι] in
-/-- Positive thresholds force a region label to lie in any face
-containing the point. See Cairns p. 803 and M76 derivation 49. -/
-theorem subset_of_mem_barycentricFace_faceRegion {s t : Finset ι} {η : ℝ} (hη : 0 < η)
-    {q : ι → ℝ} (hqt : q ∈ barycentricFace t) (hqs : q ∈ faceRegion s η) : s ⊆ t := by
-  intro i hi
-  by_contra hit
-  have h := hqs.2.1 i hi
-  rw [hqt.2 i hit] at h
-  exact hη.not_ge h
-
 end StdSimplexCore
 
 namespace PreAbstractSimplicialComplex
@@ -9492,61 +6559,6 @@ open StdSimplexCore
 
 variable {ι : Type*} [Fintype ι] [DecidableEq ι]
 
-/-- The finite complex's carrier in common barycentric coordinates.
-See Cairns pp. 802--803 and M76 derivation 49. -/
-def barycentricSpace (A : PreAbstractSimplicialComplex ι) : Set (ι → ℝ) :=
-  ⋃ s ∈ A.faces, barycentricFace s
-
-omit [DecidableEq ι] in
-/-- The barycentric carrier of a complex on finitely many labels
-is compact. See Cairns p. 803 and M76 derivation 49. -/
-theorem isCompact_barycentricSpace (A : PreAbstractSimplicialComplex ι) :
-    IsCompact A.barycentricSpace :=
-  (Set.toFinite A.faces).isCompact_biUnion (fun s _ => isCompact_barycentricFace s)
-
-omit [DecidableEq ι] in
-/-- A face simplex lies in the barycentric carrier.
-See Cairns p. 803 and M76 derivation 49. -/
-theorem barycentricFace_subset_barycentricSpace (A : PreAbstractSimplicialComplex ι)
-    {s : Finset ι} (hs : s ∈ A.faces) : barycentricFace s ⊆ A.barycentricSpace :=
-  subset_iUnion₂_of_subset s hs Subset.rfl
-
-/-- The closed union of a core's boxes over all incident simplexes.
-See Cairns (7.4), p. 803 and M76 derivation 49. -/
-def coreRegion (A : PreAbstractSimplicialComplex ι) (s : Finset ι) (η : ℝ) : Set (ι → ℝ) :=
-  A.barycentricSpace ∩ faceRegion s η
-
-omit [DecidableEq ι] in
-/-- Each core region on the entire complex is compact.
-See Cairns p. 803 and M76 derivation 49. -/
-theorem isCompact_coreRegion (A : PreAbstractSimplicialComplex ι) (s : Finset ι) (η : ℝ) :
-    IsCompact (A.coreRegion s η) :=
-  A.isCompact_barycentricSpace.inter_right (isClosed_faceRegion s η)
-
-/-- Core projections stay in the corresponding region on the
-whole complex. See Cairns pp. 803--805 and M76 derivation 49. -/
-theorem projectToFace_mem_coreRegion (A : PreAbstractSimplicialComplex ι)
-    {s : Finset ι} (hs : s ∈ A.faces) {η : ℝ} (hη : 0 ≤ η)
-    (hbound : (Fintype.card ι : ℝ) * η < 1) {q : ι → ℝ}
-    (hq : q ∈ faceRegion s η) : projectToFace s η q ∈ A.coreRegion s η := by
-  refine ⟨A.barycentricFace_subset_barycentricSpace hs
-    (projectToFace_mem_barycentricFace s hη hbound hq), ?_⟩
-  rw [← faceInclusion_projectToFace s η q]
-  exact faceInclusion_mem_faceRegion s hη (projectToFace_mem_core s hη hbound ⟨q, hq⟩)
-
-omit [DecidableEq ι] in
-/-- The actual nonempty face regions cover the entire finite
-complex. See Cairns p. 803 and M76 derivation 49. -/
-theorem exists_mem_coreRegion (A : PreAbstractSimplicialComplex ι)
-    {η : ℝ} (hη : 0 < η) (hbound : (Fintype.card ι : ℝ) * η < 1)
-    {q : ι → ℝ} (hq : q ∈ A.barycentricSpace) :
-    ∃ s ∈ A.faces, q ∈ A.coreRegion s η := by
-  classical
-  obtain ⟨t, ht, hqt⟩ := mem_iUnion₂.mp hq
-  obtain ⟨s, hs, _, hqs⟩ := exists_mem_faceRegion hη.le hbound hqt.1
-  have hst := subset_of_mem_barycentricFace_faceRegion hη hqt hqs
-  exact ⟨s, (A.isRelLowerSet_faces ht).2 hst hs, hq, hqs⟩
-
 end PreAbstractSimplicialComplex
 
 end
@@ -9554,7 +6566,7 @@ end
 -- Source: PoincareMT/Proofs/M76/Mathlib/BarycentricRealization.lean
 section
 
-/-!
+/-
 # The barycentric realization homeomorphism
 
 Summing the weighted actual vertices identifies the compact
@@ -9645,16 +6657,6 @@ theorem image_barycentricFace (v : ι → E) (s : Finset ι) :
   change convexHull ℝ ((fun i => barycentricMap v (Pi.single i 1)) '' (s : Set ι)) = _
   simp only [barycentricMap_single]
 
-omit [DecidableEq ι] in
-/-- Affine independence gives unique barycentric coordinates on
-the standard simplex. See Cairns p. 798 and M76 derivation 50. -/
-theorem injOn_barycentricMap (v : ι → E) (hv : AffineIndependent ℝ v) :
-    InjOn (barycentricMap v) (stdSimplex ℝ ι) := by
-  intro q hq r hr he
-  funext i
-  exact hv.eq_of_sum_eq_sum (hq.2.trans hr.2.symm)
-    (by simpa only [barycentricMap_apply] using he) i (Finset.mem_univ i)
-
 end StdSimplexCore
 
 namespace Geometry.SimplicialComplex
@@ -9663,55 +6665,6 @@ open StdSimplexCore
 
 variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
 
-/-- Synthesis of the actual vertex labels maps the entire
-barycentric carrier onto the geometric carrier.
-See Cairns pp. 798--799 and M76 derivation 50. -/
-theorem image_barycentricSpace (K : SimplicialComplex ℝ E) [Fintype K.vertices] :
-    barycentricMap ((↑) : K.vertices → E) ''
-      K.vertexAbstractComplex.toPreAbstractSimplicialComplex.barycentricSpace = K.space := by
-  classical
-  apply Subset.antisymm
-  · rintro _ ⟨q, hq, rfl⟩
-    obtain ⟨s, hs, hqs⟩ := mem_iUnion₂.mp hq
-    refine mem_space_iff.mpr ⟨s.map (Function.Embedding.subtype _), hs, ?_⟩
-    rw [Finset.coe_map, Function.Embedding.coe_subtype,
-      ← image_barycentricFace ((↑) : K.vertices → E) s]
-    exact mem_image_of_mem _ hqs
-  · intro x hx
-    obtain ⟨t, ht, hxt⟩ := mem_space_iff.mp hx
-    obtain ⟨s, hs, he⟩ := K.faces_eq_vertexAbstractComplex_images ▸ ht
-    rw [he, ← image_barycentricFace ((↑) : K.vertices → E) s] at hxt
-    obtain ⟨q, hq, rfl⟩ := hxt
-    exact ⟨q, mem_iUnion₂.mpr ⟨s, hs, hq⟩, rfl⟩
-
-/-- An independent finite geometric complex is homeomorphic to
-the barycentric carrier on its actual vertices, including the
-empty complex. See Cairns p. 798 and M76 derivation 50. -/
-noncomputable def barycentricHomeomorph (K : SimplicialComplex ℝ E) [Fintype K.vertices]
-    (hK : AffineIndependent ℝ ((↑) : K.vertices → E)) :
-    K.vertexAbstractComplex.toPreAbstractSimplicialComplex.barycentricSpace ≃ₜ K.space := by
-  let A := K.vertexAbstractComplex.toPreAbstractSimplicialComplex
-  let v := ((↑) : K.vertices → E)
-  have hinj : InjOn (barycentricMap v) A.barycentricSpace :=
-    (injOn_barycentricMap v hK).mono (by
-      intro q hq
-      obtain ⟨s, _, hqs⟩ := mem_iUnion₂.mp hq
-      exact hqs.1)
-  let : CompactSpace A.barycentricSpace :=
-    isCompact_iff_compactSpace.mp A.isCompact_barycentricSpace
-  let e : A.barycentricSpace ≃ₜ barycentricMap v '' A.barycentricSpace :=
-    Continuous.homeoOfEquivCompactToT2
-      (f := Equiv.Set.imageOfInjOn (barycentricMap v) A.barycentricSpace hinj)
-      (((barycentricMap v).continuous.comp continuous_subtype_val).subtype_mk _)
-  exact e.trans (Homeomorph.setCongr K.image_barycentricSpace)
-
-/-- The realization homeomorphism retains the explicit barycentric
-formula. See Cairns p. 798 and M76 derivation 50. -/
-theorem barycentricHomeomorph_apply (K : SimplicialComplex ℝ E) [Fintype K.vertices]
-    (hK : AffineIndependent ℝ ((↑) : K.vertices → E))
-    (q : K.vertexAbstractComplex.toPreAbstractSimplicialComplex.barycentricSpace) :
-    (K.barycentricHomeomorph hK q : E) = barycentricMap ((↑) : K.vertices → E) q := rfl
-
 end Geometry.SimplicialComplex
 
 end
@@ -9719,7 +6672,7 @@ end
 -- Source: PoincareMT/Proofs/M76/Mathlib/SimplexIntrinsicFrontier.lean
 section
 
-/-!
+/-
 # The intrinsic frontier of a geometric simplex
 
 Barycentric synthesis is injective on the affine span of the standard
@@ -9842,7 +6795,7 @@ end
 -- Source: PoincareMT/Proofs/M76/Mathlib/SimplicialFrontierAttachment.lean
 section
 
-/-!
+/-
 # Frontier and intersection conditions for finite simplex attachment
 
 The intrinsic frontier is covered by proper faces, and a distinct
@@ -9901,7 +6854,7 @@ end
 -- Source: PoincareMT/Proofs/M76/Mathlib/FiniteSmoothLeafField.lean
 section
 
-/-!
+/-
 # Finite smooth transverse leaf fields
 
 Attach simplices in increasing cardinality, preserving ambient germs
@@ -10101,7 +7054,7 @@ theorem star_secant_iff {E : Type*} [NormedAddCommGroup E] [InnerProductSpace �
 
 end OMA.SecantAdapter
 
-/-! Adapt the finite PoincareMT leaf construction to the registered plane gluing step. -/
+/- Adapt the finite PoincareMT leaf construction to the registered plane gluing step. -/
 namespace OMA.PoincareSmoothLeafPort
 
 open Geometry Set Filter Metric

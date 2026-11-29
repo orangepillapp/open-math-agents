@@ -6,7 +6,7 @@ import Mathlib
 
 The proof follows Huang–Ma–Yang, arXiv:2609.37744, Section 3.2.
 The auxiliary crude bound on induced hypergraphs uses a tripartite
-specialization of the charge method in arXiv:2610.34038, Section 2,
+specialization of the z95 method in arXiv:2610.34038, Section 2,
 together with rainbow coloring and coordinate-shift partitioning.
 
 Credit: @justusklocke-cloud
@@ -19,7 +19,7 @@ namespace Erdos643CommonFiller
 
 open scoped BigOperators
 
-theorem forbidden_extensions {V : Type*} [DecidableEq V] {F : Finset (Finset V)}
+theorem z46 {V : Type*} [DecidableEq V] {F : Finset (Finset V)}
     (hfree : ¬ F.HasRepeatedDisjointUnion) {v : V} {S T U X : Finset V}
     (hvS : v ∉ S) (hvT : v ∉ T) (hvU : v ∉ U) (hT : T.Nonempty)
     (hST : Disjoint S T) (hSU : Disjoint S U) (hTU : Disjoint T U)
@@ -61,7 +61,7 @@ theorem forbidden_extensions {V : Type*} [DecidableEq V] {F : Finset (Finset V)}
     (off_ne_center hvC).symm, hBD⟩
 
 /-- The two sets of missing extensions cover every admissible filler. -/
-theorem filler_count_le_missing {V : Type*} [DecidableEq V] {F : Finset (Finset V)}
+theorem z37 {V : Type*} [DecidableEq V] {F : Finset (Finset V)}
     (hfree : ¬ F.HasRepeatedDisjointUnion) {v : V} {S T U Y : Finset V} (k : ℕ)
     (hvS : v ∉ S) (hvT : v ∉ T) (hvU : v ∉ U) (hT : T.Nonempty)
     (hST : Disjoint S T) (hSU : Disjoint S U) (hTU : Disjoint T U)
@@ -77,15 +77,15 @@ theorem filler_count_le_missing {V : Type*} [DecidableEq V] {F : Finset (Finset 
   have hcover : P ⊆ missT ∪ missU := by
     intro X hX
     have hXY := (Finset.mem_powersetCard.mp hX).1
-    have hmiss := forbidden_extensions hfree hvS hvT hvU hT hST hSU hTU
+    have hmiss := z46 hfree hvS hvT hvU hT hST hSU hTU
       (hYS.mono_left hXY) (hYT.mono_left hXY) (hYU.mono_left hXY) hA hC
     by_cases hXT : insert v (X ∪ T) ∈ F
     · exact Finset.mem_union_right _ (Finset.mem_filter.mpr ⟨hX, fun h => hmiss ⟨h, hXT⟩⟩)
     · exact Finset.mem_union_left _ (Finset.mem_filter.mpr ⟨hX, hXT⟩)
   exact (Finset.card_le_card hcover).trans (Finset.card_union_le missT missU)
 
-/-- Count incidences between exceptional small sets and missing star links. -/
-theorem exceptional_card_bound {V : Type*} [DecidableEq V] {M Q : Finset (Finset V)}
+/-- Count incidences between z87 small sets and missing star links. -/
+theorem z39 {V : Type*} [DecidableEq V] {M Q : Finset (Finset V)}
     {r i b : ℕ} (hM : ∀ A ∈ M, A.card = r) (hQ : ∀ T ∈ Q, T.card = i)
     (hmiss : ∀ T ∈ Q, b ≤ 2 * (M.filter (fun A => T ⊆ A)).card) :
     Q.card * b ≤ 2 * M.card * r.choose i := by
@@ -115,7 +115,7 @@ namespace Erdos643MissingLinkMap
 
 /-- Adjoining the fixed remainder `T` injects missing fillers into missing star
 links containing `T`. -/
-theorem missing_fillers_card_le {α : Type*} [Fintype α] [DecidableEq α]
+theorem z38 {α : Type*} [Fintype α] [DecidableEq α]
     (F : Finset (Finset α)) {Y T : Finset α} {v : α} {k i r : ℕ}
     (hYT : Disjoint Y T) (hvY : v ∉ Y) (hvT : v ∉ T)
     (hT : T.card = i) (hki : k + i = r - 1) :
@@ -151,7 +151,7 @@ namespace Erdos643CommonFiller
 
 /-- When two off-star edges have disjoint remainders, at least one remainder
 has many missing star completions. -/
-theorem disjoint_remainders_force_exceptional
+theorem z3
     {V : Type*} [Fintype V] [DecidableEq V] {F : Finset (Finset V)} {v : V}
     {S T U : Finset V} {t i : ℕ} (hi : 1 ≤ i) (hit : i ≤ t - 1)
     (hS : S.card = t - i) (hT : T.card = i) (hU : U.card = i)
@@ -190,10 +190,10 @@ theorem disjoint_remainders_force_exceptional
     intro hv
     exact (Finset.mem_sdiff.mp hv).2 (Finset.mem_insert_self v _)
   have hTne : T.Nonempty := Finset.card_pos.mp (by omega)
-  have hmissing := hchoose.trans (filler_count_le_missing hfree k hvS hvT hvU hTne hST hSU hTU
+  have hmissing := hchoose.trans (z37 hfree k hvS hvT hvU hTne hST hSU hTU
     hYS hYT hYU hA hC)
-  have hmissT := Erdos643MissingLinkMap.missing_fillers_card_le (r := t) (k := k) F hYT hvY hvT hT (by dsimp [k]; omega)
-  have hmissU := Erdos643MissingLinkMap.missing_fillers_card_le (r := t) (k := k) F hYU hvY hvU hU (by dsimp [k]; omega)
+  have hmissT := Erdos643MissingLinkMap.z38 (r := t) (k := k) F hYT hvY hvT hT (by dsimp [k]; omega)
+  have hmissU := Erdos643MissingLinkMap.z38 (r := t) (k := k) F hYU hvY hvU hU (by dsimp [k]; omega)
   have hsum := hmissing.trans (Nat.add_le_add hmissT hmissU)
   change B ≤ (M.filter (fun E => T ⊆ E)).card + (M.filter (fun E => U ⊆ E)).card at hsum
   change B ≤ 2 * (M.filter (fun E => T ⊆ E)).card ∨ B ≤ 2 * (M.filter (fun E => U ⊆ E)).card
@@ -203,7 +203,7 @@ end Erdos643CommonFiller
 
 namespace Erdos643ExceptionalBounds
 
-theorem incidence_to_exceptional_bound_sharp {n t i m q : ℕ} (ht : 4 ≤ t) (hn : 6 * t ≤ n)
+theorem z5 {n t i m q : ℕ} (ht : 4 ≤ t) (hn : 6 * t ≤ n)
     (hi : i ≤ t - 1)
     (hinc : q * (n - 2 * t).choose (t - 1 - i) ≤ 2 * m * (t - 1).choose i) :
     q * n ^ (t - 1 - i) ≤ t ^ (2 * t) * m := by
@@ -250,11 +250,11 @@ theorem incidence_to_exceptional_bound_sharp {n t i m q : ℕ} (ht : 4 ≤ t) (h
     _ = ((2 * 2 ^ k) * (k.factorial * r.choose i)) * m := by ring
     _ ≤ t ^ (2 * t) * m := Nat.mul_le_mul_right m hcoeff
 
-theorem incidence_to_exceptional_bound {n t i m q : ℕ} (ht : 4 ≤ t) (hn : 6 * t ≤ n)
+theorem z11 {n t i m q : ℕ} (ht : 4 ≤ t) (hn : 6 * t ≤ n)
     (hi : i ≤ t - 1)
     (hinc : q * (n - 2 * t).choose (t - 1 - i) ≤ 2 * m * (t - 1).choose i) :
     q * n ^ (t - 1 - i) ≤ (4 * t ^ (2 * t)) * m :=
-  (incidence_to_exceptional_bound_sharp ht hn hi hinc).trans
+  (z5 ht hn hi hinc).trans
     (Nat.mul_le_mul_right m (Nat.le_mul_of_pos_left _ (by decide)))
 
 end Erdos643ExceptionalBounds
@@ -264,35 +264,35 @@ namespace Erdos643StarLinks
 variable {V : Type*} [Fintype V] [DecidableEq V]
 
 /-- All links of the prescribed size away from the star center. -/
-def starLinks (v : V) (r : ℕ) : Finset (Finset V) :=
+def z91 (v : V) (r : ℕ) : Finset (Finset V) :=
   (Finset.univ.erase v).powersetCard r
 
 /-- Links whose corresponding edge at the center is absent. -/
-def missingLinks (F : Finset (Finset V)) (v : V) (t : ℕ) : Finset (Finset V) :=
-  (starLinks v (t - 1)).filter fun E => insert v E ∉ F
+def z83 (F : Finset (Finset V)) (v : V) (t : ℕ) : Finset (Finset V) :=
+  (z91 v (t - 1)).filter fun E => insert v E ∉ F
 
 /-- Remainders with at least half as many missing completions as the guaranteed filler count. -/
-def exceptional (F : Finset (Finset V)) (v : V) (t i : ℕ) : Finset (Finset V) :=
-  (starLinks v i).filter fun T =>
+def z87 (F : Finset (Finset V)) (v : V) (t i : ℕ) : Finset (Finset V) :=
+  (z91 v i).filter fun T =>
     (Fintype.card V - 2 * t).choose (t - 1 - i) ≤
-      2 * ((missingLinks F v t).filter fun E => T ⊆ E).card
+      2 * ((z83 F v t).filter fun E => T ⊆ E).card
 
-theorem missing_uniform (F : Finset (Finset V)) (v : V) (t : ℕ) :
-    (missingLinks F v t).IsUniform (t - 1) := by
+theorem z74 (F : Finset (Finset V)) (v : V) (t : ℕ) :
+    (z83 F v t).IsUniform (t - 1) := by
   intro E hE
   exact (Finset.mem_powersetCard.mp (Finset.mem_filter.mp hE).1).2
 
-theorem exceptional_uniform (F : Finset (Finset V)) (v : V) (t i : ℕ) :
-    (exceptional F v t i).IsUniform i := by
+theorem z51 (F : Finset (Finset V)) (v : V) (t i : ℕ) :
+    (z87 F v t i).IsUniform i := by
   intro E hE
   exact (Finset.mem_powersetCard.mp (Finset.mem_filter.mp hE).1).2
 
-theorem missing_card {F : Finset (Finset V)} {t : ℕ} (v : V) (hF : F.IsUniform t) :
-    (missingLinks F v t).card =
+theorem z84 {F : Finset (Finset V)} {t : ℕ} (v : V) (hF : F.IsUniform t) :
+    (z83 F v t).card =
       (Fintype.card V - 1).choose (t - 1) - (F.filter (fun E => v ∈ E)).card := by
-  let L := starLinks v (t - 1)
+  let L := z91 v (t - 1)
   have hlcard : L.card = (Fintype.card V - 1).choose (t - 1) := by
-    simp [L, starLinks, Finset.card_erase_of_mem (Finset.mem_univ v)]
+    simp [L, z91, Finset.card_erase_of_mem (Finset.mem_univ v)]
   have hpresent : (L.filter (fun E => insert v E ∈ F)).card =
       (F.filter (fun E => v ∈ E)).card := by
     apply Finset.card_nbij' (insert v) (fun E => E.erase v)
@@ -317,24 +317,24 @@ theorem missing_card {F : Finset (Finset V)} {t : ℕ} (v : V) (hF : F.IsUniform
   change (L.filter (fun E => insert v E ∉ F)).card = _
   omega
 
-theorem exceptional_full_eq_missing (F : Finset (Finset V)) (v : V) (t : ℕ) :
-    exceptional F v t (t - 1) = missingLinks F v t := by
+theorem z21 (F : Finset (Finset V)) (v : V) (t : ℕ) :
+    z87 F v t (t - 1) = z83 F v t := by
   ext T
   constructor
   · intro hT
     obtain ⟨hbase,hcount⟩ := Finset.mem_filter.mp hT
-    have hpos : 0 < ((missingLinks F v t).filter (fun E => T ⊆ E)).card := by
+    have hpos : 0 < ((z83 F v t).filter (fun E => T ⊆ E)).card := by
       have hconst : (Fintype.card V - 2 * t).choose (t - 1 - (t - 1)) = 1 := by simp
       rw [hconst] at hcount
       omega
     obtain ⟨E,hE⟩ := Finset.card_pos.mp hpos
     obtain ⟨hEM,hTE⟩ := Finset.mem_filter.mp hE
     have heq : T = E := Finset.eq_of_subset_of_card_le hTE (by
-      rw [missing_uniform F v t E hEM, (Finset.mem_powersetCard.mp hbase).2])
+      rw [z74 F v t E hEM, (Finset.mem_powersetCard.mp hbase).2])
     exact heq ▸ hEM
   · intro hT
     have htL := (Finset.mem_filter.mp hT).1
-    have hpos : 0 < ((missingLinks F v t).filter (fun E => T ⊆ E)).card :=
+    have hpos : 0 < ((z83 F v t).filter (fun E => T ⊆ E)).card :=
       Finset.card_pos.mpr ⟨T,Finset.mem_filter.mpr ⟨hT,Finset.Subset.refl _⟩⟩
     refine Finset.mem_filter.mpr ⟨htL, ?_⟩
     simp only [Nat.sub_self, Nat.choose_zero_right]
@@ -348,11 +348,11 @@ open Finset Erdos643StarLinks Erdos643CommonFiller
 
 variable {V : Type*} [Fintype V] [DecidableEq V]
 
-def exceptionalVertices (F : Finset (Finset V)) (v : V) (t : ℕ) : Finset V :=
-  (Finset.univ.erase v).filter (fun u => {u} ∈ exceptional F v t 1)
+def z50 (F : Finset (Finset V)) (v : V) (t : ℕ) : Finset V :=
+  (Finset.univ.erase v).filter (fun u => {u} ∈ z87 F v t 1)
 
-theorem exceptional_vertices_card (F : Finset (Finset V)) (v : V) (t : ℕ) :
-    (exceptionalVertices F v t).card = (exceptional F v t 1).card := by
+theorem z26 (F : Finset (Finset V)) (v : V) (t : ℕ) :
+    (z50 F v t).card = (z87 F v t 1).card := by
   apply Finset.card_nbij (fun u : V => ({u} : Finset V))
   · intro u hu
     exact (Finset.mem_filter.mp hu).2
@@ -361,18 +361,18 @@ theorem exceptional_vertices_card (F : Finset (Finset V)) (v : V) (t : ℕ) :
     have hu : u ∈ ({w} : Finset V) := heq ▸ Finset.mem_singleton_self u
     exact Finset.mem_singleton.mp hu
   · intro T hT
-    obtain ⟨u,rfl⟩ := Finset.card_eq_one.mp (exceptional_uniform F v t 1 T hT)
+    obtain ⟨u,rfl⟩ := Finset.card_eq_one.mp (z51 F v t 1 T hT)
     have hsubset := (Finset.mem_powersetCard.mp (Finset.mem_filter.mp hT).1).1
     exact ⟨u, Finset.mem_filter.mpr ⟨hsubset (Finset.mem_singleton_self u), hT⟩, rfl⟩
 
-theorem neighbor_count_outside_exceptional_le_one
+theorem z0
     {F : Finset (Finset V)} {v : V} {t : ℕ} (ht : 2 ≤ t)
     (hfree : ¬ F.HasRepeatedDisjointUnion) {S : Finset V} (hS : S.card = t - 1) :
     let H := F.filter (fun E => v ∉ E)
-    let U := exceptionalVertices F v t
+    let U := z50 F v t
     ((Finset.univ.filter (fun x => x ∉ S ∧ insert x S ∈ H)) \ U).card ≤ 1 := by
   let H := F.filter (fun E => v ∉ E)
-  let U := exceptionalVertices F v t
+  let U := z50 F v t
   change ((Finset.univ.filter (fun x => x ∉ S ∧ insert x S ∈ H)) \ U).card ≤ 1
   apply Finset.card_le_one_iff.mpr
   intro x y hx hy
@@ -388,14 +388,14 @@ theorem neighbor_count_outside_exceptional_le_one
   have hyv : y ≠ v := fun h => hvyS (h ▸ Finset.mem_insert_self _ _)
   have hxF' : S ∪ ({x} : Finset V) ∈ F := by simpa [Finset.union_comm] using hxF
   have hyF' : S ∪ ({y} : Finset V) ∈ F := by simpa [Finset.union_comm] using hyF
-  have hQ := disjoint_remainders_force_exceptional (T := ({x} : Finset V))
+  have hQ := z3 (T := ({x} : Finset V))
     (U := ({y} : Finset V)) (i := 1) (by omega) (by omega) hS (by simp) (by simp)
     hvS (by simp [Ne.symm hxv]) (by simp [Ne.symm hyv])
     (Finset.disjoint_singleton_right.mpr hxS) (Finset.disjoint_singleton_right.mpr hyS)
     (Finset.disjoint_singleton.mpr hxy) hfree hxF' hyF'
   have exceptional_of_count {u : V} (hu : u ≠ v)
       (hcount : (Fintype.card V - 2 * t).choose (t - 1 - 1) ≤
-        2 * ((missingLinks F v t).filter (fun E => ({u} : Finset V) ⊆ E)).card) :
+        2 * ((z83 F v t).filter (fun E => ({u} : Finset V) ⊆ E)).card) :
       u ∈ U := by
     have hu' : u ∈ (Finset.univ : Finset V).erase v :=
       Finset.mem_erase.mpr ⟨hu, Finset.mem_univ u⟩
@@ -414,7 +414,7 @@ open scoped Topology
 
 namespace Erdos643DeficitBridge
 
-theorem small_deficit_of_log_bound (c : ℕ) :
+theorem z24 (c : ℕ) :
     ∀ᶠ n : ℕ in atTop, ∀ m : ℕ, (m : ℝ) ≤ (n : ℝ) * Real.log n →
       4 * c ^ 2 * m ≤ n ^ 2 := by
   have hlim : Tendsto (fun x : ℝ => Real.log x / x) atTop (𝓝 0) := by
@@ -446,7 +446,7 @@ end Erdos643DeficitBridge
 
 namespace Erdos643SmallDensity
 
-theorem small_density_bounds {r : ℕ} (hr : 4 ≤ r) {C B : ℝ} (hC : 0 < C) (hB : 0 < B) :
+theorem z48 {r : ℕ} (hr : 4 ≤ r) {C B : ℝ} (hC : 0 < C) (hB : 0 < B) :
     ∃ δ : ℝ, 0 < δ ∧
       ∀ {n q m : ℝ}, 0 < n → 0 ≤ q → 0 ≤ m →
         q * n ^ (r - 2) ≤ C * m → m ≤ δ * n ^ (r - 1) →
@@ -519,7 +519,7 @@ open Erdos643StarLinks Erdos643DeficitStructure
 open Erdos643CommonFiller Erdos643ExceptionalBounds
 
 /-- The specialization of Lemma 3.3 needed for the exact bound. -/
-def StarDeficitEstimate (K : ℕ → ℕ) : Prop :=
+def z49 (K : ℕ → ℕ) : Prop :=
   ∀ t : ℕ, 4 ≤ t → ∀ᶠ n : ℕ in atTop,
     ∀ F : Finset (Finset (Fin n)), F.IsUniform t → ¬ F.HasRepeatedDisjointUnion →
       ∀ (v : Fin n) (U : Finset (Fin n)), U ⊆ Finset.univ.erase v →
@@ -532,7 +532,7 @@ def StarDeficitEstimate (K : ℕ → ℕ) : Prop :=
           ((Finset.univ.filter (fun x => x ∉ S ∧ insert x S ∈ H)) \ U).card ≤ 1) →
         (m : ℝ) ≤ (n : ℝ) * Real.log n
 
-theorem H2_of_starDeficitEstimate {K : ℕ → ℕ} (hEstimate : StarDeficitEstimate K) :
+theorem z25 {K : ℕ → ℕ} (hEstimate : z49 K) :
     OMA.R_Erdos643_erdos_643_variants_exact_t_ge_four_R1.H2 := by
   intro t ht
   let c := 4 * t ^ (2 * t)
@@ -540,21 +540,21 @@ theorem H2_of_starDeficitEstimate {K : ℕ → ℕ} (hEstimate : StarDeficitEsti
   have hcReal : 0 < (c : ℝ) := by exact_mod_cast hc
   have hbReal : (0 : ℝ) < ((3 * t * (1 + 2 * K t) : ℕ) : ℝ) := by
     exact_mod_cast (show 0 < 3 * t * (1 + 2 * K t) by positivity)
-  obtain ⟨δ, hδ, hdensity⟩ := Erdos643SmallDensity.small_density_bounds ht hcReal hbReal
+  obtain ⟨δ, hδ, hdensity⟩ := Erdos643SmallDensity.z48 ht hcReal hbReal
   refine ⟨δ,hδ,?_⟩
   filter_upwards [eventually_ge_atTop (6 * t), hEstimate t ht,
-    Erdos643DeficitBridge.small_deficit_of_log_bound c] with n hn hEstimate hEnd
+    Erdos643DeficitBridge.z24 c] with n hn hEstimate hEnd
   intro F hF hfree hLarge v
   dsimp only
   intro hNear
   let S := (n - 1).choose (t - 1)
   let H := F.filter (fun E => v ∉ E)
-  let M := missingLinks F v t
-  let U := exceptionalVertices F v t
+  let M := z83 F v t
+  let U := z50 F v t
   let m := S - (F.filter (fun E => v ∈ E)).card
   change (m : ℝ) ≤ δ * (S : ℝ) at hNear
   change 4 * c ^ 2 * m ≤ n ^ 2
-  have hMS : M.card = m := by simpa [M,m,S] using missing_card v hF
+  have hMS : M.card = m := by simpa [M,m,S] using z84 v hF
   have hsplit : (F.filter (fun E => v ∈ E)).card + H.card = F.card :=
     Finset.card_filter_add_card_filter_not (s := F) (fun E => v ∈ E)
   have hlarge : S + (n - 1) / t ≤ F.card := hLarge
@@ -567,14 +567,14 @@ theorem H2_of_starDeficitEstimate {K : ℕ → ℕ} (hEstimate : StarDeficitEsti
   have hSreal : (S : ℝ) ≤ (n : ℝ) ^ (t - 1) := by exact_mod_cast hSle
   have hNear' : (m : ℝ) ≤ δ * (n : ℝ) ^ (t - 1) :=
     hNear.trans (mul_le_mul_of_nonneg_left hSreal hδ.le)
-  have hinc : (exceptional F v t 1).card * (n - 2 * t).choose (t - 1 - 1) ≤
+  have hinc : (z87 F v t 1).card * (n - 2 * t).choose (t - 1 - 1) ≤
       2 * M.card * (t - 1).choose 1 := by
-    apply exceptional_card_bound (missing_uniform F v t) (exceptional_uniform F v t 1)
+    apply z39 (z74 F v t) (z51 F v t 1)
     intro T hT
     simpa only [Fintype.card_fin] using (Finset.mem_filter.mp hT).2
   rw [hMS] at hinc
-  have hq := incidence_to_exceptional_bound ht hn (show 1 ≤ t - 1 by omega) hinc
-  rw [← exceptional_vertices_card F v t, show t - 1 - 1 = t - 2 by omega] at hq
+  have hq := z11 ht hn (show 1 ≤ t - 1 by omega) hinc
+  rw [← z26 F v t, show t - 1 - 1 = t - 2 by omega] at hq
   have hUbound : U.card * n ^ (t - 2) ≤ c * m := hq
   have hUboundReal : (U.card : ℝ) * (n : ℝ) ^ (t - 2) ≤ (c : ℝ) * (m : ℝ) := by
     exact_mod_cast hUbound
@@ -583,7 +583,7 @@ theorem H2_of_starDeficitEstimate {K : ℕ → ℕ} (hEstimate : StarDeficitEsti
   have hUsubset : U ⊆ Finset.univ.erase v := Finset.filter_subset _ _
   have hLog : (m : ℝ) ≤ (n : ℝ) * Real.log n :=
     hEstimate F hF hfree v U hUsubset hmH hUSize hUPower
-      (fun S hS => neighbor_count_outside_exceptional_le_one (by omega) hfree hS)
+      (fun S hS => z0 (by omega) hfree hS)
   exact hEnd m hLog
 
 end Erdos643DeficitApplication
@@ -597,18 +597,18 @@ open Finset Erdos643StarLinks Erdos643CommonFiller
 variable {V : Type*} [Fintype V] [DecidableEq V]
 
 /-- Remainders of size `i` that complete the fixed vertices to an off-star edge. -/
-def offLinks (F : Finset (Finset V)) (v : V) (S : Finset V) (i : ℕ) :
+def z93 (F : Finset (Finset V)) (v : V) (S : Finset V) (i : ℕ) :
     Finset (Finset V) :=
-  (starLinks v i).filter fun T => Disjoint S T ∧ S ∪ T ∈ F ∧ v ∉ S ∪ T
+  (z91 v i).filter fun T => Disjoint S T ∧ S ∪ T ∈ F ∧ v ∉ S ∪ T
 
 /-- The largest number of ways to extend a set of size `t - i`. -/
-def peak (F : Finset (Finset V)) (v : V) (t i : ℕ) : ℕ :=
-  (starLinks v (t - i)).sup fun S => (offLinks F v S i).card
+def z96 (F : Finset (Finset V)) (v : V) (t i : ℕ) : ℕ :=
+  (z91 v (t - i)).sup fun S => (z93 F v S i).card
 
-theorem mem_offLinks_iff {F : Finset (Finset V)} {v : V} {S T : Finset V} {i : ℕ} :
-    T ∈ offLinks F v S i ↔
+theorem z67 {F : Finset (Finset V)} {v : V} {S T : Finset V} {i : ℕ} :
+    T ∈ z93 F v S i ↔
       T.card = i ∧ Disjoint S T ∧ S ∪ T ∈ F ∧ v ∉ S ∪ T := by
-  simp only [offLinks, starLinks, Finset.mem_filter, Finset.mem_powersetCard]
+  simp only [z93, z91, Finset.mem_filter, Finset.mem_powersetCard]
   constructor
   · rintro ⟨⟨_, hcard⟩, h⟩
     exact ⟨hcard, h⟩
@@ -620,44 +620,44 @@ theorem mem_offLinks_iff {F : Finset (Finset V)} {v : V} {S T : Finset V} {i : �
       exact hv (Finset.mem_union_right _ hx)
     exact ⟨⟨hsub, hcard⟩, hd, he, hv⟩
 
-theorem card_offLinks_le_peak {F : Finset (Finset V)} {v : V} {S : Finset V} {t i : ℕ}
+theorem z43 {F : Finset (Finset V)} {v : V} {S : Finset V} {t i : ℕ}
     (hS : S.card = t - i) (hv : v ∉ S) :
-    (offLinks F v S i).card ≤ peak F v t i := by
-  unfold peak
-  apply Finset.le_sup (f := fun T => (offLinks F v T i).card)
+    (z93 F v S i).card ≤ z96 F v t i := by
+  unfold z96
+  apply Finset.le_sup (f := fun T => (z93 F v T i).card)
   exact Finset.mem_powersetCard.mpr ⟨fun x hx => Finset.mem_erase.mpr
     ⟨fun heq => hv (heq ▸ hx), Finset.mem_univ _⟩, hS⟩
 
-theorem good_remainders_intersect {F : Finset (Finset V)} {v : V} {S T W : Finset V}
+theorem z27 {F : Finset (Finset V)} {v : V} {S T W : Finset V}
     {t i : ℕ} (hi : 1 ≤ i) (hit : i ≤ t - 1) (hS : S.card = t - i)
     (hfree : ¬ F.HasRepeatedDisjointUnion)
-    (hT : T ∈ offLinks F v S i \ exceptional F v t i)
-    (hW : W ∈ offLinks F v S i \ exceptional F v t i) :
+    (hT : T ∈ z93 F v S i \ z87 F v t i)
+    (hW : W ∈ z93 F v S i \ z87 F v t i) :
     ¬ Disjoint T W := by
   intro hTW
   obtain ⟨hTmem, hTgood⟩ := Finset.mem_sdiff.mp hT
   obtain ⟨hWmem, hWgood⟩ := Finset.mem_sdiff.mp hW
-  obtain ⟨hTc, hST, hTE, hvST⟩ := mem_offLinks_iff.mp hTmem
-  obtain ⟨hWc, hSW, hWE, hvSW⟩ := mem_offLinks_iff.mp hWmem
+  obtain ⟨hTc, hST, hTE, hvST⟩ := z67.mp hTmem
+  obtain ⟨hWc, hSW, hWE, hvSW⟩ := z67.mp hWmem
   have hvS : v ∉ S := fun hv => hvST (Finset.mem_union_left _ hv)
   have hvT : v ∉ T := fun hv => hvST (Finset.mem_union_right _ hv)
   have hvW : v ∉ W := fun hv => hvSW (Finset.mem_union_right _ hv)
-  rcases disjoint_remainders_force_exceptional hi hit hS hTc hWc hvS hvT hvW
+  rcases z3 hi hit hS hTc hWc hvS hvT hvW
     hST hSW hTW hfree hTE hWE with hbad | hbad
   · exact hTgood (Finset.mem_filter.mpr ⟨(Finset.mem_filter.mp hTmem).1, hbad⟩)
   · exact hWgood (Finset.mem_filter.mpr ⟨(Finset.mem_filter.mp hWmem).1, hbad⟩)
 
 /-- Fixing one vertex of a remainder injects into a link of one lower order. -/
-theorem card_remainders_containing_le_peak {F : Finset (Finset V)} {v x : V}
+theorem z6 {F : Finset (Finset V)} {v x : V}
     {S : Finset V} {t i : ℕ}
     (hi : 1 ≤ i) (hit : i ≤ t) (hS : S.card = t - i) :
-    ((offLinks F v S i).filter (fun T => x ∈ T)).card ≤ peak F v t (i - 1) := by
-  let K := (offLinks F v S i).filter (fun T => x ∈ T)
+    ((z93 F v S i).filter (fun T => x ∈ T)).card ≤ z96 F v t (i - 1) := by
+  let K := (z93 F v S i).filter (fun T => x ∈ T)
   change K.card ≤ _
   by_cases hk : K.Nonempty
   · obtain ⟨T₀, hT₀⟩ := hk
     obtain ⟨hT₀m, hx₀⟩ := Finset.mem_filter.mp hT₀
-    obtain ⟨_, hd₀, _, hv₀⟩ := mem_offLinks_iff.mp hT₀m
+    obtain ⟨_, hd₀, _, hv₀⟩ := z67.mp hT₀m
     have hxS : x ∉ S := fun h => Finset.disjoint_left.mp hd₀ h hx₀
     have hv : v ∉ insert x S := by
       intro hv
@@ -669,13 +669,13 @@ theorem card_remainders_containing_le_peak {F : Finset (Finset V)} {v x : V}
       rw [Finset.card_insert_of_notMem hxS, hS]
       omega
     refine (Finset.card_le_card_of_injOn (fun T => T.erase x) ?_ ?_).trans
-      (card_offLinks_le_peak (F := F) (v := v) hcard hv)
+      (z43 (F := F) (v := v) hcard hv)
     · intro T hTk
       obtain ⟨hT, hx⟩ := Finset.mem_filter.mp hTk
-      obtain ⟨hc, hd, he, hvE⟩ := mem_offLinks_iff.mp hT
+      obtain ⟨hc, hd, he, hvE⟩ := z67.mp hT
       have hE : insert x S ∪ T.erase x = S ∪ T := by
         rw [Finset.insert_union, ← Finset.union_insert, Finset.insert_erase hx]
-      exact mem_offLinks_iff.mpr ⟨by rw [Finset.card_erase_of_mem hx, hc],
+      exact z67.mpr ⟨by rw [Finset.card_erase_of_mem hx, hc],
         Finset.disjoint_insert_left.mpr ⟨Finset.notMem_erase x T,
           Finset.disjoint_of_subset_right (Finset.erase_subset _ _) hd⟩,
         hE.symm ▸ he, hE.symm ▸ hvE⟩
@@ -687,12 +687,12 @@ theorem card_remainders_containing_le_peak {F : Finset (Finset V)} {v x : V}
   · simp [Finset.not_nonempty_iff_eq_empty.mp hk]
 
 /-- A nonexceptional link can be covered by the vertices in any of its remainders. -/
-theorem card_good_remainders_le {F : Finset (Finset V)} {v : V} {S : Finset V}
+theorem z35 {F : Finset (Finset V)} {v : V} {S : Finset V}
     {t i : ℕ} (hi : 1 ≤ i) (hit : i ≤ t - 1) (hS : S.card = t - i)
     (hfree : ¬ F.HasRepeatedDisjointUnion) :
-    (offLinks F v S i \ exceptional F v t i).card ≤ i * peak F v t (i - 1) := by
-  let K := offLinks F v S i
-  let G := K \ exceptional F v t i
+    (z93 F v S i \ z87 F v t i).card ≤ i * z96 F v t (i - 1) := by
+  let K := z93 F v S i
+  let G := K \ z87 F v t i
   change G.card ≤ _
   by_cases hg : G.Nonempty
   · obtain ⟨T₀, hT₀⟩ := hg
@@ -700,35 +700,35 @@ theorem card_good_remainders_le {F : Finset (Finset V)} {v : V} {S : Finset V}
     have hs : G ⊆ T₀.biUnion M := by
       intro T hT
       obtain ⟨x, hx₀, hx⟩ := Finset.not_disjoint_iff.mp
-        (good_remainders_intersect hi hit hS hfree hT₀ hT)
+        (z27 hi hit hS hfree hT₀ hT)
       exact Finset.mem_biUnion.mpr ⟨x, hx₀,
         Finset.mem_filter.mpr ⟨(Finset.mem_sdiff.mp hT).1, hx⟩⟩
-    have hTc := (mem_offLinks_iff.mp (Finset.mem_sdiff.mp hT₀).1).1
+    have hTc := (z67.mp (Finset.mem_sdiff.mp hT₀).1).1
     calc
       G.card ≤ (T₀.biUnion M).card := Finset.card_le_card hs
       _ ≤ ∑ x ∈ T₀, (M x).card := Finset.card_biUnion_le
-      _ ≤ ∑ _x ∈ T₀, peak F v t (i - 1) :=
-        Finset.sum_le_sum (fun _ _ => card_remainders_containing_le_peak hi (by omega) hS)
+      _ ≤ ∑ _x ∈ T₀, z96 F v t (i - 1) :=
+        Finset.sum_le_sum (fun _ _ => z6 hi (by omega) hS)
       _ = _ := by rw [Finset.sum_const_nat (fun _ _ => rfl), hTc]
   · simp [Finset.not_nonempty_iff_eq_empty.mp hg]
 
-theorem peak_zero_le_one (F : Finset (Finset V)) (v : V) (t : ℕ) :
-    peak F v t 0 ≤ 1 := by
+theorem z71 (F : Finset (Finset V)) (v : V) (t : ℕ) :
+    z96 F v t 0 ≤ 1 := by
   apply Finset.sup_le
   intro S _
-  have hsub : offLinks F v S 0 ⊆ {∅} := by
+  have hsub : z93 F v S 0 ⊆ {∅} := by
     intro T hT
-    simpa using Finset.card_eq_zero.mp (mem_offLinks_iff.mp hT).1
+    simpa using Finset.card_eq_zero.mp (z67.mp hT).1
   simpa using Finset.card_le_card hsub
 
-theorem peak_succ_bound {F : Finset (Finset V)} {v : V} {t i : ℕ}
+theorem z76 {F : Finset (Finset V)} {v : V} {t i : ℕ}
     (hi : 1 ≤ i) (hit : i ≤ t - 1) (hfree : ¬ F.HasRepeatedDisjointUnion) :
-    peak F v t i ≤ (exceptional F v t i).card + i * peak F v t (i - 1) := by
+    z96 F v t i ≤ (z87 F v t i).card + i * z96 F v t (i - 1) := by
   apply Finset.sup_le
   intro S hS
-  have hgood := card_good_remainders_le (v := v) hi hit (Finset.mem_powersetCard.mp hS).2 hfree
-  have hcard := Finset.card_le_card_sdiff_add_card (s := offLinks F v S i)
-    (t := exceptional F v t i)
+  have hgood := z35 (v := v) hi hit (Finset.mem_powersetCard.mp hS).2 hfree
+  have hcard := Finset.card_le_card_sdiff_add_card (s := z93 F v S i)
+    (t := z87 F v t i)
   omega
 
 end Erdos643DeficitLinkDegree
@@ -741,33 +741,33 @@ open Finset Erdos643StarLinks
 variable {V : Type*} [Fintype V] [DecidableEq V]
 
 /-- The degree recurrence with the baseline power removed before scaling. -/
-theorem peak_bound_scaled {F : Finset (Finset V)} {v : V} {t n c m : ℕ}
+theorem z63 {F : Finset (Finset V)} {v : V} {t n c m : ℕ}
     (htn : t ≤ n) (hfree : ¬ F.HasRepeatedDisjointUnion)
     (hQ : ∀ j, 1 ≤ j → j ≤ t - 1 →
-      (exceptional F v t j).card * n ^ (t - 1 - j) ≤ c * m)
+      (z87 F v t j).card * n ^ (t - 1 - j) ≤ c * m)
     {i : ℕ} (hi : i ≤ t - 1) :
-    peak F v t i * n ^ (t - 1 - i) ≤ i * c * m + t ^ i * n ^ (t - 1 - i) := by
-  let A (j : ℕ) := peak F v t j - t ^ j
-  have hrestore (j : ℕ) : peak F v t j ≤ A j + t ^ j := by
+    z96 F v t i * n ^ (t - 1 - i) ≤ i * c * m + t ^ i * n ^ (t - 1 - i) := by
+  let A (j : ℕ) := z96 F v t j - t ^ j
+  have hrestore (j : ℕ) : z96 F v t j ≤ A j + t ^ j := by
     dsimp [A]
     omega
   have hscaled (j : ℕ) (hj : j ≤ t - 1) : A j * n ^ (t - 1 - j) ≤ j * c * m := by
     induction j with
     | zero =>
-      have hzero := peak_zero_le_one F v t
+      have hzero := z71 F v t
       have hz : A 0 = 0 := by
         simp [A, Nat.sub_eq_zero_of_le hzero]
       simp [hz]
     | succ j ih =>
       have hj' : j ≤ t - 1 := by omega
       have hprev := ih hj'
-      have hsucc := peak_succ_bound (v := v) (show 1 ≤ j + 1 by omega) hj hfree
+      have hsucc := z76 (v := v) (show 1 ≤ j + 1 by omega) hj hfree
       simp only [Nat.add_sub_cancel] at hsucc
       have htj : j + 1 ≤ t := by omega
       have hc : (j + 1) * t ^ j ≤ t ^ (j + 1) := by
         rw [pow_succ']
         exact Nat.mul_le_mul_right _ htj
-      have hAj : A (j + 1) ≤ (exceptional F v t (j + 1)).card + (j + 1) * A j := by
+      have hAj : A (j + 1) ≤ (z87 F v t (j + 1)).card + (j + 1) * A j := by
         dsimp only [A]
         apply Nat.sub_le_iff_le_add.mpr
         have hprevBound := Nat.mul_le_mul_left (j + 1) (hrestore j)
@@ -779,9 +779,9 @@ theorem peak_bound_scaled {F : Finset (Finset V)} {v : V} {t n c m : ℕ}
       rw [hk, pow_succ'] at hprev
       change A (j + 1) * n ^ k ≤ (j + 1) * c * m
       calc
-        _ ≤ ((exceptional F v t (j + 1)).card + (j + 1) * A j) * n ^ k :=
+        _ ≤ ((z87 F v t (j + 1)).card + (j + 1) * A j) * n ^ k :=
           Nat.mul_le_mul_right _ hAj
-        _ = (exceptional F v t (j + 1)).card * n ^ k + (j + 1) * (A j * n ^ k) := by ring
+        _ = (z87 F v t (j + 1)).card * n ^ k + (j + 1) * (A j * n ^ k) := by ring
         _ ≤ c * m + n * (A j * n ^ k) :=
           Nat.add_le_add (hQ (j + 1) (by omega) hj)
             (Nat.mul_le_mul_right _ (htj.trans htn))
@@ -798,7 +798,7 @@ end Erdos643DeficitLinkDegree
 
 namespace Erdos643Rectangle
 
-theorem not_all_four_of_disjoint {V : Type*} [DecidableEq V] {F : Finset (Finset V)}
+theorem z34 {V : Type*} [DecidableEq V] {F : Finset (Finset V)}
     (hfree : ¬ F.HasRepeatedDisjointUnion) {S₁ S₂ T U : Finset V}
     (hS : Disjoint S₁ S₂) (hR : Disjoint T U) (hSneq : S₁ ≠ S₂) (hRneq : T ≠ U)
     (hS₁ : Disjoint S₁ (T ∪ U)) (hS₂ : Disjoint S₂ (T ∪ U))
@@ -859,7 +859,7 @@ end Erdos643Rectangle
 
 namespace Erdos643
 
-theorem card_le_three_or_common_vertex
+theorem z8
     {α : Type*} [DecidableEq α] (H : Finset (Finset α))
     (hunif : ∀ E ∈ H, E.card = 2)
     (hinter : ∀ E ∈ H, ∀ F ∈ H, E ≠ F → (E ∩ F).Nonempty) :
@@ -927,7 +927,7 @@ open Finset Erdos643StarLinks
 variable {V : Type*} [Fintype V] [DecidableEq V]
 
 omit [Fintype V] in
-private theorem pair_form_of_mem {S : Finset V} {z : V} (hcard : S.card = 2)
+private theorem z68 {S : Finset V} {z : V} (hcard : S.card = 2)
     (hz : z ∈ S) : ∃ x : V, x ≠ z ∧ S = insert z {x} := by
   have hsingle : (S.erase z).card = 1 := by rw [Finset.card_erase_of_mem hz, hcard]
   obtain ⟨x,hx⟩ := Finset.card_eq_one.mp hsingle
@@ -937,17 +937,17 @@ private theorem pair_form_of_mem {S : Finset V} {z : V} (hcard : S.card = 2)
 
 /-- A pair of disjoint remainders has at most three common two-sets, or those
 two-sets share a vertex and the outside-neighbor estimate bounds their number. -/
-theorem common_two_sets_bound {F : Finset (Finset V)} {v : V} {t : ℕ}
+theorem z44 {F : Finset (Finset V)} {v : V} {t : ℕ}
     {T W U : Finset V} (ht : 4 ≤ t) (hT : T.card = t - 2) (hTW : Disjoint T W)
     (hfree : ¬ F.HasRepeatedDisjointUnion)
     (hOutside : ∀ S : Finset V, S.card = t - 1 →
       ((Finset.univ.filter (fun x => x ∉ S ∧ insert x S ∈ F.filter (fun E => v ∉ E))) \ U).card ≤ 1) :
     let H := F.filter (fun E => v ∉ E)
-    ((starLinks v 2).filter (fun S => Disjoint S (T ∪ W) ∧ S ∪ T ∈ H ∧ S ∪ W ∈ H)).card ≤
+    ((z91 v 2).filter (fun S => Disjoint S (T ∪ W) ∧ S ∪ T ∈ H ∧ S ∪ W ∈ H)).card ≤
       U.card + 3 := by
   classical
   let H := F.filter (fun E => v ∉ E)
-  let C := (starLinks v 2).filter (fun S => Disjoint S (T ∪ W) ∧ S ∪ T ∈ H ∧ S ∪ W ∈ H)
+  let C := (z91 v 2).filter (fun S => Disjoint S (T ∪ W) ∧ S ∪ T ∈ H ∧ S ∪ W ∈ H)
   have get {S : Finset V} (hS : S ∈ C) :
       S.card = 2 ∧ Disjoint S (T ∪ W) ∧ S ∪ T ∈ H ∧ S ∪ W ∈ H := by
     obtain ⟨hlink,hcond⟩ := Finset.mem_filter.mp hS
@@ -963,11 +963,11 @@ theorem common_two_sets_bound {F : Finset (Finset V)} {v : V} {t : ℕ}
       (Finset.not_nonempty_iff_eq_empty.mp hno)
     obtain ⟨_,hs₁,h₁T,h₁W⟩ := get h₁
     obtain ⟨_,hs₂,h₂T,h₂W⟩ := get h₂
-    exact Erdos643Rectangle.not_all_four_of_disjoint hfree hd hTW hne hTWne hs₁ hs₂
+    exact Erdos643Rectangle.z34 hfree hd hTW hne hTWne hs₁ hs₂
       (Finset.mem_filter.mp h₁T).1 (Finset.mem_filter.mp h₂W).1
       (Finset.mem_filter.mp h₁W).1 (Finset.mem_filter.mp h₂T).1
   change C.card ≤ U.card + 3
-  rcases Erdos643.card_le_three_or_common_vertex C (fun S hS => (get hS).1) hinter with hsmall | ⟨z,hz⟩
+  rcases Erdos643.z8 C (fun S hS => (get hS).1) hinter with hsmall | ⟨z,hz⟩
   · omega
   by_cases hC : C.Nonempty
   · obtain ⟨S₀,hS₀⟩ := hC
@@ -988,7 +988,7 @@ theorem common_two_sets_bound {F : Finset (Finset V)} {v : V} {t : ℕ}
     have hN : N.card ≤ U.card + 1 :=
       ((Finset.card_le_card hsub).trans (Finset.card_union_le _ _)).trans (Nat.add_le_add_left hnU _)
     have other (p : {P : Finset V // P ∈ C}) : ∃ x, x ≠ z ∧ p.val = insert z {x} :=
-      pair_form_of_mem (get p.property).1 (hz p.val p.property)
+      z68 (get p.property).1 (hz p.val p.property)
     let f (p : {P : Finset V // P ∈ C}) := Classical.choose (other p)
     have hf (p : {P : Finset V // P ∈ C}) : f p ≠ z ∧ p.val = insert z {f p} :=
       Classical.choose_spec (other p)
@@ -1020,35 +1020,35 @@ open Finset Erdos643StarLinks
 
 variable {V : Type*} [Fintype V] [DecidableEq V]
 
-/-- Ordered disjoint exceptional remainders, together with their common two-set. -/
-def orderedPaths (F : Finset (Finset V)) (v : V) (t : ℕ) :
+/-- Ordered disjoint z87 remainders, together with their common two-set. -/
+def z85 (F : Finset (Finset V)) (v : V) (t : ℕ) :
     Finset (Σ _ : Finset V × Finset V, Finset V) :=
-  let Q := exceptional F v t (t - 2)
+  let Q := z87 F v t (t - 2)
   let H := F.filter (fun E => v ∉ E)
   ((Q ×ˢ Q).filter (fun p => Disjoint p.1 p.2)).sigma fun p =>
-    (starLinks v 2).filter fun S =>
+    (z91 v 2).filter fun S =>
       Disjoint S (p.1 ∪ p.2) ∧ S ∪ p.1 ∈ H ∧ S ∪ p.2 ∈ H
 
 /-- Summing the common-neighborhood bound over all ordered pairs. -/
-theorem ordered_paths_card_le {F : Finset (Finset V)} {v : V} {t : ℕ} {U : Finset V}
+theorem z45 {F : Finset (Finset V)} {v : V} {t : ℕ} {U : Finset V}
     (ht : 4 ≤ t) (hfree : ¬ F.HasRepeatedDisjointUnion)
     (hOutside : ∀ S : Finset V, S.card = t - 1 →
       ((Finset.univ.filter (fun x => x ∉ S ∧ insert x S ∈ F.filter (fun E => v ∉ E))) \ U).card ≤ 1) :
-    (orderedPaths F v t).card ≤ (exceptional F v t (t - 2)).card ^ 2 * (U.card + 3) := by
+    (z85 F v t).card ≤ (z87 F v t (t - 2)).card ^ 2 * (U.card + 3) := by
   classical
-  unfold orderedPaths
+  unfold z85
   dsimp only
   rw [Finset.card_sigma]
-  let Q := exceptional F v t (t - 2)
+  let Q := z87 F v t (t - 2)
   let pairs := (Q ×ˢ Q).filter (fun p => Disjoint p.1 p.2)
   have hcount : pairs.card ≤ Q.card ^ 2 := by
     simpa [pairs, pow_two] using Finset.card_filter_le (s := Q ×ˢ Q) (fun p => Disjoint p.1 p.2)
   have hbound (p : Finset V × Finset V) (hp : p ∈ pairs) :
-      ((starLinks v 2).filter (fun S =>
+      ((z91 v 2).filter (fun S =>
          Disjoint S (p.1 ∪ p.2) ∧ (S ∪ p.1) ∈ F.filter (fun E => v ∉ E) ∧
            (S ∪ p.2) ∈ F.filter (fun E => v ∉ E))).card ≤ U.card + 3 := by
     obtain ⟨hpQ, hdisj⟩ := Finset.mem_filter.mp hp
-    exact common_two_sets_bound ht (exceptional_uniform F v t (t - 2) p.1
+    exact z44 ht (z51 F v t (t - 2) p.1
       (Finset.mem_product.mp hpQ).1) hdisj hfree hOutside
   calc
     _ ≤ ∑ _p ∈ pairs, (U.card + 3) := Finset.sum_le_sum hbound
@@ -1058,7 +1058,7 @@ theorem ordered_paths_card_le {F : Finset (Finset V)} {v : V} {t : ℕ} {U : Fin
 end Erdos643PathCountUpper
 
 
-/- Disjoint ordered pairs of exceptional remainders in a fixed link. -/
+/- Disjoint ordered pairs of z87 remainders in a fixed link. -/
 
 namespace Erdos643DeficitPairs
 
@@ -1067,27 +1067,27 @@ open Finset Erdos643StarLinks Erdos643DeficitLinkDegree
 variable {V : Type*} [Fintype V] [DecidableEq V]
 
 /-- Exceptional remainders in the off-star link of a fixed set. -/
-def exceptionalLink (F : Finset (Finset V)) (v : V) (t : ℕ) (S : Finset V) (i : ℕ) :
+def z73 (F : Finset (Finset V)) (v : V) (t : ℕ) (S : Finset V) (i : ℕ) :
     Finset (Finset V) :=
-  (offLinks F v S i).filter fun T => T ∈ exceptional F v t i
+  (z93 F v S i).filter fun T => T ∈ z87 F v t i
 
-/-- Ordered pairs of disjoint exceptional remainders in the link. -/
-def pairedRemainders (F : Finset (Finset V)) (v : V) (t : ℕ) (S : Finset V) (i : ℕ) :
+/-- Ordered pairs of disjoint z87 remainders in the link. -/
+def z69 (F : Finset (Finset V)) (v : V) (t : ℕ) (S : Finset V) (i : ℕ) :
     Finset (Finset V × Finset V) :=
-  let K := exceptionalLink F v t S i
+  let K := z73 F v t S i
   (K ×ˢ K).filter fun p => Disjoint p.1 p.2
 
-/-- Count all ordered pairs, then charge every intersecting pair to a shared
+/-- Count all ordered pairs, then z95 every intersecting pair to a shared
 vertex in its first remainder. -/
-theorem paired_remainders_card_lower {F : Finset (Finset V)} {v : V} {t i : ℕ}
+theorem z17 {F : Finset (Finset V)} {v : V} {t i : ℕ}
     {S : Finset V} (hi : 1 ≤ i) (hit : i ≤ t) (hS : S.card = t - i) :
-    let K := exceptionalLink F v t S i
-    (K.card : ℝ) ^ 2 - (t : ℝ) * (peak F v t (i - 1) : ℝ) * (K.card : ℝ) ≤
-      ((pairedRemainders F v t S i).card : ℝ) := by
-  let K := exceptionalLink F v t S i
-  let Δ := peak F v t (i - 1)
+    let K := z73 F v t S i
+    (K.card : ℝ) ^ 2 - (t : ℝ) * (z96 F v t (i - 1) : ℝ) * (K.card : ℝ) ≤
+      ((z69 F v t S i).card : ℝ) := by
+  let K := z73 F v t S i
+  let Δ := z96 F v t (i - 1)
   let overlaps (T : Finset V) := K.filter fun W => ¬ Disjoint T W
-  have hK : K ⊆ offLinks F v S i := Finset.filter_subset _ _
+  have hK : K ⊆ z93 F v S i := Finset.filter_subset _ _
   have hoverlaps (T : Finset V) (hT : T ∈ K) : (overlaps T).card ≤ i * Δ := by
     let C (x : V) := K.filter fun W => x ∈ W
     have hcover : overlaps T ⊆ T.biUnion C := by
@@ -1097,8 +1097,8 @@ theorem paired_remainders_card_lower {F : Finset (Finset V)} {v : V} {t i : ℕ}
       exact Finset.mem_biUnion.mpr ⟨x, hxT, Finset.mem_filter.mpr ⟨hWK, hxW⟩⟩
     have hC (x : V) : (C x).card ≤ Δ :=
       (Finset.card_le_card (Finset.filter_subset_filter (fun W => x ∈ W) hK)).trans
-        (card_remainders_containing_le_peak hi hit hS)
-    have hTc := (mem_offLinks_iff.mp (hK hT)).1
+        (z6 hi hit hS)
+    have hTc := (z67.mp (hK hT)).1
     calc
       (overlaps T).card ≤ (T.biUnion C).card := Finset.card_le_card hcover
       _ ≤ T.card * Δ := Finset.card_biUnion_le_card_mul T C Δ (fun x _ => hC x)
@@ -1120,9 +1120,9 @@ theorem paired_remainders_card_lower {F : Finset (Finset V)} {v : V} {t i : ℕ}
       _ = _ := Nat.mul_comm _ _
   have hsplit := Finset.card_filter_add_card_filter_not (s := K ×ˢ K)
     (fun p => Disjoint p.1 p.2)
-  change (pairedRemainders F v t S i).card + bad.card = (K ×ˢ K).card at hsplit
+  change (z69 F v t S i).card + bad.card = (K ×ˢ K).card at hsplit
   rw [Finset.card_product] at hsplit
-  have hnat : K.card ^ 2 ≤ (pairedRemainders F v t S i).card + t * Δ * K.card := by
+  have hnat : K.card ^ 2 ≤ (z69 F v t S i).card + t * Δ * K.card := by
     rw [pow_two, ← hsplit]
     exact Nat.add_le_add_left hbad _
   apply (sub_le_iff_le_add).mpr
@@ -1140,35 +1140,35 @@ open Erdos643DeficitPairs
 variable {V : Type*} [Fintype V] [DecidableEq V]
 
 /-- At a vertex, retain links whose matching star edge is present. -/
-def goodLinks (F : Finset (Finset V)) (v : V) (t : ℕ) (u : V) :
+def z90 (F : Finset (Finset V)) (v : V) (t : ℕ) (u : V) :
     Finset (Finset V) :=
-  offLinks F v {u} (t - 1) \ exceptional F v t (t - 1)
+  z93 F v {u} (t - 1) \ z87 F v t (t - 1)
 
 /-- A bucket of good links that all contain another given vertex. -/
-def goodBucket (F : Finset (Finset V)) (v : V) (t : ℕ) (u x : V) :
+def z89 (F : Finset (Finset V)) (v : V) (t : ℕ) (u x : V) :
     Finset (Finset V) :=
-  (goodLinks F v t u).filter (fun T => x ∈ T)
+  (z90 F v t u).filter (fun T => x ∈ T)
 
-theorem bucket_cover {F : Finset (Finset V)} {v u : V} {t : ℕ} {T₀ : Finset V}
-    (ht : 4 ≤ t) (hfree : ¬ F.HasRepeatedDisjointUnion) (hT₀ : T₀ ∈ goodLinks F v t u) :
-    (goodLinks F v t u).card ≤ ∑ x ∈ T₀, (goodBucket F v t u x).card := by
-  have hsub : goodLinks F v t u ⊆ T₀.biUnion (goodBucket F v t u) := by
+theorem z82 {F : Finset (Finset V)} {v u : V} {t : ℕ} {T₀ : Finset V}
+    (ht : 4 ≤ t) (hfree : ¬ F.HasRepeatedDisjointUnion) (hT₀ : T₀ ∈ z90 F v t u) :
+    (z90 F v t u).card ≤ ∑ x ∈ T₀, (z89 F v t u x).card := by
+  have hsub : z90 F v t u ⊆ T₀.biUnion (z89 F v t u) := by
     intro T hT
-    have hinter := good_remainders_intersect (show 1 ≤ t - 1 by omega) (le_refl (t - 1))
+    have hinter := z27 (show 1 ≤ t - 1 by omega) (le_refl (t - 1))
       (show ({u} : Finset V).card = t - (t - 1) by simp; omega) hfree hT₀ hT
     obtain ⟨x, hx₀, hx⟩ := Finset.not_disjoint_iff.mp hinter
     exact Finset.mem_biUnion.mpr ⟨x, hx₀, Finset.mem_filter.mpr ⟨hT, hx⟩⟩
   exact (Finset.card_le_card hsub).trans Finset.card_biUnion_le
 
-theorem good_bucket_le_link {F : Finset (Finset V)} {v u x : V} {t : ℕ} (ht : 4 ≤ t) :
-    (goodBucket F v t u x).card ≤ (offLinks F v (insert x {u}) (t - 2)).card := by
+theorem z52 {F : Finset (Finset V)} {v u x : V} {t : ℕ} (ht : 4 ≤ t) :
+    (z89 F v t u x).card ≤ (z93 F v (insert x {u}) (t - 2)).card := by
   apply Finset.card_le_card_of_injOn (fun T => T.erase x)
   · intro T hT
     obtain ⟨hG, hx⟩ := Finset.mem_filter.mp hT
-    obtain ⟨hc, hd, he, hv⟩ := mem_offLinks_iff.mp (Finset.mem_sdiff.mp hG).1
+    obtain ⟨hc, hd, he, hv⟩ := z67.mp (Finset.mem_sdiff.mp hG).1
     have hE : insert x ({u} : Finset V) ∪ T.erase x = {u} ∪ T := by
       rw [Finset.insert_union, ← Finset.union_insert, Finset.insert_erase hx]
-    refine mem_offLinks_iff.mpr ⟨?_, ?_, hE.symm ▸ he, hE.symm ▸ hv⟩
+    refine z67.mpr ⟨?_, ?_, hE.symm ▸ he, hE.symm ▸ hv⟩
     · rw [Finset.card_erase_of_mem hx, hc]
       omega
     · exact Finset.disjoint_insert_left.mpr ⟨Finset.notMem_erase x T,
@@ -1179,57 +1179,57 @@ theorem good_bucket_le_link {F : Finset (Finset V)} {v u x : V} {t : ℕ} (ht : 
     have hxW := (Finset.mem_filter.mp hW).2
     rw [← Finset.insert_erase hxT, ← Finset.insert_erase hxW, heq]
 
-theorem good_bucket_le_exceptional_plus_peak {F : Finset (Finset V)} {v u x : V} {t : ℕ}
+theorem z4 {F : Finset (Finset V)} {v u x : V} {t : ℕ}
     (ht : 4 ≤ t) (hxu : x ≠ u) (hfree : ¬ F.HasRepeatedDisjointUnion) :
-    (goodBucket F v t u x).card ≤
-      (exceptionalLink F v t (insert x {u}) (t - 2)).card +
-        t * peak F v t (t - 3) := by
+    (z89 F v t u x).card ≤
+      (z73 F v t (insert x {u}) (t - 2)).card +
+        t * z96 F v t (t - 3) := by
   let S : Finset V := insert x {u}
-  let L := offLinks F v S (t - 2)
-  let Q := exceptional F v t (t - 2)
+  let L := z93 F v S (t - 2)
+  let Q := z87 F v t (t - 2)
   have hS : S.card = t - (t - 2) := by
     have hc : S.card = 2 := by simp [S, hxu]
     omega
-  have hGood := card_good_remainders_le (v := v) (show 1 ≤ t - 2 by omega)
+  have hGood := z35 (v := v) (show 1 ≤ t - 2 by omega)
     (show t - 2 ≤ t - 1 by omega) hS hfree
   have hN : t - 2 - 1 = t - 3 := by omega
   rw [hN] at hGood
   have hSplit : (L.filter (fun T => T ∈ Q)).card + (L \ Q).card = L.card := by
     rw [show L \ Q = L.filter (fun T => T ∉ Q) by ext T; simp]
     exact Finset.card_filter_add_card_filter_not (s := L) _
-  change (L \ Q).card ≤ (t - 2) * peak F v t (t - 3) at hGood
-  have hGood' := hGood.trans (Nat.mul_le_mul_right (peak F v t (t - 3)) (Nat.sub_le t 2))
-  have hG := good_bucket_le_link (F := F) (v := v) (u := u) (x := x) ht
-  change (goodBucket F v t u x).card ≤ L.card at hG
-  change (goodBucket F v t u x).card ≤ (L.filter (fun T => T ∈ Q)).card +
-    t * peak F v t (t - 3)
+  change (L \ Q).card ≤ (t - 2) * z96 F v t (t - 3) at hGood
+  have hGood' := hGood.trans (Nat.mul_le_mul_right (z96 F v t (t - 3)) (Nat.sub_le t 2))
+  have hG := z52 (F := F) (v := v) (u := u) (x := x) ht
+  change (z89 F v t u x).card ≤ L.card at hG
+  change (z89 F v t u x).card ≤ (L.filter (fun T => T ∈ Q)).card +
+    t * z96 F v t (t - 3)
   omega
 
-theorem bucket_pairs_le_paths {F : Finset (Finset V)} {v u : V} {t : ℕ}
-    {T₀ : Finset V} (hT₀ : T₀ ∈ goodLinks F v t u) :
-    (∑ x ∈ T₀, (pairedRemainders F v t (insert x {u}) (t - 2)).card) ≤
-      ((orderedPaths F v t).filter (fun p => u ∈ p.2)).card := by
-  let L (x : V) := pairedRemainders F v t (insert x {u}) (t - 2)
-  let Q := exceptional F v t (t - 2)
+theorem z42 {F : Finset (Finset V)} {v u : V} {t : ℕ}
+    {T₀ : Finset V} (hT₀ : T₀ ∈ z90 F v t u) :
+    (∑ x ∈ T₀, (z69 F v t (insert x {u}) (t - 2)).card) ≤
+      ((z85 F v t).filter (fun p => u ∈ p.2)).card := by
+  let L (x : V) := z69 F v t (insert x {u}) (t - 2)
+  let Q := z87 F v t (t - 2)
   let f (a : Σ _ : V, Finset V × Finset V) :
       Σ _ : Finset V × Finset V, Finset V := ⟨a.2, insert a.1 {u}⟩
   have hne : ∀ x ∈ T₀, x ≠ u := by
     intro x hx heq
-    obtain ⟨_, hd, _, _⟩ := mem_offLinks_iff.mp (Finset.mem_sdiff.mp hT₀).1
+    obtain ⟨_, hd, _, _⟩ := z67.mp (Finset.mem_sdiff.mp hT₀).1
     exact Finset.disjoint_left.mp hd (by simp) (heq ▸ hx)
   change (∑ x ∈ T₀, (L x).card) ≤ _
   rw [← Finset.card_sigma]
   apply Finset.card_le_card_of_injOn f
   · rintro ⟨x, T, W⟩ ha
     obtain ⟨hx, hp⟩ := Finset.mem_sigma.mp ha
-    change (T,W) ∈ ((exceptionalLink F v t (insert x {u}) (t - 2)) ×ˢ
-      (exceptionalLink F v t (insert x {u}) (t - 2))).filter (fun p => Disjoint p.1 p.2) at hp
+    change (T,W) ∈ ((z73 F v t (insert x {u}) (t - 2)) ×ˢ
+      (z73 F v t (insert x {u}) (t - 2))).filter (fun p => Disjoint p.1 p.2) at hp
     obtain ⟨hpL, hd⟩ := Finset.mem_filter.mp hp
     obtain ⟨hT, hW⟩ := Finset.mem_product.mp hpL
     obtain ⟨hTL, hTQ⟩ := Finset.mem_filter.mp hT
     obtain ⟨hWL, hWQ⟩ := Finset.mem_filter.mp hW
-    obtain ⟨_, hST, heT, hvT⟩ := mem_offLinks_iff.mp hTL
-    obtain ⟨_, hSW, heW, hvW⟩ := mem_offLinks_iff.mp hWL
+    obtain ⟨_, hST, heT, hvT⟩ := z67.mp hTL
+    obtain ⟨_, hSW, heW, hvW⟩ := z67.mp hWL
     let S : Finset V := insert x {u}
     have hSsub : S ⊆ Finset.univ.erase v := by
       intro y hy
@@ -1237,10 +1237,10 @@ theorem bucket_pairs_le_paths {F : Finset (Finset V)} {v u : V} {t : ℕ}
       rintro rfl
       exact hvT (Finset.mem_union_left _ hy)
     have hS2 : S.card = 2 := by simp [S, hne x hx]
-    have hSp : S ∈ starLinks v 2 := Finset.mem_powersetCard.mpr ⟨hSsub, hS2⟩
+    have hSp : S ∈ z91 v 2 := Finset.mem_powersetCard.mpr ⟨hSsub, hS2⟩
     apply Finset.mem_filter.mpr
     refine ⟨?_, by simp [f]⟩
-    change (⟨(T, W), S⟩ : Σ _ : Finset V × Finset V, Finset V) ∈ orderedPaths F v t
+    change (⟨(T, W), S⟩ : Σ _ : Finset V × Finset V, Finset V) ∈ z85 F v t
     apply Finset.mem_sigma.mpr
     exact ⟨Finset.mem_filter.mpr ⟨Finset.mem_product.mpr ⟨hTQ, hWQ⟩, hd⟩,
       Finset.mem_filter.mpr ⟨hSp, Finset.disjoint_union_right.mpr ⟨hST, hSW⟩,
@@ -1270,7 +1270,7 @@ open scoped BigOperators
 
 /-- Removing at most `b` possible remainders and at most `b` partners per
 remaining remainder costs at most `3 * b * g` ordered pairs. -/
-theorem ordered_pairs_lower {g k a b : ℝ} (hg : 0 ≤ g) (hb : 0 ≤ b) (ha : 0 ≤ a)
+theorem z54 {g k a b : ℝ} (hg : 0 ≤ g) (hb : 0 ≤ b) (ha : 0 ≤ a)
     (hremove : g ≤ k + b) (hpairs : k ^ 2 - b * k ≤ a) :
     g ^ 2 - 3 * b * g ≤ a := by
   by_cases hsmall : g ≤ 2 * b
@@ -1285,7 +1285,7 @@ theorem ordered_pairs_lower {g k a b : ℝ} (hg : 0 ≤ g) (hb : 0 ≤ b) (ha : 
 
 /-- A covered mass squared, divided by an upper bound on the number of
 buckets, is bounded by the sum of squared bucket sizes. -/
-theorem covered_square_div_le_sum_sq {ι : Type*} (s : Finset ι) (g : ι → ℝ)
+theorem z15 {ι : Type*} (s : Finset ι) (g : ι → ℝ)
     {r d : ℝ} (hr : 0 < r) (hd : 0 ≤ d) (hcard : (s.card : ℝ) ≤ r)
     (hcover : d ≤ ∑ i ∈ s, g i) :
     d ^ 2 / r ≤ ∑ i ∈ s, (g i) ^ 2 := by
@@ -1300,7 +1300,7 @@ theorem covered_square_div_le_sum_sq {ι : Type*} (s : Finset ι) (g : ι → �
     _ = (∑ i ∈ s, (g i) ^ 2) * r := mul_comm _ _
 
 /-- Combining the ordered-pair bound in each bucket with Cauchy–Schwarz. -/
-theorem ordered_bucket_count_lower {ι : Type*} (s : Finset ι) (g k a : ι → ℝ)
+theorem z23 {ι : Type*} (s : Finset ι) (g k a : ι → ℝ)
     {r d b : ℝ} (hr : 0 < r) (hd : 0 ≤ d) (hb : 0 ≤ b)
     (hcard : (s.card : ℝ) ≤ r) (hcover : d ≤ ∑ i ∈ s, g i)
     (hg : ∀ i ∈ s, 0 ≤ g i ∧ g i ≤ d) (ha : ∀ i ∈ s, 0 ≤ a i)
@@ -1317,15 +1317,15 @@ theorem ordered_bucket_count_lower {ι : Type*} (s : Finset ι) (g k a : ι → 
   calc
     d ^ 2 / r - 3 * b * r * d ≤ (∑ i ∈ s, (g i) ^ 2) - 3 * b * (∑ i ∈ s, g i) := by
       rw [mul_assoc (3 * b) r d]
-      exact sub_le_sub (covered_square_div_le_sum_sq s g hr hd hcard hcover) hcost
+      exact sub_le_sub (z15 s g hr hd hcard hcover) hcost
     _ = ∑ i ∈ s, ((g i) ^ 2 - 3 * b * g i) := by rw [Finset.sum_sub_distrib, Finset.mul_sum]
     _ ≤ ∑ i ∈ s, a i := Finset.sum_le_sum fun i hi =>
-      ordered_pairs_lower (hg i hi).1 hb (ha i hi) (hremove i hi) (hpairs i hi)
+      z54 (hg i hi).1 hb (ha i hi) (hremove i hi) (hpairs i hi)
 
 /-- Summing the local lower bounds and using the two vertices of each path
 gives the global lower bound, once the degree error is small relative to the
 covered mass. -/
-theorem ordered_total_lower {ι : Type*} (s : Finset ι) (d a : ι → ℝ)
+theorem z55 {ι : Type*} (s : Finset ι) (d a : ι → ℝ)
     {r n m Δ p : ℝ} (hr : 0 < r) (hn : 0 < n) (hm : 0 ≤ m)
     (hcard : (s.card : ℝ) ≤ n)
     (hmass : m / (3 * r) ≤ ∑ i ∈ s, d i)
@@ -1335,7 +1335,7 @@ theorem ordered_total_lower {ι : Type*} (s : Finset ι) (d a : ι → ℝ)
     m ^ 2 / (36 * r ^ 3 * n) ≤ p := by
   let D := ∑ i ∈ s, d i
   have hD : 0 ≤ D := (div_nonneg hm (by positivity)).trans hmass
-  have hcs := covered_square_div_le_sum_sq s d hn hD hcard (le_refl D)
+  have hcs := z15 s d hn hD hcard (le_refl D)
   have hprincipal : D ^ 2 / (r * n) ≤ (∑ i ∈ s, (d i) ^ 2) / r := by
     rw [mul_comm r n, ← div_div]
     exact div_le_div_of_nonneg_right hcs hr.le
@@ -1364,8 +1364,8 @@ theorem ordered_total_lower {ι : Type*} (s : Finset ι) (d a : ι → ℝ)
     _ ≤ p := hquarter
 
 /-- A bound of the form `Δ ≤ C * m / n^2 + B` supplies the error estimate
-in `ordered_total_lower` under explicit thresholds on `n` and `log n`. -/
-theorem degree_error_small {r n m C B Δ D : ℝ} (hr : 0 < r) (hn : 0 < n)
+in `z55` under explicit thresholds on `n` and `log n`. -/
+theorem z57 {r n m C B Δ D : ℝ} (hr : 0 < r) (hn : 0 < n)
     (hm : 0 ≤ m) (hnC : 36 * r ^ 4 * C ≤ n) (hnB : 36 * r ^ 4 * B ≤ Real.log n)
     (hlog : n * Real.log n ≤ m) (hΔ : Δ ≤ C * m / n ^ 2 + B)
     (hD : m / (3 * r) ≤ D) :
@@ -1394,7 +1394,7 @@ open Filter
 
 /-- The degree-error estimate is uniform in every deficit above `n log n`
 for all sufficiently large natural orders. -/
-theorem eventually_degree_error_small {r : ℝ} (hr : 0 < r) (C B : ℝ) :
+theorem z13 {r : ℝ} (hr : 0 < r) (C B : ℝ) :
     ∀ᶠ n : ℕ in atTop, (0 : ℝ) < n ∧
       ∀ {m Δ D : ℝ}, 0 ≤ m → (n : ℝ) * Real.log n ≤ m →
         Δ ≤ C * m / (n : ℝ) ^ 2 + B → m / (3 * r) ≤ D →
@@ -1403,7 +1403,7 @@ theorem eventually_degree_error_small {r : ℝ} (hr : 0 < r) (C B : ℝ) :
   have hlog := Real.tendsto_log_atTop.comp hcast
   filter_upwards [hcast.eventually_gt_atTop 0, hcast.eventually_ge_atTop (36 * r ^ 4 * C),
     hlog.eventually_ge_atTop (36 * r ^ 4 * B)] with n hn hnC hnB
-  exact ⟨hn, fun hm hlarge hΔ hmass => degree_error_small hr hn hm hnC hnB hlarge hΔ hmass⟩
+  exact ⟨hn, fun hm hlarge hΔ hmass => z57 hr hn hm hnC hnB hlarge hΔ hmass⟩
 
 end Erdos643DeficitClaim37Algebra
 
@@ -1421,7 +1421,7 @@ namespace Erdos643DeficitClaim36
 /-- If each link has at most one extension outside `U`, every such extension is determined
 by its erased link. Edges with two or more outside vertices contribute twice, while edges
 with a single outside vertex contribute a link in `U`. -/
-theorem clean_edges_incidence_bound {α : Type*} [DecidableEq α]
+theorem z19 {α : Type*} [DecidableEq α]
     (H M : Finset (Finset α)) (U : Finset α) (r : ℕ)
     (hunif : ∀ E ∈ H, E.card = r)
     (houtside : ∀ (S : Finset α), S.card = r - 1 → ∀ x y : α,
@@ -1532,7 +1532,7 @@ theorem clean_edges_incidence_bound {α : Type*} [DecidableEq α]
   omega
 
 /-- Claim 3.6 with an explicit allowable cost for the edges supported on `U`. -/
-theorem claim36_of_induced_cost {α : Type*} [DecidableEq α]
+theorem z36 {α : Type*} [DecidableEq α]
     (H M : Finset (Finset α)) (U : Finset α) (r : ℕ) (hr : 3 ≤ r)
     (hunif : ∀ E ∈ H, E.card = r)
     (houtside : ∀ (S : Finset α), S.card = r - 1 → ∀ x y : α,
@@ -1542,7 +1542,7 @@ theorem claim36_of_induced_cost {α : Type*} [DecidableEq α]
     (hsmall : 3 * r * (U.card.choose (r - 1) + 2 * (H.filter (fun E => E ⊆ U)).card) ≤
       M.card) :
     M.card ≤ 3 * r * ∑ E ∈ H, (E.filter (fun x => E.erase x ∉ M)).card := by
-  have hc := clean_edges_incidence_bound H M U r hunif houtside
+  have hc := z19 H M U r hunif houtside
   dsimp only at hc
   have hdensity' : 2 * r * M.card ≤ 2 * r * H.card + M.card := by
     rw [Nat.sub_mul, Nat.one_mul] at hdensity
@@ -1554,7 +1554,7 @@ theorem claim36_of_induced_cost {α : Type*} [DecidableEq α]
 
 /-- The same bound with any uniform estimate of order `U.card ^ (r - 1)`
 for the induced family. -/
-theorem claim36_of_induced_power_bound {α : Type*} [DecidableEq α]
+theorem z9 {α : Type*} [DecidableEq α]
     (H M : Finset (Finset α)) (U : Finset α) (r C : ℕ) (hr : 3 ≤ r)
     (hunif : ∀ E ∈ H, E.card = r)
     (houtside : ∀ (S : Finset α), S.card = r - 1 → ∀ x y : α,
@@ -1564,14 +1564,14 @@ theorem claim36_of_induced_power_bound {α : Type*} [DecidableEq α]
     (hinduced : (H.filter (fun E => E ⊆ U)).card ≤ C * U.card ^ (r - 1))
     (hsmall : 3 * r * (1 + 2 * C) * U.card ^ (r - 1) ≤ M.card) :
     M.card ≤ 3 * r * ∑ E ∈ H, (E.filter (fun x => E.erase x ∉ M)).card := by
-  apply claim36_of_induced_cost H M U r hr hunif houtside hdensity
+  apply z36 H M U r hr hunif houtside hdensity
   have hcost : U.card.choose (r - 1) + 2 * (H.filter (fun E => E ⊆ U)).card ≤
       (1 + 2 * C) * U.card ^ (r - 1) := by
     nlinarith only [hinduced, Nat.choose_le_pow U.card (r - 1)]
   exact (Nat.mul_le_mul_left (3 * r) hcost).trans (by simpa [Nat.mul_assoc] using hsmall)
 
 /-- Count nonmissing one-vertex deletions either by the edge or by the deleted vertex. -/
-theorem bad_link_mass_eq_vertex_sum {α : Type*} [DecidableEq α]
+theorem z18 {α : Type*} [DecidableEq α]
     (H M : Finset (Finset α)) (W : Finset α) (hW : ∀ E ∈ H, E ⊆ W) :
     (∑ E ∈ H, (E.filter (fun x => E.erase x ∉ M)).card) =
     ∑ x ∈ W, (((H.filter (fun E => x ∈ E)).image (fun E => E.erase x)) \ M).card := by
@@ -1620,7 +1620,7 @@ open scoped BigOperators
 namespace Erdos643DeficitMiddleCounting
 
 /-- Reindex the number of incidences between a finite family and its middle sets. -/
-theorem sum_middle_incidence_card {V P : Type*} [DecidableEq V]
+theorem z30 {V P : Type*} [DecidableEq V]
     (paths : Finset P) (middle : P → Finset V) (W : Finset V) (k : ℕ)
     (hW : ∀ p ∈ paths, middle p ⊆ W) (hcard : ∀ p ∈ paths, (middle p).card = k) :
     (∑ x ∈ W, (paths.filter (fun p => x ∈ middle p)).card) = k * paths.card := by
@@ -1636,19 +1636,19 @@ theorem sum_middle_incidence_card {V P : Type*} [DecidableEq V]
     _ = _ := by simp [Nat.mul_comm]
 
 /-- A path with a two-element middle set contributes two to the sum over vertices. -/
-theorem sum_middle_incidence_card_two {V P : Type*} [Fintype V] [DecidableEq V]
+theorem z14 {V P : Type*} [Fintype V] [DecidableEq V]
     (paths : Finset P) (middle : P → Finset V)
     (hcard : ∀ p ∈ paths, (middle p).card = 2) :
     (∑ x ∈ Finset.univ, (paths.filter (fun p => x ∈ middle p)).card) = 2 * paths.card :=
-  sum_middle_incidence_card paths middle Finset.univ 2 (fun _ _ => Finset.subset_univ _) hcard
+  z30 paths middle Finset.univ 2 (fun _ _ => Finset.subset_univ _) hcard
 
 /-- The incidence identity in the real numbers, for the quadratic estimate. -/
-theorem sum_middle_incidence_card_two_real {V P : Type*} [Fintype V] [DecidableEq V]
+theorem z7 {V P : Type*} [Fintype V] [DecidableEq V]
     (paths : Finset P) (middle : P → Finset V)
     (hcard : ∀ p ∈ paths, (middle p).card = 2) :
     (∑ x ∈ Finset.univ, ((paths.filter (fun p => x ∈ middle p)).card : ℝ)) =
       2 * (paths.card : ℝ) := by
-  exact_mod_cast sum_middle_incidence_card_two paths middle hcard
+  exact_mod_cast z14 paths middle hcard
 
 end Erdos643DeficitMiddleCounting
 
@@ -1658,9 +1658,9 @@ end Erdos643DeficitMiddleCounting
 namespace Erdos643DeficitFinalAlgebra
 
 /-- The upper and lower counts in Lemma 3.3 contradict the assumed size of the
-exceptional vertex set once the order of the hypergraph exceeds the indicated
+z87 vertex set once the order of the hypergraph exceeds the indicated
 threshold. -/
-theorem incompatible_path_counts {r : ℕ} (hr : 0 < r) {n m u o : ℝ}
+theorem z33 {r : ℕ} (hr : 0 < r) {n m u o : ℝ}
     (hn : 600 * (r : ℝ) ^ (4 * r + 3) < n) (hm : 0 < m)
     (hu : u ≤ n / (50 * (r : ℝ) ^ (4 * r + 3)))
     (hUpper : o ≤ (r : ℝ) ^ (4 * r) * (m ^ 2 / n ^ 2) * (u + 3))
@@ -1693,7 +1693,7 @@ theorem incompatible_path_counts {r : ℕ} (hr : 0 < r) {n m u o : ℝ}
 
 /-- Conditional on the two path counts, the star deficit is at most
 `n * Real.log n`. -/
-theorem deficit_le_n_log_n {r : ℕ} (hr : 0 < r) {n m u : ℝ}
+theorem z56 {r : ℕ} (hr : 0 < r) {n m u : ℝ}
     (hn : 600 * (r : ℝ) ^ (4 * r + 3) < n)
     (hu : u ≤ n / (50 * (r : ℝ) ^ (4 * r + 3)))
     (hCounts : n * Real.log n < m → ∃ o : ℝ,
@@ -1706,7 +1706,7 @@ theorem deficit_le_n_log_n {r : ℕ} (hr : 0 < r) {n m u : ℝ}
   have hn' : 1 ≤ n := by linarith
   have hm : 0 < m := (mul_nonneg (by linarith) (Real.log_nonneg hn')).trans_lt hlarge
   obtain ⟨o, hUpper, hLower⟩ := hCounts hlarge
-  exact incompatible_path_counts hr hn hm hu hUpper hLower
+  exact z33 hr hn hm hu hUpper hLower
 
 end Erdos643DeficitFinalAlgebra
 
@@ -1718,66 +1718,66 @@ open Erdos643DeficitPairs Erdos643DeficitLocalLower Erdos643DeficitClaim37Algebr
 
 variable {V : Type*} [Fintype V] [DecidableEq V]
 
-theorem local_path_count {F : Finset (Finset V)} {v u : V} {t : ℕ} (ht : 4 ≤ t)
+theorem z66 {F : Finset (Finset V)} {v u : V} {t : ℕ} (ht : 4 ≤ t)
     (hfree : ¬ F.HasRepeatedDisjointUnion) :
-    let d : ℝ := (goodLinks F v t u).card
-    let Δ : ℝ := peak F v t (t - 3)
+    let d : ℝ := (z90 F v t u).card
+    let Δ : ℝ := z96 F v t (t - 3)
     d ^ 2 / (t : ℝ) - 3 * (t : ℝ) ^ 2 * Δ * d ≤
-      (((orderedPaths F v t).filter (fun p => u ∈ p.2)).card : ℝ) := by
+      (((z85 F v t).filter (fun p => u ∈ p.2)).card : ℝ) := by
   classical
-  let G := goodLinks F v t u
-  let Δ : ℝ := peak F v t (t - 3)
+  let G := z90 F v t u
+  let Δ : ℝ := z96 F v t (t - 3)
   change (G.card : ℝ) ^ 2 / (t : ℝ) - 3 * (t : ℝ) ^ 2 * Δ * G.card ≤ _
   by_cases hG : G.Nonempty
   · obtain ⟨T₀,hT₀⟩ := hG
-    have hTm := mem_offLinks_iff.mp (Finset.mem_sdiff.mp hT₀).1
+    have hTm := z67.mp (Finset.mem_sdiff.mp hT₀).1
     have hcx : ∀ x ∈ T₀, x ≠ u := by
       intro x hx heq
       exact Finset.disjoint_left.mp hTm.2.1 (by simp) (heq ▸ hx)
     have htpos : (0 : ℝ) < t := by exact_mod_cast (show 0 < t by omega)
     have hTcard : (T₀.card : ℝ) ≤ t := by
       exact_mod_cast (hTm.1.le.trans (Nat.sub_le t 1))
-    let g (x : V) : ℝ := (goodBucket F v t u x).card
-    let k (x : V) : ℝ := (exceptionalLink F v t (insert x {u}) (t - 2)).card
-    let a (x : V) : ℝ := (pairedRemainders F v t (insert x {u}) (t - 2)).card
+    let g (x : V) : ℝ := (z89 F v t u x).card
+    let k (x : V) : ℝ := (z73 F v t (insert x {u}) (t - 2)).card
+    let a (x : V) : ℝ := (z69 F v t (insert x {u}) (t - 2)).card
     have hcover : (G.card : ℝ) ≤ ∑ x ∈ T₀, g x := by
       dsimp only [G, g]
-      exact_mod_cast (bucket_cover ht hfree hT₀)
+      exact_mod_cast (z82 ht hfree hT₀)
     have hg : ∀ x ∈ T₀, 0 ≤ g x ∧ g x ≤ (G.card : ℝ) := by
       intro x _
       exact ⟨by dsimp [g]; positivity,
-        by dsimp only [g, goodBucket, G]; exact_mod_cast (Finset.card_filter_le (s := G) (fun T => x ∈ T))⟩
+        by dsimp only [g, z89, G]; exact_mod_cast (Finset.card_filter_le (s := G) (fun T => x ∈ T))⟩
     have hremove : ∀ x ∈ T₀, g x ≤ k x + (t : ℝ) * Δ := by
       intro x hx
       dsimp only [g, k, Δ]
-      exact_mod_cast (good_bucket_le_exceptional_plus_peak (v := v) ht (hcx x hx) hfree)
+      exact_mod_cast (z4 (v := v) ht (hcx x hx) hfree)
     have hpairs : ∀ x ∈ T₀, (k x) ^ 2 - ((t : ℝ) * Δ) * k x ≤ a x := by
       intro x hx
       have hsize : (insert x ({u} : Finset V)).card = t - (t - 2) := by
         rw [Finset.card_insert_of_notMem (by simp [hcx x hx]), Finset.card_singleton]
         omega
-      simpa only [show t - 2 - 1 = t - 3 by omega] using paired_remainders_card_lower
+      simpa only [show t - 2 - 1 = t - 3 by omega] using z17
         (F := F) (v := v) (show 1 ≤ t - 2 by omega) (Nat.sub_le t 2) hsize
-    have hlow := ordered_bucket_count_lower T₀ g k a htpos (by positivity)
+    have hlow := z23 T₀ g k a htpos (by positivity)
       (show 0 ≤ (t : ℝ) * Δ by dsimp [Δ]; positivity) hTcard hcover hg
       (fun x _ => by dsimp [a]; positivity) hremove hpairs
-    have hpath : (∑ x ∈ T₀, a x) ≤ (((orderedPaths F v t).filter (fun p => u ∈ p.2)).card : ℝ) := by
+    have hpath : (∑ x ∈ T₀, a x) ≤ (((z85 F v t).filter (fun p => u ∈ p.2)).card : ℝ) := by
       dsimp only [a]
-      exact_mod_cast (bucket_pairs_le_paths hT₀)
+      exact_mod_cast (z42 hT₀)
     rw [show 3 * ((t : ℝ) * Δ) * (t : ℝ) * (G.card : ℝ) =
       3 * (t : ℝ) ^ 2 * Δ * G.card by ring] at hlow
     exact hlow.trans hpath
   · have hz := Finset.not_nonempty_iff_eq_empty.mp hG
     simp [hz]
 
-theorem singleton_link_eq_deletions {F : Finset (Finset V)} {v u : V} {t : ℕ}
+theorem z22 {F : Finset (Finset V)} {v u : V} {t : ℕ}
     (hF : F.IsUniform t) :
-    offLinks F v {u} (t - 1) =
+    z93 F v {u} (t - 1) =
       ((F.filter (fun E => v ∉ E)).filter (fun E => u ∈ E)).image (fun E => E.erase u) := by
   ext T
   constructor
   · intro hT
-    obtain ⟨_, hd, he, hv⟩ := mem_offLinks_iff.mp hT
+    obtain ⟨_, hd, he, hv⟩ := z67.mp hT
     have hu : u ∉ T := fun h => Finset.disjoint_left.mp hd (by simp) h
     refine Finset.mem_image.mpr ⟨insert u T, ?_, Finset.erase_insert hu⟩
     rw [Finset.singleton_union] at he hv
@@ -1788,22 +1788,22 @@ theorem singleton_link_eq_deletions {F : Finset (Finset V)} {v u : V} {t : ℕ}
     obtain ⟨hEF,hv⟩ := Finset.mem_filter.mp hIn
     have hEq : ({u} : Finset V) ∪ E.erase u = E := by
       rw [Finset.singleton_union, Finset.insert_erase hu]
-    apply mem_offLinks_iff.mpr
+    apply z67.mpr
     refine ⟨by rw [Finset.card_erase_of_mem hu, hF E hEF], ?_, hEq.symm ▸ hEF, hEq.symm ▸ hv⟩
     simp
 
-theorem good_link_mass_eq {F : Finset (Finset V)} {v : V} {t : ℕ}
+theorem z61 {F : Finset (Finset V)} {v : V} {t : ℕ}
     (hF : F.IsUniform t) :
     let H := F.filter (fun E => v ∉ E)
-    let M := missingLinks F v t
+    let M := z83 F v t
     (∑ E ∈ H, (E.filter (fun u => E.erase u ∉ M)).card) =
-      ∑ u ∈ (Finset.univ : Finset V), (goodLinks F v t u).card := by
+      ∑ u ∈ (Finset.univ : Finset V), (z90 F v t u).card := by
   dsimp only
-  rw [Erdos643DeficitClaim36.bad_link_mass_eq_vertex_sum _ _ Finset.univ
+  rw [Erdos643DeficitClaim36.z18 _ _ Finset.univ
     (fun E _ => Finset.subset_univ E)]
   apply Finset.sum_congr rfl
   intro u _
-  simp only [goodLinks, exceptional_full_eq_missing, singleton_link_eq_deletions hF]
+  simp only [z90, z21, z22 hF]
 
 end Erdos643DeficitPaths
 
@@ -1815,40 +1815,40 @@ open Erdos643DeficitLocalLower Erdos643DeficitClaim37Algebra
 open Erdos643CommonFiller Erdos643ExceptionalBounds
 
 /- A coefficient depending only on the uniformity for the induced-family edge bound. -/
-def InducedBound (K : ℕ → ℕ) : Prop :=
+def z80 (K : ℕ → ℕ) : Prop :=
   ∀ t : ℕ, 4 ≤ t → ∀ (n : ℕ) (U : Finset (Fin n)) (G : Finset (Finset (Fin n))),
     G.IsUniform t → ¬ G.HasRepeatedDisjointUnion → (∀ E ∈ G, E ⊆ U) →
       G.card ≤ K t * U.card ^ (t - 1)
 
-private theorem exceptional_scaled {n t : ℕ} {F : Finset (Finset (Fin n))} {v : Fin n}
+private theorem z58 {n t : ℕ} {F : Finset (Finset (Fin n))} {v : Fin n}
     (ht : 4 ≤ t) (hn : 6 * t ≤ n) (i : ℕ) (hi : i ≤ t - 1) :
-    (exceptional F v t i).card * n ^ (t - 1 - i) ≤ t ^ (2 * t) * (missingLinks F v t).card := by
-  apply incidence_to_exceptional_bound_sharp ht hn hi
-  apply exceptional_card_bound (missing_uniform F v t) (exceptional_uniform F v t i)
+    (z87 F v t i).card * n ^ (t - 1 - i) ≤ t ^ (2 * t) * (z83 F v t).card := by
+  apply z5 ht hn hi
+  apply z39 (z74 F v t) (z51 F v t i)
   intro T hT
   simpa only [Fintype.card_fin] using (Finset.mem_filter.mp hT).2
 
-theorem path_count_upper {n t : ℕ} {F : Finset (Finset (Fin n))} {v : Fin n}
+theorem z70 {n t : ℕ} {F : Finset (Finset (Fin n))} {v : Fin n}
     {U : Finset (Fin n)} (ht : 4 ≤ t) (hn : 6 * t ≤ n)
     (hfree : ¬ F.HasRepeatedDisjointUnion)
     (hOutside : ∀ S : Finset (Fin n), S.card = t - 1 →
       ((Finset.univ.filter (fun x => x ∉ S ∧ insert x S ∈ F.filter (fun E => v ∉ E))) \ U).card ≤ 1) :
-    let m : ℝ := (missingLinks F v t).card
-    ((orderedPaths F v t).card : ℝ) ≤
+    let m : ℝ := (z83 F v t).card
+    ((z85 F v t).card : ℝ) ≤
       (t : ℝ) ^ (4 * t) * (m ^ 2 / (n : ℝ) ^ 2) * ((U.card : ℝ) + 3) := by
   dsimp only
-  let m : ℝ := (missingLinks F v t).card
-  let q : ℝ := (exceptional F v t (t - 2)).card
+  let m : ℝ := (z83 F v t).card
+  let q : ℝ := (z87 F v t (t - 2)).card
   have hnpos : (0 : ℝ) < n := by exact_mod_cast (show 0 < n by omega)
-  have hq := exceptional_scaled (F := F) (v := v) ht hn (t - 2) (by omega)
+  have hq := z58 (F := F) (v := v) ht hn (t - 2) (by omega)
   rw [show t - 1 - (t - 2) = 1 by omega, pow_one] at hq
   have hq' : q * (n : ℝ) ≤ (t : ℝ) ^ (2 * t) * m := by
     dsimp only [q, m]
     exact_mod_cast hq
   have hqle : q ≤ (t : ℝ) ^ (2 * t) * m / (n : ℝ) := (le_div_iff₀ hnpos).mpr hq'
-  have hcount : ((orderedPaths F v t).card : ℝ) ≤ q ^ 2 * ((U.card : ℝ) + 3) := by
+  have hcount : ((z85 F v t).card : ℝ) ≤ q ^ 2 * ((U.card : ℝ) + 3) := by
     dsimp only [q]
-    exact_mod_cast (ordered_paths_card_le (v := v) ht hfree hOutside)
+    exact_mod_cast (z45 (v := v) ht hfree hOutside)
   calc
     _ ≤ q ^ 2 * ((U.card : ℝ) + 3) := hcount
     _ ≤ ((t : ℝ) ^ (2 * t) * m / (n : ℝ)) ^ 2 * ((U.card : ℝ) + 3) :=
@@ -1859,17 +1859,17 @@ theorem path_count_upper {n t : ℕ} {F : Finset (Finset (Fin n))} {v : Fin n}
       rw [show 2 * t * 2 = 4 * t by omega]
       ring
 
-theorem path_degree_bound {n t : ℕ} {F : Finset (Finset (Fin n))} {v : Fin n}
+theorem z62 {n t : ℕ} {F : Finset (Finset (Fin n))} {v : Fin n}
     (ht : 4 ≤ t) (hn : 6 * t ≤ n) (hfree : ¬ F.HasRepeatedDisjointUnion) :
-    (peak F v t (t - 3) : ℝ) ≤
-      ((t - 3 : ℕ) : ℝ) * (t : ℝ) ^ (2 * t) * ((missingLinks F v t).card : ℝ) /
+    (z96 F v t (t - 3) : ℝ) ≤
+      ((t - 3 : ℕ) : ℝ) * (t : ℝ) ^ (2 * t) * ((z83 F v t).card : ℝ) /
       (n : ℝ) ^ 2 + (t : ℝ) ^ (t - 3) := by
-  have hbound := peak_bound_scaled (F := F) (v := v) (m := (missingLinks F v t).card)
+  have hbound := z63 (F := F) (v := v) (m := (z83 F v t).card)
     (c := t ^ (2 * t)) (show t ≤ n by omega) hfree
-    (fun j _ hj => exceptional_scaled ht hn j hj) (i := t - 3) (by omega)
+    (fun j _ hj => z58 ht hn j hj) (i := t - 3) (by omega)
   rw [show t - 1 - (t - 3) = 2 by omega] at hbound
-  have hcast : (peak F v t (t - 3) : ℝ) * (n : ℝ) ^ 2 ≤
-      ((t - 3 : ℕ) : ℝ) * (t : ℝ) ^ (2 * t) * ((missingLinks F v t).card : ℝ) +
+  have hcast : (z96 F v t (t - 3) : ℝ) * (n : ℝ) ^ 2 ≤
+      ((t - 3 : ℕ) : ℝ) * (t : ℝ) ^ (2 * t) * ((z83 F v t).card : ℝ) +
         (t : ℝ) ^ (t - 3) * (n : ℝ) ^ 2 := by exact_mod_cast hbound
   have hnpos : (0 : ℝ) < n := by exact_mod_cast (show 0 < n by omega)
   have hdiv := (le_div_iff₀ (pow_pos hnpos 2)).mpr hcast
@@ -1877,17 +1877,17 @@ theorem path_degree_bound {n t : ℕ} {F : Finset (Finset (Fin n))} {v : Fin n}
     _ ≤ _ := hdiv
     _ = _ := by field_simp
 
-theorem path_mass_lower {K : ℕ → ℕ} (hinduced : InducedBound K)
+theorem z75 {K : ℕ → ℕ} (hinduced : z80 K)
     {n t : ℕ} {F : Finset (Finset (Fin n))} {v : Fin n} {U : Finset (Fin n)}
     (ht : 4 ≤ t) (hF : F.IsUniform t) (hfree : ¬ F.HasRepeatedDisjointUnion)
     (hOutside : ∀ S : Finset (Fin n), S.card = t - 1 →
       ((Finset.univ.filter (fun x => x ∉ S ∧ insert x S ∈ F.filter (fun E => v ∉ E))) \ U).card ≤ 1)
-    (hm : (missingLinks F v t).card ≤ (F.filter (fun E => v ∉ E)).card)
-    (hsmall : 3 * t * (1 + 2 * K t) * U.card ^ (t - 1) ≤ (missingLinks F v t).card) :
-    ((missingLinks F v t).card : ℝ) / (3 * (t : ℝ)) ≤
-      ∑ u ∈ (Finset.univ : Finset (Fin n)), ((goodLinks F v t u).card : ℝ) := by
+    (hm : (z83 F v t).card ≤ (F.filter (fun E => v ∉ E)).card)
+    (hsmall : 3 * t * (1 + 2 * K t) * U.card ^ (t - 1) ≤ (z83 F v t).card) :
+    ((z83 F v t).card : ℝ) / (3 * (t : ℝ)) ≤
+      ∑ u ∈ (Finset.univ : Finset (Fin n)), ((z90 F v t u).card : ℝ) := by
   let H := F.filter (fun E => v ∉ E)
-  let M := missingLinks F v t
+  let M := z83 F v t
   let I := H.filter (fun E => E ⊆ U)
   have hH : H.IsUniform t := fun E hE => hF E (Finset.mem_filter.mp hE).1
   have hIsub : I ⊆ F := fun E hE => (Finset.mem_filter.mp (Finset.mem_filter.mp hE).1).1
@@ -1909,9 +1909,9 @@ theorem path_mass_lower {K : ℕ → ℕ} (hinduced : InducedBound K)
     exact Finset.card_le_one_iff.mp hcount hxL hyL
   have hden : (2 * t - 1) * M.card ≤ 2 * t * H.card :=
     (Nat.mul_le_mul_right M.card (Nat.sub_le _ _)).trans (Nat.mul_le_mul_left _ hm)
-  have hmass := Erdos643DeficitClaim36.claim36_of_induced_power_bound H M U t (K t)
+  have hmass := Erdos643DeficitClaim36.z9 H M U t (K t)
     (show 3 ≤ t by omega) hH hOut hden hI hsmall
-  rw [good_link_mass_eq hF] at hmass
+  rw [z61 hF] at hmass
   apply (div_le_iff₀ (show (0 : ℝ) < 3 * (t : ℝ) by exact_mod_cast (show 0 < 3 * t by omega))).mpr
   rw [mul_comm]
   exact_mod_cast hmass
@@ -1925,33 +1925,33 @@ open Finset Filter Erdos643StarLinks Erdos643DeficitLinkDegree Erdos643PathCount
 open Erdos643DeficitLocalLower Erdos643DeficitClaim37Algebra Erdos643DeficitFinalAlgebra
 
 /-- The full star-deficit estimate follows from a coarse bound on induced subgraphs. -/
-theorem star_deficit_bound {K : ℕ → ℕ} (hinduced : InducedBound K) :
-    Erdos643DeficitApplication.StarDeficitEstimate K := by
+theorem z59 {K : ℕ → ℕ} (hinduced : z80 K) :
+    Erdos643DeficitApplication.z49 K := by
   intro t ht
   have htpos : 0 < t := by omega
   have htr : (0 : ℝ) < t := by exact_mod_cast htpos
   let C : ℝ := ((t - 3 : ℕ) : ℝ) * (t : ℝ) ^ (2 * t)
   let B : ℝ := (t : ℝ) ^ (t - 3)
   filter_upwards [eventually_ge_atTop (6 * t), eventually_gt_atTop (600 * t ^ (4 * t + 3)),
-    eventually_degree_error_small htr C B] with n hn hthreshold herror
+    z13 htr C B] with n hn hthreshold herror
   intro F hF hfree v U _
   dsimp only
   intro hmH hU hUcost hOut
-  let M := missingLinks F v t
+  let M := z83 F v t
   let m := (n - 1).choose (t - 1) - (F.filter (fun E => v ∈ E)).card
-  have hM : M.card = m := by simpa [M, m] using missing_card v hF
-  have hUpper := path_count_upper (v := v) ht hn hfree hOut
-  change ((orderedPaths F v t).card : ℝ) ≤
+  have hM : M.card = m := by simpa [M, m] using z84 v hF
+  have hUpper := z70 (v := v) ht hn hfree hOut
+  change ((z85 F v t).card : ℝ) ≤
     (t : ℝ) ^ (4 * t) * ((M.card : ℝ) ^ 2 / (n : ℝ) ^ 2) * ((U.card : ℝ) + 3) at hUpper
   rw [hM] at hUpper
   change (m : ℝ) ≤ (n : ℝ) * Real.log n
-  refine deficit_le_n_log_n htpos (by exact_mod_cast hthreshold) hU ?_
+  refine z56 htpos (by exact_mod_cast hthreshold) hU ?_
   intro hlarge
-  let P := orderedPaths F v t
+  let P := z85 F v t
   refine ⟨(P.card : ℝ), hUpper, ?_⟩
-  let d (u : Fin n) : ℝ := (goodLinks F v t u).card
+  let d (u : Fin n) : ℝ := (z90 F v t u).card
   let a (u : Fin n) : ℝ := ((P.filter (fun p => u ∈ p.2)).card : ℝ)
-  let Δ : ℝ := peak F v t (t - 3)
+  let Δ : ℝ := z96 F v t (t - 3)
   let V : Finset (Fin n) := Finset.univ
   let b : ℕ := 3 * t * (1 + 2 * K t)
   have hb' : 0 < b := by dsimp only [b]; positivity
@@ -1964,22 +1964,22 @@ theorem star_deficit_bound {K : ℕ → ℕ} (hinduced : InducedBound K) :
     exact_mod_cast this
   have hmass : (m : ℝ) / (3 * (t : ℝ)) ≤ ∑ u ∈ V, d u := by
     rw [← hM]
-    exact path_mass_lower hinduced ht hF hfree hOut (hM ▸ hmH) hsmall
+    exact z75 hinduced ht hF hfree hOut (hM ▸ hmH) hsmall
   have hdeg : Δ ≤ C * (m : ℝ) / (n : ℝ) ^ 2 + B := by
-    have hD := path_degree_bound (v := v) ht hn hfree
+    have hD := z62 (v := v) ht hn hfree
     change Δ ≤ C * (M.card : ℝ) / (n : ℝ) ^ 2 + B at hD
     simpa only [hM] using hD
   have herr := herror.2 (by positivity : 0 ≤ (m : ℝ)) hlarge.le hdeg hmass
   have hlocal : ∀ u ∈ V, (d u) ^ 2 / (t : ℝ) - 3 * (t : ℝ) ^ 2 * Δ * d u ≤ a u :=
-    fun u _ => local_path_count (v := v) (u := u) ht hfree
+    fun u _ => z66 (v := v) (u := u) ht hfree
   have hmid (p) (hp : p ∈ P) : p.2.card = 2 := by
-    change p ∈ orderedPaths F v t at hp
-    unfold orderedPaths at hp
+    change p ∈ z85 F v t at hp
+    unfold z85 at hp
     exact (Finset.mem_powersetCard.mp (Finset.mem_filter.mp (Finset.mem_sigma.mp hp).2).1).2
   have hdouble : (∑ u ∈ V, a u) ≤ 2 * (P.card : ℝ) :=
-    (Erdos643DeficitMiddleCounting.sum_middle_incidence_card_two_real P Sigma.snd hmid).le
+    (Erdos643DeficitMiddleCounting.z7 P Sigma.snd hmid).le
   have hncard : (V.card : ℝ) ≤ n := by simp [V]
-  have hLower := ordered_total_lower V d a htr herror.1 (show 0 ≤ (m : ℝ) by positivity)
+  have hLower := z55 V d a htr herror.1 (show 0 ≤ (m : ℝ) by positivity)
     hncard hmass herr hlocal hdouble
   have hden : 36 * (t : ℝ) ^ 3 * (n : ℝ) ≤ 40 * (t : ℝ) ^ 3 * (n : ℝ) :=
     mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_right (by norm_num) (by positivity))
@@ -1988,50 +1988,50 @@ theorem star_deficit_bound {K : ℕ → ℕ} (hinduced : InducedBound K) :
     mul_pos (mul_pos (by norm_num) (pow_pos htr _)) herror.1
   exact (div_le_div_of_nonneg_left (sq_nonneg (m : ℝ)) hdenpos hden).trans hLower
 
-theorem h2_of_induced_bound {K : ℕ → ℕ} (hinduced : InducedBound K) :
+theorem z53 {K : ℕ → ℕ} (hinduced : z80 K) :
     OMA.R_Erdos643_erdos_643_variants_exact_t_ge_four_R1.H2 :=
-  Erdos643DeficitApplication.H2_of_starDeficitEstimate (star_deficit_bound hinduced)
+  Erdos643DeficitApplication.z25 (z59 hinduced)
 
 end Erdos643DeficitPaths
 
-/- Total charge for disjoint-union-free tripartite triples. -/
+/- Total z95 for disjoint-union-free tripartite triples. -/
 
 open scoped BigOperators
 
 namespace Erdos643.CrudeBound
 
-abbrev Triple (α : Type*) := Fin 3 → α
-abbrev Alternative (α : Type*) := Fin 3 × α
+abbrev z94 (α : Type*) := Fin 3 → α
+abbrev z86 (α : Type*) := Fin 3 × α
 
 variable {α : Type*} [DecidableEq α]
 
-def alternatives [Fintype α] (H : Finset (Triple α)) (e : Triple α) : Finset (Alternative α) :=
+def z81 [Fintype α] (H : Finset (z94 α)) (e : z94 α) : Finset (z86 α) :=
   Finset.univ.filter fun p => p.2 ≠ e p.1 ∧ Function.update e p.1 p.2 ∈ H
 
-def commonLink (H : Finset (Triple α)) (i : Fin 3) (x y : α) : Finset (Triple α) :=
+def z88 (H : Finset (z94 α)) (i : Fin 3) (x y : α) : Finset (z94 α) :=
   H.filter fun u => u i = x ∧ Function.update u i y ∈ H
 
-def localAdj (H : Finset (Triple α)) (e : Triple α) (p q : Alternative α) : Prop :=
+def z92 (H : Finset (z94 α)) (e : z94 α) (p q : z86 α) : Prop :=
   p.1 ≠ q.1 ∧ Function.update (Function.update e p.1 p.2) q.1 q.2 ∈ H
 
-def tupleDisjointUnionFree {ι : Type*} (H : Finset (ι → α)) : Prop :=
+def z41 {ι : Type*} (H : Finset (ι → α)) : Prop :=
   ∀ e ∈ H, ∀ f ∈ H, ∀ g ∈ H, ∀ h ∈ H,
     (∀ i, e i ≠ f i) →
     (∀ i, (e i = g i ∧ f i = h i) ∨ (e i = h i ∧ f i = g i)) →
     (e = g ∧ f = h) ∨ (e = h ∧ f = g)
 
-abbrev disjointUnionFree (H : Finset (Triple α)) : Prop := tupleDisjointUnionFree H
+abbrev z60 (H : Finset (z94 α)) : Prop := z41 H
 
 variable [Fintype α]
 
-noncomputable def charge (H : Finset (Triple α)) (e : Triple α) : ℝ :=
-  ∑ p ∈ alternatives H e, 1 / ((commonLink H p.1 (e p.1) p.2).card : ℝ)
+noncomputable def z95 (H : Finset (z94 α)) (e : z94 α) : ℝ :=
+  ∑ p ∈ z81 H e, 1 / ((z88 H p.1 (e p.1) p.2).card : ℝ)
 
-theorem sum_charge_eq (H : Finset (Triple α)) :
-    (∑ e ∈ H, charge H e) = ∑ p : Alternative α, ∑ x : α,
-      if x ≠ p.2 ∧ (commonLink H p.1 x p.2).Nonempty then (1 : ℝ) else 0 := by
+theorem z78 (H : Finset (z94 α)) :
+    (∑ e ∈ H, z95 H e) = ∑ p : z86 α, ∑ x : α,
+      if x ≠ p.2 ∧ (z88 H p.1 x p.2).Nonempty then (1 : ℝ) else 0 := by
   classical
-  simp only [charge, alternatives, Finset.sum_filter]
+  simp only [z95, z81, Finset.sum_filter]
   rw [Finset.sum_comm]
   apply Finset.sum_congr rfl
   intro p _
@@ -2040,10 +2040,10 @@ theorem sum_charge_eq (H : Finset (Triple α)) :
   intro x _
   have hreplace : (∑ e ∈ H.filter (fun e => e p.1 = x),
       if p.2 ≠ e p.1 ∧ Function.update e p.1 p.2 ∈ H then
-        1 / ((commonLink H p.1 (e p.1) p.2).card : ℝ) else 0) =
+        1 / ((z88 H p.1 (e p.1) p.2).card : ℝ) else 0) =
       ∑ e ∈ H.filter (fun e => e p.1 = x),
         if p.2 ≠ x ∧ Function.update e p.1 p.2 ∈ H then
-          1 / ((commonLink H p.1 x p.2).card : ℝ) else 0 := by
+          1 / ((z88 H p.1 x p.2).card : ℝ) else 0 := by
     apply Finset.sum_congr rfl
     intro e he
     rw [(Finset.mem_filter.mp he).2]
@@ -2053,36 +2053,36 @@ theorem sum_charge_eq (H : Finset (Triple α)) :
     rw [← Finset.sum_filter]
     change (∑ _ ∈ (H.filter (fun e => e p.1 = x)).filter
         (fun e => Function.update e p.1 p.2 ∈ H),
-      1 / ((commonLink H p.1 x p.2).card : ℝ)) = _
+      1 / ((z88 H p.1 x p.2).card : ℝ)) = _
     rw [Finset.filter_filter]
-    change (∑ _ ∈ commonLink H p.1 x p.2,
-      1 / ((commonLink H p.1 x p.2).card : ℝ)) = _
+    change (∑ _ ∈ z88 H p.1 x p.2,
+      1 / ((z88 H p.1 x p.2).card : ℝ)) = _
     rw [Finset.sum_const, nsmul_eq_mul]
-    by_cases hpositive : (commonLink H p.1 x p.2).Nonempty
-    · have hcard : ((commonLink H p.1 x p.2).card : ℝ) ≠ 0 := by
+    by_cases hpositive : (z88 H p.1 x p.2).Nonempty
+    · have hcard : ((z88 H p.1 x p.2).card : ℝ) ≠ 0 := by
         exact_mod_cast hpositive.card_ne_zero
       simp [hpositive, hcard, div_eq_mul_inv]
-    · have hempty : commonLink H p.1 x p.2 = ∅ := Finset.not_nonempty_iff_eq_empty.mp hpositive
+    · have hempty : z88 H p.1 x p.2 = ∅ := Finset.not_nonempty_iff_eq_empty.mp hpositive
       simp [hempty]
   · have heq : x = p.2 := not_ne_iff.mp hne
     simp [heq]
 
-theorem sum_charge_le (H : Finset (Triple α)) :
-    (∑ e ∈ H, charge H e) ≤ 3 * (Fintype.card α : ℝ) ^ 2 := by
+theorem z79 (H : Finset (z94 α)) :
+    (∑ e ∈ H, z95 H e) ≤ 3 * (Fintype.card α : ℝ) ^ 2 := by
   classical
-  rw [sum_charge_eq]
+  rw [z78]
   calc
-    _ ≤ ∑ _ : Alternative α, ∑ _ : α, (1 : ℝ) := by
+    _ ≤ ∑ _ : z86 α, ∑ _ : α, (1 : ℝ) := by
       refine Finset.sum_le_sum fun p _ => Finset.sum_le_sum fun x _ => ?_
       split <;> norm_num
     _ = _ := by simp [Fintype.card_prod, pow_two, mul_assoc]
 
-theorem card_inactive_le (H : Finset (Triple α)) :
-    (H.filter fun e => ¬ (alternatives H e).Nonempty).card ≤ (Fintype.card α) ^ 2 := by
+theorem z64 (H : Finset (z94 α)) :
+    (H.filter fun e => ¬ (z81 H e).Nonempty).card ≤ (Fintype.card α) ^ 2 := by
   classical
-  have hcap : (H.filter fun e => ¬ (alternatives H e).Nonempty).card ≤
+  have hcap : (H.filter fun e => ¬ (z81 H e).Nonempty).card ≤
       (Finset.univ : Finset (α × α)).card := by
-    apply Finset.card_le_card_of_injOn (fun e : Triple α => (e 0, e 1))
+    apply Finset.card_le_card_of_injOn (fun e : z94 α => (e 0, e 1))
     · intro e _
       exact Finset.mem_univ _
     · intro e he f hf heq
@@ -2104,42 +2104,42 @@ theorem card_inactive_le (H : Finset (Triple α)) :
         · simpa using h1
         · simp
       have hfH := (Finset.mem_filter.mp hf).1
-      have htag : ((2 : Fin 3), f 2) ∈ alternatives H e := by
-        simp [alternatives, h2, hup, hfH]
+      have htag : ((2 : Fin 3), f 2) ∈ z81 H e := by
+        simp [z81, h2, hup, hfH]
       exact (Finset.mem_filter.mp he).2 ⟨_, htag⟩
   simpa [Fintype.card_prod, pow_two] using hcap
 
-theorem card_le_of_charge_ge_one (H : Finset (Triple α))
-    (hpoint : ∀ e ∈ H, (alternatives H e).Nonempty → 1 ≤ charge H e) :
+theorem z31 (H : Finset (z94 α))
+    (hpoint : ∀ e ∈ H, (z81 H e).Nonempty → 1 ≤ z95 H e) :
     H.card ≤ 4 * (Fintype.card α) ^ 2 := by
   classical
-  let active := H.filter fun e => (alternatives H e).Nonempty
+  let active := H.filter fun e => (z81 H e).Nonempty
   have hactive : (active.card : ℝ) ≤ 3 * (Fintype.card α : ℝ) ^ 2 := calc
     (active.card : ℝ) = ∑ _ ∈ active, (1 : ℝ) := by simp
-    _ ≤ ∑ e ∈ active, charge H e := by
+    _ ≤ ∑ e ∈ active, z95 H e := by
       apply Finset.sum_le_sum
       intro e he
       exact hpoint e (Finset.mem_filter.mp he).1 (Finset.mem_filter.mp he).2
-    _ ≤ ∑ e ∈ H, charge H e := by
+    _ ≤ ∑ e ∈ H, z95 H e := by
       apply Finset.sum_le_sum_of_subset_of_nonneg (Finset.filter_subset _ _)
       intro e _ _
       exact Finset.sum_nonneg fun _ _ => by positivity
-    _ ≤ _ := sum_charge_le H
+    _ ≤ _ := z79 H
   have hactive' : active.card ≤ 3 * (Fintype.card α) ^ 2 := by exact_mod_cast hactive
   have hpartition := Finset.card_filter_add_card_filter_not (s := H)
-    (fun e => (alternatives H e).Nonempty)
-  have hinactive := card_inactive_le H
-  change active.card + (H.filter fun e => ¬ (alternatives H e).Nonempty).card = H.card at hpartition
+    (fun e => (z81 H e).Nonempty)
+  have hinactive := z64 H
+  change active.card + (H.filter fun e => ¬ (z81 H e).Nonempty).card = H.card at hpartition
   omega
 
-theorem card_sum_tuple_le_of_tripartite_bound [AddGroup α] {k C : ℕ}
-    (F : Finset (Sum (Fin k) (Fin 3) → α)) (hF : tupleDisjointUnionFree F)
-    (hbase : ∀ H : Finset (Triple α), disjointUnionFree H →
+theorem z2 [AddGroup α] {k C : ℕ}
+    (F : Finset (Sum (Fin k) (Fin 3) → α)) (hF : z41 F)
+    (hbase : ∀ H : Finset (z94 α), z60 H →
       H.card ≤ C * (Fintype.card α) ^ 2) :
     F.card ≤ C * (Fintype.card α) ^ (k + 2) := by
   classical
   let shift (e : Sum (Fin k) (Fin 3) → α) (i : Fin k) := e (.inl i) - e (.inr 0)
-  let project (e : Sum (Fin k) (Fin 3) → α) : Triple α := fun i => e (.inr i)
+  let project (e : Sum (Fin k) (Fin 3) → α) : z94 α := fun i => e (.inr i)
   have hfiber (σ : Fin k → α) :
       (F.filter fun e => shift e = σ).card ≤ C * (Fintype.card α) ^ 2 := by
     let fiber := F.filter fun e => shift e = σ
@@ -2163,7 +2163,7 @@ theorem card_sum_tuple_le_of_tripartite_bound [AddGroup α] {k C : ℕ}
       rcases i with i | i
       · exact (hcoord he hf i).mpr (congrFun h 0)
       · exact congrFun h i
-    have hfree : disjointUnionFree (fiber.image project) := by
+    have hfree : z60 (fiber.image project) := by
       intro E hE G hG A hA B hB HD HUnion
       obtain ⟨e, he, rfl⟩ := Finset.mem_image.mp hE
       obtain ⟨g, hg, rfl⟩ := Finset.mem_image.mp hG
@@ -2195,9 +2195,9 @@ theorem card_sum_tuple_le_of_tripartite_bound [AddGroup α] {k C : ℕ}
     _ ≤ ∑ _ : Fin k → α, C * (Fintype.card α) ^ 2 := Finset.sum_le_sum fun σ _ => hfiber σ
     _ = _ := by simp [pow_add, Nat.mul_left_comm]
 
-theorem card_fin_tuple_le_of_tripartite_bound [AddGroup α] {k C : ℕ}
-    (F : Finset (Fin (k + 3) → α)) (hF : tupleDisjointUnionFree F)
-    (hbase : ∀ H : Finset (Triple α), disjointUnionFree H →
+theorem z1 [AddGroup α] {k C : ℕ}
+    (F : Finset (Fin (k + 3) → α)) (hF : z41 F)
+    (hbase : ∀ H : Finset (z94 α), z60 H →
       H.card ≤ C * (Fintype.card α) ^ 2) :
     F.card ≤ C * (Fintype.card α) ^ (k + 2) := by
   classical
@@ -2207,7 +2207,7 @@ theorem card_fin_tuple_le_of_tripartite_bound [AddGroup α] {k C : ℕ}
     intro e f heq
     funext i
     simpa [rearrange] using congrFun heq (coord.symm i)
-  have hfree : tupleDisjointUnionFree (F.image rearrange) := by
+  have hfree : z41 (F.image rearrange) := by
     intro E hE G hG A hA B hB HD HUnion
     obtain ⟨e, he, rfl⟩ := Finset.mem_image.mp hE
     obtain ⟨g, hg, rfl⟩ := Finset.mem_image.mp hG
@@ -2223,7 +2223,7 @@ theorem card_fin_tuple_le_of_tripartite_bound [AddGroup α] {k C : ℕ}
     · exact Or.inl ⟨congrArg rearrange h₁, congrArg rearrange h₂⟩
     · exact Or.inr ⟨congrArg rearrange h₁, congrArg rearrange h₂⟩
   rw [← Finset.card_image_of_injective F hinj]
-  exact card_sum_tuple_le_of_tripartite_bound _ hfree hbase
+  exact z2 _ hfree hbase
 
 end Erdos643.CrudeBound
 
@@ -2231,7 +2231,7 @@ namespace Erdos643.CrudeBound
 
 variable {α : Type*} [DecidableEq α] [Fintype α]
 
-private theorem reciprocal_degrees_ge_one {P I : Type*} [DecidableEq P] [DecidableEq I]
+private theorem z29 {P I : Type*} [DecidableEq P] [DecidableEq I]
     (A : Finset P) (tag : P → I) (R : P → P → Prop) (hne : A.Nonempty)
     (hsymm : ∀ ⦃p q⦄, R p q → R q p) (hdiff : ∀ p q, R p q → tag p ≠ tag q)
     (hconcentrated : ∀ p ∈ A, ∀ q ∈ A, ∀ r ∈ A, R p q → R p r → tag q = tag r) :
@@ -2310,24 +2310,24 @@ private theorem reciprocal_degrees_ge_one {P I : Type*} [DecidableEq P] [Decidab
         dsimp [weight]
         positivity) hp
 
-private theorem mem_alternatives_iff {H : Finset (Triple α)} {e : Triple α}
-    {p : Alternative α} :
-    p ∈ alternatives H e ↔ p.2 ≠ e p.1 ∧ Function.update e p.1 p.2 ∈ H := by
-  simp [alternatives]
+private theorem z47 {H : Finset (z94 α)} {e : z94 α}
+    {p : z86 α} :
+    p ∈ z81 H e ↔ p.2 ≠ e p.1 ∧ Function.update e p.1 p.2 ∈ H := by
+  simp [z81]
 
 omit [DecidableEq α] [Fintype α] in
-private theorem local_adj_symm {H : Finset (Triple α)} {e : Triple α}
-    {p q : Alternative α} (h : localAdj H e p q) : localAdj H e q p := by
+private theorem z77 {H : Finset (z94 α)} {e : z94 α}
+    {p q : z86 α} (h : z92 H e p q) : z92 H e q p := by
   obtain ⟨hne, hmem⟩ := h
   exact ⟨hne.symm, Function.update_comm hne _ _ _ ▸ hmem⟩
 
-private theorem local_adj_concentrated {H : Finset (Triple α)} {e : Triple α}
-    (hfree : disjointUnionFree H) {p q r : Alternative α}
-    (hp : p ∈ alternatives H e) (hq : q ∈ alternatives H e) (hr : r ∈ alternatives H e)
-    (hpq : localAdj H e p q) (hpr : localAdj H e p r) : q.1 = r.1 := by
-  obtain ⟨hpVal, _⟩ := mem_alternatives_iff.mp hp
-  obtain ⟨hqVal, hqH⟩ := mem_alternatives_iff.mp hq
-  obtain ⟨hrVal, hrH⟩ := mem_alternatives_iff.mp hr
+private theorem z40 {H : Finset (z94 α)} {e : z94 α}
+    (hfree : z60 H) {p q r : z86 α}
+    (hp : p ∈ z81 H e) (hq : q ∈ z81 H e) (hr : r ∈ z81 H e)
+    (hpq : z92 H e p q) (hpr : z92 H e p r) : q.1 = r.1 := by
+  obtain ⟨hpVal, _⟩ := z47.mp hp
+  obtain ⟨hqVal, hqH⟩ := z47.mp hq
+  obtain ⟨hrVal, hrH⟩ := z47.mp hr
   obtain ⟨hpq, hpqH⟩ := hpq
   obtain ⟨hpr, hprH⟩ := hpr
   by_contra hqr
@@ -2356,12 +2356,12 @@ private theorem local_adj_concentrated {H : Finset (Triple α)} {e : Triple α}
   · exact hpVal.symm (by simpa [qe, pqe, Function.update_of_ne hpq] using congrFun heq p.1)
   · exact hqVal (by simpa [qe, re, Function.update_of_ne hqr] using congrFun heq q.1)
 
-private theorem one_change_of_common_link {H : Finset (Triple α)} {e u : Triple α}
-    (hfree : disjointUnionFree H) (he : e ∈ H) {p : Alternative α}
-    (hp : p ∈ alternatives H e)
-    (hu : u ∈ commonLink H p.1 (e p.1) p.2) {j k : Fin 3}
+private theorem z28 {H : Finset (z94 α)} {e u : z94 α}
+    (hfree : z60 H) (he : e ∈ H) {p : z86 α}
+    (hp : p ∈ z81 H e)
+    (hu : u ∈ z88 H p.1 (e p.1) p.2) {j k : Fin 3}
     (hj : u j ≠ e j) (hk : u k ≠ e k) : j = k := by
-  obtain ⟨hpVal, hpH⟩ := mem_alternatives_iff.mp hp
+  obtain ⟨hpVal, hpH⟩ := z47.mp hp
   obtain ⟨huH, hui, hpuH⟩ := Finset.mem_filter.mp hu
   change u p.1 = e p.1 at hui
   by_contra hjk
@@ -2387,29 +2387,29 @@ private theorem one_change_of_common_link {H : Finset (Triple α)} {e u : Triple
   · exact hpVal.symm (by simpa [pe] using congrFun heq p.1)
 
 /-- A common link contains the root triple and one triple for each local neighbor. -/
-theorem common_link_card_eq_one_add {H : Finset (Triple α)} {e : Triple α}
-    (hfree : disjointUnionFree H) (he : e ∈ H) {p : Alternative α}
-    (hp : p ∈ alternatives H e) :
-    letI : DecidableRel (localAdj H e) := Classical.decRel _
-    (commonLink H p.1 (e p.1) p.2).card =
-      ((alternatives H e).filter (localAdj H e p)).card + 1 := by
+theorem z20 {H : Finset (z94 α)} {e : z94 α}
+    (hfree : z60 H) (he : e ∈ H) {p : z86 α}
+    (hp : p ∈ z81 H e) :
+    letI : DecidableRel (z92 H e) := Classical.decRel _
+    (z88 H p.1 (e p.1) p.2).card =
+      ((z81 H e).filter (z92 H e p)).card + 1 := by
   classical
-  let N := (alternatives H e).filter (localAdj H e p)
-  let extend (q : Alternative α) := Function.update e q.1 q.2
-  change (commonLink H p.1 (e p.1) p.2).card = N.card + 1
+  let N := (z81 H e).filter (z92 H e p)
+  let extend (q : z86 α) := Function.update e q.1 q.2
+  change (z88 H p.1 (e p.1) p.2).card = N.card + 1
   have hnot : e ∉ N.image extend := by
     intro hem
     obtain ⟨q, hq, heq⟩ := Finset.mem_image.mp hem
-    have hqVal := (mem_alternatives_iff.mp (Finset.mem_filter.mp hq).1).1
+    have hqVal := (z47.mp (Finset.mem_filter.mp hq).1).1
     exact hqVal (by simpa [extend] using congrFun heq q.1)
   have hinj : Set.InjOn extend N := by
     intro q hq r hr heq
-    have hqVal := (mem_alternatives_iff.mp (Finset.mem_filter.mp hq).1).1
+    have hqVal := (z47.mp (Finset.mem_filter.mp hq).1).1
     have hcoord : q.1 = r.1 := by
       by_contra hn
       exact hqVal (by simpa [extend, Function.update_of_ne hn] using congrFun heq q.1)
     exact Prod.ext hcoord (by simpa [extend, hcoord] using congrFun heq q.1)
-  have hlink : commonLink H p.1 (e p.1) p.2 = insert e (N.image extend) := by
+  have hlink : z88 H p.1 (e p.1) p.2 = insert e (N.image extend) := by
     ext u
     constructor
     · intro hu
@@ -2421,7 +2421,7 @@ theorem common_link_card_eq_one_add {H : Finset (Triple α)} {e : Triple α}
         by_contra! hEq
         exact hue (funext hEq)
       obtain ⟨j, hj⟩ := hex
-      let q : Alternative α := (j, u j)
+      let q : z86 α := (j, u j)
       have hcoord : p.1 ≠ q.1 := by
         change p.1 ≠ j
         intro h
@@ -2433,13 +2433,13 @@ theorem common_link_card_eq_one_add {H : Finset (Triple α)} {e : Triple α}
         · change Function.update e j (u j) k = u k
           rw [Function.update_of_ne hk]
           by_contra hbad
-          exact hk (one_change_of_common_link hfree he hp hu (Ne.symm hbad) hj)
-      have hq : q ∈ alternatives H e := by
-        refine mem_alternatives_iff.mpr ⟨hj, ?_⟩
+          exact hk (z28 hfree he hp hu (Ne.symm hbad) hj)
+      have hq : q ∈ z81 H e := by
+        refine z47.mpr ⟨hj, ?_⟩
         change extend q ∈ H
         rw [hrepresent]
         exact huH
-      have hAdj : localAdj H e p q := by
+      have hAdj : z92 H e p q := by
         refine ⟨hcoord, ?_⟩
         rw [Function.update_comm hcoord]
         change Function.update (extend q) p.1 p.2 ∈ H
@@ -2449,29 +2449,29 @@ theorem common_link_card_eq_one_add {H : Finset (Triple α)} {e : Triple α}
         Finset.mem_image.mpr ⟨q, Finset.mem_filter.mpr ⟨hq, hAdj⟩, hrepresent⟩
     · intro hu
       rcases Finset.mem_insert.mp hu with rfl | himage
-      · exact Finset.mem_filter.mpr ⟨he, rfl, (mem_alternatives_iff.mp hp).2⟩
+      · exact Finset.mem_filter.mpr ⟨he, rfl, (z47.mp hp).2⟩
       obtain ⟨q, hq, rfl⟩ := Finset.mem_image.mp himage
       obtain ⟨hqA, hqAdj⟩ := Finset.mem_filter.mp hq
       refine Finset.mem_filter.mpr
-        ⟨(mem_alternatives_iff.mp hqA).2, Function.update_of_ne hqAdj.1 _ _, ?_⟩
+        ⟨(z47.mp hqA).2, Function.update_of_ne hqAdj.1 _ _, ?_⟩
       change Function.update (Function.update e q.1 q.2) p.1 p.2 ∈ H
       rw [← Function.update_comm hqAdj.1]
       exact hqAdj.2
   rw [hlink, Finset.card_insert_of_notMem hnot, Finset.card_image_of_injOn hinj]
 
 /-- Each triple admitting a one-coordinate alternative contributes at least one. -/
-theorem one_le_charge_of_alternative {H : Finset (Triple α)} {e : Triple α}
-    (hfree : disjointUnionFree H) (he : e ∈ H) (hA : (alternatives H e).Nonempty) :
-    1 ≤ charge H e := by
+theorem z16 {H : Finset (z94 α)} {e : z94 α}
+    (hfree : z60 H) (he : e ∈ H) (hA : (z81 H e).Nonempty) :
+    1 ≤ z95 H e := by
   classical
-  have hbound := reciprocal_degrees_ge_one (alternatives H e) Prod.fst (localAdj H e) hA
-    (by intro _ _ h; exact local_adj_symm h) (fun _ _ h => h.1)
-    (fun _ hp _ hq _ hr hpq hpr => local_adj_concentrated hfree hp hq hr hpq hpr)
+  have hbound := z29 (z81 H e) Prod.fst (z92 H e) hA
+    (by intro _ _ h; exact z77 h) (fun _ _ h => h.1)
+    (fun _ hp _ hq _ hr hpq hpr => z40 hfree hp hq hr hpq hpr)
   refine hbound.trans_eq ?_
-  unfold charge
+  unfold z95
   apply Finset.sum_congr rfl
   intro p hp
-  rw [common_link_card_eq_one_add hfree he hp, Nat.cast_add, Nat.cast_one]
+  rw [z20 hfree he hp, Nat.cast_add, Nat.cast_one]
 
 end Erdos643.CrudeBound
 
@@ -2484,7 +2484,7 @@ open scoped BigOperators Classical
 
 /-- Some coloring with `r` colors is injective on at least a fraction
 `1 / r^r` of the edges of an `r`-uniform family. -/
-theorem exists_rainbow_subfamily {V : Type*} [Fintype V] [DecidableEq V]
+theorem z32 {V : Type*} [Fintype V] [DecidableEq V]
     {r : ℕ} (hr : 0 < r) {H : Finset (Finset V)} (hH : H.IsUniform r) :
     ∃ c : V → Fin r, H.card ≤ (H.filter fun (E : Finset V) => Set.InjOn c (↑E : Set V)).card * r ^ r := by
   by_cases hHne : H.Nonempty
@@ -2552,7 +2552,7 @@ namespace Erdos643RainbowTuples
 open Erdos643.CrudeBound
 
 /-- On a rainbow edge of size `r`, each of the `r` colors occurs exactly once. -/
-noncomputable def colorEquivOnEdge {V : Type*} [DecidableEq V] {r : ℕ}
+noncomputable def z65 {V : Type*} [DecidableEq V] {r : ℕ}
     (c : V → Fin r) (E : Finset V) (hEc : E.card = r) (hEr : Set.InjOn c (E : Set V)) :
     E ≃ Fin r :=
   Equiv.ofBijective (fun x : E => c x)
@@ -2562,12 +2562,12 @@ noncomputable def colorEquivOnEdge {V : Type*} [DecidableEq V] {r : ℕ}
 
 /-- The tuple encoding preserves the number of edges and the absence of
 repeated disjoint unions. The coordinates may be relabeled by an embedding. -/
-theorem exists_tuple_family_of_rainbow {V W : Type*} [DecidableEq V] [DecidableEq W]
+theorem z10 {V W : Type*} [DecidableEq V] [DecidableEq W]
     {r : ℕ} (hr : 0 < r) (c : V → Fin r) (emb : V ↪ W) {H : Finset (Finset V)}
     (hH : H.IsUniform r) (hrainbow : ∀ E ∈ H, Set.InjOn c (E : Set V))
     (hfree : ¬ H.HasRepeatedDisjointUnion) :
-    ∃ F : Finset (Fin r → W), F.card = H.card ∧ tupleDisjointUnionFree F := by
-  let colors (E : H) := colorEquivOnEdge c E.1 (hH E.1 E.2) (hrainbow E.1 E.2)
+    ∃ F : Finset (Fin r → W), F.card = H.card ∧ z41 F := by
+  let colors (E : H) := z65 c E.1 (hH E.1 E.2) (hrainbow E.1 E.2)
   let atColor (E : H) (i : Fin r) : V := ((colors E).symm i).1
   let tuple (E : H) (i : Fin r) : W := emb (atColor E i)
   have hmem (E : H) (x : V) : x ∈ E.1 ↔ atColor E (c x) = x := by
@@ -2647,7 +2647,7 @@ universe u
 namespace Erdos643DeficitInducedBound
 
 /-- Restrict the ambient vertex type to `U` before applying the bound. -/
-theorem induced_bound_of_ambient_bound {K : ℕ → ℕ}
+theorem z12 {K : ℕ → ℕ}
     (hambient : ∀ (α : Type u) [Fintype α] [DecidableEq α],
       ∀ t : ℕ, 4 ≤ t → ∀ H : Finset (Finset α),
         H.IsUniform t → ¬ H.HasRepeatedDisjointUnion →
@@ -2689,7 +2689,7 @@ namespace Erdos643CrudeAmbient
 
 open Erdos643.CrudeBound
 
-theorem card_uniform_le (V : Type*) [Fintype V] [DecidableEq V]
+theorem z72 (V : Type*) [Fintype V] [DecidableEq V]
     (t : ℕ) (ht : 4 ≤ t) (H : Finset (Finset V))
     (hH : H.IsUniform t) (hfree : ¬ H.HasRepeatedDisjointUnion) :
     H.card ≤ (4 * t ^ t) * Fintype.card V ^ (t - 1) := by
@@ -2705,7 +2705,7 @@ theorem card_uniform_le (V : Type*) [Fintype V] [DecidableEq V]
       omega
     let _ : NeZero n := ⟨hn⟩
     let emb : V ↪ ZMod n := (Fintype.equivOfCardEq (ZMod.card n).symm).toEmbedding
-    obtain ⟨c, hcount⟩ := Erdos643Rainbow.exists_rainbow_subfamily (by omega : 0 < k + 3) hH
+    obtain ⟨c, hcount⟩ := Erdos643Rainbow.z32 (by omega : 0 < k + 3) hH
     let G := H.filter fun (E : Finset V) => Set.InjOn c (E : Set V)
     have hG : G.IsUniform (k + 3) := fun E hE => hH E (Finset.mem_filter.mp hE).1
     have hrainbow : ∀ E ∈ G, Set.InjOn c (E : Set V) := fun _ hE => (Finset.mem_filter.mp hE).2
@@ -2713,11 +2713,11 @@ theorem card_uniform_le (V : Type*) [Fintype V] [DecidableEq V]
       rintro ⟨A, hA, B, hB, C, hC, D, hD, hrest⟩
       exact hfree ⟨A, (Finset.mem_filter.mp hA).1, B, (Finset.mem_filter.mp hB).1,
         C, (Finset.mem_filter.mp hC).1, D, (Finset.mem_filter.mp hD).1, hrest⟩
-    obtain ⟨F, hcard, hF⟩ := Erdos643RainbowTuples.exists_tuple_family_of_rainbow
+    obtain ⟨F, hcard, hF⟩ := Erdos643RainbowTuples.z10
       (by omega : 0 < k + 3) c emb hG hrainbow hGfree
     have hbound : F.card ≤ 4 * n ^ (k + 2) := by
-      have htup := card_fin_tuple_le_of_tripartite_bound (C := 4) F hF fun L hL =>
-        card_le_of_charge_ge_one L fun _ he hA => one_le_charge_of_alternative hL he hA
+      have htup := z1 (C := 4) F hF fun L hL =>
+        z31 L fun _ he hA => z16 hL he hA
       rwa [ZMod.card] at htup
     calc
       H.card ≤ G.card * (k + 3) ^ (k + 3) := hcount
@@ -2729,7 +2729,7 @@ theorem card_uniform_le (V : Type*) [Fintype V] [DecidableEq V]
 end Erdos643CrudeAmbient
 
 theorem OMA.solution : OMA.R_Erdos643_erdos_643_variants_exact_t_ge_four_R1.H2 := by
-  apply Erdos643DeficitPaths.h2_of_induced_bound (K := fun t => 4 * t ^ t)
+  apply Erdos643DeficitPaths.z53 (K := fun t => 4 * t ^ t)
   intro t ht _n _U _G hunif hfree hU
-  exact Erdos643DeficitInducedBound.induced_bound_of_ambient_bound
-    Erdos643CrudeAmbient.card_uniform_le ht hunif hfree hU
+  exact Erdos643DeficitInducedBound.z12
+    Erdos643CrudeAmbient.z72 ht hunif hfree hU

@@ -43,10 +43,8 @@ theorem a_eq_sum (n : ℕ) : a n = ∑ j ∈ Finset.range n, U n j := by
   · rw [Finset.mem_range] at hj
     rw [Finset.mem_Icc]
     omega
-  · rw [Finset.mem_Icc] at hk
-    omega
-  · rw [Finset.mem_range] at hj
-    omega
+  · grind
+  · grind
   · rw [Finset.mem_Icc] at hk
     obtain ⟨i, rfl⟩ : ∃ i, k = i + 1 := ⟨k - 1, by omega⟩
     obtain ⟨j, rfl⟩ : ∃ j, n = i + 1 + j := ⟨n - (i + 1), by omega⟩
@@ -151,10 +149,6 @@ def W (n j : ℕ) : ℚ :=
 lemma qU0 (n j : ℕ) (hn : 1 ≤ n) : U n j = ((n + 3).choose (j + 1) : ℚ) * ((n + 2 * j).choose j : ℚ) *
     (((n : ℚ) - j) ^ 2 * ((n : ℚ) + 1 - j) * ((n : ℚ) + 2 - j) /
       (((n : ℚ) + 1) * ((n : ℚ) + 2) * ((n : ℚ) + 3) * ((n : ℚ) + 2 * j))) := by
-  have h : ((n : ℚ) + 2 * j) ≠ 0 := by
-    have h1 : (1 : ℚ) ≤ n := by exact_mod_cast hn
-    have h2 : (0 : ℚ) ≤ j := Nat.cast_nonneg j
-    exact ne_of_gt (by linarith)
   rw [U, cX0, cX1, cX2]
   field_simp
 
@@ -231,10 +225,6 @@ def G (n j : ℕ) : ℚ := cp n j * W n j
 /-- The certificate identity, term by term, for every j. -/
 lemma cert (n j : ℕ) (hn : 1 ≤ n) :
     m0 n * U n j + m1 n * U (n + 1) j + m2 n * U (n + 2) j + m3 n * U (n + 3) j = G n (j + 1) - G n j := by
-  have h : ((n : ℚ) + 2 * j) ≠ 0 := by
-    have h1 : (1 : ℚ) ≤ n := by exact_mod_cast hn
-    have h2 : (0 : ℚ) ≤ j := Nat.cast_nonneg j
-    exact ne_of_gt (by linarith)
   simp only [G]
   rw [qU0 n j hn, qU1 n j, qU2 n j, qU3 n j, qW1 n j, qW0 n j]
   simp only [cp, m0, m1, m2, m3]
@@ -258,19 +248,20 @@ theorem e_eq_zero (n : ℕ) (hn : 1 ≤ n) : e n = 0 := by
 
 /-! ### The recurrence -/
 
-/-- Mathar's recurrence, for every n ≥ 5: Mathar's operator times D(n) = 148n^4 - 260n^3 - 3049n^2 + 10619n - 9330 is A(n) e(n-4) + B(n) e(n-3). -/
-theorem conjecture :
-    ∀ n : ℕ, 5 ≤ n →
-    -2 * ((n : ℚ) - 1) * (2 * (n : ℚ) - 1) *
-        (7912210314 * (n : ℚ) ^ 2 + 24034951267 * (n : ℚ) - 109031255382) * a n +
-      2 * (-15824420628 * (n : ℚ) ^ 4 + 759853283620 * (n : ℚ) ^ 3 - 1653756416501 * (n : ℚ) ^ 2 -
-        3170366114943 * (n : ℚ) + 6074871939666) * a (n - 1) +
-      2 * (1171007126472 * (n : ℚ) ^ 4 - 5580539787848 * (n : ℚ) ^ 3 - 21281457754861 * (n : ℚ) ^ 2 +
-        151349953543323 * (n : ℚ) - 205322404158756) * a (n - 2) +
-      (530118091038 * (n : ℚ) ^ 4 - 3085109917817 * (n : ℚ) ^ 3 - 8408054715093 * (n : ℚ) ^ 2 +
-        76142928591932 * (n : ℚ) - 101713943817720) * a (n - 3) -
-      15 * ((n : ℚ) - 3) * ((n : ℚ) - 6) *
-        (23736630942 * (n : ℚ) ^ 2 + 73277266499 * (n : ℚ) - 235582184233) * a (n - 4) = 0 := by
+/-- Controls: the entry's data a(1..21). -/
+theorem controls :
+    a 1 = 1 ∧ a 2 = 3 ∧ a 3 = 12 ∧ a 4 = 62 ∧ a 5 = 370 ∧ a 6 = 2397 ∧ a 7 = 16345 ∧ a 8 = 115376 ∧
+    a 9 = 834786 ∧ a 10 = 6152285 ∧ a 11 = 45990120 ∧ a 12 = 347673108 ∧ a 13 = 2652283517 ∧ a 14 =
+    20385035972 ∧ a 15 = 157656007680 ∧ a 16 = 1225743120520 ∧ a 17 = 9572972899946 ∧ a 18 =
+    75056029550721 ∧ a 19 = 590469939950716 ∧ a 20 = 4659115833115680 ∧ a 21 = 36859770507695688 :=
+    by
+  refine ⟨?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩
+  all_goals decide +kernel
+
+end OMA.S_oeis_a045740
+
+open OMA.S_oeis_a045740 in
+theorem OMA.solution : type_of% @OMA.S_oeis_a045740.main := by
   intro n hn
   obtain ⟨m, rfl⟩ : ∃ m, n = m + 5 := ⟨n - 5, by omega⟩
   have h1 := e_eq_zero (m + 1) (by omega)
@@ -285,18 +276,3 @@ theorem conjecture :
   refine (mul_eq_zero.1 ?_).resolve_left hD
   linear_combination (706746552699 - 219831799497 * ((m : ℚ) + 5) - 71209892826 * ((m : ℚ) + 5) ^ 2) * h1 +
     (109031255382 - 24034951267 * ((m : ℚ) + 5) - 7912210314 * ((m : ℚ) + 5) ^ 2) * h2
-
-/-- Controls: the entry's data a(1..21). -/
-theorem controls :
-    a 1 = 1 ∧ a 2 = 3 ∧ a 3 = 12 ∧ a 4 = 62 ∧ a 5 = 370 ∧ a 6 = 2397 ∧ a 7 = 16345 ∧ a 8 = 115376 ∧
-    a 9 = 834786 ∧ a 10 = 6152285 ∧ a 11 = 45990120 ∧ a 12 = 347673108 ∧ a 13 = 2652283517 ∧ a 14 =
-    20385035972 ∧ a 15 = 157656007680 ∧ a 16 = 1225743120520 ∧ a 17 = 9572972899946 ∧ a 18 =
-    75056029550721 ∧ a 19 = 590469939950716 ∧ a 20 = 4659115833115680 ∧ a 21 = 36859770507695688 :=
-    by
-  refine ⟨?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩
-  all_goals decide +kernel
-
-end OMA.S_oeis_a045740
-
-theorem OMA.solution : type_of% @OMA.S_oeis_a045740.main :=
-  OMA.S_oeis_a045740.conjecture

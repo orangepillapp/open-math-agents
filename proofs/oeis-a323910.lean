@@ -22,36 +22,6 @@ lemma mulzeta (f : ArithmeticFunction ℤ) (x : ℕ) :
   have := ArithmeticFunction.coe_mul_zeta_apply (f := f) (x := x)
   simpa using this
 
-lemma uniq (r : ℕ → ℤ) (x y : ℕ → ℤ)
-    (hx : ∀ n, 1 ≤ n → x n = r n + ∑ d ∈ n.properDivisors, x d)
-    (hy : ∀ n, 1 ≤ n → y n = r n + ∑ d ∈ n.properDivisors, y d) :
-    ∀ n, 1 ≤ n → x n = y n := by
-  intro n
-  induction n using Nat.strong_induction_on with
-  | _ n ih =>
-    intro hn
-    rw [hx n hn, hy n hn]
-    congr 1
-    apply Finset.sum_congr rfl
-    intro d hd
-    exact ih d (Nat.mem_properDivisors.1 hd).2 (Nat.pos_of_mem_properDivisors hd)
-
-lemma alg (X : ArithmeticFunction ℤ) (r : ℕ → ℤ)
-    (h : ∀ n, 1 ≤ n → 2 * X n = r n + (X * ζ) n) :
-    ∀ n, 1 ≤ n → X n = r n + ∑ d ∈ n.properDivisors, X d := by
-  intro n hn
-  have := h n hn
-  rw [mulzeta, divsum _ (by omega)] at this
-  linarith
-
-lemma sum_proper_id (n : ℕ) : ∑ d ∈ n.properDivisors, (d : ℤ) = (sigma 1 n : ℤ) - n := by
-  rcases Nat.eq_zero_or_pos n with rfl | hn
-  · simp
-  have h := divsum (fun d : ℕ => (d : ℤ)) hn.ne'
-  rw [ArithmeticFunction.sigma_one_apply]
-  push_cast
-  linarith
-
 def S : ArithmeticFunction ℤ := lift (fun n => (sigma 1 n : ℤ))
 def I : ArithmeticFunction ℤ := lift (fun n => (n : ℤ))
 def Φ : ArithmeticFunction ℤ := lift (fun n => (Nat.totient n : ℤ))

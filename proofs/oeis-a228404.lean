@@ -33,30 +33,30 @@ theorem ode (S A : PowerSeries ℚ) (hS : S ^ 2 = 1 - 4 * X)
     (hL : (2) * A = (1 - 4 * X + 4 * X ^ 2 - 2 * X ^ 3 - 2 * X ^ 4) + (-1 + 2 * X - 2 * X ^ 2) * S) :
     (80 * X + 240 * X ^ 2 + 720 * X ^ 3 + 82496 * X ^ 4 - 248520 * X ^ 5 + 273000 * X ^ 6) * (A) + (25 + 15 * X + 5 * X ^ 2 + 20029 * X ^ 3 - 104163 * X ^ 4 + 130133 * X ^ 5 - 177450 * X ^ 6) * (X * d⁄dX ℚ A) + (-5 - 5 * X - 5 * X ^ 2 - 5 * X ^ 3 - 5 * X ^ 4 - 5 * X ^ 5 + 27300 * X ^ 6) * (X * d⁄dX ℚ (X * d⁄dX ℚ A)) = 30 * X ^ 3 + 120 * X ^ 4 + 330 * X ^ 5 + 60642 * X ^ 6 - 72966 * X ^ 7 + 247002 * X ^ 8 - 258282 * X ^ 9 := by
   have hdD : d⁄dX ℚ (1 - 4 * X : PowerSeries ℚ) = -4 := by
-      simp [nC, Derivation.leibniz] <;> simp only [map_ofNat] <;> push_cast <;> ring
+      simp [nC, Derivation.leibniz]
   have hS1 := sq_step S _ hS
   rw [hdD] at hS1
   have L0 := hL
   have dP1 : d⁄dX ℚ (2 : PowerSeries ℚ) = 0 := by
-      simp [nC, Derivation.leibniz] <;> simp only [map_ofNat] <;> push_cast <;> ring
+      simp [nC]
   have dU1 : d⁄dX ℚ (1 - 4 * X + 4 * X ^ 2 - 2 * X ^ 3 - 2 * X ^ 4 : PowerSeries ℚ) = -4 + 8 * X - 6 * X ^ 2 - 8 * X ^ 3 := by
-      simp [nC, Derivation.leibniz] <;> simp only [map_ofNat] <;> push_cast <;> ring
+      simp [nC, Derivation.leibniz] <;> simp only [map_ofNat] <;> ring
   have dV1 : d⁄dX ℚ (-1 + 2 * X - 2 * X ^ 2 : PowerSeries ℚ) = 2 - 4 * X := by
-      simp [nC, Derivation.leibniz] <;> simp only [map_ofNat] <;> push_cast <;> ring
+      simp [nC, Derivation.leibniz] <;> simp only [map_ofNat] <;> ring
   have E1 := th_step _ _ _ _ _ L0
   simp only [dP1, dU1, dV1] at E1
   have L1 : (1 - 4 * X) * (X * d⁄dX ℚ A) = (-2 * X + 12 * X ^ 2 - 19 * X ^ 3 + 8 * X ^ 4 + 16 * X ^ 5) + (2 * X - 8 * X ^ 2 + 10 * X ^ 3) * S := by
     have hg : (4 : PowerSeries ℚ) ≠ 0 := by
       apply ne_of_coeff _ 0
-      simp [nC, coeff_X_pow, coeff_X, coeff_one, coeff_C_mul]
+      simp [nC]
     apply mul_left_cancel₀ hg
     linear_combination (2 * X - 8 * X ^ 2) * E1 + (0) * L0 + (-X + 2 * X ^ 2 - 2 * X ^ 3) * hS1
   have dP2 : d⁄dX ℚ (1 - 4 * X : PowerSeries ℚ) = -4 := by
-      simp [nC, Derivation.leibniz] <;> simp only [map_ofNat] <;> push_cast <;> ring
+      simp [nC, Derivation.leibniz]
   have dU2 : d⁄dX ℚ (-2 * X + 12 * X ^ 2 - 19 * X ^ 3 + 8 * X ^ 4 + 16 * X ^ 5 : PowerSeries ℚ) = -2 + 24 * X - 57 * X ^ 2 + 32 * X ^ 3 + 80 * X ^ 4 := by
-      simp [nC, Derivation.leibniz] <;> simp only [map_ofNat] <;> push_cast <;> ring
+      simp [nC, Derivation.leibniz] <;> simp only [map_ofNat] <;> ring
   have dV2 : d⁄dX ℚ (2 * X - 8 * X ^ 2 + 10 * X ^ 3 : PowerSeries ℚ) = 2 - 16 * X + 30 * X ^ 2 := by
-      simp [nC, Derivation.leibniz] <;> simp only [map_ofNat] <;> push_cast <;> ring
+      simp [nC, Derivation.leibniz] <;> simp only [map_ofNat] <;> ring
   have E2 := th_step _ _ _ _ _ L1
   simp only [dP2, dU2, dV2] at E2
   have L2 : (-1 + 8 * X - 16 * X ^ 2) * (X * d⁄dX ℚ (X * d⁄dX ℚ A)) = (2 * X - 24 * X ^ 2 + 105 * X ^ 3 - 184 * X ^ 4 + 16 * X ^ 5 + 256 * X ^ 6) + (-2 * X + 20 * X ^ 2 - 78 * X ^ 3 + 100 * X ^ 4) * S := by
@@ -65,7 +65,7 @@ theorem ode (S A : PowerSeries ℚ) (hS : S ^ 2 = 1 - 4 * X)
     linear_combination (80 * X - 400 * X ^ 2 + 80 * X ^ 3 + 80576 * X ^ 4 - 896968 * X ^ 5 + 3581096 * X ^ 6 - 6160320 * X ^ 7 + 4368000 * X ^ 8) * L0 + (50 - 170 * X - 110 * X ^ 2 + 40018 * X ^ 3 - 368558 * X ^ 4 + 1093570 * X ^ 5 - 1395964 * X ^ 6 + 1419600 * X ^ 7) * L1 + (10 + 10 * X + 10 * X ^ 2 + 10 * X ^ 3 + 10 * X ^ 4 + 10 * X ^ 5 - 54600 * X ^ 6) * L2
   have hne : (2 - 16 * X + 32 * X ^ 2 : PowerSeries ℚ) ≠ 0 := by
     apply ne_of_coeff _ 0
-    simp [nC, coeff_X_pow, coeff_X, coeff_one, coeff_C_mul]
+    simp [nC]
   exact sub_eq_zero.mp ((mul_eq_zero.mp key).resolve_left hne)
 
 theorem S_sq : S ^ 2 = 1 - 4 * X := by
@@ -81,8 +81,7 @@ theorem S_sq : S ^ 2 = 1 - 4 * X := by
 
 theorem gf_eq : (2) * ((1 - 4 * X + 4 * X ^ 2 - 2 * X ^ 3 - 2 * X ^ 4 + (-1 + 2 * X - 2 * X ^ 2) * S) * (2 : PowerSeries ℚ)⁻¹) = 1 - 4 * X + 4 * X ^ 2 - 2 * X ^ 3 - 2 * X ^ 4 + (-1 + 2 * X - 2 * X ^ 2) * S := by
   have hd : constantCoeff (2 : PowerSeries ℚ) ≠ 0 := by
-    simp only [map_add, map_sub, map_mul, map_pow, map_neg, constantCoeff_X, constantCoeff_one,
-      map_ofNat, map_zero, constantCoeff_C]
+    simp only [map_ofNat]
     norm_num
   have hinv := PowerSeries.mul_inv_cancel (2 : PowerSeries ℚ) hd
   linear_combination (1 - 4 * X + 4 * X ^ 2 - 2 * X ^ 3 - 2 * X ^ 4 + (-1 + 2 * X - 2 * X ^ 2) * S) * hinv
@@ -102,7 +101,7 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a228404.main := by
   simp only [ha, add_assoc]
   norm_num only at e ⊢
   simp only [Pa228404.nC, sub_mul, add_mul, neg_mul, pow_succ, pow_zero, one_mul, mul_assoc, map_add,
-    map_sub, map_neg, coeff_C_mul, Pa228404.cXd, coeff_succ_X_mul, coeff_derivative, coeff_X, coeff_one] at e
+    map_sub, map_neg, coeff_C_mul, coeff_succ_X_mul, coeff_derivative, coeff_X] at e
   simp at e
   push_cast at e ⊢
   linear_combination e

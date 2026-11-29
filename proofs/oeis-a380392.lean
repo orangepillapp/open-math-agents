@@ -1,5 +1,7 @@
 import OMAStatements.S_oeis_a380392
 
+open Finset
+
 /-!
 # Proof of `oeis-a380392`
 
@@ -23,30 +25,30 @@ private lemma cell_sum (s : Finset ℕ) (t : ℕ) :
     (cell s t).1 + (cell s t).2 = t := by
   unfold cell
   dsimp only
-  rw [Finset.card_inter_add_card_sdiff, Finset.card_range]
+  rw [card_inter_add_card_sdiff, card_range]
 
 private lemma cells_subset_grid {m : ℕ} {s : Finset ℕ} (hs : s ∈ paths m) :
     cells m s ⊆ grid m := by
-  rw [paths, Finset.mem_powersetCard] at hs
+  rw [paths, mem_powersetCard] at hs
   intro p hp
-  rw [cells, Finset.mem_image] at hp
+  rw [cells, mem_image] at hp
   rcases hp with ⟨t, ht, rfl⟩
-  rw [Finset.mem_range] at ht
-  rw [grid, Finset.mem_product, Finset.mem_range, Finset.mem_range]
+  rw [mem_range] at ht
+  rw [grid, mem_product, mem_range, mem_range]
   dsimp only [cell]
   constructor
-  · have h1 : (range t ∩ s).card ≤ s.card := Finset.card_le_card Finset.inter_subset_right
+  · have h1 : (range t ∩ s).card ≤ s.card := card_le_card inter_subset_right
     omega
   · have hsub : range t \ s ⊆ range (2 * m) \ s :=
-      Finset.sdiff_subset_sdiff (Finset.range_mono (by omega)) Subset.rfl
-    have h1 : (range t \ s).card ≤ (range (2 * m) \ s).card := Finset.card_le_card hsub
+      sdiff_subset_sdiff (range_mono (by omega)) Subset.rfl
+    have h1 : (range t \ s).card ≤ (range (2 * m) \ s).card := card_le_card hsub
     have h2 : (range (2 * m) \ s).card = (range (2 * m)).card - s.card :=
-      Finset.card_sdiff_of_subset hs.1
-    rw [Finset.card_range] at h2
+      card_sdiff_of_subset hs.1
+    rw [card_range] at h2
     omega
 
 private lemma cells_card (m : ℕ) (s : Finset ℕ) : (cells m s).card = 2 * m + 1 := by
-  rw [cells, Finset.card_image_of_injOn, Finset.card_range]
+  rw [cells, card_image_of_injOn, card_range]
   intro t₁ _ t₂ _ heq
   have h1 := cell_sum s t₁
   have h2 := cell_sum s t₂
@@ -56,42 +58,42 @@ private lemma cells_card (m : ℕ) (s : Finset ℕ) : (cells m s).card = 2 * m +
 private lemma card_powerset_superset {α : Type*} [DecidableEq α] {G A : Finset α} (hAG : A ⊆ G) :
     (G.powerset.filter (fun M => A ⊆ M)).card = 2 ^ (G.card - A.card) := by
   have hbij : (G.powerset.filter (fun M => A ⊆ M)).card = (G \ A).powerset.card := by
-    refine Finset.card_bij (fun M _ => M \ A) ?_ ?_ ?_
+    refine card_bij (fun M _ => M \ A) ?_ ?_ ?_
     · intro M hM
-      rw [Finset.mem_filter, Finset.mem_powerset] at hM
-      rw [Finset.mem_powerset]
-      exact Finset.sdiff_subset_sdiff hM.1 Subset.rfl
+      rw [mem_filter, mem_powerset] at hM
+      rw [mem_powerset]
+      exact sdiff_subset_sdiff hM.1 Subset.rfl
     · intro M₁ hM₁ M₂ hM₂ heq
-      rw [Finset.mem_filter] at hM₁ hM₂
-      rw [← Finset.sdiff_union_of_subset hM₁.2, ← Finset.sdiff_union_of_subset hM₂.2, heq]
+      rw [mem_filter] at hM₁ hM₂
+      rw [← sdiff_union_of_subset hM₁.2, ← sdiff_union_of_subset hM₂.2, heq]
     · intro B hB
-      rw [Finset.mem_powerset] at hB
+      rw [mem_powerset] at hB
       refine ⟨B ∪ A, ?_, ?_⟩
-      · rw [Finset.mem_filter, Finset.mem_powerset]
-        exact ⟨Finset.union_subset (hB.trans Finset.sdiff_subset) hAG, Finset.subset_union_right⟩
-      · have hdisj : Disjoint B A := Finset.disjoint_of_subset_left hB Finset.sdiff_disjoint
-        exact Finset.union_sdiff_cancel_right hdisj
-  rw [hbij, Finset.card_powerset, Finset.card_sdiff_of_subset hAG]
+      · rw [mem_filter, mem_powerset]
+        exact ⟨union_subset (hB.trans sdiff_subset) hAG, subset_union_right⟩
+      · have hdisj : Disjoint B A := disjoint_of_subset_left hB sdiff_disjoint
+        exact union_sdiff_cancel_right hdisj
+  rw [hbij, card_powerset, card_sdiff_of_subset hAG]
 
 private lemma sum_pathCount (m : ℕ) :
     (∑ M ∈ (grid m).powerset, pathCount m M) = m.centralBinom * 2 ^ (m * m) := by
   have hswap : (∑ M ∈ (grid m).powerset, pathCount m M) =
       ∑ s ∈ paths m, ((grid m).powerset.filter (fun M => cells m s ⊆ M)).card := by
-    simp only [pathCount, Finset.card_filter]
-    exact Finset.sum_comm
+    simp only [pathCount, card_filter]
+    exact sum_comm
   rw [hswap]
   have hconst : ∀ s ∈ paths m,
       ((grid m).powerset.filter (fun M => cells m s ⊆ M)).card = 2 ^ (m * m) := by
     intro s hs
     rw [card_powerset_superset (cells_subset_grid hs), cells_card]
     have hgrid : (grid m).card = (m + 1) * (m + 1) := by
-      rw [grid, Finset.card_product, Finset.card_range]
+      rw [grid, card_product, card_range]
     rw [hgrid]
     congr 1
     have hsq : (m + 1) * (m + 1) = m * m + (2 * m + 1) := by ring
     omega
-  rw [Finset.sum_congr rfl hconst, Finset.sum_const, smul_eq_mul, paths,
-    Finset.card_powersetCard, Finset.card_range, Nat.centralBinom_eq_two_mul_choose]
+  rw [sum_congr rfl hconst, sum_const, smul_eq_mul, paths,
+    card_powersetCard, card_range, Nat.centralBinom_eq_two_mul_choose]
 
 private lemma digits_two_double (n : ℕ) : (Nat.digits 2 (2 * n)).sum = (Nat.digits 2 n).sum := by
   rcases eq_or_ne n 0 with rfl | hn
@@ -168,7 +170,7 @@ theorem result : type_of% @OMA.S_oeis_a380392.main := by
     push_cast
     rfl
   have hden : ((grid m).powerset.card : ℚ) = (2 : ℚ) ^ (2 * m + 1) * (2 : ℚ) ^ (m * m) := by
-    rw [Finset.card_powerset, grid, Finset.card_product, Finset.card_range]
+    rw [card_powerset, grid, card_product, card_range]
     have hsq : (m + 1) * (m + 1) = (2 * m + 1) + m * m := by ring
     rw [hsq, pow_add]
     push_cast

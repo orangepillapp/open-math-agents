@@ -2,16 +2,18 @@ import OMAStatements.S_oeis_a300734
 import Mathlib.RingTheory.PowerSeries.Derivative
 import Mathlib.Tactic
 
+open PowerSeries
+
 namespace OMA.P_oeis_a300734
 
 open OMA.S_oeis_a300734
 
 private noncomputable def dPS (f : PowerSeries ℤ) : PowerSeries ℤ :=
-  PowerSeries.derivative ℤ f
+  derivative ℤ f
 
 private lemma coeff_dPS (m : ℕ) (f : PowerSeries ℤ) :
-    PowerSeries.coeff m (dPS f) = PowerSeries.coeff (m + 1) f * ((m + 1 : ℕ) : ℤ) := by
-  simpa [dPS] using PowerSeries.coeff_derivative f m
+    coeff m (dPS f) = coeff (m + 1) f * ((m + 1 : ℕ) : ℤ) := by
+  simpa [dPS] using coeff_derivative f m
 
 private lemma dPS_pow (f : PowerSeries ℤ) (e : ℕ) :
     dPS (f ^ e) = (e : PowerSeries ℤ) * f ^ (e - 1) * dPS f := by
@@ -30,31 +32,31 @@ private lemma dPS_pow (f : PowerSeries ℤ) (e : ℕ) :
       ring
 
 private lemma dvd_mul_coeff_pow (B : PowerSeries ℤ) {e m : ℕ} (_he : 1 ≤ e) (hm : 1 ≤ m) :
-    (e : ℤ) ∣ (m : ℤ) * PowerSeries.coeff m (B ^ e) := by
-  have hd := congrArg (PowerSeries.coeff (m - 1)) (dPS_pow B e)
+    (e : ℤ) ∣ (m : ℤ) * coeff m (B ^ e) := by
+  have hd := congrArg (coeff (m - 1)) (dPS_pow B e)
   rw [coeff_dPS, show m - 1 + 1 = m by omega] at hd
   have heC : (e : PowerSeries ℤ) = PowerSeries.C (e : ℤ) := by simp
-  rw [heC, mul_assoc, PowerSeries.coeff_C_mul] at hd
-  refine ⟨PowerSeries.coeff (m - 1) (B ^ (e - 1) * dPS B), ?_⟩
+  rw [heC, mul_assoc, coeff_C_mul] at hd
+  refine ⟨coeff (m - 1) (B ^ (e - 1) * dPS B), ?_⟩
   linarith
 
 private lemma coeff_pow_eq_zero_of_lt {g : PowerSeries ℤ}
-    (hg0 : PowerSeries.constantCoeff g = 0) {d n : ℕ} (h : n < d) :
-    PowerSeries.coeff n (g ^ d) = 0 := by
-  have hgX : g = PowerSeries.X * PowerSeries.mk (fun p => PowerSeries.coeff (p + 1) g) := by
+    (hg0 : constantCoeff g = 0) {d n : ℕ} (h : n < d) :
+    coeff n (g ^ d) = 0 := by
+  have hgX : g = PowerSeries.X * mk (fun p => coeff (p + 1) g) := by
     ext k
-    rw [← pow_one PowerSeries.X, PowerSeries.coeff_X_pow_mul']
+    rw [← pow_one PowerSeries.X, coeff_X_pow_mul']
     cases k with
-    | zero => rw [if_neg (by omega), PowerSeries.coeff_zero_eq_constantCoeff, hg0]
-    | succ p => rw [if_pos (by omega), Nat.add_sub_cancel, PowerSeries.coeff_mk]
-  rw [hgX, mul_pow, PowerSeries.coeff_X_pow_mul', if_neg (by omega)]
+    | zero => rw [if_neg (by omega), coeff_zero_eq_constantCoeff, hg0]
+    | succ p => rw [if_pos (by omega), Nat.add_sub_cancel, coeff_mk]
+  rw [hgX, mul_pow, coeff_X_pow_mul', if_neg (by omega)]
 
 private lemma coeff_subst_eq_sum {g : PowerSeries ℤ}
-    (hg0 : PowerSeries.constantCoeff g = 0) (F : PowerSeries ℤ) (n : ℕ) :
-    PowerSeries.coeff n (PowerSeries.subst g F) =
-      ∑ d ∈ Finset.range (n + 1), PowerSeries.coeff d F * PowerSeries.coeff n (g ^ d) := by
-  have hg : PowerSeries.HasSubst g := PowerSeries.HasSubst.of_constantCoeff_zero hg0
-  rw [PowerSeries.coeff_subst' hg]
+    (hg0 : constantCoeff g = 0) (F : PowerSeries ℤ) (n : ℕ) :
+    coeff n (subst g F) =
+      ∑ d ∈ Finset.range (n + 1), coeff d F * coeff n (g ^ d) := by
+  have hg : HasSubst g := PowerSeries.HasSubst.of_constantCoeff_zero hg0
+  rw [coeff_subst' hg]
   simp only [smul_eq_mul]
   apply finsum_eq_sum_of_support_subset
   intro d hd
@@ -105,8 +107,8 @@ theorem solution : type_of% @OMA.S_oeis_a300734.main := by
   let B : PowerSeries ℤ := Ring.inverse A
   have hA_unit : IsUnit A := PowerSeries.isUnit_iff_constantCoeff.mpr (by rw [hA0]; exact isUnit_one)
   have hAB : A * B = 1 := Ring.mul_inverse_cancel A hA_unit
-  have hB0 : PowerSeries.constantCoeff B = 1 := by
-    have h := congrArg PowerSeries.constantCoeff hAB
+  have hB0 : constantCoeff B = 1 := by
+    have h := congrArg constantCoeff hAB
     rw [map_mul, hA0, one_mul, map_one] at h; exact h
   intro n hn
   induction n using Nat.strongRecOn with
@@ -118,19 +120,19 @@ theorem solution : type_of% @OMA.S_oeis_a300734.main := by
       have hn1 : 1 < n := by omega
       have h0 := hEq n hn1
       set g : PowerSeries ℤ := PowerSeries.X * B ^ (2 * n ^ 2)
-      have hg0 : PowerSeries.constantCoeff g = 0 := by
-        dsimp only [g]; rw [map_mul, PowerSeries.constantCoeff_X, zero_mul]
+      have hg0 : constantCoeff g = 0 := by
+        dsimp only [g]; rw [map_mul, constantCoeff_X, zero_mul]
       rw [coeff_subst_eq_sum hg0] at h0
       rw [Finset.sum_range_succ, Finset.sum_range_succ'] at h0
-      have hterm0 : PowerSeries.coeff 0 A * PowerSeries.coeff n (g ^ 0) = 0 := by
-        rw [pow_zero, PowerSeries.coeff_one, if_neg (by omega), mul_zero]
-      have hterm_n : PowerSeries.coeff n (g ^ n) = 1 := by
+      have hterm0 : coeff 0 A * coeff n (g ^ 0) = 0 := by
+        rw [pow_zero, coeff_one, if_neg (by omega), mul_zero]
+      have hterm_n : coeff n (g ^ n) = 1 := by
         dsimp only [g]
-        rw [mul_pow, ← pow_mul, PowerSeries.coeff_X_pow_mul', if_pos le_rfl, Nat.sub_self,
-            PowerSeries.coeff_zero_eq_constantCoeff, map_pow, hB0, one_pow]
+        rw [mul_pow, ← pow_mul, coeff_X_pow_mul', if_pos le_rfl, Nat.sub_self,
+            coeff_zero_eq_constantCoeff, map_pow, hB0, one_pow]
       rw [hterm0, add_zero, hterm_n, mul_one] at h0
-      have ha_eq : PowerSeries.coeff n A =
-          - ∑ j ∈ Finset.range (n - 1), PowerSeries.coeff (j + 1) A * PowerSeries.coeff n (g ^ (j + 1)) := by
+      have ha_eq : coeff n A =
+          - ∑ j ∈ Finset.range (n - 1), coeff (j + 1) A * coeff n (g ^ (j + 1)) := by
         have hsub : n - 1 = r + 1 := by omega
         rw [hsub]; linarith
       rw [ha_eq, dvd_neg]
@@ -138,13 +140,13 @@ theorem solution : type_of% @OMA.S_oeis_a300734.main := by
       rw [Finset.mem_range] at hj
       set k := j + 1
       have hkn : k < n := by omega
-      have hgk : PowerSeries.coeff n (g ^ k) = PowerSeries.coeff (n - k) (B ^ (k * (2 * n ^ 2))) := by
+      have hgk : coeff n (g ^ k) = coeff (n - k) (B ^ (k * (2 * n ^ 2))) := by
         dsimp only [g]
-        rw [mul_pow, ← pow_mul, mul_comm (2 * n ^ 2) k, PowerSeries.coeff_X_pow_mul', if_pos (by omega)]
+        rw [mul_pow, ← pow_mul, mul_comm (2 * n ^ 2) k, coeff_X_pow_mul', if_pos (by omega)]
       rw [hgk]
       have hdvd_e : ((n ^ 2 : ℕ) : ℤ) ∣ ((k * (2 * n ^ 2) : ℕ) : ℤ) := by
         exact_mod_cast (show n ^ 2 ∣ k * (2 * n ^ 2) from ⟨2 * k, by ring⟩)
-      have hC_dvd : ((n ^ 2 : ℕ) : ℤ) ∣ ((n - k : ℕ) : ℤ) * PowerSeries.coeff (n - k) (B ^ (k * (2 * n ^ 2))) :=
+      have hC_dvd : ((n ^ 2 : ℕ) : ℤ) ∣ ((n - k : ℕ) : ℤ) * coeff (n - k) (B ^ (k * (2 * n ^ 2))) :=
         dvd_trans hdvd_e (dvd_mul_coeff_pow B (Nat.one_le_iff_ne_zero.mpr (by positivity)) (by omega))
       exact dvd_mul_of_sq_sub hkn (ih k hkn (by omega)) hC_dvd
 
