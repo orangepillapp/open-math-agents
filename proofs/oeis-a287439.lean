@@ -38,30 +38,19 @@ private theorem encode_word (n : ℕ) : word n = decode (orbit n) := by
 
 private def size (s : List Tile) : ℤ := (decode s).length
 
-private theorem add_size (s t : List Tile) : size (s ++ t) = size s + size t := by
-  simp [size, decode, List.flatMap_append]
-
 private theorem recurrence (s : List Tile) :
     size (expand (expand (expand s))) = 2 * size (expand s) + 2 * size s := by
   induction s with
   | nil => rfl
   | cons t s ih =>
-    have h : size (expand (expand (expand [t]))) = 2 * size (expand [t]) + 2 * size [t] := by
-      cases t <;> decide
-    have app (u v : List Tile) : expand (u ++ v) = expand u ++ expand v := List.flatMap_append
-    change size (expand (expand (expand ([t] ++ s)))) = 2 * size (expand ([t] ++ s)) + 2 * size ([t] ++ s)
-    simp only [app, add_size]
-    omega
+    cases t <;> simp [expand, size, decode, morph, bits] at ih ⊢ <;> omega
 
 theorem OMA.solution : type_of% @OMA.S_oeis_a287439.main := by
   intro n
   rw [encode_word]
   change size (orbit n) = reference n
-  induction n using Nat.strong_induction_on with
-  | h n ih =>
-    match n with
-    | 0 | 1 | 2 => decide
-    | n+3 =>
-      exact (recurrence (orbit n)).trans (by
-        change 2 * size (orbit (n+1)) + 2 * size (orbit n) = 2 * reference (n+1) + 2 * reference n
-        rw [ih (n+1) (by omega), ih n (by omega)])
+  induction n using reference.induct with
+  | case1 | case2 | case3 => decide
+  | case4 n ih₁ ih₀ =>
+    rw [reference, ← ih₁, ← ih₀]
+    exact recurrence (orbit n)

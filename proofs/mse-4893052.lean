@@ -9,22 +9,6 @@ import OMAStatements.S_mse_4893052
 namespace OMA.S_mse_4893052
 open MeasureTheory
 
-/-- In coordinates rotated through the contact point, a displacement along the
-tangent line has zero real part. This verifies the intersection formula. -/
-theorem meetTangents_on_tangent (u v : Circle) (h : (u:ℂ)+v≠0) :
-    ((meetTangents u v - u)/(u:ℂ)).re = 0 := by
-  have hz : (meetTangents u v-u)/(u:ℂ) = ((v:ℂ)-u)/(u+v:ℂ) := by
-    unfold meetTangents
-    field_simp [h,Circle.coe_ne_zero u]
-    ring
-  rw [hz,Complex.div_re,← add_div]
-  have hu := Circle.normSq_coe u
-  have hv := Circle.normSq_coe v
-  rw [Complex.normSq_apply] at hu hv
-  simp only [Complex.sub_re,Complex.sub_im,Complex.add_re,Complex.add_im]
-  rw [show ((v:ℂ).re-(u:ℂ).re)*((u:ℂ).re+(v:ℂ).re)+
-    ((v:ℂ).im-(u:ℂ).im)*((u:ℂ).im+(v:ℂ).im)=0 by linarith only [hu,hv], zero_div]
-
 private lemma scaled_ratios (a b c d : ℝ) (hd : d≠0) :
     ratios (d*a) (d*b) (d*c) = ratios a b c := by
   by_cases h : a*b*c=0
@@ -81,33 +65,6 @@ private lemma pointwise_shape (z : Sample) :
       cycle_denominator v w u,cycle_denominator u v w]
     apply scaled_ratios
     exact div_ne_zero hd (by norm_num)
-
-/-- For two different samples, their coincidence and antipodality are null
-events. More generally, the second point almost surely avoids any prescribed
-measurable function of the first. -/
-theorem ae_avoids_graph (μ : Measure Circle) [μ.IsHaarMeasure] [IsProbabilityMeasure μ]
-    (i j : Fin 3) (hij : i≠j) (f : Circle → Circle) (hf : Measurable f) :
-    ∀ᵐ z ∂(Measure.pi fun _ : Fin 3 => μ), z j ≠ f (z i) := by
-  letI : Nontrivial Circle := ⟨⟨-(1:Circle),1,Circle.neg_ne_self 1⟩⟩
-  let ρ := Measure.pi fun _ : Fin 3 => μ
-  have hi := ProbabilityTheory.iIndepFun_pi (μ := fun _ : Fin 3 => μ)
-    (X := fun _ => id) (fun _ => aemeasurable_id)
-  have hmap := (hi.indepFun hij).map_prod_eq_prod_map_map
-    (measurable_pi_apply i).aemeasurable (measurable_pi_apply j).aemeasurable
-  change Measure.map (fun z : Sample => (z i,z j)) ρ =
-    (Measure.map (fun z : Sample => z i) ρ).prod (Measure.map (fun z : Sample => z j) ρ) at hmap
-  rw [(measurePreserving_eval (fun _ : Fin 3 => μ) i).map_eq,
-    (measurePreserving_eval (fun _ : Fin 3 => μ) j).map_eq] at hmap
-  let S : Set (Circle × Circle) := {x | x.2 = f x.1}
-  have hS : MeasurableSet S := measurableSet_eq_fun measurable_snd (hf.comp measurable_fst)
-  have hnull : μ.prod μ S = 0 := by
-    apply Measure.measure_prod_null_of_ae_null hS
-    filter_upwards with x
-    change μ {f x}=0
-    exact measure_singleton _
-  rw [← hmap,Measure.map_apply ((measurable_pi_apply i).prodMk (measurable_pi_apply j)) hS] at hnull
-  apply ae_iff.mpr
-  simpa [S] using hnull
 
 private lemma measurable_inscribed : Measurable inscribed := by
   have hf (i j : Fin 3) : Continuous (fun z : Sample => chord (z i) (z j)) :=

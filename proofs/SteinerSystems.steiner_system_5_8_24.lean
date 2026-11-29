@@ -42,37 +42,19 @@ private def check (a : Nat) := (List.range a).all fun b =>
   (List.range b).all fun c => (List.range c).all fun d => (List.range d).all (test a b c d)
 private lemma of_all {P : Nat → Bool} {l n a : Nat} (h : (List.range' l n).all P = true) (h1 : l ≤ a)
     (h2 : a < l + n) : P a = true := List.all_eq_true.mp h a (List.mem_range'_1.mpr ⟨h1, h2⟩)
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 0 in
 private theorem c0 : (List.range' 0 18).all check = true := by decide +kernel
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 0 in
 private theorem c1 : (List.range' 18 2).all check = true := by decide +kernel
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 0 in
 private theorem c2 : (List.range' 20 2).all check = true := by decide +kernel
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 0 in
 private theorem c3 : (List.range' 22 1).all check = true := by decide +kernel
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 0 in
 private theorem c4 : (List.range' 23 1).all check = true := by decide +kernel
 private theorem checked : ∀ a < 24, check a = true := fun a ha =>
   if h : a < 18 then of_all c0 (Nat.zero_le _) h else if h1 : a < 20 then of_all c1 (by omega) h1 else
   if h2 : a < 22 then of_all c2 (by omega) h2 else if h3 : a < 23 then of_all c3 (by omega) h3 else
   of_all c4 (by omega) (by omega)
 private def cb (n : Nat) : Bool := if h : n < 759 then decide ((block ⟨n,h⟩).card = 8) else true
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 0 in
 private theorem k0 : (List.range' 0 190).all cb = true := by decide +kernel
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 0 in
 private theorem k1 : (List.range' 190 190).all cb = true := by decide +kernel
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 0 in
 private theorem k2 : (List.range' 380 190).all cb = true := by decide +kernel
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 0 in
 private theorem k3 : (List.range' 570 189).all cb = true := by decide +kernel
 private lemma cardBlock (j : Fin 759) : (block j).card = 8 := by
   have hj := j.isLt
