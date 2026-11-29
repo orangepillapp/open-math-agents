@@ -22,8 +22,6 @@ theorem dnum (n : ℕ) [n.AtLeastTwo] : derivative ℚ (OfNat.ofNat n : ℚ⟦X�
   rw [← Nat.cast_ofNat (R := ℚ⟦X⟧)]
   exact Derivation.map_natCast _ n
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 4000000 in
 theorem key (G U : ℚ⟦X⟧)
     (hU : (1 - X) * derivative ℚ U = -X)
     (hG : 6 * G + U ^ 3 = 0) :
@@ -84,8 +82,6 @@ theorem key (G U : ℚ⟦X⟧)
   have h := (mul_eq_zero.mp hfull).resolve_left hc
   linear_combination h
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 4000000 in
 theorem keyC (G U : ℚ⟦X⟧)
     (hU : (1 - X) * derivative ℚ U = -X)
     (hG : 6 * G + U ^ 3 = 0) :
@@ -99,8 +95,6 @@ theorem keyC (G U : ℚ⟦X⟧)
   simp only [map_ofNat, map_neg, map_one]
   linear_combination h
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 4000000 in
 theorem rel (G U : ℚ⟦X⟧)
     (hU : (1 - X) * derivative ℚ U = -X)
     (hG : 6 * G + U ^ 3 = 0) (m : ℕ) :
@@ -116,8 +110,6 @@ theorem rel (G U : ℚ⟦X⟧)
   linear_combination h
 
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 4000000 in
 theorem gen : ∀ U G : ℚ⟦X⟧, (1 - X) * derivative ℚ U = -X →
     6 * G + U ^ 3 = 0 →
     ∀ n : ℕ, 7 ≤ n →
@@ -135,7 +127,6 @@ theorem gen : ∀ U G : ℚ⟦X⟧, (1 - X) * derivative ℚ U = -X →
 
 end A000483Aux
 
-set_option maxHeartbeats 4000000 in
 theorem OMA.solution : type_of% @OMA.S_oeis_a000483.main := by
   intro L F _ hL hF n hn
   have hd : PowerSeries.derivative ℚ (PowerSeries.X + L) = 1 + PowerSeries.derivative ℚ L := by
