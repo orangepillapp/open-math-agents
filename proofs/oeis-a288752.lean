@@ -88,65 +88,26 @@ theorem w_flat : ∀ n : ℕ, ∃ ts : List Tok, w (n + 1) = flat ts ++ [false]
 theorem len_flat (ts : List Tok) : (flat ts).length = 3 * cP ts + 2 * cQ ts + cR ts := by
   induction ts with
   | nil => rfl
-  | cons t ts ih =>
-    cases t with
-    | P =>
-      show (false :: false :: true :: flat ts).length = 3 * (cP ts + 1) + 2 * cQ ts + cR ts
-      rw [List.length_cons, List.length_cons, List.length_cons]
-      omega
-    | Q =>
-      show (false :: true :: flat ts).length = 3 * cP ts + 2 * (cQ ts + 1) + cR ts
-      rw [List.length_cons, List.length_cons]
-      omega
-    | R =>
-      show (true :: flat ts).length = 3 * cP ts + 2 * cQ ts + (cR ts + 1)
-      rw [List.length_cons]
-      omega
+  | cons t ts ih => cases t <;> simp only [flat, cP, cQ, cR, List.length_cons, ih] <;> omega
+
 
 theorem cP_mu (ts : List Tok) : cP (mu ts) = cP ts + cQ ts := by
   induction ts with
   | nil => rfl
-  | cons t ts ih =>
-    cases t with
-    | P =>
-      show cP (mu ts) + 1 = cP ts + 1 + cQ ts
-      omega
-    | Q =>
-      show cP (mu ts) + 1 = cP ts + (cQ ts + 1)
-      omega
-    | R =>
-      show cP (mu ts) = cP ts + cQ ts
-      exact ih
+  | cons t ts ih => cases t <;> simp only [mu, cP, cQ, cR, ih] <;> omega
+
 
 theorem cQ_mu (ts : List Tok) : cQ (mu ts) = cP ts + cR ts := by
   induction ts with
   | nil => rfl
-  | cons t ts ih =>
-    cases t with
-    | P =>
-      show cQ (mu ts) + 1 = cP ts + 1 + cR ts
-      omega
-    | Q =>
-      show cQ (mu ts) = cP ts + cR ts
-      exact ih
-    | R =>
-      show cQ (mu ts) + 1 = cP ts + (cR ts + 1)
-      omega
+  | cons t ts ih => cases t <;> simp only [mu, cP, cQ, cR, ih] <;> omega
+
 
 theorem cR_mu (ts : List Tok) : cR (mu ts) = cP ts := by
   induction ts with
   | nil => rfl
-  | cons t ts ih =>
-    cases t with
-    | P =>
-      show cR (mu ts) + 1 = cP ts + 1
-      omega
-    | Q =>
-      show cR (mu ts) = cP ts
-      exact ih
-    | R =>
-      show cR (mu ts) = cP ts
-      exact ih
+  | cons t ts ih => cases t <;> simp only [mu, cP, cQ, cR, ih] <;> omega
+
 
 theorem len_rec : ∀ n : ℕ, ((w (n + 4)).length : ℤ) =
     2 * ((w (n + 3)).length : ℤ) - ((w n).length : ℤ)

@@ -22,11 +22,7 @@ theorem ite_eq_right {α : Sort _} {c : Prop} {_ : Decidable c} {a b : α} (h : 
 theorem dite_eq_left {α : Sort _} {c : Prop} {_ : Decidable c} {a : c → α} {b : ¬c → α} (h : c) :
     (if hc : c then a hc else b hc) = a h := dif_pos h
 
-theorem dite_eq_right {α : Sort _} {c : Prop} {_ : Decidable c} {a : c → α} {b : ¬c → α} (h : ¬c) :
-    (if hc : c then a hc else b hc) = b h := dif_neg h
-
 end OAI
-
 
 namespace OAI
 
@@ -448,11 +444,6 @@ theorem eq_zero_of_mulRoot_eq_zero (t : ℝ) (k : ℕ) (p : PolynomialModule ℝ
     · exact hc
     · exact hp n (by omega)
 
-def mulRootLinear (t : ℝ) : PolynomialModule ℝ W →ₗ[ℝ] PolynomialModule ℝ W where
-  toFun := mulRoot t
-  map_add' _ _ := smul_add _ _ _
-  map_smul' c p := smul_comm _ c p
-
 variable {ι : Type*}
 
 def constrained (U : ι → Submodule ℝ W) (node : ι → ℝ) (Z : Submodule ℝ W)
@@ -475,57 +466,6 @@ def constrained (U : ι → Submodule ℝ W) (node : ι → ℝ) (Z : Submodule 
 
 variable (U : ι → Submodule ℝ W) (node : ι → ℝ) (Z : Submodule ℝ W)
 
-def constrainedEval (k : ℕ) (t : ℝ) : constrained U node Z k →ₗ[ℝ] Z :=
-  (eval t).comp (constrained U node Z k).subtype
-
-def toEvalKernel (k : ℕ) (t : ℝ) :
-    constrained U node Z k →ₗ[ℝ] LinearMap.ker (constrainedEval U node Z (k+1) t) where
-  toFun p := ⟨⟨mulRoot t p.val, bounded_mulRoot t p.property.1, by
-    intro i
-    have hi := (U i).smul_mem (node i-t) (p.property.2 i)
-    simpa only [eval_mulRoot, _root_.map_smul] using hi⟩, by
-      change eval t (mulRoot t p.val) = 0
-      simp [eval_mulRoot]⟩
-  map_add' p q := by
-    apply Subtype.ext
-    apply Subtype.ext
-    exact (mulRootLinear t).map_add p.val q.val
-  map_smul' c p := by
-    apply Subtype.ext
-    apply Subtype.ext
-    exact (mulRootLinear t).map_smul c p.val
-
-theorem toEvalKernel_injective (k : ℕ) (t : ℝ) :
-    Function.Injective (toEvalKernel U node Z k t) := by
-  intro p q he
-  apply Subtype.ext
-  apply sub_eq_zero.mp
-  apply eq_zero_of_mulRoot_eq_zero t k (p.val-q.val)
-  · exact bounded_sub p.property.1 q.property.1
-  · have hh := congrArg (fun r : LinearMap.ker (constrainedEval U node Z (k+1) t) => r.val.val) he
-    change mulRoot t p.val = mulRoot t q.val at hh
-    change (mulRootLinear t) (p.val-q.val) = 0
-    rw [map_sub, show mulRootLinear t p.val = mulRootLinear t q.val from hh, sub_self]
-
-theorem toEvalKernel_surjective (k : ℕ) (t : ℝ) (ht : ∀ i, node i ≠ t) :
-    Function.Surjective (toEvalKernel U node Z k t) := by
-  intro p
-  obtain ⟨q, hq, eq⟩ := exists_mulRoot_of_eval_zero t k p.val.val p.val.property.1 p.property
-  have hqU : ∀ i, Z.subtype (eval (node i) q) ∈ U i := by
-    intro i
-    have hp := p.val.property.2 i
-    rw [← eq, eval_mulRoot] at hp
-    exact (U i).smul_mem_iff (sub_ne_zero.mpr (ht i)) |>.mp hp
-  refine ⟨⟨q, hq, hqU⟩, ?_⟩
-  apply Subtype.ext
-  apply Subtype.ext
-  exact eq
-
-def evalKernelEquiv (k : ℕ) (t : ℝ) (ht : ∀ i, node i ≠ t) :
-    constrained U node Z k ≃ₗ[ℝ] LinearMap.ker (constrainedEval U node Z (k+1) t) :=
-  LinearEquiv.ofBijective (toEvalKernel U node Z k t)
-    ⟨toEvalKernel_injective U node Z k t, toEvalKernel_surjective U node Z k t ht⟩
-
 def constrainedCoefficients (k : ℕ) : constrained U node Z k →ₗ[ℝ] (Fin k → Z) where
   toFun p n := p.val.coeff n
   map_add' _ _ := rfl
@@ -547,18 +487,6 @@ instance constrained_finiteDimensional [FiniteDimensional ℝ W] (k : ℕ) :
   FiniteDimensional.of_injective (constrainedCoefficients U node Z k)
     (constrainedCoefficients_injective U node Z k)
 
-def rankIncrement (h : ℕ) : ℕ :=
-  Module.finrank ℝ (constrained U node Z (h+1)) - Module.finrank ℝ (constrained U node Z h)
-
-theorem finrank_eval_range [FiniteDimensional ℝ W] (h : ℕ) (t : ℝ)
-    (ht : ∀ i, node i ≠ t) :
-    Module.finrank ℝ (LinearMap.range (constrainedEval U node Z (h+1) t)) =
-      rankIncrement U node Z h := by
-  have he := (evalKernelEquiv U node Z h t ht).finrank_eq
-  have hr := (constrainedEval U node Z (h+1) t).finrank_range_add_finrank_ker
-  unfold rankIncrement
-  omega
-
 end Zarankiewicz
 
 end
@@ -573,16 +501,6 @@ open PolynomialModule
 open scoped BigOperators
 variable {W : Type*} [AddCommGroup W] [Module ℝ W]
 variable {ι : Type*}
-
-theorem bounded_sum (s : Finset ι) (p : ι → PolynomialModule ℝ W) (k : ℕ)
-    (hp : ∀ i ∈ s, Bounded k (p i)) : Bounded k (∑ i ∈ s, p i) := by
-  classical
-  induction s using Finset.induction_on with
-  | empty => simpa using bounded_zero (W := W) k
-  | @insert a s ha ih =>
-    rw [Finset.sum_insert ha]
-    exact bounded_add (hp a (Finset.mem_insert_self a s))
-      (ih fun i hi => hp i (Finset.mem_insert_of_mem hi))
 
 theorem eq_zero_of_node_roots (node : ι → ℝ) (hn : Function.Injective node)
     (s : Finset ι) (p : PolynomialModule ℝ W) (hp : Bounded s.card p)
@@ -606,101 +524,6 @@ theorem eq_zero_of_node_roots (node : ι → ℝ) (hn : Function.Injective node)
 
 variable [Fintype ι]
 variable (U : ι → Submodule ℝ W) (node : ι → ℝ) (Z : Submodule ℝ W)
-
-def nodeEvaluation : constrained U node Z (Fintype.card ι) →ₗ[ℝ] (∀ i, ↥(U i ⊓ Z)) where
-  toFun p i := ⟨Z.subtype (eval (node i) p.val), p.property.2 i,
-    (eval (node i) p.val).property⟩
-  map_add' p q := by ext i; simp
-  map_smul' c p := by ext i; simp
-
-theorem nodeEvaluation_injective (hn : Function.Injective node) :
-    Function.Injective (nodeEvaluation U node Z) := by
-  intro p q he
-  apply Subtype.ext
-  apply sub_eq_zero.mp
-  apply eq_zero_of_node_roots node hn Finset.univ (p.val-q.val)
-  · simpa using bounded_sub p.property.1 q.property.1
-  · intro i hi
-    rw [map_sub, sub_eq_zero]
-    apply Subtype.ext
-    exact congrArg (fun x : ↥(U i ⊓ Z) => x.val) (congrFun he i)
-
-def vectorInterpolant (z : ∀ i, ↥(U i ⊓ Z)) : PolynomialModule ℝ Z :=
-  by
-    classical
-    exact ∑ i, Lagrange.basis Finset.univ node i • single ℝ 0 ⟨(z i).val, (z i).property.2⟩
-
-theorem eval_vectorInterpolant (hn : Function.Injective node) (z : ∀ i, ↥(U i ⊓ Z)) (i : ι) :
-    eval (node i) (vectorInterpolant U node Z z) = ⟨(z i).val, (z i).property.2⟩ := by
-  classical
-  simp only [vectorInterpolant, map_sum, eval_smul, eval_single, pow_zero, one_smul]
-  rw [Finset.sum_eq_single i]
-  · rw [Lagrange.eval_basis_self hn.injOn (Finset.mem_univ i), one_smul]
-  · intro j hj hji
-    rw [Lagrange.eval_basis_of_ne hji (Finset.mem_univ i), zero_smul]
-  · simp
-
-theorem bounded_vectorInterpolant (hn : Function.Injective node) (z : ∀ i, ↥(U i ⊓ Z)) :
-    Bounded (Fintype.card ι) (vectorInterpolant U node Z z) := by
-  classical
-  apply bounded_sum
-  intro i hi n hge
-  rw [smul_single_apply]
-  simp only [Nat.zero_le, ite_true, Nat.sub_zero]
-  rw [Polynomial.coeff_eq_zero_of_natDegree_lt]
-  · exact zero_smul _ _
-  · have hc : 0 < Fintype.card ι := Fintype.card_pos_iff.mpr ⟨i⟩
-    rw [Lagrange.natDegree_basis hn.injOn hi, Finset.card_univ]
-    omega
-
-theorem nodeEvaluation_surjective (hn : Function.Injective node) :
-    Function.Surjective (nodeEvaluation U node Z) := by
-  intro z
-  have hu : ∀ i, Z.subtype (eval (node i) (vectorInterpolant U node Z z)) ∈ U i := by
-    intro i
-    rw [eval_vectorInterpolant U node Z hn z i]
-    exact (z i).property.1
-  refine ⟨⟨vectorInterpolant U node Z z, bounded_vectorInterpolant U node Z hn z, hu⟩, ?_⟩
-  funext i
-  apply Subtype.ext
-  exact congrArg Z.subtype (eval_vectorInterpolant U node Z hn z i)
-
-def nodeEvaluationEquiv (hn : Function.Injective node) :
-    constrained U node Z (Fintype.card ι) ≃ₗ[ℝ] (∀ i, ↥(U i ⊓ Z)) :=
-  LinearEquiv.ofBijective (nodeEvaluation U node Z)
-    ⟨nodeEvaluation_injective U node Z hn, nodeEvaluation_surjective U node Z hn⟩
-
-theorem finrank_constrained_zero
-    {W : Type*} [AddCommGroup W] [Module ℝ W] {ι : Type*} [Fintype ι]
-    (U : ι → Submodule ℝ W) (node : ι → ℝ) (Z : Submodule ℝ W)
-    : Module.finrank ℝ (constrained U node Z 0) = 0 := by
-  have hz : constrained U node Z 0 = ⊥ := by
-    apply le_antisymm _ bot_le
-    intro p hp
-    exact (Submodule.mem_bot ℝ).mpr ((bounded_zero_iff p).mp hp.1)
-  rw [hz]
-  simp
-
-theorem constrained_finrank_mono
-    {W : Type*} [AddCommGroup W] [Module ℝ W] {ι : Type*} [Fintype ι]
-    (U : ι → Submodule ℝ W) (node : ι → ℝ) (Z : Submodule ℝ W)
-    [FiniteDimensional ℝ W] :
-    Monotone (fun k => Module.finrank ℝ (constrained U node Z k)) := by
-  intro k l hkl
-  exact Submodule.finrank_mono (fun p hp => ⟨bounded_mono hp.1 hkl, hp.2⟩)
-
-theorem sum_rankIncrement [FiniteDimensional ℝ W] (m : ℕ) :
-    ∑ h ∈ Finset.range m, rankIncrement U node Z h =
-      Module.finrank ℝ (constrained U node Z m) := by
-  unfold rankIncrement
-  rw [Finset.sum_range_tsub (constrained_finrank_mono U node Z), finrank_constrained_zero,
-    Nat.sub_zero]
-
-theorem interpolation_identity [FiniteDimensional ℝ W] (hn : Function.Injective node) :
-    ∑ h ∈ Finset.range (Fintype.card ι), rankIncrement U node Z h =
-      ∑ i, Module.finrank ℝ ↥(U i ⊓ Z) := by
-  rw [sum_rankIncrement, (nodeEvaluationEquiv U node Z hn).finrank_eq,
-    Module.finrank_pi_fintype]
 
 end Zarankiewicz
 
@@ -874,46 +697,6 @@ theorem mem_twoTriangle (s p q : ℕ) :
       (1 ≤ q ∧ q < p ∧ p ≤ s+1) ∨ (s+1 < p ∧ p < q ∧ q ≤ 2*s+1) := by
   rw [twoTriangle, mem_union, mem_lowerTriangle, mem_upperTriangle]
 
-theorem disjoint_triangles (s : ℕ) : Disjoint (lowerTriangle s) (upperTriangle s) := by
-  apply Finset.disjoint_left.mpr
-  rintro ⟨p,q⟩ hp hq
-  rw [mem_lowerTriangle] at hp
-  rw [mem_upperTriangle] at hq
-  omega
-
-theorem card_lowerTriangle (s : ℕ) : (lowerTriangle s).card = (s+1).choose 2 := by
-  have hswap : (lowerTriangle s).card =
-      (((Icc 1 (s+1)) ×ˢ (Icc 1 (s+1))).filter (fun z => z.1 < z.2)).card :=
-    Finset.card_equiv (Equiv.prodComm ℕ ℕ) (by
-      intro z
-      simp [lowerTriangle, and_comm, and_left_comm, and_assoc])
-  rw [hswap, Finset.card_product_filter_lt]
-  simp
-
-theorem card_upperTriangle (s : ℕ) : (upperTriangle s).card = s.choose 2 := by
-  have h := Finset.card_product_filter_lt (s := Icc (s+2) (2*s+1))
-  have hc : (Icc (s+2) (2*s+1)).card = s := by simp; omega
-  simpa [upperTriangle, hc] using h
-
-theorem adjacent_choose_two (s : ℕ) : (s+1).choose 2 + s.choose 2 = s*s := by
-  induction s with
-  | zero => simp
-  | succ s ih =>
-    have ha : (s+2).choose 2 = (s+1).choose 2 + (s+1) := by
-      calc
-        (s+2).choose 2 = (s+1).choose 1 + (s+1).choose 2 := Nat.choose_succ_succ (s+1) 1
-        _ = (s+1).choose 2 + (s+1) := by rw [Nat.choose_one_right]; omega
-    have hb : (s+1).choose 2 = s.choose 2 + s := by
-      simpa [Nat.choose_one_right, Nat.succ_eq_add_one, Nat.add_comm] using
-        (Nat.choose_succ_succ s 1)
-    have : s+1+1 = s+2 := by omega
-    rw [this, ha]
-    nlinarith
-
-theorem card_twoTriangle (s : ℕ) : (twoTriangle s).card = s*s := by
-  rw [twoTriangle, card_union_of_disjoint (disjoint_triangles s), card_lowerTriangle,
-    card_upperTriangle, adjacent_choose_two]
-
 def triangleRelabel (s k : ℕ) : ℕ := if k ≤ s then s+1+k else k-s+1
 
 theorem triangleRelabel_injective_on (s : ℕ) :
@@ -1054,19 +837,6 @@ theorem twoTriangle_unisolvent (s : ℕ) (node : ℕ → ℝ)
     rw [← he₁, hp₁0]
     simp [mulRoot]
 
-theorem twoTriangle_evaluation_injective (s : ℕ) (node : ℕ → ℝ)
-    (hn : Set.InjOn node (Set.Icc 1 (2*s+1))) (p q : BiPoly)
-    (hp : BiBounded s s p) (hq : BiBounded s s q)
-    (he : ∀ a b, (a,b) ∈ twoTriangle s → biEval (node a) (node b) p = biEval (node a) (node b) q) :
-    p = q := by
-  apply sub_eq_zero.mp
-  apply twoTriangle_unisolvent s node hn (p-q)
-  · refine ⟨bounded_sub hp.1 hq.1, ?_⟩
-    intro a
-    exact bounded_sub (hp.2 a) (hq.2 a)
-  · intro a b hab
-    rw [map_sub, he a b hab, sub_self]
-
 end Zarankiewicz
 
 end
@@ -1104,22 +874,10 @@ theorem symmetric_space_membership (s : ℕ) (P : Poly4) :
       (∀ i, P.degreeOf i ≤ s - 2) ∧ swapFirstPair P = P ∧ swapSecondPair P = P := by
   simp [endpointSymmetricSpace, box4_membership, sub_eq_zero, and_assoc]
 
-theorem derivative_product {ι : Type*} [Fintype ι] [DecidableEq ι]
-    (node : ι → ℝ) (i : ι) :
-    Zarankiewicz.derivativeAtNode node i = ∏ j ∈ Finset.univ.erase i, (node i - node j) :=
-  Zarankiewicz.derivativeAtNode_eq_prod node i
-
 theorem weight_nonzero {ι : Type*} [Fintype ι] (node : ι → ℝ)
     (hn : Function.Injective node) (i : ι) : nodeWeight node i ≠ 0 := by
   classical
   exact inv_ne_zero (Zarankiewicz.derivativeAtNode_ne_zero node hn i)
-
-theorem interpolation_weights {ι : Type*} [Fintype ι] (node : ι → ℝ)
-    (hn : Function.Injective node) (A : Polynomial ℝ)
-    (hA : A.degree < (Fintype.card ι - 1 : ℕ)) :
-    (∑ i, A.eval (node i) / Zarankiewicz.derivativeAtNode node i) = 0 := by
-  classical
-  exact Zarankiewicz.node_polynomial_moment node hn A hA
 
 theorem omitted_node_weight {ι : Type*} [Fintype ι] [DecidableEq ι]
     (node : ι → ℝ) (hn : Function.Injective node) (i p : ι) (hip : i ≠ p) :
@@ -1838,52 +1596,6 @@ noncomputable section
 open MvPolynomial
 namespace Paper170
 
-/-- The three extra factors in the local test have the degree vector printed in the paper. -/
-theorem local_weight_degrees (i : Fin 4) :
-    ((X 1 - X 3) * (X 1 - X 2) * (X 3 - X 0) : Poly4).degreeOf i =
-      (![1, 2, 1, 2] : Fin 4 → ℕ) i := by
-  have h13 := (difference_prime 1 3 (by decide)).ne_zero
-  have h12 := (difference_prime 1 2 (by decide)).ne_zero
-  have h30 := (difference_prime 3 0 (by decide)).ne_zero
-  rw [degreeOf_mul_eq (mul_ne_zero h13 h12) h30, degreeOf_mul_eq h13 h12]
-  fin_cases i <;> norm_num [difference_degree, Fin.ext_iff,
-    show (1 : Fin 4) ≠ 3 by decide, show (1 : Fin 4) ≠ 2 by decide,
-    show (3 : Fin 4) ≠ 0 by decide]
-
-/-- Identifying any two variables leaves a polynomial ring in the other three. -/
-theorem difference_quotient_polynomial (i j : Fin 4) (hij : i ≠ j) :
-    Nonempty ((Poly4 ⧸ Ideal.span ({X i - X j} : Set Poly4)) ≃ₐ[ℝ]
-      MvPolynomial (Fin 3) ℝ) := by
-  classical
-  let collapse : Fin 4 → {k : Fin 4 // k ≠ i} := fun k =>
-    if h : k = i then ⟨j, hij.symm⟩ else ⟨k, h⟩
-  let φ : Poly4 →ₐ[ℝ] MvPolynomial {k : Fin 4 // k ≠ i} ℝ := rename collapse
-  let insert : MvPolynomial {k : Fin 4 // k ≠ i} ℝ →ₐ[ℝ] Poly4 := rename Subtype.val
-  have hs : Function.Surjective φ := by
-    apply rename_surjective
-    intro k
-    refine ⟨k.val, ?_⟩
-    simp [collapse, k.property]
-  have hk : RingHom.ker φ.toRingHom = Ideal.span ({X i - X j} : Set Poly4) := by
-    ext P
-    rw [RingHom.mem_ker, Ideal.mem_span_singleton]
-    change φ P = 0 ↔ (X i - X j : Poly4) ∣ P
-    constructor
-    · intro hp
-      have hx : ∀k, (X i - X j : Poly4) ∣ X k - (insert.comp φ) (X k) := by
-        intro k
-        by_cases hki : k = i
-        · subst k
-          simp [insert, φ, collapse]
-        · simp [insert, φ, collapse, hki]
-      have h := substitution_difference_dvd (X i - X j) (insert.comp φ) hx P
-      simpa [hp] using h
-    · rintro ⟨Q, rfl⟩
-      simp [φ, collapse, hij.symm]
-  exact ⟨(Ideal.quotientEquivAlgOfEq ℝ hk.symm).trans
-    ((Ideal.quotientKerAlgEquivOfSurjective hs).trans
-      (renameEquiv ℝ (finSuccAboveEquiv (p := i)).symm))⟩
-
 end Paper170
 
 end
@@ -2517,69 +2229,6 @@ noncomputable section
 open scoped BigOperators Classical
 namespace Paper170
 
-theorem weightedPairing_diagonal_invariant {ι : Type*} [Fintype ι]
-    (node : ι → ℝ) (K L : ι → ι → ℝ) (h : ∀p q, p≠q → K p q=L p q)
-    (A B : Poly2) : weightedPairing node K A B=weightedPairing node L A B := by
-  unfold weightedPairing
-  apply Finset.sum_congr rfl
-  intro p _
-  apply Finset.sum_congr rfl
-  intro q _
-  by_cases hpq : p=q
-  · subst q
-    simp
-  · rw [h p q hpq]
-
-theorem support_swap_mem {n : ℕ} (J : CrossingTensor n)
-    (hskew : ∀i p k q, J k q i p = -J i p k q)
-    (a : SupportCoord J) : (a.val.2,a.val.1)∈supportedPairs J := by
-  obtain ⟨h01,h23,h02,h03,h12,h13,hJ⟩ := (Finset.mem_filter.mp a.property).2
-  apply Finset.mem_filter.mpr
-  refine ⟨Finset.mem_univ _,h23,h01,h02.symm,h12.symm,h03.symm,h13.symm,?_⟩
-  rwa [hskew,neg_ne_zero]
-
-def supportEdgeSwap {n : ℕ} (J : CrossingTensor n)
-    (hskew : ∀i p k q, J k q i p = -J i p k q) (a : SupportCoord J) : SupportCoord J :=
-  ⟨(a.val.2,a.val.1),support_swap_mem J hskew a⟩
-
-theorem supportEdgeSwap_involutive {n : ℕ} (J : CrossingTensor n)
-    (hskew : ∀i p k q, J k q i p = -J i p k q) :
-    Function.Involutive (supportEdgeSwap J hskew) := fun _ => Subtype.ext rfl
-
-theorem supportEdgeSwap_ne {n : ℕ} (J : CrossingTensor n)
-    (hskew : ∀i p k q, J k q i p = -J i p k q) (a : SupportCoord J) :
-    supportEdgeSwap J hskew a ≠ a := by
-  intro he
-  have h02 := (Finset.mem_filter.mp a.property).2.2.2.1
-  exact h02 (congrArg (fun a : SupportCoord J => a.val.1.1) he).symm
-
-theorem supportDiagonal_swap {n : ℕ} (node : Fin n → ℝ) (J : CrossingTensor n)
-    (hskew : ∀i p k q, J k q i p = -J i p k q) (a : SupportCoord J) :
-    supportDiagonal node J (supportEdgeSwap J hskew a) = -supportDiagonal node J a := by
-  unfold supportDiagonal supportEdgeSwap
-  dsimp only
-  rw [hskew]
-  simp only [evalFour_fullDifference]
-  ring
-
-theorem supportBilinear_symmetric {n : ℕ} (node : Fin n → ℝ) (J : CrossingTensor n)
-    (x y : SupportCoord J → ℝ) : supportBilinear node J x y=supportBilinear node J y x := by
-  simp only [supportBilinear,Matrix.toBilin'_apply,Matrix.diagonal_apply,
-    mul_ite,ite_mul,mul_zero,zero_mul,Finset.sum_ite_eq,Finset.mem_univ,ite_true]
-  apply Finset.sum_congr rfl
-  intro a _
-  ring
-
-theorem supportDiagonal_swap_block {n : ℕ} (node : Fin n → ℝ) (J : CrossingTensor n)
-    (hskew : ∀i p k q, J k q i p = -J i p k q) (a : SupportCoord J) :
-    (Matrix.diagonal (supportDiagonal node J)).submatrix
-      ![a,supportEdgeSwap J hskew a] ![a,supportEdgeSwap J hskew a] =
-      Matrix.diagonal ![supportDiagonal node J a,-supportDiagonal node J a] := by
-  ext i j
-  fin_cases i <;> fin_cases j <;>
-    simp [Matrix.submatrix,Matrix.diagonal_apply,supportEdgeSwap_ne,
-      Ne.symm (supportEdgeSwap_ne J hskew a),supportDiagonal_swap]
-
 end Paper170
 
 end
@@ -2878,145 +2527,6 @@ noncomputable section
 open scoped Classical
 namespace Paper170
 
-def triangleMiddleEmbedding (s : ℕ) (hs : 2 ≤ s) (p : Fin (2*(s-1))) : Fin (2*s) :=
-  ⟨if p.val<s-1 then p.val else p.val+2, by split_ifs <;> omega⟩
-
-def triangleEndEmbedding (s : ℕ) (hs : 2 ≤ s) (p : Fin (2*(s-1))) : Fin (2*s) :=
-  ⟨p.val+1, by omega⟩
-
-theorem triangleMiddleEmbedding_strictMono (s : ℕ) (hs : 2 ≤ s) :
-    StrictMono (triangleMiddleEmbedding s hs) := by
-  intro p q hpq
-  change (if p.val<s-1 then p.val else p.val+2) <
-    (if q.val<s-1 then q.val else q.val+2)
-  change p.val<q.val at hpq
-  split_ifs <;> omega
-
-theorem triangleEndEmbedding_strictMono (s : ℕ) (hs : 2 ≤ s) :
-    StrictMono (triangleEndEmbedding s hs) := by
-  intro p q hpq
-  change p.val+1<q.val+1
-  exact Nat.add_lt_add_right hpq 1
-
-theorem triangleMiddleEmbedding_avoids (s : ℕ) (hs : 2 ≤ s) (p : Fin (2*(s-1))) :
-    (triangleMiddleEmbedding s hs p).val ≠ s-1 ∧
-      (triangleMiddleEmbedding s hs p).val ≠ s := by
-  dsimp [triangleMiddleEmbedding]
-  split_ifs <;> omega
-
-theorem triangleEndEmbedding_avoids (s : ℕ) (hs : 2 ≤ s) (p : Fin (2*(s-1))) :
-    (triangleEndEmbedding s hs p).val ≠ 0 ∧
-      (triangleEndEmbedding s hs p).val ≠ 2*s-1 := by
-  dsimp [triangleEndEmbedding]
-  omega
-
-theorem evenTriangle_delete_middle (s : ℕ) (hs : 2 ≤ s) (p q : Fin (2*(s-1))) :
-    (triangleMiddleEmbedding s hs p,triangleMiddleEmbedding s hs q)∈evenTriangle s ↔
-      (p,q)∈evenTriangle (s-1) := by
-  simp only [mem_evenTriangle,triangleMiddleEmbedding,Fin.lt_def]
-  split_ifs <;> omega
-
-theorem evenTriangle_delete_ends (s : ℕ) (hs : 2 ≤ s) (p q : Fin (2*(s-1))) :
-    (triangleEndEmbedding s hs p,triangleEndEmbedding s hs q)∈evenTriangle s ↔
-      (p,q)∈evenTriangle (s-1) := by
-  simp only [mem_evenTriangle,triangleEndEmbedding,Fin.lt_def]
-  omega
-
-theorem evenTriangle_middle_left_row (s : ℕ) (hs : 2 ≤ s) (q : Fin (2*s)) :
-    (⟨s-1,by omega⟩,q)∈evenTriangle s ↔ q.val<s-1 := by
-  simp only [mem_evenTriangle,Fin.lt_def]
-  omega
-
-theorem evenTriangle_middle_right_row (s : ℕ) (hs : 2 ≤ s) (q : Fin (2*s)) :
-    (⟨s,by omega⟩,q)∈evenTriangle s ↔ s<q.val := by
-  simp only [mem_evenTriangle,Fin.lt_def]
-  omega
-
-theorem evenTriangle_first_column (s : ℕ) (hs : 2 ≤ s) (p : Fin (2*s)) :
-    (p,⟨0,by omega⟩)∈evenTriangle s ↔ 0<p.val ∧ p.val<s := by
-  simp only [mem_evenTriangle,Fin.lt_def]
-  omega
-
-theorem evenTriangle_last_column (s : ℕ) (hs : 2 ≤ s) (p : Fin (2*s)) :
-    (p,⟨2*s-1,by omega⟩)∈evenTriangle s ↔ s ≤ p.val ∧ p.val<2*s-1 := by
-  simp only [mem_evenTriangle,Fin.lt_def]
-  omega
-
-theorem triangleMiddleEmbedding_range (s : ℕ) (hs : 2 ≤ s) (i : Fin (2*s)) :
-    (∃p, triangleMiddleEmbedding s hs p=i) ↔ i.val≠s-1 ∧ i.val≠s := by
-  constructor
-  · rintro ⟨p,rfl⟩
-    exact triangleMiddleEmbedding_avoids s hs p
-  · intro h
-    by_cases hi : i.val<s-1
-    · refine ⟨⟨i.val,by omega⟩,?_⟩
-      apply Fin.ext
-      simp [triangleMiddleEmbedding,hi]
-    · refine ⟨⟨i.val-2,by omega⟩,?_⟩
-      apply Fin.ext
-      simp only [triangleMiddleEmbedding]
-      split_ifs <;> omega
-
-theorem triangleEndEmbedding_range (s : ℕ) (hs : 2 ≤ s) (i : Fin (2*s)) :
-    (∃p, triangleEndEmbedding s hs p=i) ↔ i.val≠0 ∧ i.val≠2*s-1 := by
-  constructor
-  · rintro ⟨p,rfl⟩
-    exact triangleEndEmbedding_avoids s hs p
-  · intro h
-    refine ⟨⟨i.val-1,by omega⟩,?_⟩
-    apply Fin.ext
-    dsimp [triangleEndEmbedding]
-    omega
-
-theorem evenTriangle_middle_left_card (s : ℕ) (hs : 2 ≤ s) :
-    (Finset.univ.filter (fun q : Fin (2*s) => (⟨s-1,by omega⟩,q)∈evenTriangle s)).card=s-1 := by
-  have he : Finset.univ.filter (fun q : Fin (2*s) => (⟨s-1,by omega⟩,q)∈evenTriangle s)=
-      Finset.Iio (⟨s-1,by omega⟩ : Fin (2*s)) := by
-    ext q
-    simp only [Finset.mem_filter,Finset.mem_univ,true_and,Finset.mem_Iio,
-      evenTriangle_middle_left_row s hs,Fin.lt_def]
-  rw [he,Fin.card_Iio]
-
-theorem evenTriangle_middle_right_card (s : ℕ) (hs : 2 ≤ s) :
-    (Finset.univ.filter (fun q : Fin (2*s) => (⟨s,by omega⟩,q)∈evenTriangle s)).card=s-1 := by
-  have he : Finset.univ.filter (fun q : Fin (2*s) => (⟨s,by omega⟩,q)∈evenTriangle s)=
-      Finset.Ioi (⟨s,by omega⟩ : Fin (2*s)) := by
-    ext q
-    simp only [Finset.mem_filter,Finset.mem_univ,true_and,Finset.mem_Ioi,
-      evenTriangle_middle_right_row s hs,Fin.lt_def]
-  rw [he,Fin.card_Ioi]
-  dsimp
-  omega
-
-theorem evenTriangle_first_column_card (s : ℕ) (hs : 2 ≤ s) :
-    (Finset.univ.filter (fun p : Fin (2*s) => (p,⟨0,by omega⟩)∈evenTriangle s)).card=s-1 := by
-  have he : Finset.univ.filter (fun p : Fin (2*s) => (p,⟨0,by omega⟩)∈evenTriangle s)=
-      Finset.Ioo (⟨0,by omega⟩ : Fin (2*s)) ⟨s,by omega⟩ := by
-    ext p
-    simp only [Finset.mem_filter,Finset.mem_univ,true_and,Finset.mem_Ioo,
-      evenTriangle_first_column s hs,Fin.lt_def]
-  rw [he,Fin.card_Ioo]
-  simp
-
-theorem evenTriangle_last_column_card (s : ℕ) (hs : 2 ≤ s) :
-    (Finset.univ.filter (fun p : Fin (2*s) => (p,⟨2*s-1,by omega⟩)∈evenTriangle s)).card=s-1 := by
-  have he : Finset.univ.filter (fun p : Fin (2*s) => (p,⟨2*s-1,by omega⟩)∈evenTriangle s)=
-      Finset.Ico (⟨s,by omega⟩ : Fin (2*s)) ⟨2*s-1,by omega⟩ := by
-    ext p
-    simp only [Finset.mem_filter,Finset.mem_univ,true_and,Finset.mem_Ico,
-      evenTriangle_last_column s hs,Fin.le_def,Fin.lt_def]
-  rw [he,Fin.card_Ico]
-  dsimp
-  omega
-
-theorem evenTriangle_two : evenTriangle 2 = {((1 : Fin 4),0),(2,3)} := by
-  ext ⟨p,q⟩
-  fin_cases p <;> fin_cases q <;> decide
-
-theorem evenTriangle_two_distinct_coordinates (node : Fin 4 → ℝ)
-    (hn : Function.Injective node) : node 1≠node 2 ∧ node 0≠node 3 := by
-  constructor <;> exact hn.ne (by decide)
-
 end Paper170
 
 end
@@ -3029,112 +2539,6 @@ noncomputable section
 open PolynomialModule Zarankiewicz
 namespace Paper170
 
-theorem mem_rectangle_of_toBiPolynomial_bounded (a b : ℕ) (P : Poly2)
-    (hP : BiBounded (a+1) (b+1) (toBiPolynomial P)) : P∈rectangle a b := by
-  rw [rectangle_membership]
-  constructor
-  · rw [MvPolynomial.degreeOf_le_iff]
-    intro m hm
-    by_contra h
-    have hz := hP.1 (m 0) (by omega)
-    have hc : biCoeff (toBiPolynomial P) (m 0) (m 1)=0 := by
-      simp [biCoeff,hz]
-    rw [toBiPolynomial_coeff] at hc
-    have he : exponentPair.symm (m 0,m 1)=m := exponentPair.symm_apply_apply m
-    rw [he] at hc
-    exact (MvPolynomial.mem_support_iff.mp hm) hc
-  · rw [MvPolynomial.degreeOf_le_iff]
-    intro m hm
-    by_contra h
-    have hc := hP.2 (m 0) (m 1) (by omega)
-    change biCoeff (toBiPolynomial P) (m 0) (m 1)=0 at hc
-    rw [toBiPolynomial_coeff] at hc
-    have he : exponentPair.symm (m 0,m 1)=m := exponentPair.symm_apply_apply m
-    rw [he] at hc
-    exact (MvPolynomial.mem_support_iff.mp hm) hc
-
-theorem bi_factor_two_rows (r s : ℕ) (P : BiPoly)
-    (hP : BiBounded (r+2) s P) (a b : ℝ) (hab : a≠b)
-    (ha : eval a P=0) (hb : eval b P=0) :
-    ∃R : BiPoly, BiBounded r s R ∧ mulRoot a (mulRoot b R)=P := by
-  obtain ⟨Q,hQ,hQP⟩ := bi_factor_row (r+1) s P hP a ha
-  have hbQ : eval b Q=0 := by
-    rw [←hQP,eval_mulRoot] at hb
-    exact (smul_eq_zero.mp hb).resolve_left (sub_ne_zero.mpr hab.symm)
-  obtain ⟨R,hR,hRQ⟩ := bi_factor_row r s Q hQ b hbQ
-  exact ⟨R,hR,by rw [hRQ,hQP]⟩
-
-theorem evenTriangle_middle_rows_zero (s : ℕ) (hs : 2 ≤ s)
-    (node : Fin (2*s)→ℝ) (hn : Function.Injective node)
-    (P : BiPoly) (hP : BiBounded s (s-1) P)
-    (hv : ∀p q, (p,q)∈evenTriangle s → biEval (node p) (node q) P=0) :
-    eval (node ⟨s-1,by omega⟩) P=0 ∧ eval (node ⟨s,by omega⟩) P=0 := by
-  constructor
-  · let f : Fin (s-1)→Fin (2*s) := fun i => ⟨i.val,by omega⟩
-    apply eq_zero_of_node_roots (node ∘ f) (hn.comp (by
-      intro i j h
-      exact Fin.ext (show i.val=j.val from congrArg (fun x : Fin (2*s) => x.val) h))) Finset.univ
-    · simpa only [Finset.card_univ,Fintype.card_fin] using
-        bounded_eval_outer hP (node ⟨s-1,by omega⟩)
-    · intro i _
-      apply hv
-      rw [evenTriangle_middle_left_row s hs]
-      exact i.isLt
-  · let f : Fin (s-1)→Fin (2*s) := fun i => ⟨s+1+i.val,by omega⟩
-    apply eq_zero_of_node_roots (node ∘ f) (hn.comp (by
-      intro i j h
-      apply Fin.ext
-      have := congrArg Fin.val h
-      dsimp [f] at this
-      omega)) Finset.univ
-    · simpa only [Finset.card_univ,Fintype.card_fin] using
-        bounded_eval_outer hP (node ⟨s,by omega⟩)
-    · intro i _
-      apply hv
-      rw [evenTriangle_middle_right_row s hs]
-      dsimp [f]
-      omega
-
-theorem evenTriangle_end_columns_zero (s : ℕ) (hs : 2 ≤ s)
-    (node : Fin (2*s)→ℝ) (hn : Function.Injective node)
-    (P : BiPoly) (hP : BiBounded (s-1) s P)
-    (hv : ∀p q, (p,q)∈evenTriangle s → biEval (node p) (node q) P=0) :
-    eval (node ⟨0,by omega⟩) (swapBi P)=0 ∧
-      eval (node ⟨2*s-1,by omega⟩) (swapBi P)=0 := by
-  constructor
-  · let f : Fin (s-1)→Fin (2*s) := fun i => ⟨i.val+1,by omega⟩
-    apply eq_zero_of_node_roots (node ∘ f) (hn.comp (by
-      intro i j h
-      apply Fin.ext
-      have := congrArg Fin.val h
-      dsimp [f] at this
-      omega)) Finset.univ
-    · simpa only [Finset.card_univ,Fintype.card_fin] using
-        bounded_eval_outer (biBounded_swap hP) (node ⟨0,by omega⟩)
-    · intro i _
-      change biEval _ _ (swapBi P)=0
-      rw [biEval_swap]
-      apply hv
-      rw [evenTriangle_first_column s hs]
-      dsimp [f]
-      omega
-  · let f : Fin (s-1)→Fin (2*s) := fun i => ⟨s+i.val,by omega⟩
-    apply eq_zero_of_node_roots (node ∘ f) (hn.comp (by
-      intro i j h
-      apply Fin.ext
-      have := congrArg Fin.val h
-      dsimp [f] at this
-      omega)) Finset.univ
-    · simpa only [Finset.card_univ,Fintype.card_fin] using
-        bounded_eval_outer (biBounded_swap hP) (node ⟨2*s-1,by omega⟩)
-    · intro i _
-      change biEval _ _ (swapBi P)=0
-      rw [biEval_swap]
-      apply hv
-      rw [evenTriangle_last_column s hs]
-      dsimp [f]
-      omega
-
 end Paper170
 
 end
@@ -3145,113 +2549,6 @@ section
 noncomputable section
 open PolynomialModule Zarankiewicz MvPolynomial
 namespace Paper170
-
-theorem evalTwo_ext {P Q : Poly2} (h : ∀u v, evalTwo u v P=evalTwo u v Q) : P=Q := by
-  apply MvPolynomial.funext
-  intro t
-  have ht : t = ![t 0,t 1] := by ext i; fin_cases i <;> rfl
-  rw [ht]
-  exact h (t 0) (t 1)
-
-theorem evenTriangle_row_factorization (s : ℕ) (hs : 3 ≤ s)
-    (node : Fin (2*s)→ℝ) (hn : Function.Injective node)
-    (P : Poly2) (hP : P∈rectangle (s-1) (s-2))
-    (hv : ∀p q, (p,q)∈evenTriangle s → evalTwo (node p) (node q) P=0) :
-    ∃R : Poly2, R∈rectangle (s-3) (s-2) ∧
-      P=(X 0-C (node ⟨s-1,by omega⟩))*(X 0-C (node ⟨s,by omega⟩))*R ∧
-      ∀p q, (p,q)∈evenTriangle (s-1) →
-        evalTwo (node (triangleMiddleEmbedding s (by omega) p))
-          (node (triangleMiddleEmbedding s (by omega) q)) R=0 := by
-  have hB : BiBounded s (s-1) (toBiPolynomial P) := by
-    convert toBiPolynomial_bounded (s-1) (s-2) P hP using 1 <;> omega
-  have hV : ∀p q, (p,q)∈evenTriangle s →
-      biEval (node p) (node q) (toBiPolynomial P)=0 := by
-    simpa only [toBiPolynomial_eval] using hv
-  obtain ⟨hleft,hright⟩ := evenTriangle_middle_rows_zero s (by omega) node hn _ hB hV
-  obtain ⟨Q,hQ,hQP⟩ := bi_factor_two_rows (s-2) (s-1) (toBiPolynomial P)
-    (by convert hB using 1; omega) (node ⟨s-1,by omega⟩) (node ⟨s,by omega⟩)
-    (hn.ne (by intro h; have := congrArg Fin.val h; dsimp at this; omega)) hleft hright
-  let R := toBiPolynomial.symm Q
-  have hR : R∈rectangle (s-3) (s-2) := by
-    apply mem_rectangle_of_toBiPolynomial_bounded
-    dsimp [R]
-    rw [LinearEquiv.apply_symm_apply]
-    convert hQ using 1 <;> omega
-  have hf : P=(X 0-C (node ⟨s-1,by omega⟩))*(X 0-C (node ⟨s,by omega⟩))*R := by
-    apply evalTwo_ext
-    intro u v
-    rw [←toBiPolynomial_eval,hQP.symm,biEval_mulRoot,biEval_mulRoot]
-    have hQR : biEval u v Q=evalTwo u v R := by
-      rw [←toBiPolynomial_eval]
-      simp only [R,LinearEquiv.apply_symm_apply]
-    rw [hQR]
-    simp [evalTwo,mul_assoc]
-  refine ⟨R,hR,hf,?_⟩
-  intro p q hpq
-  have hzero := hv (triangleMiddleEmbedding s (by omega) p)
-    (triangleMiddleEmbedding s (by omega) q)
-    ((evenTriangle_delete_middle s (by omega) p q).mpr hpq)
-  rw [hf] at hzero
-  have ha := triangleMiddleEmbedding_avoids s (by omega) p
-  have h₁ : node (triangleMiddleEmbedding s (by omega) p)-node ⟨s-1,by omega⟩≠0 :=
-    sub_ne_zero.mpr (hn.ne (by intro h; exact ha.1 (congrArg Fin.val h)))
-  have h₂ : node (triangleMiddleEmbedding s (by omega) p)-node ⟨s,by omega⟩≠0 :=
-    sub_ne_zero.mpr (hn.ne (by intro h; exact ha.2 (congrArg Fin.val h)))
-  change (MvPolynomial.aeval _ _) = 0 at hzero
-  simp only [map_mul,map_sub,MvPolynomial.aeval_X,MvPolynomial.aeval_C,
-    Matrix.cons_val_zero,Algebra.algebraMap_self,RingHom.id_apply] at hzero
-  exact (mul_eq_zero.mp hzero).resolve_left (mul_ne_zero h₁ h₂)
-
-theorem evenTriangle_column_factorization (s : ℕ) (hs : 3 ≤ s)
-    (node : Fin (2*s)→ℝ) (hn : Function.Injective node)
-    (P : Poly2) (hP : P∈rectangle (s-2) (s-1))
-    (hv : ∀p q, (p,q)∈evenTriangle s → evalTwo (node p) (node q) P=0) :
-    ∃R : Poly2, R∈rectangle (s-2) (s-3) ∧
-      P=(X 1-C (node ⟨0,by omega⟩))*(X 1-C (node ⟨2*s-1,by omega⟩))*R ∧
-      ∀p q, (p,q)∈evenTriangle (s-1) →
-        evalTwo (node (triangleEndEmbedding s (by omega) p))
-          (node (triangleEndEmbedding s (by omega) q)) R=0 := by
-  have hB : BiBounded (s-1) s (toBiPolynomial P) := by
-    convert toBiPolynomial_bounded (s-2) (s-1) P hP using 1 <;> omega
-  have hV : ∀p q, (p,q)∈evenTriangle s →
-      biEval (node p) (node q) (toBiPolynomial P)=0 := by
-    simpa only [toBiPolynomial_eval] using hv
-  obtain ⟨hleft,hright⟩ := evenTriangle_end_columns_zero s (by omega) node hn _ hB hV
-  obtain ⟨Q,hQ,hQP⟩ := bi_factor_two_rows (s-2) (s-1) (swapBi (toBiPolynomial P))
-    (by convert biBounded_swap hB using 1; omega)
-    (node ⟨0,by omega⟩) (node ⟨2*s-1,by omega⟩)
-    (hn.ne (by intro h; have := congrArg Fin.val h; dsimp at this; omega)) hleft hright
-  let R := toBiPolynomial.symm (swapBi Q)
-  have hR : R∈rectangle (s-2) (s-3) := by
-    apply mem_rectangle_of_toBiPolynomial_bounded
-    dsimp [R]
-    rw [LinearEquiv.apply_symm_apply]
-    convert biBounded_swap hQ using 1 <;> omega
-  have hf : P=(X 1-C (node ⟨0,by omega⟩))*(X 1-C (node ⟨2*s-1,by omega⟩))*R := by
-    apply evalTwo_ext
-    intro u v
-    rw [←toBiPolynomial_eval,←biEval_swap (toBiPolynomial P),hQP.symm,
-      biEval_mulRoot,biEval_mulRoot]
-    have hQR : biEval v u Q=evalTwo u v R := by
-      rw [←toBiPolynomial_eval]
-      simp only [R,LinearEquiv.apply_symm_apply,biEval_swap]
-    rw [hQR]
-    simp [evalTwo,mul_assoc]
-  refine ⟨R,hR,hf,?_⟩
-  intro p q hpq
-  have hzero := hv (triangleEndEmbedding s (by omega) p)
-    (triangleEndEmbedding s (by omega) q)
-    ((evenTriangle_delete_ends s (by omega) p q).mpr hpq)
-  rw [hf] at hzero
-  have ha := triangleEndEmbedding_avoids s (by omega) q
-  have h₁ : node (triangleEndEmbedding s (by omega) q)-node ⟨0,by omega⟩≠0 :=
-    sub_ne_zero.mpr (hn.ne (by intro h; exact ha.1 (congrArg Fin.val h)))
-  have h₂ : node (triangleEndEmbedding s (by omega) q)-node ⟨2*s-1,by omega⟩≠0 :=
-    sub_ne_zero.mpr (hn.ne (by intro h; exact ha.2 (congrArg Fin.val h)))
-  change (MvPolynomial.aeval _ _) = 0 at hzero
-  simp only [map_mul,map_sub,MvPolynomial.aeval_X,MvPolynomial.aeval_C,
-    Matrix.cons_val_one,Matrix.cons_val_zero,Algebra.algebraMap_self,RingHom.id_apply] at hzero
-  exact (mul_eq_zero.mp hzero).resolve_left (mul_ne_zero h₁ h₂)
 
 end Paper170
 
