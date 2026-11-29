@@ -7,24 +7,17 @@ eight. In red there is just one candidate for the degree-eight center, and in bl
 
 open SimpleGraph Finset
 
-private def starForward : (Fin 4 ⊕ Fin 8) → (Fin 4 ⊕ Fin 8) → Prop
+private def sf : (Fin 4 ⊕ Fin 8) → (Fin 4 ⊕ Fin 8) → Bool
   | .inl i, .inr j => i = 0 ∨ j = 0
-  | _, _ => False
+  | _, _ => false
 
-private instance : DecidableRel starForward := by
-  intro x y
-  cases x <;> cases y <;> unfold starForward <;> infer_instance
-
-private def doubleStar : SimpleGraph (Fin 4 ⊕ Fin 8) := fromRel starForward
-
-private instance : DecidableRel doubleStar.Adj :=
-  inferInstanceAs (DecidableRel (fromRel starForward).Adj)
+private abbrev doubleStar : SimpleGraph (Fin 4 ⊕ Fin 8) := fromRel fun a b => sf a b
 
 private lemma star_first (j : Fin 8) : doubleStar.Adj (.inl 0) (.inr j) := by
-  simp [doubleStar, fromRel_adj, starForward]
+  simp [fromRel_adj, sf]
 
 private lemma star_second (i : Fin 4) : doubleStar.Adj (.inl i) (.inr 0) := by
-  simp [doubleStar, fromRel_adj, starForward]
+  simp [fromRel_adj, sf]
 
 private lemma doubleStar_isTree : doubleStar.IsTree := by
   rw [isTree_iff_connected_and_card]
@@ -40,16 +33,11 @@ private lemma doubleStar_isTree : doubleStar.IsTree := by
 -- Among 1 through 8 the only missing edges are the cross edges between 1 through 3
 -- and 4 through 6, plus the edge from 7 to 8. The two six-vertex sets 1 through 6
 -- and 9 through 14 are joined by a cycle that alternates between them.
-private def redForward (a b : Fin 15) : Prop :=
+private abbrev redForward (a b : Fin 15) : Prop :=
   a < b ∧ ((a = 0 ∧ b ≤ 8) ∨
     (1 ≤ a ∧ b ≤ 8 ∧ ¬ ((a ≤ 3 ∧ 4 ≤ b ∧ b ≤ 6) ∨ (a = 7 ∧ b = 8))) ∨
     9 ≤ a ∨
     (1 ≤ a ∧ a ≤ 6 ∧ 9 ≤ b ∧ (b.val - 9 = a.val - 1 ∨ b.val - 9 = a.val % 6)))
-
-private instance : DecidableRel redForward := by
-  intro a b
-  unfold redForward
-  infer_instance
 
 private def red : SimpleGraph (Fin 15) := fromRel redForward
 
@@ -87,8 +75,7 @@ theorem OMA.solution : type_of% @Erdos549.erdos_549 := by
   intro h
   have hramsey : diagonalGraphRamsey doubleStar = 15 :=
     h 4 (by decide) doubleStar doubleStar_isTree
-      (fun _ _ => by simp [doubleStar, fromRel_adj, starForward])
-      (fun _ _ => by simp [doubleStar, fromRel_adj, starForward])
+      (fun _ _ => by simp [fromRel_adj, sf]) (fun _ _ => by simp [fromRel_adj, sf])
   let S : Set ℕ := {n | ∀ C : SimpleGraph (Fin n), doubleStar.IsContained C ∨ doubleStar.IsContained Cᶜ}
   change sInf S = 15 at hramsey
   have hnonempty : S.Nonempty := by

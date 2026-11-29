@@ -1,77 +1,33 @@
 import OMAStatements.S_oeis_a190788
+import Mathlib
 
-open PowerSeries
+/-!
+Proof. S ^ 2 = R, and the generating function G satisfies D G = A + B S with polynomials A, B, D.
+Differentiating both identities and eliminating S and its derivative gives one first order linear
+equation T : p1 G' + p0 G = q with polynomial coefficients, namely the combination
+2 R B (D G)' - (2 R B' + B R') (D G - A - B S) + B^2 S (S^2)' - 2 B^2 S' (S^2 - R).
+The stated recurrence is the coefficient of X^(m + K) in a polynomial multiple of T (and of the
+derivatives of T when the coefficients of the recurrence have degree above one in n); where the
+multiplier is a rational function, its denominator is cancelled first.
+-/
 
-private theorem derivative_numeral (m : ℕ) [m.AtLeastTwo] :
-    derivative ℚ (no_index (OfNat.ofNat m : ℚ⟦X⟧)) = 0 := by
-  rw [← map_ofNat C m]
-  exact derivative_C
-
-private theorem coeff_X_derivative (G : ℚ⟦X⟧) (k : ℕ) :
-    coeff k (X * derivative ℚ G) = (k : ℚ) * coeff k G := by
-  cases k with
-  | zero => simp
-  | succ k =>
-    rw [coeff_succ_X_mul, coeff_derivative, mul_comm]
-    simp only [Nat.cast_add, Nat.cast_one]
-
-private theorem coeff_shift (f : ℚ⟦X⟧) (d k : ℕ) (h : k ≤ d) :
-    coeff d (X ^ k * f) = coeff (d - k) f := by
-  rw [coeff_X_pow_mul', if_pos h]
-
-private theorem ne_zero_of_const (f : ℚ⟦X⟧) (h : constantCoeff f ≠ 0) : f ≠ 0 := by
-  intro hf
-  apply h
-  rw [hf, map_zero]
-
-private theorem key (S G F : ℚ⟦X⟧) (hSq : S ^ 2 = 1 - 4 * X ^ 2)
-    (hG : G * ((X - 1) * S + X) = (X - 1) * S) (hF : F = X * derivative ℚ G) :
-    -C 1 * (X ^ 0 * F) +
-      C 3 * (X ^ 1 * F) +
-      C 6 * (X ^ 2 * F) -
-      C 24 * (X ^ 3 * F) +
-      C 4 * (X ^ 4 * F) +
-      C 44 * (X ^ 5 * F) -
-      C 48 * (X ^ 6 * F) +
-      C 16 * (X ^ 7 * F) +
-      C 1 * (X ^ 0 * G) -
-      C 2 * (X ^ 1 * G) -
-      C 2 * (X ^ 2 * G) +
-      C 4 * (X ^ 3 * G) +
-      C 4 * (X ^ 4 * G) +
-      C 8 * (X ^ 5 * G) -
-      C 32 * (X ^ 6 * G) +
-      C 16 * (X ^ 7 * G) =
-      C 1 * (X ^ 0 * 1) -
-      C 2 * (X ^ 1 * 1) -
-      C 3 * (X ^ 2 * 1) +
-      C 4 * (X ^ 3 * 1) +
-      C 4 * (X ^ 4 * 1) +
-      C 12 * (X ^ 5 * 1) -
-      C 32 * (X ^ 6 * 1) +
-      C 16 * (X ^ 7 * 1) := by
-  have hTwo : (2 : ℚ⟦X⟧) ≠ 0 := ne_zero_of_const _ (by rw [map_ofNat]; norm_num)
-  have hSd : 2 * S * derivative ℚ S = -(8 * X) := by
-    have hd := congrArg (fun f : ℚ⟦X⟧ => derivative ℚ f) hSq
-    simp [derivative_numeral, Derivation.leibniz, Derivation.leibniz_pow, smul_eq_mul, nsmul_eq_mul] at hd
-    linear_combination hd
-  have hODE : (1 - 4 * X ^ 2) * derivative ℚ S = -(4 * X * S) := by
-    apply mul_left_cancel₀ hTwo
-    linear_combination S * hSd - 2 * derivative ℚ S * hSq
-  have hY : (1 - 2 * X - 3 * X ^ 2 + 8 * X ^ 3 - 4 * X ^ 4) - (1 - 2 * X - 4 * X ^ 2 + 8 * X ^ 3 - 4 * X ^ 4) * G = X * (X - 1) * S := by
-    linear_combination (-((X - 1) * S - X)) * hG + (X - 1) ^ 2 * (G - 1) * hSq
-  have hYd := congrArg (fun f : ℚ⟦X⟧ => derivative ℚ f) hY
-  simp [derivative_numeral, Derivation.leibniz, Derivation.leibniz_pow, smul_eq_mul, nsmul_eq_mul] at hYd
-  simp only [map_ofNat, map_one]
-  linear_combination (-(X * (-1 + X + 4 * X ^ 2 - 4 * X ^ 3))) * hYd + (-1 + 2 * X + 8 * X ^ 2 - 12 * X ^ 3) * hY -
-    (X * (X - 1)) ^ 2 * hODE + ((-1 + X + 4 * X ^ 2 - 4 * X ^ 3) * (1 - 2 * X - 4 * X ^ 2 + 8 * X ^ 3 - 4 * X ^ 4)) * hF
-
+open PowerSeries in
 theorem OMA.solution : type_of% @OMA.S_oeis_a190788.main := by
-  intro S G hSq _ hG n hn
-  obtain ⟨k, rfl⟩ : ∃ k, n = k + 8 := ⟨n - 8, by omega⟩
-  have hc := congrArg (coeff (k + 8)) (key S G _ hSq hG rfl)
-  simp (disch := omega) only [map_add, map_sub, map_neg, neg_mul, coeff_C_mul, coeff_shift,
-    coeff_X_derivative, coeff_one, if_neg, mul_zero, add_zero, sub_zero, neg_zero] at hc
-  simp only [Nat.sub_zero, Nat.reduceSubDiff] at hc ⊢
-  push_cast at hc ⊢
-  linear_combination hc
+  intro S G hS _ h3 n hn
+  obtain ⟨m, rfl⟩ := Nat.exists_eq_add_of_le' hn
+  have e (k : ℕ) [k.AtLeastTwo] : (OfNat.ofNat k : ℚ⟦X⟧) = C (OfNat.ofNat k) := (map_ofNat C k).symm
+  have hG : (-1 + 2*X + 4*X^2 - 8*X^3 + 4*X^4)*G = -1 + 2*X + 3*X^2 - 8*X^3 + 4*X^4 + (-X + X^2)*S := by
+    linear_combination (S + X - X*S)*h3 + (-1 + G + 2*X - 2*X*G - X^2 + X^2*G)*hS
+  have t (i : ℕ) : coeff i (X * derivative ℚ G) = i * coeff i G := by
+    cases i <;> simp [coeff_derivative, mul_comm]
+  have h1 := congrArg (derivative ℚ) hS
+  have h2 := congrArg (derivative ℚ) hG
+  simp [e, Derivation.leibniz] at h1 h2
+  simp only [map_ofNat] at h1 h2
+  have T : (2*X - 6*X^2 - 12*X^3 + 48*X^4 - 8*X^5 - 88*X^6 + 96*X^7 - 32*X^8)*derivative ℚ G + (-2 + 4*X + 4*X^2 - 8*X^3 - 8*X^4 - 16*X^5 + 64*X^6 - 32*X^7)*G = -2 + 4*X + 6*X^2 - 8*X^3 - 8*X^4 - 24*X^5 + 64*X^6 - 32*X^7 := by
+    linear_combination (-2*X + 2*X^2 + 8*X^3 - 8*X^4)*h2 - (-2 + 4*X + 16*X^2 - 24*X^3)*hG + (X^2 - 2*X^3 + X^4)*S*h1 - (2*X^2 - 4*X^3 + 2*X^4)*derivative ℚ S*hS
+  have key : -2*(X*derivative ℚ G) + 6*(X*(X*derivative ℚ G)) + 12*(X^2*(X*derivative ℚ G)) - 48*(X^3*(X*derivative ℚ G)) + 8*(X^4*(X*derivative ℚ G)) + 88*(X^5*(X*derivative ℚ G)) - 96*(X^6*(X*derivative ℚ G)) + 32*(X^7*(X*derivative ℚ G)) + 2*G - 4*(X*G) - 4*(X^2*G) + 8*(X^3*G) + 8*(X^4*G) + 16*(X^5*G) - 64*(X^6*G) + 32*(X^7*G) = 2 - 4*X - 6*X^2 + 8*X^3 + 8*X^4 + 24*X^5 - 64*X^6 + 32*X^7 := by
+    linear_combination (-1)*T
+  have h := congrArg (coeff (m+8)) key
+  simp [e, coeff_C_mul, t, coeff_X_pow_mul'] at h ⊢
+  linear_combination h/(2)
