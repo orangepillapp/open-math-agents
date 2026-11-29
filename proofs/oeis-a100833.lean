@@ -1,5 +1,4 @@
 import OMAStatements.S_oeis_a100833
-import Mathlib
 
 /-!
 Proof of Israel's formula for A100833.
@@ -42,10 +41,7 @@ theorem fw_pos (n : ℕ) : 0 < fw n := by
   unfold fw
   split_ifs <;> omega
 
-theorem v_odd (a b : ℕ) : padicValNat 2 (2 ^ a * (2 * b + 1)) = a := by
-  rw [padicValNat.mul (by positivity) (by omega), padicValNat.prime_pow,
-    padicValNat.eq_zero_of_not_dvd (by omega)]
-  rfl
+theorem v_odd (a b : ℕ) : padicValNat 2 (2 ^ a * (2 * b + 1)) = a := by simp
 
 /-- Subtracting from a multiple of `2 ^ (a + 1)` a number of valuation `a`. -/
 theorem v_sub (a b y : ℕ) (hy : 2 ^ (a + 1) ∣ y) (hlt : 2 ^ a * (2 * b + 1) < y) :
@@ -54,10 +50,7 @@ theorem v_sub (a b y : ℕ) (hy : 2 ^ (a + 1) ∣ y) (hlt : 2 ^ a * (2 * b + 1) 
   have hP : 0 < 2 ^ a := by positivity
   rw [pow_succ, mul_assoc] at hlt ⊢
   have h1 : 2 * b + 1 < 2 * z := lt_of_mul_lt_mul_left hlt (Nat.zero_le _)
-  have h2 : 2 ^ a * (2 * z) - 2 ^ a * (2 * b + 1) = 2 ^ a * (2 * (z - b - 1) + 1) := by
-    rw [← Nat.mul_sub]
-    congr 1
-    omega
+  have h2 : 2 ^ a * (2 * z) - 2 ^ a * (2 * b + 1) = 2 ^ a * (2 * (z - b - 1) + 1) := by grind
   rw [h2, v_odd]
 
 theorem ruler (e L : ℕ) (he : 0 < e) (hL : e + 1 ≤ L) :
@@ -74,10 +67,7 @@ theorem ruler (e L : ℕ) (he : 0 < e) (hL : e + 1 ≤ L) :
   have hm1 : L ≤ P * j := by omega
   have hm2 : P * j + 1 ≤ L + e := by omega
   refine ⟨P * j, hm1, hm2, ?_⟩
-  have hjo : 2 * o' + 1 < j := by
-    by_contra hcon
-    have : P * j ≤ P * (2 * o' + 1) := Nat.mul_le_mul_left P (by omega)
-    omega
+  have hjo : 2 * o' + 1 < j := by nlinarith
   have hsub : P * j - e = P * (j - (2 * o' + 1)) := by rw [hek, ← Nat.mul_sub]
   rw [hsub, padicValNat.mul hP.ne' (by omega), padicValNat.mul hP.ne' (by omega), hPdef,
     padicValNat.prime_pow]
@@ -145,20 +135,15 @@ theorem bad (n c : ℕ) (hn : 1 ≤ n) (hc : 0 < c) (hcn : c < fw n) :
   have hcn' := hcn
   unfold fw at hcn'
   by_cases h31 : n % 3 = 1
-  · rw [if_pos h31] at hcn'
-    omega
+  · grind
   by_cases h32 : n % 3 = 2
   · rw [if_neg h31, if_pos h32] at hcn'
     obtain ⟨i, hi1, hi2, hne⟩ := h1 (n - 1) (by omega) (by omega)
     beta_reduce at hne
     have hn1 : fw (n - 1) = 1 := by unfold fw; rw [if_pos (by omega)]
     rcases (show i = n - 1 ∨ i = n by omega) with h | h
-    · rw [h, show n - 1 + n - (n - 1) = n by omega, if_neg (by omega : n - 1 ≠ n), if_pos rfl,
-        hn1] at hne
-      omega
-    · rw [h, show n - 1 + n - n = n - 1 by omega, if_neg (by omega : n - 1 ≠ n), if_pos rfl,
-        hn1] at hne
-      omega
+    · grind
+    · grind
   rw [if_neg h31, if_neg h32] at hcn'
   obtain ⟨M, rfl⟩ : ∃ M, n = 3 * M := ⟨n / 3, by omega⟩
   rw [Nat.mul_div_cancel_left M (by norm_num)] at hcn'
@@ -169,25 +154,16 @@ theorem bad (n c : ℕ) (hn : 1 ≤ n) (hc : 0 < c) (hcn : c < fw n) :
     obtain ⟨i, hi1, hi2, hne⟩ := h1 (3 * M - 2) (by omega) (by omega)
     beta_reduce at hne
     rcases (show i = 3 * M - 2 ∨ i = 3 * M - 1 ∨ i = 3 * M by omega) with h | h | h
-    · rw [h, show 3 * M - 2 + 3 * M - (3 * M - 2) = 3 * M by omega,
-        if_neg (by omega : 3 * M - 2 ≠ 3 * M), if_pos rfl, hfb] at hne
-      omega
-    · rw [h, show 3 * M - 2 + 3 * M - (3 * M - 1) = 3 * M - 1 by omega] at hne
-      exact hne rfl
-    · rw [h, show 3 * M - 2 + 3 * M - 3 * M = 3 * M - 2 by omega,
-        if_neg (by omega : 3 * M - 2 ≠ 3 * M), if_pos rfl, hfb] at hne
-      omega
+    · grind
+    · grind
+    · grind
   by_cases hc2 : c = 2
   · subst hc2
     obtain ⟨i, hi1, hi2, hne⟩ := h1 (3 * M - 1) (by omega) (by omega)
     beta_reduce at hne
     rcases (show i = 3 * M - 1 ∨ i = 3 * M by omega) with h | h
-    · rw [h, show 3 * M - 1 + 3 * M - (3 * M - 1) = 3 * M by omega,
-        if_neg (by omega : 3 * M - 1 ≠ 3 * M), if_pos rfl, hfa] at hne
-      omega
-    · rw [h, show 3 * M - 1 + 3 * M - 3 * M = 3 * M - 1 by omega,
-        if_neg (by omega : 3 * M - 1 ≠ 3 * M), if_pos rfl, hfa] at hne
-      omega
+    · grind
+    · grind
   -- c = 3 + j with j < v(M): a square of half length 3 * 2 ^ j
   obtain ⟨j, rfl⟩ : ∃ j, c = 3 + j := ⟨c - 3, by omega⟩
   have hj : j + 1 ≤ padicValNat 2 M := by omega
@@ -196,10 +172,7 @@ theorem bad (n c : ℕ) (hn : 1 ≤ n) (hc : 0 < c) (hcn : c < fw n) :
     (pow_dvd_pow 2 hj).trans pow_padicValNat_dvd
   obtain ⟨q, hq⟩ := hdvd
   have hP : 0 < 2 ^ j := by positivity
-  have hq0 : 1 ≤ q := by
-    rcases Nat.eq_zero_or_pos q with h | h
-    · rw [h, mul_zero] at hq; omega
-    · exact h
+  have hq0 : 1 ≤ q := by grind
   have hMP : 2 * 2 ^ j ≤ M := by
     rw [hq, pow_succ]
     calc 2 * 2 ^ j = 2 ^ j * 2 * 1 := by ring
@@ -221,9 +194,7 @@ theorem bad (n c : ℕ) (hn : 1 ≤ n) (hc : 0 < c) (hcn : c < fw n) :
     -- m = M - t with 0 < t < 2 ^ j
     obtain ⟨a, b, hb, ht⟩ := Nat.exists_eq_two_pow_mul_odd (n := M - m) (by omega)
     obtain ⟨b', rfl⟩ := hb
-    have hta : 2 ^ a < 2 ^ j := by
-      have : 2 ^ a ≤ 2 ^ a * (2 * b' + 1) := Nat.le_mul_of_pos_right _ (by omega)
-      omega
+    have hta : 2 ^ a < 2 ^ j := by grind
     have haj : a < j := (Nat.pow_lt_pow_iff_right (by norm_num)).1 hta
     have hdiv : 2 ^ (a + 1) ∣ M := (pow_dvd_pow 2 (by omega)).trans ⟨q, hq⟩
     have e1 : m = M - 2 ^ a * (2 * b' + 1) := by omega
@@ -232,15 +203,11 @@ theorem bad (n c : ℕ) (hn : 1 ≤ n) (hc : 0 < c) (hcn : c < fw n) :
       rw [← pow_add, ← pow_succ]
       congr 1
       omega
-    have e2 : m - 2 ^ j = M - 2 ^ a * (2 * (2 ^ (j - a - 1) + b') + 1) := by
-      have : 2 ^ a * (2 * (2 ^ (j - a - 1) + b') + 1) = 2 ^ j + 2 ^ a * (2 * b' + 1) := by
-        rw [hja]; ring
-      omega
+    have e2 : m - 2 ^ j = M - 2 ^ a * (2 * (2 ^ (j - a - 1) + b') + 1) := by grind
     have v2 : padicValNat 2 (m - 2 ^ j) = a := by
       rw [e2]
       apply v_sub a _ M hdiv
-      have : 2 ^ a * (2 * (2 ^ (j - a - 1) + b') + 1) = 2 ^ j + 2 ^ a * (2 * b' + 1) := by
-        rw [hja]; ring
+      have : 2 ^ a * (2 * (2 ^ (j - a - 1) + b') + 1) = 2 ^ j + 2 ^ a * (2 * b' + 1) := by omega
       omega
     omega
   · exact hne (fw_eq _ _ (by omega) hi3)
@@ -256,8 +223,8 @@ theorem main_eq (n : ℕ) (hn : 0 < n) : a n = fw n := by
       simp only [Set.mem_ofPred_eq]
       refine and_congr Iff.rfl (allowed_congr _ _ n fun i hi1 hi2 => ?_)
       by_cases hin : i = n
-      · rw [dif_neg (by omega), if_pos hin]
-      · rw [dif_pos (by omega), if_neg hin, ih i (by omega) (by omega)]
+      · grind
+      · grind
     rw [hset]
     have hmem : fw n ∈ {c : ℕ | 0 < c ∧ AllowedEnd (fun i => if i = n then c else fw i) n} := by
       refine ⟨fw_pos n, (allowed_congr _ _ n fun i _ _ => ?_).2 (good n)⟩

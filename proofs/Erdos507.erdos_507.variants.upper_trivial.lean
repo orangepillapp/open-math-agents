@@ -41,16 +41,12 @@ theorem OMA.solution : type_of% @Erdos507.erdos_507.variants.upper_trivial := by
     csInf_le ⟨0, by rintro _ ⟨_, _, _, rfl⟩; exact abs_nonneg _⟩ ⟨p, p.injective, fun i => (hpF i).1, rfl⟩
   refine hmin.trans ?_
   rw [EuclideanGeometry.triangle_area_eq_det, Matrix.det_fin_three]
-  have h (i j l : Fin 3) : |(p i 0 - p j 0) * p l 1| ≤ 2 / k := by
-    simpa [abs_mul] using mul_le_mul (hx i j) (hcoord _ (hpF l).1 1) (abs_nonneg _) (by positivity)
-  calc
-    _ = |(p 0 0 - p 2 0) * p 1 1 + (p 1 0 - p 0 0) * p 2 1 +
-        (p 2 0 - p 1 0) * p 0 1| / 2 := by rw [abs_div, abs_two]; congr 2; simp; ring
-    _ ≤ (2 / k + 2 / k + 2 / k) / 2 := by
-      apply div_le_div_of_nonneg_right _ (by norm_num)
-      exact (abs_add_le _ _).trans (add_le_add
-        ((abs_add_le _ _).trans (add_le_add (h 0 2 1) (h 1 0 2))) (h 2 1 0))
-    _ = 3 / k := by ring
-    _ ≤ _ := by
-      rw [mul_one_div, div_le_div_iff₀ hk (by exact_mod_cast (show 0 < n by omega))]
-      exact_mod_cast (show 3 * n ≤ 12 * k by omega)
+  simp
+  have h (i j l : Fin 3) := abs_le.1 ((abs_mul _ _).trans_le ((mul_le_mul (hx i j)
+    (hcoord _ (hpF l).1 1) (abs_nonneg _) (by positivity)).trans_eq (mul_one _)))
+  have : 2 / (k : ℝ) * 3 ≤ 2 * (12 * (n : ℝ)⁻¹) := by
+    field_simp
+    exact_mod_cast (show 3 * n ≤ k * 12 by omega)
+  rw [abs_le]
+  obtain ⟨⟨a, b⟩, ⟨c, d⟩, e, f⟩ : _ ∧ _ ∧ _ := ⟨h 0 2 1, h 1 0 2, h 2 1 0⟩
+  and_intros <;> linarith

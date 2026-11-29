@@ -20,7 +20,7 @@ private def cbrtSearch (m lo hi : ℕ) : ℕ → ℕ
   | 0 => lo
   | fuel + 1 =>
     let mid := (lo + hi + 1) / 2
-    if mid * mid * mid ≤ m then cbrtSearch m mid hi fuel
+    if mid ^ 3 ≤ m then cbrtSearch m mid hi fuel
     else cbrtSearch m lo (mid - 1) fuel
 
 private def notCubeLt (rem y3 : ℕ) : Bool :=
@@ -31,7 +31,7 @@ private def notCubeLt (rem y3 : ℕ) : Bool :=
     else
       let c := cbrtSearch rem 0 127 7
       let c1 := c + 1
-      decide (c * c * c < rem ∧ rem < c1 * c1 * c1)
+      decide (c ^ 3 < rem ∧ rem < c1 ^ 3)
 
 private lemma cube_mod_nine (x : ℕ) : x ^ 3 % 9 = 0 ∨ x ^ 3 % 9 = 1 ∨ x ^ 3 % 9 = 8 := by
   have h : x ^ 3 % 9 = (x % 9) ^ 3 % 9 := by rw [Nat.pow_mod]
@@ -41,17 +41,16 @@ private lemma cube_mod_nine (x : ℕ) : x ^ 3 % 9 = 0 ∨ x ^ 3 % 9 = 1 ∨ x ^ 
   interval_cases r <;> decide
 
 private lemma notCubeLt_sound {rem y x : ℕ} (hxpos : 0 < x) (hxy : x < y)
-    (hok : notCubeLt rem (y * y * y) = true) : x ^ 3 ≠ rem := by
+    (hok : notCubeLt rem (y ^ 3) = true) : x ^ 3 ≠ rem := by
   intro heq
   unfold notCubeLt at hok
   by_cases h0 : rem = 0
   · have : 0 < x ^ 3 := pow_pos hxpos 3
     omega
-  by_cases hge : y * y * y ≤ rem
+  by_cases hge : y ^ 3 ≤ rem
   · have hlt : x ^ 3 < y ^ 3 := Nat.pow_lt_pow_left hxy (by decide)
-    have hy3 : y ^ 3 = y * y * y := by ring
     omega
-  have hcond1 : (rem == 0 || y * y * y ≤ rem) = false := by
+  have hcond1 : (rem == 0 || y ^ 3 ≤ rem) = false := by
     simp [h0, hge]
   rw [hcond1] at hok
   simp only [Bool.false_eq_true, ↓reduceIte] at hok
@@ -63,12 +62,8 @@ private lemma notCubeLt_sound {rem y x : ℕ} (hxpos : 0 < x) (hxy : x < y)
   simp only [Bool.false_eq_true, ↓reduceIte] at hok
   have hlt := of_decide_eq_true hok
   set c := cbrtSearch rem 0 127 7
-  have hxc : c ^ 3 < x ^ 3 := by
-    have : c ^ 3 = c * c * c := by ring
-    omega
-  have hxc1 : x ^ 3 < (c + 1) ^ 3 := by
-    have : (c + 1) ^ 3 = (c + 1) * (c + 1) * (c + 1) := by ring
-    omega
+  have hxc : c ^ 3 < x ^ 3 := by omega
+  have hxc1 : x ^ 3 < (c + 1) ^ 3 := by omega
   have h1 : c < x := by
     by_contra hle
     have : x ^ 3 ≤ c ^ 3 := Nat.pow_le_pow_left (by omega) 3
@@ -82,7 +77,7 @@ private lemma notCubeLt_sound {rem y x : ℕ} (hxpos : 0 < x) (hxy : x < y)
 private def checkY (remWZ : ℕ) : ℕ → Bool
   | 0 => true
   | y + 1 =>
-    let y3 := (y + 1) * (y + 1) * (y + 1)
+    let y3 := (y + 1) ^ 3
     if y3 * 2 < remWZ then true
     else
       (if y3 ≤ remWZ then notCubeLt (remWZ - y3) y3 else true) && checkY remWZ y
@@ -98,17 +93,15 @@ private lemma checkY_sound (remWZ : ℕ) : ∀ hi : ℕ, checkY remWZ hi = true 
     intro hok x y hx hxy hy
     unfold checkY at hok
     dsimp only at hok
-    by_cases hlow : (hi + 1) * (hi + 1) * (hi + 1) * 2 < remWZ
+    by_cases hlow : (hi + 1) ^ 3 * 2 < remWZ
     · intro heq
       have hxy3 : x ^ 3 < y ^ 3 := Nat.pow_lt_pow_left hxy (by decide)
       have hyhi : y ^ 3 ≤ (hi + 1) ^ 3 := Nat.pow_le_pow_left hy 3
-      have hhi3 : (hi + 1) ^ 3 = (hi + 1) * (hi + 1) * (hi + 1) := by ring
       omega
     · rw [if_neg hlow, Bool.and_eq_true] at hok
       rcases eq_or_lt_of_le hy with rfl | hlt
       · intro heq
-        have hy3 : (hi + 1) ^ 3 = (hi + 1) * (hi + 1) * (hi + 1) := by ring
-        have hle : (hi + 1) * (hi + 1) * (hi + 1) ≤ remWZ := by omega
+        have hle : (hi + 1) ^ 3 ≤ remWZ := by omega
         have hok1 := hok.1
         rw [if_pos hle] at hok1
         exact notCubeLt_sound hx hxy hok1 (by omega)
@@ -117,7 +110,7 @@ private lemma checkY_sound (remWZ : ℕ) : ∀ hi : ℕ, checkY remWZ hi = true 
 private def checkZ (remW : ℕ) : ℕ → Bool
   | 0 => true
   | z + 1 =>
-    let z3 := (z + 1) * (z + 1) * (z + 1)
+    let z3 := (z + 1) ^ 3
     if z3 * 3 < remW then true
     else
       (if z3 ≤ remW then checkY (remW - z3) z else true) && checkZ remW z
@@ -133,28 +126,26 @@ private lemma checkZ_sound (remW : ℕ) : ∀ hi : ℕ, checkZ remW hi = true �
     intro hok x y z hx hxy hyz hz
     unfold checkZ at hok
     dsimp only at hok
-    by_cases hlow : (hi + 1) * (hi + 1) * (hi + 1) * 3 < remW
+    by_cases hlow : (hi + 1) ^ 3 * 3 < remW
     · intro heq
       have hxz : x ^ 3 < z ^ 3 := Nat.pow_lt_pow_left (by omega) (by decide)
       have hyz3 : y ^ 3 < z ^ 3 := Nat.pow_lt_pow_left hyz (by decide)
       have hzhi : z ^ 3 ≤ (hi + 1) ^ 3 := Nat.pow_le_pow_left hz 3
-      have hhi3 : (hi + 1) ^ 3 = (hi + 1) * (hi + 1) * (hi + 1) := by ring
       omega
     · rw [if_neg hlow, Bool.and_eq_true] at hok
       rcases eq_or_lt_of_le hz with rfl | hlt
       · intro heq
-        have hz3 : (hi + 1) ^ 3 = (hi + 1) * (hi + 1) * (hi + 1) := by ring
-        have hle : (hi + 1) * (hi + 1) * (hi + 1) ≤ remW := by omega
+        have hle : (hi + 1) ^ 3 ≤ remW := by omega
         have hok1 := hok.1
         rw [if_pos hle] at hok1
-        exact checkY_sound (remW - (hi + 1) * (hi + 1) * (hi + 1)) hi hok1 x y hx hxy
+        exact checkY_sound (remW - (hi + 1) ^ 3) hi hok1 x y hx hxy
           (by omega) (by omega)
       · exact ih hok.2 x y z hx hxy hyz (by omega)
 
 private def checkW : ℕ → Bool
   | 0 => true
   | w + 1 =>
-    let w3 := (w + 1) * (w + 1) * (w + 1)
+    let w3 := (w + 1) ^ 3
     if w3 * 4 < target then true
     else
       (if w3 ≤ target then checkZ (target - w3) w else true) && checkW w
@@ -171,22 +162,20 @@ private lemma checkW_sound : ∀ hi : ℕ, checkW hi = true →
     intro hok x y z w hx hxy hyz hzw hw
     unfold checkW at hok
     dsimp only at hok
-    by_cases hlow : (hi + 1) * (hi + 1) * (hi + 1) * 4 < target
+    by_cases hlow : (hi + 1) ^ 3 * 4 < target
     · intro heq
       have hxw : x ^ 3 < w ^ 3 := Nat.pow_lt_pow_left (by omega) (by decide)
       have hyw : y ^ 3 < w ^ 3 := Nat.pow_lt_pow_left (by omega) (by decide)
       have hzw3 : z ^ 3 < w ^ 3 := Nat.pow_lt_pow_left hzw (by decide)
       have hwhi : w ^ 3 ≤ (hi + 1) ^ 3 := Nat.pow_le_pow_left hw 3
-      have hhi3 : (hi + 1) ^ 3 = (hi + 1) * (hi + 1) * (hi + 1) := by ring
       omega
     · rw [if_neg hlow, Bool.and_eq_true] at hok
       rcases eq_or_lt_of_le hw with rfl | hlt
       · intro heq
-        have hw3 : (hi + 1) ^ 3 = (hi + 1) * (hi + 1) * (hi + 1) := by ring
-        have hle : (hi + 1) * (hi + 1) * (hi + 1) ≤ target := by omega
+        have hle : (hi + 1) ^ 3 ≤ target := by omega
         have hok1 := hok.1
         rw [if_pos hle] at hok1
-        exact checkZ_sound (target - (hi + 1) * (hi + 1) * (hi + 1)) hi hok1 x y z hx hxy hyz
+        exact checkZ_sound (target - (hi + 1) ^ 3) hi hok1 x y z hx hxy hyz
           (by omega) (by omega)
       · exact ih hok.2 x y z w hx hxy hyz hzw (by omega)
 

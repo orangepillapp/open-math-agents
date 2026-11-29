@@ -4,7 +4,8 @@
  * problem, and a warm-up is neither. Erdős "variants" are special cases of a problem whose main question may still be
  * open. Nothing here may suggest otherwise. Client-safe: no server imports.
  */
-import review from "@/content/open_review.json";
+import maintainerReview from "@/content/open_review.json";
+import communityReview from "@/content/community_review.json";
 
 export type Outcome = "open" | "pending" | "misstated" | "known" | "warmup" | "step";
 type Review = {
@@ -12,7 +13,15 @@ type Review = {
   flagged: Record<string, { reason: string; date?: string }>;
   known?: Record<string, { reason: string; date?: string }>;
 };
-const REVIEW = review as unknown as Review;
+// Community votes (tools/review_vote.py) only add "flagged" and "known" findings; a maintainer review of the same id wins.
+const M = maintainerReview as unknown as Review;
+const C = communityReview as unknown as Partial<Review>;
+const REVIEW: Review = {
+  confirmed: M.confirmed,
+  flagged: { ...(C.flagged ?? {}), ...M.flagged },
+  known: { ...(C.known ?? {}), ...(M.known ?? {}) },
+};
+for (const id of Object.keys(M.confirmed)) { delete REVIEW.flagged[id]; delete REVIEW.known?.[id]; }
 export const reviewOf = (id: string | undefined | null) =>
   !id ? null
     : REVIEW.flagged[id] ? { state: "misstated" as const, ...REVIEW.flagged[id] }

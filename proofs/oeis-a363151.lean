@@ -16,14 +16,13 @@ private theorem integral_mul {r : ℕ} [Fact r.Prime] {x y : ℚ}
     (hx : IntegralAt r x) (hy : IntegralAt r y) : IntegralAt r (x*y) :=
   ((Rat.padicValuation r).map_mul x y).trans_le (mul_le_one' hx hy)
 
+private theorem den_one_div (s : ℕ) : (1 / (s:ℚ)).den ∣ s := by
+  rw [one_div, Rat.inv_natCast_den]
+  split_ifs <;> simp
+
 private theorem integral_one_div {r s : ℕ} [Fact r.Prime]
-    (hrs : ¬ r ∣ s) : IntegralAt r (1 / (s:ℚ)) := by
-  apply Rat.padicValuation_le_one_iff.mpr
-  intro hd
-  apply hrs
-  refine hd.trans ?_
-  rw [show (1:ℚ) / (s:ℚ) = Rat.divInt 1 s by rw [Rat.divInt_eq_div]; norm_num]
-  exact Int.natCast_dvd_natCast.mp (Rat.den_dvd _ _)
+    (hrs : ¬ r ∣ s) : IntegralAt r (1 / (s:ℚ)) :=
+  Rat.padicValuation_le_one_iff.mpr fun hd => hrs (hd.trans (den_one_div s))
 
 private theorem integral_mul_bernoulli (r j : ℕ) [Fact r.Prime] : IntegralAt r ((r:ℚ) * bernoulli j) := by
   obtain he | ho := Nat.even_or_odd j
@@ -74,15 +73,9 @@ private theorem denominator_dvd_scale {x : ℚ} {r : ℕ} (hr0 : r ≠ 0) :
     push_cast
     have hr0' : (r : ℚ) ≠ 0 := by exact_mod_cast hr0
     field_simp
-  have hfrac : (1 / ((r ^ 2 : ℕ) : ℚ)).den ∣ r ^ 2 := by
-    rw [show (1 : ℚ) / ((r ^ 2 : ℕ) : ℚ) = Rat.divInt 1 (r ^ 2 : ℕ) by
-      rw [Rat.divInt_eq_div]; norm_num]
-    exact Int.natCast_dvd_natCast.mp (Rat.den_dvd _ _)
-  let y := (r : ℚ) ^ 2 * x
-  have hd := Rat.mul_den_dvd (1 / ((r ^ 2 : ℕ) : ℚ)) y
-  have hxy : x = (1 / ((r ^ 2 : ℕ) : ℚ)) * y := h
-  rw [← hxy] at hd
-  exact hd.trans (Nat.mul_dvd_mul_right hfrac _)
+  have hd := Rat.mul_den_dvd (1 / ((r ^ 2 : ℕ) : ℚ)) ((r : ℚ) ^ 2 * x)
+  rw [← h] at hd
+  exact hd.trans (Nat.mul_dvd_mul_right (den_one_div _) _)
 
 theorem main (n r : ℕ) (hr : Nat.Prime r) : ¬ r ^ 3 ∣ a n := by
   let : Fact r.Prime := ⟨hr⟩

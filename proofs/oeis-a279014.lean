@@ -515,85 +515,8 @@ noncomputable def Mv (n : ℕ) : ℚ := (3 * (n : ℚ) ^ 2 - 62 * (n : ℚ)) * a
       + (417 * (n : ℚ) ^ 2 - 2570 * (n : ℚ) + 3551) * a (n - 3)
       + (108 * (n : ℚ) ^ 2 - 614 * (n : ℚ) + 826) * a (n - 4)
 
-theorem base5 : Mv 5 = 0 := by
-  unfold Mv
-  norm_num [ha0, ha1, ha2, ha3, ha4, ha5, ha6, ha7, ha8, ha9, ha10, ha11, ha12, ha13, ha14, ha15, ha16, ha17, ha18, ha19, ha20, ha21, ha22, ha23, ha24]
-
-theorem base6 : Mv 6 = 0 := by
-  unfold Mv
-  norm_num [ha0, ha1, ha2, ha3, ha4, ha5, ha6, ha7, ha8, ha9, ha10, ha11, ha12, ha13, ha14, ha15, ha16, ha17, ha18, ha19, ha20, ha21, ha22, ha23, ha24]
-
-theorem base7 : Mv 7 = 0 := by
-  unfold Mv
-  norm_num [ha0, ha1, ha2, ha3, ha4, ha5, ha6, ha7, ha8, ha9, ha10, ha11, ha12, ha13, ha14, ha15, ha16, ha17, ha18, ha19, ha20, ha21, ha22, ha23, ha24]
-
-theorem base8 : Mv 8 = 0 := by
-  unfold Mv
-  norm_num [ha0, ha1, ha2, ha3, ha4, ha5, ha6, ha7, ha8, ha9, ha10, ha11, ha12, ha13, ha14, ha15, ha16, ha17, ha18, ha19, ha20, ha21, ha22, ha23, ha24]
-
-theorem base9 : Mv 9 = 0 := by
-  unfold Mv
-  norm_num [ha0, ha1, ha2, ha3, ha4, ha5, ha6, ha7, ha8, ha9, ha10, ha11, ha12, ha13, ha14, ha15, ha16, ha17, ha18, ha19, ha20, ha21, ha22, ha23, ha24]
-
-theorem base10 : Mv 10 = 0 := by
-  unfold Mv
-  norm_num [ha0, ha1, ha2, ha3, ha4, ha5, ha6, ha7, ha8, ha9, ha10, ha11, ha12, ha13, ha14, ha15, ha16, ha17, ha18, ha19, ha20, ha21, ha22, ha23, ha24]
-
-theorem base11 : Mv 11 = 0 := by
-  unfold Mv
-  norm_num [ha0, ha1, ha2, ha3, ha4, ha5, ha6, ha7, ha8, ha9, ha10, ha11, ha12, ha13, ha14, ha15, ha16, ha17, ha18, ha19, ha20, ha21, ha22, ha23, ha24]
-
-theorem base12 : Mv 12 = 0 := by
-  unfold Mv
-  norm_num [ha0, ha1, ha2, ha3, ha4, ha5, ha6, ha7, ha8, ha9, ha10, ha11, ha12, ha13, ha14, ha15, ha16, ha17, ha18, ha19, ha20, ha21, ha22, ha23, ha24]
-
-theorem base13 : Mv 13 = 0 := by
-  unfold Mv
-  norm_num [ha0, ha1, ha2, ha3, ha4, ha5, ha6, ha7, ha8, ha9, ha10, ha11, ha12, ha13, ha14, ha15, ha16, ha17, ha18, ha19, ha20, ha21, ha22, ha23, ha24]
-
-theorem base14 : Mv 14 = 0 := by
-  unfold Mv
-  norm_num [ha0, ha1, ha2, ha3, ha4, ha5, ha6, ha7, ha8, ha9, ha10, ha11, ha12, ha13, ha14, ha15, ha16, ha17, ha18, ha19, ha20, ha21, ha22, ha23, ha24]
-
-theorem base15 : Mv 15 = 0 := by
-  unfold Mv
-  norm_num [ha0, ha1, ha2, ha3, ha4, ha5, ha6, ha7, ha8, ha9, ha10, ha11, ha12, ha13, ha14, ha15, ha16, ha17, ha18, ha19, ha20, ha21, ha22, ha23, ha24]
-
-theorem base16 : Mv 16 = 0 := by
-  unfold Mv
-  norm_num [ha0, ha1, ha2, ha3, ha4, ha5, ha6, ha7, ha8, ha9, ha10, ha11, ha12, ha13, ha14, ha15, ha16, ha17, ha18, ha19, ha20, ha21, ha22, ha23, ha24]
-
-theorem base17 : Mv 17 = 0 := by
-  unfold Mv
-  norm_num [ha0, ha1, ha2, ha3, ha4, ha5, ha6, ha7, ha8, ha9, ha10, ha11, ha12, ha13, ha14, ha15, ha16, ha17, ha18, ha19, ha20, ha21, ha22, ha23, ha24]
-
-theorem base18 : Mv 18 = 0 := by
-  unfold Mv
-  norm_num [ha0, ha1, ha2, ha3, ha4, ha5, ha6, ha7, ha8, ha9, ha10, ha11, ha12, ha13, ha14, ha15, ha16, ha17, ha18, ha19, ha20, ha21, ha22, ha23, ha24]
-
-theorem base19 : Mv 19 = 0 := by
-  unfold Mv
-  norm_num [ha0, ha1, ha2, ha3, ha4, ha5, ha6, ha7, ha8, ha9, ha10, ha11, ha12, ha13, ha14, ha15, ha16, ha17, ha18, ha19, ha20, ha21, ha22, ha23, ha24]
-
-theorem base20 : Mv 20 = 0 := by
-  unfold Mv
-  norm_num [ha0, ha1, ha2, ha3, ha4, ha5, ha6, ha7, ha8, ha9, ha10, ha11, ha12, ha13, ha14, ha15, ha16, ha17, ha18, ha19, ha20, ha21, ha22, ha23, ha24]
-
-theorem base21 : Mv 21 = 0 := by
-  unfold Mv
-  norm_num [ha0, ha1, ha2, ha3, ha4, ha5, ha6, ha7, ha8, ha9, ha10, ha11, ha12, ha13, ha14, ha15, ha16, ha17, ha18, ha19, ha20, ha21, ha22, ha23, ha24]
-
-theorem base22 : Mv 22 = 0 := by
-  unfold Mv
-  norm_num [ha0, ha1, ha2, ha3, ha4, ha5, ha6, ha7, ha8, ha9, ha10, ha11, ha12, ha13, ha14, ha15, ha16, ha17, ha18, ha19, ha20, ha21, ha22, ha23, ha24]
-
-theorem base23 : Mv 23 = 0 := by
-  unfold Mv
-  norm_num [ha0, ha1, ha2, ha3, ha4, ha5, ha6, ha7, ha8, ha9, ha10, ha11, ha12, ha13, ha14, ha15, ha16, ha17, ha18, ha19, ha20, ha21, ha22, ha23, ha24]
-
-theorem base24 : Mv 24 = 0 := by
-  unfold Mv
-  norm_num [ha0, ha1, ha2, ha3, ha4, ha5, ha6, ha7, ha8, ha9, ha10, ha11, ha12, ha13, ha14, ha15, ha16, ha17, ha18, ha19, ha20, ha21, ha22, ha23, ha24]
+theorem baseall (n : ℕ) (h5 : 5 ≤ n) (h25 : n < 25) : Mv n = 0 := by
+  interval_cases n <;> (unfold Mv; norm_num [ha0, ha1, ha2, ha3, ha4, ha5, ha6, ha7, ha8, ha9, ha10, ha11, ha12, ha13, ha14, ha15, ha16, ha17, ha18, ha19, ha20, ha21, ha22, ha23, ha24])
 
 theorem certQ (k : ℕ) : ((13888 / 117 : ℚ) + (-16 / 3 : ℚ) * ((k : ℚ) + 24) ^ 1) * Mv (k + 24) + ((-3628 / 117 : ℚ) + (4 / 3 : ℚ) * ((k : ℚ) + 24) ^ 1) * Mv (k + 25) = 0 := by
   unfold Mv
@@ -616,27 +539,7 @@ theorem Mv_zero : ∀ n : ℕ, 5 ≤ n → Mv n = 0 := by
   | _ n ih =>
     intro hn
     by_cases hlt : n < 25
-    · interval_cases n
-      · exact base5
-      · exact base6
-      · exact base7
-      · exact base8
-      · exact base9
-      · exact base10
-      · exact base11
-      · exact base12
-      · exact base13
-      · exact base14
-      · exact base15
-      · exact base16
-      · exact base17
-      · exact base18
-      · exact base19
-      · exact base20
-      · exact base21
-      · exact base22
-      · exact base23
-      · exact base24
+    · interval_cases n <;> exact baseall _ (by omega) (by omega)
     · obtain ⟨k, rfl⟩ : ∃ k, n = k + 25 := ⟨n - 25, by omega⟩
       have hc := certQ k
       have h0 : Mv (k + 24) = 0 := ih _ (by omega) (by omega)

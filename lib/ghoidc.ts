@@ -49,7 +49,7 @@ export async function verifyWorkflowToken(jwt: unknown): Promise<Record<string, 
     const c = JSON.parse(new TextDecoder().decode(unb64u(parts[1])));
     const now = Date.now() / 1000;
     const aud = Array.isArray(c.aud) ? c.aud : [c.aud];
-    if (c.iss !== ISS || !aud.includes(OIDC_AUDIENCE) || !(c.exp > now) || (c.nbf && c.nbf > now + 60)) return null;
+    if (c.iss !== ISS || !aud.some((a: unknown) => a === OIDC_AUDIENCE) || !(c.exp > now) || (c.nbf && c.nbf > now + 60)) return null;
     if (String(c.repository_id) !== REPO_ID || c.ref !== "refs/heads/main" || typeof c.repository !== "string") return null;
     if (!WORKFLOW_FILES.some((w) => c.workflow_ref === `${c.repository}/.github/workflows/${w}@refs/heads/main`)) return null;
     return c;

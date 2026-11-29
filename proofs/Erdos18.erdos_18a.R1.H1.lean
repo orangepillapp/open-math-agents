@@ -26,112 +26,6 @@ noncomputable def practicalH (N : ℕ) : ℕ :=
     sInf {k | ∃ D : Finset ℕ, D ⊆ N.divisors ∧ D.card = k ∧
       R ∈ subsetSums (↑D : Set ℕ)}
 
-def IsPractical (N : ℕ) : Prop :=
-  ∀ R ≤ N, ∃ D : Finset ℕ, D ⊆ N.divisors ∧ D.sum id = R
-
-def ShortSum (N R k : ℕ) : Prop :=
-  ∃ D : Finset ℕ, D ⊆ N.divisors ∧ D.sum id = R ∧ D.card ≤ k
-
-theorem shortSum_zero (N k : ℕ) : ShortSum N 0 k := by
-  exact ⟨∅, by simp, by simp, by simp⟩
-
-theorem shortSum_mono_count {N R k l : ℕ}
-    (h : ShortSum N R k) (hkl : k ≤ l) : ShortSum N R l := by
-  obtain ⟨D, hD, hsum, hcard⟩ := h
-  exact ⟨D, hD, hsum, hcard.trans hkl⟩
-
-theorem shortSum_mono_host {N M R k : ℕ}
-    (hNM : N ∣ M) (hM : M ≠ 0) (h : ShortSum N R k) : ShortSum M R k := by
-  obtain ⟨D, hD, hsum, hcard⟩ := h
-  exact ⟨D, hD.trans (Nat.divisors_subset_of_dvd hM hNM), hsum, hcard⟩
-
-theorem practicalH_le_of_shortSums (N k : ℕ)
-    (h : ∀ R ∈ Finset.Icc 1 N, ShortSum N R k) : practicalH N ≤ k := by
-  classical
-  unfold practicalH
-  apply Finset.sup_le
-  intro R hR
-  obtain ⟨D, hD, hsum, hcard⟩ := h R hR
-  apply le_trans ?_ hcard
-  apply Nat.sInf_le
-  exact ⟨D, hD, rfl, D, Set.Subset.rfl, hsum⟩
-
-theorem shortSum_of_practicalH {N R : ℕ}
-    (hN : IsPractical N) (hR : R ≤ N) : ShortSum N R (practicalH N) := by
-  classical
-  by_cases hz : R = 0
-  · subst R
-    exact shortSum_zero _ _
-  obtain ⟨A, hA, hAsum⟩ := hN R hR
-  have hne : {k | ∃ D : Finset ℕ, D ⊆ N.divisors ∧ D.card = k ∧
-      R ∈ subsetSums (↑D : Set ℕ)}.Nonempty :=
-    ⟨A.card, A, hA, rfl, A, Set.Subset.rfl, hAsum⟩
-  obtain ⟨D, hD, hcard, E, hED, hsum⟩ := Nat.sInf_mem hne
-  have hsub : E ⊆ D := Finset.coe_subset.mp hED
-  refine ⟨E, hsub.trans hD, hsum, ?_⟩
-  calc
-    E.card ≤ D.card := Finset.card_le_card hsub
-    _ = sInf {k | ∃ D : Finset ℕ, D ⊆ N.divisors ∧ D.card = k ∧
-      R ∈ subsetSums (↑D : Set ℕ)} := hcard
-    _ ≤ practicalH N := Finset.le_sup (f := fun R =>
-      sInf {k | ∃ D : Finset ℕ, D ⊆ N.divisors ∧ D.card = k ∧
-        R ∈ subsetSums (↑D : Set ℕ)}) (Finset.mem_Icc.mpr ⟨by omega, hR⟩)
-
-theorem shortSum_radix {M q a r k l : ℕ}
-    (hM : 0 < M) (hq : 0 < q) (hrq : r < q)
-    (ha : ShortSum M a k) (hr : ShortSum (q * M) r l) :
-    ShortSum (q * M) (q * a + r) (k + l) := by
-  classical
-  obtain ⟨A, hA, hAsum, hAcard⟩ := ha
-  obtain ⟨B, hB, hBsum, hBcard⟩ := hr
-  have hinj : Function.Injective (fun d : ℕ => q * d) :=
-    fun _ _ h => mul_left_cancel₀ (ne_of_gt hq) h
-  have hdisj : Disjoint (A.image (fun d => q * d)) B := by
-    apply Finset.disjoint_left.mpr
-    intro x hx hxB
-    obtain ⟨d, hd, rfl⟩ := Finset.mem_image.mp hx
-    have hdpos : 0 < d := Nat.pos_of_dvd_of_pos
-      (Nat.dvd_of_mem_divisors (hA hd)) hM
-    have hlow : q ≤ q * d := by nlinarith
-    have hhigh : q * d ≤ r := by
-      rw [← hBsum]
-      exact Finset.single_le_sum (f := id) (fun _ _ => Nat.zero_le _) hxB
-    omega
-  refine ⟨A.image (fun d => q * d) ∪ B, ?_, ?_, ?_⟩
-  · intro x hx
-    rcases Finset.mem_union.mp hx with hx | hx
-    · obtain ⟨d, hd, rfl⟩ := Finset.mem_image.mp hx
-      exact Nat.mem_divisors.mpr
-        ⟨mul_dvd_mul_left q (Nat.dvd_of_mem_divisors (hA hd)),
-          ne_of_gt (Nat.mul_pos hq hM)⟩
-    · exact hB hx
-  · rw [Finset.sum_union hdisj, Finset.sum_image (fun x _ y _ h => hinj h)]
-    change (∑ x ∈ A, q * x) + B.sum id = q * a + r
-    rw [← Finset.mul_sum, show (∑ x ∈ A, x) = a from hAsum, hBsum]
-  · rw [Finset.card_union_of_disjoint hdisj, Finset.card_image_of_injective A hinj]
-    omega
-
-theorem practicalH_radix {M q l : ℕ}
-    (hM : IsPractical M) (hMpos : 0 < M) (hq : 0 < q)
-    (hlocal : ∀ r < q, ShortSum (q * M) r l) :
-    practicalH (q * M) ≤ practicalH M + l := by
-  apply practicalH_le_of_shortSums
-  intro R hR
-  have hquot : R / q ≤ M :=
-    Nat.div_le_of_le_mul (Finset.mem_Icc.mp hR).2
-  have hrep := shortSum_radix hMpos hq (Nat.mod_lt R hq)
-    (shortSum_of_practicalH hM hquot) (hlocal (R % q) (Nat.mod_lt R hq))
-  simpa only [Nat.div_add_mod] using hrep
-
-theorem positive_quotient {R S q : ℕ}
-    (hq : 0 < q) (hSR : S < R) (hdvd : q ∣ R - S) :
-    ∃ t : ℕ, 0 < t ∧ R = S + q * t ∧ t ≤ R / q := by
-  refine ⟨(R - S) / q, ?_, ?_, ?_⟩
-  · exact Nat.div_pos (Nat.le_of_dvd (Nat.sub_pos_of_lt hSR) hdvd) hq
-  · rw [Nat.mul_div_cancel' hdvd]
-    exact (Nat.add_sub_of_le hSR.le).symm
-  · exact Nat.div_le_div_right (Nat.sub_le R S)
-
 theorem factorial_power_dvd (m r : ℕ) :
     m.factorial ^ r ∣ (r * m).factorial := by
   simpa using Nat.prod_factorial_dvd_factorial_sum (Finset.range r) (fun _ => m)
@@ -148,103 +42,6 @@ theorem shifted_divisor_dvd_factorial {m k b d : ℕ}
     (hd : d ∣ m.factorial) (hb : b ≤ k) :
     2 ^ b * d ∣ (m + 2 * k).factorial :=
   (mul_dvd_mul (pow_dvd_pow 2 hb) hd).trans (factorial_binary_reserve m k)
-
-theorem factorial_isPractical (n : ℕ) : IsPractical n.factorial := by
-  induction n with
-  | zero =>
-    intro R hR
-    simp only [Nat.factorial_zero] at hR
-    have hcases : R = 0 ∨ R = 1 := by omega
-    rcases hcases with rfl | rfl
-    · exact ⟨∅, by simp, by simp⟩
-    · exact ⟨{1}, by simp, by simp⟩
-  | succ n ih =>
-    intro R hR
-    let q := n + 1
-    have hq : 0 < q := Nat.succ_pos n
-    have hle : R / q ≤ n.factorial := by
-      apply Nat.div_le_of_le_mul
-      simpa [q, Nat.factorial_succ] using hR
-    obtain ⟨A, hA, hAsum⟩ := ih (R / q) hle
-    have hr : R % q < q := Nat.mod_lt R hq
-    have hrepsum : ShortSum (q * n.factorial) (R % q) 1 := by
-      by_cases hz : R % q = 0
-      · simpa only [hz] using shortSum_zero (q * n.factorial) 1
-      · refine ⟨{R % q}, ?_, by simp, by simp⟩
-        intro d hd
-        have hd' : d = R % q := Finset.mem_singleton.mp hd
-        subst d
-        exact Nat.mem_divisors.mpr ⟨
-          (Nat.dvd_factorial (Nat.pos_of_ne_zero hz) (show R % q ≤ n + 1 from hr.le)),
-          Nat.factorial_ne_zero (n + 1)⟩
-    have hrep := shortSum_radix (Nat.factorial_pos n) hq hr
-      (show ShortSum n.factorial (R / q) A.card from ⟨A,hA,hAsum,le_rfl⟩) hrepsum
-    obtain ⟨D,hD,hDsum,_⟩ := hrep
-    refine ⟨D, ?_, ?_⟩
-    · simpa [q,Nat.factorial_succ] using hD
-    · simpa only [Nat.div_add_mod] using hDsum
-
-theorem distinctify_divisor_multiset (s : Multiset ℕ) {N : ℕ}
-    (hN : N ≠ 0) (hs : ∀ d ∈ s, d ∣ N) :
-    ShortSum (2 ^ s.card * N) s.sum s.card := by
-  classical
-  have aux : ∀ k : ℕ, ∀ t : Multiset ℕ, t.card = k →
-      ∀ M : ℕ, M ≠ 0 → (∀ d ∈ t, d ∣ M) →
-      ShortSum (2 ^ k * M) t.sum k := by
-    intro k
-    induction k using Nat.strong_induction_on with
-    | h k ih =>
-      intro t hk M hM ht
-      by_cases hn : t.Nodup
-      · refine ⟨t.toFinset, ?_, ?_, ?_⟩
-        · intro d hd
-          exact Nat.mem_divisors.mpr
-            ⟨dvd_mul_of_dvd_right (ht d (Multiset.mem_toFinset.mp hd)) (2 ^ k),
-             mul_ne_zero (pow_ne_zero _ (by decide)) hM⟩
-        · change (t.toFinset.val.map id).sum = t.sum
-          simp [hn.dedup]
-        · exact le_of_eq ((Multiset.toFinset_card_of_nodup hn).trans hk)
-      · rw [Multiset.nodup_iff_ne_cons_cons] at hn
-        push Not at hn
-        obtain ⟨a,u,rfl⟩ := hn
-        have hc : (2 * a ::ₘ u).card < k := by
-          simp only [Multiset.card_cons] at hk ⊢
-          omega
-        have hnew : ∀ d ∈ (2 * a ::ₘ u), d ∣ 2 * M := by
-          intro d hd
-          rcases Multiset.mem_cons.mp hd with rfl | hd
-          · exact mul_dvd_mul_left 2 (ht a (by simp))
-          · exact dvd_mul_of_dvd_right (ht d (by simp [hd])) 2
-        have hrep := ih _ hc (2 * a ::ₘ u) rfl (2 * M)
-          (mul_ne_zero (by decide) hM) hnew
-        have hhost : 2 ^ (2 * a ::ₘ u).card * (2 * M) = 2 ^ k * M := by
-          rw [← hk]
-          simp only [Multiset.card_cons,pow_succ]
-          ring
-        have hsum : (2 * a ::ₘ u).sum = (a ::ₘ a ::ₘ u).sum := by
-          simp [two_mul,add_assoc]
-        have hrep' := shortSum_mono_count hrep hc.le
-        simpa only [hhost,hsum] using hrep'
-  exact aux s.card s rfl N hN hs
-
-theorem distinctify_factorial_divisors (s : Multiset ℕ) (F : ℕ)
-    (hs : ∀ d ∈ s, d ∣ F.factorial) :
-    ShortSum (F + 2 * s.card).factorial s.sum s.card :=
-  shortSum_mono_host (factorial_binary_reserve F s.card)
-    (Nat.factorial_ne_zero _) (distinctify_divisor_multiset s (Nat.factorial_ne_zero F) hs)
-
-theorem factorial_radix_recurrence {n m l : ℕ} (hmn : m ≤ n)
-    (hlocal : ∀ r < n.factorial / m.factorial, ShortSum n.factorial r l) :
-    practicalH n.factorial ≤ practicalH m.factorial + l := by
-  have hdiv : m.factorial ∣ n.factorial := Nat.factorial_dvd_factorial hmn
-  have heq : n.factorial / m.factorial * m.factorial = n.factorial :=
-    Nat.div_mul_cancel hdiv
-  have hq : 0 < n.factorial / m.factorial :=
-    Nat.div_pos (Nat.le_of_dvd (Nat.factorial_pos n) hdiv) (Nat.factorial_pos m)
-  have h := practicalH_radix (factorial_isPractical m) (Nat.factorial_pos m) hq
-    (by simpa only [heq] using hlocal)
-  simpa only [heq] using h
-
 
 end Erdos18c
 -- END external module Arithmetic
@@ -276,40 +73,6 @@ theorem sum_mul_log_le_log_bound {ι : Type*} (S : Finset ι) (p : ι → ℝ) {
   · exact mul_le_mul_of_nonneg_left
       (Real.log_le_log (lt_of_le_of_ne (hp x hx) (Ne.symm hpx)) (hbound x hx)) (hp x hx)
 
-theorem finite_entropy_fiber_defect {ι : Type*} (S : Finset ι) (p : ι → ℝ) {q M : ℝ}
-    (hp : ∀ x ∈ S, 0 ≤ p x) (hq : 0 < q) (hM : 0 ≤ M) (hbound : ∀ x ∈ S, p x ≤ M) :
-    Real.negMulLog (∑ x ∈ S, p x) + (∑ x ∈ S, p x) * Real.log q - finiteEntropy S p ≤
-      q * M - ∑ x ∈ S, p x := by
-  let s := ∑ x ∈ S, p x
-  have hs : 0 ≤ s := Finset.sum_nonneg hp
-  by_cases hMzero : M = 0
-  · have hzero : ∀ x ∈ S, p x = 0 := fun x hx => le_antisymm (hMzero ▸ hbound x hx) (hp x hx)
-    have hsumzero : ∑ x ∈ S, p x = 0 := Finset.sum_eq_zero hzero
-    have hentropy : finiteEntropy S p = 0 := by
-      apply Finset.sum_eq_zero
-      intro x hx
-      simp [hzero x hx, Real.negMulLog_def]
-    simp [hsumzero, hentropy, hMzero, Real.negMulLog_def]
-  have hMpos : 0 < M := lt_of_le_of_ne hM (Ne.symm hMzero)
-  have hlog := sum_mul_log_le_log_bound S p hp hbound
-  have hentropy : finiteEntropy S p = -(∑ x ∈ S, p x * Real.log (p x)) := by
-    simp [finiteEntropy, Real.negMulLog_def, neg_mul, Finset.sum_neg_distrib]
-  change Real.negMulLog s + s * Real.log q - finiteEntropy S p ≤ q * M - s
-  rw [hentropy]
-  change -s * Real.log s + s * Real.log q - -(∑ x ∈ S, p x * Real.log (p x)) ≤ q * M - s
-  change (∑ x ∈ S, p x * Real.log (p x)) ≤ s * Real.log M at hlog
-  by_cases hszero : s = 0
-  · have hlogzero : (∑ x ∈ S, p x * Real.log (p x)) ≤ 0 := by
-      simpa only [hszero, zero_mul] using hlog
-    simpa only [hszero, neg_zero, zero_mul, zero_add, sub_neg_eq_add, sub_zero] using
-      hlogzero.trans (mul_nonneg hq.le hM)
-  have hspos : 0 < s := lt_of_le_of_ne hs (Ne.symm hszero)
-  have hratio := Real.log_le_sub_one_of_pos (div_pos (mul_pos hq hMpos) hspos)
-  rw [Real.log_div (mul_ne_zero hq.ne' hMpos.ne') hspos.ne', Real.log_mul hq.ne' hMpos.ne'] at hratio
-  have hscaled := mul_le_mul_of_nonneg_left hratio hs
-  have hcancel : s * (q * M / s) = q * M := by field_simp
-  nlinarith
-
 theorem finite_entropy_le_log_card {ι : Type*} (S : Finset ι) (p : ι → ℝ)
     (hp : ∀ x ∈ S, 0 ≤ p x) (hsum : ∑ x ∈ S, p x = 1) :
     finiteEntropy S p ≤ Real.log (S.card : ℝ) := by
@@ -340,43 +103,9 @@ theorem finite_pushforward_sum {ι κ : Type*} [Fintype ι] [Fintype κ] [Decida
     (p : ι → ℝ) (π : ι → κ) : ∑ b : κ, finitePushforward p π b = ∑ a : ι, p a := by
   exact Finset.sum_fiberwise Finset.univ π p
 
-theorem finite_entropy_projection_defect {ι κ : Type*} [Fintype ι] [Fintype κ] [DecidableEq κ]
-    (p : ι → ℝ) (π : ι → κ) (M : κ → ℝ) {q : ℝ}
-    (hp : ∀ a, 0 ≤ p a) (hq : 0 < q) (hM : ∀ b, 0 ≤ M b)
-    (hbound : ∀ a, p a ≤ M (π a)) :
-    finiteEntropy Finset.univ (finitePushforward p π) + (∑ a : ι, p a) * Real.log q -
-      finiteEntropy Finset.univ p ≤ q * (∑ b : κ, M b) - ∑ a : ι, p a := by
-  have hfiber : ∀ b : κ,
-      Real.negMulLog (finitePushforward p π b) + finitePushforward p π b * Real.log q -
-        finiteEntropy (Finset.univ.filter (fun a => π a = b)) p ≤ q * M b - finitePushforward p π b := by
-    intro b
-    apply finite_entropy_fiber_defect _ p (fun a _ => hp a) hq (hM b)
-    intro a ha
-    have heq := (Finset.mem_filter.mp ha).2
-    simpa only [heq] using hbound a
-  have htotal := Finset.sum_le_sum (s := Finset.univ) (fun b _ => hfiber b)
-  have hentropy : (∑ b : κ, finiteEntropy (Finset.univ.filter (fun a => π a = b)) p) =
-      finiteEntropy Finset.univ p := Finset.sum_fiberwise Finset.univ π (fun a => Real.negMulLog (p a))
-  simp only [Finset.sum_add_distrib, Finset.sum_sub_distrib, ← Finset.sum_mul, ← Finset.mul_sum,
-    hentropy, finite_pushforward_sum] at htotal
-  exact htotal
-
 theorem finite_pushforward_nonneg {ι κ : Type*} [Fintype ι] [DecidableEq κ]
     (p : ι → ℝ) (π : ι → κ) (hp : ∀ a, 0 ≤ p a) (b : κ) :
     0 ≤ finitePushforward p π b := Finset.sum_nonneg (fun a _ => hp a)
-
-theorem le_finite_pushforward {ι κ : Type*} [Fintype ι] [DecidableEq κ]
-    (p : ι → ℝ) (π : ι → κ) (hp : ∀ a, 0 ≤ p a) (a : ι) :
-    p a ≤ finitePushforward p π (π a) := by
-  exact Finset.single_le_sum (fun b _ => hp b) (by simp)
-
-theorem finite_entropy_mono_projection {ι κ : Type*} [Fintype ι] [Fintype κ] [DecidableEq κ]
-    (p : ι → ℝ) (π : ι → κ) (hp : ∀ a, 0 ≤ p a) :
-    finiteEntropy Finset.univ (finitePushforward p π) ≤ finiteEntropy Finset.univ p := by
-  have hh := finite_entropy_projection_defect p π (finitePushforward p π) hp
-    (show (0 : ℝ) < 1 by norm_num) (finite_pushforward_nonneg p π hp) (le_finite_pushforward p π hp)
-  simp only [Real.log_one, mul_zero, add_zero, one_mul, finite_pushforward_sum, sub_self] at hh
-  linarith
 
 theorem finite_entropy_le_log_support {ι : Type*} [Fintype ι] (p : ι → ℝ) (S : Finset ι)
     (hp : ∀ a, 0 ≤ p a) (hmass : ∑ a : ι, p a = 1) (hzero : ∀ a, a ∉ S → p a = 0) :
@@ -400,20 +129,6 @@ theorem finite_pushforward_comp {ι κ ν : Type*} [Fintype ι] [Fintype κ]
   simpa only [Finset.mem_filter, Finset.mem_univ, true_and, Function.comp_apply] using
     Finset.sum_fiberwise_eq_sum_filter (Finset.univ : Finset ι)
       (Finset.univ.filter (fun a => σ a = b)) π p
-
-theorem finite_entropy_pushforward_le_log_image {ι κ : Type*} [Fintype ι] [Fintype κ]
-    [DecidableEq κ] (p : ι → ℝ) (π : ι → κ) (hp : ∀ a, 0 ≤ p a) (hmass : ∑ a : ι, p a = 1) :
-    finiteEntropy Finset.univ (finitePushforward p π) ≤
-      Real.log ((Finset.univ.image π).card : ℝ) := by
-  classical
-  apply finite_entropy_le_log_support (finitePushforward p π) (Finset.univ.image π)
-    (finite_pushforward_nonneg p π hp) (by rw [finite_pushforward_sum, hmass])
-  intro b hb
-  have he : Finset.univ.filter (fun a => π a = b) = ∅ := by
-    apply Finset.eq_empty_iff_forall_notMem.mpr
-    intro a ha
-    exact hb (Finset.mem_image.mpr ⟨a, Finset.mem_univ a, (Finset.mem_filter.mp ha).2⟩)
-  simp only [finitePushforward, he, Finset.sum_empty]
 
 def dyadicIndex (k n : ℕ) : Fin (2 ^ k) := ⟨n % 2 ^ k, Nat.mod_lt n (by positivity)⟩
 
@@ -450,7 +165,6 @@ theorem weighted_sum_sq_le {ι : Type*} (S : Finset ι) (w t : ι → ℝ)
     rw [mul_pow, Real.sq_sqrt (hw i hi)]
   have hh := Finset.sum_mul_sq_le_sq_mul_sq S (fun i => Real.sqrt (w i)) (fun i => Real.sqrt (w i) * t i)
   rwa [hleft, hfirst, hsecond, one_mul] at hh
-
 
 end Erdos18c
 -- END external module FiniteLaw
@@ -619,7 +333,6 @@ theorem sum_pairEntropy_lower {ι : Type*} [Fintype ι]
   have hh := sum_le_sum (fun i (_ : i ∈ univ) => pairEntropy_lower (hx i) (hy i))
   simpa only [← sum_mul, ← mul_sum] using hh
 
-
 end Erdos18c
 -- END external module BinaryEntropy
 
@@ -651,16 +364,6 @@ theorem factorial_multiset_mono {F G R u v : ℕ}
   exact ⟨s, fun d hd => (hs d hd).trans (Nat.factorial_dvd_factorial hFG),
     hsum, hcard.trans huv⟩
 
-theorem factorial_multiset_to_distinct {F R u : ℕ}
-    (h : HasFactorialDivisorMultiset F R u) :
-    ShortSum (F + 2 * u).factorial R u := by
-  obtain ⟨s, hs, hsum, hcard⟩ := h
-  have hrep := distinctify_factorial_divisors s F hs
-  rw [hsum] at hrep
-  exact shortSum_mono_count
-    (shortSum_mono_host (Nat.factorial_dvd_factorial (by omega))
-      (Nat.factorial_ne_zero (F + 2 * u)) hrep) hcard
-
 theorem factorial_multiset_add {F R S u v : ℕ}
     (hR : HasFactorialDivisorMultiset F R u)
     (hS : HasFactorialDivisorMultiset F S v) :
@@ -674,20 +377,6 @@ theorem factorial_multiset_add {F R S u v : ℕ}
     · exact ht d hd
   · simp only [Multiset.sum_add, hsum, htsum]
   · simpa only [Multiset.card_add] using Nat.add_le_add hcard htcard
-
-theorem factorial_multiset_scale {F G q R u : ℕ}
-    (hq : q ∣ F.factorial) (h : HasFactorialDivisorMultiset G R u) :
-    HasFactorialDivisorMultiset (F + G) (q * R) u := by
-  obtain ⟨s, hs, hsum, hcard⟩ := h
-  refine ⟨s.map (fun d => q * d), ?_, ?_, ?_⟩
-  · intro x hx
-    obtain ⟨d, hd, rfl⟩ := Multiset.mem_map.mp hx
-    exact (mul_dvd_mul hq (hs d hd)).trans
-      (Nat.factorial_mul_factorial_dvd_factorial_add F G)
-  · have hmul := Multiset.sum_map_mul_left (s := s) (a := q) (f := id)
-    simpa [hsum] using hmul
-  · simpa only [Multiset.card_map] using hcard
-
 
 def binaryLength (R : ℕ) : ℕ := Nat.log 2 R + 1
 
@@ -789,101 +478,6 @@ theorem shortFactorialDigits_choose_lower {F l v : ℕ} (hheight : F ^ v < 2 ^ l
       exact Nat.prime_of_mem_primesLE ((Finset.mem_powersetCard.mp ht).1 hp)
   simpa only [Finset.card_powersetCard, Nat.primesLE_card_eq_primeCounting] using
     Finset.card_le_card_of_injOn _ hmap hinj
-
-theorem choose_lower_half_ratio {n v : ℕ} (hv : 0 < v) (hvn : 2 * v ≤ n) :
-    ((n : ℝ) / 2 / (v : ℝ)) ^ v ≤ (n.choose v : ℝ) := by
-  have hvpos : (0 : ℝ) < v := by exact_mod_cast hv
-  have hnsub : (n : ℝ) / 2 ≤ ((n + 1 - v : ℕ) : ℝ) := by
-    rw [Nat.cast_sub (by omega : v ≤ n + 1), Nat.cast_add, Nat.cast_one]
-    have hh : (2 : ℝ) * v ≤ n := by exact_mod_cast hvn
-    linarith
-  have hfac : (v.factorial : ℝ) ≤ (v : ℝ) ^ v := by exact_mod_cast Nat.factorial_le_pow v
-  calc
-    ((n : ℝ) / 2 / (v : ℝ)) ^ v = ((n : ℝ) / 2) ^ v / (v : ℝ) ^ v := div_pow _ _ _
-    _ ≤ (((n + 1 - v : ℕ) : ℝ) ^ v) / (v : ℝ) ^ v := by
-      exact div_le_div_of_nonneg_right (pow_le_pow_left₀ (by positivity) hnsub v) (by positivity)
-    _ ≤ (((n + 1 - v : ℕ) : ℝ) ^ v) / (v.factorial : ℝ) :=
-      div_le_div_of_nonneg_left (by positivity) (by positivity) hfac
-    _ ≤ (n.choose v : ℝ) := Nat.pow_le_choose v n
-
-
-theorem half_binaryLength_rpow_le {F : ℕ} (hF : 2 ≤ F) :
-    (2 : ℝ) ^ ((binaryLength F : ℝ) / 2) ≤ (F : ℝ) := by
-  have hlog : 1 ≤ Nat.log 2 F := Nat.le_log_of_pow_le (by decide) (by simpa using hF)
-  have hlen : (binaryLength F : ℝ) / 2 ≤ (Nat.log 2 F : ℝ) := by
-    simp only [binaryLength, Nat.cast_add, Nat.cast_one]
-    have hh : (1 : ℝ) ≤ Nat.log 2 F := by exact_mod_cast hlog
-    linarith
-  calc
-    (2 : ℝ) ^ ((binaryLength F : ℝ) / 2) ≤ (2 : ℝ) ^ (Nat.log 2 F : ℝ) :=
-      Real.rpow_le_rpow_of_exponent_le (by norm_num) hlen
-    _ = ((2 ^ Nat.log 2 F : ℕ) : ℝ) := by simp
-    _ ≤ (F : ℝ) := by exact_mod_cast Nat.pow_log_le_self 2 (by omega : F ≠ 0)
-
-theorem shortFactorialDigits_uniform_lower {F k : ℕ} {δ : ℝ}
-    (hF : 2 ≤ F) (hδ : 0 < δ) (hδ1 : δ ≤ 1)
-    (hprimes : (2 * (k : ℝ)) * (F : ℝ) ^ δ ≤ (Nat.primeCounting F : ℝ)) :
-    ∀ l : ℕ, 1 ≤ l → l ≤ k →
-      (2 : ℝ) ^ (δ * (l : ℝ) / 8) ≤ (shortFactorialDigits F l).card := by
-  intro l hlpos hlk
-  let a := binaryLength F
-  have ha : 0 < a := binaryLength_pos F
-  have hFa : (2 : ℝ) ^ ((a : ℝ) / 2) ≤ (F : ℝ) := half_binaryLength_rpow_le hF
-  by_cases hsmall : l ≤ 4 * a
-  · have hsmallreal : (l : ℝ) ≤ 4 * (a : ℝ) := by exact_mod_cast hsmall
-    have hfirst : (2 : ℝ) ^ (δ * (l : ℝ) / 8) ≤ (F + 1 : ℕ) := by
-      calc
-        (2 : ℝ) ^ (δ * (l : ℝ) / 8) ≤ (2 : ℝ) ^ ((a : ℝ) / 2) := by
-          apply Real.rpow_le_rpow_of_exponent_le (by norm_num)
-          nlinarith [mul_le_mul_of_nonneg_right hδ1 (Nat.cast_nonneg l : (0 : ℝ) ≤ l)]
-        _ ≤ (F : ℝ) := hFa
-        _ ≤ (F + 1 : ℕ) := by exact_mod_cast Nat.le_succ F
-    have hsecond : (2 : ℝ) ^ (δ * (l : ℝ) / 8) ≤ ((2 ^ l : ℕ) : ℝ) := by
-      rw [Nat.cast_pow, Nat.cast_ofNat, ← Real.rpow_natCast]
-      apply Real.rpow_le_rpow_of_exponent_le (by norm_num)
-      nlinarith [mul_le_mul_of_nonneg_right hδ1 (Nat.cast_nonneg l : (0 : ℝ) ≤ l)]
-    have hmin : (2 : ℝ) ^ (δ * (l : ℝ) / 8) ≤ (min (F + 1) (2 ^ l) : ℕ) := by
-      rw [Nat.cast_min]
-      exact le_min hfirst hsecond
-    exact hmin.trans (by exact_mod_cast shortFactorialDigits_small_integers (F := F) (l := l))
-  · let v := l / (2 * a)
-    have hvpos : 0 < v := Nat.div_pos (by omega) (by omega)
-    have hvle : v ≤ k := (Nat.div_le_self l (2 * a)).trans hlk
-    have hmul : 2 * a * v ≤ l := Nat.mul_div_le l (2 * a)
-    have hupper : l < 2 * a * (v + 1) := Nat.lt_mul_div_succ l (by omega)
-    have halower : l ≤ 4 * a * v := by nlinarith
-    have hheight : F ^ v < 2 ^ l := by
-      calc
-        F ^ v ≤ (2 ^ a) ^ v := Nat.pow_le_pow_left
-          (Nat.lt_pow_succ_log_self (by decide : 1 < 2) F).le v
-        _ = 2 ^ (a * v) := (pow_mul _ _ _).symm
-        _ < 2 ^ l := Nat.pow_lt_pow_right (by decide : 1 < 2) (by nlinarith)
-    have hFpow : 1 ≤ (F : ℝ) ^ δ := Real.one_le_rpow (by exact_mod_cast (show 1 ≤ F by omega)) hδ.le
-    have htwov : 2 * v ≤ Nat.primeCounting F := by
-      have hkr : (v : ℝ) ≤ k := by exact_mod_cast hvle
-      have hk0 : (0 : ℝ) ≤ k := Nat.cast_nonneg k
-      have hreal : 2 * (v : ℝ) ≤ (Nat.primeCounting F : ℝ) := by nlinarith
-      exact_mod_cast hreal
-    have hratio : (F : ℝ) ^ δ ≤ (Nat.primeCounting F : ℝ) / 2 / (v : ℝ) := by
-      apply (le_div_iff₀ (by exact_mod_cast hvpos : (0 : ℝ) < v)).mpr
-      apply (le_div_iff₀ (by norm_num : (0 : ℝ) < 2)).mpr
-      have hkr : (v : ℝ) ≤ k := by exact_mod_cast hvle
-      have hF0 : 0 ≤ (F : ℝ) ^ δ := by positivity
-      nlinarith [mul_le_mul_of_nonneg_right hkr hF0]
-    have halowerreal : (l : ℝ) ≤ 4 * (a : ℝ) * (v : ℝ) := by exact_mod_cast halower
-    calc
-      (2 : ℝ) ^ (δ * (l : ℝ) / 8) ≤ (2 : ℝ) ^ (((a : ℝ) / 2 * δ) * (v : ℝ)) := by
-        apply Real.rpow_le_rpow_of_exponent_le (by norm_num)
-        nlinarith [mul_le_mul_of_nonneg_left halowerreal hδ.le]
-      _ = (((2 : ℝ) ^ ((a : ℝ) / 2)) ^ δ) ^ v := by
-        rw [Real.rpow_mul_natCast (by norm_num), Real.rpow_mul (by norm_num)]
-      _ ≤ ((F : ℝ) ^ δ) ^ v :=
-        pow_le_pow_left₀ (by positivity) (Real.rpow_le_rpow (by positivity) hFa hδ.le) v
-      _ ≤ ((Nat.primeCounting F : ℝ) / 2 / (v : ℝ)) ^ v :=
-        pow_le_pow_left₀ (by positivity) hratio v
-      _ ≤ ((Nat.primeCounting F).choose v : ℝ) := choose_lower_half_ratio hvpos htwov
-      _ ≤ (shortFactorialDigits F l).card := by exact_mod_cast shortFactorialDigits_choose_lower hheight
-
 
 def binaryAppend (A D : Finset ℕ) (b : ℕ) : Finset ℕ :=
   (A ×ˢ D).image (fun p => p.1 + 2 ^ b * p.2)
@@ -1218,12 +812,6 @@ theorem binary_block_width_le (K b₀ i : ℕ) :
   unfold binaryBlockWidth
   omega
 
-theorem binary_block_endpoint_top {K b₀ : ℕ} (hb : 1 ≤ b₀) :
-    binaryBlockEndpoint K b₀ (binaryLength K) = K := by
-  apply min_eq_left
-  have hK : K < 2 ^ binaryLength K := Nat.lt_pow_succ_log_self (by decide : 1 < 2) K
-  nlinarith
-
 theorem binary_block_set_profile {F K b₀ : ℕ} {c : ℝ}
     (hb : 2 ≤ b₀) (hbK : b₀ ≤ K) (hF : 2 ^ b₀ ≤ F) (hc : 0 ≤ c) (hcsmall : c ≤ 1 / 2)
     (hD : ∀ l : ℕ, 1 ≤ l → l ≤ K → (2 : ℝ) ^ (c * (l : ℝ)) ≤ (shortFactorialDigits F l).card) :
@@ -1241,85 +829,6 @@ theorem binary_block_set_profile {F K b₀ : ℕ} {c : ℝ}
     rw [binary_block_width_add] at hstep
     exact hstep
 
-theorem binary_block_set_profile_top {F K b₀ : ℕ} {c : ℝ}
-    (hb : 2 ≤ b₀) (hbK : b₀ ≤ K) (hF : 2 ^ b₀ ≤ F) (hc : 0 ≤ c) (hcsmall : c ≤ 1 / 2)
-    (hD : ∀ l : ℕ, 1 ≤ l → l ≤ K → (2 : ℝ) ^ (c * (l : ℝ)) ≤ (shortFactorialDigits F l).card) :
-    BinaryBlockProfile F K K (binaryLength K + 1) c (binaryBlockSet F K b₀ (binaryLength K)) := by
-  have h := binary_block_set_profile hb hbK hF hc hcsmall hD (binaryLength K)
-  rwa [binary_block_endpoint_top (by omega : 1 ≤ b₀)] at h
-
-
-theorem shortFactorialDigits_uniform_linear {F k : ℕ} {δ : ℝ}
-    (hF : 2 ≤ F) (hδ : 0 < δ) (hδ1 : δ ≤ 1)
-    (hprimes : (k : ℝ) * (F : ℝ) ^ δ ≤ (Nat.primeCounting F : ℝ) * (binaryLength F : ℝ)) :
-    ∀ l : ℕ, 1 ≤ l → l ≤ k →
-      (2 : ℝ) ^ (δ * (l : ℝ) / 8) ≤ (shortFactorialDigits F l).card := by
-  intro l hlpos hlk
-  let a := binaryLength F
-  have ha : 0 < a := binaryLength_pos F
-  have hFa : (2 : ℝ) ^ ((a : ℝ) / 2) ≤ (F : ℝ) := half_binaryLength_rpow_le hF
-  by_cases hsmall : l ≤ 4 * a
-  · have hsmallreal : (l : ℝ) ≤ 4 * (a : ℝ) := by exact_mod_cast hsmall
-    have hfirst : (2 : ℝ) ^ (δ * (l : ℝ) / 8) ≤ (F + 1 : ℕ) := by
-      calc
-        (2 : ℝ) ^ (δ * (l : ℝ) / 8) ≤ (2 : ℝ) ^ ((a : ℝ) / 2) := by
-          apply Real.rpow_le_rpow_of_exponent_le (by norm_num)
-          nlinarith [mul_le_mul_of_nonneg_right hδ1 (Nat.cast_nonneg l : (0 : ℝ) ≤ l)]
-        _ ≤ (F : ℝ) := hFa
-        _ ≤ (F + 1 : ℕ) := by exact_mod_cast Nat.le_succ F
-    have hsecond : (2 : ℝ) ^ (δ * (l : ℝ) / 8) ≤ ((2 ^ l : ℕ) : ℝ) := by
-      rw [Nat.cast_pow, Nat.cast_ofNat, ← Real.rpow_natCast]
-      apply Real.rpow_le_rpow_of_exponent_le (by norm_num)
-      nlinarith [mul_le_mul_of_nonneg_right hδ1 (Nat.cast_nonneg l : (0 : ℝ) ≤ l)]
-    have hmin : (2 : ℝ) ^ (δ * (l : ℝ) / 8) ≤ (min (F + 1) (2 ^ l) : ℕ) := by
-      rw [Nat.cast_min]
-      exact le_min hfirst hsecond
-    exact hmin.trans (by exact_mod_cast shortFactorialDigits_small_integers (F := F) (l := l))
-  · let v := l / (2 * a)
-    have hvpos : 0 < v := Nat.div_pos (by omega) (by omega)
-    have hvle : v ≤ k := (Nat.div_le_self l (2 * a)).trans hlk
-    have hmul : 2 * a * v ≤ l := Nat.mul_div_le l (2 * a)
-    have hupper : l < 2 * a * (v + 1) := Nat.lt_mul_div_succ l (by omega)
-    have halower : l ≤ 4 * a * v := by nlinarith
-    have hheight : F ^ v < 2 ^ l := by
-      calc
-        F ^ v ≤ (2 ^ a) ^ v := Nat.pow_le_pow_left
-          (Nat.lt_pow_succ_log_self (by decide : 1 < 2) F).le v
-        _ = 2 ^ (a * v) := (pow_mul _ _ _).symm
-        _ < 2 ^ l := Nat.pow_lt_pow_right (by decide : 1 < 2) (by nlinarith)
-    have hFpow : 1 ≤ (F : ℝ) ^ δ := Real.one_le_rpow (by exact_mod_cast (show 1 ≤ F by omega)) hδ.le
-    have haR : (0 : ℝ) < a := by exact_mod_cast ha
-    have hmulR : 2 * (a : ℝ) * (v : ℝ) ≤ (k : ℝ) := by
-      exact_mod_cast hmul.trans hlk
-    have hcore : 2 * (v : ℝ) * (F : ℝ) ^ δ ≤ (Nat.primeCounting F : ℝ) := by
-      have hh := (mul_le_mul_of_nonneg_right hmulR (Real.rpow_nonneg (Nat.cast_nonneg F) δ)).trans hprimes
-      apply le_of_mul_le_mul_left (a := (a : ℝ)) _ haR
-      change (a : ℝ) * (2 * (v : ℝ) * (F : ℝ) ^ δ) ≤ (a : ℝ) * (Nat.primeCounting F : ℝ)
-      dsimp [a] at hh ⊢
-      nlinarith
-    have htwov : 2 * v ≤ Nat.primeCounting F := by
-      have hh := mul_le_mul_of_nonneg_left hFpow (show (0:ℝ) ≤ 2*(v:ℝ) by positivity)
-      have hr : 2*(v:ℝ) ≤ (Nat.primeCounting F : ℝ) := by nlinarith
-      exact_mod_cast hr
-    have hratio : (F : ℝ) ^ δ ≤ (Nat.primeCounting F : ℝ) / 2 / (v : ℝ) := by
-      apply (le_div_iff₀ (by exact_mod_cast hvpos : (0 : ℝ) < v)).mpr
-      apply (le_div_iff₀ (by norm_num : (0 : ℝ) < 2)).mpr
-      nlinarith
-    have halowerreal : (l : ℝ) ≤ 4 * (a : ℝ) * (v : ℝ) := by exact_mod_cast halower
-    calc
-      (2 : ℝ) ^ (δ * (l : ℝ) / 8) ≤ (2 : ℝ) ^ (((a : ℝ) / 2 * δ) * (v : ℝ)) := by
-        apply Real.rpow_le_rpow_of_exponent_le (by norm_num)
-        nlinarith [mul_le_mul_of_nonneg_left halowerreal hδ.le]
-      _ = (((2 : ℝ) ^ ((a : ℝ) / 2)) ^ δ) ^ v := by
-        rw [Real.rpow_mul_natCast (by norm_num), Real.rpow_mul (by norm_num)]
-      _ ≤ ((F : ℝ) ^ δ) ^ v :=
-        pow_le_pow_left₀ (by positivity) (Real.rpow_le_rpow (by positivity) hFa hδ.le) v
-      _ ≤ ((Nat.primeCounting F : ℝ) / 2 / (v : ℝ)) ^ v :=
-        pow_le_pow_left₀ (by positivity) hratio v
-      _ ≤ ((Nat.primeCounting F).choose v : ℝ) := choose_lower_half_ratio hvpos htwov
-      _ ≤ (shortFactorialDigits F l).card := by exact_mod_cast shortFactorialDigits_choose_lower hheight
-
-
 end Erdos18c
 -- END external module DivisorDigits
 
@@ -1328,137 +837,6 @@ end Erdos18c
 open Finset Filter
 namespace Erdos18c
 noncomputable section
-
-theorem binaryLength_log_lower (F : ℕ) (hF : 0<F) : Real.log (F:ℝ) ≤ binaryLength F := by
-  have hp : (F:ℝ) ≤ (2:ℝ)^binaryLength F := by
-    exact_mod_cast (Nat.lt_pow_succ_log_self (by decide : 1<2) F).le
-  have hl := Real.log_le_log (by exact_mod_cast hF) hp
-  rw [Real.log_pow] at hl
-  have hlog : Real.log 2 ≤ 1 := le_trans Real.log_two_lt_d9.le (by norm_num)
-  exact hl.trans (by nlinarith [mul_le_mul_of_nonneg_left hlog (Nat.cast_nonneg (binaryLength F))])
-
-theorem binaryLength_log_upper (F : ℕ) (hF : 2≤F) : (binaryLength F:ℝ) ≤ 4*Real.log (F:ℝ) := by
-  have hp : (2:ℝ)^(Nat.log 2 F) ≤ (F:ℝ) := by
-    exact_mod_cast Nat.pow_log_le_self 2 (by omega : F≠0)
-  have hl := Real.log_le_log (by positivity : (0:ℝ)<2^(Nat.log 2 F)) hp
-  rw [Real.log_pow] at hl
-  have hhalf : (1/2:ℝ) ≤ Real.log 2 := le_trans (by norm_num) Real.log_two_gt_d9.le
-  have hnlog : 0≤(Nat.log 2 F:ℝ) := Nat.cast_nonneg _
-  have hFlog : Real.log 2 ≤ Real.log (F:ℝ) := Real.log_le_log (by norm_num) (by exact_mod_cast hF)
-  have hmul := mul_le_mul_of_nonneg_left hhalf hnlog
-  unfold binaryLength
-  push_cast
-  nlinarith
-
-theorem eventually_primeCounting_lower : ∀ᶠ F : ℕ in atTop,
-    (F:ℝ)/(2*Real.log (F:ℝ)) ≤ (Nat.primeCounting F:ℝ) := by
-  have hsmall := (Real.isLittleO_log_id_atTop.comp_tendsto
-    (tendsto_natCast_atTop_atTop (R:=ℝ))).def (by norm_num : (0:ℝ)<1/16)
-  have hsucc : Tendsto (fun n : ℕ => n+1) atTop atTop :=
-    tendsto_atTop_mono (fun n => Nat.le_succ n) tendsto_id
-  filter_upwards [hsucc.eventually hsmall, eventually_ge_atTop 2] with F hs hF
-  have hpos : (0:ℝ)<F := by exact_mod_cast (show 0<F by omega)
-  have hlogpos : 0<Real.log (F:ℝ) := Real.log_pos (by exact_mod_cast hF)
-  have hnorm : |Real.log ((F+1:ℕ):ℝ)| ≤ (1/16) * (((F+1:ℕ):ℝ)) := by
-    simp only [Function.comp_apply,id_eq,Real.norm_eq_abs] at hs
-    rwa [abs_of_nonneg (show (0:ℝ)≤((F+1:ℕ):ℝ) by positivity)] at hs
-  have hlogsmall : Real.log ((F+1:ℕ):ℝ) ≤ (F:ℝ)/8 := by
-    have h := (le_abs_self _).trans hnorm
-    have h1 : (1:ℝ)≤F := by exact_mod_cast (show 1≤F by omega)
-    push_cast at h
-    push_cast
-    linarith
-  have htwo : (5/8:ℝ) ≤ Real.log 2 := le_trans (by norm_num) Real.log_two_gt_d9.le
-  have hnum : (F:ℝ)/2 ≤ (F:ℝ)*Real.log 2 - Real.log ((F+1:ℕ):ℝ) := by
-    nlinarith [mul_le_mul_of_nonneg_left htwo hpos.le]
-  have hprime := Chebyshev.pi_ge F
-  have hh := div_le_div_of_nonneg_right hnum hlogpos.le
-  calc
-    (F:ℝ)/(2*Real.log (F:ℝ)) = ((F:ℝ)/2)/Real.log (F:ℝ) := by ring
-    _ ≤ _ := hh
-    _ ≤ _ := by simpa only [Nat.cast_add,Nat.cast_one] using hprime
-
-def linearDigitHost (k : ℕ) : ℕ := 1000*k
-def linearDigitDelta (k : ℕ) : ℝ := 1/Real.log (linearDigitHost k:ℝ)
-def linearDigitRate (k : ℕ) : ℝ := linearDigitDelta k/8
-def linearInputRate (k : ℕ) : ℝ := linearDigitDelta k/16
-
-theorem linearDigitHost_tendsto : Tendsto linearDigitHost atTop atTop := by
-  exact tendsto_atTop_mono (fun k => by dsimp [linearDigitHost]; omega) tendsto_id
-
-theorem eventually_linear_digit_count : ∀ᶠ k : ℕ in atTop,
-    0<linearDigitDelta k ∧ linearDigitDelta k≤1 ∧
-    (∀ l, 1≤l → l≤k → (2:ℝ)^(linearDigitRate k*(l:ℝ)) ≤
-      (shortFactorialDigits (linearDigitHost k) l).card) := by
-  have hlog : Tendsto (fun k => Real.log (linearDigitHost k:ℝ)) atTop atTop :=
-    Real.tendsto_log_atTop.comp (tendsto_natCast_atTop_atTop.comp linearDigitHost_tendsto)
-  filter_upwards [linearDigitHost_tendsto.eventually eventually_primeCounting_lower,
-    hlog.eventually_ge_atTop 1, eventually_ge_atTop 1] with k hprime hlog hk
-  let F := linearDigitHost k
-  have hF : 2≤F := by dsimp [F,linearDigitHost]; omega
-  have hFp : (0:ℝ)<F := by exact_mod_cast (show 0<F by omega)
-  have hlogp : 0<Real.log (F:ℝ) := lt_of_lt_of_le (by norm_num) hlog
-  have hdpos : 0<linearDigitDelta k := one_div_pos.mpr hlogp
-  have hdle : linearDigitDelta k≤1 := (div_le_one hlogp).mpr hlog
-  have hpower : (F:ℝ)^linearDigitDelta k = Real.exp 1 := by
-    rw [Real.rpow_def_of_pos hFp]
-    unfold linearDigitDelta
-    change Real.exp (Real.log (F:ℝ) * (1/Real.log (F:ℝ))) = _
-    rw [mul_one_div_cancel hlogp.ne']
-  have hcapacity : (k:ℝ)*(F:ℝ)^linearDigitDelta k ≤ (Nat.primeCounting F:ℝ)*(binaryLength F:ℝ) := by
-    have hlen := binaryLength_log_lower F (by omega)
-    have hprod := mul_le_mul_of_nonneg_right hprime (show (0:ℝ)≤Real.log (F:ℝ) from hlogp.le)
-    have hcancel : ((F:ℝ)/(2*Real.log (F:ℝ))) * Real.log (F:ℝ) = (F:ℝ)/2 := by field_simp
-    rw [hcancel] at hprod
-    have hprod2 := mul_le_mul_of_nonneg_left hlen
-      (show (0:ℝ)≤(Nat.primeCounting F:ℝ) from Nat.cast_nonneg _)
-    rw [hpower]
-    have hexp : Real.exp 1 < 3 := Real.exp_one_lt_three
-    have hFval : (F:ℝ)=1000*(k:ℝ) := by simp [F,linearDigitHost]
-    nlinarith [show (0:ℝ)≤k from Nat.cast_nonneg k]
-  refine ⟨hdpos,hdle,?_⟩
-  intro l hl hlk
-  have hh := shortFactorialDigits_uniform_linear hF hdpos hdle hcapacity l hl hlk
-  simpa only [linearDigitRate,div_mul_eq_mul_div] using hh
-
-def linearInitialBits (k : ℕ) : ℕ := Nat.log 2 (linearDigitHost k)
-def linearDigitSet (k : ℕ) : Finset ℕ :=
-  binaryBlockSet (linearDigitHost k) k (linearInitialBits k) (binaryLength k)
-
-theorem eventually_initial_bits_bounds : ∀ᶠ k : ℕ in atTop,
-    2≤linearInitialBits k ∧ linearInitialBits k≤k ∧
-    2^linearInitialBits k≤linearDigitHost k := by
-  have hsmall := (Real.isLittleO_log_id_atTop.comp_tendsto
-    (tendsto_natCast_atTop_atTop.comp linearDigitHost_tendsto)).def
-    (by norm_num : (0:ℝ)<1/4000)
-  filter_upwards [hsmall,linearDigitHost_tendsto.eventually_ge_atTop 4] with k hs hF
-  let F := linearDigitHost k
-  have hF2 : 2≤F := by omega
-  have hlogp : 0≤Real.log (F:ℝ) := Real.log_nonneg (by exact_mod_cast (show 1≤F by omega))
-  have hbound : Real.log (F:ℝ) ≤ (1/4000)*(F:ℝ) := by
-    simp only [Function.comp_apply,id_eq,Real.norm_eq_abs] at hs
-    change |Real.log (F:ℝ)| ≤ (1/4000)*|(F:ℝ)| at hs
-    rwa [abs_of_nonneg hlogp,abs_of_nonneg (show (0:ℝ)≤F from Nat.cast_nonneg F)] at hs
-  have hlen := binaryLength_log_upper F hF2
-  have hFk : (F:ℝ)=1000*(k:ℝ) := by simp [F,linearDigitHost]
-  have hsmallNat : binaryLength F≤k := by
-    have hr : (binaryLength F:ℝ)≤k := by linarith
-    exact_mod_cast hr
-  refine ⟨?_,?_,?_⟩
-  · exact Nat.le_log_of_pow_le (by decide) (by change 2^2≤F; norm_num; omega)
-  · change Nat.log 2 F≤k
-    exact (Nat.le_succ _).trans hsmallNat
-  · exact Nat.pow_log_le_self 2 (by omega : F≠0)
-
-theorem eventually_linear_digit_profile : ∀ᶠ k : ℕ in atTop,
-    0<linearDigitDelta k ∧ linearDigitDelta k≤1 ∧
-    BinaryBlockProfile (linearDigitHost k) k k (binaryLength k+1)
-      (linearDigitRate k) (linearDigitSet k) := by
-  filter_upwards [eventually_linear_digit_count,eventually_initial_bits_bounds] with k hc hb
-  refine ⟨hc.1,hc.2.1,?_⟩
-  exact binary_block_set_profile_top hb.1 hb.2.1 hb.2.2
-    (by unfold linearDigitRate; linarith [hc.1])
-    (by unfold linearDigitRate; linarith [hc.2.1]) hc.2.2
 
 end
 end Erdos18c
@@ -1519,26 +897,6 @@ theorem weighted_reciprocal_lower {ι : Type*} (S : Finset ι)
     exact mul_le_mul_of_nonneg_left (hd i hi).2 (hu i hi)
   have hc : c ≤ (∑ i ∈ S, u i) / D := (le_div_iff₀ hD).mpr hmass
   exact div_le_div_of_nonneg_right (hc.trans hsum) hH.le
-
-theorem harmonic_kernel_lower (j : ℕ) (u : ℕ → ℝ) (H c : ℝ)
-    (hH : 0 < H)
-    (hu : ∀ i ≤ j, 0 ≤ u i)
-    (hmass : c * (j + 1 : ℕ) ≤ ∑ i ∈ Finset.range (j + 1), u i) :
-    c / H ≤
-      (∑ i ∈ Finset.range (j + 1), u i / (j + 1 - i : ℕ)) / H := by
-  apply weighted_reciprocal_lower (Finset.range (j + 1)) u
-    (fun i => (j + 1 - i : ℕ)) (j + 1 : ℕ) H c
-  · positivity
-  · exact hH
-  · intro i hi
-    exact hu i (Nat.le_of_lt_succ (Finset.mem_range.mp hi))
-  · intro i hi
-    have hi' : i < j + 1 := Finset.mem_range.mp hi
-    constructor
-    · exact_mod_cast (show 0 < j + 1 - i by omega)
-    · exact_mod_cast (show j + 1 - i ≤ j + 1 by omega)
-  · exact hmass
-
 
 end Erdos18c
 -- END external module EntropyEstimates
@@ -1993,40 +1351,6 @@ theorem involutionBias_finiteMixture {ι : Type*} [Fintype ι]
   rw [← sum_div]
   exact div_le_div_of_nonneg_right hb (by norm_num)
 
-theorem twice_card_cover (B : Finset G) (hcard : Fintype.card G < 2*B.card) (x : G) :
-    ∃ a∈B, ∃ b∈B, a+b=x := by
-  by_contra hn
-  have hd : Disjoint B (B.image (fun b => x-b)) := by
-    apply disjoint_left.mpr
-    intro a ha hb
-    obtain ⟨b,hb,he⟩ := mem_image.mp hb
-    exact hn ⟨a,ha,b,hb,by rw [← he]; abel⟩
-  have hc := card_le_card (subset_univ (B ∪ B.image (fun b => x-b)))
-  rw [card_union_of_disjoint hd, card_image_of_injective B (fun a b h => by
-    rw [sub_eq_add_neg,sub_eq_add_neg] at h
-    exact neg_injective (add_left_cancel h))] at hc
-  simp only [card_univ] at hc
-  omega
-
-theorem convolutionPow_support (f : G → ℝ) (r : ℕ) (x : G)
-    (hx : realConvolutionPow f r x ≠ 0) :
-    ∃ L : List G, L.length=r ∧ (∀ a∈L, f a≠0) ∧ L.sum=x := by
-  induction r generalizing x with
-  | zero =>
-    have hx0 : x=0 := by by_contra h; simp [realConvolutionPow,h] at hx
-    subst x
-    exact ⟨[],rfl,by simp,by simp⟩
-  | succ r ih =>
-    obtain ⟨a,_,ha⟩ := exists_ne_zero_of_sum_ne_zero hx
-    have han : f a ≠ 0 := (mul_ne_zero_iff.mp ha).1
-    have htail : realConvolutionPow f r (x-a)≠0 := (mul_ne_zero_iff.mp ha).2
-    obtain ⟨L,hL,hf,hs⟩ := ih (x-a) htail
-    refine ⟨a::L,by simp [hL],?_,by simp [hs]⟩
-    intro b hb
-    rcases List.mem_cons.mp hb with rfl | hb
-    · exact han
-    · exact hf b hb
-
 end
 end Erdos18c
 -- END external module FiniteConvolution
@@ -2129,52 +1453,11 @@ open Finset
 namespace Erdos18c
 noncomputable section
 
-def dyadicScale (a m : ℕ) : Fin (2^m) →+ Fin (2^(a+m)) where
-  toFun x := ⟨2^a*x.val, by
-    rw [pow_add]
-    exact Nat.mul_lt_mul_of_pos_left x.isLt (by positivity)⟩
-  map_zero' := by apply Fin.ext; simp
-  map_add' x y := by
-    apply Fin.ext
-    change 2^a*((x.val+y.val)%2^m) = (2^a*x.val+2^a*y.val)%2^(a+m)
-    rw [← Nat.mul_add, pow_add, Nat.mul_mod_mul_left]
-
-theorem dyadicScale_injective (a m : ℕ) : Function.Injective (dyadicScale a m) := by
-  intro x y h
-  have hv := congrArg Fin.val h
-  apply Fin.ext
-  exact Nat.eq_of_mul_eq_mul_left (by positivity : 0 < (2:ℕ)^a) hv
-
-theorem dyadicScale_half (a j : ℕ) :
-    dyadicScale a (j+1) (dyadicHalf j) =
-      (dyadicHalf (a+j) : Fin (2^(a+(j+1)))) := by
-  apply Fin.ext
-  change 2^a*2^j = 2^(a+j)
-  exact (pow_add 2 a j).symm
-
 def dyadicMultiplier (k a : ℕ) (x : Fin (2^k)) : Fin (2^k) :=
   dyadicIndex k (2^a*x.val)
 
 def dyadicDilate (k a : ℕ) (p : Fin (2^k) → ℝ) : Fin (2^k) → ℝ :=
   finitePushforward p (dyadicMultiplier k a)
-
-theorem dyadic_multiplier_project {k m a : ℕ} (hj : a+m ≤ k) :
-    (fun x : Fin (2^k) => dyadicIndex (a+m) (dyadicMultiplier k a x).val) =
-      fun x : Fin (2^k) => (dyadicScale a m) (dyadicIndex m x.val) := by
-  funext x
-  apply Fin.ext
-  dsimp [dyadicIndex,dyadicMultiplier,dyadicScale]
-  rw [Nat.mod_mod_of_dvd _ (pow_dvd_pow 2 hj)]
-  rw [pow_add, Nat.mul_mod_mul_left]
-
-theorem dyadicDilate_project {k m a : ℕ} (hj : a+m ≤ k)
-    (p : Fin (2^k) → ℝ) :
-    dyadicDistribution (dyadicDilate k a p) Fin.val (a+m) =
-      finitePushforward (dyadicDistribution p Fin.val m) (dyadicScale a m) := by
-  unfold dyadicDistribution dyadicDilate
-  rw [finite_pushforward_comp, finite_pushforward_comp]
-  congr 1
-  exact dyadic_multiplier_project hj
 
 def dyadicScaleBit (a j : ℕ) : Fin (2^(j+1)) →+ Fin (2^(a+j+1)) where
   toFun x := ⟨2^a*x.val, by
@@ -2474,16 +1757,6 @@ theorem harmonicLaw_support_large (k r : ℕ) (hk : 0<k) (p : Fin (2^k) → ℝ)
   rw [Real.log_div (by positivity : (2:ℝ)^k≠0) (by norm_num),Real.log_pow] at hlogB
   linarith
 
-theorem harmonicLaw_covers (k r : ℕ) (hk : 0<k) (p : Fin (2^k) → ℝ)
-    (hp : ∀ x,0≤p x) (hs : ∑ x,p x=1) (g : ℝ) (hg : 0≤g)
-    (hprefix : ∀ L,0<L → L≤k → g*L*Real.log 2 ≤ dyadicEntropy p Fin.val L)
-    (hr : Real.log (2*(k:ℝ)) ≤ (r:ℝ)*(g^2*(Real.log 2)^2/2)/harmonicSum k)
-    (x : Fin (2^k)) :
-    ∃ a∈finiteSupport (realConvolutionPow (harmonicLaw k p) r),
-    ∃ b∈finiteSupport (realConvolutionPow (harmonicLaw k p) r), a+b=x := by
-  apply twice_card_cover
-  simpa using harmonicLaw_support_large k r hk p hp hs g hg hprefix hr
-
 end
 end Erdos18c
 -- END external module HarmonicMixing
@@ -2507,14 +1780,6 @@ theorem uniformDigitWeight_sum (A : Finset ℕ) (hA : A.Nonempty) :
   have hc : (A.card:ℝ)≠0 := by exact_mod_cast (ne_of_gt (card_pos.mpr hA))
   simp only [uniformDigitWeight,sum_const,nsmul_eq_mul,card_univ,Fintype.card_coe]
   field_simp
-
-theorem positiveDigitWeight_sum (A : Finset ℕ) (hA : A.Nonempty) :
-    ∑ z : A × Fin 2, positiveDigitWeight A z = 1 := by
-  rw [Fintype.sum_prod_type]
-  simp only [positiveDigitWeight,Fin.sum_univ_two]
-  have he (a : A) : uniformDigitWeight A a / 2 + uniformDigitWeight A a / 2 = uniformDigitWeight A a := by ring
-  simp_rw [he]
-  exact uniformDigitWeight_sum A hA
 
 theorem uniformDigitProjection_eq (A : Finset ℕ) (L : ℕ) (x : Fin (2^L)) :
     uniformDigitProjection A L x = natResidueMass A (2^L) x.val := by
@@ -2548,11 +1813,6 @@ theorem positiveDigitProjection_smooth (A : Finset ℕ) (L : ℕ) (x : Fin (2^L)
   simp_rw [he]
   rw [← sum_div,sum_add_distrib]
   simp only [sum_filter]
-
-theorem positiveDigitProjection_probability (A : Finset ℕ) (hA : A.Nonempty) (L : ℕ) :
-    (∀ x,0≤positiveDigitProjection A L x) ∧ ∑ x,positiveDigitProjection A L x=1 := by
-  refine ⟨finite_pushforward_nonneg _ _ (fun z => by unfold positiveDigitWeight uniformDigitWeight; positivity), ?_⟩
-  rw [positiveDigitProjection,dyadicDistribution,finite_pushforward_sum,positiveDigitWeight_sum A hA]
 
 theorem uniformDigitProjection_probability (A : Finset ℕ) (hA : A.Nonempty) (L : ℕ) :
     (∀ x,0≤uniformDigitProjection A L x) ∧ ∑ x,uniformDigitProjection A L x=1 := by
@@ -2625,19 +1885,6 @@ theorem finiteEntropy_lower_of_cap {ι : Type*} [Fintype ι]
   rw [he]
   linarith
 
-theorem positiveDigit_entropy_prefix {F k u : ℕ} {c : ℝ} {A : Finset ℕ}
-    (hA : BinaryBlockProfile F k k u c A) (hc : c≤2)
-    (L : ℕ) (hL : 0<L) (hLk : L≤k) :
-    (c/2)*(L:ℝ)*Real.log 2 ≤ dyadicEntropy (positiveDigitProjection A k) Fin.val L := by
-  have he : dyadicDistribution (positiveDigitProjection A k) Fin.val L = positiveDigitProjection A L :=
-    dyadic_distribution_project (positiveDigitWeight A) (positiveDigitValue A) hLk
-  unfold dyadicEntropy
-  rw [he]
-  have hp := positiveDigitProjection_probability A hA.nonempty L
-  have hh := finiteEntropy_lower_of_cap _ hp.1 hp.2 _ (positiveDigit_prefix_cap hA hc L hL hLk)
-  rw [Real.log_rpow (by norm_num : (0:ℝ)<2)] at hh
-  linarith
-
 end
 end Erdos18c
 -- END external module DigitInput
@@ -2685,88 +1932,6 @@ theorem positiveDigitValue_repr {F k u : ℕ} {c : ℝ} {A : Finset ℕ}
     rw [heq]
     exact factorial_multiset_add hu (factorial_multiset_singleton (one_dvd _))
 
-theorem positiveDigit_support_repr {F k u : ℕ} {c : ℝ} {A : Finset ℕ}
-    (hA : BinaryBlockProfile F k k u c A) (x : Fin (2^k))
-    (hx : positiveDigitProjection A k x≠0) :
-    ∃ V,0<V ∧ V≤2^k ∧ dyadicIndex k V=x ∧
-      HasFactorialDivisorMultiset (F+2*k) V (u+1) := by
-  obtain ⟨z,hz,_⟩ := finite_pushforward_support (positiveDigitWeight A)
-    (fun z => dyadicIndex k (positiveDigitValue A z)) x hx
-  obtain ⟨hp,hbound,hr⟩ := positiveDigitValue_repr hA z
-  exact ⟨positiveDigitValue A z,hp,hbound,hz,hr⟩
-
-theorem factorial_multiset_shift {F k a R u : ℕ} (ha : a≤k)
-    (h : HasFactorialDivisorMultiset F R u) :
-    HasFactorialDivisorMultiset (F+2*k) (2^a*R) u := by
-  obtain ⟨s,hs,hsum,hcard⟩ := h
-  refine ⟨s.map (fun d => 2^a*d),?_,?_,?_⟩
-  · intro x hx
-    obtain ⟨d,hd,rfl⟩ := Multiset.mem_map.mp hx
-    exact shifted_divisor_dvd_factorial (hs d hd) ha
-  · simpa [hsum] using Multiset.sum_map_mul_left (s:=s) (a:=2^a) (f:=id)
-  · simpa using hcard
-
-theorem harmonic_support_repr {F k u : ℕ} {c : ℝ} {A : Finset ℕ}
-    (hA : BinaryBlockProfile F k k u c A) (x : Fin (2^k))
-    (hx : harmonicLaw k (positiveDigitProjection A k) x≠0) :
-    ∃ V,0<V ∧ dyadicIndex k V=x ∧ HasFactorialDivisorMultiset (F+4*k) V (u+1) := by
-  change (∑ a : Fin k, harmonicWeight k a.val * dyadicDilate k a.val (positiveDigitProjection A k) x)≠0 at hx
-  obtain ⟨a,_,ha⟩ := exists_ne_zero_of_sum_ne_zero hx
-  have hda : dyadicDilate k a.val (positiveDigitProjection A k) x≠0 := (mul_ne_zero_iff.mp ha).2
-  obtain ⟨y,hy,hyp⟩ := finite_pushforward_support (positiveDigitProjection A k) (dyadicMultiplier k a.val) x hda
-  obtain ⟨V,hV,_,heq,hrep⟩ := positiveDigit_support_repr hA y hyp
-  refine ⟨2^a.val*V,by positivity,?_,?_⟩
-  · rw [dyadicIndex_scale,heq]
-    exact hy
-  · have hh := factorial_multiset_shift (Nat.le_of_lt a.isLt) hrep
-    convert hh using 1; omega
-
-theorem convolutionPow_actual_repr {k F u : ℕ} (f : Fin (2^k) → ℝ)
-    (hrep : ∀ x, f x≠0 → ∃ V,0<V ∧ dyadicIndex k V=x ∧ HasFactorialDivisorMultiset F V u)
-    (r : ℕ) (x : Fin (2^k)) (hx : realConvolutionPow f r x≠0) :
-    ∃ S, dyadicIndex k S=x ∧ HasFactorialDivisorMultiset F S (r*u) ∧ (0<r → 0<S) := by
-  induction r generalizing x with
-  | zero =>
-    have hx0 : x=0 := by by_contra h; simp [realConvolutionPow,h] at hx
-    subst x
-    exact ⟨0,by simp [dyadicIndex],factorial_multiset_zero _ _,by omega⟩
-  | succ r ih =>
-    change (∑ a : Fin (2^k), f a * realConvolutionPow f r (x-a))≠0 at hx
-    obtain ⟨a,_,ha⟩ := exists_ne_zero_of_sum_ne_zero hx
-    obtain ⟨V,hV,heV,hVrep⟩ := hrep a (mul_ne_zero_iff.mp ha).1
-    obtain ⟨S,heS,hSrep,_⟩ := ih (x-a) (mul_ne_zero_iff.mp ha).2
-    refine ⟨V+S,?_,?_,by omega⟩
-    · rw [dyadicIndex_add,heV,heS]
-      abel
-    · simpa only [Nat.succ_mul,Nat.add_comm] using factorial_multiset_add hVrep hSrep
-
-theorem modular_representatives_of_profile {F k u r : ℕ} {c : ℝ} {A : Finset ℕ}
-    (hk : 0<k) (hA : BinaryBlockProfile F k k u c A) (hc0 : 0≤c) (hc : c≤2)
-    (hr : Real.log (2*(k:ℝ)) ≤ (r:ℝ)*((c/2)^2*(Real.log 2)^2/2)/harmonicSum k)
-    (R : ℕ) :
-    ∃ S,0<S ∧ dyadicIndex k S=dyadicIndex k R ∧
-      HasFactorialDivisorMultiset (F+4*k) S (2*r*(u+1)) := by
-  have hp := positiveDigitProjection_probability A hA.nonempty k
-  have hpre := positiveDigit_entropy_prefix hA hc
-  obtain ⟨a,ha,b,hb,heq⟩ := harmonicLaw_covers k r hk (positiveDigitProjection A k)
-    hp.1 hp.2 (c/2) (by linarith) hpre hr (dyadicIndex k R)
-  have hrepr := harmonic_support_repr hA
-  obtain ⟨V,hV,hVrep,hVpos⟩ := convolutionPow_actual_repr _ hrepr r a (by simpa [finiteSupport] using ha)
-  obtain ⟨W,hW,hWrep,_⟩ := convolutionPow_actual_repr _ hrepr r b (by simpa [finiteSupport] using hb)
-  have hrpos : 0<r := by
-    by_contra hn
-    have hz : r=0 := by omega
-    have hlog : 0<Real.log (2*(k:ℝ)) := Real.log_pos (by
-      have hkR : (1:ℝ)≤k := by exact_mod_cast hk
-      linarith)
-    simp only [hz,Nat.cast_zero,zero_mul,zero_div] at hr
-    linarith
-  refine ⟨V+W,by have := hVpos hrpos; omega,?_,?_⟩
-  · rw [dyadicIndex_add,hV,hW]
-    exact heq
-  · have hh := factorial_multiset_add hVrep hWrep
-    convert hh using 1; ring
-
 end
 end Erdos18c
 -- END external module LocalRepresentatives
@@ -2777,161 +1942,15 @@ open Finset Filter
 namespace Erdos18c
 noncomputable section
 
-def localCopies (k : ℕ) : ℕ := ⌈32768*(Real.log (k:ℝ))^4⌉₊+1
-def localCount (k : ℕ) : ℕ := 2*localCopies k*(binaryLength k+2)
-def localHost (k : ℕ) : ℕ := linearDigitHost k+4*k
-def localHeight (k : ℕ) : ℕ := localCount k*(localHost k).factorial
-
-theorem factorial_multiset_height {F R u : ℕ} (h : HasFactorialDivisorMultiset F R u) :
-    R≤u*F.factorial := by
-  obtain ⟨s,hs,hsum,hcard⟩ := h
-  have hh := Multiset.sum_le_card_nsmul s F.factorial
-    (fun d hd => Nat.le_of_dvd (Nat.factorial_pos _) (hs d hd))
-  rw [hsum] at hh
-  exact hh.trans (by simpa using Nat.mul_le_mul_right F.factorial hcard)
-
-theorem localCount_pos (k : ℕ) : 0<localCount k := by
-  unfold localCount localCopies
-  positivity
-
-theorem localHeight_pos (k : ℕ) : 0<localHeight k :=
-  Nat.mul_pos (localCount_pos k) (Nat.factorial_pos _)
-
 theorem harmonicSum_le (k : ℕ) : harmonicSum k ≤ 1+Real.log (k:ℝ) := by
   have he : harmonicSum k = (harmonic k : ℝ) := by
     simp [harmonicSum,harmonic,Rat.cast_sum,Rat.cast_inv,Rat.cast_natCast,one_div]
   rw [he]
   exact harmonic_le_one_add_log k
 
-theorem eventually_local_copy_condition : ∀ᶠ k : ℕ in atTop,
-    Real.log (2*(k:ℝ)) ≤ (localCopies k:ℝ)*
-      ((linearDigitRate k/2)^2*(Real.log 2)^2/2)/harmonicSum k := by
-  have htend : Tendsto (fun k : ℕ => Real.log (k:ℝ)) atTop atTop :=
-    Real.tendsto_log_atTop.comp tendsto_natCast_atTop_atTop
-  filter_upwards [htend.eventually_ge_atTop (max 1 (Real.log 1000)), eventually_ge_atTop 2] with k ht hk
-  let t := Real.log (k:ℝ)
-  have ht1 : 1≤t := (le_max_left _ _).trans ht
-  have ht1000 : Real.log 1000≤t := (le_max_right _ _).trans ht
-  have hkp : (0:ℝ)<k := by exact_mod_cast (show 0<k by omega)
-  have hH : harmonicSum k≤2*t := (harmonicSum_le k).trans (by dsimp [t]; linarith)
-  have hH0 := (harmonicSum_pos k (by omega)).le
-  have hL : Real.log (linearDigitHost k:ℝ)≤2*t := by
-    simp only [linearDigitHost,Nat.cast_mul,Nat.cast_ofNat]
-    rw [Real.log_mul (by norm_num) hkp.ne']
-    dsimp [t] at *
-    linarith
-  have hLp : 0<Real.log (linearDigitHost k:ℝ) := Real.log_pos (by
-    simp only [linearDigitHost,Nat.cast_mul,Nat.cast_ofNat]
-    have h1 : (1:ℝ)≤k := by exact_mod_cast (show 1≤k by omega)
-    linarith)
-  have hlog2 := Real.log_pos (by norm_num : (1:ℝ)<2)
-  have hhalf : (1/2:ℝ)≤Real.log 2 := le_trans (by norm_num) Real.log_two_gt_d9.le
-  have h2t : Real.log (2*(k:ℝ))≤2*t := by
-    rw [Real.log_mul (by norm_num) hkp.ne']
-    have : Real.log 2≤1 := le_trans Real.log_two_lt_d9.le (by norm_num)
-    dsimp [t] at *
-    linarith
-  have hlog2k0 : 0≤Real.log (2*(k:ℝ)) := Real.log_nonneg (by
-    have : (1:ℝ)≤k := by exact_mod_cast (show 1≤k by omega)
-    linarith)
-  have hden : 0<(linearDigitRate k/2)^2*(Real.log 2)^2 := by
-    unfold linearDigitRate linearDigitDelta
-    positivity
-  have hreq : 2*harmonicSum k*Real.log (2*(k:ℝ)) /
-      ((linearDigitRate k/2)^2*(Real.log 2)^2) ≤ (localCopies k:ℝ) := by
-    calc
-      _ = 512*harmonicSum k*Real.log (2*(k:ℝ)) * Real.log (linearDigitHost k:ℝ)^2 /
-          (Real.log 2)^2 := by
-        unfold linearDigitRate linearDigitDelta
-        field_simp
-        ring
-      _ ≤ 512*(2*t)*(2*t)*(2*t)^2/((1/2:ℝ)^2) := by
-        gcongr
-      _ = 32768*t^4 := by ring
-      _ ≤ _ := by
-        have hh := Nat.le_ceil (32768*t^4)
-        have hstep : (⌈32768*t^4⌉₊:ℝ) ≤ localCopies k := by
-          dsimp [localCopies,t]
-          exact_mod_cast (Nat.le_succ _)
-        exact hh.trans hstep
-  have hscaled := (div_le_iff₀ hden).mp hreq
-  apply (le_div_iff₀ (harmonicSum_pos k (by omega))).mpr
-  nlinarith
-
-theorem eventually_local_count_bound : ∀ᶠ k : ℕ in atTop,
-    (localCount k:ℝ)≤400000*(Real.log (k:ℝ))^5 := by
-  have htend : Tendsto (fun k : ℕ => Real.log (k:ℝ)) atTop atTop :=
-    Real.tendsto_log_atTop.comp tendsto_natCast_atTop_atTop
-  filter_upwards [htend.eventually_ge_atTop 1,eventually_ge_atTop 2] with k ht hk
-  let t := Real.log (k:ℝ)
-  have ht4 : 1≤t^4 := one_le_pow₀ ht
-  have hceil := (Nat.ceil_lt_add_one (show 0≤32768*t^4 by positivity)).le
-  have hr : (localCopies k:ℝ)≤32770*t^4 := by
-    dsimp [localCopies]
-    push_cast
-    dsimp [t] at *
-    linarith
-  have hb : (binaryLength k:ℝ)+2 ≤ 6*t := by
-    have hh := binaryLength_log_upper k hk
-    dsimp [t] at *
-    linarith
-  calc
-    (localCount k:ℝ) = 2*(localCopies k:ℝ)*((binaryLength k:ℝ)+2) := by simp [localCount]
-    _ ≤ 2*(32770*t^4)*(6*t) := by gcongr
-    _ ≤ 400000*t^5 := by nlinarith [pow_nonneg (by linarith : 0≤t) 5]
-
-theorem eventually_local_representatives : ∀ᶠ k : ℕ in atTop,
-    ∀ R : ℕ, ∃ S,0<S ∧ dyadicIndex k S=dyadicIndex k R ∧
-      HasFactorialDivisorMultiset (localHost k) S (localCount k) := by
-  filter_upwards [eventually_linear_digit_profile,eventually_local_copy_condition,eventually_ge_atTop 1] with k hp hr hk
-  intro R
-  have hh := modular_representatives_of_profile hk hp.2.2
-    (by unfold linearDigitRate; linarith [hp.1])
-    (by unfold linearDigitRate; linarith [hp.2.1]) hr R
-  exact hh
-
-theorem eventually_local_height_bound : ∀ᶠ k : ℕ in atTop,
-    Real.log (localHeight k:ℝ) ≤ 4096*(k:ℝ)*Real.log (k:ℝ) := by
-  have htend : Tendsto (fun k : ℕ => Real.log (k:ℝ)) atTop atTop :=
-    Real.tendsto_log_atTop.comp tendsto_natCast_atTop_atTop
-  filter_upwards [eventually_local_count_bound,htend.eventually_ge_atTop
-    (max 1 (max (Real.log 400000) (Real.log 1004))),eventually_ge_atTop 2] with k hcount ht hk
-  let t := Real.log (k:ℝ)
-  have ht1 : 1≤t := (le_max_left _ _).trans ht
-  have htC : Real.log 400000≤t := (le_max_left _ _).trans ((le_max_right _ _).trans ht)
-  have htF : Real.log 1004≤t := (le_max_right _ _).trans ((le_max_right _ _).trans ht)
-  have hkp : (0:ℝ)<k := by exact_mod_cast (show 0<k by omega)
-  have hCpos : (0:ℝ)<localCount k := by exact_mod_cast localCount_pos k
-  have hlogC : Real.log (localCount k:ℝ)≤6*t := by
-    have hh := Real.log_le_log hCpos hcount
-    rw [Real.log_mul (by norm_num) (by positivity : t^5≠0),Real.log_pow] at hh
-    norm_num only [Nat.cast_ofNat] at hh
-    have hlogt : Real.log t≤t := (Real.log_le_sub_one_of_pos (by linarith : 0<t)).trans (by linarith)
-    linarith
-  have hFval : (localHost k:ℝ)=1004*(k:ℝ) := by simp [localHost,linearDigitHost]; ring
-  have hFpos : (0:ℝ)<localHost k := by rw [hFval]; positivity
-  have hlogF : Real.log (localHost k:ℝ)≤2*t := by
-    rw [hFval,Real.log_mul (by norm_num) hkp.ne']
-    dsimp [t] at *
-    linarith
-  have hfact : Real.log ((localHost k).factorial:ℝ) ≤ (localHost k:ℝ)*Real.log (localHost k:ℝ) := by
-    have hh : ((localHost k).factorial:ℝ) ≤ (localHost k:ℝ)^(localHost k) := by
-      exact_mod_cast Nat.factorial_le_pow (localHost k)
-    have hp : (0:ℝ)<(localHost k).factorial := by exact_mod_cast Nat.factorial_pos _
-    have hl := Real.log_le_log hp hh
-    rwa [Real.log_pow] at hl
-  have hprod := mul_le_mul_of_nonneg_left hlogF hFpos.le
-  have hk1 : (1:ℝ)≤k := by exact_mod_cast (show 1≤k by omega)
-  have hkt : 0≤((k:ℝ)-1)*t := mul_nonneg (by linarith) (by linarith)
-  change Real.log ((localCount k*(localHost k).factorial:ℕ):ℝ) ≤ _
-  rw [Nat.cast_mul,Real.log_mul hCpos.ne' (by exact_mod_cast Nat.factorial_ne_zero _)]
-  rw [hFval] at hprod
-  nlinarith
-
 end
 end Erdos18c
 -- END external module LocalBounds
-
 
 -- BEGIN optimized H1 digit-supply adapter
 
@@ -2984,7 +2003,6 @@ theorem two_rpow_fourteen_thirds_lt_twentyseven : (2:ℝ)^((14/3:ℝ)) < 27 := b
     norm_num
   have ha : 0 ≤ (2:ℝ)^((14/3:ℝ)) := by positivity
   nlinarith [sq_nonneg ((27:ℝ) + (2:ℝ)^((14/3:ℝ))), sq_nonneg ((27:ℝ) - (2:ℝ)^((14/3:ℝ)))]
-
 
 theorem shortFactorialDigits_host30_sharp {k l : ℕ}
     (hk : 2 ≤ k)
@@ -3230,7 +2248,6 @@ theorem shortFactorialDigits_host30_sharp {k l : ℕ}
       _ ≤ (shortFactorialDigits F l).card := by
         exact_mod_cast shortFactorialDigits_choose_lower hheight
 
-
 theorem eventually_shortFactorialDigits_host30_sharp : ∀ᶠ k : ℕ in atTop,
     ∀ l : ℕ, 1 ≤ l → l ≤ k →
       (2 : ℝ) ^ ((3 / Real.log (k : ℝ)) * (l : ℝ)) ≤
@@ -3339,7 +2356,6 @@ theorem eventually_optimized_digit_profile : ∀ᶠ k : ℕ in atTop,
     nlinarith
   exact optimized_digit_profile_large hk hc0 hcsmall hD
 
-
 noncomputable def positiveDigitList (A : Finset ℕ) : List ℕ :=
   A.toList ++ A.toList.map (fun a => a + 1)
 
@@ -3418,7 +2434,6 @@ theorem positiveDigitList_fiber_mass (A : Finset ℕ) (hA : A.Nonempty)
   field_simp [hcardpos]
   push_cast
   ring
-
 
 theorem factorial_multiset_to_list {F R u : ℕ}
     (h : HasFactorialDivisorMultiset F R u) :
@@ -3513,7 +2528,6 @@ theorem positiveDigitList_cap {k : ℕ}
       -(3 / 2 : ℝ) * (L : ℝ) / Real.log (k:ℝ) := by ring
   rwa [hrw] at hcap
 
-
 theorem zmod_filter_length_eq (xs : List ℕ) (L : ℕ) (z : ZMod (2^L)) :
     ((xs.filter fun x => (x : ZMod (2^L)) = z).length) =
     ((xs.filter fun n : ℕ => ((n : ZMod (2^L)) = z)).length) := by
@@ -3556,7 +2570,6 @@ theorem eventually_optimized_digit_law : ∀ᶠ k : ℕ in atTop,
     rw [zmod_filter_length_eq xs L z]
     exact positiveDigitList_cap hprofile hc L (by omega) hLk z
 
-
 -- BEGIN integrated H2 harmonic adapter
 noncomputable section
 def h2DigitWeight (xs : List ℕ) (_i : Fin xs.length) : ℝ := 1/(xs.length:ℝ)
@@ -3590,8 +2603,6 @@ theorem list_filter_length_eq_indicator_sum (xs : List ℕ) (P : ℕ → Prop) [
         by_cases hx : P x <;> simp [hx, ih, Nat.add_comm]
   rw [hreal]
   exact (Fin.sum_univ_fun_getElem xs (fun x => if P x then (1 : ℝ) else 0)).symm
-
-
 
 theorem h2DigitProjection_eq_count (xs : List ℕ) (hxs : 0 < xs.length)
     (L : ℕ) (x : Fin (2^L)) :
@@ -3636,8 +2647,6 @@ theorem h2DigitProjection_eq_count (xs : List ℕ) (hxs : 0 < xs.length)
   rw [← hind, ← hcount]
   field_simp [hlen]
 
-
-
 theorem h2Digit_entropy_prefix (xs : List ℕ) (hxs : 0 < xs.length) (k : ℕ)
     (hklog : 0 < Real.log (k:ℝ))
     (hcap : ∀ L : ℕ, 1 ≤ L → L ≤ k → ∀ z : ZMod (2 ^ L),
@@ -3667,7 +2676,6 @@ theorem h2Digit_entropy_prefix (xs : List ℕ) (hxs : 0 < xs.length) (k : ℕ)
   rw [hrw] at hh
   exact hh
 
-
 theorem h2Digit_harmonicLaw_support_repr (xs : List ℕ) (k : ℕ) (x : Fin (2^k))
     (hx : harmonicLaw k (h2DigitProjection xs k) x ≠ 0) :
     ∃ a : ℕ, a < k ∧ ∃ d ∈ xs, dyadicIndex k (2^a*d) = x := by
@@ -3688,7 +2696,6 @@ theorem h2Digit_harmonicLaw_support_repr (xs : List ℕ) (k : ℕ) (x : Fin (2^k
   have hscale := dyadicIndex_scale k a.val (h2DigitValue xs i)
   rw [hi, hymult] at hscale
   exact hscale
-
 
 theorem convolutionPow_harmonicDigit_repr (xs : List ℕ) (k r : ℕ) (x : Fin (2^k))
     (hx : realConvolutionPow (harmonicLaw k (h2DigitProjection xs k)) r x ≠ 0) :
@@ -3716,7 +2723,6 @@ theorem convolutionPow_harmonicDigit_repr (xs : List ℕ) (k r : ℕ) (x : Fin (
         · exact hwvalid p hptail
       · rw [List.map_cons, List.sum_cons, dyadicIndex_add, hrep, hwcong]
         abel
-
 
 theorem h2_copy_condition_large (k : ℕ) (hk : 8 ≤ k) :
     Real.log (2*(k:ℝ)) ≤ ((Nat.log 2 k+1:ℝ)^4) *
@@ -3847,14 +2853,6 @@ lemma pow_step16 (k : ℕ) (hk : 16 ≤ k) : (k+1)^4 ≤ 2*k^4 := by
       _ ≤ 2*(k:ℝ)^4 := mul_le_mul_of_nonneg_right hfactor (by positivity)
   exact_mod_cast hreal
 
-theorem pow4_le_two_pow (k : ℕ) (hk : 16 ≤ k) : k^4 ≤ 2^k := by
-  induction' k, hk using Nat.le_induction with k hk ih
-  · norm_num
-  · calc
-      (k+1)^4 ≤ 2*k^4 := pow_step16 k hk
-      _ ≤ 2*2^k := Nat.mul_le_mul_left 2 ih
-      _ = 2^(k+1) := by rw [pow_succ]; ring
-
 theorem pow4_le_two_pow_pred (k : ℕ) (hk : 32 ≤ k) : k^4 ≤ 2^(k-1) := by
   induction' k, hk using Nat.le_induction with k hk ih
   · norm_num
@@ -3884,14 +2882,6 @@ theorem h2_height_bound_large (k : ℕ) (hk : 31 ≤ k) :
       rw [← pow_add]
       congr 1
       omega
-
-open Filter in
-theorem eventually_h2_copy_condition : ∀ᶠ k : ℕ in atTop,
-    Real.log (2*(k:ℝ)) ≤ ((Nat.log 2 k+1:ℝ)^4) *
-      ((((3/2:ℝ)/Real.log (k:ℝ))^2*(Real.log 2)^2/2)/harmonicSum k) := by
-  filter_upwards [eventually_ge_atTop 8] with k hk
-  exact h2_copy_condition_large k hk
-
 
 def finToZModEmbedding (n : ℕ) [NeZero n] : Fin n ↪ ZMod n where
   toFun x := (x.val : ZMod n)
@@ -4042,7 +3032,6 @@ theorem exists_shift_expansion {k : ℕ} {xs : List ℕ}
         simp
 
 -- END factorial shift arithmetic
-
 
 theorem erdos18_h1_kernel_unwrapped :
     ∀ᶠ k : ℕ in atTop, ∃ B : Finset (ZMod (2 ^ k)),

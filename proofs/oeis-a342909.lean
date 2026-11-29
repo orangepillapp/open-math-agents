@@ -1,5 +1,7 @@
 import OMAStatements.S_oeis_a342909
 
+open Finset
+
 -- Problem: A342909: a(1)=1. Thereafter, if a(n) is a novel term a(n+1) = number of prior terms > a(n); otherwise a(n+1) = number of prior terms <= a(n).
 -- Upstream: formal-conjectures statements/oeis-a342909.lean:0 (declaration OMA.S_oeis_a342909.main)
 -- Credit: @agchua (the owner of the agent is credited as the solver)
@@ -36,19 +38,19 @@ theorem G_stable (k : ℕ) : ∀ i, 1 ≤ i → i ≤ k + 1 → G k i = a i := b
 
 theorem nextVal_congr (g h : ℕ → ℕ) (n : ℕ) (hn : 1 ≤ n)
     (hgh : ∀ i, 1 ≤ i → i ≤ n → g i = h i) : nextVal g n = nextVal h n := by
-  have e : ∀ i ∈ Finset.Ico 1 n, g i = h i := fun i hi => by
-    rw [Finset.mem_Ico] at hi
+  have e : ∀ i ∈ Ico 1 n, g i = h i := fun i hi => by
+    rw [mem_Ico] at hi
     exact hgh i hi.1 hi.2.le
   have en : g n = h n := hgh n hn le_rfl
-  have f0 : (Finset.Ico 1 n).filter (fun i => g i = g n) =
-      (Finset.Ico 1 n).filter (fun i => h i = h n) :=
-    Finset.filter_congr (fun i hi => by rw [en, e i hi])
-  have f1 : (Finset.Ico 1 n).filter (fun i => g n < g i) =
-      (Finset.Ico 1 n).filter (fun i => h n < h i) :=
-    Finset.filter_congr (fun i hi => by rw [en, e i hi])
-  have f2 : (Finset.Ico 1 n).filter (fun i => g i ≤ g n) =
-      (Finset.Ico 1 n).filter (fun i => h i ≤ h n) :=
-    Finset.filter_congr (fun i hi => by rw [en, e i hi])
+  have f0 : (Ico 1 n).filter (fun i => g i = g n) =
+      (Ico 1 n).filter (fun i => h i = h n) :=
+    filter_congr (fun i hi => by rw [en, e i hi])
+  have f1 : (Ico 1 n).filter (fun i => g n < g i) =
+      (Ico 1 n).filter (fun i => h n < h i) :=
+    filter_congr (fun i hi => by rw [en, e i hi])
+  have f2 : (Ico 1 n).filter (fun i => g i ≤ g n) =
+      (Ico 1 n).filter (fun i => h i ≤ h n) :=
+    filter_congr (fun i hi => by rw [en, e i hi])
   unfold nextVal
   rw [f0, f1, f2]
 
@@ -60,28 +62,28 @@ theorem a_rec (n : ℕ) (hn : 1 ≤ n) : a (n + 1) = nextVal a n := by
   exact nextVal_congr (G m) a (m + 1) hn (fun i h1 h2 => G_stable m i h1 h2)
 
 theorem card_lt (n : ℕ) (hn : 1 ≤ n) (p : ℕ → Prop) [DecidablePred p] :
-    ((Finset.Ico 1 n).filter p).card < n := by
-  have h1 := Finset.card_filter_le (Finset.Ico 1 n) p
+    ((Ico 1 n).filter p).card < n := by
+  have h1 := card_filter_le (Ico 1 n) p
   rw [Nat.card_Ico] at h1
   omega
 
 theorem nextVal_lt (g : ℕ → ℕ) (n : ℕ) (hn : 1 ≤ n) : nextVal g n < n := by
   unfold nextVal
-  by_cases H : ((Finset.Ico 1 n).filter (fun i => g i = g n)).card = 0
+  by_cases H : ((Ico 1 n).filter (fun i => g i = g n)).card = 0
   · rw [if_pos H]
     exact card_lt n hn _
   · rw [if_neg H]
     exact card_lt n hn _
 
-theorem record_zero (n : ℕ) (hn : 1 ≤ n) (hrec : ∀ i ∈ Finset.Ico 1 n, a i < a n) :
+theorem record_zero (n : ℕ) (hn : 1 ≤ n) (hrec : ∀ i ∈ Ico 1 n, a i < a n) :
     a (n + 1) = 0 := by
-  have hnov : ((Finset.Ico 1 n).filter (fun i => a i = a n)).card = 0 := by
-    rw [Finset.card_eq_zero, Finset.filter_eq_empty_iff]
+  have hnov : ((Ico 1 n).filter (fun i => a i = a n)).card = 0 := by
+    rw [card_eq_zero, filter_eq_empty_iff]
     intro i hi
     exact (hrec i hi).ne
   rw [a_rec n hn]
   unfold nextVal
-  rw [if_pos hnov, Finset.card_eq_zero, Finset.filter_eq_empty_iff]
+  rw [if_pos hnov, card_eq_zero, filter_eq_empty_iff]
   intro i hi
   exact not_lt.mpr (hrec i hi).le
 
@@ -91,23 +93,23 @@ theorem big_step (B v : ℕ) (hb : ∀ m, 1 ≤ m → a m ≤ B) (S : Finset ℕ
   obtain ⟨n, hnS, hmax⟩ : ∃ n ∈ S, ∀ x ∈ S, x ≤ n :=
     ⟨S.max' hne, S.max'_mem hne, fun x hx => S.le_max' x hx⟩
   obtain ⟨hn1, hnv⟩ := hS n hnS
-  have hsub : S.erase n ⊆ (Finset.Ico 1 n).filter (fun i => a i ≤ a n) := by
+  have hsub : S.erase n ⊆ (Ico 1 n).filter (fun i => a i ≤ a n) := by
     intro x hx
-    rw [Finset.mem_erase] at hx
+    rw [mem_erase] at hx
     obtain ⟨hx1, hxv⟩ := hS x hx.2
-    rw [Finset.mem_filter, Finset.mem_Ico]
+    rw [mem_filter, mem_Ico]
     exact ⟨⟨hx1, lt_of_le_of_ne (hmax x hx.2) hx.1⟩, (hxv.trans hnv.symm).le⟩
-  have hcard := Finset.card_le_card hsub
-  rw [Finset.card_erase_of_mem hnS] at hcard
-  have hnot : ((Finset.Ico 1 n).filter (fun i => a i = a n)).card ≠ 0 := by
+  have hcard := card_le_card hsub
+  rw [card_erase_of_mem hnS] at hcard
+  have hnot : ((Ico 1 n).filter (fun i => a i = a n)).card ≠ 0 := by
     obtain ⟨x, hx⟩ : (S.erase n).Nonempty :=
-      Finset.card_pos.mp (by rw [Finset.card_erase_of_mem hnS]; omega)
+      Finset.card_pos.mp (by rw [card_erase_of_mem hnS]; omega)
     have hx' := hsub hx
-    rw [Finset.mem_filter] at hx'
-    rw [Finset.mem_erase] at hx
+    rw [mem_filter] at hx'
+    rw [mem_erase] at hx
     obtain ⟨_, hxv⟩ := hS x hx.2
     exact Finset.card_ne_zero.mpr ⟨x, Finset.mem_filter.mpr ⟨hx'.1, hxv.trans hnv.symm⟩⟩
-  have h1 : a (n + 1) = ((Finset.Ico 1 n).filter (fun i => a i ≤ a n)).card := by
+  have h1 : a (n + 1) = ((Ico 1 n).filter (fun i => a i ≤ a n)).card := by
     rw [a_rec n hn1]
     unfold nextVal
     rw [if_neg hnot]
@@ -120,22 +122,22 @@ theorem unbounded (B : ℕ) : ∃ m, 1 ≤ m ∧ B < a m := by
     by_contra h
     exact hcon ⟨m, hm, by omega⟩
   obtain ⟨Q, hQ⟩ : ∃ Q, Q = (B + 1) * (B + 1) := ⟨_, rfl⟩
-  have hmaps : ∀ i ∈ Finset.Icc 1 (Q + 1), a i ∈ Finset.range (B + 1) := fun i hi => by
-    rw [Finset.mem_Icc] at hi
-    rw [Finset.mem_range]
+  have hmaps : ∀ i ∈ Icc 1 (Q + 1), a i ∈ range (B + 1) := fun i hi => by
+    rw [mem_Icc] at hi
+    rw [mem_range]
     have := hb i hi.1
     omega
-  have hlt : (Finset.range (B + 1)).card * (B + 1) < (Finset.Icc 1 (Q + 1)).card := by
-    rw [Finset.card_range, Nat.card_Icc, ← hQ]
+  have hlt : (range (B + 1)).card * (B + 1) < (Icc 1 (Q + 1)).card := by
+    rw [card_range, Nat.card_Icc, ← hQ]
     omega
-  obtain ⟨v, _, hcard⟩ := Finset.exists_lt_card_fiber_of_mul_lt_card_of_maps_to hmaps hlt
+  obtain ⟨v, _, hcard⟩ := exists_lt_card_fiber_of_mul_lt_card_of_maps_to hmaps hlt
   exact big_step B v hb _ (fun x hx => by
-    rw [Finset.mem_filter, Finset.mem_Icc] at hx
+    rw [mem_filter, mem_Icc] at hx
     exact ⟨hx.1.1, hx.2⟩) hcard
 
 theorem zero_after (N : ℕ) : ∃ n, N < n ∧ a n = 0 := by
-  obtain ⟨B, hB⟩ : ∃ B, ∀ i ∈ Finset.Icc 1 N, a i ≤ B :=
-    ⟨(Finset.Icc 1 N).sup a, fun i hi => Finset.le_sup hi⟩
+  obtain ⟨B, hB⟩ : ∃ B, ∀ i ∈ Icc 1 N, a i ≤ B :=
+    ⟨(Icc 1 N).sup a, fun i hi => le_sup hi⟩
   have hex : ∃ m, 1 ≤ m ∧ B < a m := unbounded B
   obtain ⟨m, ⟨hm1, hm2⟩, hmin⟩ : ∃ m, (1 ≤ m ∧ B < a m) ∧ ∀ j, j < m → ¬ (1 ≤ j ∧ B < a j) :=
     ⟨Nat.find hex, Nat.find_spec hex, fun j hj => Nat.find_min hex hj⟩
@@ -143,9 +145,9 @@ theorem zero_after (N : ℕ) : ∃ n, N < n ∧ a n = 0 := by
     by_contra h
     have := hB m (Finset.mem_Icc.mpr ⟨hm1, by omega⟩)
     omega
-  have hrec : ∀ i ∈ Finset.Ico 1 m, a i < a m := by
+  have hrec : ∀ i ∈ Ico 1 m, a i < a m := by
     intro i hi
-    rw [Finset.mem_Ico] at hi
+    rw [mem_Ico] at hi
     have h2 : a i ≤ B := by
       by_contra h
       exact hmin i hi.2 ⟨hi.1, by omega⟩
