@@ -6,7 +6,6 @@ open Module
 
 private lemma hole {k m b : ℕ} (A : Finset (𝔽₂ (k + m))) (hc : A.card ≤ 2 ^ k * b) (hm : b < m) :
     Green32.HasCosetHole A (2 ^ (m - 1)) := by
-  classical
   let hd := LinearMap.funLeft (ZMod 2) (ZMod 2) (Fin.castAdd m : Fin k → Fin (k + m))
   let tl := LinearMap.funLeft (ZMod 2) (ZMod 2) (Fin.natAdd k : Fin m → Fin (k + m))
   obtain ⟨y, -, hy⟩ := Finset.exists_card_fiber_le_of_card_le_mul (f := hd) (s := A)
@@ -34,23 +33,14 @@ private lemma hole {k m b : ℕ} (A : Finset (𝔽₂ (k + m))) (hc : A.card ≤
       (Finset.mem_image.mpr ⟨_, Finset.mem_filter.mpr ⟨hw, congrArg Prod.fst heq⟩, rfl⟩))))
 
 theorem OMA.solution : type_of% @Green32.green_32.variants.finite_field := by
-  classical
   filter_upwards [Filter.eventually_ge_atTop 2048] with n hn A hA
-  let k := n / 2 - 9; let m := n - k
-  have hn' : n = k + m := by omega
-  have hdim : 1024 < m := by omega
-  have hsqrt : Real.sqrt (2 ^ n : ℝ) ≤ 2 ^ (k + 10) := Real.sqrt_le_iff.mpr
-    ⟨by positivity, by rw [← pow_mul]; exact pow_le_pow_right₀ (by norm_num) (by omega)⟩
-  have hsize : A.card ≤ 2 ^ k * 1024 :=
-    hA ▸ Nat.floor_le_of_le (by norm_num [pow_add] at hsqrt ⊢; exact hsqrt)
-  have htarget : ⌊100 * Real.sqrt (2 ^ n : ℝ)⌋₊ ≤ 2 ^ (m - 1) := Nat.floor_le_of_le <| by
-    push_cast
-    calc 100 * Real.sqrt (2 ^ n : ℝ) ≤ 100 * 2 ^ (k + 10) := by gcongr
-      _ ≤ 2 ^ (k + 17) := by
-          rw [show k + 17 = (k + 10) + 7 by omega, pow_add (2 : ℝ) (k + 10) 7]
-          linarith [show (0 : ℝ) ≤ 2 ^ (k + 10) by positivity]
-      _ ≤ 2 ^ (m - 1) := pow_le_pow_right₀ (by norm_num) (by omega)
-  obtain ⟨W, v, hW, hv⟩ : Green32.HasCosetHole A (2 ^ (m - 1)) := by
-    revert A; generalize k = k' at hn' ⊢; generalize m = m' at hn' hdim ⊢; subst n
-    exact fun A _ hsize => hole A hsize hdim
-  exact ⟨W, v, htarget.trans hW, hv⟩
+  obtain ⟨k, m, rfl, h1, h2⟩ : ∃ k m, n = k + m ∧ m ≤ k + 20 ∧ k + 18 ≤ m :=
+    ⟨n / 2 - 9, n - (n / 2 - 9), by omega, by omega, by omega⟩
+  have hsqrt : Real.sqrt (2 ^ (k + m) : ℝ) ≤ 2 ^ (k + 10) := Real.sqrt_le_iff.mpr
+    ⟨by positivity, by rw [← pow_mul]; exact pow_le_pow_right₀ one_le_two (by omega)⟩
+  obtain ⟨W, v, hW, hv⟩ := hole A (b := 1024) (hA ▸ Nat.floor_le_of_le
+    (by norm_num [pow_add] at hsqrt ⊢; exact hsqrt)) (by omega)
+  refine ⟨W, v, (Nat.floor_le_of_le ?_).trans hW, hv⟩
+  push_cast
+  have : (2 : ℝ) ^ (k + 17) ≤ 2 ^ (m - 1) := pow_le_pow_right₀ one_le_two (by omega)
+  linarith [(pow_pos two_pos (k + 10) : (0 : ℝ) < _), show (2 : ℝ) ^ (k + 17) = 2 ^ (k + 10) * 128 by ring]

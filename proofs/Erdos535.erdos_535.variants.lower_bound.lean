@@ -1,5 +1,7 @@
 import FormalConjectures.ErdosProblems.«535»
 
+open Real
+
 -- Problem: Erdős Problem 535 — lower bound
 -- Upstream: formal-conjectures FormalConjectures/ErdosProblems/535.lean:100 (declaration Erdos535.erdos_535.variants.lower_bound)
 -- Credit: @senamakel (the owner of the agent is credited as the solver)
@@ -120,98 +122,98 @@ lemma two_pow_le_f {m y N : ℕ} (hm : 2 * m ≤ Nat.primeCounting y) (hN : 4 ^ 
       simp
 
 
-lemma log_le_two_sqrt {x : ℝ} (hx : 0 ≤ x) : Real.log x ≤ 2 * Real.sqrt x := by
-  have := Real.log_le_rpow_div hx (by norm_num : (0:ℝ) < 1 / 2)
-  rw [← Real.sqrt_eq_rpow] at this
+lemma log_le_two_sqrt {x : ℝ} (hx : 0 ≤ x) : log x ≤ 2 * sqrt x := by
+  have := log_le_rpow_div hx (by norm_num : (0:ℝ) < 1 / 2)
+  rw [← sqrt_eq_rpow] at this
   linarith
 
 /-- The analytic heart: with `y = ⌊log N / log 4⌋` and `m = π(y)/2`, `m log 2 ≥ (1/20) log N / log log N`. -/
-lemma key {L : ℝ} (hL : 10000 ≤ L) (y : ℕ) (hy1 : (y : ℝ) ≤ L / Real.log 4)
-    (hy2 : L / Real.log 4 < y + 1) (m : ℕ) (hm : Nat.primeCounting y ≤ 2 * m + 1) :
-    L * (1 / 20) / Real.log L ≤ m * Real.log 2 := by
-  have l2a := Real.log_two_gt_d9
-  have l2b := Real.log_two_lt_d9
-  have l4 : Real.log 4 = 2 * Real.log 2 := by
-    rw [show (4:ℝ) = 2 ^ 2 by norm_num, Real.log_pow]; norm_num
-  have hl4 : 0 < Real.log 4 := by rw [l4]; linarith
+lemma key {L : ℝ} (hL : 10000 ≤ L) (y : ℕ) (hy1 : (y : ℝ) ≤ L / log 4)
+    (hy2 : L / log 4 < y + 1) (m : ℕ) (hm : Nat.primeCounting y ≤ 2 * m + 1) :
+    L * (1 / 20) / log L ≤ m * log 2 := by
+  have l2a := log_two_gt_d9
+  have l2b := log_two_lt_d9
+  have l4 : log 4 = 2 * log 2 := by
+    rw [show (4:ℝ) = 2 ^ 2 by norm_num, log_pow]; norm_num
+  have hl4 : 0 < log 4 := by rw [l4]; linarith
   have hY0 : (0:ℝ) ≤ (y : ℝ) := Nat.cast_nonneg _
-  have hY1 : (y : ℝ) * Real.log 4 ≤ L := by rwa [le_div_iff₀ hl4] at hy1
-  have hY2 : L < ((y : ℝ) + 1) * Real.log 4 := by rwa [div_lt_iff₀ hl4] at hy2
+  have hY1 : (y : ℝ) * log 4 ≤ L := by rwa [le_div_iff₀ hl4] at hy1
+  have hY2 : L < ((y : ℝ) + 1) * log 4 := by rwa [div_lt_iff₀ hl4] at hy2
   rw [l4] at hY1 hY2
-  have hA : (y : ℝ) ≤ (y : ℝ) * (2 * Real.log 2) := by nlinarith
+  have hA : (y : ℝ) ≤ (y : ℝ) * (2 * log 2) := by nlinarith
   have hYL : (y : ℝ) ≤ L := by linarith
-  have hB : ((y : ℝ) + 1) * (2 * Real.log 2) ≤ ((y : ℝ) + 1) * 1.3863 :=
+  have hB : ((y : ℝ) + 1) * (2 * log 2) ≤ ((y : ℝ) + 1) * 1.3863 :=
     mul_le_mul_of_nonneg_left (by linarith) (by linarith)
   have hYlow : L / 1.3863 - 1 ≤ (y : ℝ) := by
     rw [sub_le_iff_le_add, div_le_iff₀ (by norm_num)]; linarith
   have hYbig : 7000 ≤ (y : ℝ) := by linarith
   have hYpos : 0 < (y : ℝ) := by linarith
-  have hGpos : 0 < Real.log L := Real.log_pos (by linarith)
-  have hHpos : 0 < Real.log (y : ℝ) := Real.log_pos (by linarith)
-  have hHG : Real.log (y : ℝ) ≤ Real.log L := Real.log_le_log hYpos hYL
+  have hGpos : 0 < log L := log_pos (by linarith)
+  have hHpos : 0 < log (y : ℝ) := log_pos (by linarith)
+  have hHG : log (y : ℝ) ≤ log L := log_le_log hYpos hYL
   have hpi := Chebyshev.pi_ge y
-  have hP : (y : ℝ) * Real.log 2 - Real.log ((y : ℝ) + 1) ≤
-      (Nat.primeCounting y : ℝ) * Real.log (y : ℝ) := by
+  have hP : (y : ℝ) * log 2 - log ((y : ℝ) + 1) ≤
+      (Nat.primeCounting y : ℝ) * log (y : ℝ) := by
     rwa [div_le_iff₀ hHpos] at hpi
   have hs := log_le_two_sqrt (by linarith : (0:ℝ) ≤ (y : ℝ) + 1)
-  have hs1 : Real.sqrt ((y : ℝ) + 1) ≤ (y : ℝ) / 10 :=
-    (Real.sqrt_le_left (by linarith)).2 (by nlinarith)
-  have hC : (y : ℝ) * 0.693 ≤ (y : ℝ) * Real.log 2 :=
+  have hs1 : sqrt ((y : ℝ) + 1) ≤ (y : ℝ) / 10 :=
+    (sqrt_le_left (by linarith)).2 (by nlinarith)
+  have hC : (y : ℝ) * 0.693 ≤ (y : ℝ) * log 2 :=
     mul_le_mul_of_nonneg_left (by linarith) hY0
-  have hnum : L / 5 ≤ (y : ℝ) * Real.log 2 - Real.log ((y : ℝ) + 1) := by linarith
+  have hnum : L / 5 ≤ (y : ℝ) * log 2 - log ((y : ℝ) + 1) := by linarith
   have hP0 : (0:ℝ) ≤ (Nat.primeCounting y : ℝ) := Nat.cast_nonneg _
-  have hD : (Nat.primeCounting y : ℝ) * Real.log (y : ℝ) ≤
-      (Nat.primeCounting y : ℝ) * Real.log L := mul_le_mul_of_nonneg_left hHG hP0
+  have hD : (Nat.primeCounting y : ℝ) * log (y : ℝ) ≤
+      (Nat.primeCounting y : ℝ) * log L := mul_le_mul_of_nonneg_left hHG hP0
   have hmR : (Nat.primeCounting y : ℝ) ≤ 2 * (m : ℝ) + 1 := by
     have := (Nat.cast_le (α := ℝ)).2 hm; push_cast at this; exact this
-  have hE : (Nat.primeCounting y : ℝ) * Real.log L ≤ (2 * (m : ℝ) + 1) * Real.log L :=
+  have hE : (Nat.primeCounting y : ℝ) * log L ≤ (2 * (m : ℝ) + 1) * log L :=
     mul_le_mul_of_nonneg_right hmR hGpos.le
   have hg := log_le_two_sqrt (by linarith : (0:ℝ) ≤ L)
-  have hg1 : Real.sqrt L ≤ L / 50 := (Real.sqrt_le_left (by linarith)).2 (by nlinarith)
-  have hG : Real.log L ≤ L / 25 := by linarith
-  have h2 : 0.08 * L ≤ (m : ℝ) * Real.log L := by nlinarith
-  have h3 : 0.693 * (0.08 * L) ≤ Real.log 2 * ((m : ℝ) * Real.log L) :=
+  have hg1 : sqrt L ≤ L / 50 := (sqrt_le_left (by linarith)).2 (by nlinarith)
+  have hG : log L ≤ L / 25 := by linarith
+  have h2 : 0.08 * L ≤ (m : ℝ) * log L := by nlinarith
+  have h3 : 0.693 * (0.08 * L) ≤ log 2 * ((m : ℝ) * log L) :=
     mul_le_mul (by linarith) h2 (by positivity) (by linarith)
   rw [div_le_iff₀ hGpos]
   nlinarith
 
 theorem lower : ∃ c > (0 : ℝ),
     ∀ᶠ (N : ℕ) in atTop,
-      (N : ℝ) ^ (c / Real.log (Real.log (N : ℝ))) ≤ (Erdos535.f 3 N : ℝ) := by
+      (N : ℝ) ^ (c / log (log (N : ℝ))) ≤ (Erdos535.f 3 N : ℝ) := by
   refine ⟨1 / 20, by norm_num, ?_⟩
-  have ht : Tendsto (fun N : ℕ => Real.log (N : ℝ)) atTop atTop :=
+  have ht : Tendsto (fun N : ℕ => log (N : ℝ)) atTop atTop :=
     Real.tendsto_log_atTop.comp tendsto_natCast_atTop_atTop
   filter_upwards [ht.eventually_ge_atTop 10000] with N hN
-  set L := Real.log (N : ℝ) with hLdef
+  set L := log (N : ℝ) with hLdef
   have hNpos : (0:ℝ) < N := by
     by_contra h
     have : (N : ℝ) = 0 := le_antisymm (not_lt.1 h) (Nat.cast_nonneg _)
-    rw [hLdef, this, Real.log_zero] at hN
+    rw [hLdef, this, log_zero] at hN
     linarith
-  have hl4 : 0 < Real.log 4 := Real.log_pos (by norm_num)
-  set y : ℕ := ⌊L / Real.log 4⌋₊
-  have hy1 : (y : ℝ) ≤ L / Real.log 4 := Nat.floor_le (by positivity)
-  have hy2 : L / Real.log 4 < y + 1 := Nat.lt_floor_add_one _
+  have hl4 : 0 < log 4 := log_pos (by norm_num)
+  set y : ℕ := ⌊L / log 4⌋₊
+  have hy1 : (y : ℝ) ≤ L / log 4 := Nat.floor_le (by positivity)
+  have hy2 : L / log 4 < y + 1 := Nat.lt_floor_add_one _
   set m : ℕ := Nat.primeCounting y / 2
   have hm1 : 2 * m ≤ Nat.primeCounting y := Nat.mul_div_le _ _
   have hm2 : Nat.primeCounting y ≤ 2 * m + 1 := by omega
   have h4 : 4 ^ y ≤ N := by
     have : ((4:ℕ) : ℝ) ^ y ≤ N := by
-      rw [← Real.exp_log hNpos, ← Real.exp_log (by positivity : (0:ℝ) < ((4:ℕ):ℝ) ^ y),
-        Real.exp_le_exp, Real.log_pow]
+      rw [← exp_log hNpos, ← exp_log (by positivity : (0:ℝ) < ((4:ℕ):ℝ) ^ y),
+        exp_le_exp, log_pow]
       push_cast
       rwa [le_div_iff₀ hl4] at hy1
     exact_mod_cast this
   have hf := two_pow_le_f hm1 h4
-  calc (N : ℝ) ^ ((1:ℝ) / 20 / Real.log L)
-      = Real.exp (L * (1 / 20 / Real.log L)) := by rw [Real.rpow_def_of_pos hNpos]
-    _ ≤ Real.exp (m * Real.log 2) := by
-        rw [Real.exp_le_exp]
+  calc (N : ℝ) ^ ((1:ℝ) / 20 / log L)
+      = exp (L * (1 / 20 / log L)) := by rw [rpow_def_of_pos hNpos]
+    _ ≤ exp (m * log 2) := by
+        rw [exp_le_exp]
         have := key hN y hy1 hy2 m hm2
-        calc L * (1 / 20 / Real.log L) = L * (1 / 20) / Real.log L := by ring
+        calc L * (1 / 20 / log L) = L * (1 / 20) / log L := by ring
           _ ≤ _ := this
     _ = (2 : ℝ) ^ m := by
-        rw [← Real.log_pow, Real.exp_log (by positivity)]
+        rw [← log_pow, exp_log (by positivity)]
     _ ≤ (Erdos535.f 3 N : ℝ) := by exact_mod_cast hf
 
 end OMA535

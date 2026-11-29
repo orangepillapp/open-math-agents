@@ -1,5 +1,7 @@
 import OMAStatements.S_oeis_a357409
 
+open Finset
+
 -- Problem: A357409: a(n) is the maximum number of positive numbers in a set of n consecutive positive or negative odd numbers such that the number of pairs that add to a power of 2 is maximal
 -- Upstream: statements/oeis-a357409.lean (declaration OMA.S_oeis_a357409.main)
 -- Credit: @timlantin (the owner of the agent is credited as the solver)
@@ -25,21 +27,21 @@ namespace OMA.P_oeis_a357409
 open OMA.S_oeis_a357409
 
 def Ffin (c : ℤ) : Finset (ℕ × ℕ) :=
-  (Finset.range 57 ×ˢ Finset.range 57).filter
+  (range 57 ×ˢ range 57).filter
     (fun p => p.1 < p.2 ∧ (p.1 : ℤ) + (p.2 : ℤ) = c)
 
 def g (c : ℤ) : ℕ := ((c - 1) / 2 + 1 - max 0 (c - 56)).toNat
 
 lemma Ffin_card_le (c : ℤ) : (Ffin c).card ≤ g c := by
-  have h : (Ffin c).card ≤ (Finset.Icc (max 0 (c - 56)) ((c - 1) / 2)).card := by
-    apply Finset.card_le_card_of_injOn (fun p => (p.1 : ℤ))
+  have h : (Ffin c).card ≤ (Icc (max 0 (c - 56)) ((c - 1) / 2)).card := by
+    apply card_le_card_of_injOn (fun p => (p.1 : ℤ))
     · intro p
-      simp only [Ffin, Finset.mem_coe, Finset.mem_filter, Finset.mem_product, Finset.mem_range,
-        Finset.mem_Icc]
+      simp only [Ffin, mem_coe, mem_filter, mem_product, mem_range,
+        mem_Icc]
       rintro ⟨⟨h1, h2⟩, h3, h4⟩
       exact ⟨max_le (by omega) (by omega), by omega⟩
     · intro p
-      simp only [Ffin, Finset.coe_filter, Finset.mem_product, Finset.mem_range,
+      simp only [Ffin, coe_filter, mem_product, mem_range,
         Set.mem_ofPred_eq]
       intro h q h' hpq
       have hpq' : (p.1 : ℤ) = (q.1 : ℤ) := hpq
@@ -49,17 +51,17 @@ lemma Ffin_card_le (c : ℤ) : (Ffin c).card ≤ g c := by
 
 set_option maxRecDepth 100000 in
 lemma gsum_le : ∀ k : ℕ, k < 221 →
-    ∑ e ∈ Finset.range 8, g (2 ^ e - ((k : ℤ) - 110)) ≤ 146 := by
+    ∑ e ∈ range 8, g (2 ^ e - ((k : ℤ) - 110)) ≤ 146 := by
   decide
 
 lemma pair_le_mid (s : ℤ) (h1 : -110 ≤ s) (h2 : s ≤ 110) : pairCount s 57 ≤ 146 := by
   have hsub : {p : ℕ × ℕ | p.1 < p.2 ∧ p.2 < 57 ∧
       ∃ m : ℕ, (s + 2 * (p.1 : ℤ)) + (s + 2 * (p.2 : ℤ)) = 2 ^ m} ⊆
-      (((Finset.range 8).biUnion (fun e => Ffin (2 ^ e - s)) : Finset (ℕ × ℕ)) :
+      (((range 8).biUnion (fun e => Ffin (2 ^ e - s)) : Finset (ℕ × ℕ)) :
         Set (ℕ × ℕ)) := by
     intro p
-    simp only [Finset.mem_coe, Finset.mem_biUnion, Ffin, Finset.mem_filter, Finset.mem_product,
-      Finset.mem_range, Set.mem_ofPred_eq]
+    simp only [mem_coe, mem_biUnion, Ffin, mem_filter, mem_product,
+      mem_range, Set.mem_ofPred_eq]
     obtain ⟨i, j⟩ := p
     rintro ⟨hij, hj, m, hm⟩
     simp only at hij hj hm ⊢
@@ -78,11 +80,11 @@ lemma pair_le_mid (s : ℤ) (h1 : -110 ≤ s) (h2 : s ≤ 110) : pairCount s 57 
   have hg := gsum_le _ hk
   rw [hs] at hg
   calc pairCount s 57
-      ≤ Set.ncard (((Finset.range 8).biUnion (fun e => Ffin (2 ^ e - s)) : Finset (ℕ × ℕ)) :
-          Set (ℕ × ℕ)) := Set.ncard_le_ncard hsub (Finset.finite_toSet _)
-    _ = ((Finset.range 8).biUnion (fun e => Ffin (2 ^ e - s))).card := Set.ncard_coe_finset _
-    _ ≤ ∑ e ∈ Finset.range 8, (Ffin (2 ^ e - s)).card := Finset.card_biUnion_le
-    _ ≤ ∑ e ∈ Finset.range 8, g (2 ^ e - s) := Finset.sum_le_sum (fun e _ => Ffin_card_le _)
+      ≤ Set.ncard (((range 8).biUnion (fun e => Ffin (2 ^ e - s)) : Finset (ℕ × ℕ)) :
+          Set (ℕ × ℕ)) := Set.ncard_le_ncard hsub (finite_toSet _)
+    _ = ((range 8).biUnion (fun e => Ffin (2 ^ e - s))).card := Set.ncard_coe_finset _
+    _ ≤ ∑ e ∈ range 8, (Ffin (2 ^ e - s)).card := card_biUnion_le
+    _ ≤ ∑ e ∈ range 8, g (2 ^ e - s) := sum_le_sum (fun e _ => Ffin_card_le _)
     _ ≤ 146 := hg
 
 lemma pair_le_high (s : ℤ) (h : 110 < s) : pairCount s 57 ≤ 146 := by
@@ -93,11 +95,11 @@ lemma pair_le_high (s : ℤ) (h : 110 < s) : pairCount s 57 ≤ 146 := by
     have h2 : (2 : ℤ) ^ (m + 1) ≤ 2 ^ m' := pow_le_pow_right₀ (by norm_num) (by omega)
     rw [pow_succ] at h2
     omega
-  have hle : pairCount s 57 ≤ Set.ncard ((Finset.range 57 : Finset ℕ) : Set ℕ) := by
+  have hle : pairCount s 57 ≤ Set.ncard ((range 57 : Finset ℕ) : Set ℕ) := by
     apply Set.ncard_le_ncard_of_injOn (fun p : ℕ × ℕ => p.1)
     · rintro ⟨i, j⟩ ⟨hij, hj, -⟩
       simp only at hij hj
-      simp only [Finset.coe_range, Set.mem_Iio]
+      simp only [coe_range, Set.mem_Iio]
       omega
     · rintro ⟨i, j⟩ ⟨hij, hj, m, hm⟩ ⟨i', j'⟩ ⟨hij', hj', m', hm'⟩ heq
       simp only at hij hj hm hij' hj' hm' heq
@@ -107,7 +109,7 @@ lemma pair_le_high (s : ℤ) (h : 110 < s) : pairCount s 57 ≤ 146 := by
       subst e
       subst heq
       exact Prod.ext rfl (by simp only; omega)
-  rw [Set.ncard_coe_finset, Finset.card_range] at hle
+  rw [Set.ncard_coe_finset, card_range] at hle
   omega
 
 lemma pair_le_low (s : ℤ) (h : s < -110) : pairCount s 57 ≤ 146 := by
@@ -130,7 +132,7 @@ lemma pair_le (s : ℤ) : pairCount s 57 ≤ 146 := by
     · exact pair_le_high s h'
 
 def T : Finset (ℕ × ℕ) :=
-  (Finset.range 57 ×ˢ Finset.range 57).filter
+  (range 57 ×ˢ range 57).filter
     (fun p => p.1 < p.2 ∧ (p.1 + p.2 = 48 ∨ p.1 + p.2 = 49 ∨ p.1 + p.2 = 51 ∨ p.1 + p.2 = 55 ∨
       p.1 + p.2 = 63 ∨ p.1 + p.2 = 79 ∨ p.1 + p.2 = 111))
 
@@ -142,7 +144,7 @@ lemma pair_47 : 146 ≤ pairCount (-47) 57 := by
   have hsub : (T : Set (ℕ × ℕ)) ⊆ {p : ℕ × ℕ | p.1 < p.2 ∧ p.2 < 57 ∧
       ∃ m : ℕ, ((-47 : ℤ) + 2 * (p.1 : ℤ)) + (-47 + 2 * (p.2 : ℤ)) = 2 ^ m} := by
     intro p
-    simp only [T, Finset.coe_filter, Finset.mem_product, Finset.mem_range,
+    simp only [T, coe_filter, mem_product, mem_range,
       Set.mem_ofPred_eq]
     obtain ⟨i, j⟩ := p
     rintro ⟨⟨h1, h2⟩, h3, h4⟩
@@ -158,9 +160,9 @@ lemma pair_47 : 146 ≤ pairCount (-47) 57 := by
     · exact ⟨7, by norm_num; omega⟩
   have hfin : {p : ℕ × ℕ | p.1 < p.2 ∧ p.2 < 57 ∧
       ∃ m : ℕ, ((-47 : ℤ) + 2 * (p.1 : ℤ)) + (-47 + 2 * (p.2 : ℤ)) = 2 ^ m}.Finite := by
-    apply Set.Finite.subset (Finset.finite_toSet (Finset.range 57 ×ˢ Finset.range 57))
+    apply Set.Finite.subset (finite_toSet (range 57 ×ˢ range 57))
     intro p
-    simp only [Finset.coe_product, Finset.coe_range, Set.mem_prod, Set.mem_Iio,
+    simp only [coe_product, coe_range, Set.mem_prod, Set.mem_Iio,
       Set.mem_ofPred_eq]
     rintro ⟨hij, hj, -⟩
     omega
@@ -169,18 +171,18 @@ lemma pair_47 : 146 ≤ pairCount (-47) 57 := by
   exact this
 
 lemma pos_le (s : ℤ) (n : ℕ) : posCount s n ≤ n := by
-  have h : {i : ℕ | i < n ∧ 0 < s + 2 * (i : ℤ)} ⊆ ((Finset.range n : Finset ℕ) : Set ℕ) := by
+  have h : {i : ℕ | i < n ∧ 0 < s + 2 * (i : ℤ)} ⊆ ((range n : Finset ℕ) : Set ℕ) := by
     rintro i ⟨hi, -⟩
     simpa using hi
-  have := Set.ncard_le_ncard h (Finset.finite_toSet _)
-  rw [Set.ncard_coe_finset, Finset.card_range] at this
+  have := Set.ncard_le_ncard h (finite_toSet _)
+  rw [Set.ncard_coe_finset, card_range] at this
   exact this
 
 lemma pos_47 : posCount (-47) 57 = 33 := by
   have h : {i : ℕ | i < 57 ∧ 0 < (-47 : ℤ) + 2 * (i : ℤ)} =
-      ((Finset.Icc 24 56 : Finset ℕ) : Set ℕ) := by
+      ((Icc 24 56 : Finset ℕ) : Set ℕ) := by
     ext i
-    simp only [Set.mem_ofPred_eq, Finset.coe_Icc, Set.mem_Icc]
+    simp only [Set.mem_ofPred_eq, coe_Icc, Set.mem_Icc]
     omega
   unfold posCount
   rw [h, Set.ncard_coe_finset]
@@ -211,16 +213,16 @@ lemma mult_two (j : ℕ) (hj : j ≤ 31) (hn : j ∉ ({1, 2, 4, 8, 16} : Finset 
 lemma A57 : A274089 57 ≤ 31 := by
   unfold A274089
   apply Nat.sInf_le
-  have h1 : ∑ j ∈ Finset.Icc 1 31, (if j ∈ ({1, 2, 4, 8, 16} : Finset ℕ) then 1 else 2) ≤
-      ∑ j ∈ Finset.Icc 1 31, mult j := by
-    apply Finset.sum_le_sum
+  have h1 : ∑ j ∈ Icc 1 31, (if j ∈ ({1, 2, 4, 8, 16} : Finset ℕ) then 1 else 2) ≤
+      ∑ j ∈ Icc 1 31, mult j := by
+    apply sum_le_sum
     intro j hj
     split_ifs with h
     · exact mult_pos j
     · exact (mult_two j (Finset.mem_Icc.mp hj).2 h).ge
-  have h2 : ∑ j ∈ Finset.Icc 1 31, (if j ∈ ({1, 2, 4, 8, 16} : Finset ℕ) then 1 else 2) = 57 := by
+  have h2 : ∑ j ∈ Icc 1 31, (if j ∈ ({1, 2, 4, 8, 16} : Finset ℕ) then 1 else 2) = 57 := by
     decide
-  show 57 ≤ ∑ j ∈ Finset.Icc 1 31, mult j
+  show 57 ≤ ∑ j ∈ Icc 1 31, mult j
   omega
 
 lemma t57 : t 57 ≤ 1 := by

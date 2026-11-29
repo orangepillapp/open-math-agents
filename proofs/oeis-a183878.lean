@@ -30,45 +30,10 @@ theorem itF_add (m n : ℕ) (v : Fin K → ℤ) : itF M (m + n) v = itF M m (itF
   | zero => simp [itF]
   | succ m ih => rw [show m + 1 + n = (m + n) + 1 by omega]; simp only [itF, ih]
 
-theorem itF_lin (n : ℕ) (v : Fin K → ℤ) (j : Fin K) :
-    itF M n v j = ∑ i, v i * itF M n (Pi.single i 1) j := by
-  induction n generalizing j with
-  | zero =>
-    simp only [itF, Pi.single_apply]
-    rw [Finset.sum_eq_single j (fun b _ hb => by simp [Ne.symm hb]) (by simp)]
-    simp
-  | succ n ih =>
-    simp only [itF, stepF]
-    simp_rw [ih, Finset.mul_sum]
-    rw [Finset.sum_comm]
-    refine Finset.sum_congr rfl fun i _ => Finset.sum_congr rfl fun k _ => ?_
-    ring
-
-def stepL (v : List ℤ) : List ℤ := (List.finRange K).map fun j => ∑ i : Fin K, M i j * v.getD i 0
-
-def itL : ℕ → List ℤ → List ℤ
-  | 0, v => v
-  | n + 1, v => stepL M (itL n v)
-
 theorem getD_map_finRange (g : Fin K → ℤ) (j : Fin K) :
     ((List.finRange K).map g).getD j 0 = g j := by
   rw [List.getD_eq_getElem _ _ (by simp)]
   simp
-
-theorem itL_eq (n : ℕ) (v : List ℤ) (j : Fin K) :
-    (itL M n v).getD j 0 = itF M n (fun i => v.getD i 0) j := by
-  induction n generalizing j with
-  | zero => rfl
-  | succ n ih =>
-    simp only [itL, itF, stepL, stepF]
-    rw [getD_map_finRange]
-    simp_rw [ih]
-
-def basisL (i : Fin K) : List ℤ := (List.finRange K).map fun k => if k = i then 1 else 0
-
-theorem basisL_getD (i k : Fin K) : (basisL i).getD k 0 = (Pi.single i (1 : ℤ) : Fin K → ℤ) k := by
-  unfold basisL
-  rw [getD_map_finRange, Pi.single_apply]
 
 def stepR (g : Fin K → ℤ) : Fin K → ℤ := fun i => ∑ j, M i j * g j
 
@@ -126,7 +91,6 @@ theorem rec_of_check (cs fL : List ℤ) (m : ℕ) (h : chkL M cs fL m = true) (v
     _ = 0 := by rw [this, zero_mul]
 
 end Gen
-
 
 /-- the number of occurrences of the letter u in w -/
 def cnt4 {m : ℕ} (w : Fin m → Fin 4) (u : Fin 4) : ℕ := (univ.filter fun i => w i = u).card
@@ -390,7 +354,6 @@ set_option maxHeartbeats 4000000 in
 theorem chk : chkL MZ [-16, 84, -184, 217, -148, 58, -12, 1] wL 5 = true := by
   have : chkS [-16, 84, -184, 217, -148, 58, -12, 1] wL 5 = true := by decide +kernel
   unfold chkL; simp only [itRL_eq']; exact this
-
 
 def U (t : ℕ) : ℤ := ∑ j : Fin 108, wF j * itF MZ t e0 j
 

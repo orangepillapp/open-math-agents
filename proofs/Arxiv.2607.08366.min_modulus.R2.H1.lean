@@ -44,17 +44,13 @@ theorem key {N : ℕ} (A : Finset (ZMod N)) (hv : Arxiv.«2607.08366».IsValidMo
     conv_lhs => rw [← Finset.insert_erase ha0]
     rw [Finset.sum_insert (Finset.notMem_erase a0 A), hB, Finset.sum_union hd2,
       Finset.sum_union hd]
-  have ha0S : a0 ∉ S' := fun h => Finset.notMem_erase a0 A (hS' h)
-  have ha0T : a0 ∉ T' := fun h => Finset.notMem_erase a0 A (hT' h)
   let m : ZMod N → ℕ := fun x =>
     if x ∈ S' then 2 else if x ∈ T' then 0 else if x = a0 then 1 + T'.card - S'.card else 1
   have mS : ∀ x ∈ S', m x = 2 := fun x hx => by simp [m, hx]
   have mT : ∀ x ∈ T', m x = 0 := fun x hx => by
     simp [m, hx, Finset.disjoint_right.1 hd hx]
-  have mR : ∀ x ∈ R, m x = 1 := fun x hx => by
-    simp only [hR, mem_sdiff, mem_erase] at hx
-    simp [m, hx.1.2, hx.2, hx.1.1.1]
-  have ma0 : m a0 = 1 + T'.card - S'.card := by simp [m, ha0S, ha0T]
+  have mR : ∀ x ∈ R, m x = 1 := fun x hx => by grind
+  have ma0 : m a0 = 1 + T'.card - S'.card := by grind
   have h1 : ∑ x ∈ A, m x = A.card := by
     have s1 := split m
     have s2 := split (fun _ : ZMod N => (1 : ℕ))
@@ -79,12 +75,8 @@ theorem key {N : ℕ} (A : Finset (ZMod N)) (hv : Arxiv.«2607.08366».IsValidMo
   have h3 := hv m h1 h2
   obtain ⟨x, hx⟩ := hne
   rcases mem_union.1 hx with h | h
-  · have := h3 x (Finset.mem_of_mem_erase (hS' h))
-    rw [mS x h] at this
-    omega
-  · have := h3 x (Finset.mem_of_mem_erase (hT' h))
-    rw [mT x h] at this
-    omega
+  · grind
+  · grind
 
 end OMA.MinModulusR2
 

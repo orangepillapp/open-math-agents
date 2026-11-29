@@ -5,7 +5,6 @@ Build the divisibility chain before checking its numerical endpoint, using
 Mathlib's descending-factorial product identity (also used in #39134).
 This further shortens the 411-character proof independently submitted in #43659. -/
 
-set_option maxRecDepth 4000 in
 theorem OMA.solution : OMA.R_Erdos396_erdos_396_R1.H1 := by
   intro k hk
   refine ⟨45153,

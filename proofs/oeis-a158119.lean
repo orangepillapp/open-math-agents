@@ -40,26 +40,6 @@ private lemma conv_constant (P T : PowerSeries ℤ) (hP : P.constantCoeff=1)
     (hT : T.constantCoeff=1) (j d : ℕ) : (convergent P T j d).constantCoeff=1 := by
   cases d <;> simp [convergent,hP,hT]
 
-/-- The choice of normalized terminal series cannot affect any
-coefficient of degree strictly below the truncation depth. -/
-lemma tail_independence (P T V : PowerSeries ℤ) (hP : P.constantCoeff=1)
-    (hT : T.constantCoeff=1) (hV : V.constantCoeff=1) (j d : ℕ) :
-    (X : PowerSeries ℤ)^d ∣ convergent P T j d - convergent P V j d := by
-  induction d generalizing j with
-  | zero => simp
-  | succ d ih =>
-    obtain ⟨H,hH⟩ := inverse_congruence (convergent P T (j+1) d) (convergent P V (j+1) d)
-      (conv_constant _ _ hP hT ..) (conv_constant _ _ hP hV ..) d (ih (j+1))
-    refine ⟨-C ((j:ℤ)^2)*H,?_⟩
-    rw [convergent,convergent,pow_succ]
-    let W : PowerSeries ℤ := C ((j:ℤ)^2)
-    let I := (convergent P T (j+1) d).invOfUnit 1
-    let J := (convergent P V (j+1) d).invOfUnit 1
-    change P-W*X*I-(P-W*X*J)=(X^d*X)*(-W*H)
-    calc
-      _ = -(W*X)*(I-J) := by ring
-      _ = _ := by rw [show I-J=X^d*H from hH]; ring
-
 private lemma map_inverse {R S : Type*} [CommRing R] [CommRing S]
     (g : R →+* S) (T : PowerSeries R) (hc : T.constantCoeff=1) :
     (T.invOfUnit 1).map g = (T.map g).invOfUnit 1 := by

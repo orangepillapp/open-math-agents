@@ -34,47 +34,47 @@ theorem OMA.disproof : ¬ (type_of% @OMA.S_oeis_a227015.main) := by
     have h := congrArg (PowerSeries.coeff 0) hgf
     simp only [map_add, PowerSeries.coeff_C_mul, PowerSeries.coeff_mul_C, PowerSeries.coeff_mul_X_pow', PowerSeries.coeff_X_pow, PowerSeries.coeff_mk] at h
     simp at h
-    first | omega | linarith | exact_mod_cast (by linarith : ((f 0 : ℤ) : ℤ) = 0)
+    first | omega
   have v1 : f 1 = 2 := by
     have h := congrArg (PowerSeries.coeff 1) hgf
     simp only [map_add, PowerSeries.coeff_C_mul, PowerSeries.coeff_mul_C, PowerSeries.coeff_mul_X_pow', PowerSeries.coeff_X_pow, PowerSeries.coeff_mk] at h
     simp [v0] at h
-    first | omega | linarith | exact_mod_cast (by linarith : ((f 1 : ℤ) : ℤ) = 2)
+    first | omega
   have v2 : f 2 = 8 := by
     have h := congrArg (PowerSeries.coeff 2) hgf
     simp only [map_add, PowerSeries.coeff_C_mul, PowerSeries.coeff_mul_C, PowerSeries.coeff_mul_X_pow', PowerSeries.coeff_X_pow, PowerSeries.coeff_mk] at h
     simp [v0, v1] at h
-    first | omega | linarith | exact_mod_cast (by linarith : ((f 2 : ℤ) : ℤ) = 8)
+    first | omega
   have v3 : f 3 = 26 := by
     have h := congrArg (PowerSeries.coeff 3) hgf
     simp only [map_add, PowerSeries.coeff_C_mul, PowerSeries.coeff_mul_C, PowerSeries.coeff_mul_X_pow', PowerSeries.coeff_X_pow, PowerSeries.coeff_mk] at h
     simp [v0, v1, v2] at h
-    first | omega | linarith | exact_mod_cast (by linarith : ((f 3 : ℤ) : ℤ) = 26)
+    first | omega
   have v4 : f 4 = 60 := by
     have h := congrArg (PowerSeries.coeff 4) hgf
     simp only [map_add, PowerSeries.coeff_C_mul, PowerSeries.coeff_mul_C, PowerSeries.coeff_mul_X_pow', PowerSeries.coeff_X_pow, PowerSeries.coeff_mk] at h
     simp [v0, v1, v2, v3] at h
-    first | omega | linarith | exact_mod_cast (by linarith : ((f 4 : ℤ) : ℤ) = 60)
+    first | omega
   have v5 : f 5 = 117 := by
     have h := congrArg (PowerSeries.coeff 5) hgf
     simp only [map_add, PowerSeries.coeff_C_mul, PowerSeries.coeff_mul_C, PowerSeries.coeff_mul_X_pow', PowerSeries.coeff_X_pow, PowerSeries.coeff_mk] at h
     simp [v0, v1, v2, v3, v4] at h
-    first | omega | linarith | exact_mod_cast (by linarith : ((f 5 : ℤ) : ℤ) = 117)
+    first | omega
   have v6 : f 6 = 203 := by
     have h := congrArg (PowerSeries.coeff 6) hgf
     simp only [map_add, PowerSeries.coeff_C_mul, PowerSeries.coeff_mul_C, PowerSeries.coeff_mul_X_pow', PowerSeries.coeff_X_pow, PowerSeries.coeff_mk] at h
     simp [v0, v1, v2, v3, v4, v5] at h
-    first | omega | linarith | exact_mod_cast (by linarith : ((f 6 : ℤ) : ℤ) = 203)
+    first | omega
   have v7 : f 7 = 324 := by
     have h := congrArg (PowerSeries.coeff 7) hgf
     simp only [map_add, PowerSeries.coeff_C_mul, PowerSeries.coeff_mul_C, PowerSeries.coeff_mul_X_pow', PowerSeries.coeff_X_pow, PowerSeries.coeff_mk] at h
     simp [v0, v1, v2, v3, v4, v5, v6] at h
-    first | omega | linarith | exact_mod_cast (by linarith : ((f 7 : ℤ) : ℤ) = 324)
+    first | omega
   have v8 : f 8 = 487 := by
     have h := congrArg (PowerSeries.coeff 8) hgf
     simp only [map_add, PowerSeries.coeff_C_mul, PowerSeries.coeff_mul_C, PowerSeries.coeff_mul_X_pow', PowerSeries.coeff_X_pow, PowerSeries.coeff_mk] at h
-    simp [v0, v1, v2, v3, v4, v5, v6, v7] at h
-    first | omega | linarith | exact_mod_cast (by linarith : ((f 8 : ℤ) : ℤ) = 487)
+    simp [v1, v2, v3, v4, v5, v6, v7] at h
+    first | omega
   -- the claimed recurrence at `n = 8` contradicts these values
-  have hr := hX 8 (by first | decide | norm_num) (by first | decide | norm_num)
+  have hr := hX 8 (by first | decide ) (by first | decide )
   norm_num [v0, v1, v2, v3, v4, v5, v6, v7, v8] at hr

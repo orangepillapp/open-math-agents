@@ -1,6 +1,8 @@
 import OMAStatements.S_oeis_a218832
 import Mathlib
 
+open Finset
+
 /-!
 # A218832: positive solutions of x + y + 2z = n^2
 
@@ -20,14 +22,14 @@ open OMA.S_oeis_a218832 PowerSeries
 
 /-- The positive solutions of x + y + 2z = m, as a Finset. -/
 def S (m : ℕ) : Finset (ℕ × ℕ × ℕ) :=
-  (Finset.Icc 1 m ×ˢ Finset.Icc 1 m ×ˢ Finset.Icc 1 m).filter
+  (Icc 1 m ×ˢ Icc 1 m ×ˢ Icc 1 m).filter
     (fun p => p.1 + p.2.1 + 2 * p.2.2 = m)
 
 lemma set_eq (m : ℕ) :
     {p : ℕ × ℕ × ℕ | 0 < p.1 ∧ 0 < p.2.1 ∧ 0 < p.2.2 ∧ p.1 + p.2.1 + 2 * p.2.2 = m} =
       ↑(S m) := by
   ext ⟨x, y, z⟩
-  simp only [S, Set.mem_ofPred_eq, Finset.coe_filter, Finset.mem_product, Finset.mem_Icc]
+  simp only [S, Set.mem_ofPred_eq, coe_filter, mem_product, mem_Icc]
   omega
 
 lemma a_eq (n : ℕ) : a n = (S (n ^ 2)).card := by
@@ -36,33 +38,33 @@ lemma a_eq (n : ℕ) : a n = (S (n ^ 2)).card := by
 
 /-- c(m + 2) = c(m) + (m - 1). -/
 lemma card_step (m : ℕ) (hm : 1 ≤ m) : (S (m + 2)).card = (S m).card + (m - 1) := by
-  rw [← Finset.card_filter_add_card_filter_not (fun p : ℕ × ℕ × ℕ => p.2.2 = 1), add_comm]
+  rw [← card_filter_add_card_filter_not (fun p : ℕ × ℕ × ℕ => p.2.2 = 1), add_comm]
   congr 1
-  · apply Finset.card_nbij' (fun p => (p.1, p.2.1, p.2.2 - 1)) (fun p => (p.1, p.2.1, p.2.2 + 1))
+  · apply card_nbij' (fun p => (p.1, p.2.1, p.2.2 - 1)) (fun p => (p.1, p.2.1, p.2.2 + 1))
     · intro p hp
-      simp only [Finset.mem_coe, S, Finset.mem_filter, Finset.mem_product, Finset.mem_Icc] at hp ⊢
+      simp only [mem_coe, S, mem_filter, mem_product, mem_Icc] at hp ⊢
       omega
     · intro p hp
-      simp only [Finset.mem_coe, S, Finset.mem_filter, Finset.mem_product, Finset.mem_Icc] at hp ⊢
+      simp only [mem_coe, S, mem_filter, mem_product, mem_Icc] at hp ⊢
       omega
     · intro p hp
-      simp only [Finset.mem_coe, S, Finset.mem_filter, Finset.mem_product, Finset.mem_Icc] at hp
+      simp only [mem_coe, S, mem_filter, mem_product, mem_Icc] at hp
       ext <;> simp
       omega
     · intro p hp
       simp
-  · have hc : (Finset.Icc 1 (m - 1)).card = m - 1 := by simp
+  · have hc : (Icc 1 (m - 1)).card = m - 1 := by simp
     rw [← hc]
-    apply Finset.card_nbij' (fun p => p.1) (fun x => (x, m - x, 1))
+    apply card_nbij' (fun p => p.1) (fun x => (x, m - x, 1))
     · intro p hp
-      simp only [Finset.mem_coe, S, Finset.mem_filter, Finset.mem_product, Finset.mem_Icc] at hp ⊢
+      simp only [mem_coe, S, mem_filter, mem_product, mem_Icc] at hp ⊢
       omega
     · intro x hx
-      simp only [Finset.mem_coe, S, Finset.mem_filter, Finset.mem_product, Finset.mem_Icc,
+      simp only [mem_coe, S, mem_filter, mem_product, mem_Icc,
         and_true] at hx ⊢
       omega
     · intro p hp
-      simp only [Finset.mem_coe, S, Finset.mem_filter, Finset.mem_product, Finset.mem_Icc] at hp
+      simp only [mem_coe, S, mem_filter, mem_product, mem_Icc] at hp
       ext <;> simp <;> omega
     · intro x hx
       simp
@@ -131,7 +133,7 @@ lemma gf : ((X - 1) ^ 5 * (X + 1) : PowerSeries ℤ) * PowerSeries.mk (fun n => 
   have z := a_zero
   rcases Nat.lt_or_ge n 7 with hn | hn
   · interval_cases n <;> simp [z] <;> omega
-  · obtain ⟨m, rfl⟩ : ∃ m, n = m + 7 := ⟨n - 7, by omega⟩
+  · obtain ⟨m, rfl⟩ := Nat.exists_eq_add_of_le' (by omega : 7 ≤ n)
     have d1 := closed (m + 1) (by omega)
     have d2 := closed (m + 2) (by omega)
     have d3 := closed (m + 3) (by omega)

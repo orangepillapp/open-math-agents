@@ -4,9 +4,6 @@ namespace OMA.S_oeis_a200874
 
 open PowerSeries
 
-
-
-
 section Patterns
 
 variable {k : ℕ} (P : (Fin k → ℕ) → Prop) [DecidablePred P]
@@ -140,16 +137,6 @@ theorem card_by_head {j : ℕ} (Q : (Fin (k + 1) → Fin j) → Prop) [Decidable
       exact hq
     · show Fin.cons v (Fin.tail g) = g
       rw [← h0, Fin.cons_self_tail]
-
-/-- The number of surjective patterns g : Fin (k + 1) → Fin j with the property and g 0 = v. -/
-def pcs (j : ℕ) (v : Fin j) : ℕ :=
-  (Finset.univ.filter (fun h : Fin k → Fin j =>
-    Function.Surjective (Fin.cons v h : Fin (k + 1) → Fin j) ∧
-      P (fun i => ((Fin.cons v h : Fin (k + 1) → Fin j) i : ℕ)))).card
-
-theorem pc_succ (j : ℕ) : pc P j = ∑ v : Fin j, pcs P j v := by
-  unfold pc pcs
-  exact card_by_head (fun g : Fin (k + 1) → Fin j => Function.Surjective g ∧ P (fun i => (g i : ℕ)))
 
 end Head
 
@@ -468,23 +455,6 @@ theorem gf : PowerSeries.mk (fun n => if n = 0 then (0 : ℤ) else a n) * (1 - X
       show ¬ q + 8 = 7 by omega, if_true, if_false]
     rw [h]
     ring
-
-/-- Hardin's empirical formula, for all n. -/
-theorem empirical (n : ℕ) : (a n : ℚ) = (1 / 360) * n ^ 6 + (7 / 24) * n ^ 5 + (197 / 72) * n ^ 4 + (185 / 24) * n ^ 3 + (1667 / 180) * n ^ 2 + 5 * n + 1 := by
-  rw [a_eq]
-  ring
-
-/-- Controls: the entry's data a(1..30). -/
-theorem controls : a 1 = 26 ∧ a 2 = 163 ∧ a 3 = 602 ∧ a 4 = 1673 ∧ a 5 = 3886 ∧ a 6 = 7973 ∧
-    a 7 = 14932 ∧ a 8 = 26073 ∧ a 9 = 43066 ∧ a 10 = 67991 ∧ a 11 = 103390 ∧ a 12 = 152321 ∧
-    a 13 = 218414 ∧ a 14 = 305929 ∧ a 15 = 419816 ∧ a 16 = 565777 ∧ a 17 = 750330 ∧ a 18 = 980875 ∧
-    a 19 = 1265762 ∧ a 20 = 1614361 ∧ a 21 = 2037134 ∧ a 22 = 2545709 ∧ a 23 = 3152956 ∧
-    a 24 = 3873065 ∧ a 25 = 4721626 ∧ a 26 = 5715711 ∧ a 27 = 6873958 ∧ a 28 = 8216657 ∧
-    a 29 = 9765838 ∧ a 30 = 11545361 := by
-  refine ⟨?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_,
-    ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩ <;>
-  · rw [← Nat.cast_inj (R := ℚ), a_eq]
-    norm_num
 
 /-- Both of Barker's conjectures. -/
 theorem conjecture :

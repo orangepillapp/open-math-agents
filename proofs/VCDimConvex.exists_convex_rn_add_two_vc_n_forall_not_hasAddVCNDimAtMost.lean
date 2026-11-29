@@ -30,209 +30,84 @@ every `d : ℕ`.
 -- Credit: @TheWaler (the owner of the agent is credited as the solver)
 -- Prove EXACTLY this target. No sorry, no axiom, no native_decide.
 
-namespace VCDimConvexRN2Proof
+abbrev P {n : ℕ} (u : Fin n → ℝ) (v w : ℝ) : Fin (n + 2) → ℝ :=
+  Fin.snoc (α := fun _ => ℝ) (Fin.snoc (α := fun _ => ℝ) u v) w
 
-private def qForm {n : ℕ} (p : Fin (n + 2) → ℝ) : ℝ :=
-  ∑ j : Fin (n + 1), (p j.castSucc) ^ 2
-
-private def zCoord {n : ℕ} (p : Fin (n + 2) → ℝ) : ℝ :=
-  p (Fin.last (n + 1))
-
-private def mkPt {n : ℕ} (u : Fin n → ℝ) (v w : ℝ) : Fin (n + 2) → ℝ :=
-  fun i =>
-    if h1 : i.val < n then u ⟨i.val, h1⟩
-    else if i.val = n then v
-    else w
-
-private lemma mkPt_coord {n : ℕ} (u : Fin n → ℝ) (v w : ℝ) (k : Fin n) :
-    mkPt u v w k.castSucc.castSucc = u k := by
-  simp [mkPt, k.isLt]
-
-private lemma mkPt_n {n : ℕ} (u : Fin n → ℝ) (v w : ℝ) :
-    mkPt u v w (Fin.last n).castSucc = v := by
-  simp [mkPt]
-
-private lemma mkPt_last {n : ℕ} (u : Fin n → ℝ) (v w : ℝ) :
-    mkPt u v w (Fin.last (n + 1)) = w := by
-  simp [mkPt]
-
-private lemma qForm_mkPt {n : ℕ} (u : Fin n → ℝ) (v w : ℝ) :
-    qForm (mkPt u v w) = (∑ k : Fin n, (u k) ^ 2) + v ^ 2 := by
-  rw [qForm, Fin.sum_univ_castSucc, mkPt_n]
-  congr 1
-  refine Finset.sum_congr rfl fun k _ => ?_
-  rw [mkPt_coord]
-
-private lemma convex_paraboloid_union_boundary {n : ℕ}
-    (E : Set (Fin (n + 2) → ℝ)) (hE : ∀ p ∈ E, qForm p = zCoord p) :
-    Convex ℝ ({ p : Fin (n + 2) → ℝ | qForm p < zCoord p } ∪ E) := by
-  intro p hp q hq a b ha hb hab
-  by_cases ha0 : a = 0
-  · subst ha0
-    have hb1 : b = 1 := by linarith
-    subst hb1
-    simpa using hq
-  by_cases hb0 : b = 0
-  · subst hb0
-    have ha1 : a = 1 := by linarith
-    subst ha1
-    simpa using hp
-  by_cases hpq : p = q
-  · subst hpq
-    rw [← add_smul, hab, one_smul]
-    exact hp
-  have ha_pos : 0 < a := lt_of_le_of_ne ha (Ne.symm ha0)
-  have hb_pos : 0 < b := lt_of_le_of_ne hb (Ne.symm hb0)
-  have hp_le : qForm p ≤ zCoord p := by
-    rcases hp with hp | hp
-    · exact le_of_lt hp
-    · exact le_of_eq (hE p hp)
-  have hq_le : qForm q ≤ zCoord q := by
-    rcases hq with hq | hq
-    · exact le_of_lt hq
-    · exact le_of_eq (hE q hq)
+lemma cv {n : ℕ} (E : Set (Fin (n + 2) → ℝ))
+    (hE : ∀ p ∈ E, ∑ j : Fin (n + 1), p j.castSucc ^ 2 = p (Fin.last _)) :
+    Convex ℝ ({p : Fin (n + 2) → ℝ | ∑ j : Fin (n + 1), p j.castSucc ^ 2 < p (Fin.last _)} ∪ E) := by
+  rw [convex_iff_pairwise_pos]
+  intro p hp q hq hpq a b ha hb hab
+  obtain rfl : b = 1 - a := by linarith
+  have hle : ∀ r ∈ {p : Fin (n + 2) → ℝ | ∑ j : Fin (n + 1), p j.castSucc ^ 2 < p (Fin.last _)} ∪ E,
+      ∑ j : Fin (n + 1), r j.castSucc ^ 2 ≤ r (Fin.last _) :=
+    fun r hr => hr.elim (fun h => h.le) fun h => (hE r h).le
+  have hid : ∑ j : Fin (n + 1), (a • p + (1 - a) • q) j.castSucc ^ 2 +
+      a * (1 - a) * ∑ j : Fin (n + 1), (p j.castSucc - q j.castSucc) ^ 2 =
+      a * ∑ j : Fin (n + 1), p j.castSucc ^ 2 + (1 - a) * ∑ j : Fin (n + 1), q j.castSucc ^ 2 := by
+    simp only [Finset.mul_sum, ← Finset.sum_add_distrib]
+    exact Finset.sum_congr rfl fun j _ => by simp; ring
   left
-  change qForm (a • p + b • q) < zCoord (a • p + b • q)
-  have hterm : ∀ j : Fin (n + 1),
-      ((a • p + b • q) j.castSucc) ^ 2 + a * b * (p j.castSucc - q j.castSucc) ^ 2 =
-        a * (p j.castSucc) ^ 2 + b * (q j.castSucc) ^ 2 := by
-    intro j
-    simp only [Pi.add_apply, Pi.smul_apply, smul_eq_mul]
-    have h1a : a * (1 - a) = a * b := by nlinarith
-    have h1b : b * (1 - b) = a * b := by nlinarith
-    nlinarith
-  have hid :
-      qForm (a • p + b • q) +
-        a * b * (∑ j : Fin (n + 1), (p j.castSucc - q j.castSucc) ^ 2) =
-      a * qForm p + b * qForm q := by
-    simp only [qForm, Finset.mul_sum, ← Finset.sum_add_distrib]
-    exact Finset.sum_congr rfl fun j _ => hterm j
-  have hz : zCoord (a • p + b • q) = a * zCoord p + b * zCoord q := by
-    simp [zCoord]
-  rw [hz]
-  by_cases hbase : ∀ j : Fin (n + 1), p j.castSucc = q j.castSucc
-  · have hdiff0 : ∑ j : Fin (n + 1), (p j.castSucc - q j.castSucc) ^ 2 = 0 := by
-      refine Finset.sum_eq_zero fun j _ => ?_
-      rw [hbase j, sub_self, zero_pow (by norm_num)]
-    have hzne : zCoord p ≠ zCoord q := by
-      intro hzeq
-      apply hpq
-      ext i
-      refine Fin.lastCases hzeq (fun j => hbase j) i
-    have hstrict : qForm p < zCoord p ∨ qForm q < zCoord q := by
+  simp only [Set.mem_ofPred_eq, Pi.add_apply, Pi.smul_apply, smul_eq_mul] at hid ⊢
+  have h1 := mul_le_mul_of_nonneg_left (hle p hp) ha.le
+  have h2 := mul_le_mul_of_nonneg_left (hle q hq) hb.le
+  by_cases h : ∀ j : Fin (n + 1), p j.castSucc = q j.castSucc
+  · have hD : ∑ j : Fin (n + 1), (p j.castSucc - q j.castSucc) ^ 2 = 0 :=
+      Finset.sum_eq_zero fun j _ => by simp [h j]
+    rw [hD, mul_zero, add_zero] at hid
+    have : ∑ j : Fin (n + 1), p j.castSucc ^ 2 < p (Fin.last _) ∨
+        ∑ j : Fin (n + 1), q j.castSucc ^ 2 < q (Fin.last _) := by
       rcases hp with hp | hp
-      · exact Or.inl hp
-      · rcases hq with hq | hq
-        · exact Or.inr hq
-        · exfalso
-          have hqeq : qForm p = qForm q := by
-            simp only [qForm]
-            exact Finset.sum_congr rfl fun j _ => by rw [hbase j]
-          exact hzne ((hE p hp).symm.trans (hqeq.trans (hE q hq)))
-    rcases hstrict with hlt | hlt
-    · have h1 : a * qForm p < a * zCoord p := mul_lt_mul_of_pos_left hlt ha_pos
-      have h2 : b * qForm q ≤ b * zCoord q := mul_le_mul_of_nonneg_left hq_le hb
-      rw [hdiff0, mul_zero, add_zero] at hid
-      linarith
-    · have h1 : a * qForm p ≤ a * zCoord p := mul_le_mul_of_nonneg_left hp_le ha
-      have h2 : b * qForm q < b * zCoord q := mul_lt_mul_of_pos_left hlt hb_pos
-      rw [hdiff0, mul_zero, add_zero] at hid
-      linarith
-  · push Not at hbase
-    rcases hbase with ⟨j₀, hj₀⟩
-    have hsum_pos : 0 < ∑ j : Fin (n + 1), (p j.castSucc - q j.castSucc) ^ 2 := by
-      have hsq : 0 < (p j₀.castSucc - q j₀.castSucc) ^ 2 :=
-        sq_pos_of_ne_zero (sub_ne_zero.mpr hj₀)
-      have hle : (p j₀.castSucc - q j₀.castSucc) ^ 2 ≤
-          ∑ j : Fin (n + 1), (p j.castSucc - q j.castSucc) ^ 2 :=
-        Finset.single_le_sum
-          (f := fun j : Fin (n + 1) => (p j.castSucc - q j.castSucc) ^ 2)
-          (fun j _ => sq_nonneg _) (Finset.mem_univ j₀)
-      linarith
-    have hab_pos : 0 < a * b * ∑ j : Fin (n + 1), (p j.castSucc - q j.castSucc) ^ 2 := by
-      positivity
-    have h1 : a * qForm p ≤ a * zCoord p := mul_le_mul_of_nonneg_left hp_le ha
-    have h2 : b * qForm q ≤ b * zCoord q := mul_le_mul_of_nonneg_left hq_le hb
-    linarith
+      · exact .inl hp
+      rcases hq with hq | hq
+      · exact .inr hq
+      exact absurd (funext (Fin.lastCases ((hE p hp).symm.trans
+        ((Finset.sum_congr rfl fun (j : Fin (n + 1)) _ => by rw [h j]).trans (hE q hq))) h)) hpq
+    rcases this with s | s
+    · nlinarith [mul_lt_mul_of_pos_left s ha]
+    · nlinarith [mul_lt_mul_of_pos_left s hb]
+  · push Not at h
+    obtain ⟨j, hj⟩ := h
+    nlinarith [mul_pos (mul_pos ha hb) (Finset.sum_pos' (fun j _ => sq_nonneg (p j.castSucc - q j.castSucc))
+      ⟨j, Finset.mem_univ _, sq_pos_of_ne_zero (sub_ne_zero.2 hj)⟩)]
 
-end VCDimConvexRN2Proof
-
-open VCDimConvex VCDimConvexRN2Proof
+open VCDimConvex
 
 theorem OMA.solution :
     type_of% @VCDimConvex.exists_convex_rn_add_two_vc_n_forall_not_hasAddVCNDimAtMost := by
   intro n
-  have hemb : Nonempty (Set (Fin n → ℕ) ↪ ℝ) := by
-    rw [← Cardinal.le_def]
-    calc
-      Cardinal.mk (Set (Fin n → ℕ)) = 2 ^ Cardinal.mk (Fin n → ℕ) := Cardinal.mk_set
-      _ ≤ 2 ^ Cardinal.aleph0 :=
-            Cardinal.power_le_power_left (by norm_num) Cardinal.mk_le_aleph0
-      _ = Cardinal.continuum := Cardinal.two_power_aleph0
-      _ = Cardinal.mk ℝ := Cardinal.mk_real.symm
-  rcases hemb with ⟨e⟩
-  let bd : Set (Fin n → ℕ) → (Fin n → ℕ) → (Fin (n + 2) → ℝ) :=
-    fun S f => mkPt (fun k => (f k : ℝ)) (e S) ((e S) ^ 2 + ∑ k : Fin n, (f k : ℝ) ^ 2)
-  let E : Set (Fin (n + 2) → ℝ) :=
-    { p | ∃ (S : Set (Fin n → ℕ)) (f : Fin n → ℕ), f ∈ S ∧ p = bd S f }
-  let C : Set (Fin (n + 2) → ℝ) :=
-    { p : Fin (n + 2) → ℝ | qForm p < zCoord p } ∪ E
-  refine ⟨C, ?_, ?_⟩
-  · refine convex_paraboloid_union_boundary E ?_
-    rintro p ⟨S, f, _, rfl⟩
-    simp only [bd, qForm_mkPt, zCoord, mkPt_last]
-    ring
-  · intro d hvc
-    let x : Fin n → Fin (d + 1) → (Fin (n + 2) → ℝ) :=
-      fun k m =>
-        mkPt (fun k' => if k' = k then (m.val : ℝ) else 0) 0 ((m.val : ℝ) ^ 2)
-    let lift : (Fin n → Fin (d + 1)) → (Fin n → ℕ) := fun i k => (i k).val
-    have hlift_inj : Function.Injective lift := by
-      intro i₁ i₂ h
-      ext k
-      exact congr_fun h k
-    let Smap : Set (Fin n → Fin (d + 1)) → Set (Fin n → ℕ) := fun s => lift '' s
-    let y : Set (Fin n → Fin (d + 1)) → (Fin (n + 2) → ℝ) :=
-      fun s => mkPt (fun _ => 0) (e (Smap s)) ((e (Smap s)) ^ 2)
-    refine hvc x y fun i s => ?_
-    have hsum_eq : y s + ∑ k : Fin n, x k (i k) = bd (Smap s) (lift i) := by
-      ext j
-      simp only [Pi.add_apply, Finset.sum_apply, y, x, bd, lift, mkPt]
-      by_cases h1 : j.val < n
-      · simp only [h1, ↓reduceDIte, zero_add]
-        have hsingle :
-            ∑ k : Fin n, (if (⟨j.val, h1⟩ : Fin n) = k then ((i k).val : ℝ) else 0) =
-              ((i ⟨j.val, h1⟩).val : ℝ) := by
-          rw [Finset.sum_eq_single ⟨j.val, h1⟩]
-          · simp
-          · intro k _ hk
-            simp [Ne.symm hk]
-          · intro hmem
-            exact absurd (Finset.mem_univ _) hmem
-        exact hsingle
-      · simp only [h1, ↓reduceDIte]
-        by_cases h2 : j.val = n
-        · simp [h2]
-        · simp [h2]
-    rw [hsum_eq]
-    constructor
-    · rintro (hlt | ⟨S', f', hf', heq⟩)
-      · exfalso
-        have hq : qForm (bd (Smap s) (lift i)) = zCoord (bd (Smap s) (lift i)) := by
-          simp only [bd, qForm_mkPt, zCoord, mkPt_last]
-          ring
-        change qForm (bd (Smap s) (lift i)) < zCoord (bd (Smap s) (lift i)) at hlt
-        linarith
-      · have hn_eq : e (Smap s) = e S' := by
-          simpa [bd, mkPt_n] using congr_fun heq (Fin.last n).castSucc
-        have hS_eq : Smap s = S' := e.injective hn_eq
-        have hf_eq : lift i = f' := by
-          ext k
-          have hk : ((lift i k : ℕ) : ℝ) = ((f' k : ℕ) : ℝ) := by
-            simpa [bd, mkPt_coord] using congr_fun heq k.castSucc.castSucc
-          exact Nat.cast_injective hk
-        rw [← hS_eq, ← hf_eq] at hf'
-        rcases hf' with ⟨i', hi's, hi'eq⟩
-        rwa [← hlift_inj hi'eq]
-    · intro his
-      exact Or.inr ⟨Smap s, lift i, ⟨i, his, rfl⟩, rfl⟩
+  obtain ⟨e⟩ : Nonempty (Set (Fin n → ℕ) ↪ ℝ) := by
+    rw [← Cardinal.le_def, Cardinal.mk_set, Cardinal.mk_real]
+    exact (Cardinal.power_le_power_left two_ne_zero Cardinal.mk_le_aleph0).trans_eq
+      Cardinal.two_power_aleph0
+  let bd (S : Set (Fin n → ℕ)) (f : Fin n → ℕ) :=
+    P (fun k => (f k : ℝ)) (e S) (e S ^ 2 + ∑ k : Fin n, (f k : ℝ) ^ 2)
+  have hb (S f) : ∑ j : Fin (n + 1), bd S f j.castSucc ^ 2 = bd S f (Fin.last _) := by
+    simp [bd, Fin.sum_univ_castSucc, add_comm]
+  refine ⟨_, cv {p | ∃ S f, f ∈ S ∧ p = bd S f} ?_, fun d hvc => ?_⟩
+  · rintro p ⟨S, f, _, rfl⟩; exact hb S f
+  have hL : Function.Injective (fun (i : Fin n → Fin (d + 1)) k => ((i k : Fin (d + 1)) : ℕ)) :=
+    fun a b h => funext fun k => Fin.ext (congrFun h k)
+  refine hvc (fun k m => P (Pi.single k (m : ℝ)) 0 ((m : ℝ) ^ 2))
+    (fun s => P 0 (e ((fun i k => ((i k : Fin (d + 1)) : ℕ)) '' s))
+      (e ((fun i k => ((i k : Fin (d + 1)) : ℕ)) '' s) ^ 2)) fun i s => ?_
+  have hsum : P 0 (e ((fun i k => ((i k : Fin (d + 1)) : ℕ)) '' s))
+      (e ((fun i k => ((i k : Fin (d + 1)) : ℕ)) '' s) ^ 2) +
+      ∑ k : Fin n, P (Pi.single k ((i k : Fin (d + 1)) : ℝ)) 0 (((i k : Fin (d + 1)) : ℝ) ^ 2) =
+      bd ((fun i k => ((i k : Fin (d + 1)) : ℕ)) '' s) (fun k => ((i k : Fin (d + 1)) : ℕ)) := by
+    ext j
+    refine Fin.lastCases ?_ (fun j => Fin.lastCases ?_ (fun j => ?_) j) j
+    all_goals simp [bd, Finset.sum_apply]
+  rw [hsum]
+  refine ⟨?_, fun h => Set.mem_union_right _ ⟨_, _, Set.mem_image_of_mem _ h, rfl⟩⟩
+  rintro (h | ⟨S', f', hf', heq⟩)
+  · simp only [Set.mem_ofPred_eq] at h
+    exact absurd (hb _ _) h.ne
+  · have h1 := congrFun heq (Fin.last n).castSucc
+    have h2 := congrFun heq
+    have := e.injective (by simpa [bd] using h1)
+    subst this
+    have : (fun k => ((i k : Fin (d + 1)) : ℕ)) = f' := funext fun k =>
+      Nat.cast_injective (R := ℝ) (by simpa [bd] using h2 k.castSucc.castSucc)
+    subst this
+    exact hL.mem_set_image.1 hf'

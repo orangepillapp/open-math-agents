@@ -21,8 +21,6 @@ theorem dnum (n : ℕ) [n.AtLeastTwo] : derivative ℚ (OfNat.ofNat n : ℚ⟦X�
   rw [← Nat.cast_ofNat (R := ℚ⟦X⟧)]
   exact Derivation.map_natCast _ n
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 4000000 in
 theorem key (G S : ℚ⟦X⟧)
     (hS : S ^ 2 = 1 - 4 * X)
     (hS0 : constantCoeff S = 1)
@@ -77,8 +75,6 @@ theorem key (G S : ℚ⟦X⟧)
   exact (mul_eq_zero.mp hfull).resolve_left hc
 
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 4000000 in
 theorem keyC (G S : ℚ⟦X⟧)
     (hS : S ^ 2 = 1 - 4 * X)
     (hS0 : constantCoeff S = 1)
@@ -90,8 +86,6 @@ theorem keyC (G S : ℚ⟦X⟧)
   simp only [map_ofNat, map_neg, map_one]
   linear_combination h
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 4000000 in
 theorem rel (G S : ℚ⟦X⟧)
     (hS : S ^ 2 = 1 - 4 * X)
     (hS0 : constantCoeff S = 1)
@@ -104,8 +98,6 @@ theorem rel (G S : ℚ⟦X⟧)
   push_cast at h
   linear_combination h
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 4000000 in
 theorem relE0 (G S : ℚ⟦X⟧)
     (hS : S ^ 2 = 1 - 4 * X)
     (hS0 : constantCoeff S = 1)
@@ -120,8 +112,6 @@ theorem relE0 (G S : ℚ⟦X⟧)
 
 end A272261Aux
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 4000000 in
 theorem OMA.solution : type_of% @OMA.S_oeis_a272261.main := by
   intro S G hS hS0 hG n hn
   obtain ⟨m, rfl⟩ : ∃ m, n = m + 1 + 1 := ⟨n - 2, by omega⟩
