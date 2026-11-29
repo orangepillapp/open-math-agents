@@ -1,126 +1,53 @@
 import OMAStatements.S_oeis_a174195
 import Mathlib
 
-open OMA.S_oeis_a174195
-open PowerSeries
+/-!
+Proof. S ^ 2 = R, and the generating function G satisfies D G = A + B S with polynomials A, B, D.
+Differentiating both identities and eliminating S and its derivative gives one first order linear
+equation T : p1 G' + p0 G = q with polynomial coefficients, namely the combination
+2 R B (D G)' - (2 R B' + B R') (D G - A - B S) + B^2 S (S^2)' - 2 B^2 S' (S^2 - R).
+The stated recurrence is the coefficient of X^(m + K) in a polynomial multiple of T (and of the
+derivatives of T when the coefficients of the recurrence have degree above one in n); where the
+multiplier is a rational function, its denominator is cancelled first.
+-/
 
-namespace Pa174195
-
-theorem nC (n : ℕ) [n.AtLeastTwo] : (OfNat.ofNat n : PowerSeries ℚ) = C (OfNat.ofNat n : ℚ) :=
-  (map_ofNat C n).symm
-
-theorem cXd (F : PowerSeries ℚ) (k : ℕ) : coeff k (X * d⁄dX ℚ F) = coeff k F * k := by
-  rcases k with _ | k
-  · simp
-  · rw [coeff_succ_X_mul, coeff_derivative]; push_cast; ring
-
-theorem sq_step (S E : PowerSeries ℚ) (h : S ^ 2 = E) : 2 * E * d⁄dX ℚ S = d⁄dX ℚ E * S := by
-  have h1 := congrArg (d⁄dX ℚ) h
-  simp only [pow_two, Derivation.leibniz, smul_eq_mul] at h1
-  linear_combination (-2 * d⁄dX ℚ S) * h + S * h1
-
-theorem th_step (P B U V S : PowerSeries ℚ) (h : P * B = U + V * S) :
-    d⁄dX ℚ P * B + P * d⁄dX ℚ B = d⁄dX ℚ U + d⁄dX ℚ V * S + V * d⁄dX ℚ S := by
-  have h1 := congrArg (d⁄dX ℚ) h
-  simp only [Derivation.leibniz, map_add, smul_eq_mul] at h1
-  linear_combination h1
-
-theorem ne_of_coeff (p : PowerSeries ℚ) (m : ℕ) (h : coeff m p ≠ 0) : p ≠ 0 := by
-  intro h0; rw [h0, map_zero] at h; exact h rfl
-
-set_option maxHeartbeats 2000000 in
-theorem ode (S A : PowerSeries ℚ) (hS : S ^ 2 = 1 - 4 * X)
-    (hL : (2 - 16 * X + 32 * X ^ 2) * A = (X ^ 2 - 7 * X ^ 3 + 4 * X ^ 4 + 49 * X ^ 5 - 72 * X ^ 6 + 16 * X ^ 7) + (-X ^ 2 + 5 * X ^ 3 + 6 * X ^ 4 - 45 * X ^ 5 + 24 * X ^ 6) * S) :
-    (-461992 - 1306782 * X + 7128882 * X ^ 2) * (A) + (337152 + 911807 * X - 5028946 * X ^ 2) * (X * d⁄dX ℚ A) + (-61130 - 164259 * X + 1127840 * X ^ 2) * (X * d⁄dX ℚ (X * d⁄dX ℚ A)) + (4026 + 4026 * X - 80520 * X ^ 2) * (X * d⁄dX ℚ (X * d⁄dX ℚ (X * d⁄dX ℚ A))) = 166200 * X ^ 4 + 168734 * X ^ 5 + 13998 * X ^ 6 + 57576 * X ^ 7 := by
-  have hdD : d⁄dX ℚ (1 - 4 * X : PowerSeries ℚ) = -4 := by
-      simp [nC, Derivation.leibniz] <;> simp only [map_ofNat] <;> push_cast <;> ring
-  have hS1 := sq_step S _ hS
-  rw [hdD] at hS1
-  have L0 := hL
-  have dP1 : d⁄dX ℚ (2 - 16 * X + 32 * X ^ 2 : PowerSeries ℚ) = -16 + 64 * X := by
-      simp [nC, Derivation.leibniz] <;> simp only [map_ofNat] <;> push_cast <;> ring
-  have dU1 : d⁄dX ℚ (X ^ 2 - 7 * X ^ 3 + 4 * X ^ 4 + 49 * X ^ 5 - 72 * X ^ 6 + 16 * X ^ 7 : PowerSeries ℚ) = 2 * X - 21 * X ^ 2 + 16 * X ^ 3 + 245 * X ^ 4 - 432 * X ^ 5 + 112 * X ^ 6 := by
-      simp [nC, Derivation.leibniz] <;> simp only [map_ofNat] <;> push_cast <;> ring
-  have dV1 : d⁄dX ℚ (-X ^ 2 + 5 * X ^ 3 + 6 * X ^ 4 - 45 * X ^ 5 + 24 * X ^ 6 : PowerSeries ℚ) = -2 * X + 15 * X ^ 2 + 24 * X ^ 3 - 225 * X ^ 4 + 144 * X ^ 5 := by
-      simp [nC, Derivation.leibniz] <;> simp only [map_ofNat] <;> push_cast <;> ring
-  have E1 := th_step _ _ _ _ _ L0
-  simp only [dP1, dU1, dV1] at E1
-  have L1 : (2 - 24 * X + 96 * X ^ 2 - 128 * X ^ 3) * (X * d⁄dX ℚ A) = (2 * X ^ 2 - 21 * X ^ 3 + 44 * X ^ 4 + 213 * X ^ 5 - 1020 * X ^ 6 + 1264 * X ^ 7 - 320 * X ^ 8) + (-2 * X ^ 2 + 17 * X ^ 3 - 6 * X ^ 4 - 285 * X ^ 5 + 774 * X ^ 6 - 432 * X ^ 7) * S := by
-    have hg : (2 : PowerSeries ℚ) ≠ 0 := by
-      apply ne_of_coeff _ 0
-      simp [nC, coeff_X_pow, coeff_X, coeff_one, coeff_C_mul]
-    apply mul_left_cancel₀ hg
-    linear_combination (2 * X - 8 * X ^ 2) * E1 + (16 * X) * L0 + (-X ^ 3 + 5 * X ^ 4 + 6 * X ^ 5 - 45 * X ^ 6 + 24 * X ^ 7) * hS1
-  have dP2 : d⁄dX ℚ (2 - 24 * X + 96 * X ^ 2 - 128 * X ^ 3 : PowerSeries ℚ) = -24 + 192 * X - 384 * X ^ 2 := by
-      simp [nC, Derivation.leibniz] <;> simp only [map_ofNat] <;> push_cast <;> ring
-  have dU2 : d⁄dX ℚ (2 * X ^ 2 - 21 * X ^ 3 + 44 * X ^ 4 + 213 * X ^ 5 - 1020 * X ^ 6 + 1264 * X ^ 7 - 320 * X ^ 8 : PowerSeries ℚ) = 4 * X - 63 * X ^ 2 + 176 * X ^ 3 + 1065 * X ^ 4 - 6120 * X ^ 5 + 8848 * X ^ 6 - 2560 * X ^ 7 := by
-      simp [nC, Derivation.leibniz] <;> simp only [map_ofNat] <;> push_cast <;> ring
-  have dV2 : d⁄dX ℚ (-2 * X ^ 2 + 17 * X ^ 3 - 6 * X ^ 4 - 285 * X ^ 5 + 774 * X ^ 6 - 432 * X ^ 7 : PowerSeries ℚ) = -4 * X + 51 * X ^ 2 - 24 * X ^ 3 - 1425 * X ^ 4 + 4644 * X ^ 5 - 3024 * X ^ 6 := by
-      simp [nC, Derivation.leibniz] <;> simp only [map_ofNat] <;> push_cast <;> ring
-  have E2 := th_step _ _ _ _ _ L1
-  simp only [dP2, dU2, dV2] at E2
-  have L2 : (-2 + 32 * X - 192 * X ^ 2 + 512 * X ^ 3 - 512 * X ^ 4) * (X * d⁄dX ℚ (X * d⁄dX ℚ A)) = (-4 * X ^ 2 + 55 * X ^ 3 - 176 * X ^ 4 - 889 * X ^ 5 + 7824 * X ^ 6 - 21088 * X ^ 7 + 22784 * X ^ 8 - 6400 * X ^ 9) + (4 * X ^ 2 - 47 * X ^ 3 + 58 * X ^ 4 + 1389 * X ^ 5 - 7494 * X ^ 6 + 13860 * X ^ 7 - 7776 * X ^ 8) * S := by
-    have hg : (2 : PowerSeries ℚ) ≠ 0 := by
-      apply ne_of_coeff _ 0
-      simp [nC, coeff_X_pow, coeff_X, coeff_one, coeff_C_mul]
-    apply mul_left_cancel₀ hg
-    linear_combination (-2 * X + 8 * X ^ 2) * E2 + (-24 * X) * L1 + (2 * X ^ 3 - 17 * X ^ 4 + 6 * X ^ 5 + 285 * X ^ 6 - 774 * X ^ 7 + 432 * X ^ 8) * hS1
-  have dP3 : d⁄dX ℚ (-2 + 32 * X - 192 * X ^ 2 + 512 * X ^ 3 - 512 * X ^ 4 : PowerSeries ℚ) = 32 - 384 * X + 1536 * X ^ 2 - 2048 * X ^ 3 := by
-      simp [nC, Derivation.leibniz] <;> simp only [map_ofNat] <;> push_cast <;> ring
-  have dU3 : d⁄dX ℚ (-4 * X ^ 2 + 55 * X ^ 3 - 176 * X ^ 4 - 889 * X ^ 5 + 7824 * X ^ 6 - 21088 * X ^ 7 + 22784 * X ^ 8 - 6400 * X ^ 9 : PowerSeries ℚ) = -8 * X + 165 * X ^ 2 - 704 * X ^ 3 - 4445 * X ^ 4 + 46944 * X ^ 5 - 147616 * X ^ 6 + 182272 * X ^ 7 - 57600 * X ^ 8 := by
-      simp [nC, Derivation.leibniz] <;> simp only [map_ofNat] <;> push_cast <;> ring
-  have dV3 : d⁄dX ℚ (4 * X ^ 2 - 47 * X ^ 3 + 58 * X ^ 4 + 1389 * X ^ 5 - 7494 * X ^ 6 + 13860 * X ^ 7 - 7776 * X ^ 8 : PowerSeries ℚ) = 8 * X - 141 * X ^ 2 + 232 * X ^ 3 + 6945 * X ^ 4 - 44964 * X ^ 5 + 97020 * X ^ 6 - 62208 * X ^ 7 := by
-      simp [nC, Derivation.leibniz] <;> simp only [map_ofNat] <;> push_cast <;> ring
-  have E3 := th_step _ _ _ _ _ L2
-  simp only [dP3, dU3, dV3] at E3
-  have L3 : (2 - 40 * X + 320 * X ^ 2 - 1280 * X ^ 3 + 2560 * X ^ 4 - 2048 * X ^ 5) * (X * d⁄dX ℚ (X * d⁄dX ℚ (X * d⁄dX ℚ A))) = (8 * X ^ 2 - 133 * X ^ 3 + 484 * X ^ 4 + 4445 * X ^ 5 - 50500 * X ^ 6 + 210208 * X ^ 7 - 435328 * X ^ 8 + 422144 * X ^ 9 - 128000 * X ^ 10) + (-8 * X ^ 2 + 117 * X ^ 3 - 138 * X ^ 4 - 6829 * X ^ 5 + 53298 * X ^ 6 - 171960 * X ^ 7 + 256248 * X ^ 8 - 139968 * X ^ 9) * S := by
-    have hg : (2 : PowerSeries ℚ) ≠ 0 := by
-      apply ne_of_coeff _ 0
-      simp [nC, coeff_X_pow, coeff_X, coeff_one, coeff_C_mul]
-    apply mul_left_cancel₀ hg
-    linear_combination (-2 * X + 8 * X ^ 2) * E3 + (-32 * X) * L2 + (-4 * X ^ 3 + 47 * X ^ 4 - 58 * X ^ 5 - 1389 * X ^ 6 + 7494 * X ^ 7 - 13860 * X ^ 8 + 7776 * X ^ 9) * hS1
-  have key : (2 - 40 * X + 320 * X ^ 2 - 1280 * X ^ 3 + 2560 * X ^ 4 - 2048 * X ^ 5) * (((-461992 - 1306782 * X + 7128882 * X ^ 2) * (A) + (337152 + 911807 * X - 5028946 * X ^ 2) * (X * d⁄dX ℚ A) + (-61130 - 164259 * X + 1127840 * X ^ 2) * (X * d⁄dX ℚ (X * d⁄dX ℚ A)) + (4026 + 4026 * X - 80520 * X ^ 2) * (X * d⁄dX ℚ (X * d⁄dX ℚ (X * d⁄dX ℚ A)))) - (166200 * X ^ 4 + 168734 * X ^ 5 + 13998 * X ^ 6 + 57576 * X ^ 7)) = 0 := by
-    linear_combination (-461992 + 4237122 * X + 634650 * X ^ 2 - 118704632 * X ^ 3 + 425820384 * X ^ 4 - 456248448 * X ^ 5) * L0 + (337152 - 1785409 * X - 6928970 * X ^ 2 + 54820480 * X ^ 3 - 80463136 * X ^ 4) * L1 + (61130 - 80261 * X - 1784876 * X ^ 2 + 4511360 * X ^ 3) * L2 + (4026 + 4026 * X - 80520 * X ^ 2) * L3
-  have hne : (2 - 40 * X + 320 * X ^ 2 - 1280 * X ^ 3 + 2560 * X ^ 4 - 2048 * X ^ 5 : PowerSeries ℚ) ≠ 0 := by
-    apply ne_of_coeff _ 0
-    simp [nC, coeff_X_pow, coeff_X, coeff_one, coeff_C_mul]
-  exact sub_eq_zero.mp ((mul_eq_zero.mp key).resolve_left hne)
-
-theorem S_sq : S ^ 2 = 1 - 4 * X := by
-  have hB : (PowerSeries.binomialSeries ℚ (1 / 2 : ℚ)) ^ 2 = (1 + X : PowerSeries ℚ) := by
-    rw [sq, ← PowerSeries.binomialSeries_add]
-    norm_num
-    simpa using binomialSeries_nat (A := ℚ) (R := ℚ) 1
-  have h0 : HasSubst (R - 1) := HasSubst.of_constantCoeff_zero' (by simp [R])
-  unfold S
-  rw [← subst_pow h0, hB, ← coe_substAlgHom h0, map_add, map_one,
-    coe_substAlgHom, subst_X h0, R]
-  ring
-
-theorem gf_eq : (2 - 16 * X + 32 * X ^ 2) * ((X ^ 2 - 7 * X ^ 3 + 4 * X ^ 4 + 49 * X ^ 5 - 72 * X ^ 6 + 16 * X ^ 7 + (-X ^ 2 + 5 * X ^ 3 + 6 * X ^ 4 - 45 * X ^ 5 + 24 * X ^ 6) * S) * (2 - 16 * X + 32 * X ^ 2 : PowerSeries ℚ)⁻¹) = X ^ 2 - 7 * X ^ 3 + 4 * X ^ 4 + 49 * X ^ 5 - 72 * X ^ 6 + 16 * X ^ 7 + (-X ^ 2 + 5 * X ^ 3 + 6 * X ^ 4 - 45 * X ^ 5 + 24 * X ^ 6) * S := by
-  have hd : constantCoeff (2 - 16 * X + 32 * X ^ 2 : PowerSeries ℚ) ≠ 0 := by
-    simp only [map_add, map_sub, map_mul, map_pow, map_neg, constantCoeff_X, constantCoeff_one,
-      map_ofNat, map_zero, constantCoeff_C]
-    norm_num
-  have hinv := PowerSeries.mul_inv_cancel (2 - 16 * X + 32 * X ^ 2 : PowerSeries ℚ) hd
-  linear_combination (X ^ 2 - 7 * X ^ 3 + 4 * X ^ 4 + 49 * X ^ 5 - 72 * X ^ 6 + 16 * X ^ 7 + (-X ^ 2 + 5 * X ^ 3 + 6 * X ^ 4 - 45 * X ^ 5 + 24 * X ^ 6) * S) * hinv
-
-end Pa174195
-
+open OMA.S_oeis_a174195 PowerSeries in
 theorem OMA.solution : type_of% @OMA.S_oeis_a174195.main := by
   intro n hn
-  have hL := Pa174195.gf_eq
-  have ha : ∀ m, a m = coeff (m + 4) ((X ^ 2 - 7 * X ^ 3 + 4 * X ^ 4 + 49 * X ^ 5 - 72 * X ^ 6 + 16 * X ^ 7 + (-X ^ 2 + 5 * X ^ 3 + 6 * X ^ 4 - 45 * X ^ 5 + 24 * X ^ 6) * S) * (2 - 16 * X + 32 * X ^ 2 : PowerSeries ℚ)⁻¹) := fun m => rfl
-  generalize ((X ^ 2 - 7 * X ^ 3 + 4 * X ^ 4 + 49 * X ^ 5 - 72 * X ^ 6 + 16 * X ^ 7 + (-X ^ 2 + 5 * X ^ 3 + 6 * X ^ 4 - 45 * X ^ 5 + 24 * X ^ 6) * S) * (2 - 16 * X + 32 * X ^ 2 : PowerSeries ℚ)⁻¹) = A at hL ha
-  have hL' : (2 - 16 * X + 32 * X ^ 2) * A = (X ^ 2 - 7 * X ^ 3 + 4 * X ^ 4 + 49 * X ^ 5 - 72 * X ^ 6 + 16 * X ^ 7) + (-X ^ 2 + 5 * X ^ 3 + 6 * X ^ 4 - 45 * X ^ 5 + 24 * X ^ 6) * S := by
-    linear_combination hL
-  have e := congrArg (coeff (n + 4)) (Pa174195.ode S A Pa174195.S_sq hL')
-  obtain ⟨k, rfl⟩ : ∃ k, n = k + 4 := ⟨n - 4, by omega⟩
-  simp only [show k + 4 - 1 = k + 3 by omega, show k + 4 - 2 = k + 2 by omega]
-  simp only [ha, add_assoc]
-  norm_num only at e ⊢
-  simp only [Pa174195.nC, sub_mul, add_mul, neg_mul, pow_succ, pow_zero, one_mul, mul_assoc, map_add,
-    map_sub, map_neg, coeff_C_mul, Pa174195.cXd, coeff_succ_X_mul, coeff_derivative, coeff_X, coeff_one] at e
-  simp at e
-  push_cast at e ⊢
-  linear_combination e
+  obtain ⟨m, rfl⟩ := Nat.exists_eq_add_of_le' hn
+  have e (c : ℕ) [c.AtLeastTwo] : (OfNat.ofNat c : ℚ⟦X⟧) = C (OfNat.ofNat c) := (map_ofNat C c).symm
+  have hb : PowerSeries.binomialSeries ℚ (1/2:ℚ)^2 = 1+X := by
+    rw [sq, ← PowerSeries.binomialSeries_add, show (1/2+1/2:ℚ) = (1:ℕ) by norm_num, PowerSeries.binomialSeries_nat, pow_one]
+  have hS : S^2 = 1 - 4 * X := by
+    rw [S, ← coe_substAlgHom (HasSubst.of_constantCoeff_zero' (by simp [R])), ← map_pow, hb, map_add, map_one, substAlgHom_X, R]
+    ring
+  simp only [a]
+  generalize hd : ((X ^ 2 - 7 * X ^ 3 + 4 * X ^ 4 + 49 * X ^ 5 - 72 * X ^ 6 + 16 * X ^ 7 + (-X ^ 2 + 5 * X ^ 3 + 6 * X ^ 4 - 45 * X ^ 5 + 24 * X ^ 6) * S) * (2 - 16 * X + 32 * X ^ 2 : ℚ⟦X⟧)⁻¹) = G
+  have hG : (2 - 16 * X + 32 * X ^ 2)*G = X ^ 2 - 7 * X ^ 3 + 4 * X ^ 4 + 49 * X ^ 5 - 72 * X ^ 6 + 16 * X ^ 7 + (-X ^ 2 + 5 * X ^ 3 + 6 * X ^ 4 - 45 * X ^ 5 + 24 * X ^ 6) * S := by
+    rw [← hd, mul_comm, mul_assoc, PowerSeries.inv_mul_cancel _ (by simp [e]), mul_one]
+  have t (i : ℕ) : coeff i (X * derivative ℚ G) = i * coeff i G := by
+    cases i <;> simp [coeff_derivative, mul_comm]
+  have t2 (i : ℕ) : coeff i (X^2 * derivative ℚ (derivative ℚ G)) = i * (i - 1) * coeff i G := by
+    rcases i with _ | _ | i <;> simp [coeff_X_pow_mul', coeff_derivative]
+    ring
+  have t3 (i : ℕ) : coeff i (X^3 * derivative ℚ (derivative ℚ (derivative ℚ G))) = i * (i - 1) * (i - 2) * coeff i G := by
+    rcases i with _ | _ | _ | i <;> simp [coeff_X_pow_mul', coeff_derivative]
+    ring
+  have h1 := congrArg (derivative ℚ) hS
+  have h2 := congrArg (derivative ℚ) hG
+  simp [e, Derivation.leibniz] at h1 h2
+  simp only [map_ofNat] at h1 h2
+  have T : (-4*X^2 + 68*X^3 - 408*X^4 + 748*X^5 + 2128*X^6 - 11328*X^7 + 16128*X^8 - 6144*X^9)*derivative ℚ G + (8*X - 132*X^2 + 696*X^3 - 140*X^4 - 11832*X^5 + 44736*X^6 - 63360*X^7 + 27648*X^8)*G = -8*X^5 + 128*X^6 - 760*X^7 + 1940*X^8 - 1736*X^9 + 748*X^10 - 3648*X^11 + 2496*X^12 - 1536*X^13 := by
+    linear_combination (-2*X^2 + 18*X^3 - 28*X^4 - 138*X^5 + 408*X^6 - 192*X^7)*h2 - (-4*X + 50*X^2 - 92*X^3 - 666*X^4 + 2268*X^5 - 1248*X^6)*hG + (X^4 - 10*X^5 + 13*X^6 + 150*X^7 - 462*X^8 - 300*X^9 + 2313*X^10 - 2160*X^11 + 576*X^12)*S*h1 - (2*X^4 - 20*X^5 + 26*X^6 + 300*X^7 - 924*X^8 - 600*X^9 + 4626*X^10 - 4320*X^11 + 1152*X^12)*derivative ℚ S*hS
+  have T1 := congrArg (derivative ℚ) T
+  simp [e, Derivation.leibniz] at T1
+  simp only [map_ofNat] at T1
+  have T2 := congrArg (derivative ℚ) T1
+  simp [e, Derivation.leibniz] at T2
+  simp only [map_ofNat] at T2
+  have key : 16104*(X^3*derivative ℚ (derivative ℚ (derivative ℚ G))) + 16104*(X*(X^3*derivative ℚ (derivative ℚ (derivative ℚ G)))) - 322080*(X^2*(X^3*derivative ℚ (derivative ℚ (derivative ℚ G)))) - 196208*(X^2*derivative ℚ (derivative ℚ G)) - 608724*(X*(X^2*derivative ℚ (derivative ℚ G))) + 3545120*(X^2*(X^2*derivative ℚ (derivative ℚ G))) + 1120192*(X*derivative ℚ G) + 3006296*(X*(X*derivative ℚ G)) - 15926504*(X^2*(X*derivative ℚ G)) - 1847968*G - 5227128*(X*G) + 28515528*(X^2*G) = 664800*X^4 + 674936*X^5 + 55992*X^6 + 230304*X^7 := by
+    refine mul_left_cancel₀ (a := X*(1 - 26*X + 269*X^2 - 1274*X^3 + 1202*X^4 + 15604*X^5 - 72311*X^6 + 88704*X^7 + 215712*X^8 - 885504*X^9 + 1200384*X^10 - 700416*X^11 + 147456*X^12)) (mul_ne_zero X_ne_zero (fun z => by simpa [e] using congrArg constantCoeff z)) ?_
+    linear_combination (-288100 + 2845042*X + 3555402*X^2 - 110571148*X^3 + 236084758*X^4 + 692954064*X^5 - 2421264192*X^6 + 1234701696*X^7)*T + (57104*X - 494613*X^2 - 1194763*X^3 + 20525064*X^4 - 34511977*X^5 - 132250320*X^6 + 393393072*X^7 - 189436800*X^8)*T1 + (-4026*X^2 + 32208*X^3 + 60390*X^4 - 1058838*X^5 + 1670790*X^6 + 5990688*X^7 - 16812576*X^8 + 7729920*X^9)*T2
+  have h := congrArg (coeff (m+8)) key
+  simp [e, coeff_C_mul, t, t2, t3, coeff_X_pow_mul'] at h ⊢
+  linear_combination h/(4)

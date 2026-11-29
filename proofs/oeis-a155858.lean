@@ -76,46 +76,6 @@ end Fact155
 namespace Fact155
 open Finset PowerSeries
 
-private theorem coeff_subst_trunc (f h : PowerSeries ℚ) (N n : ℕ) (hn : n ≤ N) :
-    coeff n (subst (X*h^2) f) =
-      coeff n (∑ j ∈ range (N+1), C (coeff j f) * (X*h^2)^j) := by
-  have hb : HasSubst (X*h^2) := HasSubst.of_constantCoeff_zero (by
-    change PowerSeries.constantCoeff (X*h^2) = 0
-    simp)
-  rw [coeff_subst' hb, map_sum]
-  simp_rw [coeff_C_mul]
-  simp only [smul_eq_mul]
-  apply finsum_eq_sum_of_support_subset
-  intro j hj
-  change coeff j f * coeff n ((X*h^2)^j) ≠ 0 at hj
-  change j ∈ range (N+1)
-  rw [mem_range]
-  by_contra! hnj
-  rw [mul_pow, coeff_X_pow_mul', if_neg (by omega), mul_zero] at hj
-  exact hj rfl
-
-/-- The ordinary generating series for A155858 is `h * F(X*h^2)`,
-where `h=(1-X^2)⁻¹` and `F` has coefficients `j!`. -/
-theorem factorial_generating_series (h : PowerSeries ℚ) (hh : h*(1-X^2)=1) :
-    mk (fun n => (OMA.S_oeis_a155858.a n : ℚ)) =
-      h * subst (X*h^2) (mk (fun j => (j.factorial : ℚ))) := by
-  symm
-  let F : PowerSeries ℚ := mk (fun j => (j.factorial : ℚ))
-  ext n
-  rw [coeff_mk, ← native_trunc h hh n n le_rfl]
-  change coeff n (h * subst (X*h^2) F) = _
-  have he : (∑ j ∈ range (n+1), C (j.factorial : ℚ)*X^j*h^(2*j+1)) =
-      h * ∑ j ∈ range (n+1), C (coeff j F) * (X*h^2)^j := by
-    rw [Finset.mul_sum]
-    apply Finset.sum_congr rfl
-    intro j _
-    simp only [F, coeff_mk, pow_succ, mul_pow, ← pow_mul]
-    ring
-  rw [he, coeff_mul, coeff_mul]
-  apply Finset.sum_congr rfl
-  intro ij hij
-  rw [coeff_subst_trunc F h n ij.2 (by have := (mem_antidiagonal.mp hij); omega)]
-
 end Fact155
 
 namespace Fact155
@@ -276,27 +236,6 @@ end Fact155
 
 namespace Fact155
 open PowerSeries
-
-/-- The unmultiplied differential equation yields the order-six recurrence
-implemented independently in loader3229's LODA program for A155858. -/
-theorem six_of_ode {R : Type*} [CommRing R] (A : PowerSeries R)
-    (ode : (-X^2*(1-X^2))*derivative R A +
-      (2*X^3+((1-X^2)^2-X)*(1+3*X^2))*A = (1-X^2)*(1+3*X^2))
-    (n : ℕ) (hn : 6 ≤ n) :
-    coeff n A - (n:R)*coeff (n-1) A + coeff (n-2) A +
-      ((n:R)-4)*coeff (n-3) A - 5*coeff (n-4) A + 3*coeff (n-6) A = 0 := by
-  let D := derivative R A
-  have expanded : A - X^2*D + X^4*D - X^1*A + X^2*A - X^3*A -
-      C (5:R)*(X^4*A) + C (3:R)*(X^6*A) =
-      1 + C (2:R)*X^2 - C (3:R)*X^4 := by
-    simp only [map_ofNat,D]
-    linear_combination ode
-  have heq := congrArg (PowerSeries.coeff n) expanded
-  simp (disch := omega) only [map_add,map_sub,coeff_C_mul,coeff_X_pow_mul',if_pos,if_neg,
-    D, coeff_derivative, coeff_one, coeff_X_pow, Nat.cast_sub, Nat.cast_ofNat,
-    mul_zero, add_zero, sub_zero] at heq
-  rw [show n-2+1=n-1 by omega, show n-4+1=n-3 by omega] at heq
-  linear_combination heq
 
 end Fact155
 

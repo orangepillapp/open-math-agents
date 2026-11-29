@@ -53,188 +53,114 @@ private def gridNext (t i j : ℕ) : Bool :=
   (541 : ℕ).testBit ((grid t i j).toNat + 2 * ((grid t (i+1) j).toNat +
     (grid t (prev i) j).toNat + (grid t i (j+1)).toNat + (grid t i (prev j)).toNat))
 
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem rowStep0 : ∀ i j : Fin 2, i.val+j.val ≤ 1 →
     grid 1 i.val j.val = gridNext 0 i.val j.val := by decide +kernel
 
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem rowStep1 : ∀ i j : Fin 3, i.val+j.val ≤ 2 →
     grid 2 i.val j.val = gridNext 1 i.val j.val := by decide +kernel
 
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem rowStep2 : ∀ i j : Fin 4, i.val+j.val ≤ 3 →
     grid 3 i.val j.val = gridNext 2 i.val j.val := by decide +kernel
 
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem rowStep3 : ∀ i j : Fin 5, i.val+j.val ≤ 4 →
     grid 4 i.val j.val = gridNext 3 i.val j.val := by decide +kernel
 
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem rowStep4 : ∀ i j : Fin 6, i.val+j.val ≤ 5 →
     grid 5 i.val j.val = gridNext 4 i.val j.val := by decide +kernel
 
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem rowStep5 : ∀ i j : Fin 7, i.val+j.val ≤ 6 →
     grid 6 i.val j.val = gridNext 5 i.val j.val := by decide +kernel
 
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem rowStep6 : ∀ i j : Fin 8, i.val+j.val ≤ 7 →
     grid 7 i.val j.val = gridNext 6 i.val j.val := by decide +kernel
 
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem rowStep7 : ∀ i j : Fin 9, i.val+j.val ≤ 8 →
     grid 8 i.val j.val = gridNext 7 i.val j.val := by decide +kernel
 
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem rowStep8 : ∀ i j : Fin 10, i.val+j.val ≤ 9 →
     grid 9 i.val j.val = gridNext 8 i.val j.val := by decide +kernel
 
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem rowStep9 : ∀ i j : Fin 11, i.val+j.val ≤ 10 →
     grid 10 i.val j.val = gridNext 9 i.val j.val := by decide +kernel
 
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem rowStep10 : ∀ i j : Fin 12, i.val+j.val ≤ 11 →
     grid 11 i.val j.val = gridNext 10 i.val j.val := by decide +kernel
 
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem rowStep11 : ∀ i j : Fin 13, i.val+j.val ≤ 12 →
     grid 12 i.val j.val = gridNext 11 i.val j.val := by decide +kernel
 
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem rowStep12 : ∀ i j : Fin 14, i.val+j.val ≤ 13 →
     grid 13 i.val j.val = gridNext 12 i.val j.val := by decide +kernel
 
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem rowStep13 : ∀ i j : Fin 15, i.val+j.val ≤ 14 →
     grid 14 i.val j.val = gridNext 13 i.val j.val := by decide +kernel
 
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem rowStep14 : ∀ i j : Fin 16, i.val+j.val ≤ 15 →
     grid 15 i.val j.val = gridNext 14 i.val j.val := by decide +kernel
 
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem rowStep15 : ∀ i j : Fin 17, i.val+j.val ≤ 16 →
     grid 16 i.val j.val = gridNext 15 i.val j.val := by decide +kernel
 
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem rowStep16 : ∀ i j : Fin 18, i.val+j.val ≤ 17 →
     grid 17 i.val j.val = gridNext 16 i.val j.val := by decide +kernel
 
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem rowStep17 : ∀ i j : Fin 19, i.val+j.val ≤ 18 →
     grid 18 i.val j.val = gridNext 17 i.val j.val := by decide +kernel
 
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem rowStep18 : ∀ i j : Fin 20, i.val+j.val ≤ 19 →
     grid 19 i.val j.val = gridNext 18 i.val j.val := by decide +kernel
 
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem rowStep19 : ∀ i j : Fin 21, i.val+j.val ≤ 20 →
     grid 20 i.val j.val = gridNext 19 i.val j.val := by decide +kernel
 
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem rowStep20 : ∀ i j : Fin 22, i.val+j.val ≤ 21 →
     grid 21 i.val j.val = gridNext 20 i.val j.val := by decide +kernel
 
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem rowStep21 : ∀ i j : Fin 23, i.val+j.val ≤ 22 →
     grid 22 i.val j.val = gridNext 21 i.val j.val := by decide +kernel
 
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem rowStep22 : ∀ i j : Fin 24, i.val+j.val ≤ 23 →
     grid 23 i.val j.val = gridNext 22 i.val j.val := by decide +kernel
 
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem rowStep23 : ∀ i j : Fin 25, i.val+j.val ≤ 24 →
     grid 24 i.val j.val = gridNext 23 i.val j.val := by decide +kernel
 
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem rowStep24 : ∀ i j : Fin 26, i.val+j.val ≤ 25 →
     grid 25 i.val j.val = gridNext 24 i.val j.val := by decide +kernel
 
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem rowStep25 : ∀ i j : Fin 27, i.val+j.val ≤ 26 →
     grid 26 i.val j.val = gridNext 25 i.val j.val := by decide +kernel
 
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem rowStep26 : ∀ i j : Fin 28, i.val+j.val ≤ 27 →
     grid 27 i.val j.val = gridNext 26 i.val j.val := by decide +kernel
 
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem rowStep27 : ∀ i j : Fin 29, i.val+j.val ≤ 28 →
     grid 28 i.val j.val = gridNext 27 i.val j.val := by decide +kernel
 
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem rowStep28 : ∀ i j : Fin 30, i.val+j.val ≤ 29 →
     grid 29 i.val j.val = gridNext 28 i.val j.val := by decide +kernel
 
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem rowStep29 : ∀ i j : Fin 31, i.val+j.val ≤ 30 →
     grid 30 i.val j.val = gridNext 29 i.val j.val := by decide +kernel
 
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem rowStep30 : ∀ i j : Fin 32, i.val+j.val ≤ 31 →
     grid 31 i.val j.val = gridNext 30 i.val j.val := by decide +kernel
 
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem rowStep31 : ∀ i j : Fin 33, i.val+j.val ≤ 32 →
     grid 32 i.val j.val = gridNext 31 i.val j.val := by decide +kernel
 
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem rowStep32 : ∀ i j : Fin 34, i.val+j.val ≤ 33 →
     grid 33 i.val j.val = gridNext 32 i.val j.val := by decide +kernel
 
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem rowStep33 : ∀ i j : Fin 35, i.val+j.val ≤ 34 →
     grid 34 i.val j.val = gridNext 33 i.val j.val := by decide +kernel
 
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem rowStep34 : ∀ i j : Fin 36, i.val+j.val ≤ 35 →
     grid 35 i.val j.val = gridNext 34 i.val j.val := by decide +kernel
 
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem rowStep35 : ∀ i j : Fin 37, i.val+j.val ≤ 36 →
     grid 36 i.val j.val = gridNext 35 i.val j.val := by decide +kernel
 
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem rowStep36 : ∀ i j : Fin 38, i.val+j.val ≤ 37 →
     grid 37 i.val j.val = gridNext 36 i.val j.val := by decide +kernel
 
@@ -350,8 +276,6 @@ private theorem grid_correct (t : ℕ) (ht : t < 38) (i j : ℕ) :
 private def score (n : ℕ) : ℤ :=
   ∑ k ∈ range (n+1), if grid n (n-k) 0 then (2:ℤ)^(n-k) else 0
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 private theorem scores : ∀ n : Fin 38,
     score n.val = ([1, 2, 4, 9, 18, 36, 75, 145, 300, 579, 1213, 2334, 4804, 9273, 19410, 37348, 76883, 148393, 310532, 597627, 1230097, 2374372, 4968531, 9561889, 19681356, 37990195, 79496909, 152990002, 314902220, 607844659, 1271953101, 2447845682, 5038429900, 9725511987, 20351252173, 39165536562, 80614872780, 155608189235] : List ℤ).getD n.val 0 := by decide +kernel
 

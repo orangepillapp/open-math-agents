@@ -61,12 +61,7 @@ private lemma orderSix_plus (n : ℕ) : orderSix (transform 1) (n+6) := by
   have h3 := recurrence 1 (n+3)
   have h4 := recurrence 1 (n+4)
   unfold orderSix
-  rw [show n+6-1 = n+5 by omega,
-    show n+6-2 = n+4 by omega,
-    show n+6-3 = n+3 by omega,
-    show n+6-4 = n+2 by omega,
-    show n+6-5 = n+1 by omega,
-    show n+6-6 = n by omega]
+  simp only [Nat.reduceSubDiff]
   norm_num [Nat.add_assoc] at *
   linear_combination (-21*((n : ℚ) + 2)) * h0 +
     (27 - 2*(n : ℚ)) * h1 +
@@ -81,12 +76,7 @@ private lemma orderSix_minus (n : ℕ) : orderSix (transform (-1)) (n+6) := by
   have h3 := recurrence (-1) (n+3)
   have h4 := recurrence (-1) (n+4)
   unfold orderSix
-  rw [show n+6-1 = n+5 by omega,
-    show n+6-2 = n+4 by omega,
-    show n+6-3 = n+3 by omega,
-    show n+6-4 = n+2 by omega,
-    show n+6-5 = n+1 by omega,
-    show n+6-6 = n by omega]
+  simp only [Nat.reduceSubDiff]
   norm_num [Nat.add_assoc] at *
   linear_combination (35*((n : ℚ) + 2)) * h0 +
     (-62*(n : ℚ) - 143) * h1 +
@@ -99,10 +89,7 @@ private lemma orderFour_plus (n : ℕ) : orderFour (transform 1) (n+4) := by
   have h1 := recurrence 1 (n+1)
   have h2 := recurrence 1 (n+2)
   unfold orderFour
-  rw [show n+4-1 = n+3 by omega,
-    show n+4-2 = n+2 by omega,
-    show n+4-3 = n+1 by omega,
-    show n+4-4 = n by omega]
+  simp only [Nat.reduceSubDiff]
   norm_num [Nat.add_assoc] at *
   linear_combination (-3*((n : ℚ) + 2)*(12*(n : ℚ)^2 + 72*(n : ℚ) + 101)) * h0 +
     (-24*(n : ℚ)^3 - 180*(n : ℚ)^2 - 418*(n : ℚ) - 315) * h1 +
@@ -113,10 +100,7 @@ private lemma orderFour_minus (n : ℕ) : orderFour (transform (-1)) (n+4) := by
   have h1 := recurrence (-1) (n+1)
   have h2 := recurrence (-1) (n+2)
   unfold orderFour
-  rw [show n+4-1 = n+3 by omega,
-    show n+4-2 = n+2 by omega,
-    show n+4-3 = n+1 by omega,
-    show n+4-4 = n by omega]
+  simp only [Nat.reduceSubDiff]
   norm_num [Nat.add_assoc] at *
   linear_combination (5*((n : ℚ) + 2)*(12*(n : ℚ)^2 + 72*(n : ℚ) + 101)) * h0 +
     (-72*(n : ℚ)^3 - 540*(n : ℚ)^2 - 1254*(n : ℚ) - 889) * h1 +

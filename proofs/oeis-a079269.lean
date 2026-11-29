@@ -1,6 +1,8 @@
 import OMAStatements.S_oeis_a079269
 import Mathlib
 
+open OMA.S_oeis_a079269
+
 namespace A079269
 open OMA.S_oeis_a079269 in
 lemma iterate_succ (n : ℕ) : iterate (n + 1) = iterate n + 1 / (1 + 1 / iterate n) := by
@@ -77,17 +79,17 @@ end A079269
 theorem OMA.solution : type_of% @OMA.S_oeis_a079269.main := by
   intro m hm
   obtain ⟨k, rfl⟩ : ∃ k, m = k + 2 := ⟨m - 2, by omega⟩
-  have e1 : OMA.S_oeis_a079269.a (k + 2 + 1) = (OMA.S_oeis_a079269.iterate (k + 2)).num := rfl
-  have e2 : OMA.S_oeis_a079269.a (k + 2) = (OMA.S_oeis_a079269.iterate (k + 1)).num := rfl
-  have e3 : OMA.S_oeis_a079269.a (k + 2 - 1) = (OMA.S_oeis_a079269.iterate k).num := rfl
+  have e1 : a (k + 2 + 1) = (iterate (k + 2)).num := rfl
+  have e2 : a (k + 2) = (iterate (k + 1)).num := rfl
+  have e3 : a (k + 2 - 1) = (iterate k).num := rfl
   rw [e1, e2, e3]
   obtain ⟨s1, s2⟩ := A079269.step k
-  have t1 : (OMA.S_oeis_a079269.iterate (k + 2)).num
-      = (OMA.S_oeis_a079269.iterate (k + 1)).num *
-        ((OMA.S_oeis_a079269.iterate (k + 1)).num + 2 * (OMA.S_oeis_a079269.iterate (k + 1)).den) :=
+  have t1 : (iterate (k + 2)).num
+      = (iterate (k + 1)).num *
+        ((iterate (k + 1)).num + 2 * (iterate (k + 1)).den) :=
     (A079269.step (k + 1)).1
   rw [t1, s2, s1]
-  have hp : (0 : ℚ) < ((OMA.S_oeis_a079269.iterate k).num : ℚ) := by
+  have hp : (0 : ℚ) < ((iterate k).num : ℚ) := by
     exact_mod_cast Rat.num_pos.mpr (A079269.iterate_pos k)
   push_cast
   field_simp
