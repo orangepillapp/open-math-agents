@@ -144,38 +144,22 @@ end P4E931
 open P4E931 in
 theorem OMA.solution : OMA.R_Erdos931_erdos_931_R1.H1 := by
   intro k₁ k₂ n₁ n₂ hk₂ hk₁ hsep
-  have hB1 : (∏ i ∈ Icc 1 k₁, (n₁ + i)) ≠ 0 :=
-    Finset.prod_ne_zero_iff.mpr (fun i hi => by have := (mem_Icc.mp hi).1; omega)
-  have hB2 : (∏ j ∈ Icc 1 k₂, (n₂ + j)) ≠ 0 :=
-    Finset.prod_ne_zero_iff.mpr (fun j hj => by have := (mem_Icc.mp hj).1; omega)
-  have mem1 : ∀ i, 1 ≤ i → i ≤ k₁ → ∀ p, p.Prime → p ∣ n₁ + i →
-      p ∈ (∏ i ∈ Icc 1 k₁, (n₁ + i)).primeFactors := by
-    intro i hi1 hi2 p hp hpd
-    exact Nat.mem_primeFactors.mpr
-      ⟨hp, hpd.trans (Finset.dvd_prod_of_mem _ (mem_Icc.mpr ⟨hi1, hi2⟩)), hB1⟩
-  have mem2 : ∀ j, 1 ≤ j → j ≤ k₂ → ∀ p, p.Prime → p ∣ n₂ + j →
-      p ∈ (∏ j ∈ Icc 1 k₂, (n₂ + j)).primeFactors := by
-    intro j hj1 hj2 p hp hpd
-    exact Nat.mem_primeFactors.mpr
-      ⟨hp, hpd.trans (Finset.dvd_prod_of_mem _ (mem_Icc.mpr ⟨hj1, hj2⟩)), hB2⟩
-  have fac1 : ∀ p ∈ (∏ i ∈ Icc 1 k₁, (n₁ + i)).primeFactors,
-      ∃ i, 1 ≤ i ∧ i ≤ k₁ ∧ p ∣ n₁ + i := by
-    intro p hp
-    obtain ⟨hpp, hpd, -⟩ := Nat.mem_primeFactors.mp hp
-    obtain ⟨i, hi, hpi⟩ := (Prime.dvd_finsetProd_iff hpp.prime _).mp hpd
-    exact ⟨i, (mem_Icc.mp hi).1, (mem_Icc.mp hi).2, hpi⟩
-  have fac2 : ∀ p ∈ (∏ j ∈ Icc 1 k₂, (n₂ + j)).primeFactors,
-      ∃ j, 1 ≤ j ∧ j ≤ k₂ ∧ p ∣ n₂ + j := by
-    intro p hp
-    obtain ⟨hpp, hpd, -⟩ := Nat.mem_primeFactors.mp hp
-    obtain ⟨j, hj, hpj⟩ := (Prime.dvd_finsetProd_iff hpp.prime _).mp hpd
-    exact ⟨j, (mem_Icc.mp hj).1, (mem_Icc.mp hj).2, hpj⟩
+  have mem : ∀ n k i p, 1 ≤ i → i ≤ k → p.Prime → p ∣ n + i →
+      p ∈ (∏ i ∈ Icc 1 k, (n + i)).primeFactors := fun n k i p h1 h2 hp hpd =>
+    Nat.mem_primeFactors.mpr ⟨hp, hpd.trans (dvd_prod_of_mem _ (mem_Icc.mpr ⟨h1, h2⟩)),
+      prod_ne_zero_iff.mpr fun j hj => by simp at hj; omega⟩
+  have fac : ∀ n k p, p ∈ (∏ i ∈ Icc 1 k, (n + i)).primeFactors →
+      ∃ i ∈ Icc 1 k, p ∣ n + i := fun n k p h =>
+    (Prime.dvd_finsetProd_iff (Nat.prime_of_mem_primeFactors h).prime _).mp
+      (Nat.dvd_of_mem_primeFactors h)
+  have mem2 := mem n₂ k₂
   constructor
   · rintro ⟨heq, hcard⟩
     have small : ∀ p ∈ (∏ j ∈ Icc 1 k₂, (n₂ + j)).primeFactors, p ≤ n₁ + k₁ := by
       intro p hp
       rw [← heq] at hp
-      obtain ⟨i, hi1, hi2, hpi⟩ := fac1 p hp
+      obtain ⟨i, hi, hpi⟩ := fac _ _ _ hp
+      simp at hi
       have := Nat.le_of_dvd (by omega) hpi
       omega
     have hother : ∀ p ∈ (∏ j ∈ Icc 1 k₂, (n₂ + j)).primeFactors,
@@ -183,27 +167,14 @@ theorem OMA.solution : OMA.R_Erdos931_erdos_931_R1.H1 := by
         p ≠ 2 → p ≠ 3 → q ≠ 2 → q ≠ 3 → p = q := by
       intro p hp q hq hp2 hp3 hq2 hq3
       by_contra hpq
-      have h2P : 2 ∈ (∏ j ∈ Icc 1 k₂, (n₂ + j)).primeFactors := by
-        rcases Nat.even_or_odd n₂ with ⟨m, hm⟩ | ⟨m, hm⟩
-        · exact mem2 2 (by omega) (by omega) 2 Nat.prime_two ⟨m + 1, by omega⟩
-        · exact mem2 1 (by omega) (by omega) 2 Nat.prime_two ⟨m + 1, by omega⟩
-      have h3P : 3 ∈ (∏ j ∈ Icc 1 k₂, (n₂ + j)).primeFactors := by
-        rcases (show n₂ % 3 = 0 ∨ n₂ % 3 = 1 ∨ n₂ % 3 = 2 by omega) with h | h | h
-        · exact mem2 3 (by omega) (by omega) 3 Nat.prime_three (by omega)
-        · exact mem2 2 (by omega) (by omega) 3 Nat.prime_three (by omega)
-        · exact mem2 1 (by omega) (by omega) 3 Nat.prime_three (by omega)
-      have hsub : ({2, 3, p, q} : Finset ℕ) ⊆ (∏ j ∈ Icc 1 k₂, (n₂ + j)).primeFactors := by
-        intro r hr
-        simp only [Finset.mem_insert, Finset.mem_singleton] at hr
-        rcases hr with rfl | rfl | rfl | rfl <;> assumption
-      have h4 : ({2, 3, p, q} : Finset ℕ).card = 4 := by
-        rw [Finset.card_eq_four]
-        exact ⟨2, 3, p, q, by norm_num, by omega, by omega, by omega, by omega, hpq, rfl⟩
-      have := Finset.card_le_card hsub
-      omega
+      have := card_le_card (show {2, 3, p, q} ⊆ (∏ j ∈ Icc 1 k₂, (n₂ + j)).primeFactors by
+        simp only [insert_subset_iff, singleton_subset_iff]
+        exact ⟨mem2 (2 - n₂ % 2) 2 (by omega) (by omega) Nat.prime_two (by omega),
+          mem2 (3 - n₂ % 3) 3 (by omega) (by omega) Nat.prime_three (by omega), hp, hq⟩)
+      rw [card_insert_of_notMem, card_insert_of_notMem, card_pair hpq] at this <;> simp_all <;> omega
     have noprime : ∀ j, 1 ≤ j → j ≤ k₂ → ¬ (n₂ + j).Prime := by
       intro j hj1 hj2 hp
-      have := small _ (mem2 j hj1 hj2 _ hp dvd_rfl)
+      have := small _ (mem2 j _ hj1 hj2 hp dvd_rfl)
       omega
     have key : ∀ j₁ j₂, 1 ≤ j₁ → j₁ < j₂ → j₂ ≤ 3 → ¬ S23 (n₂ + j₁) → ¬ S23 (n₂ + j₂) →
         False := by
@@ -211,62 +182,43 @@ theorem OMA.solution : OMA.R_Erdos931_erdos_931_R1.H1 := by
       simp only [S23, not_forall, not_or] at hs1 hs2
       obtain ⟨p, hp, hpd, hp2, hp3⟩ := hs1
       obtain ⟨q, hq, hqd, hq2, hq3⟩ := hs2
-      have hpq := hother p (mem2 j₁ (by omega) (by omega) p hp hpd) q
-        (mem2 j₂ (by omega) (by omega) q hq hqd) hp2 hp3 hq2 hq3
+      have hpq := hother p (mem2 j₁ p (by omega) (by omega) hp hpd) q
+        (mem2 j₂ q (by omega) (by omega) hq hqd) hp2 hp3 hq2 hq3
       subst hpq
-      have hdiff : p ∣ (n₂ + j₂) - (n₂ + j₁) := Nat.dvd_sub hqd hpd
-      rw [show (n₂ + j₂) - (n₂ + j₁) = j₂ - j₁ by omega] at hdiff
-      have := Nat.le_of_dvd (by omega) hdiff
+      have := Nat.le_of_dvd (by omega) (Nat.dvd_sub hqd hpd)
       have := hp.two_le
       omega
     have hn₂ : n₂ ≤ 15 := by
       by_cases s1 : S23 (n₂ + 1)
       · by_cases s2 : S23 (n₂ + 2)
-        · have := consec (n₂ + 1) (by omega) s1
-            (by rw [show n₂ + 1 + 1 = n₂ + 2 by omega]; exact s2)
+        · have := consec (n₂ + 1) (by omega) s1 s2
           omega
-        · have s3 : S23 (n₂ + 3) := by
-            by_contra s3; exact key 2 3 (by omega) (by omega) (by omega) s2 s3
-          have := gap2 (n₂ + 1) (by omega) s1
-            (by rw [show n₂ + 1 + 2 = n₂ + 3 by omega]; exact s3)
+        · have := gap2 (n₂ + 1) (by omega) s1 (by_contra fun s3 => key 2 3 (by omega) (by omega) (by omega) s2 s3)
           omega
-      · have s2 : S23 (n₂ + 2) := by
-          by_contra s2; exact key 1 2 (by omega) (by omega) (by omega) s1 s2
-        have s3 : S23 (n₂ + 3) := by
-          by_contra s3; exact key 1 3 (by omega) (by omega) (by omega) s1 s3
-        have := consec (n₂ + 2) (by omega) s2
-          (by rw [show n₂ + 2 + 1 = n₂ + 3 by omega]; exact s3)
+      · have := consec (n₂ + 2) (by omega)
+          (by_contra fun s2 => key 1 2 (by omega) (by omega) (by omega) s1 s2)
+          (by_contra fun s3 => key 1 3 (by omega) (by omega) (by omega) s1 s3)
         omega
     have np1 := noprime 1 (by omega) (by omega)
     have np2 := noprime 2 (by omega) (by omega)
     have np3 := noprime 3 (by omega) (by omega)
     have h13 : n₂ ≠ 13 := by
-      intro h
-      subst h
-      have h5 := mem2 2 (by omega) (by omega) 5 (by norm_num) (by norm_num)
-      have h7 := mem2 1 (by omega) (by omega) 7 (by norm_num) (by norm_num)
-      have := hother 5 h5 7 h7 (by norm_num) (by norm_num) (by norm_num) (by norm_num)
+      rintro rfl
+      have := hother 5 (mem2 2 5 (by omega) (by omega) (by norm_num) (by norm_num)) 7
+        (mem2 1 7 (by omega) (by omega) (by norm_num) (by norm_num)) (by omega) (by omega) (by omega) (by omega)
       omega
-    have h7 : n₂ = 7 := by
-      have hn3 : 3 ≤ n₂ := by omega
-      interval_cases n₂ <;> first
-        | rfl
-        | (norm_num at np1; done)
-        | (norm_num at np2; done)
-        | (norm_num at np3; done)
-        | exact absurd rfl h13
-    subst h7
-    have hk : k₂ = 3 := by
+    obtain rfl : n₂ = 7 := by
+      interval_cases n₂ <;> revert np1 np2 np3 h13 <;> norm_num
+    obtain rfl : k₂ = 3 := by
       by_contra h
-      have := noprime 4 (by omega) (by omega)
-      norm_num at this
-    subst hk
-    have h5 := small 5 (mem2 3 (by omega) (by omega) 5 (by norm_num) (by norm_num))
+      exact noprime 4 (by omega) (by omega) (by norm_num)
+    have h5 := small 5 (mem2 3 5 (by omega) (by omega) (by norm_num) (by norm_num))
     have hE7 : n₁ + k₁ ≠ 7 := by
       intro hE
-      have h7 := mem1 k₁ (by omega) le_rfl 7 (by norm_num) (by rw [hE])
+      have h7 := mem n₁ k₁ k₁ 7 (by omega) le_rfl (by norm_num) (by rw [hE])
       rw [heq] at h7
-      obtain ⟨j, hj1, hj2, hj⟩ := fac2 7 h7
+      obtain ⟨j, hj, hj7⟩ := fac _ _ _ h7
+      simp at hj
       omega
     exact ⟨rfl, rfl, by omega⟩
   · rintro ⟨rfl, rfl, hE⟩

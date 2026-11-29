@@ -211,16 +211,9 @@ theorem gf : ((1 : PowerSeries ℤ) - X) ^ 5 * PowerSeries.mk terms =
       simp [t0, terms_eq 1 (by norm_num), terms_eq 2 (by norm_num), terms_eq 3 (by norm_num),
         terms_eq 4 (by norm_num), terms_eq 5 (by norm_num)]
   · obtain ⟨j, rfl⟩ : ∃ j, k = j + 6 := ⟨k - 6, by omega⟩
-    simp only [show 1 ≤ j + 6 by omega, show 2 ≤ j + 6 by omega, show 3 ≤ j + 6 by omega,
-      show 4 ≤ j + 6 by omega, show 5 ≤ j + 6 by omega, ↓reduceIte, show j + 6 ≠ 1 by omega,
-      show j + 6 ≠ 2 by omega, show j + 6 ≠ 3 by omega, show j + 6 ≠ 4 by omega,
-      show j + 6 ≠ 5 by omega,
-      show j + 6 - 1 = j + 5 by omega, show j + 6 - 2 = j + 4 by omega,
-      show j + 6 - 3 = j + 3 by omega, show j + 6 - 4 = j + 2 by omega,
-      show j + 6 - 5 = j + 1 by omega]
-    rw [terms_eq (j + 6) (by omega), terms_eq (j + 5) (by omega), terms_eq (j + 4) (by omega),
-      terms_eq (j + 3) (by omega), terms_eq (j + 2) (by omega), terms_eq (j + 1) (by omega)]
-    push_cast; ring
+    have := recur j
+    simp
+    linarith
 
 end A269641P
 

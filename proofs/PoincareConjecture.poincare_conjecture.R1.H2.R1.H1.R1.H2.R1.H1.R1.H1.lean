@@ -299,19 +299,19 @@ namespace DifferentialGeometry.HomologicalComplex
 variable {k : Type u} [Ring k]
   {A K : ChainComplex (ModuleCat.{v} k) ℕ} (i : A ⟶ K)
 
-def cokernelDescAt (n : ℕ) {M : ModuleCat.{v} k} (φ : K.X n ⟶ M) (hφ : (CategoryTheory.CategoryStruct.comp (i.f n) (φ)) = 0) :
+def cokernelDescAt (n : ℕ) {M : ModuleCat.{v} k} (φ : K.X n ⟶ M) (hφ : ((i.f n ≫ φ)) = 0) :
     (cokernel i).X n ⟶ M :=
-  (CategoryTheory.CategoryStruct.comp ((PreservesCokernel.iso (_root_.HomologicalComplex.eval _ _ n) i).hom) (cokernel.desc (i.f n) φ hφ))
+  (((PreservesCokernel.iso (_root_.HomologicalComplex.eval _ _ n) i).hom ≫ cokernel.desc (i.f n) φ hφ))
 
 
 @[simp]
-theorem cokernel_π_descAt (n : ℕ) {M : ModuleCat.{v} k} (φ : K.X n ⟶ M) (hφ : (CategoryTheory.CategoryStruct.comp (i.f n) (φ)) = 0) :
-    (CategoryTheory.CategoryStruct.comp ((cokernel.π i).f n) (cokernelDescAt i n φ hφ)) = φ := by
+theorem cokernel_π_descAt (n : ℕ) {M : ModuleCat.{v} k} (φ : K.X n ⟶ M) (hφ : ((i.f n ≫ φ)) = 0) :
+    (((cokernel.π i).f n ≫ cokernelDescAt i n φ hφ)) = φ := by
   exact (PreservesCokernel.π_iso_hom_assoc (_root_.HomologicalComplex.eval _ _ n) i
     (cokernel.desc ((_root_.HomologicalComplex.eval _ _ n).map i) φ hφ)).trans
       (cokernel.π_desc _ _ _)
 
-variable (a : A ⟶ A) (b : K ⟶ K) (hab : (CategoryTheory.CategoryStruct.comp (i) (b)) = (CategoryTheory.CategoryStruct.comp (a) (i)))
+variable (a : A ⟶ A) (b : K ⟶ K) (hab : ((i ≫ b)) = ((a ≫ i)))
 
 
 def cokernelEndomorphism : cokernel i ⟶ cokernel i := cokernel.map i i a b hab
@@ -319,39 +319,39 @@ def cokernelEndomorphism : cokernel i ⟶ cokernel i := cokernel.map i i a b hab
 
 @[simp]
 theorem cokernel_π_endomorphism :
-    (CategoryTheory.CategoryStruct.comp (cokernel.π i) (cokernelEndomorphism i a b hab)) = (CategoryTheory.CategoryStruct.comp (b) (cokernel.π i)) :=
+    ((cokernel.π i ≫ cokernelEndomorphism i a b hab)) = ((b ≫ cokernel.π i)) :=
   cokernel.π_desc _ _ _
 
 variable (H : Homotopy b (𝟙 K))
   (hA : ∀ n : ℕ, A.X n ⟶ A.X (n + 1))
-  (hcompat : ∀ n, (CategoryTheory.CategoryStruct.comp (i.f n) (H.hom n (n + 1))) = (CategoryTheory.CategoryStruct.comp (hA n) (i.f (n + 1))))
+  (hcompat : ∀ n, ((i.f n ≫ H.hom n (n + 1))) = ((hA n ≫ i.f (n + 1))))
 
 include hcompat in
 private theorem desc_condition (n : ℕ) :
-    (CategoryTheory.CategoryStruct.comp (i.f n) (((CategoryTheory.CategoryStruct.comp (H.hom n (n + 1)) ((cokernel.π i).f (n + 1)))))) = 0 := by
+    ((i.f n ≫ (((H.hom n (n + 1) ≫ (cokernel.π i).f (n + 1)))))) = 0 := by
   rw [← Category.assoc, hcompat, Category.assoc]
   have h := _root_.HomologicalComplex.congr_hom (cokernel.condition i) (n + 1)
   simp only [_root_.HomologicalComplex.comp_f, _root_.HomologicalComplex.zero_f_apply] at h
   rw [h, comp_zero]
 
 private def descHom (n : ℕ) : (cokernel i).X n ⟶ (cokernel i).X (n + 1) :=
-  cokernelDescAt i n ((CategoryTheory.CategoryStruct.comp (H.hom n (n + 1)) ((cokernel.π i).f (n + 1))))
+  cokernelDescAt i n (((H.hom n (n + 1) ≫ (cokernel.π i).f (n + 1))))
     (desc_condition i b H hA hcompat n)
 
 private theorem projection_descHom (n : ℕ) :
-    (CategoryTheory.CategoryStruct.comp ((cokernel.π i).f n) (descHom i b H hA hcompat n)) =
-      (CategoryTheory.CategoryStruct.comp (H.hom n (n + 1)) ((cokernel.π i).f (n + 1))) :=
+    (((cokernel.π i).f n ≫ descHom i b H hA hcompat n)) =
+      ((H.hom n (n + 1) ≫ (cokernel.π i).f (n + 1))) :=
   cokernel_π_descAt _ _ _ _
 
 def cokernelHomotopy : Homotopy (cokernelEndomorphism i a b hab) (𝟙 (cokernel i)) where
   hom n m := if h : n + 1 = m then
-    (CategoryTheory.CategoryStruct.comp (descHom i b H hA hcompat n) (eqToHom (congrArg (cokernel i).X h))) else 0
+    ((descHom i b H hA hcompat n ≫ eqToHom (congrArg (cokernel i).X h))) else 0
   zero n m hnm := by
     change ¬ n + 1 = m at hnm
     exact dif_neg hnm
   comm n := by
-    have hπ : (CategoryTheory.CategoryStruct.comp ((cokernel.π i).f n) ((cokernelEndomorphism i a b hab).f n)) =
-        (CategoryTheory.CategoryStruct.comp (b.f n) ((cokernel.π i).f n)) :=
+    have hπ : (((cokernel.π i).f n ≫ (cokernelEndomorphism i a b hab).f n)) =
+        ((b.f n ≫ (cokernel.π i).f n)) :=
       _root_.HomologicalComplex.congr_hom (cokernel_π_endomorphism i a b hab) n
     have hh := H.comm n
     cases n with
@@ -362,7 +362,7 @@ def cokernelHomotopy : Homotopy (cokernelEndomorphism i a b hab) (𝟙 (cokernel
       apply (cancel_epi ((cokernel.π i).f 0)).mp
       rw [hπ, Preadditive.comp_add, Category.comp_id, ← Category.assoc,
         projection_descHom, Category.assoc, (cokernel.π i).comm, ← Category.assoc]
-      exact congrArg (fun f ↦ (CategoryTheory.CategoryStruct.comp (f) ((cokernel.π i).f 0))) hh |>.trans (by simp)
+      exact congrArg (fun f ↦ ((f ≫ (cokernel.π i).f 0))) hh |>.trans (by simp)
     | succ n =>
       rw [Homotopy.dNext_succ_chainComplex, Homotopy.prevD_chainComplex] at hh ⊢
       simp only [dif_pos rfl, eqToHom_refl, Category.comp_id,
@@ -375,7 +375,7 @@ def cokernelHomotopy : Homotopy (cokernelEndomorphism i a b hab) (𝟙 (cokernel
       rw [← Category.assoc ((cokernel.π i).f (n + 1)), projection_descHom,
         Category.assoc, (cokernel.π i).comm]
       simpa only [Preadditive.add_comp, Category.assoc, Category.id_comp] using
-        congrArg (fun f ↦ (CategoryTheory.CategoryStruct.comp (f) ((cokernel.π i).f (n + 1)))) hh
+        congrArg (fun f ↦ ((f ≫ (cokernel.π i).f (n + 1)))) hh
 
 end DifferentialGeometry.HomologicalComplex
 end
@@ -458,12 +458,12 @@ theorem quasiIso_of_isZero_cokernel_homology [Mono i]
     (hS.homology_exact₂ n).epi_f ((hQ n).eq_zero_of_tgt _)
   exact isIso_of_mono_of_epi _
 
-variable (a : A ⟶ A) (b : End K) (hab : (CategoryTheory.CategoryStruct.comp (i) (b)) = (CategoryTheory.CategoryStruct.comp (a) (i)))
+variable (a : A ⟶ A) (b : End K) (hab : ((i ≫ b)) = ((a ≫ i)))
 
 
 theorem cokernel_π_endomorphism_pow (N : ℕ) :
-    (CategoryTheory.CategoryStruct.comp (cokernel.π i) ((End.of (cokernelEndomorphism i a b hab) ^ N))) =
-      (CategoryTheory.CategoryStruct.comp ((b ^ N)) (cokernel.π i)) := by
+    ((cokernel.π i ≫ (End.of (cokernelEndomorphism i a b hab) ^ N))) =
+      (((b ^ N) ≫ cokernel.π i)) := by
   induction N with
   | zero => simp
   | succ N hN =>
@@ -491,7 +491,7 @@ theorem cokernelEndomorphism_locallyNilpotent
 include hab in
 theorem quasiIso_of_eventually_in_image [Mono i]
     (H : Homotopy b (𝟙 K)) (hA : ∀ n : ℕ, A.X n ⟶ A.X (n + 1))
-    (hcompat : ∀ n, (CategoryTheory.CategoryStruct.comp (i.f n) (H.hom n (n + 1))) = (CategoryTheory.CategoryStruct.comp (hA n) (i.f (n + 1))))
+    (hcompat : ∀ n, ((i.f n ≫ H.hom n (n + 1))) = ((hA n ≫ i.f (n + 1))))
     (henter : ∀ n, ∀ x : K.X n, ∃ N : ℕ,
       ((b ^ N).f n) x ∈ LinearMap.range (i.f n).hom) :
     _root_.QuasiIso i := by
@@ -681,8 +681,8 @@ variable {E : Type u} [NormedAddCommGroup E] [NormedSpace ℝ E]
 
 
 theorem affineCone_boundary_generator {n : ℕ} (p : E) (v : Fin (n + 2) → E) :
-    (CategoryTheory.CategoryStruct.comp ((TopCat.toSSet.obj (TopCat.of E)).ιChainComplex
-        (affineSingularSimplex (Fin.cons p v))) (((TopCat.toSSet.obj (TopCat.of E)).chainComplex R).d (n + 2) (n + 1))) =
+    (((TopCat.toSSet.obj (TopCat.of E)).ιChainComplex
+        (affineSingularSimplex (Fin.cons p v)) ≫ ((TopCat.toSSet.obj (TopCat.of E)).chainComplex R).d (n + 2) (n + 1))) =
     (TopCat.toSSet.obj (TopCat.of E)).ιChainComplex (affineSingularSimplex v) -
       ∑ i : Fin (n + 2), (-1 : ℤ) ^ i.val •
         (TopCat.toSSet.obj (TopCat.of E)).ιChainComplex
@@ -696,8 +696,8 @@ theorem affineCone_boundary_generator {n : ℕ} (p : E) (v : Fin (n + 2) → E) 
 
 
 theorem affineCone_boundary_generator_zero (p q : E) :
-    (CategoryTheory.CategoryStruct.comp ((TopCat.toSSet.obj (TopCat.of E)).ιChainComplex
-        (affineSingularSimplex (Fin.cons p (fun _ : Fin 1 ↦ q)))) (((TopCat.toSSet.obj (TopCat.of E)).chainComplex R).d 1 0)) =
+    (((TopCat.toSSet.obj (TopCat.of E)).ιChainComplex
+        (affineSingularSimplex (Fin.cons p (fun _ : Fin 1 ↦ q))) ≫ ((TopCat.toSSet.obj (TopCat.of E)).chainComplex R).d 1 0)) =
     (TopCat.toSSet.obj (TopCat.of E)).ιChainComplex
         (affineSingularSimplex (fun _ : Fin 1 ↦ q)) -
       (TopCat.toSSet.obj (TopCat.of E)).ιChainComplex
@@ -724,14 +724,14 @@ def affineCone (p : E) (n : ℕ) :
 @[simp]
 theorem ι_affineCone (p : E) {n : ℕ}
     (σ : TopCat.toSSet.obj (TopCat.of E) _⦋n⦌) :
-    (CategoryTheory.CategoryStruct.comp ((TopCat.toSSet.obj (TopCat.of E)).ιChainComplex σ) (affineCone R p n)) =
+    (((TopCat.toSSet.obj (TopCat.of E)).ιChainComplex σ ≫ affineCone R p n)) =
       (TopCat.toSSet.obj (TopCat.of E)).ιChainComplex
         (affineSingularSimplex (Fin.cons p (singularSimplexVertices σ))) :=
   Sigma.ι_desc _ _
 
 theorem affineCone_boundary (p : E) (n : ℕ) :
-    (CategoryTheory.CategoryStruct.comp (affineCone R p (n + 1)) (((TopCat.toSSet.obj (TopCat.of E)).chainComplex R).d (n + 2) (n + 1))) +
-      (CategoryTheory.CategoryStruct.comp (((TopCat.toSSet.obj (TopCat.of E)).chainComplex R).d (n + 1) n) (affineCone R p n)) =
+    ((affineCone R p (n + 1) ≫ ((TopCat.toSSet.obj (TopCat.of E)).chainComplex R).d (n + 2) (n + 1))) +
+      ((((TopCat.toSSet.obj (TopCat.of E)).chainComplex R).d (n + 1) n ≫ affineCone R p n)) =
         (SSet.chainComplexMap (affineStraightening (E := E)) R).f (n + 1) := by
   apply SSet.chainComplex_hom_ext
   intro σ
@@ -749,12 +749,12 @@ def singularChainAugmentation :
 omit [NormedSpace ℝ E] in
 @[simp]
 theorem ι_singularChainAugmentation (σ : TopCat.toSSet.obj (TopCat.of E) _⦋0⦌) :
-    (CategoryTheory.CategoryStruct.comp ((TopCat.toSSet.obj (TopCat.of E)).ιChainComplex σ) (singularChainAugmentation (E := E) R)) = 𝟙 R :=
+    (((TopCat.toSSet.obj (TopCat.of E)).ιChainComplex σ ≫ singularChainAugmentation (E := E) R)) = 𝟙 R :=
   Sigma.ι_desc _ _
 
 omit [NormedSpace ℝ E] in
 theorem d_singularChainAugmentation :
-    (CategoryTheory.CategoryStruct.comp (((TopCat.toSSet.obj (TopCat.of E)).chainComplex R).d 1 0) (singularChainAugmentation (E := E) R)) = 0 := by
+    ((((TopCat.toSSet.obj (TopCat.of E)).chainComplex R).d 1 0 ≫ singularChainAugmentation (E := E) R)) = 0 := by
   apply SSet.chainComplex_hom_ext
   intro σ
   rw [← Category.assoc, SSet.ιChainComplex_d, Fin.sum_univ_two]
@@ -764,8 +764,8 @@ theorem d_singularChainAugmentation :
 
 
 theorem affineCone_boundary_zero (p : E) :
-    (CategoryTheory.CategoryStruct.comp (affineCone R p 0) (((TopCat.toSSet.obj (TopCat.of E)).chainComplex R).d 1 0)) =
-      𝟙 _ - (CategoryTheory.CategoryStruct.comp (singularChainAugmentation (E := E) R) ((TopCat.toSSet.obj (TopCat.of E)).ιChainComplex
+    ((affineCone R p 0 ≫ ((TopCat.toSSet.obj (TopCat.of E)).chainComplex R).d 1 0)) =
+      𝟙 _ - ((singularChainAugmentation (E := E) R ≫ (TopCat.toSSet.obj (TopCat.of E)).ιChainComplex
             (affineSingularSimplex (fun _ : Fin 1 ↦ p)))) := by
   apply SSet.chainComplex_hom_ext
   intro σ
@@ -793,7 +793,7 @@ theorem affineStraightening_f_zero :
 
 
 theorem affineCone_straightening (p : E) (n : ℕ) :
-    (CategoryTheory.CategoryStruct.comp (affineCone R p n) ((SSet.chainComplexMap (affineStraightening (E := E)) R).f (n + 1))) =
+    ((affineCone R p n ≫ (SSet.chainComplexMap (affineStraightening (E := E)) R).f (n + 1))) =
       affineCone R p n := by
   apply SSet.chainComplex_hom_ext
   intro σ
@@ -802,7 +802,7 @@ theorem affineCone_straightening (p : E) (n : ℕ) :
 
 
 theorem straightening_affineCone (p : E) (n : ℕ) :
-    (CategoryTheory.CategoryStruct.comp ((SSet.chainComplexMap (affineStraightening (E := E)) R).f n) (affineCone R p n)) =
+    (((SSet.chainComplexMap (affineStraightening (E := E)) R).f n ≫ affineCone R p n)) =
       affineCone R p n := by
   apply SSet.chainComplex_hom_ext
   intro σ
@@ -853,7 +853,7 @@ def affineSubdivisionMap (n : ℕ) :
   match n with
   | 0 => 𝟙 _
   | n + 1 => Sigma.desc (fun σ ↦
-      (CategoryTheory.CategoryStruct.comp ((TopCat.toSSet.obj (TopCat.of E)).ιChainComplex σ) ((CategoryTheory.CategoryStruct.comp (((TopCat.toSSet.obj (TopCat.of E)).chainComplex R).d (n + 1) n) ((CategoryTheory.CategoryStruct.comp (affineSubdivisionMap n) (affineCone R (singularSimplexBarycenter σ) n)))))))
+      (((TopCat.toSSet.obj (TopCat.of E)).ιChainComplex σ ≫ ((((TopCat.toSSet.obj (TopCat.of E)).chainComplex R).d (n + 1) n ≫ ((affineSubdivisionMap n ≫ affineCone R (singularSimplexBarycenter σ) n)))))))
 
 
 @[simp]
@@ -862,13 +862,13 @@ theorem affineSubdivisionMap_zero : affineSubdivisionMap (E := E) R 0 = 𝟙 _ :
 
 theorem ι_affineSubdivisionMap_succ (n : ℕ)
     (σ : TopCat.toSSet.obj (TopCat.of E) _⦋n + 1⦌) :
-    (CategoryTheory.CategoryStruct.comp ((TopCat.toSSet.obj (TopCat.of E)).ιChainComplex σ) (affineSubdivisionMap R (n + 1))) =
-      (CategoryTheory.CategoryStruct.comp ((TopCat.toSSet.obj (TopCat.of E)).ιChainComplex σ) ((CategoryTheory.CategoryStruct.comp (((TopCat.toSSet.obj (TopCat.of E)).chainComplex R).d (n + 1) n) ((CategoryTheory.CategoryStruct.comp (affineSubdivisionMap R n) (affineCone R (singularSimplexBarycenter σ) n)))))) :=
+    (((TopCat.toSSet.obj (TopCat.of E)).ιChainComplex σ ≫ affineSubdivisionMap R (n + 1))) =
+      (((TopCat.toSSet.obj (TopCat.of E)).ιChainComplex σ ≫ ((((TopCat.toSSet.obj (TopCat.of E)).chainComplex R).d (n + 1) n ≫ ((affineSubdivisionMap R n ≫ affineCone R (singularSimplexBarycenter σ) n)))))) :=
   Sigma.ι_desc _ _
 
 
 theorem affineSubdivisionMap_straightening (n : ℕ) :
-    (CategoryTheory.CategoryStruct.comp (affineSubdivisionMap (E := E) R n) ((SSet.chainComplexMap (affineStraightening (E := E)) R).f n)) =
+    ((affineSubdivisionMap (E := E) R n ≫ (SSet.chainComplexMap (affineStraightening (E := E)) R).f n)) =
         affineSubdivisionMap R n := by
   cases n with
   | zero => rw [affineSubdivisionMap_zero, affineStraightening_f_zero, Category.id_comp]
@@ -880,8 +880,8 @@ theorem affineSubdivisionMap_straightening (n : ℕ) :
 
 
 theorem affineSubdivisionMap_comm (n : ℕ) :
-    (CategoryTheory.CategoryStruct.comp (affineSubdivisionMap (E := E) R (n + 1)) (((TopCat.toSSet.obj (TopCat.of E)).chainComplex R).d (n + 1) n)) =
-      (CategoryTheory.CategoryStruct.comp (((TopCat.toSSet.obj (TopCat.of E)).chainComplex R).d (n + 1) n) (affineSubdivisionMap R n)) := by
+    ((affineSubdivisionMap (E := E) R (n + 1) ≫ ((TopCat.toSSet.obj (TopCat.of E)).chainComplex R).d (n + 1) n)) =
+      ((((TopCat.toSSet.obj (TopCat.of E)).chainComplex R).d (n + 1) n ≫ affineSubdivisionMap R n)) := by
   induction n with
   | zero =>
     apply SSet.chainComplex_hom_ext
@@ -921,7 +921,7 @@ theorem affineSubdivision_f (n : ℕ) :
 
 
 theorem affineSubdivision_comp_straightening :
-    (CategoryTheory.CategoryStruct.comp (affineSubdivision (E := E) R) (SSet.chainComplexMap (affineStraightening (E := E)) R)) =
+    ((affineSubdivision (E := E) R ≫ SSet.chainComplexMap (affineStraightening (E := E)) R)) =
       affineSubdivision R := by
   apply HomologicalComplex.hom_f_injective
   funext n
@@ -947,7 +947,7 @@ variable {E : Type u} [NormedAddCommGroup E] [NormedSpace ℝ E]
   {k : Type u} [Ring k] (R : ModuleCat.{u} k)
 
 
-private theorem straightening_f_idempotent (n : ℕ) : (CategoryTheory.CategoryStruct.comp (((SSet.chainComplexMap (affineStraightening (E := E)) R)).f n) (((SSet.chainComplexMap (affineStraightening (E := E)) R)).f n)) = ((SSet.chainComplexMap (affineStraightening (E := E)) R)).f n := by
+private theorem straightening_f_idempotent (n : ℕ) : ((((SSet.chainComplexMap (affineStraightening (E := E)) R)).f n ≫ ((SSet.chainComplexMap (affineStraightening (E := E)) R)).f n)) = ((SSet.chainComplexMap (affineStraightening (E := E)) R)).f n := by
   apply SSet.chainComplex_hom_ext
   intro σ
   rw [← Category.assoc, SSet.ι_chainComplexMap_f, SSet.ι_chainComplexMap_f]
@@ -957,7 +957,7 @@ private theorem straightening_f_idempotent (n : ℕ) : (CategoryTheory.CategoryS
   rw [affineStraightening_affineSingularSimplex]
   rfl
 
-private theorem difference_f_straightening (n : ℕ) : (CategoryTheory.CategoryStruct.comp (((((affineSubdivision (E := E) R) - (SSet.chainComplexMap (affineStraightening (E := E)) R)))).f n) (((SSet.chainComplexMap (affineStraightening (E := E)) R)).f n)) = ((((affineSubdivision (E := E) R) - (SSet.chainComplexMap (affineStraightening (E := E)) R)))).f n := by
+private theorem difference_f_straightening (n : ℕ) : ((((((affineSubdivision (E := E) R) - (SSet.chainComplexMap (affineStraightening (E := E)) R)))).f n ≫ ((SSet.chainComplexMap (affineStraightening (E := E)) R)).f n)) = ((((affineSubdivision (E := E) R) - (SSet.chainComplexMap (affineStraightening (E := E)) R)))).f n := by
   rw [HomologicalComplex.sub_f_apply, Preadditive.sub_comp, affineSubdivision_f,
     affineSubdivisionMap_straightening, straightening_f_idempotent]
 
@@ -967,9 +967,9 @@ private theorem difference_f_zero : ((((affineSubdivision (E := E) R) - (SSet.ch
 
 
 theorem affineCone_fills_cycle (p : E) {n : ℕ} {T : ModuleCat.{u} k}
-    (z : T ⟶ ((_root_.SSet.chainComplex (TopCat.toSSet.obj (TopCat.of E)) R)).X (n + 1)) (hz : (CategoryTheory.CategoryStruct.comp (z) (((_root_.SSet.chainComplex (TopCat.toSSet.obj (TopCat.of E)) R)).d (n + 1) n)) = 0)
-    (haff : (CategoryTheory.CategoryStruct.comp (z) (((SSet.chainComplexMap (affineStraightening (E := E)) R)).f (n + 1))) = z) :
-    (CategoryTheory.CategoryStruct.comp (z) ((CategoryTheory.CategoryStruct.comp (affineCone R p (n + 1)) (((_root_.SSet.chainComplex (TopCat.toSSet.obj (TopCat.of E)) R)).d (n + 2) (n + 1))))) = z := by
+    (z : T ⟶ ((_root_.SSet.chainComplex (TopCat.toSSet.obj (TopCat.of E)) R)).X (n + 1)) (hz : ((z ≫ ((_root_.SSet.chainComplex (TopCat.toSSet.obj (TopCat.of E)) R)).d (n + 1) n)) = 0)
+    (haff : ((z ≫ ((SSet.chainComplexMap (affineStraightening (E := E)) R)).f (n + 1))) = z) :
+    ((z ≫ ((affineCone R p (n + 1) ≫ ((_root_.SSet.chainComplex (TopCat.toSSet.obj (TopCat.of E)) R)).d (n + 2) (n + 1))))) = z := by
   rw [eq_sub_of_add_eq (affineCone_boundary R p n), Preadditive.comp_sub, haff,
     ← Category.assoc, hz, zero_comp, sub_zero]
 
@@ -978,8 +978,8 @@ def affineSubdivisionHomotopyMap (n : ℕ) : ((_root_.SSet.chainComplex (TopCat.
   match n with
   | 0 => 0
   | n + 1 => Sigma.desc (fun σ ↦
-      (CategoryTheory.CategoryStruct.comp (((CategoryTheory.CategoryStruct.comp ((TopCat.toSSet.obj (TopCat.of E)).ιChainComplex σ) (((((affineSubdivision (E := E) R) - (SSet.chainComplexMap (affineStraightening (E := E)) R)))).f (n + 1))) -
-        (CategoryTheory.CategoryStruct.comp ((TopCat.toSSet.obj (TopCat.of E)).ιChainComplex σ) ((CategoryTheory.CategoryStruct.comp (((_root_.SSet.chainComplex (TopCat.toSSet.obj (TopCat.of E)) R)).d (n + 1) n) (affineSubdivisionHomotopyMap n)))))) (affineCone R (singularSimplexBarycenter σ) (n + 1))))
+      ((((((TopCat.toSSet.obj (TopCat.of E)).ιChainComplex σ ≫ ((((affineSubdivision (E := E) R) - (SSet.chainComplexMap (affineStraightening (E := E)) R)))).f (n + 1))) -
+        (((TopCat.toSSet.obj (TopCat.of E)).ιChainComplex σ ≫ ((((_root_.SSet.chainComplex (TopCat.toSSet.obj (TopCat.of E)) R)).d (n + 1) n ≫ affineSubdivisionHomotopyMap n))))) ≫ affineCone R (singularSimplexBarycenter σ) (n + 1))))
 
 
 @[simp]
@@ -988,14 +988,14 @@ theorem affineSubdivisionHomotopyMap_zero : affineSubdivisionHomotopyMap (E := E
 
 theorem ι_affineSubdivisionHomotopyMap_succ (n : ℕ)
     (σ : TopCat.toSSet.obj (TopCat.of E) _⦋n + 1⦌) :
-    (CategoryTheory.CategoryStruct.comp ((TopCat.toSSet.obj (TopCat.of E)).ιChainComplex σ) (affineSubdivisionHomotopyMap R (n + 1))) =
-      (CategoryTheory.CategoryStruct.comp (((CategoryTheory.CategoryStruct.comp ((TopCat.toSSet.obj (TopCat.of E)).ιChainComplex σ) (((((affineSubdivision (E := E) R) - (SSet.chainComplexMap (affineStraightening (E := E)) R)))).f (n + 1))) -
-        (CategoryTheory.CategoryStruct.comp ((TopCat.toSSet.obj (TopCat.of E)).ιChainComplex σ) ((CategoryTheory.CategoryStruct.comp (((_root_.SSet.chainComplex (TopCat.toSSet.obj (TopCat.of E)) R)).d (n + 1) n) (affineSubdivisionHomotopyMap R n)))))) (affineCone R (singularSimplexBarycenter σ) (n + 1))) :=
+    (((TopCat.toSSet.obj (TopCat.of E)).ιChainComplex σ ≫ affineSubdivisionHomotopyMap R (n + 1))) =
+      ((((((TopCat.toSSet.obj (TopCat.of E)).ιChainComplex σ ≫ ((((affineSubdivision (E := E) R) - (SSet.chainComplexMap (affineStraightening (E := E)) R)))).f (n + 1))) -
+        (((TopCat.toSSet.obj (TopCat.of E)).ιChainComplex σ ≫ ((((_root_.SSet.chainComplex (TopCat.toSSet.obj (TopCat.of E)) R)).d (n + 1) n ≫ affineSubdivisionHomotopyMap R n))))) ≫ affineCone R (singularSimplexBarycenter σ) (n + 1))) :=
   Sigma.ι_desc _ _
 
 
 theorem affineSubdivisionHomotopyMap_straightening (n : ℕ) :
-    (CategoryTheory.CategoryStruct.comp (affineSubdivisionHomotopyMap (E := E) R n) (((SSet.chainComplexMap (affineStraightening (E := E)) R)).f (n + 1))) =
+    ((affineSubdivisionHomotopyMap (E := E) R n ≫ ((SSet.chainComplexMap (affineStraightening (E := E)) R)).f (n + 1))) =
       affineSubdivisionHomotopyMap R n := by
   cases n with
   | zero => rw [affineSubdivisionHomotopyMap_zero, zero_comp]
@@ -1008,37 +1008,37 @@ theorem affineSubdivisionHomotopyMap_straightening (n : ℕ) :
 private def homotopyPrev (n : ℕ) : ((_root_.SSet.chainComplex (TopCat.toSSet.obj (TopCat.of E)) R)).X n ⟶ ((_root_.SSet.chainComplex (TopCat.toSSet.obj (TopCat.of E)) R)).X n :=
   match n with
   | 0 => 0
-  | n + 1 => (CategoryTheory.CategoryStruct.comp (((_root_.SSet.chainComplex (TopCat.toSSet.obj (TopCat.of E)) R)).d (n + 1) n) (affineSubdivisionHomotopyMap R n))
+  | n + 1 => ((((_root_.SSet.chainComplex (TopCat.toSSet.obj (TopCat.of E)) R)).d (n + 1) n ≫ affineSubdivisionHomotopyMap R n))
 
-private theorem d_homotopyPrev (n : ℕ) : (CategoryTheory.CategoryStruct.comp (((_root_.SSet.chainComplex (TopCat.toSSet.obj (TopCat.of E)) R)).d (n + 1) n) (homotopyPrev R n)) = 0 := by
+private theorem d_homotopyPrev (n : ℕ) : ((((_root_.SSet.chainComplex (TopCat.toSSet.obj (TopCat.of E)) R)).d (n + 1) n ≫ homotopyPrev R n)) = 0 := by
   cases n with
   | zero => exact comp_zero
   | succ n =>
-    change (CategoryTheory.CategoryStruct.comp (((_root_.SSet.chainComplex (TopCat.toSSet.obj (TopCat.of E)) R)).d (n + 2) (n + 1)) (((CategoryTheory.CategoryStruct.comp (((_root_.SSet.chainComplex (TopCat.toSSet.obj (TopCat.of E)) R)).d (n + 1) n) (affineSubdivisionHomotopyMap R n))))) = 0
+    change ((((_root_.SSet.chainComplex (TopCat.toSSet.obj (TopCat.of E)) R)).d (n + 2) (n + 1) ≫ (((((_root_.SSet.chainComplex (TopCat.toSSet.obj (TopCat.of E)) R)).d (n + 1) n ≫ affineSubdivisionHomotopyMap R n))))) = 0
     rw [← Category.assoc, ((_root_.SSet.chainComplex (TopCat.toSSet.obj (TopCat.of E)) R)).d_comp_d, zero_comp]
 
 private theorem affineSubdivisionHomotopyMap_comm_aux (n : ℕ) :
     ((((affineSubdivision (E := E) R) - (SSet.chainComplexMap (affineStraightening (E := E)) R)))).f n = homotopyPrev R n +
-      (CategoryTheory.CategoryStruct.comp (affineSubdivisionHomotopyMap R n) (((_root_.SSet.chainComplex (TopCat.toSSet.obj (TopCat.of E)) R)).d (n + 1) n)) := by
+      ((affineSubdivisionHomotopyMap R n ≫ ((_root_.SSet.chainComplex (TopCat.toSSet.obj (TopCat.of E)) R)).d (n + 1) n)) := by
   induction n with
   | zero => simp only [homotopyPrev, affineSubdivisionHomotopyMap_zero,
       difference_f_zero, zero_comp, add_zero]
   | succ n hn =>
-    change ((((affineSubdivision (E := E) R) - (SSet.chainComplexMap (affineStraightening (E := E)) R)))).f (n + 1) = (CategoryTheory.CategoryStruct.comp (((_root_.SSet.chainComplex (TopCat.toSSet.obj (TopCat.of E)) R)).d (n + 1) n) (affineSubdivisionHomotopyMap R n)) +
-      (CategoryTheory.CategoryStruct.comp (affineSubdivisionHomotopyMap R (n + 1)) (((_root_.SSet.chainComplex (TopCat.toSSet.obj (TopCat.of E)) R)).d (n + 2) (n + 1)))
+    change ((((affineSubdivision (E := E) R) - (SSet.chainComplexMap (affineStraightening (E := E)) R)))).f (n + 1) = ((((_root_.SSet.chainComplex (TopCat.toSSet.obj (TopCat.of E)) R)).d (n + 1) n ≫ affineSubdivisionHomotopyMap R n)) +
+      ((affineSubdivisionHomotopyMap R (n + 1) ≫ ((_root_.SSet.chainComplex (TopCat.toSSet.obj (TopCat.of E)) R)).d (n + 2) (n + 1)))
     apply SSet.chainComplex_hom_ext
     intro σ
     simp only [Preadditive.comp_add]
     rw [← Category.assoc _ (affineSubdivisionHomotopyMap R (n + 1)),
       ι_affineSubdivisionHomotopyMap_succ, Category.assoc]
     let z : R ⟶ ((_root_.SSet.chainComplex (TopCat.toSSet.obj (TopCat.of E)) R)).X (n + 1) :=
-      (CategoryTheory.CategoryStruct.comp ((TopCat.toSSet.obj (TopCat.of E)).ιChainComplex σ) (((((affineSubdivision (E := E) R) - (SSet.chainComplexMap (affineStraightening (E := E)) R)))).f (n + 1))) -
-        (CategoryTheory.CategoryStruct.comp ((TopCat.toSSet.obj (TopCat.of E)).ιChainComplex σ) ((CategoryTheory.CategoryStruct.comp (((_root_.SSet.chainComplex (TopCat.toSSet.obj (TopCat.of E)) R)).d (n + 1) n) (affineSubdivisionHomotopyMap R n))))
-    have hza : (CategoryTheory.CategoryStruct.comp (z) (((SSet.chainComplexMap (affineStraightening (E := E)) R)).f (n + 1))) = z := by
+      (((TopCat.toSSet.obj (TopCat.of E)).ιChainComplex σ ≫ ((((affineSubdivision (E := E) R) - (SSet.chainComplexMap (affineStraightening (E := E)) R)))).f (n + 1))) -
+        (((TopCat.toSSet.obj (TopCat.of E)).ιChainComplex σ ≫ ((((_root_.SSet.chainComplex (TopCat.toSSet.obj (TopCat.of E)) R)).d (n + 1) n ≫ affineSubdivisionHomotopyMap R n))))
+    have hza : ((z ≫ ((SSet.chainComplexMap (affineStraightening (E := E)) R)).f (n + 1))) = z := by
       dsimp only [z]
       simp only [Preadditive.sub_comp, Category.assoc, difference_f_straightening,
         affineSubdivisionHomotopyMap_straightening]
-    have hzc : (CategoryTheory.CategoryStruct.comp (z) (((_root_.SSet.chainComplex (TopCat.toSSet.obj (TopCat.of E)) R)).d (n + 1) n)) = 0 := by
+    have hzc : ((z ≫ ((_root_.SSet.chainComplex (TopCat.toSSet.obj (TopCat.of E)) R)).d (n + 1) n)) = 0 := by
       dsimp only [z]
       simp only [Preadditive.sub_comp, Category.assoc]
       rw [((((affineSubdivision (E := E) R) - (SSet.chainComplexMap (affineStraightening (E := E)) R)))).comm, hn]
@@ -1051,13 +1051,13 @@ private theorem affineSubdivisionHomotopyMap_comm_aux (n : ℕ) :
 
 
 theorem affineSubdivisionHomotopyMap_comm (n : ℕ) :
-    ((((affineSubdivision (E := E) R) - (SSet.chainComplexMap (affineStraightening (E := E)) R)))).f (n + 1) = (CategoryTheory.CategoryStruct.comp (((_root_.SSet.chainComplex (TopCat.toSSet.obj (TopCat.of E)) R)).d (n + 1) n) (affineSubdivisionHomotopyMap R n)) +
-      (CategoryTheory.CategoryStruct.comp (affineSubdivisionHomotopyMap R (n + 1)) (((_root_.SSet.chainComplex (TopCat.toSSet.obj (TopCat.of E)) R)).d (n + 2) (n + 1))) :=
+    ((((affineSubdivision (E := E) R) - (SSet.chainComplexMap (affineStraightening (E := E)) R)))).f (n + 1) = ((((_root_.SSet.chainComplex (TopCat.toSSet.obj (TopCat.of E)) R)).d (n + 1) n ≫ affineSubdivisionHomotopyMap R n)) +
+      ((affineSubdivisionHomotopyMap R (n + 1) ≫ ((_root_.SSet.chainComplex (TopCat.toSSet.obj (TopCat.of E)) R)).d (n + 2) (n + 1))) :=
   affineSubdivisionHomotopyMap_comm_aux R (n + 1)
 
 def affineSubdivisionHomotopy : Homotopy ((affineSubdivision (E := E) R)) ((SSet.chainComplexMap (affineStraightening (E := E)) R)) where
   hom i j := if h : i + 1 = j then
-    (CategoryTheory.CategoryStruct.comp (affineSubdivisionHomotopyMap R i) (eqToHom (congrArg ((_root_.SSet.chainComplex (TopCat.toSSet.obj (TopCat.of E)) R)).X h))) else 0
+    ((affineSubdivisionHomotopyMap R i ≫ eqToHom (congrArg ((_root_.SSet.chainComplex (TopCat.toSSet.obj (TopCat.of E)) R)).X h))) else 0
   zero i j hij := by
     change ¬ i + 1 = j at hij
     exact dif_neg hij
@@ -1079,7 +1079,7 @@ theorem affineSubdivisionHomotopy_hom (n : ℕ) :
     (affineSubdivisionHomotopy (E := E) R).hom n (n + 1) =
       affineSubdivisionHomotopyMap R n := by
   change (if h : n + 1 = n + 1 then
-    (CategoryTheory.CategoryStruct.comp (affineSubdivisionHomotopyMap R n) (eqToHom (congrArg ((_root_.SSet.chainComplex (TopCat.toSSet.obj (TopCat.of E)) R)).X h))) else 0) = _
+    ((affineSubdivisionHomotopyMap R n ≫ eqToHom (congrArg ((_root_.SSet.chainComplex (TopCat.toSSet.obj (TopCat.of E)) R)).X h))) else 0) = _
   rw [dif_pos rfl, eqToHom_refl, Category.comp_id]
 
 end DifferentialGeometry.Homology
@@ -1185,8 +1185,8 @@ def smallSingularSimplicesMap (f : X ⟶ Y)
 @[simp]
 theorem smallSingularSimplicesMap_ι (f : X ⟶ Y)
     (hf : ∀ i, ∃ j, Set.MapsTo f (U i) (V j)) :
-    (CategoryTheory.CategoryStruct.comp (smallSingularSimplicesMap f hf) ((smallSingularSimplices Y V).ι)) =
-      (CategoryTheory.CategoryStruct.comp ((smallSingularSimplices X U).ι) (TopCat.toSSet.map f)) := rfl
+    ((smallSingularSimplicesMap f hf ≫ (smallSingularSimplices Y V).ι)) =
+      (((smallSingularSimplices X U).ι ≫ TopCat.toSSet.map f)) := rfl
 
 variable (X U) {k : Type u} [Ring k] (R : ModuleCat.{u} k)
 
@@ -1200,7 +1200,7 @@ def smallChainMap :
 @[simp]
 theorem ι_smallChainMap_f {n : ℕ}
     (σ : (smallSingularSimplices X U : SSet) _⦋n⦌) :
-    (CategoryTheory.CategoryStruct.comp ((smallSingularSimplices X U : SSet).ιChainComplex σ) ((smallChainMap X U R).f n)) =
+    (((smallSingularSimplices X U : SSet).ιChainComplex σ ≫ (smallChainMap X U R).f n)) =
       (TopCat.toSSet.obj X).ιChainComplex σ.val :=
   SSet.ι_chainComplexMap_f _ _ _ R σ
 
@@ -1212,7 +1212,7 @@ private def smallChainProjection (n : ℕ) :
     then (smallSingularSimplices X U : SSet).ιChainComplex ⟨σ, hσ⟩ else 0)
 
 private theorem smallChainMap_projection (n : ℕ) :
-    (CategoryTheory.CategoryStruct.comp ((smallChainMap X U R).f n) (smallChainProjection X U R n)) = 𝟙 _ := by
+    (((smallChainMap X U R).f n ≫ smallChainProjection X U R n)) = 𝟙 _ := by
   apply SSet.chainComplex_hom_ext
   intro σ
   rw [← Category.assoc, ι_smallChainMap_f]
@@ -1248,10 +1248,10 @@ theorem isIso_smallChainMap_f_zero (hU : ∀ x : X, ∃ i, x ∈ U i) :
 
 theorem smallChainMap_naturality (f : X ⟶ Y)
     (hf : ∀ i, ∃ j, Set.MapsTo f (U i) (V j)) :
-    (CategoryTheory.CategoryStruct.comp (SSet.chainComplexMap (smallSingularSimplicesMap f hf) R) (smallChainMap Y V R)) =
-      (CategoryTheory.CategoryStruct.comp (smallChainMap X U R) (((singularChainComplexFunctor (ModuleCat.{u} k)).obj R).map f)) := by
-  change (CategoryTheory.CategoryStruct.comp (((SSet.chainComplexFunctor _).obj R).map _) (((SSet.chainComplexFunctor _).obj R).map _)) =
-    (CategoryTheory.CategoryStruct.comp (((SSet.chainComplexFunctor _).obj R).map _) (((SSet.chainComplexFunctor _).obj R).map _))
+    ((SSet.chainComplexMap (smallSingularSimplicesMap f hf) R ≫ smallChainMap Y V R)) =
+      ((smallChainMap X U R ≫ ((singularChainComplexFunctor (ModuleCat.{u} k)).obj R).map f)) := by
+  change ((((SSet.chainComplexFunctor _).obj R).map _ ≫ ((SSet.chainComplexFunctor _).obj R).map _)) =
+    ((((SSet.chainComplexFunctor _).obj R).map _ ≫ ((SSet.chainComplexFunctor _).obj R).map _))
   rw [← Functor.map_comp, ← Functor.map_comp, smallSingularSimplicesMap_ι]
 
 
@@ -1266,8 +1266,8 @@ def smallChainRefinement {κ : Type w} (V : κ → Set X)
 @[simp]
 theorem smallChainRefinement_smallChainMap {κ : Type w} (V : κ → Set X)
     (hUV : ∀ i, ∃ j, U i ⊆ V j) :
-    (CategoryTheory.CategoryStruct.comp (smallChainRefinement X U R V hUV) (smallChainMap X V R)) = smallChainMap X U R := by
-  change (CategoryTheory.CategoryStruct.comp (((SSet.chainComplexFunctor _).obj R).map _) (((SSet.chainComplexFunctor _).obj R).map _)) = _
+    ((smallChainRefinement X U R V hUV ≫ smallChainMap X V R)) = smallChainMap X U R := by
+  change ((((SSet.chainComplexFunctor _).obj R).map _ ≫ ((SSet.chainComplexFunctor _).obj R).map _)) = _
   rw [← Functor.map_comp, SSet.Subcomplex.homOfLE_ι]
   rfl
 
@@ -1317,22 +1317,22 @@ def smallConeSimplex (p : s) {n : ℕ} (σ : ((smallSingularSimplices (TopCat.of
 
 
 def smallAffineStraightening : ((smallSingularSimplices (TopCat.of E) (fun _ : Unit ↦ s)) : SSet) ⟶ ((smallSingularSimplices (TopCat.of E) (fun _ : Unit ↦ s)) : SSet) :=
-  SSet.Subcomplex.lift ((CategoryTheory.CategoryStruct.comp (((smallSingularSimplices (TopCat.of E) (fun _ : Unit ↦ s))).ι) (affineStraightening))) (by
+  SSet.Subcomplex.lift (((((smallSingularSimplices (TopCat.of E) (fun _ : Unit ↦ s))).ι ≫ affineStraightening))) (by
     intro n τ hτ
     obtain ⟨σ, rfl⟩ := hτ
     exact (smallAffineSimplex hs (n := n.unop.len) σ).property)
 
 
 theorem smallAffineStraightening_ι :
-    (CategoryTheory.CategoryStruct.comp (smallAffineStraightening hs) (((smallSingularSimplices (TopCat.of E) (fun _ : Unit ↦ s))).ι)) = (CategoryTheory.CategoryStruct.comp (((smallSingularSimplices (TopCat.of E) (fun _ : Unit ↦ s))).ι) (affineStraightening)) := rfl
+    ((smallAffineStraightening hs ≫ ((smallSingularSimplices (TopCat.of E) (fun _ : Unit ↦ s))).ι)) = ((((smallSingularSimplices (TopCat.of E) (fun _ : Unit ↦ s))).ι ≫ affineStraightening)) := rfl
 
 variable {k : Type u} [Ring k] (R : ModuleCat.{u} k)
 
 
 
-theorem smallAffineStraightening_inclusion : (CategoryTheory.CategoryStruct.comp (((_root_.SSet.chainComplexMap (smallAffineStraightening hs) R))) (((_root_.SSet.chainComplexMap (SSet.Subcomplex.ι ((smallSingularSimplices (TopCat.of E) (fun _ : Unit ↦ s)))) R)))) = (CategoryTheory.CategoryStruct.comp (((_root_.SSet.chainComplexMap (SSet.Subcomplex.ι ((smallSingularSimplices (TopCat.of E) (fun _ : Unit ↦ s)))) R))) (((_root_.SSet.chainComplexMap (affineStraightening (E := E)) R)))) := by
-  change (CategoryTheory.CategoryStruct.comp (((SSet.chainComplexFunctor _).obj R).map _) (((SSet.chainComplexFunctor _).obj R).map _)) =
-    (CategoryTheory.CategoryStruct.comp (((SSet.chainComplexFunctor _).obj R).map _) (((SSet.chainComplexFunctor _).obj R).map _))
+theorem smallAffineStraightening_inclusion : ((((_root_.SSet.chainComplexMap (smallAffineStraightening hs) R)) ≫ ((_root_.SSet.chainComplexMap (SSet.Subcomplex.ι ((smallSingularSimplices (TopCat.of E) (fun _ : Unit ↦ s)))) R)))) = ((((_root_.SSet.chainComplexMap (SSet.Subcomplex.ι ((smallSingularSimplices (TopCat.of E) (fun _ : Unit ↦ s)))) R)) ≫ ((_root_.SSet.chainComplexMap (affineStraightening (E := E)) R)))) := by
+  change ((((SSet.chainComplexFunctor _).obj R).map _ ≫ ((SSet.chainComplexFunctor _).obj R).map _)) =
+    ((((SSet.chainComplexFunctor _).obj R).map _ ≫ ((SSet.chainComplexFunctor _).obj R).map _))
   rw [← Functor.map_comp, ← Functor.map_comp, smallAffineStraightening_ι]
 
 
@@ -1341,13 +1341,13 @@ def smallAffineCone (p : s) (n : ℕ) : ((_root_.SSet.chainComplex ((smallSingul
 
 
 theorem ι_smallAffineCone (p : s) {n : ℕ} (σ : ((smallSingularSimplices (TopCat.of E) (fun _ : Unit ↦ s)) : SSet) _⦋n⦌) :
-    (CategoryTheory.CategoryStruct.comp (((smallSingularSimplices (TopCat.of E) (fun _ : Unit ↦ s)) : SSet).ιChainComplex σ) (smallAffineCone hs R p n)) =
+    ((((smallSingularSimplices (TopCat.of E) (fun _ : Unit ↦ s)) : SSet).ιChainComplex σ ≫ smallAffineCone hs R p n)) =
       ((smallSingularSimplices (TopCat.of E) (fun _ : Unit ↦ s)) : SSet).ιChainComplex (smallConeSimplex hs p σ) :=
   Sigma.ι_desc _ _
 
 
 theorem smallAffineCone_inclusion (p : s) (n : ℕ) :
-    (CategoryTheory.CategoryStruct.comp (smallAffineCone hs R p n) (((_root_.SSet.chainComplexMap (SSet.Subcomplex.ι ((smallSingularSimplices (TopCat.of E) (fun _ : Unit ↦ s)))) R)).f (n + 1))) = (CategoryTheory.CategoryStruct.comp (((_root_.SSet.chainComplexMap (SSet.Subcomplex.ι ((smallSingularSimplices (TopCat.of E) (fun _ : Unit ↦ s)))) R)).f n) (affineCone R (p : E) n)) := by
+    ((smallAffineCone hs R p n ≫ ((_root_.SSet.chainComplexMap (SSet.Subcomplex.ι ((smallSingularSimplices (TopCat.of E) (fun _ : Unit ↦ s)))) R)).f (n + 1))) = ((((_root_.SSet.chainComplexMap (SSet.Subcomplex.ι ((smallSingularSimplices (TopCat.of E) (fun _ : Unit ↦ s)))) R)).f n ≫ affineCone R (p : E) n)) := by
   apply SSet.chainComplex_hom_ext
   intro σ
   rw [← Category.assoc, ι_smallAffineCone, SSet.ι_chainComplexMap_f,
@@ -1358,7 +1358,7 @@ theorem smallAffineCone_inclusion (p : s) (n : ℕ) :
 def smallAffineSubdivisionMap (n : ℕ) : ((_root_.SSet.chainComplex ((smallSingularSimplices (TopCat.of E) (fun _ : Unit ↦ s)) : SSet) R)).X n ⟶ ((_root_.SSet.chainComplex ((smallSingularSimplices (TopCat.of E) (fun _ : Unit ↦ s)) : SSet) R)).X n :=
   match n with
   | 0 => 𝟙 _
-  | n + 1 => Sigma.desc (fun σ ↦ (CategoryTheory.CategoryStruct.comp (((smallSingularSimplices (TopCat.of E) (fun _ : Unit ↦ s)) : SSet).ιChainComplex σ) ((CategoryTheory.CategoryStruct.comp (((_root_.SSet.chainComplex ((smallSingularSimplices (TopCat.of E) (fun _ : Unit ↦ s)) : SSet) R)).d (n + 1) n) ((CategoryTheory.CategoryStruct.comp (smallAffineSubdivisionMap n) (smallAffineCone hs R (smallBarycenter hs σ) n)))))))
+  | n + 1 => Sigma.desc (fun σ ↦ ((((smallSingularSimplices (TopCat.of E) (fun _ : Unit ↦ s)) : SSet).ιChainComplex σ ≫ ((((_root_.SSet.chainComplex ((smallSingularSimplices (TopCat.of E) (fun _ : Unit ↦ s)) : SSet) R)).d (n + 1) n ≫ ((smallAffineSubdivisionMap n ≫ smallAffineCone hs R (smallBarycenter hs σ) n)))))))
 
 
 @[simp]
@@ -1366,13 +1366,13 @@ theorem smallAffineSubdivisionMap_zero : smallAffineSubdivisionMap hs R 0 = 𝟙
 
 
 theorem ι_smallAffineSubdivisionMap_succ (n : ℕ) (σ : ((smallSingularSimplices (TopCat.of E) (fun _ : Unit ↦ s)) : SSet) _⦋n + 1⦌) :
-    (CategoryTheory.CategoryStruct.comp (((smallSingularSimplices (TopCat.of E) (fun _ : Unit ↦ s)) : SSet).ιChainComplex σ) (smallAffineSubdivisionMap hs R (n + 1))) =
-      (CategoryTheory.CategoryStruct.comp (((smallSingularSimplices (TopCat.of E) (fun _ : Unit ↦ s)) : SSet).ιChainComplex σ) ((CategoryTheory.CategoryStruct.comp (((_root_.SSet.chainComplex ((smallSingularSimplices (TopCat.of E) (fun _ : Unit ↦ s)) : SSet) R)).d (n + 1) n) ((CategoryTheory.CategoryStruct.comp (smallAffineSubdivisionMap hs R n) (smallAffineCone hs R (smallBarycenter hs σ) n)))))) :=
+    ((((smallSingularSimplices (TopCat.of E) (fun _ : Unit ↦ s)) : SSet).ιChainComplex σ ≫ smallAffineSubdivisionMap hs R (n + 1))) =
+      ((((smallSingularSimplices (TopCat.of E) (fun _ : Unit ↦ s)) : SSet).ιChainComplex σ ≫ ((((_root_.SSet.chainComplex ((smallSingularSimplices (TopCat.of E) (fun _ : Unit ↦ s)) : SSet) R)).d (n + 1) n ≫ ((smallAffineSubdivisionMap hs R n ≫ smallAffineCone hs R (smallBarycenter hs σ) n)))))) :=
   Sigma.ι_desc _ _
 
 
 theorem smallAffineSubdivisionMap_inclusion (n : ℕ) :
-    (CategoryTheory.CategoryStruct.comp (smallAffineSubdivisionMap hs R n) (((_root_.SSet.chainComplexMap (SSet.Subcomplex.ι ((smallSingularSimplices (TopCat.of E) (fun _ : Unit ↦ s)))) R)).f n)) = (CategoryTheory.CategoryStruct.comp (((_root_.SSet.chainComplexMap (SSet.Subcomplex.ι ((smallSingularSimplices (TopCat.of E) (fun _ : Unit ↦ s)))) R)).f n) (affineSubdivisionMap R n)) := by
+    ((smallAffineSubdivisionMap hs R n ≫ ((_root_.SSet.chainComplexMap (SSet.Subcomplex.ι ((smallSingularSimplices (TopCat.of E) (fun _ : Unit ↦ s)))) R)).f n)) = ((((_root_.SSet.chainComplexMap (SSet.Subcomplex.ι ((smallSingularSimplices (TopCat.of E) (fun _ : Unit ↦ s)))) R)).f n ≫ affineSubdivisionMap R n)) := by
   induction n with
   | zero => rw [smallAffineSubdivisionMap_zero, affineSubdivisionMap_zero,
       Category.id_comp, Category.comp_id]
@@ -1392,8 +1392,8 @@ theorem smallAffineSubdivisionMap_inclusion (n : ℕ) :
     rfl
 
 private theorem smallDifference_inclusion (n : ℕ) :
-    (CategoryTheory.CategoryStruct.comp ((smallAffineSubdivisionMap hs R n - ((_root_.SSet.chainComplexMap (smallAffineStraightening hs) R)).f n)) (((_root_.SSet.chainComplexMap (SSet.Subcomplex.ι ((smallSingularSimplices (TopCat.of E) (fun _ : Unit ↦ s)))) R)).f n)) =
-      (CategoryTheory.CategoryStruct.comp (((_root_.SSet.chainComplexMap (SSet.Subcomplex.ι ((smallSingularSimplices (TopCat.of E) (fun _ : Unit ↦ s)))) R)).f n) ((affineSubdivision R - (_root_.SSet.chainComplexMap (affineStraightening (E := E)) R)).f n)) := by
+    (((smallAffineSubdivisionMap hs R n - ((_root_.SSet.chainComplexMap (smallAffineStraightening hs) R)).f n) ≫ ((_root_.SSet.chainComplexMap (SSet.Subcomplex.ι ((smallSingularSimplices (TopCat.of E) (fun _ : Unit ↦ s)))) R)).f n)) =
+      ((((_root_.SSet.chainComplexMap (SSet.Subcomplex.ι ((smallSingularSimplices (TopCat.of E) (fun _ : Unit ↦ s)))) R)).f n ≫ (affineSubdivision R - (_root_.SSet.chainComplexMap (affineStraightening (E := E)) R)).f n)) := by
   rw [Preadditive.sub_comp, smallAffineSubdivisionMap_inclusion]
   have h := HomologicalComplex.congr_hom (smallAffineStraightening_inclusion hs R) n
   simp only [HomologicalComplex.comp_f] at h
@@ -1404,8 +1404,8 @@ def smallAffineSubdivisionHomotopyMap (n : ℕ) : ((_root_.SSet.chainComplex ((s
   match n with
   | 0 => 0
   | n + 1 => Sigma.desc (fun σ ↦
-      (CategoryTheory.CategoryStruct.comp (((CategoryTheory.CategoryStruct.comp (((smallSingularSimplices (TopCat.of E) (fun _ : Unit ↦ s)) : SSet).ιChainComplex σ) ((smallAffineSubdivisionMap hs R (n + 1) - ((_root_.SSet.chainComplexMap (smallAffineStraightening hs) R)).f (n + 1)))) -
-        (CategoryTheory.CategoryStruct.comp (((smallSingularSimplices (TopCat.of E) (fun _ : Unit ↦ s)) : SSet).ιChainComplex σ) ((CategoryTheory.CategoryStruct.comp (((_root_.SSet.chainComplex ((smallSingularSimplices (TopCat.of E) (fun _ : Unit ↦ s)) : SSet) R)).d (n + 1) n) (smallAffineSubdivisionHomotopyMap n)))))) (smallAffineCone hs R (smallBarycenter hs σ) (n + 1))))
+      (((((((smallSingularSimplices (TopCat.of E) (fun _ : Unit ↦ s)) : SSet).ιChainComplex σ ≫ (smallAffineSubdivisionMap hs R (n + 1) - ((_root_.SSet.chainComplexMap (smallAffineStraightening hs) R)).f (n + 1)))) -
+        ((((smallSingularSimplices (TopCat.of E) (fun _ : Unit ↦ s)) : SSet).ιChainComplex σ ≫ ((((_root_.SSet.chainComplex ((smallSingularSimplices (TopCat.of E) (fun _ : Unit ↦ s)) : SSet) R)).d (n + 1) n ≫ smallAffineSubdivisionHomotopyMap n))))) ≫ smallAffineCone hs R (smallBarycenter hs σ) (n + 1))))
 
 
 @[simp]
@@ -1414,14 +1414,14 @@ theorem smallAffineSubdivisionHomotopyMap_zero :
 
 
 theorem ι_smallAffineSubdivisionHomotopyMap_succ (n : ℕ) (σ : ((smallSingularSimplices (TopCat.of E) (fun _ : Unit ↦ s)) : SSet) _⦋n + 1⦌) :
-    (CategoryTheory.CategoryStruct.comp (((smallSingularSimplices (TopCat.of E) (fun _ : Unit ↦ s)) : SSet).ιChainComplex σ) (smallAffineSubdivisionHomotopyMap hs R (n + 1))) =
-      (CategoryTheory.CategoryStruct.comp (((CategoryTheory.CategoryStruct.comp (((smallSingularSimplices (TopCat.of E) (fun _ : Unit ↦ s)) : SSet).ιChainComplex σ) ((smallAffineSubdivisionMap hs R (n + 1) - ((_root_.SSet.chainComplexMap (smallAffineStraightening hs) R)).f (n + 1)))) -
-        (CategoryTheory.CategoryStruct.comp (((smallSingularSimplices (TopCat.of E) (fun _ : Unit ↦ s)) : SSet).ιChainComplex σ) ((CategoryTheory.CategoryStruct.comp (((_root_.SSet.chainComplex ((smallSingularSimplices (TopCat.of E) (fun _ : Unit ↦ s)) : SSet) R)).d (n + 1) n) (smallAffineSubdivisionHomotopyMap hs R n)))))) (smallAffineCone hs R (smallBarycenter hs σ) (n + 1))) :=
+    ((((smallSingularSimplices (TopCat.of E) (fun _ : Unit ↦ s)) : SSet).ιChainComplex σ ≫ smallAffineSubdivisionHomotopyMap hs R (n + 1))) =
+      (((((((smallSingularSimplices (TopCat.of E) (fun _ : Unit ↦ s)) : SSet).ιChainComplex σ ≫ (smallAffineSubdivisionMap hs R (n + 1) - ((_root_.SSet.chainComplexMap (smallAffineStraightening hs) R)).f (n + 1)))) -
+        ((((smallSingularSimplices (TopCat.of E) (fun _ : Unit ↦ s)) : SSet).ιChainComplex σ ≫ ((((_root_.SSet.chainComplex ((smallSingularSimplices (TopCat.of E) (fun _ : Unit ↦ s)) : SSet) R)).d (n + 1) n ≫ smallAffineSubdivisionHomotopyMap hs R n))))) ≫ smallAffineCone hs R (smallBarycenter hs σ) (n + 1))) :=
   Sigma.ι_desc _ _
 
 theorem smallAffineSubdivisionHomotopyMap_inclusion (n : ℕ) :
-    (CategoryTheory.CategoryStruct.comp (smallAffineSubdivisionHomotopyMap hs R n) (((_root_.SSet.chainComplexMap (SSet.Subcomplex.ι ((smallSingularSimplices (TopCat.of E) (fun _ : Unit ↦ s)))) R)).f (n + 1))) =
-      (CategoryTheory.CategoryStruct.comp (((_root_.SSet.chainComplexMap (SSet.Subcomplex.ι ((smallSingularSimplices (TopCat.of E) (fun _ : Unit ↦ s)))) R)).f n) (affineSubdivisionHomotopyMap R n)) := by
+    ((smallAffineSubdivisionHomotopyMap hs R n ≫ ((_root_.SSet.chainComplexMap (SSet.Subcomplex.ι ((smallSingularSimplices (TopCat.of E) (fun _ : Unit ↦ s)))) R)).f (n + 1))) =
+      ((((_root_.SSet.chainComplexMap (SSet.Subcomplex.ι ((smallSingularSimplices (TopCat.of E) (fun _ : Unit ↦ s)))) R)).f n ≫ affineSubdivisionHomotopyMap R n)) := by
   induction n with
   | zero => rw [smallAffineSubdivisionHomotopyMap_zero, affineSubdivisionHomotopyMap_zero,
       zero_comp, comp_zero]
@@ -1429,10 +1429,10 @@ theorem smallAffineSubdivisionHomotopyMap_inclusion (n : ℕ) :
     apply SSet.chainComplex_hom_ext
     intro σ
     have hz :
-        (CategoryTheory.CategoryStruct.comp (((CategoryTheory.CategoryStruct.comp (((smallSingularSimplices (TopCat.of E) (fun _ : Unit ↦ s)) : SSet).ιChainComplex σ) ((smallAffineSubdivisionMap hs R (n + 1) - ((_root_.SSet.chainComplexMap (smallAffineStraightening hs) R)).f (n + 1)))) -
-          (CategoryTheory.CategoryStruct.comp (((smallSingularSimplices (TopCat.of E) (fun _ : Unit ↦ s)) : SSet).ιChainComplex σ) ((CategoryTheory.CategoryStruct.comp (((_root_.SSet.chainComplex ((smallSingularSimplices (TopCat.of E) (fun _ : Unit ↦ s)) : SSet) R)).d (n + 1) n) (smallAffineSubdivisionHomotopyMap hs R n)))))) (((_root_.SSet.chainComplexMap (SSet.Subcomplex.ι ((smallSingularSimplices (TopCat.of E) (fun _ : Unit ↦ s)))) R)).f (n + 1))) =
-        (CategoryTheory.CategoryStruct.comp ((TopCat.toSSet.obj (TopCat.of E)).ιChainComplex σ.val) ((affineSubdivision R - (_root_.SSet.chainComplexMap (affineStraightening (E := E)) R)).f (n + 1))) -
-          (CategoryTheory.CategoryStruct.comp ((TopCat.toSSet.obj (TopCat.of E)).ιChainComplex σ.val) ((CategoryTheory.CategoryStruct.comp (((_root_.SSet.chainComplex (TopCat.toSSet.obj (TopCat.of E)) R)).d (n + 1) n) (affineSubdivisionHomotopyMap R n)))) := by
+        (((((((smallSingularSimplices (TopCat.of E) (fun _ : Unit ↦ s)) : SSet).ιChainComplex σ ≫ (smallAffineSubdivisionMap hs R (n + 1) - ((_root_.SSet.chainComplexMap (smallAffineStraightening hs) R)).f (n + 1)))) -
+          ((((smallSingularSimplices (TopCat.of E) (fun _ : Unit ↦ s)) : SSet).ιChainComplex σ ≫ ((((_root_.SSet.chainComplex ((smallSingularSimplices (TopCat.of E) (fun _ : Unit ↦ s)) : SSet) R)).d (n + 1) n ≫ smallAffineSubdivisionHomotopyMap hs R n))))) ≫ ((_root_.SSet.chainComplexMap (SSet.Subcomplex.ι ((smallSingularSimplices (TopCat.of E) (fun _ : Unit ↦ s)))) R)).f (n + 1))) =
+        (((TopCat.toSSet.obj (TopCat.of E)).ιChainComplex σ.val ≫ (affineSubdivision R - (_root_.SSet.chainComplexMap (affineStraightening (E := E)) R)).f (n + 1))) -
+          (((TopCat.toSSet.obj (TopCat.of E)).ιChainComplex σ.val ≫ ((((_root_.SSet.chainComplex (TopCat.toSSet.obj (TopCat.of E)) R)).d (n + 1) n ≫ affineSubdivisionHomotopyMap R n)))) := by
       rw [Preadditive.sub_comp]
       simp only [Category.assoc]
       rw [smallDifference_inclusion, hn]
@@ -1499,8 +1499,8 @@ theorem singularSimplexBarycenter_map_linear {n : ℕ}
 
 
 theorem affineStraightening_naturality_linear :
-    (CategoryTheory.CategoryStruct.comp (((TopCat.toSSet.map
-  (TopCat.ofHom (ContinuousMap.mk f (ContinuousLinearMap.continuous f)))))) (affineStraightening (E := E'))) = (CategoryTheory.CategoryStruct.comp (affineStraightening (E := E)) (((TopCat.toSSet.map
+    ((((TopCat.toSSet.map
+  (TopCat.ofHom (ContinuousMap.mk f (ContinuousLinearMap.continuous f))))) ≫ affineStraightening (E := E'))) = ((affineStraightening (E := E) ≫ ((TopCat.toSSet.map
   (TopCat.ofHom (ContinuousMap.mk f (ContinuousLinearMap.continuous f))))))) := by
   ext n σ
   exact (congrArg affineSingularSimplex (singularSimplexVertices_map_linear f σ)).trans
@@ -1510,18 +1510,18 @@ variable {k : Type u} [Ring k] (R : ModuleCat.{u} k)
 
 
 
-theorem affineStraightening_chain_naturality_linear : (CategoryTheory.CategoryStruct.comp (((_root_.SSet.chainComplexMap ((TopCat.toSSet.map
-  (TopCat.ofHom (ContinuousMap.mk f (ContinuousLinearMap.continuous f))))) R))) (((_root_.SSet.chainComplexMap (affineStraightening (E := E')) R)))) = (CategoryTheory.CategoryStruct.comp (((_root_.SSet.chainComplexMap (affineStraightening (E := E)) R))) (((_root_.SSet.chainComplexMap ((TopCat.toSSet.map
+theorem affineStraightening_chain_naturality_linear : ((((_root_.SSet.chainComplexMap ((TopCat.toSSet.map
+  (TopCat.ofHom (ContinuousMap.mk f (ContinuousLinearMap.continuous f))))) R)) ≫ ((_root_.SSet.chainComplexMap (affineStraightening (E := E')) R)))) = ((((_root_.SSet.chainComplexMap (affineStraightening (E := E)) R)) ≫ ((_root_.SSet.chainComplexMap ((TopCat.toSSet.map
   (TopCat.ofHom (ContinuousMap.mk f (ContinuousLinearMap.continuous f))))) R)))) := by
-  change (CategoryTheory.CategoryStruct.comp (((SSet.chainComplexFunctor _).obj R).map _) (((SSet.chainComplexFunctor _).obj R).map _)) =
-    (CategoryTheory.CategoryStruct.comp (((SSet.chainComplexFunctor _).obj R).map _) (((SSet.chainComplexFunctor _).obj R).map _))
+  change ((((SSet.chainComplexFunctor _).obj R).map _ ≫ ((SSet.chainComplexFunctor _).obj R).map _)) =
+    ((((SSet.chainComplexFunctor _).obj R).map _ ≫ ((SSet.chainComplexFunctor _).obj R).map _))
   rw [← Functor.map_comp, ← Functor.map_comp, affineStraightening_naturality_linear]
 
 
 theorem affineCone_naturality_linear (p : E) (n : ℕ) :
-    (CategoryTheory.CategoryStruct.comp (affineCone R p n) (((_root_.SSet.chainComplexMap ((TopCat.toSSet.map
-  (TopCat.ofHom (ContinuousMap.mk f (ContinuousLinearMap.continuous f))))) R)).f (n + 1))) = (CategoryTheory.CategoryStruct.comp (((_root_.SSet.chainComplexMap ((TopCat.toSSet.map
-  (TopCat.ofHom (ContinuousMap.mk f (ContinuousLinearMap.continuous f))))) R)).f n) (affineCone R (f p) n)) := by
+    ((affineCone R p n ≫ ((_root_.SSet.chainComplexMap ((TopCat.toSSet.map
+  (TopCat.ofHom (ContinuousMap.mk f (ContinuousLinearMap.continuous f))))) R)).f (n + 1))) = ((((_root_.SSet.chainComplexMap ((TopCat.toSSet.map
+  (TopCat.ofHom (ContinuousMap.mk f (ContinuousLinearMap.continuous f))))) R)).f n ≫ affineCone R (f p) n)) := by
   apply SSet.chainComplex_hom_ext
   intro σ
   rw [← Category.assoc, ι_affineCone, SSet.ι_chainComplexMap_f,
@@ -1532,10 +1532,10 @@ theorem affineCone_naturality_linear (p : E) (n : ℕ) :
 
 
 theorem affineSubdivisionMap_naturality_linear (n : ℕ) :
-    (CategoryTheory.CategoryStruct.comp (affineSubdivisionMap (E := E) R n) (((_root_.SSet.chainComplexMap ((TopCat.toSSet.map
+    ((affineSubdivisionMap (E := E) R n ≫ ((_root_.SSet.chainComplexMap ((TopCat.toSSet.map
   (TopCat.ofHom (ContinuousMap.mk f (ContinuousLinearMap.continuous f))))) R)).f n)) =
-      (CategoryTheory.CategoryStruct.comp (((_root_.SSet.chainComplexMap ((TopCat.toSSet.map
-  (TopCat.ofHom (ContinuousMap.mk f (ContinuousLinearMap.continuous f))))) R)).f n) (affineSubdivisionMap (E := E') R n)) := by
+      ((((_root_.SSet.chainComplexMap ((TopCat.toSSet.map
+  (TopCat.ofHom (ContinuousMap.mk f (ContinuousLinearMap.continuous f))))) R)).f n ≫ affineSubdivisionMap (E := E') R n)) := by
   induction n with
   | zero => rw [affineSubdivisionMap_zero, affineSubdivisionMap_zero,
       Category.id_comp, Category.comp_id]
@@ -1559,18 +1559,18 @@ theorem affineSubdivisionMap_naturality_linear (n : ℕ) :
 
 
 theorem affineSubdivision_naturality_linear :
-    (CategoryTheory.CategoryStruct.comp (affineSubdivision (E := E) R) (((_root_.SSet.chainComplexMap ((TopCat.toSSet.map
-  (TopCat.ofHom (ContinuousMap.mk f (ContinuousLinearMap.continuous f))))) R)))) = (CategoryTheory.CategoryStruct.comp (((_root_.SSet.chainComplexMap ((TopCat.toSSet.map
-  (TopCat.ofHom (ContinuousMap.mk f (ContinuousLinearMap.continuous f))))) R))) (affineSubdivision (E := E') R)) := by
+    ((affineSubdivision (E := E) R ≫ ((_root_.SSet.chainComplexMap ((TopCat.toSSet.map
+  (TopCat.ofHom (ContinuousMap.mk f (ContinuousLinearMap.continuous f))))) R)))) = ((((_root_.SSet.chainComplexMap ((TopCat.toSSet.map
+  (TopCat.ofHom (ContinuousMap.mk f (ContinuousLinearMap.continuous f))))) R)) ≫ affineSubdivision (E := E') R)) := by
   apply HomologicalComplex.hom_f_injective
   funext n
   exact affineSubdivisionMap_naturality_linear f R n
 
 private theorem difference_naturality_linear (n : ℕ) :
-    (CategoryTheory.CategoryStruct.comp ((affineSubdivision (E := E) R - (_root_.SSet.chainComplexMap (affineStraightening (E := E)) R)).f n) (((_root_.SSet.chainComplexMap ((TopCat.toSSet.map
+    (((affineSubdivision (E := E) R - (_root_.SSet.chainComplexMap (affineStraightening (E := E)) R)).f n ≫ ((_root_.SSet.chainComplexMap ((TopCat.toSSet.map
   (TopCat.ofHom (ContinuousMap.mk f (ContinuousLinearMap.continuous f))))) R)).f n)) =
-      (CategoryTheory.CategoryStruct.comp (((_root_.SSet.chainComplexMap ((TopCat.toSSet.map
-  (TopCat.ofHom (ContinuousMap.mk f (ContinuousLinearMap.continuous f))))) R)).f n) ((affineSubdivision (E := E') R - (_root_.SSet.chainComplexMap (affineStraightening (E := E')) R)).f n)) := by
+      ((((_root_.SSet.chainComplexMap ((TopCat.toSSet.map
+  (TopCat.ofHom (ContinuousMap.mk f (ContinuousLinearMap.continuous f))))) R)).f n ≫ (affineSubdivision (E := E') R - (_root_.SSet.chainComplexMap (affineStraightening (E := E')) R)).f n)) := by
   rw [HomologicalComplex.sub_f_apply, Preadditive.sub_comp, affineSubdivision_f,
     affineSubdivisionMap_naturality_linear]
   have h := HomologicalComplex.congr_hom (affineStraightening_chain_naturality_linear f R) n
@@ -1579,10 +1579,10 @@ private theorem difference_naturality_linear (n : ℕ) :
 
 
 theorem affineSubdivisionHomotopyMap_naturality_linear (n : ℕ) :
-    (CategoryTheory.CategoryStruct.comp (affineSubdivisionHomotopyMap (E := E) R n) (((_root_.SSet.chainComplexMap ((TopCat.toSSet.map
+    ((affineSubdivisionHomotopyMap (E := E) R n ≫ ((_root_.SSet.chainComplexMap ((TopCat.toSSet.map
   (TopCat.ofHom (ContinuousMap.mk f (ContinuousLinearMap.continuous f))))) R)).f (n + 1))) =
-      (CategoryTheory.CategoryStruct.comp (((_root_.SSet.chainComplexMap ((TopCat.toSSet.map
-  (TopCat.ofHom (ContinuousMap.mk f (ContinuousLinearMap.continuous f))))) R)).f n) (affineSubdivisionHomotopyMap (E := E') R n)) := by
+      ((((_root_.SSet.chainComplexMap ((TopCat.toSSet.map
+  (TopCat.ofHom (ContinuousMap.mk f (ContinuousLinearMap.continuous f))))) R)).f n ≫ affineSubdivisionHomotopyMap (E := E') R n)) := by
   induction n with
   | zero => rw [affineSubdivisionHomotopyMap_zero, affineSubdivisionHomotopyMap_zero,
       zero_comp, comp_zero]
@@ -1590,13 +1590,13 @@ theorem affineSubdivisionHomotopyMap_naturality_linear (n : ℕ) :
     apply SSet.chainComplex_hom_ext
     intro σ
     have hz :
-        (CategoryTheory.CategoryStruct.comp (((CategoryTheory.CategoryStruct.comp ((TopCat.toSSet.obj (TopCat.of E)).ιChainComplex σ) ((affineSubdivision (E := E) R - (_root_.SSet.chainComplexMap (affineStraightening (E := E)) R)).f (n + 1))) -
-          (CategoryTheory.CategoryStruct.comp ((TopCat.toSSet.obj (TopCat.of E)).ιChainComplex σ) ((CategoryTheory.CategoryStruct.comp (((_root_.SSet.chainComplex (TopCat.toSSet.obj (TopCat.of E)) R)).d (n + 1) n) (affineSubdivisionHomotopyMap R n)))))) (((_root_.SSet.chainComplexMap ((TopCat.toSSet.map
+        ((((((TopCat.toSSet.obj (TopCat.of E)).ιChainComplex σ ≫ (affineSubdivision (E := E) R - (_root_.SSet.chainComplexMap (affineStraightening (E := E)) R)).f (n + 1))) -
+          (((TopCat.toSSet.obj (TopCat.of E)).ιChainComplex σ ≫ ((((_root_.SSet.chainComplex (TopCat.toSSet.obj (TopCat.of E)) R)).d (n + 1) n ≫ affineSubdivisionHomotopyMap R n))))) ≫ ((_root_.SSet.chainComplexMap ((TopCat.toSSet.map
   (TopCat.ofHom (ContinuousMap.mk f (ContinuousLinearMap.continuous f))))) R)).f (n + 1))) =
-        (CategoryTheory.CategoryStruct.comp ((TopCat.toSSet.obj (TopCat.of E')).ιChainComplex (((TopCat.toSSet.map
-  (TopCat.ofHom (ContinuousMap.mk f (ContinuousLinearMap.continuous f))))).app (op ⦋n + 1⦌) σ)) ((affineSubdivision (E := E') R - (_root_.SSet.chainComplexMap (affineStraightening (E := E')) R)).f (n + 1))) -
-          (CategoryTheory.CategoryStruct.comp ((TopCat.toSSet.obj (TopCat.of E')).ιChainComplex (((TopCat.toSSet.map
-  (TopCat.ofHom (ContinuousMap.mk f (ContinuousLinearMap.continuous f))))).app (op ⦋n + 1⦌) σ)) ((CategoryTheory.CategoryStruct.comp (((_root_.SSet.chainComplex (TopCat.toSSet.obj (TopCat.of E')) R)).d (n + 1) n) (affineSubdivisionHomotopyMap R n)))) := by
+        (((TopCat.toSSet.obj (TopCat.of E')).ιChainComplex (((TopCat.toSSet.map
+  (TopCat.ofHom (ContinuousMap.mk f (ContinuousLinearMap.continuous f))))).app (op ⦋n + 1⦌) σ) ≫ (affineSubdivision (E := E') R - (_root_.SSet.chainComplexMap (affineStraightening (E := E')) R)).f (n + 1))) -
+          (((TopCat.toSSet.obj (TopCat.of E')).ιChainComplex (((TopCat.toSSet.map
+  (TopCat.ofHom (ContinuousMap.mk f (ContinuousLinearMap.continuous f))))).app (op ⦋n + 1⦌) σ) ≫ ((((_root_.SSet.chainComplex (TopCat.toSSet.obj (TopCat.of E')) R)).d (n + 1) n ≫ affineSubdivisionHomotopyMap R n)))) := by
       rw [Preadditive.sub_comp]
       simp only [Category.assoc]
       rw [difference_naturality_linear, hn]
@@ -1668,13 +1668,13 @@ def singularSubspaceIso : TopCat.toSSet.obj (TopCat.of s) ≅ ((smallSingularSim
 
 @[simp]
 theorem singularSubspaceIso_hom_ι :
-    (CategoryTheory.CategoryStruct.comp ((singularSubspaceIso X s).hom) (((smallSingularSimplices X (fun _ : Unit ↦ s))).ι)) = ((TopCat.toSSet.map (TopCat.ofHom
+    (((singularSubspaceIso X s).hom ≫ ((smallSingularSimplices X (fun _ : Unit ↦ s))).ι)) = ((TopCat.toSSet.map (TopCat.ofHom
   (ContinuousMap.mk Subtype.val (continuous_subtype_val : Continuous (Subtype.val : s → X)))))) := rfl
 
 
 @[simp]
 theorem singularSubspaceIso_inv_inclusion :
-    (CategoryTheory.CategoryStruct.comp ((singularSubspaceIso X s).inv) (((TopCat.toSSet.map (TopCat.ofHom
+    (((singularSubspaceIso X s).inv ≫ ((TopCat.toSSet.map (TopCat.ofHom
   (ContinuousMap.mk Subtype.val (continuous_subtype_val : Continuous (Subtype.val : s → X)))))))) = ((smallSingularSimplices X (fun _ : Unit ↦ s))).ι := by
   rw [← singularSubspaceIso_hom_ι X s, Iso.inv_hom_id_assoc]
 
@@ -1689,30 +1689,30 @@ def singularSubspaceChainIso :
 
 theorem ι_singularSubspaceChainIso_hom_f {n : ℕ}
     (σ : TopCat.toSSet.obj (TopCat.of s) _⦋n⦌) :
-    (CategoryTheory.CategoryStruct.comp ((TopCat.toSSet.obj (TopCat.of s)).ιChainComplex σ) ((singularSubspaceChainIso X s R).hom.f n)) =
+    (((TopCat.toSSet.obj (TopCat.of s)).ιChainComplex σ ≫ (singularSubspaceChainIso X s R).hom.f n)) =
       ((smallSingularSimplices X (fun _ : Unit ↦ s)) : SSet).ιChainComplex (singularSubspaceEquiv X s (op ⦋n⦌) σ) :=
   SSet.ι_chainComplexMap_f _ _ _ R σ
 
 
 theorem ι_singularSubspaceChainIso_inv_f {n : ℕ} (σ : ((smallSingularSimplices X (fun _ : Unit ↦ s)) : SSet) _⦋n⦌) :
-    (CategoryTheory.CategoryStruct.comp (((smallSingularSimplices X (fun _ : Unit ↦ s)) : SSet).ιChainComplex σ) ((singularSubspaceChainIso X s R).inv.f n)) =
+    ((((smallSingularSimplices X (fun _ : Unit ↦ s)) : SSet).ιChainComplex σ ≫ (singularSubspaceChainIso X s R).inv.f n)) =
       (TopCat.toSSet.obj (TopCat.of s)).ιChainComplex
         ((singularSubspaceEquiv X s (op ⦋n⦌)).symm σ) :=
   SSet.ι_chainComplexMap_f _ _ _ R σ
 
 @[simp]
 theorem singularSubspaceChainIso_hom_inclusion :
-    (CategoryTheory.CategoryStruct.comp ((singularSubspaceChainIso X s R).hom) (smallChainMap X (fun _ : Unit ↦ s) R)) =
+    (((singularSubspaceChainIso X s R).hom ≫ smallChainMap X (fun _ : Unit ↦ s) R)) =
       ((singularChainComplexFunctor (ModuleCat.{u} k)).obj R).map
         (TopCat.ofHom (⟨Subtype.val, continuous_subtype_val⟩ : C(s, X))) := by
-  change (CategoryTheory.CategoryStruct.comp (((SSet.chainComplexFunctor _).obj R).map _) (((SSet.chainComplexFunctor _).obj R).map _)) =
+  change ((((SSet.chainComplexFunctor _).obj R).map _ ≫ ((SSet.chainComplexFunctor _).obj R).map _)) =
     ((SSet.chainComplexFunctor _).obj R).map _
   rw [← Functor.map_comp, singularSubspaceIso_hom_ι]
 
 
 @[simp]
 theorem singularSubspaceChainIso_inv_inclusion :
-    (CategoryTheory.CategoryStruct.comp ((singularSubspaceChainIso X s R).inv) (((singularChainComplexFunctor (ModuleCat.{u} k)).obj R).map
+    (((singularSubspaceChainIso X s R).inv ≫ ((singularChainComplexFunctor (ModuleCat.{u} k)).obj R).map
           (TopCat.ofHom (⟨Subtype.val, continuous_subtype_val⟩ : C(s, X))))) =
       smallChainMap X (fun _ : Unit ↦ s) R := by
   rw [← singularSubspaceChainIso_hom_inclusion X s R, Iso.inv_hom_id_assoc]
@@ -1738,8 +1738,8 @@ variable {E : Type u} [NormedAddCommGroup E] [NormedSpace ℝ E]
 
 
 private theorem smallSubdivision_comm (n : ℕ) :
-    (CategoryTheory.CategoryStruct.comp (smallAffineSubdivisionMap hs R (n + 1)) (((_root_.SSet.chainComplex ((smallSingularSimplices (TopCat.of E) (fun _ : Unit ↦ s)) : SSet) R)).d (n + 1) n)) =
-      (CategoryTheory.CategoryStruct.comp (((_root_.SSet.chainComplex ((smallSingularSimplices (TopCat.of E) (fun _ : Unit ↦ s)) : SSet) R)).d (n + 1) n) (smallAffineSubdivisionMap hs R n)) := by
+    ((smallAffineSubdivisionMap hs R (n + 1) ≫ ((_root_.SSet.chainComplex ((smallSingularSimplices (TopCat.of E) (fun _ : Unit ↦ s)) : SSet) R)).d (n + 1) n)) =
+      ((((_root_.SSet.chainComplex ((smallSingularSimplices (TopCat.of E) (fun _ : Unit ↦ s)) : SSet) R)).d (n + 1) n ≫ smallAffineSubdivisionMap hs R n)) := by
   have : Mono (((_root_.SSet.chainComplexMap (SSet.Subcomplex.ι ((smallSingularSimplices (TopCat.of E) (fun _ : Unit ↦ s)))) R)).f n) := mono_smallChainMap_f _ _ R n
   apply (cancel_mono (((_root_.SSet.chainComplexMap (SSet.Subcomplex.ι ((smallSingularSimplices (TopCat.of E) (fun _ : Unit ↦ s)))) R)).f n)).mp
   simp only [Category.assoc]
@@ -1763,15 +1763,15 @@ theorem smallAffineSubdivision_f (n : ℕ) :
 
 
 theorem smallAffineSubdivision_inclusion :
-    (CategoryTheory.CategoryStruct.comp (smallAffineSubdivision hs R) (((_root_.SSet.chainComplexMap (SSet.Subcomplex.ι ((smallSingularSimplices (TopCat.of E) (fun _ : Unit ↦ s)))) R)))) = (CategoryTheory.CategoryStruct.comp (((_root_.SSet.chainComplexMap (SSet.Subcomplex.ι ((smallSingularSimplices (TopCat.of E) (fun _ : Unit ↦ s)))) R))) (affineSubdivision R)) := by
+    ((smallAffineSubdivision hs R ≫ ((_root_.SSet.chainComplexMap (SSet.Subcomplex.ι ((smallSingularSimplices (TopCat.of E) (fun _ : Unit ↦ s)))) R)))) = ((((_root_.SSet.chainComplexMap (SSet.Subcomplex.ι ((smallSingularSimplices (TopCat.of E) (fun _ : Unit ↦ s)))) R)) ≫ affineSubdivision R)) := by
   apply HomologicalComplex.hom_f_injective
   funext n
   exact smallAffineSubdivisionMap_inclusion hs R n
 
 private theorem smallHomotopy_comm (n : ℕ) :
     (smallAffineSubdivision hs R - (_root_.SSet.chainComplexMap (smallAffineStraightening hs) R)).f (n + 1) =
-      (CategoryTheory.CategoryStruct.comp (((_root_.SSet.chainComplex ((smallSingularSimplices (TopCat.of E) (fun _ : Unit ↦ s)) : SSet) R)).d (n + 1) n) (smallAffineSubdivisionHomotopyMap hs R n)) +
-        (CategoryTheory.CategoryStruct.comp (smallAffineSubdivisionHomotopyMap hs R (n + 1)) (((_root_.SSet.chainComplex ((smallSingularSimplices (TopCat.of E) (fun _ : Unit ↦ s)) : SSet) R)).d (n + 2) (n + 1))) := by
+      ((((_root_.SSet.chainComplex ((smallSingularSimplices (TopCat.of E) (fun _ : Unit ↦ s)) : SSet) R)).d (n + 1) n ≫ smallAffineSubdivisionHomotopyMap hs R n)) +
+        ((smallAffineSubdivisionHomotopyMap hs R (n + 1) ≫ ((_root_.SSet.chainComplex ((smallSingularSimplices (TopCat.of E) (fun _ : Unit ↦ s)) : SSet) R)).d (n + 2) (n + 1))) := by
   have : Mono (((_root_.SSet.chainComplexMap (SSet.Subcomplex.ι ((smallSingularSimplices (TopCat.of E) (fun _ : Unit ↦ s)))) R)).f (n + 1)) := mono_smallChainMap_f _ _ R (n + 1)
   apply (cancel_mono (((_root_.SSet.chainComplexMap (SSet.Subcomplex.ι ((smallSingularSimplices (TopCat.of E) (fun _ : Unit ↦ s)))) R)).f (n + 1))).mp
   rw [HomologicalComplex.sub_f_apply, Preadditive.sub_comp, smallAffineSubdivision_f,
@@ -1779,7 +1779,7 @@ private theorem smallHomotopy_comm (n : ℕ) :
   have hS := HomologicalComplex.congr_hom (smallAffineStraightening_inclusion hs R) (n + 1)
   simp only [HomologicalComplex.comp_f] at hS
   rw [hS, ← Preadditive.comp_sub]
-  change (CategoryTheory.CategoryStruct.comp (((_root_.SSet.chainComplexMap (SSet.Subcomplex.ι ((smallSingularSimplices (TopCat.of E) (fun _ : Unit ↦ s)))) R)).f (n + 1)) ((affineSubdivision R - (_root_.SSet.chainComplexMap (affineStraightening (E := E)) R)).f (n + 1))) = _
+  change ((((_root_.SSet.chainComplexMap (SSet.Subcomplex.ι ((smallSingularSimplices (TopCat.of E) (fun _ : Unit ↦ s)))) R)).f (n + 1) ≫ (affineSubdivision R - (_root_.SSet.chainComplexMap (affineStraightening (E := E)) R)).f (n + 1))) = _
   rw [affineSubdivisionHomotopyMap_comm, Preadditive.comp_add, Preadditive.add_comp]
   simp only [Category.assoc]
   rw [smallAffineSubdivisionHomotopyMap_inclusion]
@@ -1798,7 +1798,7 @@ private theorem smallStraightening_zero : ((_root_.SSet.chainComplexMap (smallAf
 
 def smallAffineSubdivisionHomotopy : Homotopy (smallAffineSubdivision hs R) ((_root_.SSet.chainComplexMap (smallAffineStraightening hs) R)) where
   hom i j := if h : i + 1 = j then
-    (CategoryTheory.CategoryStruct.comp (smallAffineSubdivisionHomotopyMap hs R i) (eqToHom (congrArg ((_root_.SSet.chainComplex ((smallSingularSimplices (TopCat.of E) (fun _ : Unit ↦ s)) : SSet) R)).X h))) else 0
+    ((smallAffineSubdivisionHomotopyMap hs R i ≫ eqToHom (congrArg ((_root_.SSet.chainComplex ((smallSingularSimplices (TopCat.of E) (fun _ : Unit ↦ s)) : SSet) R)).X h))) else 0
   zero i j hij := by
     change ¬ i + 1 = j at hij
     exact dif_neg hij
@@ -1820,7 +1820,7 @@ theorem smallAffineSubdivisionHomotopy_hom (n : ℕ) :
     (smallAffineSubdivisionHomotopy hs R).hom n (n + 1) =
       smallAffineSubdivisionHomotopyMap hs R n := by
   change (if h : n + 1 = n + 1 then
-    (CategoryTheory.CategoryStruct.comp (smallAffineSubdivisionHomotopyMap hs R n) (eqToHom (congrArg ((_root_.SSet.chainComplex ((smallSingularSimplices (TopCat.of E) (fun _ : Unit ↦ s)) : SSet) R)).X h))) else 0) = _
+    ((smallAffineSubdivisionHomotopyMap hs R n ≫ eqToHom (congrArg ((_root_.SSet.chainComplex ((smallSingularSimplices (TopCat.of E) (fun _ : Unit ↦ s)) : SSet) R)).X h))) else 0) = _
   rw [dif_pos rfl, eqToHom_refl, Category.comp_id]
 
 variable {E' : Type u} [NormedAddCommGroup E'] [NormedSpace ℝ E']
@@ -1828,35 +1828,35 @@ variable {E' : Type u} [NormedAddCommGroup E'] [NormedSpace ℝ E']
 
 
 private theorem supported_linear_inclusion (n : ℕ) :
-    (CategoryTheory.CategoryStruct.comp (((_root_.SSet.chainComplexMap
+    ((((_root_.SSet.chainComplexMap
   (smallSingularSimplicesMap (X := TopCat.of E) (Y := TopCat.of E')
     (U := fun _ : Unit ↦ s) (V := fun _ : Unit ↦ t)
     (TopCat.ofHom (ContinuousMap.mk f (ContinuousLinearMap.continuous f)))
-    (fun _ ↦ Exists.intro Unit.unit hf)) R)).f n) (((_root_.SSet.chainComplexMap (SSet.Subcomplex.ι ((smallSingularSimplices (TopCat.of E') (fun _ : Unit ↦ t)))) R)).f n)) = (CategoryTheory.CategoryStruct.comp (((_root_.SSet.chainComplexMap (SSet.Subcomplex.ι ((smallSingularSimplices (TopCat.of E) (fun _ : Unit ↦ s)))) R)).f n) (((_root_.SSet.chainComplexMap ((TopCat.toSSet.map
+    (fun _ ↦ Exists.intro Unit.unit hf)) R)).f n ≫ ((_root_.SSet.chainComplexMap (SSet.Subcomplex.ι ((smallSingularSimplices (TopCat.of E') (fun _ : Unit ↦ t)))) R)).f n)) = ((((_root_.SSet.chainComplexMap (SSet.Subcomplex.ι ((smallSingularSimplices (TopCat.of E) (fun _ : Unit ↦ s)))) R)).f n ≫ ((_root_.SSet.chainComplexMap ((TopCat.toSSet.map
   (TopCat.ofHom (ContinuousMap.mk f (ContinuousLinearMap.continuous f))))) R)).f n)) := by
-  have h : (CategoryTheory.CategoryStruct.comp (((_root_.SSet.chainComplexMap
+  have h : ((((_root_.SSet.chainComplexMap
   (smallSingularSimplicesMap (X := TopCat.of E) (Y := TopCat.of E')
     (U := fun _ : Unit ↦ s) (V := fun _ : Unit ↦ t)
     (TopCat.ofHom (ContinuousMap.mk f (ContinuousLinearMap.continuous f)))
-    (fun _ ↦ Exists.intro Unit.unit hf)) R))) (((_root_.SSet.chainComplexMap (SSet.Subcomplex.ι ((smallSingularSimplices (TopCat.of E') (fun _ : Unit ↦ t)))) R)))) = (CategoryTheory.CategoryStruct.comp (((_root_.SSet.chainComplexMap (SSet.Subcomplex.ι ((smallSingularSimplices (TopCat.of E) (fun _ : Unit ↦ s)))) R))) (((_root_.SSet.chainComplexMap ((TopCat.toSSet.map
+    (fun _ ↦ Exists.intro Unit.unit hf)) R)) ≫ ((_root_.SSet.chainComplexMap (SSet.Subcomplex.ι ((smallSingularSimplices (TopCat.of E') (fun _ : Unit ↦ t)))) R)))) = ((((_root_.SSet.chainComplexMap (SSet.Subcomplex.ι ((smallSingularSimplices (TopCat.of E) (fun _ : Unit ↦ s)))) R)) ≫ ((_root_.SSet.chainComplexMap ((TopCat.toSSet.map
   (TopCat.ofHom (ContinuousMap.mk f (ContinuousLinearMap.continuous f))))) R)))) := by
-    change (CategoryTheory.CategoryStruct.comp (((SSet.chainComplexFunctor _).obj R).map _) (((SSet.chainComplexFunctor _).obj R).map _)) =
-      (CategoryTheory.CategoryStruct.comp (((SSet.chainComplexFunctor _).obj R).map _) (((SSet.chainComplexFunctor _).obj R).map _))
+    change ((((SSet.chainComplexFunctor _).obj R).map _ ≫ ((SSet.chainComplexFunctor _).obj R).map _)) =
+      ((((SSet.chainComplexFunctor _).obj R).map _ ≫ ((SSet.chainComplexFunctor _).obj R).map _))
     rw [← Functor.map_comp, ← Functor.map_comp, smallSingularSimplicesMap_ι]
   exact HomologicalComplex.congr_hom h n
 
 
 theorem smallAffineSubdivisionMap_naturality_linear (n : ℕ) :
-    (CategoryTheory.CategoryStruct.comp (smallAffineSubdivisionMap hs R n) (((_root_.SSet.chainComplexMap
+    ((smallAffineSubdivisionMap hs R n ≫ ((_root_.SSet.chainComplexMap
   (smallSingularSimplicesMap (X := TopCat.of E) (Y := TopCat.of E')
     (U := fun _ : Unit ↦ s) (V := fun _ : Unit ↦ t)
     (TopCat.ofHom (ContinuousMap.mk f (ContinuousLinearMap.continuous f)))
     (fun _ ↦ Exists.intro Unit.unit hf)) R)).f n)) =
-      (CategoryTheory.CategoryStruct.comp (((_root_.SSet.chainComplexMap
+      ((((_root_.SSet.chainComplexMap
   (smallSingularSimplicesMap (X := TopCat.of E) (Y := TopCat.of E')
     (U := fun _ : Unit ↦ s) (V := fun _ : Unit ↦ t)
     (TopCat.ofHom (ContinuousMap.mk f (ContinuousLinearMap.continuous f)))
-    (fun _ ↦ Exists.intro Unit.unit hf)) R)).f n) (smallAffineSubdivisionMap ht R n)) := by
+    (fun _ ↦ Exists.intro Unit.unit hf)) R)).f n ≫ smallAffineSubdivisionMap ht R n)) := by
   have : Mono (((_root_.SSet.chainComplexMap (SSet.Subcomplex.ι ((smallSingularSimplices (TopCat.of E') (fun _ : Unit ↦ t)))) R)).f n) := mono_smallChainMap_f _ _ R n
   apply (cancel_mono (((_root_.SSet.chainComplexMap (SSet.Subcomplex.ι ((smallSingularSimplices (TopCat.of E') (fun _ : Unit ↦ t)))) R)).f n)).mp
   simp only [Category.assoc]
@@ -1872,16 +1872,16 @@ theorem smallAffineSubdivisionMap_naturality_linear (n : ℕ) :
 
 
 theorem smallAffineSubdivisionHomotopyMap_naturality_linear (n : ℕ) :
-    (CategoryTheory.CategoryStruct.comp (smallAffineSubdivisionHomotopyMap hs R n) (((_root_.SSet.chainComplexMap
+    ((smallAffineSubdivisionHomotopyMap hs R n ≫ ((_root_.SSet.chainComplexMap
   (smallSingularSimplicesMap (X := TopCat.of E) (Y := TopCat.of E')
     (U := fun _ : Unit ↦ s) (V := fun _ : Unit ↦ t)
     (TopCat.ofHom (ContinuousMap.mk f (ContinuousLinearMap.continuous f)))
     (fun _ ↦ Exists.intro Unit.unit hf)) R)).f (n + 1))) =
-      (CategoryTheory.CategoryStruct.comp (((_root_.SSet.chainComplexMap
+      ((((_root_.SSet.chainComplexMap
   (smallSingularSimplicesMap (X := TopCat.of E) (Y := TopCat.of E')
     (U := fun _ : Unit ↦ s) (V := fun _ : Unit ↦ t)
     (TopCat.ofHom (ContinuousMap.mk f (ContinuousLinearMap.continuous f)))
-    (fun _ ↦ Exists.intro Unit.unit hf)) R)).f n) (smallAffineSubdivisionHomotopyMap ht R n)) := by
+    (fun _ ↦ Exists.intro Unit.unit hf)) R)).f n ≫ smallAffineSubdivisionHomotopyMap ht R n)) := by
   have : Mono (((_root_.SSet.chainComplexMap (SSet.Subcomplex.ι ((smallSingularSimplices (TopCat.of E') (fun _ : Unit ↦ t)))) R)).f (n + 1)) := mono_smallChainMap_f _ _ R (n + 1)
   apply (cancel_mono (((_root_.SSet.chainComplexMap (SSet.Subcomplex.ι ((smallSingularSimplices (TopCat.of E') (fun _ : Unit ↦ t)))) R)).f (n + 1))).mp
   simp only [Category.assoc]
@@ -1943,8 +1943,8 @@ private def simplexEmbedding (n : ℕ) :
   TopCat.ofHom ⟨fun x ↦ ⟨x.down.val⟩,
     continuous_uliftUp.comp (continuous_subtype_val.comp continuous_uliftDown)⟩
 private theorem simplexEmbedding_naturality {n m : ℕ} (f : ⦋n⦌ ⟶ ⦋m⦌) :
-    (CategoryTheory.CategoryStruct.comp (SimplexCategory.toTop.map f) (simplexEmbedding m)) =
-      (CategoryTheory.CategoryStruct.comp (simplexEmbedding n) (TopCat.ofHom (⟨simplexCoordinatesMap f,
+    ((SimplexCategory.toTop.map f ≫ simplexEmbedding m)) =
+      ((simplexEmbedding n ≫ TopCat.ofHom (⟨simplexCoordinatesMap f,
         (simplexCoordinatesMap f).continuous⟩ : C(simplexAmbient n, simplexAmbient m)))) := rfl
 
 private def simplexSupportedIso (n : ℕ) :
@@ -1955,7 +1955,7 @@ private def simplexSupportedIso (n : ℕ) :
     singularSubspaceIso _ _
 
 private theorem simplexSupportedIso_inclusion (n : ℕ) :
-    (CategoryTheory.CategoryStruct.comp ((simplexSupportedIso.{u} n).hom) ((smallSingularSimplices (TopCat.of (simplexAmbient.{u} n))
+    (((simplexSupportedIso.{u} n).hom ≫ (smallSingularSimplices (TopCat.of (simplexAmbient.{u} n))
           (fun _ : Unit ↦ simplexRegion n)).ι)) =
       TopCat.toSSet.map (simplexEmbedding n) := rfl
 
@@ -1969,8 +1969,8 @@ private def simplexSupportedMap {n m : ℕ} (f : ⦋n⦌ ⟶ ⦋m⦌) :
       C(simplexAmbient n, simplexAmbient m))) (fun _ ↦ ⟨(), simplexCoordinatesMap_mem f⟩)
 
 private theorem simplexSupportedIso_naturality {n m : ℕ} (f : ⦋n⦌ ⟶ ⦋m⦌) :
-    (CategoryTheory.CategoryStruct.comp (TopCat.toSSet.map (SimplexCategory.toTop.map f)) ((simplexSupportedIso.{u} m).hom)) =
-      (CategoryTheory.CategoryStruct.comp ((simplexSupportedIso.{u} n).hom) (simplexSupportedMap f)) := by
+    ((TopCat.toSSet.map (SimplexCategory.toTop.map f) ≫ (simplexSupportedIso.{u} m).hom)) =
+      (((simplexSupportedIso.{u} n).hom ≫ simplexSupportedMap f)) := by
   ext d σ
   apply Subtype.ext
   rfl
@@ -1981,15 +1981,15 @@ private def simplexSupportedChainIso (n : ℕ) :=
   ((SSet.chainComplexFunctor (ModuleCat.{u} k)).obj R).mapIso (simplexSupportedIso.{u} n)
 
 private theorem simplexSupportedChainIso_naturality {n m : ℕ} (f : ⦋n⦌ ⟶ ⦋m⦌) :
-    (CategoryTheory.CategoryStruct.comp (SSet.chainComplexMap (TopCat.toSSet.map (SimplexCategory.toTop.map f)) R) ((simplexSupportedChainIso R m).hom)) =
-      (CategoryTheory.CategoryStruct.comp ((simplexSupportedChainIso R n).hom) (SSet.chainComplexMap (simplexSupportedMap f) R)) := by
-  change (CategoryTheory.CategoryStruct.comp (((SSet.chainComplexFunctor _).obj R).map _) (((SSet.chainComplexFunctor _).obj R).map _)) =
-    (CategoryTheory.CategoryStruct.comp (((SSet.chainComplexFunctor _).obj R).map _) (((SSet.chainComplexFunctor _).obj R).map _))
+    ((SSet.chainComplexMap (TopCat.toSSet.map (SimplexCategory.toTop.map f)) R ≫ (simplexSupportedChainIso R m).hom)) =
+      (((simplexSupportedChainIso R n).hom ≫ SSet.chainComplexMap (simplexSupportedMap f) R)) := by
+  change ((((SSet.chainComplexFunctor _).obj R).map _ ≫ ((SSet.chainComplexFunctor _).obj R).map _)) =
+    ((((SSet.chainComplexFunctor _).obj R).map _ ≫ ((SSet.chainComplexFunctor _).obj R).map _))
   rw [← Functor.map_comp, ← Functor.map_comp, simplexSupportedIso_naturality]
 
 private theorem simplexSupportedChainIso_inv_naturality {n m : ℕ} (f : ⦋n⦌ ⟶ ⦋m⦌) :
-    (CategoryTheory.CategoryStruct.comp ((simplexSupportedChainIso R n).inv) (SSet.chainComplexMap (TopCat.toSSet.map (SimplexCategory.toTop.map f)) R)) =
-      (CategoryTheory.CategoryStruct.comp (SSet.chainComplexMap (simplexSupportedMap f) R) ((simplexSupportedChainIso R m).inv)) := by
+    (((simplexSupportedChainIso R n).inv ≫ SSet.chainComplexMap (TopCat.toSSet.map (SimplexCategory.toTop.map f)) R)) =
+      ((SSet.chainComplexMap (simplexSupportedMap f) R ≫ (simplexSupportedChainIso R m).inv)) := by
   apply (Iso.inv_comp_eq _).mpr
   rw [← Category.assoc]
   exact (Iso.eq_comp_inv _).mpr (simplexSupportedChainIso_naturality R f)
@@ -1998,13 +1998,13 @@ private theorem simplexSupportedChainIso_inv_naturality {n m : ℕ} (f : ⦋n⦌
 def simplexSubdivision (n : ℕ) :
     (TopCat.toSSet.obj (SimplexCategory.toTop.{u}.obj ⦋n⦌)).chainComplex R ⟶
       (TopCat.toSSet.obj (SimplexCategory.toTop.{u}.obj ⦋n⦌)).chainComplex R :=
-  (CategoryTheory.CategoryStruct.comp ((simplexSupportedChainIso R n).hom) ((CategoryTheory.CategoryStruct.comp (smallAffineSubdivision (convex_simplexRegion n) R) ((simplexSupportedChainIso R n).inv))))
+  (((simplexSupportedChainIso R n).hom ≫ ((smallAffineSubdivision (convex_simplexRegion n) R ≫ (simplexSupportedChainIso R n).inv))))
 
 
 def simplexStraightening (n : ℕ) :
     (TopCat.toSSet.obj (SimplexCategory.toTop.{u}.obj ⦋n⦌)).chainComplex R ⟶
       (TopCat.toSSet.obj (SimplexCategory.toTop.{u}.obj ⦋n⦌)).chainComplex R :=
-  (CategoryTheory.CategoryStruct.comp ((simplexSupportedChainIso R n).hom) ((CategoryTheory.CategoryStruct.comp (SSet.chainComplexMap (smallAffineStraightening (convex_simplexRegion n)) R) ((simplexSupportedChainIso R n).inv))))
+  (((simplexSupportedChainIso R n).hom ≫ ((SSet.chainComplexMap (smallAffineStraightening (convex_simplexRegion n)) R ≫ (simplexSupportedChainIso R n).inv))))
 
 
 def simplexSubdivisionHomotopy (n : ℕ) :
@@ -2013,10 +2013,10 @@ def simplexSubdivisionHomotopy (n : ℕ) :
     (simplexSupportedChainIso R n).hom).compRight (simplexSupportedChainIso R n).inv
 
 theorem simplexSubdivision_naturality {n m : ℕ} (f : ⦋n⦌ ⟶ ⦋m⦌) :
-    (CategoryTheory.CategoryStruct.comp (simplexSubdivision R n) (SSet.chainComplexMap (TopCat.toSSet.map (SimplexCategory.toTop.map f)) R)) =
-      (CategoryTheory.CategoryStruct.comp (SSet.chainComplexMap (TopCat.toSSet.map (SimplexCategory.toTop.map f)) R) (simplexSubdivision R m)) := by
-  have hB : (CategoryTheory.CategoryStruct.comp (smallAffineSubdivision (convex_simplexRegion n) R) (SSet.chainComplexMap (simplexSupportedMap f) R)) =
-      (CategoryTheory.CategoryStruct.comp (SSet.chainComplexMap (simplexSupportedMap f) R) (smallAffineSubdivision (convex_simplexRegion m) R)) := by
+    ((simplexSubdivision R n ≫ SSet.chainComplexMap (TopCat.toSSet.map (SimplexCategory.toTop.map f)) R)) =
+      ((SSet.chainComplexMap (TopCat.toSSet.map (SimplexCategory.toTop.map f)) R ≫ simplexSubdivision R m)) := by
+  have hB : ((smallAffineSubdivision (convex_simplexRegion n) R ≫ SSet.chainComplexMap (simplexSupportedMap f) R)) =
+      ((SSet.chainComplexMap (simplexSupportedMap f) R ≫ smallAffineSubdivision (convex_simplexRegion m) R)) := by
     apply HomologicalComplex.hom_f_injective
     funext d
     exact smallAffineSubdivisionMap_naturality_linear _ R _ (simplexCoordinatesMap f)
@@ -2031,8 +2031,8 @@ theorem simplexSubdivision_naturality {n m : ℕ} (f : ⦋n⦌ ⟶ ⦋m⦌) :
 
 
 theorem simplexSubdivisionHomotopy_naturality {n m : ℕ} (f : ⦋n⦌ ⟶ ⦋m⦌) (d : ℕ) :
-    (CategoryTheory.CategoryStruct.comp ((simplexSubdivisionHomotopy R n).hom d (d + 1)) ((SSet.chainComplexMap (TopCat.toSSet.map (SimplexCategory.toTop.map f)) R).f (d + 1))) =
-      (CategoryTheory.CategoryStruct.comp ((SSet.chainComplexMap (TopCat.toSSet.map (SimplexCategory.toTop.map f)) R).f d) ((simplexSubdivisionHomotopy R m).hom d (d + 1))) := by
+    (((simplexSubdivisionHomotopy R n).hom d (d + 1) ≫ (SSet.chainComplexMap (TopCat.toSSet.map (SimplexCategory.toTop.map f)) R).f (d + 1))) =
+      (((SSet.chainComplexMap (TopCat.toSSet.map (SimplexCategory.toTop.map f)) R).f d ≫ (simplexSubdivisionHomotopy R m).hom d (d + 1))) := by
   have h := HomologicalComplex.congr_hom (simplexSupportedChainIso_naturality R f) d
   have hi := HomologicalComplex.congr_hom (simplexSupportedChainIso_inv_naturality R f) (d + 1)
   simp only [HomologicalComplex.comp_f] at h hi
@@ -2040,8 +2040,8 @@ theorem simplexSubdivisionHomotopy_naturality {n m : ℕ} (f : ⦋n⦌ ⟶ ⦋m�
     smallAffineSubdivisionHomotopy_hom, Category.assoc]
   rw [hi]
   rw [← Category.assoc (smallAffineSubdivisionHomotopyMap (convex_simplexRegion n) R d)]
-  have hH : (CategoryTheory.CategoryStruct.comp (smallAffineSubdivisionHomotopyMap (convex_simplexRegion n) R d) ((SSet.chainComplexMap (simplexSupportedMap f) R).f (d + 1))) =
-      (CategoryTheory.CategoryStruct.comp ((SSet.chainComplexMap (simplexSupportedMap f) R).f d) (smallAffineSubdivisionHomotopyMap (convex_simplexRegion m) R d)) :=
+  have hH : ((smallAffineSubdivisionHomotopyMap (convex_simplexRegion n) R d ≫ (SSet.chainComplexMap (simplexSupportedMap f) R).f (d + 1))) =
+      (((SSet.chainComplexMap (simplexSupportedMap f) R).f d ≫ smallAffineSubdivisionHomotopyMap (convex_simplexRegion m) R d)) :=
     smallAffineSubdivisionHomotopyMap_naturality_linear _ R _ (simplexCoordinatesMap f)
       (simplexCoordinatesMap_mem f) d
   rw [hH]
@@ -2063,18 +2063,18 @@ def fundamentalSimplexChain (n : ℕ) :
 
 def barycentricSimplexChain (n : ℕ) :
     R ⟶ ((TopCat.toSSet.obj (SimplexCategory.toTop.{u}.obj ⦋n⦌)).chainComplex R).X n :=
-  (CategoryTheory.CategoryStruct.comp (fundamentalSimplexChain R n) ((simplexSubdivision R n).f n))
+  ((fundamentalSimplexChain R n ≫ (simplexSubdivision R n).f n))
 
 
 def barycentricSimplexHomotopyChain (n : ℕ) :
     R ⟶ ((TopCat.toSSet.obj (SimplexCategory.toTop.{u}.obj ⦋n⦌)).chainComplex R).X (n + 1) :=
-  (CategoryTheory.CategoryStruct.comp (fundamentalSimplexChain R n) ((simplexSubdivisionHomotopy R n).hom n (n + 1)))
+  ((fundamentalSimplexChain R n ≫ (simplexSubdivisionHomotopy R n).hom n (n + 1)))
 
 
 theorem fundamentalSimplexChain_boundary (n : ℕ) :
-    (CategoryTheory.CategoryStruct.comp (fundamentalSimplexChain R (n + 1)) (((TopCat.toSSet.obj (SimplexCategory.toTop.{u}.obj ⦋n + 1⦌)).chainComplex R).d (n + 1) n)) =
+    ((fundamentalSimplexChain R (n + 1) ≫ ((TopCat.toSSet.obj (SimplexCategory.toTop.{u}.obj ⦋n + 1⦌)).chainComplex R).d (n + 1) n)) =
       ∑ i : Fin (n + 2), (-1) ^ i.val •
-        ((CategoryTheory.CategoryStruct.comp (fundamentalSimplexChain R n) ((SSet.chainComplexMap (TopCat.toSSet.map
+        (((fundamentalSimplexChain R n ≫ (SSet.chainComplexMap (TopCat.toSSet.map
             (SimplexCategory.toTop.map (SimplexCategory.δ i))) R).f n))) := by
   rw [fundamentalSimplexChain, SSet.ιChainComplex_d]
   apply Finset.sum_congr rfl
@@ -2084,9 +2084,9 @@ theorem fundamentalSimplexChain_boundary (n : ℕ) :
 
 
 theorem barycentricSimplexChain_boundary (n : ℕ) :
-    (CategoryTheory.CategoryStruct.comp (barycentricSimplexChain R (n + 1)) (((TopCat.toSSet.obj (SimplexCategory.toTop.{u}.obj ⦋n + 1⦌)).chainComplex R).d (n + 1) n)) =
+    ((barycentricSimplexChain R (n + 1) ≫ ((TopCat.toSSet.obj (SimplexCategory.toTop.{u}.obj ⦋n + 1⦌)).chainComplex R).d (n + 1) n)) =
       ∑ i : Fin (n + 2), (-1) ^ i.val •
-        ((CategoryTheory.CategoryStruct.comp (barycentricSimplexChain R n) ((SSet.chainComplexMap (TopCat.toSSet.map
+        (((barycentricSimplexChain R n ≫ (SSet.chainComplexMap (TopCat.toSSet.map
             (SimplexCategory.toTop.map (SimplexCategory.δ i))) R).f n))) := by
   rw [barycentricSimplexChain, Category.assoc, (simplexSubdivision R (n + 1)).comm,
     ← Category.assoc, fundamentalSimplexChain_boundary]
@@ -2116,7 +2116,7 @@ private theorem simplexEmbedding_fundamental (n : ℕ) :
 
 
 theorem fundamentalSimplexChain_straightening (n : ℕ) :
-    (CategoryTheory.CategoryStruct.comp (fundamentalSimplexChain R n) ((simplexStraightening R n).f n)) =
+    ((fundamentalSimplexChain R n ≫ (simplexStraightening R n).f n)) =
       fundamentalSimplexChain R n := by
   have hσ : (smallAffineStraightening (convex_simplexRegion n)).app (op ⦋n⦌)
         ((simplexSupportedIso.{u} n).hom.app (op ⦋n⦌) (fundamentalSingularSimplex n)) =
@@ -2126,18 +2126,18 @@ theorem fundamentalSimplexChain_straightening (n : ℕ) :
         ((TopCat.toSSet.map (simplexEmbedding n)).app (op ⦋n⦌) (fundamentalSingularSimplex n))) =
       (TopCat.toSSet.map (simplexEmbedding n)).app (op ⦋n⦌) (fundamentalSingularSimplex n)
     rw [simplexEmbedding_fundamental, singularSimplexVertices_affineSingularSimplex]
-  have h : (CategoryTheory.CategoryStruct.comp (fundamentalSimplexChain R n) ((CategoryTheory.CategoryStruct.comp ((simplexSupportedChainIso R n).hom.f n) ((SSet.chainComplexMap (smallAffineStraightening (convex_simplexRegion n)) R).f n)))) =
-      (CategoryTheory.CategoryStruct.comp (fundamentalSimplexChain R n) ((simplexSupportedChainIso R n).hom.f n)) := by
+  have h : ((fundamentalSimplexChain R n ≫ (((simplexSupportedChainIso R n).hom.f n ≫ (SSet.chainComplexMap (smallAffineStraightening (convex_simplexRegion n)) R).f n)))) =
+      ((fundamentalSimplexChain R n ≫ (simplexSupportedChainIso R n).hom.f n)) := by
     rw [fundamentalSimplexChain, ← Category.assoc]
-    change (CategoryTheory.CategoryStruct.comp (((CategoryTheory.CategoryStruct.comp ((TopCat.toSSet.obj (SimplexCategory.toTop.obj ⦋n⦌)).ιChainComplex
-        (fundamentalSingularSimplex n)) ((SSet.chainComplexMap (simplexSupportedIso n).hom R).f n)))) (_)) = _
+    change ((((((TopCat.toSSet.obj (SimplexCategory.toTop.obj ⦋n⦌)).ιChainComplex
+        (fundamentalSingularSimplex n) ≫ (SSet.chainComplexMap (simplexSupportedIso n).hom R).f n))) ≫ _)) = _
     rw [SSet.ι_chainComplexMap_f, SSet.ι_chainComplexMap_f, hσ]
     exact (SSet.ι_chainComplexMap_f _ _ _ R (fundamentalSingularSimplex n)).symm
   have hid := HomologicalComplex.congr_hom (simplexSupportedChainIso R n).hom_inv_id n
   simp only [HomologicalComplex.comp_f, HomologicalComplex.id_f] at hid
-  change (CategoryTheory.CategoryStruct.comp (fundamentalSimplexChain R n) ((CategoryTheory.CategoryStruct.comp ((simplexSupportedChainIso R n).hom.f n) ((CategoryTheory.CategoryStruct.comp ((SSet.chainComplexMap (smallAffineStraightening (convex_simplexRegion n)) R).f n) ((simplexSupportedChainIso R n).inv.f n)))))) = _
+  change ((fundamentalSimplexChain R n ≫ (((simplexSupportedChainIso R n).hom.f n ≫ (((SSet.chainComplexMap (smallAffineStraightening (convex_simplexRegion n)) R).f n ≫ (simplexSupportedChainIso R n).inv.f n)))))) = _
   simpa only [Category.assoc, hid, Category.comp_id] using
-    congrArg (fun q ↦ (CategoryTheory.CategoryStruct.comp (q) ((simplexSupportedChainIso R n).inv.f n))) h
+    congrArg (fun q ↦ ((q ≫ (simplexSupportedChainIso R n).inv.f n))) h
 
 
 @[simp]
@@ -2160,16 +2160,16 @@ theorem barycentricSimplexHomotopyChain_zero : barycentricSimplexHomotopyChain R
 theorem barycentricSimplexHomotopyChain_boundary (n : ℕ) :
     barycentricSimplexChain R (n + 1) - fundamentalSimplexChain R (n + 1) =
       (∑ i : Fin (n + 2), (-1) ^ i.val •
-        ((CategoryTheory.CategoryStruct.comp (barycentricSimplexHomotopyChain R n) ((SSet.chainComplexMap (TopCat.toSSet.map
+        (((barycentricSimplexHomotopyChain R n ≫ (SSet.chainComplexMap (TopCat.toSSet.map
             (SimplexCategory.toTop.map (SimplexCategory.δ i))) R).f (n + 1))))) +
-      (CategoryTheory.CategoryStruct.comp (barycentricSimplexHomotopyChain R (n + 1)) (((TopCat.toSSet.obj (SimplexCategory.toTop.{u}.obj ⦋n + 1⦌)).chainComplex R).d (n + 2) (n + 1))) := by
+      ((barycentricSimplexHomotopyChain R (n + 1) ≫ ((TopCat.toSSet.obj (SimplexCategory.toTop.{u}.obj ⦋n + 1⦌)).chainComplex R).d (n + 2) (n + 1))) := by
   have h := (simplexSubdivisionHomotopy R (n + 1)).comm (n + 1)
   rw [Homotopy.dNext_succ_chainComplex, Homotopy.prevD_chainComplex] at h
-  have he := congrArg (fun q ↦ (CategoryTheory.CategoryStruct.comp (fundamentalSimplexChain R (n + 1)) (q))) h
+  have he := congrArg (fun q ↦ ((fundamentalSimplexChain R (n + 1) ≫ q))) h
   simp only [Preadditive.comp_add] at he
   rw [fundamentalSimplexChain_straightening] at he
   apply (sub_eq_iff_eq_add).mpr
-  change (CategoryTheory.CategoryStruct.comp (fundamentalSimplexChain R (n + 1)) ((simplexSubdivision R (n + 1)).f (n + 1))) = _
+  change ((fundamentalSimplexChain R (n + 1) ≫ (simplexSubdivision R (n + 1)).f (n + 1))) = _
   rw [he]
   congr 2
   rw [← Category.assoc, fundamentalSimplexChain_boundary]
@@ -2204,29 +2204,29 @@ def singularSimplexMap {n : ℕ} (σ : TopCat.toSSet.obj X _⦋n⦌) :
 
 
 theorem fundamentalSimplexChain_pushforward {n : ℕ} (σ : TopCat.toSSet.obj X _⦋n⦌) :
-    (CategoryTheory.CategoryStruct.comp (fundamentalSimplexChain R n) ((SSet.chainComplexMap (TopCat.toSSet.map (singularSimplexMap X σ)) R).f n)) =
+    ((fundamentalSimplexChain R n ≫ (SSet.chainComplexMap (TopCat.toSSet.map (singularSimplexMap X σ)) R).f n)) =
       (TopCat.toSSet.obj X).ιChainComplex σ := by
   rw [fundamentalSimplexChain, SSet.ι_chainComplexMap_f]
   rfl
 
 private theorem pushforward_face {n : ℕ} (σ : TopCat.toSSet.obj X _⦋n + 1⦌)
     (i : Fin (n + 2)) :
-    (CategoryTheory.CategoryStruct.comp (SSet.chainComplexMap (TopCat.toSSet.map
-        (SimplexCategory.toTop.map (SimplexCategory.δ i))) R) (SSet.chainComplexMap (TopCat.toSSet.map (singularSimplexMap X σ)) R)) =
+    ((SSet.chainComplexMap (TopCat.toSSet.map
+        (SimplexCategory.toTop.map (SimplexCategory.δ i))) R ≫ SSet.chainComplexMap (TopCat.toSSet.map (singularSimplexMap X σ)) R)) =
       SSet.chainComplexMap (TopCat.toSSet.map (singularSimplexMap X ((TopCat.toSSet.obj X).δ i σ))) R := by
-  change (CategoryTheory.CategoryStruct.comp (((SSet.chainComplexFunctor _).obj R).map _) (((SSet.chainComplexFunctor _).obj R).map _)) =
+  change ((((SSet.chainComplexFunctor _).obj R).map _ ≫ ((SSet.chainComplexFunctor _).obj R).map _)) =
     ((SSet.chainComplexFunctor _).obj R).map _
   rw [← Functor.map_comp, ← TopCat.toSSet.map_comp]
   rfl
 
 
 def singularSubdivisionMap (n : ℕ) : ((_root_.SSet.chainComplex (TopCat.toSSet.obj X) R)).X n ⟶ ((_root_.SSet.chainComplex (TopCat.toSSet.obj X) R)).X n :=
-  Sigma.desc (fun σ : TopCat.toSSet.obj X _⦋n⦌ ↦ (CategoryTheory.CategoryStruct.comp (barycentricSimplexChain R n) ((SSet.chainComplexMap (TopCat.toSSet.map (singularSimplexMap X σ)) R).f n)))
+  Sigma.desc (fun σ : TopCat.toSSet.obj X _⦋n⦌ ↦ ((barycentricSimplexChain R n ≫ (SSet.chainComplexMap (TopCat.toSSet.map (singularSimplexMap X σ)) R).f n)))
 
 
 theorem ι_singularSubdivisionMap {n : ℕ} (σ : TopCat.toSSet.obj X _⦋n⦌) :
-    (CategoryTheory.CategoryStruct.comp ((TopCat.toSSet.obj X).ιChainComplex σ) (singularSubdivisionMap R X n)) =
-      (CategoryTheory.CategoryStruct.comp (barycentricSimplexChain R n) ((SSet.chainComplexMap (TopCat.toSSet.map (singularSimplexMap X σ)) R).f n)) :=
+    (((TopCat.toSSet.obj X).ιChainComplex σ ≫ singularSubdivisionMap R X n)) =
+      ((barycentricSimplexChain R n ≫ (SSet.chainComplexMap (TopCat.toSSet.map (singularSimplexMap X σ)) R).f n)) :=
   Sigma.ι_desc _ _
 
 
@@ -2239,8 +2239,8 @@ theorem singularSubdivisionMap_zero : singularSubdivisionMap R X 0 = 𝟙 _ := b
 
 
 theorem singularSubdivisionMap_comm (n : ℕ) :
-    (CategoryTheory.CategoryStruct.comp (singularSubdivisionMap R X (n + 1)) (((_root_.SSet.chainComplex (TopCat.toSSet.obj X) R)).d (n + 1) n)) =
-      (CategoryTheory.CategoryStruct.comp (((_root_.SSet.chainComplex (TopCat.toSSet.obj X) R)).d (n + 1) n) (singularSubdivisionMap R X n)) := by
+    ((singularSubdivisionMap R X (n + 1) ≫ ((_root_.SSet.chainComplex (TopCat.toSSet.obj X) R)).d (n + 1) n)) =
+      ((((_root_.SSet.chainComplex (TopCat.toSSet.obj X) R)).d (n + 1) n ≫ singularSubdivisionMap R X n)) := by
   apply SSet.chainComplex_hom_ext
   intro σ
   rw [← Category.assoc, ι_singularSubdivisionMap, Category.assoc,
@@ -2269,12 +2269,12 @@ theorem singularSubdivision_f (n : ℕ) :
 
 
 def singularSubdivisionHomotopyMap (n : ℕ) : ((_root_.SSet.chainComplex (TopCat.toSSet.obj X) R)).X n ⟶ ((_root_.SSet.chainComplex (TopCat.toSSet.obj X) R)).X (n + 1) :=
-  Sigma.desc (fun σ : TopCat.toSSet.obj X _⦋n⦌ ↦ (CategoryTheory.CategoryStruct.comp (barycentricSimplexHomotopyChain R n) ((SSet.chainComplexMap (TopCat.toSSet.map (singularSimplexMap X σ)) R).f (n + 1))))
+  Sigma.desc (fun σ : TopCat.toSSet.obj X _⦋n⦌ ↦ ((barycentricSimplexHomotopyChain R n ≫ (SSet.chainComplexMap (TopCat.toSSet.map (singularSimplexMap X σ)) R).f (n + 1))))
 
 
 theorem ι_singularSubdivisionHomotopyMap {n : ℕ} (σ : TopCat.toSSet.obj X _⦋n⦌) :
-    (CategoryTheory.CategoryStruct.comp ((TopCat.toSSet.obj X).ιChainComplex σ) (singularSubdivisionHomotopyMap R X n)) =
-      (CategoryTheory.CategoryStruct.comp (barycentricSimplexHomotopyChain R n) ((SSet.chainComplexMap (TopCat.toSSet.map (singularSimplexMap X σ)) R).f (n + 1))) :=
+    (((TopCat.toSSet.obj X).ιChainComplex σ ≫ singularSubdivisionHomotopyMap R X n)) =
+      ((barycentricSimplexHomotopyChain R n ≫ (SSet.chainComplexMap (TopCat.toSSet.map (singularSimplexMap X σ)) R).f (n + 1))) :=
   Sigma.ι_desc _ _
 
 
@@ -2288,8 +2288,8 @@ theorem singularSubdivisionHomotopyMap_zero : singularSubdivisionHomotopyMap R X
 
 theorem singularSubdivisionHomotopyMap_comm (n : ℕ) :
     singularSubdivisionMap R X (n + 1) - 𝟙 _ =
-      (CategoryTheory.CategoryStruct.comp (((_root_.SSet.chainComplex (TopCat.toSSet.obj X) R)).d (n + 1) n) (singularSubdivisionHomotopyMap R X n)) +
-        (CategoryTheory.CategoryStruct.comp (singularSubdivisionHomotopyMap R X (n + 1)) (((_root_.SSet.chainComplex (TopCat.toSSet.obj X) R)).d (n + 2) (n + 1))) := by
+      ((((_root_.SSet.chainComplex (TopCat.toSSet.obj X) R)).d (n + 1) n ≫ singularSubdivisionHomotopyMap R X n)) +
+        ((singularSubdivisionHomotopyMap R X (n + 1) ≫ ((_root_.SSet.chainComplex (TopCat.toSSet.obj X) R)).d (n + 2) (n + 1))) := by
   apply SSet.chainComplex_hom_ext
   intro σ
   rw [Preadditive.comp_sub, ι_singularSubdivisionMap, Category.comp_id,
@@ -2312,7 +2312,7 @@ theorem singularSubdivisionHomotopyMap_comm (n : ℕ) :
 
 def singularSubdivisionHomotopy : Homotopy (singularSubdivision R X) (𝟙 ((_root_.SSet.chainComplex (TopCat.toSSet.obj X) R))) where
   hom i j := if h : i + 1 = j then
-    (CategoryTheory.CategoryStruct.comp (singularSubdivisionHomotopyMap R X i) (eqToHom (congrArg ((_root_.SSet.chainComplex (TopCat.toSSet.obj X) R)).X h))) else 0
+    ((singularSubdivisionHomotopyMap R X i ≫ eqToHom (congrArg ((_root_.SSet.chainComplex (TopCat.toSSet.obj X) R)).X h))) else 0
   zero i j hij := by
     change ¬ i + 1 = j at hij
     exact dif_neg hij
@@ -2335,7 +2335,7 @@ theorem singularSubdivisionHomotopy_hom (n : ℕ) :
     (singularSubdivisionHomotopy R X).hom n (n + 1) =
       singularSubdivisionHomotopyMap R X n := by
   change (if h : n + 1 = n + 1 then
-    (CategoryTheory.CategoryStruct.comp (singularSubdivisionHomotopyMap R X n) (eqToHom (congrArg ((_root_.SSet.chainComplex (TopCat.toSSet.obj X) R)).X h))) else 0) = _
+    ((singularSubdivisionHomotopyMap R X n ≫ eqToHom (congrArg ((_root_.SSet.chainComplex (TopCat.toSSet.obj X) R)).X h))) else 0) = _
   rw [dif_pos rfl, eqToHom_refl, Category.comp_id]
 
 variable {Y : TopCat.{u}} (f : X ⟶ Y)
@@ -2343,20 +2343,20 @@ variable {Y : TopCat.{u}} (f : X ⟶ Y)
 
 theorem singularSimplexMap_naturality {n : ℕ} (σ : TopCat.toSSet.obj X _⦋n⦌) :
     singularSimplexMap Y ((TopCat.toSSet.map f).app (op ⦋n⦌) σ) =
-      (CategoryTheory.CategoryStruct.comp (singularSimplexMap X σ) (f)) := rfl
+      ((singularSimplexMap X σ ≫ f)) := rfl
 
 private theorem pushforward_postcomp {n : ℕ} (σ : TopCat.toSSet.obj X _⦋n⦌) :
-    (CategoryTheory.CategoryStruct.comp (SSet.chainComplexMap (TopCat.toSSet.map (singularSimplexMap X σ)) R) (SSet.chainComplexMap (TopCat.toSSet.map f) R)) =
+    ((SSet.chainComplexMap (TopCat.toSSet.map (singularSimplexMap X σ)) R ≫ SSet.chainComplexMap (TopCat.toSSet.map f) R)) =
       SSet.chainComplexMap (TopCat.toSSet.map
         (singularSimplexMap Y ((TopCat.toSSet.map f).app (op ⦋n⦌) σ))) R := by
-  change (CategoryTheory.CategoryStruct.comp (((SSet.chainComplexFunctor _).obj R).map _) (((SSet.chainComplexFunctor _).obj R).map _)) =
+  change ((((SSet.chainComplexFunctor _).obj R).map _ ≫ ((SSet.chainComplexFunctor _).obj R).map _)) =
     ((SSet.chainComplexFunctor _).obj R).map _
   rw [← Functor.map_comp, ← TopCat.toSSet.map_comp, singularSimplexMap_naturality]
 
 
 theorem singularSubdivisionMap_naturality (n : ℕ) :
-    (CategoryTheory.CategoryStruct.comp (singularSubdivisionMap R X n) ((SSet.chainComplexMap (TopCat.toSSet.map f) R).f n)) =
-      (CategoryTheory.CategoryStruct.comp ((SSet.chainComplexMap (TopCat.toSSet.map f) R).f n) (singularSubdivisionMap R Y n)) := by
+    ((singularSubdivisionMap R X n ≫ (SSet.chainComplexMap (TopCat.toSSet.map f) R).f n)) =
+      (((SSet.chainComplexMap (TopCat.toSSet.map f) R).f n ≫ singularSubdivisionMap R Y n)) := by
   apply SSet.chainComplex_hom_ext
   intro σ
   rw [← Category.assoc, ι_singularSubdivisionMap, Category.assoc]
@@ -2368,16 +2368,16 @@ theorem singularSubdivisionMap_naturality (n : ℕ) :
 
 
 theorem singularSubdivision_naturality :
-    (CategoryTheory.CategoryStruct.comp (singularSubdivision R X) (SSet.chainComplexMap (TopCat.toSSet.map f) R)) =
-      (CategoryTheory.CategoryStruct.comp (SSet.chainComplexMap (TopCat.toSSet.map f) R) (singularSubdivision R Y)) := by
+    ((singularSubdivision R X ≫ SSet.chainComplexMap (TopCat.toSSet.map f) R)) =
+      ((SSet.chainComplexMap (TopCat.toSSet.map f) R ≫ singularSubdivision R Y)) := by
   apply HomologicalComplex.hom_f_injective
   funext n
   exact singularSubdivisionMap_naturality R X f n
 
 
 theorem singularSubdivisionHomotopyMap_naturality (n : ℕ) :
-    (CategoryTheory.CategoryStruct.comp (singularSubdivisionHomotopyMap R X n) ((SSet.chainComplexMap (TopCat.toSSet.map f) R).f (n + 1))) =
-      (CategoryTheory.CategoryStruct.comp ((SSet.chainComplexMap (TopCat.toSSet.map f) R).f n) (singularSubdivisionHomotopyMap R Y n)) := by
+    ((singularSubdivisionHomotopyMap R X n ≫ (SSet.chainComplexMap (TopCat.toSSet.map f) R).f (n + 1))) =
+      (((SSet.chainComplexMap (TopCat.toSSet.map f) R).f n ≫ singularSubdivisionHomotopyMap R Y n)) := by
   apply SSet.chainComplex_hom_ext
   intro σ
   rw [← Category.assoc, ι_singularSubdivisionHomotopyMap, Category.assoc]
@@ -2420,33 +2420,33 @@ def smallSingularSimplexPushforward {n : ℕ} (σ : ((smallSingularSimplices X U
 
 @[simp]
 theorem smallSingularSimplexPushforward_ι {n : ℕ} (σ : ((smallSingularSimplices X U) : SSet) _⦋n⦌) :
-    (CategoryTheory.CategoryStruct.comp (smallSingularSimplexPushforward X U σ) (((smallSingularSimplices X U)).ι)) =
+    ((smallSingularSimplexPushforward X U σ ≫ ((smallSingularSimplices X U)).ι)) =
       TopCat.toSSet.map (singularSimplexMap X σ.val) := rfl
 
 variable {k : Type u} [Ring k] (R : ModuleCat.{u} k)
 
 
 private theorem smallPushforward_inclusion {n : ℕ} (σ : ((smallSingularSimplices X U) : SSet) _⦋n⦌) :
-    (CategoryTheory.CategoryStruct.comp (SSet.chainComplexMap (smallSingularSimplexPushforward X U σ) R) (((_root_.SSet.chainComplexMap (SSet.Subcomplex.ι ((smallSingularSimplices X U))) R)))) =
+    ((SSet.chainComplexMap (smallSingularSimplexPushforward X U σ) R ≫ ((_root_.SSet.chainComplexMap (SSet.Subcomplex.ι ((smallSingularSimplices X U))) R)))) =
       SSet.chainComplexMap (TopCat.toSSet.map (singularSimplexMap X σ.val)) R := by
-  change (CategoryTheory.CategoryStruct.comp (((SSet.chainComplexFunctor _).obj R).map _) (((SSet.chainComplexFunctor _).obj R).map _)) =
+  change ((((SSet.chainComplexFunctor _).obj R).map _ ≫ ((SSet.chainComplexFunctor _).obj R).map _)) =
     ((SSet.chainComplexFunctor _).obj R).map _
   rw [← Functor.map_comp, smallSingularSimplexPushforward_ι]
 
 
 def smallSingularSubdivisionMap (n : ℕ) : ((_root_.SSet.chainComplex ((smallSingularSimplices X U) : SSet) R)).X n ⟶ ((_root_.SSet.chainComplex ((smallSingularSimplices X U) : SSet) R)).X n :=
-  Sigma.desc (fun σ : ((smallSingularSimplices X U) : SSet) _⦋n⦌ ↦ (CategoryTheory.CategoryStruct.comp (barycentricSimplexChain R n) ((SSet.chainComplexMap (smallSingularSimplexPushforward X U σ) R).f n)))
+  Sigma.desc (fun σ : ((smallSingularSimplices X U) : SSet) _⦋n⦌ ↦ ((barycentricSimplexChain R n ≫ (SSet.chainComplexMap (smallSingularSimplexPushforward X U σ) R).f n)))
 
 
 theorem ι_smallSingularSubdivisionMap {n : ℕ} (σ : ((smallSingularSimplices X U) : SSet) _⦋n⦌) :
-    (CategoryTheory.CategoryStruct.comp (((smallSingularSimplices X U) : SSet).ιChainComplex σ) (smallSingularSubdivisionMap X U R n)) =
-      (CategoryTheory.CategoryStruct.comp (barycentricSimplexChain R n) ((SSet.chainComplexMap (smallSingularSimplexPushforward X U σ) R).f n)) :=
+    ((((smallSingularSimplices X U) : SSet).ιChainComplex σ ≫ smallSingularSubdivisionMap X U R n)) =
+      ((barycentricSimplexChain R n ≫ (SSet.chainComplexMap (smallSingularSimplexPushforward X U σ) R).f n)) :=
   Sigma.ι_desc _ _
 
 
 theorem smallSingularSubdivisionMap_inclusion (n : ℕ) :
-    (CategoryTheory.CategoryStruct.comp (smallSingularSubdivisionMap X U R n) (((_root_.SSet.chainComplexMap (SSet.Subcomplex.ι ((smallSingularSimplices X U))) R)).f n)) =
-      (CategoryTheory.CategoryStruct.comp (((_root_.SSet.chainComplexMap (SSet.Subcomplex.ι ((smallSingularSimplices X U))) R)).f n) (singularSubdivisionMap R X n)) := by
+    ((smallSingularSubdivisionMap X U R n ≫ ((_root_.SSet.chainComplexMap (SSet.Subcomplex.ι ((smallSingularSimplices X U))) R)).f n)) =
+      ((((_root_.SSet.chainComplexMap (SSet.Subcomplex.ι ((smallSingularSimplices X U))) R)).f n ≫ singularSubdivisionMap R X n)) := by
   apply SSet.chainComplex_hom_ext
   intro σ
   rw [← Category.assoc, ι_smallSingularSubdivisionMap, Category.assoc,
@@ -2459,18 +2459,18 @@ theorem smallSingularSubdivisionMap_inclusion (n : ℕ) :
 
 
 def smallSingularSubdivisionHomotopyMap (n : ℕ) : ((_root_.SSet.chainComplex ((smallSingularSimplices X U) : SSet) R)).X n ⟶ ((_root_.SSet.chainComplex ((smallSingularSimplices X U) : SSet) R)).X (n + 1) :=
-  Sigma.desc (fun σ : ((smallSingularSimplices X U) : SSet) _⦋n⦌ ↦ (CategoryTheory.CategoryStruct.comp (barycentricSimplexHomotopyChain R n) ((SSet.chainComplexMap (smallSingularSimplexPushforward X U σ) R).f (n + 1))))
+  Sigma.desc (fun σ : ((smallSingularSimplices X U) : SSet) _⦋n⦌ ↦ ((barycentricSimplexHomotopyChain R n ≫ (SSet.chainComplexMap (smallSingularSimplexPushforward X U σ) R).f (n + 1))))
 
 
 theorem ι_smallSingularSubdivisionHomotopyMap {n : ℕ} (σ : ((smallSingularSimplices X U) : SSet) _⦋n⦌) :
-    (CategoryTheory.CategoryStruct.comp (((smallSingularSimplices X U) : SSet).ιChainComplex σ) (smallSingularSubdivisionHomotopyMap X U R n)) =
-      (CategoryTheory.CategoryStruct.comp (barycentricSimplexHomotopyChain R n) ((SSet.chainComplexMap (smallSingularSimplexPushforward X U σ) R).f (n + 1))) :=
+    ((((smallSingularSimplices X U) : SSet).ιChainComplex σ ≫ smallSingularSubdivisionHomotopyMap X U R n)) =
+      ((barycentricSimplexHomotopyChain R n ≫ (SSet.chainComplexMap (smallSingularSimplexPushforward X U σ) R).f (n + 1))) :=
   Sigma.ι_desc _ _
 
 
 theorem smallSingularSubdivisionHomotopyMap_inclusion (n : ℕ) :
-    (CategoryTheory.CategoryStruct.comp (smallSingularSubdivisionHomotopyMap X U R n) (((_root_.SSet.chainComplexMap (SSet.Subcomplex.ι ((smallSingularSimplices X U))) R)).f (n + 1))) =
-      (CategoryTheory.CategoryStruct.comp (((_root_.SSet.chainComplexMap (SSet.Subcomplex.ι ((smallSingularSimplices X U))) R)).f n) (singularSubdivisionHomotopyMap R X n)) := by
+    ((smallSingularSubdivisionHomotopyMap X U R n ≫ ((_root_.SSet.chainComplexMap (SSet.Subcomplex.ι ((smallSingularSimplices X U))) R)).f (n + 1))) =
+      ((((_root_.SSet.chainComplexMap (SSet.Subcomplex.ι ((smallSingularSimplices X U))) R)).f n ≫ singularSubdivisionHomotopyMap R X n)) := by
   apply SSet.chainComplex_hom_ext
   intro σ
   rw [← Category.assoc, ι_smallSingularSubdivisionHomotopyMap, Category.assoc,
@@ -2482,8 +2482,8 @@ theorem smallSingularSubdivisionHomotopyMap_inclusion (n : ℕ) :
   rfl
 
 private theorem smallSingularSubdivision_comm (n : ℕ) :
-    (CategoryTheory.CategoryStruct.comp (smallSingularSubdivisionMap X U R (n + 1)) (((_root_.SSet.chainComplex ((smallSingularSimplices X U) : SSet) R)).d (n + 1) n)) =
-      (CategoryTheory.CategoryStruct.comp (((_root_.SSet.chainComplex ((smallSingularSimplices X U) : SSet) R)).d (n + 1) n) (smallSingularSubdivisionMap X U R n)) := by
+    ((smallSingularSubdivisionMap X U R (n + 1) ≫ ((_root_.SSet.chainComplex ((smallSingularSimplices X U) : SSet) R)).d (n + 1) n)) =
+      ((((_root_.SSet.chainComplex ((smallSingularSimplices X U) : SSet) R)).d (n + 1) n ≫ smallSingularSubdivisionMap X U R n)) := by
   have : Mono (((_root_.SSet.chainComplexMap (SSet.Subcomplex.ι ((smallSingularSimplices X U))) R)).f n) := mono_smallChainMap_f X U R n
   apply (cancel_mono (((_root_.SSet.chainComplexMap (SSet.Subcomplex.ι ((smallSingularSimplices X U))) R)).f n)).mp
   simp only [Category.assoc]
@@ -2507,19 +2507,19 @@ theorem smallSingularSubdivision_f (n : ℕ) :
 
 
 theorem smallSingularSubdivision_inclusion :
-    (CategoryTheory.CategoryStruct.comp (smallSingularSubdivision X U R) (((_root_.SSet.chainComplexMap (SSet.Subcomplex.ι ((smallSingularSimplices X U))) R)))) = (CategoryTheory.CategoryStruct.comp (((_root_.SSet.chainComplexMap (SSet.Subcomplex.ι ((smallSingularSimplices X U))) R))) (singularSubdivision R X)) := by
+    ((smallSingularSubdivision X U R ≫ ((_root_.SSet.chainComplexMap (SSet.Subcomplex.ι ((smallSingularSimplices X U))) R)))) = ((((_root_.SSet.chainComplexMap (SSet.Subcomplex.ι ((smallSingularSimplices X U))) R)) ≫ singularSubdivision R X)) := by
   apply HomologicalComplex.hom_f_injective
   funext n
   exact smallSingularSubdivisionMap_inclusion X U R n
 
 private theorem smallSingularSubdivisionHomotopy_comm (n : ℕ) :
     smallSingularSubdivisionMap X U R (n + 1) - 𝟙 _ =
-      (CategoryTheory.CategoryStruct.comp (((_root_.SSet.chainComplex ((smallSingularSimplices X U) : SSet) R)).d (n + 1) n) (smallSingularSubdivisionHomotopyMap X U R n)) +
-        (CategoryTheory.CategoryStruct.comp (smallSingularSubdivisionHomotopyMap X U R (n + 1)) (((_root_.SSet.chainComplex ((smallSingularSimplices X U) : SSet) R)).d (n + 2) (n + 1))) := by
+      ((((_root_.SSet.chainComplex ((smallSingularSimplices X U) : SSet) R)).d (n + 1) n ≫ smallSingularSubdivisionHomotopyMap X U R n)) +
+        ((smallSingularSubdivisionHomotopyMap X U R (n + 1) ≫ ((_root_.SSet.chainComplex ((smallSingularSimplices X U) : SSet) R)).d (n + 2) (n + 1))) := by
   have : Mono (((_root_.SSet.chainComplexMap (SSet.Subcomplex.ι ((smallSingularSimplices X U))) R)).f (n + 1)) := mono_smallChainMap_f X U R (n + 1)
   apply (cancel_mono (((_root_.SSet.chainComplexMap (SSet.Subcomplex.ι ((smallSingularSimplices X U))) R)).f (n + 1))).mp
   calc
-    _ = (CategoryTheory.CategoryStruct.comp (((_root_.SSet.chainComplexMap (SSet.Subcomplex.ι ((smallSingularSimplices X U))) R)).f (n + 1)) ((singularSubdivisionMap R X (n + 1) - 𝟙 _))) := by
+    _ = ((((_root_.SSet.chainComplexMap (SSet.Subcomplex.ι ((smallSingularSimplices X U))) R)).f (n + 1) ≫ (singularSubdivisionMap R X (n + 1) - 𝟙 _))) := by
       simp only [Preadditive.sub_comp, Preadditive.comp_sub, Category.id_comp,
         Category.comp_id, smallSingularSubdivisionMap_inclusion]
     _ = _ := by
@@ -2551,7 +2551,7 @@ theorem smallSingularSubdivisionHomotopyMap_zero :
 
 def smallSingularSubdivisionHomotopy : Homotopy (smallSingularSubdivision X U R) (𝟙 ((_root_.SSet.chainComplex ((smallSingularSimplices X U) : SSet) R))) where
   hom i j := if h : i + 1 = j then
-    (CategoryTheory.CategoryStruct.comp (smallSingularSubdivisionHomotopyMap X U R i) (eqToHom (congrArg ((_root_.SSet.chainComplex ((smallSingularSimplices X U) : SSet) R)).X h))) else 0
+    ((smallSingularSubdivisionHomotopyMap X U R i ≫ eqToHom (congrArg ((_root_.SSet.chainComplex ((smallSingularSimplices X U) : SSet) R)).X h))) else 0
   zero i j hij := by
     change ¬ i + 1 = j at hij
     exact dif_neg hij
@@ -2574,7 +2574,7 @@ theorem smallSingularSubdivisionHomotopy_hom (n : ℕ) :
     (smallSingularSubdivisionHomotopy X U R).hom n (n + 1) =
       smallSingularSubdivisionHomotopyMap X U R n := by
   change (if h : n + 1 = n + 1 then
-    (CategoryTheory.CategoryStruct.comp (smallSingularSubdivisionHomotopyMap X U R n) (eqToHom (congrArg ((_root_.SSet.chainComplex ((smallSingularSimplices X U) : SSet) R)).X h))) else 0) = _
+    ((smallSingularSubdivisionHomotopyMap X U R n ≫ eqToHom (congrArg ((_root_.SSet.chainComplex ((smallSingularSimplices X U) : SSet) R)).X h))) else 0) = _
   rw [dif_pos rfl, eqToHom_refl, Category.comp_id]
 
 end DifferentialGeometry.Homology
@@ -2625,17 +2625,17 @@ private def coordinateChainIso (n : ℕ) :=
       singularSubspaceIso (TopCat.of (ULift.{u} (Fin (n + 1) → ℝ))) (coordinateRegion n))
 
 private theorem coordinateChainIso_inclusion (n : ℕ) :
-    (CategoryTheory.CategoryStruct.comp ((coordinateChainIso R n).hom) (SSet.chainComplexMap
+    (((coordinateChainIso R n).hom ≫ SSet.chainComplexMap
         (smallSingularSimplices (TopCat.of (ULift.{u} (Fin (n + 1) → ℝ)))
           (fun _ : Unit ↦ coordinateRegion n)).ι R)) =
       SSet.chainComplexMap (TopCat.toSSet.map (simplexCoordinateEmbedding n)) R := by
-  change (CategoryTheory.CategoryStruct.comp (((SSet.chainComplexFunctor _).obj R).map _) (((SSet.chainComplexFunctor _).obj R).map _)) =
+  change ((((SSet.chainComplexFunctor _).obj R).map _ ≫ ((SSet.chainComplexFunctor _).obj R).map _)) =
     ((SSet.chainComplexFunctor _).obj R).map _
   rw [← Functor.map_comp]
   rfl
 
 private theorem coordinateChainIso_inv_inclusion (n : ℕ) :
-    (CategoryTheory.CategoryStruct.comp ((coordinateChainIso R n).inv) (SSet.chainComplexMap (TopCat.toSSet.map (simplexCoordinateEmbedding n)) R)) =
+    (((coordinateChainIso R n).inv ≫ SSet.chainComplexMap (TopCat.toSSet.map (simplexCoordinateEmbedding n)) R)) =
       SSet.chainComplexMap
         (smallSingularSimplices (TopCat.of (ULift.{u} (Fin (n + 1) → ℝ)))
           (fun _ : Unit ↦ coordinateRegion n)).ι R := by
@@ -2655,9 +2655,9 @@ theorem mono_simplexCoordinateEmbedding_chainMap_f (n d : ℕ) :
 
 
 theorem simplexSubdivision_coordinateEmbedding (n : ℕ) :
-    (CategoryTheory.CategoryStruct.comp (simplexSubdivision R n) (SSet.chainComplexMap (TopCat.toSSet.map (simplexCoordinateEmbedding n)) R)) =
-      (CategoryTheory.CategoryStruct.comp (SSet.chainComplexMap (TopCat.toSSet.map (simplexCoordinateEmbedding n)) R) (affineSubdivision R)) := by
-  change (CategoryTheory.CategoryStruct.comp (((CategoryTheory.CategoryStruct.comp ((coordinateChainIso R n).hom) ((CategoryTheory.CategoryStruct.comp (smallAffineSubdivision (convex_coordinateRegion n) R) ((coordinateChainIso R n).inv)))))) (SSet.chainComplexMap (TopCat.toSSet.map (simplexCoordinateEmbedding n)) R)) = _
+    ((simplexSubdivision R n ≫ SSet.chainComplexMap (TopCat.toSSet.map (simplexCoordinateEmbedding n)) R)) =
+      ((SSet.chainComplexMap (TopCat.toSSet.map (simplexCoordinateEmbedding n)) R ≫ affineSubdivision R)) := by
+  change ((((((coordinateChainIso R n).hom ≫ ((smallAffineSubdivision (convex_coordinateRegion n) R ≫ (coordinateChainIso R n).inv))))) ≫ SSet.chainComplexMap (TopCat.toSSet.map (simplexCoordinateEmbedding n)) R)) = _
   simp only [Category.assoc]
   rw [coordinateChainIso_inv_inclusion]
   rw [smallAffineSubdivision_inclusion]
@@ -2687,9 +2687,9 @@ theorem singularSimplexMap_coordinateVertices (n : ℕ) :
 
 
 theorem barycentricSimplexChain_coordinateEmbedding (n : ℕ) :
-    (CategoryTheory.CategoryStruct.comp (barycentricSimplexChain R n) ((SSet.chainComplexMap (TopCat.toSSet.map (simplexCoordinateEmbedding n)) R).f n)) =
-      (CategoryTheory.CategoryStruct.comp ((TopCat.toSSet.obj (TopCat.of (ULift.{u} (Fin (n + 1) → ℝ)))).ιChainComplex
-        (affineSingularSimplex (fun i ↦ ULift.up (stdSimplex.vertex (S := ℝ) i).val))) (affineSubdivisionMap R n)) := by
+    ((barycentricSimplexChain R n ≫ (SSet.chainComplexMap (TopCat.toSSet.map (simplexCoordinateEmbedding n)) R).f n)) =
+      (((TopCat.toSSet.obj (TopCat.of (ULift.{u} (Fin (n + 1) → ℝ)))).ιChainComplex
+        (affineSingularSimplex (fun i ↦ ULift.up (stdSimplex.vertex (S := ℝ) i).val)) ≫ affineSubdivisionMap R n)) := by
   have h := HomologicalComplex.congr_hom (simplexSubdivision_coordinateEmbedding R n) n
   simp only [HomologicalComplex.comp_f, affineSubdivision_f] at h
   rw [barycentricSimplexChain, Category.assoc, h, ← Category.assoc]
@@ -2718,21 +2718,21 @@ theorem vertexCoordinateMap_vertex {n : ℕ} (v : Fin (n + 1) → E) (i : Fin (n
 
 
 theorem simplexCoordinateEmbedding_vertexCoordinateMap {n : ℕ} (v : Fin (n + 1) → E) :
-    (CategoryTheory.CategoryStruct.comp (simplexCoordinateEmbedding n) (TopCat.ofHom (⟨vertexCoordinateMap v,
+    ((simplexCoordinateEmbedding n ≫ TopCat.ofHom (⟨vertexCoordinateMap v,
         (vertexCoordinateMap v).continuous⟩ : C(ULift.{u} (Fin (n + 1) → ℝ), E)))) =
       singularSimplexMap (TopCat.of E) (affineSingularSimplex v) := rfl
 
 
 theorem singularSubdivisionMap_affine {n : ℕ} (v : Fin (n + 1) → E) :
-    (CategoryTheory.CategoryStruct.comp ((TopCat.toSSet.obj (TopCat.of E)).ιChainComplex (affineSingularSimplex v)) (singularSubdivisionMap R (TopCat.of E) n)) =
-      (CategoryTheory.CategoryStruct.comp ((TopCat.toSSet.obj (TopCat.of E)).ιChainComplex (affineSingularSimplex v)) (affineSubdivisionMap R n)) := by
+    (((TopCat.toSSet.obj (TopCat.of E)).ιChainComplex (affineSingularSimplex v) ≫ singularSubdivisionMap R (TopCat.of E) n)) =
+      (((TopCat.toSSet.obj (TopCat.of E)).ιChainComplex (affineSingularSimplex v) ≫ affineSubdivisionMap R n)) := by
   let F := SSet.chainComplexMap (TopCat.toSSet.map
     (TopCat.ofHom (⟨vertexCoordinateMap v, (vertexCoordinateMap v).continuous⟩ :
       C(ULift.{u} (Fin (n + 1) → ℝ), E)))) R
-  have hF : (CategoryTheory.CategoryStruct.comp (SSet.chainComplexMap (TopCat.toSSet.map (simplexCoordinateEmbedding n)) R) (F)) =
+  have hF : ((SSet.chainComplexMap (TopCat.toSSet.map (simplexCoordinateEmbedding n)) R ≫ F)) =
       SSet.chainComplexMap (TopCat.toSSet.map
         (singularSimplexMap (TopCat.of E) (affineSingularSimplex v))) R := by
-    change (CategoryTheory.CategoryStruct.comp (((SSet.chainComplexFunctor _).obj R).map _) (((SSet.chainComplexFunctor _).obj R).map _)) =
+    change ((((SSet.chainComplexFunctor _).obj R).map _ ≫ ((SSet.chainComplexFunctor _).obj R).map _)) =
       ((SSet.chainComplexFunctor _).obj R).map _
     rw [← Functor.map_comp, ← TopCat.toSSet.map_comp,
       simplexCoordinateEmbedding_vertexCoordinateMap]
@@ -2740,10 +2740,10 @@ theorem singularSubdivisionMap_affine {n : ℕ} (v : Fin (n + 1) → E) :
   simp only [HomologicalComplex.comp_f] at hf
   rw [ι_singularSubdivisionMap, ← hf, ← Category.assoc,
     barycentricSimplexChain_coordinateEmbedding, Category.assoc]
-  have hn : (CategoryTheory.CategoryStruct.comp (affineSubdivisionMap R n) (F.f n)) = (CategoryTheory.CategoryStruct.comp (F.f n) (affineSubdivisionMap R n)) :=
+  have hn : ((affineSubdivisionMap R n ≫ F.f n)) = ((F.f n ≫ affineSubdivisionMap R n)) :=
     affineSubdivisionMap_naturality_linear (vertexCoordinateMap v) R n
   rw [hn, ← Category.assoc]
-  change (CategoryTheory.CategoryStruct.comp (((CategoryTheory.CategoryStruct.comp (_) ((SSet.chainComplexMap _ R).f n)))) (_)) = _
+  change (((((_ ≫ (SSet.chainComplexMap _ R).f n))) ≫ _)) = _
   rw [SSet.ι_chainComplexMap_f, map_affineSingularSimplex_linear]
   have hv : vertexCoordinateMap v ∘
       (fun i ↦ ULift.up (stdSimplex.vertex (S := ℝ) i).val) = v := by
@@ -2819,7 +2819,7 @@ variable {k : Type u} [Ring k] (R : ModuleCat.{u} k)
 
 
 theorem affineSubdivisionMap_pieces (n : ℕ) (v : Fin (n + 1) → E) :
-    (CategoryTheory.CategoryStruct.comp ((TopCat.toSSet.obj (TopCat.of E)).ιChainComplex (affineSingularSimplex v)) (affineSubdivisionMap R n)) =
+    (((TopCat.toSSet.obj (TopCat.of E)).ιChainComplex (affineSingularSimplex v) ≫ affineSubdivisionMap R n)) =
       ∑ p : BarycentricFlag n, barycentricFlagSign n p •
         (TopCat.toSSet.obj (TopCat.of E)).ιChainComplex
           (affineSingularSimplex (barycentricPieceVertices n v p)) := by
@@ -3178,8 +3178,8 @@ variable {k : Type u} [Ring k] (R : ModuleCat.{u} k)
 
 
 theorem singularSubdivision_pow_naturality {X Y : TopCat.{u}} (f : X ⟶ Y) (m : ℕ) :
-    (CategoryTheory.CategoryStruct.comp ((End.of (singularSubdivision R X) ^ m)) (SSet.chainComplexMap (TopCat.toSSet.map f) R)) =
-      (CategoryTheory.CategoryStruct.comp (SSet.chainComplexMap (TopCat.toSSet.map f) R) ((End.of (singularSubdivision R Y) ^ m))) := by
+    (((End.of (singularSubdivision R X) ^ m) ≫ SSet.chainComplexMap (TopCat.toSSet.map f) R)) =
+      ((SSet.chainComplexMap (TopCat.toSSet.map f) R ≫ (End.of (singularSubdivision R Y) ^ m))) := by
   induction m with
   | zero => simp only [pow_zero, End.one_def, Category.id_comp, Category.comp_id]
   | succ m hm =>
@@ -3219,9 +3219,9 @@ private theorem affineMeshSubmodule_le_coordinate_map {n : ℕ}
       ((TopCat.toSSet.obj (SimplexCategory.toTop.obj ⦋n⦌)).ιChainComplex (R := R) τ r) ∈
         LinearMap.range ((smallChainMap X U R).f n).hom
     refine ⟨(smallSingularSimplices X U : SSet).ιChainComplex (R := R) τsmall r, ?_⟩
-    have he : (CategoryTheory.CategoryStruct.comp ((smallSingularSimplices X U : SSet).ιChainComplex
-        τsmall) ((smallChainMap X U R).f n)) =
-        (CategoryTheory.CategoryStruct.comp ((TopCat.toSSet.obj (SimplexCategory.toTop.obj ⦋n⦌)).ιChainComplex τ) ((SSet.chainComplexMap (TopCat.toSSet.map (singularSimplexMap X σ)) R).f n)) := by
+    have he : (((smallSingularSimplices X U : SSet).ιChainComplex
+        τsmall ≫ (smallChainMap X U R).f n)) =
+        (((TopCat.toSSet.obj (SimplexCategory.toTop.obj ⦋n⦌)).ιChainComplex τ ≫ (SSet.chainComplexMap (TopCat.toSSet.map (singularSimplexMap X σ)) R).f n)) := by
       rw [ι_smallChainMap_f, SSet.ι_chainComplexMap_f]
     exact congrArg (fun q ↦ ModuleCat.Hom.hom q r) he
   · have he := SSet.ι_chainComplexMap_f _ _
@@ -3255,10 +3255,10 @@ theorem exists_small_subdivision_power_generator
   let F := SSet.chainComplexMap (TopCat.toSSet.map (singularSimplexMap X σ)) R
   let c := (End.of (singularSubdivision R (SimplexCategory.toTop.obj ⦋n⦌)) ^ m).f n
     (fundamentalSimplexChain R n r)
-  have hJfund : (CategoryTheory.CategoryStruct.comp (fundamentalSimplexChain R n) (J.f n)) =
+  have hJfund : ((fundamentalSimplexChain R n ≫ J.f n)) =
       (TopCat.toSSet.obj (TopCat.of (ULift.{u} (Fin (n + 1) → ℝ)))).ιChainComplex
         (R := R) (affineSingularSimplex v₀) := by
-    change (CategoryTheory.CategoryStruct.comp (fundamentalSimplexChain R n) ((SSet.chainComplexMap (TopCat.toSSet.map (simplexCoordinateEmbedding n)) R).f n)) = _
+    change ((fundamentalSimplexChain R n ≫ (SSet.chainComplexMap (TopCat.toSSet.map (simplexCoordinateEmbedding n)) R).f n)) = _
     rw [← singularSimplexMap_coordinateVertices, fundamentalSimplexChain_pushforward]
   have hJc : J.f n c =
       (End.of (singularSubdivision R (TopCat.of (ULift.{u} (Fin (n + 1) → ℝ)))) ^ m).f n
@@ -3475,7 +3475,7 @@ abbrev pushoutShortComplex : ShortComplex C :=
 def pushoutSumIsCokernel :
     IsColimit (CokernelCofork.ofπ (pushoutShortComplex sq).g (pushoutShortComplex sq).zero) :=
   Cofork.IsColimit.mk _
-    (fun c => sq.desc ((CategoryTheory.CategoryStruct.comp (biprod.inl) (Cofork.π c))) ((CategoryTheory.CategoryStruct.comp (biprod.inr) (Cofork.π c))) <|
+    (fun c => sq.desc (((biprod.inl ≫ Cofork.π c))) (((biprod.inr ≫ Cofork.π c))) <|
       sub_eq_zero.1 <| by
         rw [← Category.assoc, ← Category.assoc, ← Preadditive.sub_comp,
           sub_eq_add_neg, ← Preadditive.neg_comp, ← biprod.lift_eq, Cofork.condition c,
@@ -3491,7 +3491,7 @@ def pushoutSumIsCokernel :
 theorem pushoutShortExact [Mono f] : (pushoutShortComplex sq).ShortExact where
   exact := ShortComplex.exact_of_g_is_cokernel _ (pushoutSumIsCokernel sq)
   mono_f := by
-    exact mono_of_mono_fac (show (CategoryTheory.CategoryStruct.comp ((pushoutShortComplex sq).f) (biprod.fst)) = f from biprod.lift_fst _ _)
+    exact mono_of_mono_fac (show (((pushoutShortComplex sq).f ≫ biprod.fst)) = f from biprod.lift_fst _ _)
   epi_g := epi_of_isColimit_cofork (pushoutSumIsCokernel sq)
 
 end DifferentialGeometry.ShortComplex
@@ -3543,10 +3543,10 @@ def unionRelativeChainIso :
 
 @[simp]
 theorem unionRelativeChainIso_projection :
-    (CategoryTheory.CategoryStruct.comp (cokernel.π (_root_.SSet.chainComplexMap
-      (_root_.SSet.Subcomplex.homOfLE (show A ⊓ B ≤ A from inf_le_left)) R)) ((unionRelativeChainIso A B R).hom)) =
-      (CategoryTheory.CategoryStruct.comp (_root_.SSet.chainComplexMap
-        (_root_.SSet.Subcomplex.homOfLE (show A ≤ A ⊔ B from le_sup_left)) R) (cokernel.π (_root_.SSet.chainComplexMap
+    ((cokernel.π (_root_.SSet.chainComplexMap
+      (_root_.SSet.Subcomplex.homOfLE (show A ⊓ B ≤ A from inf_le_left)) R) ≫ (unionRelativeChainIso A B R).hom)) =
+      ((_root_.SSet.chainComplexMap
+        (_root_.SSet.Subcomplex.homOfLE (show A ≤ A ⊔ B from le_sup_left)) R ≫ cokernel.π (_root_.SSet.chainComplexMap
         (_root_.SSet.Subcomplex.homOfLE (show B ≤ A ⊔ B from le_sup_right)) R))) :=
   cokernel.π_desc _ _ _
 
@@ -3597,27 +3597,27 @@ def subspaceInclusion {s t : Set X} (h : s ⊆ t) : TopCat.of s ⟶ TopCat.of t 
 
 def firstSubspaceToSmall : TopCat.toSSet.obj (TopCat.of s) ⟶
     (smallSingularSimplices X (twoSetFamily X s t) : SSet) :=
-  (CategoryTheory.CategoryStruct.comp ((singularSubspaceIso X s).hom) (SSet.Subcomplex.homOfLE
+  (((singularSubspaceIso X s).hom ≫ SSet.Subcomplex.homOfLE
     (smallSingularSimplices_le X (fun _ : Unit => s) (twoSetFamily X s t)
       (fun _ => ⟨true, Set.Subset.rfl⟩))))
 
 
 def secondSubspaceToSmall : TopCat.toSSet.obj (TopCat.of t) ⟶
     (smallSingularSimplices X (twoSetFamily X s t) : SSet) :=
-  (CategoryTheory.CategoryStruct.comp ((singularSubspaceIso X t).hom) (SSet.Subcomplex.homOfLE
+  (((singularSubspaceIso X t).hom ≫ SSet.Subcomplex.homOfLE
     (smallSingularSimplices_le X (fun _ : Unit => t) (twoSetFamily X s t)
       (fun _ => ⟨false, Set.Subset.rfl⟩))))
 
 
 @[simp]
 theorem firstSubspaceToSmall_ι :
-    (CategoryTheory.CategoryStruct.comp (firstSubspaceToSmall X s t) ((smallSingularSimplices X (twoSetFamily X s t)).ι)) =
+    ((firstSubspaceToSmall X s t ≫ (smallSingularSimplices X (twoSetFamily X s t)).ι)) =
       TopCat.toSSet.map (TopCat.ofHom (⟨Subtype.val, continuous_subtype_val⟩ : C(s, X))) := rfl
 
 
 @[simp]
 theorem secondSubspaceToSmall_ι :
-    (CategoryTheory.CategoryStruct.comp (secondSubspaceToSmall X s t) ((smallSingularSimplices X (twoSetFamily X s t)).ι)) =
+    ((secondSubspaceToSmall X s t ≫ (smallSingularSimplices X (twoSetFamily X s t)).ι)) =
       TopCat.toSSet.map (TopCat.ofHom (⟨Subtype.val, continuous_subtype_val⟩ : C(t, X))) := rfl
 
 
@@ -3686,10 +3686,9 @@ private def coefficientIsoAt (X : SSet.{0}) (n : ℕ) :
   (PreservesCoproduct.iso F (fun (_ : X _⦋n⦌) ↦ R)).symm
 
 private theorem coefficientIsoAt_ι (X : SSet.{0}) {n : ℕ} (σ : X _⦋n⦌) :
-    CategoryStruct.comp (X.ιChainComplex (R := F.obj R) σ) (coefficientIsoAt F R X n).hom =
+    (X.ιChainComplex (R := F.obj R) σ ≫ (coefficientIsoAt F R X n).hom) =
       F.map (X.ιChainComplex (R := R) σ) := by
-  change CategoryStruct.comp (Sigma.ι _ σ)
-    (PreservesCoproduct.iso F (fun (_ : X _⦋n⦌) ↦ R)).inv = _
+  change (Sigma.ι _ σ ≫ (PreservesCoproduct.iso F (fun (_ : X _⦋n⦌) ↦ R)).inv) = _
   simp [SSet.ιChainComplex] <;> rfl
 
 def chainCoefficientIso (X : SSet.{0}) :
@@ -3701,12 +3700,8 @@ def chainCoefficientIso (X : SSet.{0}) :
     subst i
     apply SSet.chainComplex_hom_ext
     intro σ
-    change CategoryStruct.comp (X.ιChainComplex σ)
-      (CategoryStruct.comp (coefficientIsoAt F R X (j + 1)).hom
-        (F.map ((X.chainComplex R).d (j + 1) j))) =
-      CategoryStruct.comp (X.ιChainComplex σ)
-        (CategoryStruct.comp ((X.chainComplex (F.obj R)).d (j + 1) j)
-          (coefficientIsoAt F R X j).hom)
+    change (X.ιChainComplex σ ≫ ((coefficientIsoAt F R X (j + 1)).hom ≫ F.map ((X.chainComplex R).d (j + 1) j))) =
+      (X.ιChainComplex σ ≫ ((X.chainComplex (F.obj R)).d (j + 1) j ≫ (coefficientIsoAt F R X j).hom))
     rw [← Category.assoc, coefficientIsoAt_ι, ← F.map_comp, SSet.ιChainComplex_d,
       F.map_sum, ← Category.assoc, SSet.ιChainComplex_d, Preadditive.sum_comp]
     apply Finset.sum_congr rfl
@@ -3714,17 +3709,13 @@ def chainCoefficientIso (X : SSet.{0}) :
     rw [Preadditive.zsmul_comp, coefficientIsoAt_ι, F.map_zsmul])
 
 theorem chainCoefficientIso_naturality {X Y : SSet.{0}} (f : X ⟶ Y) :
-    CategoryStruct.comp (SSet.chainComplexMap f (F.obj R)) (chainCoefficientIso F R Y).hom =
-      CategoryStruct.comp (chainCoefficientIso F R X).hom
-        ((F.mapHomologicalComplex (ComplexShape.down ℕ)).map (SSet.chainComplexMap f R)) := by
+    (SSet.chainComplexMap f (F.obj R) ≫ (chainCoefficientIso F R Y).hom) =
+      ((chainCoefficientIso F R X).hom ≫ (F.mapHomologicalComplex (ComplexShape.down ℕ)).map (SSet.chainComplexMap f R)) := by
   ext n : 1
   apply SSet.chainComplex_hom_ext
   intro σ
-  change CategoryStruct.comp (X.ιChainComplex σ)
-    (CategoryStruct.comp ((SSet.chainComplexMap f (F.obj R)).f n)
-      (coefficientIsoAt F R Y n).hom) =
-    CategoryStruct.comp (X.ιChainComplex σ)
-      (CategoryStruct.comp (coefficientIsoAt F R X n).hom (F.map ((SSet.chainComplexMap f R).f n)))
+  change (X.ιChainComplex σ ≫ ((SSet.chainComplexMap f (F.obj R)).f n ≫ (coefficientIsoAt F R Y n).hom)) =
+    (X.ιChainComplex σ ≫ ((coefficientIsoAt F R X n).hom ≫ F.map ((SSet.chainComplexMap f R).f n)))
   rw [← Category.assoc, SSet.ι_chainComplexMap_f, coefficientIsoAt_ι,
     ← Category.assoc, coefficientIsoAt_ι, ← F.map_comp, SSet.ι_chainComplexMap_f]
 
@@ -3738,8 +3729,7 @@ theorem quasiIso_chainComplexMap_abelian_of_integral {X Y : SSet.{0}} (f : X ⟶
   let : QuasiIso (G.map (SSet.chainComplexMap f R)) := by infer_instance
   change QuasiIso (SSet.chainComplexMap f (F.obj R))
   have hmap : SSet.chainComplexMap f (F.obj R) =
-      CategoryStruct.comp (chainCoefficientIso F R X).hom
-        (CategoryStruct.comp (G.map (SSet.chainComplexMap f R)) (chainCoefficientIso F R Y).inv) := by
+      ((chainCoefficientIso F R X).hom ≫ (G.map (SSet.chainComplexMap f R) ≫ (chainCoefficientIso F R Y).inv)) := by
     rw [← Category.assoc, ← chainCoefficientIso_naturality, Category.assoc,
       Iso.hom_inv_id, Category.comp_id]
   rw [hmap]
@@ -3827,7 +3817,7 @@ private theorem subdivision_small (X : TopCat.{0}) {ι : Type} (U : ι → Set X
   let i := smallChainMap X U R
   let a := smallSingularSubdivision X U R
   let b := End.of (singularSubdivision R X)
-  have hab : CategoryStruct.comp i b = CategoryStruct.comp a i := (smallSingularSubdivision_inclusion X U R).symm
+  have hab : (i ≫ b) = (a ≫ i) := (smallSingularSubdivision_inclusion X U R).symm
   let s := End.of (DifferentialGeometry.HomologicalComplex.cokernelEndomorphism i a b hab)
   have hs : Homotopy s (𝟙 _) := by
     apply DifferentialGeometry.HomologicalComplex.cokernelHomotopy i a b hab
@@ -3844,12 +3834,8 @@ private theorem subdivision_small (X : TopCat.{0}) {ι : Type} (U : ι → Set X
 
 private theorem subdivision_openUnion {X : Type} [TopologicalSpace X] (U V : Set X)
     (hU : IsOpen U) (hV : IsOpen V)
-    (h : CategoryStruct.comp
-        (ordinaryChains.map (includeSet (Set.inter_subset_left (s := U) (t := V))))
-        (ordinaryChains.map (includeSet (Set.subset_union_left (s := U) (t := V)))) =
-      CategoryStruct.comp
-        (ordinaryChains.map (includeSet (Set.inter_subset_right (s := U) (t := V))))
-        (ordinaryChains.map (includeSet (Set.subset_union_right (s := U) (t := V))))) :
+    (h : (ordinaryChains.map (includeSet (Set.inter_subset_left (s := U) (t := V))) ≫ ordinaryChains.map (includeSet (Set.subset_union_left (s := U) (t := V)))) =
+      (ordinaryChains.map (includeSet (Set.inter_subset_right (s := U) (t := V))) ≫ ordinaryChains.map (includeSet (Set.subset_union_right (s := U) (t := V))))) :
     Subdivision (cokernel (pushout.desc
       (ordinaryChains.map (includeSet (Set.subset_union_left (s := U) (t := V))))
       (ordinaryChains.map (includeSet (Set.subset_union_right (s := U) (t := V)))) h)) := by
@@ -3873,18 +3859,18 @@ private theorem subdivision_openUnion {X : Type} [TopologicalSpace X] (U V : Set
     all_goals
       ext n σ
       first | rfl | (apply Subtype.ext; rfl)
-  have hl : CategoryStruct.comp l P.ι =
+  have hl : (l ≫ P.ι) =
       E.map (includeSet (Set.subset_union_left (s := U) (t := V))) := by
     dsimp [l, P]
     rw [Category.assoc, firstSubspaceToSmall_ι]
-    change CategoryStruct.comp (E.map _) (E.map _) = E.map _
+    change (E.map _ ≫ E.map _) = E.map _
     rw [← E.map_comp]
     rfl
-  have hr : CategoryStruct.comp r P.ι =
+  have hr : (r ≫ P.ι) =
       E.map (includeSet (Set.subset_union_right (s := U) (t := V))) := by
     dsimp [r, P]
     rw [Category.assoc, secondSubspaceToSmall_ι]
-    change CategoryStruct.comp (E.map _) (E.map _) = E.map _
+    change (E.map _ ≫ E.map _) = E.map _
     rw [← E.map_comp]
     rfl
   have hOpen : ∀ i, IsOpen (twoSetFamily Z A B i) := by
@@ -3903,11 +3889,11 @@ private theorem subdivision_openUnion {X : Type} [TopologicalSpace X] (U V : Set
   let i := ordinaryChains.map (includeSet (Set.inter_subset_left (s := U) (t := V)))
   let j := ordinaryChains.map (includeSet (Set.inter_subset_right (s := U) (t := V)))
   let e : F.obj P.toSSet ≅ pushout i j := hp.isoPushout
-  have heq : CategoryStruct.comp e.inv (F.map P.ι) =
+  have heq : (e.inv ≫ F.map P.ι) =
       pushout.desc
         (ordinaryChains.map (includeSet (Set.subset_union_left (s := U) (t := V))))
         (ordinaryChains.map (includeSet (Set.subset_union_right (s := U) (t := V)))) h := by
-    change CategoryStruct.comp hp.isoPushout.inv (F.map P.ι) = _
+    change (hp.isoPushout.inv ≫ F.map P.ι) = _
     apply pushout.hom_ext
     · rw [← Category.assoc, IsPushout.inl_isoPushout_inv, ← F.map_comp, hl]
       exact (pushout.inl_desc _ _ _).symm

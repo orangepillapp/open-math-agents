@@ -1,7 +1,7 @@
 import OMAStatements.S_mo_434476
 
 /-!
-# A four-object counterexample to Tim Campion's pushout question
+# A four-object counterexample to Tim N1's pushout question
 
 Source: https://mathoverflow.net/questions/434476
 
@@ -14,30 +14,27 @@ are closed under pushouts there.
 -/
 
 open CategoryTheory CategoryTheory.Limits
-
-namespace Campion
-
-def oneNew : MorphismProperty (Set Bool) :=
+def Z1 : MorphismProperty (Set Bool) :=
   fun X Y _ => (false ∈ Y → false ∈ X) ∨ (true ∈ Y → true ∈ X)
 
-theorem identities : oneNew.ContainsIdentities :=
+lemma Z2 : Z1.ContainsIdentities :=
   ⟨fun _ => Or.inl id⟩
 
-theorem cancel : oneNew.HasOfPrecompProperty oneNew where
+lemma Z3 : Z1.HasOfPrecompProperty Z1 where
   of_precomp f _ _ h := h.elim (fun k => Or.inl (fun x => f.le (k x)))
     (fun k => Or.inr (fun x => f.le (k x)))
 
-theorem cobase : oneNew.IsStableUnderCobaseChange where
+lemma Z4 : Z1.IsStableUnderCobaseChange where
   of_isPushout {A A' B D f g f' g'} sq hf := by
-    have upper : D ⊆ B ∪ A' :=
+    have w1 : D ⊆ B ∪ A' :=
       (sq.desc (homOfLE (X := Set Bool) Set.subset_union_left)
         (homOfLE (X := Set Bool) Set.subset_union_right) (Subsingleton.elim _ _)).le
-    have transport (i : Bool) (h : i ∈ A' → i ∈ A) (hi : i ∈ D) : i ∈ B :=
-      (upper hi).elim id (fun hi' => g.le (h hi'))
-    exact hf.elim (fun k => Or.inl (transport false k))
-      (fun k => Or.inr (transport true k))
+    have w2 (i : Bool) (h : i ∈ A' → i ∈ A) (hi : i ∈ D) : i ∈ B :=
+      (w1 hi).elim id (fun hi' => g.le (h hi'))
+    exact hf.elim (fun k => Or.inl (w2 false k))
+      (fun k => Or.inr (w2 true k))
 
-theorem failure : ¬ oneNew.IsStableUnderColimitsOfShape WalkingSpan := by
+lemma Z5 : ¬ Z1.IsStableUnderColimitsOfShape WalkingSpan := by
   intro h
   let _ := h
   let o : Set Bool := ∅
@@ -48,7 +45,7 @@ theorem failure : ¬ oneNew.IsStableUnderColimitsOfShape WalkingSpan := by
   let fr : o ⟶ r := homOfLE (Set.empty_subset _)
   let t : span e e ⟶ span fl fr :=
     spanHomMk e fl fr (Subsingleton.elim _ _) (Subsingleton.elim _ _)
-  have ht : oneNew.functorCategory WalkingSpan t := by
+  have ht : Z1.functorCategory WalkingSpan t := by
     rintro (_ | _ | _)
     · exact Or.inl id
     · right
@@ -57,15 +54,12 @@ theorem failure : ¬ oneNew.IsStableUnderColimitsOfShape WalkingSpan := by
     · left
       change false ∈ ({true} : Set Bool) → false ∈ (∅ : Set Bool)
       simp
-  have hc := MorphismProperty.colimMap (W := oneNew) t ht
+  have hc := MorphismProperty.colimMap (W := Z1) t ht
   change (false ∈ pushout fl fr → false ∈ pushout e e) ∨
     (true ∈ pushout fl fr → true ∈ pushout e e) at hc
   rw [CompleteLattice.pushout_eq_sup l r o fl fr,
       CompleteLattice.pushout_eq_sup o o o e e] at hc
   simp [l, r, o] at hc
-
-end Campion
-
 theorem OMA.disproof : ¬ (type_of% @OMA.S_mo_434476.main) := by
   intro h
-  exact Campion.failure (h (Set Bool) Campion.oneNew Campion.identities Campion.cobase Campion.cancel)
+  exact Z5 (h (Set Bool) Z1 Z2 Z4 Z3)

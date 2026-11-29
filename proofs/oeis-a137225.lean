@@ -36,37 +36,17 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a137225.main := by
       rw [show 2 * (m + 1) + 1 = 2 * m + 1 + 2 by ring, pow_succ] at h1
       rw [h1, h2]
       omega
-  have F2 : f 2 = 2 := by
-    have h := F3 0
-    rw [F0] at h
-    simpa using h
-  have L : ∀ d, f (d + 1) ≤ 3 * f d + 1 ∧ f (d + 2) ≤ 3 * f (d + 1) + 1 := by
+  have L : ∀ d, f d < f (d + 1) ∧ f (d + 1) ≤ 3 * f d + 1 := by
     intro d
     induction d with
     | zero =>
       simp only [zero_add]
       omega
     | succ d ih =>
-      obtain ⟨ih1, ih2⟩ := ih
-      have h1 := F3 (d + 1)
-      have h2 := F3 d
-      rw [show d + 1 + 2 = d + 3 by ring] at h1
-      rw [show d + 1 + 2 = d + 3 by ring, show d + 1 + 1 = d + 2 by ring]
+      have := F3 d
+      rw [show d + 1 + 1 = d + 2 by ring]
       omega
-  have Lt : ∀ d, f d < f (d + 1) ∧ f (d + 1) < f (d + 2) := by
-    intro d
-    induction d with
-    | zero =>
-      simp only [zero_add]
-      omega
-    | succ d ih =>
-      obtain ⟨ih1, ih2⟩ := ih
-      have h1 := F3 (d + 1)
-      have h2 := F3 d
-      rw [show d + 1 + 2 = d + 3 by ring] at h1
-      rw [show d + 1 + 2 = d + 3 by ring, show d + 1 + 1 = d + 2 by ring]
-      omega
-  have hmono : StrictMono f := strictMono_nat_of_lt_succ (fun d => (Lt d).1)
+  have hmono : StrictMono f := strictMono_nat_of_lt_succ (fun d => (L d).1)
   have hds : ∀ y : ℕ, (Nat.digits 3 (3 * y + 2)).sum = 2 + (Nat.digits 3 y).sum := by
     intro y
     rw [Nat.digits_def' (by norm_num : 1 < 3) (by omega : 0 < 3 * y + 2), List.sum_cons,
@@ -101,7 +81,7 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a137225.main := by
         · rw [zero_add]
           omega
         · rw [add_comm]
-          have := (L s).1
+          have := (L s).2
           omega
         · rw [add_comm]
           have := F3 s

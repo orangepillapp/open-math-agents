@@ -10,17 +10,17 @@ Qiyuan Gu (Jul 24 2026). Both counts are evaluated by the kernel from the defini
 (decide +kernel; no native code).
 -/
 
-namespace OMA.P_oeis_a243750
+namespace P
 
 open OMA.S_oeis_a243750
 
 lemma counts : count 998 < count 995 := by decide +kernel
 
-end OMA.P_oeis_a243750
+end P
 
 theorem OMA.disproof : ¬ (type_of% @OMA.S_oeis_a243750.main) := by
   intro h
   have h1 := (h 998 (by norm_num)).2 (by norm_num)
   have h2 := h1 995 (by norm_num) (by norm_num)
-  have h3 := OMA.P_oeis_a243750.counts
+  have h3 := P.counts
   omega

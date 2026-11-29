@@ -32,10 +32,7 @@ lemma b_mod (n : ℕ) : b n % 11 = 3 ^ n % 11 := by
     · rw [b, pow_succ, pow_succ]
       have h1 := ih (n + 1) (by omega)
       rw [pow_succ] at h1
-      have : (3 * b (n + 1) - 242 * (↑n + 1) * b n) % 11 = (3 * b (n + 1)) % 11 := by
-        rw [show (3 * b (n + 1) - 242 * (↑n + 1) * b n) = 3 * b (n + 1) + 11 * (-(22 * (↑n + 1) * b n)) by
-          ring]
-        exact Int.add_mul_emod_self_left _ _ _
+      have : (3 * b (n + 1) - 242 * (↑n + 1) * b n) % 11 = (3 * b (n + 1)) % 11 := by grind
       rw [this, Int.mul_emod, h1, ← Int.mul_emod]
       ring_nf
 
@@ -157,18 +154,15 @@ lemma ode_unique (P Q : ℚ⟦X⟧) (hP : d⁄dX ℚ P = P * (3 - 242 * X))
     induction n using Nat.strong_induction_on with
     | _ n ih =>
       rcases n with _ | n
-      · rw [coeff_zero_eq_constantCoeff_apply, hD0]
+      · aesop
       · have hc := congrArg (coeff n) hD
         rw [coeff_derivative, map_sub, coeff_C_mul, coeff_C_mul, coeff_mul_X_pow'] at hc
         have hn : coeff n D = 0 := ih n (by omega)
         rw [hn] at hc
         have hne : (n + 1 : ℚ) ≠ 0 := by positivity
         split_ifs at hc with h1
-        · rw [ih (n - 1) (by omega)] at hc
-          simp only [mul_zero, sub_zero, mul_eq_zero] at hc
-          exact hc.resolve_right hne
-        · simp only [mul_zero, sub_zero, mul_eq_zero] at hc
-          exact hc.resolve_right hne
+        · grind
+        · grind
   have hDz : D = 0 := PowerSeries.ext fun n => by rw [key n, map_zero]
   rw [hDdef] at hDz
   exact sub_eq_zero.mp hDz

@@ -109,11 +109,7 @@ theorem step_01 (r : List Bool) : step (false :: true :: r) = false :: step (tru
 theorem tailstep (ps : List Pl) (t : Tr) :
     false :: step (flatP ps ++ ftail t) = flatP (sig ps ++ et t) ++ ftail (nt t) := by
   induction ps with
-  | nil =>
-    cases t with
-    | t0 => rfl
-    | t1 => rfl
-    | t2 => rfl
+  | nil => cases t <;> rfl
   | cons x ps ih =>
     cases x with
     | P =>
@@ -146,21 +142,8 @@ theorem key (f : Fh) (ps : List Pl) (t : Tr) :
 theorem len_flatP (ps : List Pl) : (flatP ps).length = 2 * cP ps + 3 * cQ ps + 4 * cR ps := by
   induction ps with
   | nil => rfl
-  | cons x ps ih =>
-    cases x with
-    | P =>
-      show (false :: true :: flatP ps).length = 2 * (cP ps + 1) + 3 * cQ ps + 4 * cR ps
-      rw [List.length_cons, List.length_cons]
-      omega
-    | Q =>
-      show (false :: false :: true :: flatP ps).length = 2 * cP ps + 3 * (cQ ps + 1) + 4 * cR ps
-      rw [List.length_cons, List.length_cons, List.length_cons]
-      omega
-    | R =>
-      show (false :: false :: false :: true :: flatP ps).length =
-        2 * cP ps + 3 * cQ ps + 4 * (cR ps + 1)
-      rw [List.length_cons, List.length_cons, List.length_cons, List.length_cons]
-      omega
+  | cons x ps ih => cases x <;> simp only [flatP, cP, cQ, cR, List.length_cons, ih] <;> omega
+
 
 theorem hl_eq (f : Fh) : (fhead f).length = hl f := by
   cases f <;> rfl
@@ -177,92 +160,38 @@ theorem len_word (f : Fh) (ps : List Pl) (t : Tr) :
 theorem cP_app (a b : List Pl) : cP (a ++ b) = cP a + cP b := by
   induction a with
   | nil => simp [cP]
-  | cons x a ih =>
-    cases x with
-    | P =>
-      show cP (a ++ b) + 1 = cP a + 1 + cP b
-      omega
-    | Q =>
-      show cP (a ++ b) = cP a + cP b
-      exact ih
-    | R =>
-      show cP (a ++ b) = cP a + cP b
-      exact ih
+  | cons x a ih => cases x <;> simp only [List.cons_append, cP, ih] <;> omega
+
 
 theorem cQ_app (a b : List Pl) : cQ (a ++ b) = cQ a + cQ b := by
   induction a with
   | nil => simp [cQ]
-  | cons x a ih =>
-    cases x with
-    | P =>
-      show cQ (a ++ b) = cQ a + cQ b
-      exact ih
-    | Q =>
-      show cQ (a ++ b) + 1 = cQ a + 1 + cQ b
-      omega
-    | R =>
-      show cQ (a ++ b) = cQ a + cQ b
-      exact ih
+  | cons x a ih => cases x <;> simp only [List.cons_append, cQ, ih] <;> omega
+
 
 theorem cR_app (a b : List Pl) : cR (a ++ b) = cR a + cR b := by
   induction a with
   | nil => simp [cR]
-  | cons x a ih =>
-    cases x with
-    | P =>
-      show cR (a ++ b) = cR a + cR b
-      exact ih
-    | Q =>
-      show cR (a ++ b) = cR a + cR b
-      exact ih
-    | R =>
-      show cR (a ++ b) + 1 = cR a + 1 + cR b
-      omega
+  | cons x a ih => cases x <;> simp only [List.cons_append, cR, ih] <;> omega
+
 
 theorem cP_sig (ps : List Pl) : cP (sig ps) = 2 * cQ ps + cR ps := by
   induction ps with
   | nil => rfl
-  | cons x ps ih =>
-    cases x with
-    | P =>
-      show cP (sig ps) = 2 * cQ ps + cR ps
-      exact ih
-    | Q =>
-      show cP (sig ps) + 1 + 1 = 2 * (cQ ps + 1) + cR ps
-      omega
-    | R =>
-      show cP (sig ps) + 1 = 2 * cQ ps + (cR ps + 1)
-      omega
+  | cons x ps ih => cases x <;> simp only [sig, cP, cQ, cR, ih] <;> omega
+
 
 theorem cQ_sig (ps : List Pl) : cQ (sig ps) = cQ ps + 2 * cR ps := by
   induction ps with
   | nil => rfl
-  | cons x ps ih =>
-    cases x with
-    | P =>
-      show cQ (sig ps) = cQ ps + 2 * cR ps
-      exact ih
-    | Q =>
-      show cQ (sig ps) + 1 = cQ ps + 1 + 2 * cR ps
-      omega
-    | R =>
-      show cQ (sig ps) + 1 + 1 = cQ ps + 2 * (cR ps + 1)
-      omega
+  | cons x ps ih => cases x <;> simp only [sig, cP, cQ, cR, ih] <;> omega
+
 
 theorem cR_sig (ps : List Pl) : cR (sig ps) = cP ps := by
   induction ps with
   | nil => rfl
-  | cons x ps ih =>
-    cases x with
-    | P =>
-      show cR (sig ps) + 1 = cP ps + 1
-      omega
-    | Q =>
-      show cR (sig ps) = cP ps
-      exact ih
-    | R =>
-      show cR (sig ps) = cP ps
-      exact ih
+  | cons x ps ih => cases x <;> simp only [sig, cP, cQ, cR, ih] <;> omega
+
 
 /-- One step on the description (head, blocks, tail). -/
 def nx (s : Fh × List Pl × Tr) : Fh × List Pl × Tr :=

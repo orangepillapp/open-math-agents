@@ -54,13 +54,12 @@ theorem exists_gf : ∃ A U V : PowerSeries ℚ, CF A U V := by
   have hS' : S ^ 2 = 1 - 2 * X + X ^ 2 + 4 * X ^ 3 := by linear_combination hS - (1 - (1 - 2 * X + X ^ 2 + 4 * X ^ 3)) * h4
   have hd : X ∣ (S - (1 + X)) := by
     rw [X_dvd_iff]
-    simp only [map_add, map_sub, map_mul, map_pow, map_neg, constantCoeff_X, constantCoeff_one,
-      map_ofNat, hS0, map_zero]
+    simp only [map_add, map_sub, constantCoeff_X, constantCoeff_one, hS0]
     norm_num
   obtain ⟨B, hB⟩ := hd
   have hW : constantCoeff (2 * (-1 + X) : PowerSeries ℚ) ≠ 0 := by
-    simp only [map_add, map_sub, map_mul, map_pow, map_neg, constantCoeff_X, constantCoeff_one,
-      map_ofNat, map_zero]
+    simp only [map_add, map_mul, map_neg, constantCoeff_X, constantCoeff_one,
+      map_ofNat]
     norm_num
   have hinv := PowerSeries.mul_inv_cancel (2 * (-1 + X) : PowerSeries ℚ) hW
   set A : PowerSeries ℚ := B * (2 * (-1 + X))⁻¹ with hAdef
@@ -74,19 +73,17 @@ theorem exists_gf : ∃ A U V : PowerSeries ℚ, CF A U V := by
     intro h0
     have := congrArg constantCoeff h0
     revert this
-    simp only [map_add, map_sub, map_mul, map_pow, map_neg, constantCoeff_X, constantCoeff_one,
+    simp only [map_add, map_mul, map_neg, constantCoeff_X, constantCoeff_one,
       map_ofNat, map_zero]
     norm_num
   have hq := (mul_eq_zero.mp hq4).resolve_left hne4
   have hcv : constantCoeff (1 - X * A : PowerSeries ℚ) ≠ 0 := by
-    simp only [map_add, map_sub, map_mul, map_pow, map_neg, constantCoeff_X, constantCoeff_one,
-      map_ofNat, map_zero]
+    simp only [map_sub, map_mul, constantCoeff_X, constantCoeff_one]
     norm_num
   set V : PowerSeries ℚ := (1 - X * A)⁻¹ with hV
   have hv : V * (1 - X * A) = 1 := PowerSeries.inv_mul_cancel _ hcv
   have hcu : constantCoeff (1 + X * V : PowerSeries ℚ) ≠ 0 := by
-    simp only [map_add, map_sub, map_mul, map_pow, map_neg, constantCoeff_X, constantCoeff_one,
-      map_ofNat, map_zero]
+    simp only [map_add, map_mul, constantCoeff_X, constantCoeff_one]
     norm_num
   set U : PowerSeries ℚ := (1 + X * V)⁻¹ with hU
   have hu : U * (1 + X * V) = 1 := PowerSeries.inv_mul_cancel _ hcu
@@ -96,8 +93,7 @@ theorem exists_gf : ∃ A U V : PowerSeries ℚ, CF A U V := by
     intro h0
     have := congrArg constantCoeff h0
     revert this
-    simp only [map_add, map_sub, map_mul, map_pow, map_neg, constantCoeff_X, constantCoeff_one,
-      map_ofNat, map_zero]
+    simp only [map_sub, map_mul, map_neg, constantCoeff_X, constantCoeff_one, map_zero]
     norm_num
   refine ⟨A, U, V, ?_, hu, hv⟩
   exact sub_eq_zero.mp ((mul_eq_zero.mp hw).resolve_left hwne)
@@ -112,11 +108,11 @@ theorem ode (A U V : PowerSeries ℚ) (h : CF A U V) : (X - 3 * X ^ 2 + 3 * X ^ 
     rw [hSdef]; linear_combination (4 * (X * (-1 + X))) * quad A U V h
   have hA : 2 * (X * (-1 + X)) * A = -(1 + X) + S := by rw [hSdef]; ring
   have hdD : d⁄dX ℚ ((1 + X) ^ 2 - 4 * (X * (-1 + X)) * (-1 - X)) = -2 + 2 * X + 12 * X ^ 2 := by
-    simp [nC, Derivation.leibniz] <;> simp only [map_ofNat] <;> push_cast <;> ring
+    simp [nC, Derivation.leibniz] <;> simp only [map_ofNat] <;> ring
   have hda : d⁄dX ℚ (2 * (X * (-1 + X))) = -2 + 4 * X := by
-    simp [nC, Derivation.leibniz] <;> simp only [map_ofNat] <;> push_cast <;> ring
+    simp [nC, Derivation.leibniz] <;> simp only [map_ofNat] <;> ring
   have hdb : d⁄dX ℚ (1 + X) = 1 := by
-    simp [nC, Derivation.leibniz] <;> simp only [map_ofNat] <;> push_cast <;> ring
+    simp
   have h1 : 2 * S * d⁄dX ℚ S = -2 + 2 * X + 12 * X ^ 2 := by
     have := congrArg (d⁄dX ℚ) hS
     rw [derivative_pow, hdD] at this
@@ -135,14 +131,12 @@ theorem ode (A U V : PowerSeries ℚ) (h : CF A U V) : (X - 3 * X ^ 2 + 3 * X ^ 
     refine mul_ne_zero (mul_ne_zero two_ne ?_) (mul_ne_zero two_ne ?_)
     · intro h0
       have := congrArg constantCoeff h0
-      simp only [map_ofNat, map_mul, map_sub, map_add, map_neg, map_pow, constantCoeff_X,
-        constantCoeff_one, map_one] at this
+      simp only [map_ofNat, map_mul, map_sub, map_add, map_neg, map_pow, constantCoeff_X, map_one] at this
       norm_num at this
     · refine mul_ne_zero X_ne_zero ?_
       intro h0
       have := congrArg constantCoeff h0
-      simp only [map_ofNat, map_mul, map_sub, map_add, map_neg, map_pow, constantCoeff_X,
-        constantCoeff_one, map_one] at this
+      simp only [map_add, map_neg, constantCoeff_X, map_one] at this
       norm_num at this
   exact sub_eq_zero.mp ((mul_eq_zero.mp key).resolve_left hne)
 
@@ -153,8 +147,8 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a168505.main := by
   have e := congrArg (coeff n) (Pa168505.ode A U V h)
   obtain ⟨k, rfl⟩ : ∃ k, n = k + 4 := ⟨n - 4, by omega⟩
   simp only [show k + 4 - 1 = k + 3 by omega, show k + 4 - 2 = k + 2 by omega, show k + 4 - 3 = k + 1 by omega, show k + 4 - 4 = k by omega]
-  simp only [Pa168505.nC, sub_mul, add_mul, neg_mul, pow_succ, pow_zero, one_mul, mul_assoc, map_add,
-    map_sub, map_neg, coeff_C_mul, Pa168505.cXd, coeff_succ_X_mul, coeff_derivative, coeff_X,
+  simp only [Pa168505.nC, sub_mul, add_mul, pow_succ, pow_zero, one_mul, mul_assoc, map_add,
+    map_sub, coeff_C_mul, Pa168505.cXd, coeff_succ_X_mul, coeff_derivative, coeff_X,
     coeff_one] at e
   simp at e
   push_cast at e ⊢

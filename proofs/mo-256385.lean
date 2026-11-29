@@ -273,9 +273,8 @@ private lemma aligned {m n : ℕ} (p : Fin n → Fin m) (hp : Function.Injective
       Matrix.diagonal_apply,A,Matrix.of_apply,ite_mul,zero_mul,mul_ite,mul_zero,Finset.sum_ite_eq',
       mem_univ,if_true]
     by_cases hij : i=j
-    · subst j
-      simpa [mul_assoc,mul_comm,mul_left_comm] using congrArg (fun y : ℝ => w (p i)*y) (Real.mul_self_sqrt (he i))
-    · simp [hij,Ne.symm hij,hp.eq_iff]
+    · grind
+    · grind
   refine ⟨A,?_,h d⟩
   simpa [weighted,gram,Matrix.diagonal_one] using h (fun _ => 1)
 
@@ -316,24 +315,11 @@ end OMA.S_mo_256385
 
 namespace OMA.S_mo_256385
 open Matrix
-lemma solve :
-    (∀ {m n : ℕ} (h : n+1 ≤ m+1) (A : Rect (m+1) (n+1)) (d : Fin (m+1) → ℝ),
-      Antitone d → (∀ j, 0 ≤ d j) → ∀ i : Fin (n+1),
-      d (Fin.last m)*low (gram A) ≤ low (weighted A d) ∧
-      low (weighted A d) ≤ d (reverseTop h i)*ordered A i ∧
-      d (reverseBottom h i)*ordered A i ≤ high (weighted A d) ∧
-      high (weighted A d) ≤ d 0*high (gram A)) ∧
-    (∀ {m n : ℕ} (h : n+1 ≤ m+1) (e : Fin (n+1) → ℝ) (d : Fin (m+1) → ℝ),
-      (∀ i, 0 ≤ e i) → ∃ L H : Rect (m+1) (n+1), gram L = diagonal e ∧ gram H = diagonal e ∧
-        low (weighted L d) = sInf (Set.range fun i => d (reverseTop h i)*e i) ∧
-        high (weighted H d) = sSup (Set.range fun i => d (reverseBottom h i)*e i)) ∧
-    (∀ t : ℝ, 1 ≤ t → ∃ A : Rect 2 2, A 0 1=1 ∧ gram A=diagonal ![t^2,1] ∧
-      weighted A ![1,(t^2)⁻¹]=1) := by
+end OMA.S_mo_256385
+
+open OMA.S_mo_256385 in
+theorem OMA.solution : type_of% @OMA.S_mo_256385.main := by
   refine ⟨?_,attainment,example_exact⟩
   intro m n h A d hd hp i
   obtain ⟨hl,hu⟩ := endpoints A d hd hp
   exact ⟨hl,uslice h A d hd hp i,lslice h A d hd hp i,hu⟩
-end OMA.S_mo_256385
-
-open OMA.S_mo_256385 in
-theorem OMA.solution : type_of% @OMA.S_mo_256385.main := solve
