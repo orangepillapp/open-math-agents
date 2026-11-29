@@ -47,7 +47,8 @@ theorem isPrimeB_spec {n : ℕ} (h : isPrimeB n = true) : Nat.Prime n := by
     obtain ⟨h2, hd⟩ := h
     by_contra hnp
     have hsq := Nat.minFac_sq_le_self (by omega) hnp
-    have hne : n ≠ 1 := by omega
+    have hne : n ≠ 1 := by
+      omega
     have hmin := (Nat.minFac_prime hne).two_le
     exact noDiv_spec n n 2 hd (Nat.minFac n) hmin (by nlinarith) (Nat.minFac_dvd n)
   · simp only [Bool.and_eq_true, decide_eq_true_eq, beq_iff_eq] at h
@@ -64,19 +65,6 @@ theorem isPrimeB_spec {n : ℕ} (h : isPrimeB n = true) : Nat.Prime n := by
 def findPr (hi : ℕ) : ℕ → ℕ → Bool
   | 0, _ => false
   | fuel + 1, d => (decide (d < hi) && isPrimeB d) || findPr hi fuel (d + 1)
-
-theorem findPr_spec (hi : ℕ) : ∀ fuel d : ℕ, findPr hi fuel d = true →
-    ∃ p : ℕ, d ≤ p ∧ p < hi ∧ Nat.Prime p := by
-  intro fuel
-  induction fuel with
-  | zero => intro d h; simp [findPr] at h
-  | succ fuel ih =>
-    intro d h
-    simp only [findPr, Bool.or_eq_true, Bool.and_eq_true, decide_eq_true_eq] at h
-    rcases h with ⟨h1, h2⟩ | h
-    · exact ⟨d, le_rfl, h1, isPrimeB_spec h2⟩
-    · obtain ⟨p, hp1, hp2, hp3⟩ := ih (d + 1) h
-      exact ⟨p, by omega, hp2, hp3⟩
 
 /-- `test x` holds for every `x` in `[s, s + c)`. -/
 def checkFrom (test : ℕ → Bool) : ℕ → ℕ → Bool

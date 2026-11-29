@@ -25,48 +25,6 @@ theorem matching_eq_of_le_verts (hA : A.IsMatching) (hN : N.IsMatching)
   obtain ⟨z, hz, _⟩ := hA (hv ▸ hxy.fst_mem)
   rwa [hN.eq_of_adj_left hxy (hle.2 hz)]
 
-/-- If u cannot reach an old covered vertex, its new partner v is forced. -/
-theorem uniquelyRestricted_add_forced (hA : IsUniquelyRestricted A) (e : G.Adj u v)
-    (hu : u ∉ A.verts) (hv : v ∉ A.verts)
-    (hfree : ∀ x ∈ A.verts, ¬G.Adj u x) :
-    IsUniquelyRestricted (A ⊔ G.subgraphOfAdj e) := by
-  have hd : Disjoint A.support (G.subgraphOfAdj e).support := by
-    apply Set.disjoint_left.mpr
-    intro x hx he
-    have hxa := A.support_subset_verts hx
-    have hxe := (G.subgraphOfAdj e).support_subset_verts he
-    simp only [subgraphOfAdj_verts, Set.mem_insert_iff, Set.mem_singleton_iff] at hxe
-    rcases hxe with rfl | rfl
-    · exact hu hxa
-    · exact hv hxa
-  have hsup := hA.1.sup (Subgraph.IsMatching.subgraphOfAdj e) hd
-  refine ⟨hsup, ?_⟩
-  intro N hN hverts
-  have memN (x : V) : x ∈ N.verts ↔ x ∈ A.verts ∨ x = u ∨ x = v := by
-    rw [hverts]
-    change x ∈ A.verts ∪ {u, v} ↔ _
-    simp only [Set.mem_union, Set.mem_insert_iff, Set.mem_singleton_iff]
-  obtain ⟨w, hw, _⟩ := hN ((memN u).2 (.inr (.inl rfl)))
-  have forced : N.Adj u v := by
-    rcases (memN w).1 hw.snd_mem with ha | rfl | rfl
-    · exact (hfree w ha (N.adj_sub hw)).elim
-    · exact (G.loopless.irrefl _ (N.adj_sub hw)).elim
-    · exact hw
-  have closed {x y : V} (hx : x ∈ A.verts) (hxy : N.Adj x y) : y ∈ A.verts := by
-    rcases (memN y).1 hxy.snd_mem with h | rfl | rfl
-    · exact h
-    · exact (hv (hN.eq_of_adj_left hxy.symm forced ▸ hx)).elim
-    · exact (hu (hN.eq_of_adj_left hxy.symm forced.symm ▸ hx)).elim
-  have hres := matching_induce_closed hN (fun x hx => (memN x).2 (.inl hx)) @closed
-  have heq := hA.2 (N.induce A.verts) hres rfl
-  apply matching_eq_of_le_verts hsup hN _ hverts
-  apply sup_le
-  · refine ⟨fun x hx => (memN x).2 (.inl hx), ?_⟩
-    intro x y ha
-    have h : (N.induce A.verts).Adj x y := heq ▸ ha
-    exact h.2.2
-  · exact (subgraphOfAdj_le_iff e N).2 forced
-
 end OMA.S_arxiv_1805_00840
 
 namespace OMA.S_arxiv_1805_00840

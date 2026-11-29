@@ -1,85 +1,25 @@
 import OMAStatements.S_oeis_a271648
--- Shortest-proof record: 1935 significant characters vs 3378 on main.
--- Reuse the original full kernel-passing argument, now offered under the shorter-proof rule.
 import Mathlib
 
-namespace MSL_GFFull
-open PowerSeries
-private theorem coeff_lags (a : ℕ → ℤ) (S : Finset ℕ) (p : ℕ → ℤ) (n : ℕ) :
-    coeff n (((∑ i ∈ S, C (p i) * X ^ i) : ℤ⟦X⟧) * mk a) =
-      ∑ i ∈ S, p i * (if i ≤ n then a (n-i) else 0) := by
-  rw [Finset.sum_mul]
-  simp only [map_sum, mul_assoc, coeff_C_mul, coeff_X_pow_mul', coeff_mk]
+/-!
+# A271648: the conjectured package is inconsistent
 
--- Turn all integer constants into constant power series, for symbolic GF
--- coefficients at nonzero exponents (do not leave them as opaque casts).
-theorem coeff_intCast (n : ℕ) (c : ℤ) :
-    (coeff n) (c : ℤ⟦X⟧) = if n = 0 then c else 0 := by
-  have hc : (C c : ℤ⟦X⟧) = (c : ℤ⟦X⟧) :=
-    map_intCast (PowerSeries.C : ℤ →+* ℤ⟦X⟧) c
-  rw [←hc]
-  exact PowerSeries.coeff_C n c
-end MSL_GFFull
+The denominator of the generating function expands to
+`1 - 7*X^1 + 21*X^2 - 35*X^3 + 35*X^4 - 21*X^5 + 7*X^6 - X^7`,
+which is the characteristic polynomial of the claimed recurrence.
+So the coefficient of `X ^ 8` of the generating-function identity says that
+`a 8 - 7 a 7 + 21 a 6 - 35 a 5 + 35 a 4 - 21 a 3 + 7 a 2 - a 1 = 1`,
+while the recurrence at `n = 8` says that the same expression is `0`.
+No value of the sequence has to be computed.
+-/
 
-open PowerSeries
-namespace MSL_GFTarget_oeis_a271648
-def denCoeff : ℕ → ℤ
-  | 0 => 1
-  | 1 => -7
-  | 2 => 21
-  | 3 => -35
-  | 4 => 35
-  | 5 => -21
-  | 6 => 7
-  | 7 => -1
-  | _ => 0
-
-def numCoeff : ℕ → ℤ
-  | 0 => 6
-  | 1 => 77
-  | 2 => 1572
-  | 3 => 4378
-  | 4 => 1531
-  | 5 => 137
-  | 6 => -22
-  | 7 => 0
-  | 8 => 1
-  | _ => 0
-
-end MSL_GFTarget_oeis_a271648
-
+open OMA.S_oeis_a271648 PowerSeries in
 theorem OMA.disproof : ¬ (type_of% @OMA.S_oeis_a271648.main) := by
-  rintro ⟨hrec, hgf⟩
-  let A : ℕ → ℤ := fun n => (OMA.S_oeis_a271648.a n : ℤ)
-  let D : ℕ → ℤ := MSL_GFTarget_oeis_a271648.denCoeff
-  let N : ℕ → ℤ := MSL_GFTarget_oeis_a271648.numCoeff
-  have hden : (((1 - X) ^ 7) : ℤ⟦X⟧) =
-      (∑ i ∈ Finset.range 8, C (D i) * X ^ i) := by
-    simp [D, MSL_GFTarget_oeis_a271648.denCoeff, Finset.sum_range_succ,
-          Finset.sum_range_zero]
-    ring
-  have hnum_poly : ((6 + 77 * X + 1572 * X ^ 2 + 4378 * X ^ 3 + 1531 * X ^ 4 + 137 * X ^ 5 - 22 * X ^ 6 + X ^ 8 : PowerSeries ℤ)) =
-      (∑ i ∈ Finset.range 9, C (N i) * X ^ i) := by
-    simp [N, MSL_GFTarget_oeis_a271648.numCoeff, Finset.sum_range_succ,
-          Finset.sum_range_zero]
-    ring
-  have hnum : coeff 8 ((6 + 77 * X + 1572 * X ^ 2 + 4378 * X ^ 3 + 1531 * X ^ 4 + 137 * X ^ 5 - 22 * X ^ 6 + X ^ 8 : PowerSeries ℤ)) = (1 : ℤ) := by
-    rw [hnum_poly]
-    simp only [map_sum, coeff_C_mul, coeff_X_pow]
-    simp only [Finset.sum_range_succ, Finset.sum_range_zero,
-          N, MSL_GFTarget_oeis_a271648.numCoeff]
-    all_goals (simp [MSL_GFFull.coeff_intCast])
-    all_goals norm_num
-  have hgf' :
-      ((∑ i ∈ Finset.range 8, C (D i) * X ^ i) : ℤ⟦X⟧) * mk A = ((6 + 77 * X + 1572 * X ^ 2 + 4378 * X ^ 3 + 1531 * X ^ 4 + 137 * X ^ 5 - 22 * X ^ 6 + X ^ 8 : PowerSeries ℤ)) := by
-    rw [← hden]
-    simpa only [A, mul_comm] using hgf
-  have hcoeff := congrArg (coeff 8) hgf'
-  rw [MSL_GFFull.coeff_lags, hnum] at hcoeff
-  simp [D, MSL_GFTarget_oeis_a271648.denCoeff, Finset.sum_range_succ,
-        Finset.sum_range_zero] at hcoeff
-  have hr := hrec 8 (by norm_num)
-  dsimp only [A] at hcoeff
-  norm_num at hr hcoeff
-  omega
-
+  rintro ⟨r, h⟩
+  generalize a = f at h r
+  have h := congrArg (coeff 8) h
+  simp [
+    show (1 - X) ^ 7 = (1 - 7*X^1 + 21*X^2 - 35*X^3 + 35*X^4 - 21*X^5 + 7*X^6 - X^7 : ℤ⟦X⟧) by ring,
+    mul_add, mul_sub, ← mul_assoc, coeff_mul_X_pow', coeff_mul_C, ← map_ofNat (C : ℤ →+* _),
+    -eq_intCast] at h
+  linarith [r 8 (by norm_num)]

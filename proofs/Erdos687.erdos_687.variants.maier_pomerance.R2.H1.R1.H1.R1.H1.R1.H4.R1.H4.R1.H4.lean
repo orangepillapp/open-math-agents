@@ -1,6 +1,8 @@
 import OMAReductions.R_Erdos687_erdos_687_variants_maier_pomerance_R2_H1_R1_H1_R1_H1_R1_H4_R1_H4_R1
 import Mathlib
 
+open Real
+
 
 -- Step Erdos687.erdos_687.variants.maier_pomerance.R2.H1.R1.H1.R1.H1.R1.H4.R1.H4.R1.H4: hypothesis H4 of reduction Erdos687.erdos_687.variants.maier_pomerance.R2.H1.R1.H1.R1.H1.R1.H4.R1.H4.R1
 -- Credit: @carterleffen
@@ -11,30 +13,30 @@ open Filter Real Asymptotics
 open scoped Topology
 namespace CenteredStart
 
-noncomputable def sourceW (L : ℝ) : ℝ := L/(Real.log L)^2
-noncomputable def sourceB (L : ℝ) : ℝ := L/Real.log (sourceW L)
+noncomputable def sourceW (L : ℝ) : ℝ := L/(log L)^2
+noncomputable def sourceB (L : ℝ) : ℝ := L/log (sourceW L)
 
-theorem log_square_le_sqrt_eventually : ∀ᶠ L : ℝ in atTop,(Real.log L)^2 ≤ Real.sqrt L := by
+theorem log_square_le_sqrt_eventually : ∀ᶠ L : ℝ in atTop,(log L)^2 ≤ sqrt L := by
   have h := (isLittleO_log_rpow_rpow_atTop (2:ℝ) (s:=1/2) (by norm_num)).bound (by norm_num : (0:ℝ)<1)
   filter_upwards [h,eventually_gt_atTop (1:ℝ)] with L hL hpos
-  have hr : 0 ≤ L^((1/2:ℝ)) := Real.rpow_nonneg (by linarith) _
-  simpa only [Real.rpow_ofNat,Real.norm_eq_abs,abs_of_nonneg (sq_nonneg (Real.log L)),
-    abs_of_nonneg hr,one_mul,← Real.sqrt_eq_rpow,abs_of_nonneg (Real.sqrt_nonneg L)] using hL
+  have hr : 0 ≤ L^((1/2:ℝ)) := rpow_nonneg (by linarith) _
+  simpa only [rpow_ofNat,norm_eq_abs,abs_of_nonneg (sq_nonneg (log L)),
+    abs_of_nonneg hr,one_mul,← sqrt_eq_rpow,abs_of_nonneg (sqrt_nonneg L)] using hL
 
 theorem sourceW_bounds_eventually : ∀ᶠ L : ℝ in atTop,
-    1 < sourceW L ∧ Real.sqrt L ≤ sourceW L ∧ sourceW L ≤ L := by
+    1 < sourceW L ∧ sqrt L ≤ sourceW L ∧ sourceW L ≤ L := by
   filter_upwards [log_square_le_sqrt_eventually,eventually_gt_atTop (1:ℝ),
     Real.tendsto_log_atTop.eventually (eventually_ge_atTop (1:ℝ))] with L hsmall hL hlog
   have hL0 : 0 < L := by linarith
-  have hden : 0 < (Real.log L)^2 := sq_pos_of_pos (by linarith)
-  have hsq : Real.sqrt L ≤ sourceW L := by
+  have hden : 0 < (log L)^2 := sq_pos_of_pos (by linarith)
+  have hsq : sqrt L ≤ sourceW L := by
     apply (le_div_iff₀ hden).mpr
-    have hm := mul_le_mul_of_nonneg_left hsmall (Real.sqrt_nonneg L)
-    simpa only [Real.mul_self_sqrt hL0.le] using hm
-  have hlow : 1 < Real.sqrt L := by
-    simpa only [Real.sqrt_one] using Real.sqrt_lt_sqrt (by norm_num : (0:ℝ) ≤ 1) hL
+    have hm := mul_le_mul_of_nonneg_left hsmall (sqrt_nonneg L)
+    simpa only [mul_self_sqrt hL0.le] using hm
+  have hlow : 1 < sqrt L := by
+    simpa only [sqrt_one] using sqrt_lt_sqrt (by norm_num : (0:ℝ) ≤ 1) hL
   refine ⟨hlow.trans_le hsq,hsq,?_⟩
-  exact div_le_self hL0.le (by nlinarith : 1 ≤ (Real.log L)^2)
+  exact div_le_self hL0.le (by nlinarith : 1 ≤ (log L)^2)
 
 theorem sourceW_tendsto : Tendsto sourceW atTop atTop := by
   apply tendsto_atTop.mpr
@@ -43,30 +45,30 @@ theorem sourceW_tendsto : Tendsto sourceW atTop atTop := by
   exact hR.trans hW.2.1
 
 theorem source_scale_eventually : ∀ᶠ L : ℝ in atTop,
-    1 < sourceW L ∧ 0 < sourceB L ∧ Real.sqrt L ≤ sourceB L ∧ sourceB L ≤ L ∧
-      Real.log (sourceB L) ≤ 2*Real.log (sourceW L) := by
+    1 < sourceW L ∧ 0 < sourceB L ∧ sqrt L ≤ sourceB L ∧ sourceB L ≤ L ∧
+      log (sourceB L) ≤ 2*log (sourceW L) := by
   filter_upwards [sourceW_bounds_eventually,log_square_le_sqrt_eventually,eventually_gt_atTop (1:ℝ),
     Real.tendsto_log_atTop.eventually (eventually_ge_atTop (1:ℝ)),
-    sourceW_tendsto.eventually (eventually_ge_atTop (Real.exp 1))] with L hW hsmall hL hlog hWexp
+    sourceW_tendsto.eventually (eventually_ge_atTop (exp 1))] with L hW hsmall hL hlog hWexp
   have hL0 : 0 < L := by linarith
   have hW0 : 0 < sourceW L := by linarith [hW.1]
-  have hlogW : 1 ≤ Real.log (sourceW L) := by simpa only [Real.log_exp] using Real.log_le_log (Real.exp_pos 1) hWexp
-  have hlogWL : Real.log (sourceW L) ≤ Real.log L := Real.log_le_log hW0 hW.2.2
-  have hlogSmall : Real.log (sourceW L) ≤ Real.sqrt L := by
-    have hh : Real.log L ≤ (Real.log L)^2 := by nlinarith
+  have hlogW : 1 ≤ log (sourceW L) := by simpa only [log_exp] using log_le_log (exp_pos 1) hWexp
+  have hlogWL : log (sourceW L) ≤ log L := log_le_log hW0 hW.2.2
+  have hlogSmall : log (sourceW L) ≤ sqrt L := by
+    have hh : log L ≤ (log L)^2 := by nlinarith
     exact hlogWL.trans (hh.trans hsmall)
   have hBpos : 0 < sourceB L := div_pos hL0 (by linarith)
-  have hBsq : Real.sqrt L ≤ sourceB L := by
-    apply (le_div_iff₀ (show 0 < Real.log (sourceW L) by linarith)).mpr
-    have hm := mul_le_mul_of_nonneg_left hlogSmall (Real.sqrt_nonneg L)
-    simpa only [Real.mul_self_sqrt hL0.le] using hm
+  have hBsq : sqrt L ≤ sourceB L := by
+    apply (le_div_iff₀ (show 0 < log (sourceW L) by linarith)).mpr
+    have hm := mul_le_mul_of_nonneg_left hlogSmall (sqrt_nonneg L)
+    simpa only [mul_self_sqrt hL0.le] using hm
   have hBL : sourceB L ≤ L := div_le_self hL0.le hlogW
   have hLWsq : L ≤ (sourceW L)^2 := by
-    have hh := mul_self_le_mul_self (Real.sqrt_nonneg L) hW.2.1
-    nlinarith [Real.sq_sqrt hL0.le]
-  have hcomp := Real.log_le_log hBpos (hBL.trans hLWsq)
+    have hh := mul_self_le_mul_self (sqrt_nonneg L) hW.2.1
+    nlinarith [sq_sqrt hL0.le]
+  have hcomp := log_le_log hBpos (hBL.trans hLWsq)
   refine ⟨hW.1,hBpos,hBsq,hBL,?_⟩
-  simpa only [Real.log_pow,Nat.cast_ofNat] using hcomp
+  simpa only [log_pow,Nat.cast_ofNat] using hcomp
 
 theorem sourceB_tendsto : Tendsto sourceB atTop atTop := by
   apply tendsto_atTop.mpr
@@ -75,88 +77,88 @@ theorem sourceB_tendsto : Tendsto sourceB atTop atTop := by
   exact hR.trans h.2.2.1
 
 
-noncomputable def sourceY (z : ℝ) : ℕ := ⌊z^2/(Real.log z)^2⌋₊
+noncomputable def sourceY (z : ℝ) : ℕ := ⌊z^2/(log z)^2⌋₊
 
 noncomputable def paperGap (a : ℝ) (e : ℝ → ℝ) (L : ℝ) : ℝ :=
-  2*sourceB L-a+2-2*Real.log L/Real.log (sourceW L)+e L
+  2*sourceB L-a+2-2*log L/log (sourceW L)+e L
 
 theorem paper_ratio_tendsto (a : ℝ) {e : ℝ → ℝ} (he : Tendsto e atTop (𝓝 0)) :
     Tendsto (fun L => paperGap a e L/sourceB L) atTop (𝓝 2) := by
   have hn : Tendsto (fun L : ℝ => (-a+2+e L)/sourceB L) atTop (𝓝 0) :=
     ((tendsto_const_nhds.add he).div_atTop sourceB_tendsto)
-  have hl : Tendsto (fun L : ℝ => Real.log L/L) atTop (𝓝 0) :=
+  have hl : Tendsto (fun L : ℝ => log L/L) atTop (𝓝 0) :=
     Real.isLittleO_log_id_atTop.tendsto_div_nhds_zero
-  have ht : Tendsto (fun L : ℝ => 2+(-a+2+e L)/sourceB L-2*(Real.log L/L)) atTop (𝓝 2) := by
+  have ht : Tendsto (fun L : ℝ => 2+(-a+2+e L)/sourceB L-2*(log L/L)) atTop (𝓝 2) := by
     simpa only [add_zero,mul_zero,sub_zero] using (tendsto_const_nhds.add hn).sub (hl.const_mul 2)
   apply ht.congr'
   filter_upwards [source_scale_eventually,eventually_gt_atTop (0:ℝ)] with L hs hL
-  have hw : Real.log (sourceW L) ≠ 0 := (Real.log_pos hs.1).ne'
+  have hw : log (sourceW L) ≠ 0 := (log_pos hs.1).ne'
   unfold paperGap sourceB
   field_simp
   ring
 
 
-noncomputable def unroundedY (L : ℝ) : ℝ := Real.exp (2*L)/L^2
+noncomputable def unroundedY (L : ℝ) : ℝ := exp (2*L)/L^2
 
 noncomputable def floorRemainder (L : ℝ) : ℝ :=
-  (Real.log (⌊unroundedY L⌋₊ : ℝ)-(2*L-2*Real.log L))/Real.log (sourceW L)
+  (log (⌊unroundedY L⌋₊ : ℝ)-(2*L-2*log L))/log (sourceW L)
 
 theorem unroundedY_tendsto : Tendsto unroundedY atTop atTop := by
-  simpa only [unroundedY,Real.rpow_two] using! tendsto_exp_mul_div_rpow_atTop 2 2 (by norm_num)
+  simpa only [unroundedY,rpow_two] using! tendsto_exp_mul_div_rpow_atTop 2 2 (by norm_num)
 
 theorem floor_log_error_tendsto :
-    Tendsto (fun L => Real.log (⌊unroundedY L⌋₊ : ℝ)-(2*L-2*Real.log L)) atTop (𝓝 0) := by
+    Tendsto (fun L => log (⌊unroundedY L⌋₊ : ℝ)-(2*L-2*log L)) atTop (𝓝 0) := by
   have hratio := (tendsto_nat_floor_div_atTop (R := ℝ)).comp unroundedY_tendsto
-  have hh := (Real.continuousAt_log (by norm_num : (1:ℝ)≠0)).tendsto.comp hratio
-  simp only [Real.log_one] at hh
+  have hh := (continuousAt_log (by norm_num : (1:ℝ)≠0)).tendsto.comp hratio
+  simp only [log_one] at hh
   apply hh.congr'
   filter_upwards [eventually_gt_atTop (1:ℝ),unroundedY_tendsto.eventually (eventually_ge_atTop (2:ℝ))] with L hL hY
   have hYpos : 0 < unroundedY L := by linarith
   have hfloor : 0 < (⌊unroundedY L⌋₊ : ℝ) := by
     exact_mod_cast (Nat.floor_pos.mpr (by linarith : 1 ≤ unroundedY L))
   have hL0 : L ≠ 0 := by linarith
-  change Real.log ((⌊unroundedY L⌋₊ : ℝ)/unroundedY L)=_
-  rw [Real.log_div hfloor.ne' hYpos.ne']
+  change log ((⌊unroundedY L⌋₊ : ℝ)/unroundedY L)=_
+  rw [log_div hfloor.ne' hYpos.ne']
   congr 1
-  rw [unroundedY,Real.log_div (Real.exp_ne_zero _) (pow_ne_zero 2 hL0),Real.log_exp,Real.log_pow]
+  rw [unroundedY,log_div (exp_ne_zero _) (pow_ne_zero 2 hL0),log_exp,log_pow]
   norm_num
 
 theorem floorRemainder_tendsto : Tendsto floorRemainder atTop (𝓝 0) := by
   exact floor_log_error_tendsto.div_atTop (Real.tendsto_log_atTop.comp sourceW_tendsto)
 
 theorem sourceY_exp (L : ℝ) :
-    sourceY (Real.exp L)=⌊unroundedY L⌋₊ := by
+    sourceY (exp L)=⌊unroundedY L⌋₊ := by
   unfold sourceY unroundedY
-  rw [Real.log_exp,pow_two,← Real.exp_add]
+  rw [log_exp,pow_two,← exp_add]
   congr 2
   ring_nf
 
 theorem paperGap_floor_eq (a : ℝ) {L : ℝ} (hW : 1 < sourceW L) :
     paperGap a floorRemainder L=
-      Real.log (sourceY (Real.exp L):ℝ)/Real.log (sourceW L)-a+2 := by
+      log (sourceY (exp L):ℝ)/log (sourceW L)-a+2 := by
   rw [sourceY_exp]
-  have hw0 : Real.log (sourceW L) ≠ 0 := (Real.log_pos hW).ne'
+  have hw0 : log (sourceW L) ≠ 0 := (log_pos hW).ne'
   unfold paperGap floorRemainder sourceB
   field_simp
   ring
 
 
 theorem log_sourceW_div_log_tendsto :
-    Tendsto (fun L : ℝ => Real.log (sourceW L)/Real.log L) atTop (𝓝 1) := by
-  have h0 : Tendsto (fun L : ℝ => Real.log (Real.log L)/Real.log L) atTop (𝓝 0) := by
-    simpa only [Function.comp_def,id_eq] using! Real.isLittleO_log_id_atTop.tendsto_div_nhds_zero.comp Real.tendsto_log_atTop
-  have hh : Tendsto (fun L : ℝ => 1-2*(Real.log (Real.log L)/Real.log L)) atTop (𝓝 1) := by
+    Tendsto (fun L : ℝ => log (sourceW L)/log L) atTop (𝓝 1) := by
+  have h0 : Tendsto (fun L : ℝ => log (log L)/log L) atTop (𝓝 0) := by
+    simpa only [Function.comp_def,id_eq] using! Real.isLittleO_log_id_atTop.tendsto_div_nhds_zero.comp tendsto_log_atTop
+  have hh : Tendsto (fun L : ℝ => 1-2*(log (log L)/log L)) atTop (𝓝 1) := by
     simpa only [mul_zero,sub_zero] using tendsto_const_nhds.sub (h0.const_mul 2)
   apply hh.congr'
   filter_upwards [eventually_gt_atTop (1:ℝ)] with L hL
   have hL0 : L ≠ 0 := by linarith
-  have hlog : Real.log L ≠ 0 := (Real.log_pos hL).ne'
-  rw [sourceW,Real.log_div hL0 (pow_ne_zero 2 hlog),Real.log_pow]
+  have hlog : log L ≠ 0 := (log_pos hL).ne'
+  rw [sourceW,log_div hL0 (pow_ne_zero 2 hlog),log_pow]
   norm_num only [Nat.cast_ofNat]
   field_simp
 
 theorem log_div_log_sourceW_tendsto :
-    Tendsto (fun L : ℝ => Real.log L/Real.log (sourceW L)) atTop (𝓝 1) := by
+    Tendsto (fun L : ℝ => log L/log (sourceW L)) atTop (𝓝 1) := by
   have hh := log_sourceW_div_log_tendsto.inv₀ (by norm_num : (1:ℝ)≠0)
   simpa only [inv_one,inv_div] using! hh
 
@@ -207,10 +209,10 @@ lemma small_start :
 end CenteredStart
 
 theorem OMA.solution : OMA.R_Erdos687_erdos_687_variants_maier_pomerance_R2_H1_R1_H1_R1_H1_R1_H4_R1_H4_R1.H4 := by
-  apply (CenteredStart.small_start.comp Real.tendsto_log_atTop).congr'
+  apply (CenteredStart.small_start.comp tendsto_log_atTop).congr'
   filter_upwards [Real.tendsto_log_atTop.eventually CenteredStart.source_scale_eventually,
     eventually_gt_atTop (0:ℝ)] with z hs hz
   dsimp only [Function.comp_apply]
-  rw [CenteredStart.paperGap_floor_eq _ hs.1, Real.exp_log hz]
+  rw [CenteredStart.paperGap_floor_eq _ hs.1, exp_log hz]
   unfold CenteredStart.sourceB CenteredStart.sourceW CenteredStart.sourceY CenteredStart.extension
   ring_nf

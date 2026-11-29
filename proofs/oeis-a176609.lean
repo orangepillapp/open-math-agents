@@ -1,149 +1,85 @@
 import OMAStatements.S_oeis_a176609
 import Mathlib
 
-open PowerSeries
+/-!
+Proof. `cv`: a (k + 2) = (sum over j of a j * a (k + 1 - j)) + (1), read off from the list
+definition (`ll`, `lc`: the list `aList n` has length n + 1 and entries a 0, ..., a n). So the
+generating function F satisfies (1 - X) (F - 1 - X F^2) = X (4 - 3 * X), that is
+(1 - X) S^2 = 1 - 5 * X - 12 * X ^ 2 + 12 * X ^ 3 for S = 1 - 2 X F. Differentiating and eliminating S^2
+gives a first order linear equation for S (S is not a zero divisor), hence one for F with
+polynomial coefficients; the recurrence is its coefficient of X^(m+4).
+-/
 
-namespace OMA.QuadraticConvolution
+open PowerSeries OMA.S_oeis_a176609
 
-open OMA.S_oeis_a176609
+theorem ll : ∀ n, (aList n).length = n + 1
+  | 0 => rfl
+  | 1 => rfl
+  | n + 2 => by simp [aList, ll (n + 1)]
 
-private theorem list_length (n : ℕ) : (aList n).length = n + 1 := by
-  induction n using Nat.twoStepInduction with
-  | zero => rfl
-  | one => rfl
-  | more n ih₀ ih₁ =>
-    rw [aList, List.length_append, ih₁]
-    rfl
-
-private theorem list_coeff (n k : ℕ) (hk : k ≤ n) : (aList n).getD k 0 = a k := by
-  induction n using Nat.twoStepInduction with
+theorem lc (n i : ℕ) (h : i ≤ n) : (aList n).getD i 0 = a i := by
+  induction n with
   | zero =>
-    have : k = 0 := by omega
-    subst k
+    obtain rfl : i = 0 := by omega
     rfl
-  | one => interval_cases k <;> rfl
-  | more n ih₀ ih₁ =>
-    by_cases he : k = n + 2
-    · subst k
+  | succ n ih =>
+    rcases h.eq_or_lt with rfl | h'
+    · rfl
+    rcases n with _ | n
+    · obtain rfl : i = 0 := by omega
       rfl
-    rw [aList, List.getD_append _ _ _ _ (by rw [list_length]; omega)]
-    exact ih₁ (by omega)
+    · rw [aList, List.getD_append _ _ _ _ (by rw [ll]; omega)]
+      exact ih (by omega)
 
-private theorem convolution (n : ℕ) :
-    a (n+2) = (∑ i ∈ Finset.range (n+2), a i * a (n+1-i)) + 1 := by
-  unfold a
-  rw [aList, List.getD_append_right _ _ _ _ (by rw [list_length])]
-  rw [list_length, Nat.sub_self]
-  simp only [List.getD_cons_zero]
-  change (∑ i ∈ Finset.range (n+2), (aList (n+1)).getD i 0 *
-      (aList (n+1)).getD (n+1-i) 0) + 1 = _
-  apply congrArg (fun z : ℤ => z + 1)
-  apply Finset.sum_congr rfl
-  intro i hi
-  rw [Finset.mem_range] at hi
-  rw [list_coeff _ _ (by omega), list_coeff _ _ (by omega)]
-  rfl
+theorem cv (k : ℕ) : a (k + 1 + 1) - ∑ j ∈ Finset.range (k + 1 + 1), a j * a (k + 1 - j) = 1 := by
+  have e : ∀ p ∈ Finset.range (k + 2), (aList (k + 1)).getD p 0 * (aList (k + 1)).getD (k + 1 - p) 0
+      = a p * a (k + 1 - p) := fun p hp => by
+    rw [Finset.mem_range] at hp
+    rw [lc _ _ (by omega), lc _ _ (by omega)]
+  change (aList (k + 2)).getD (k + 2) 0 - _ = _
+  rw [aList, List.getD_append_right _ _ _ _ (by rw [ll])]
+  simp only [ll, Nat.sub_self, List.getD_cons_zero]
+  rw [Finset.sum_congr rfl e]
+  ring
 
-private def A : ℤ⟦X⟧ := PowerSeries.mk a
-private def E : ℤ⟦X⟧ := PowerSeries.mk fun _ => 1
-
-private theorem oneSeries : (1-X) * E = 1 := by
-  ext n
-  cases n with
-  | zero => simp [sub_mul, E, coeff_zero_eq_constantCoeff_apply]
-  | succ n => simp [sub_mul, E, coeff_succ_X_mul, coeff_one]
-
-private theorem series_eq : A = 1 + 3*X + X*A^2 + X*E := by
-  ext n
-  rcases n with _ | (_ | n)
-  · have ha : a 0 = 1 := by decide
-    norm_num [A, E, ha, coeff_zero_eq_constantCoeff_apply]
-  · have ha : a 1 = 5 := by decide
-    have h0 : a 0 = 1 := by decide
-    rw [show (3 : ℤ⟦X⟧) = C 3 by simp]
-    have hthree : constantCoeff (3 : ℤ⟦X⟧) = 3 := map_natCast (constantCoeff (R := ℤ)) 3
-    norm_num [A, E, ha, h0, coeff_succ_X_mul, coeff_one, coeff_C_mul, coeff_zero_eq_constantCoeff_apply, hthree]
-  · have hn : n + 2 ≠ 0 := by omega
-    have hno : n + 2 ≠ 1 := by omega
-    simp only [map_add, coeff_one, if_neg hn, A, E, coeff_mk, zero_add]
-    rw [show (3 : ℤ⟦X⟧) = C 3 by simp, coeff_C_mul, coeff_X, if_neg hno, mul_zero, zero_add,
-      coeff_succ_X_mul, coeff_succ_X_mul, coeff_mk, pow_two, coeff_mul, Finset.Nat.sum_antidiagonal_eq_sum_range_succ_mk]
-    simp only [coeff_mk]
-    exact convolution n
-
-private theorem differential :
-    (1 - 6*X - 7*X^2 + 24*X^3 - 12*X^4) * (d⁄dX ℤ (X*A)) +
-      (2*X + 12*X^2 - 24*X^3 + 12*X^4)*A = 1 + 6*X - 12*X^2 + 6*X^3 := by
-  let P : ℤ⟦X⟧ := 1-X
-  let B : ℤ⟦X⟧ := 1-2*X*A
-  let D : ℤ⟦X⟧ := 1-5*X-12*X^2+12*X^3
-  let U : ℤ⟦X⟧ := 1+6*X-12*X^2+6*X^3
-  let F : ℤ⟦X⟧ := d⁄dX ℤ (X*A)
-  have hAE : P*A = 1+3*X*P+X*P*A^2 := by
-    dsimp [P]
-    linear_combination (1-X)*series_eq + X*oneSeries
-  have hD : P*B^2 = D := by
-    calc
-      P*B^2 = P - 4*X*(P*A) + 4*X^2*P*A^2 := by dsimp [B]; ring
-      _ = D := by rw [hAE]; dsimp [P,D]; ring
-  have hb : d⁄dX ℤ B = -2*F := by
-    dsimp [B,F]
-    rw [show 2*X*A = 2*(X*A) by ring, map_sub, derivative_one, Derivation.leibniz]
-    have hzero : d⁄dX ℤ (2 : ℤ⟦X⟧) = 0 := Derivation.map_natCast _ 2
-    simp [smul_eq_mul, hzero]
-  have hdB : -B^2 - 4*P*B*F = d⁄dX ℤ D := by
-    have hh := congrArg (fun Y => d⁄dX ℤ Y) hD
-    rw [Derivation.leibniz, derivative_pow, hb] at hh
-    have hp : d⁄dX ℤ P = -1 := by simp [P]
-    rw [hp] at hh
-    simp only [smul_eq_mul] at hh
-    linear_combination hh
-  have hdD : P*(d⁄dX ℤ D)+D = -4*U := by
-    dsimp [P,D,U]
-    have h5 : d⁄dX ℤ (5 : ℤ⟦X⟧) = 0 := Derivation.map_natCast _ 5
-    have h12 : d⁄dX ℤ (12 : ℤ⟦X⟧) = 0 := Derivation.map_natCast _ 12
-    simp [Derivation.leibniz, smul_eq_mul, h5, h12]
-    ring
-  have hK : 4*(P^2*B*F-U) = 0 := by
-    linear_combination -P*hdB - hD - hdD
-  have hFour : (4 : ℤ⟦X⟧) ≠ 0 := by
-    intro hz
-    have hc := congrArg (constantCoeff (R := ℤ)) hz
-    have hfour : constantCoeff (4 : ℤ⟦X⟧) = 4 := map_natCast (constantCoeff (R := ℤ)) 4
-    rw [hfour, map_zero] at hc
-    omega
-  have hK' : P^2*B*F = U :=
-    sub_eq_zero.mp ((mul_eq_zero.mp hK).resolve_left hFour)
-  have hFinal : (D*P)*F = U*B := by
-    linear_combination B*hK' - P*F*hD
-  calc
-    _ = (D*P)*F + (2*X*U)*A := by dsimp [D,P,F,U]; ring
-    _ = _ := by rw [hFinal]; dsimp [B,U]; ring
-
-end OMA.QuadraticConvolution
-
-open OMA.S_oeis_a176609 OMA.QuadraticConvolution in
 theorem OMA.solution : type_of% @OMA.S_oeis_a176609.main := by
   intro n hn
-  have h₀ : n ≠ 0 := by omega
-  have h₁ : n ≠ 1 := by omega
-  have h₂ : n ≠ 2 := by omega
-  have h₃ : n ≠ 3 := by omega
-  have hj (j : ℕ) (hj' : j ≤ n) (f : ℤ⟦X⟧) :
-      coeff n (X^j * f) = coeff (n-j) f := by simp [coeff_X_pow_mul', hj']
-  have hX (f : ℤ⟦X⟧) : coeff n (X * f) = coeff (n-1) f := by
-    simpa using hj 1 (by omega) f
-  have hcoef (m : ℕ) : coeff m (d⁄dX ℤ (X*A)) = (a m : ℤ)*(m+1) := by
-    simp only [coeff_derivative, coeff_succ_X_mul, A, coeff_mk, Nat.cast_add, Nat.cast_one]
-  have heq := congrArg (coeff (R := ℤ) n) differential
-  rw [show (2 : ℤ⟦X⟧) = C 2 by simp, show (6 : ℤ⟦X⟧) = C 6 by simp,
-    show (7 : ℤ⟦X⟧) = C 7 by simp, show (12 : ℤ⟦X⟧) = C 12 by simp,
-    show (24 : ℤ⟦X⟧) = C 24 by simp] at heq
-  simp only [sub_mul, add_mul, one_mul, mul_assoc, map_sub, map_add, coeff_C_mul, hX,
-    hj 2 (by omega), hj 3 (by omega), hj 4 hn, coeff_one, coeff_X,
-    coeff_X_pow, if_neg h₀, if_neg h₁, if_neg h₂, if_neg h₃,
-    hcoef, mul_zero, add_zero, sub_zero] at heq
-  simp only [A, coeff_mk] at heq
-  push_cast [Nat.cast_sub (by omega : 1 ≤ n), Nat.cast_sub (by omega : 2 ≤ n),
-    Nat.cast_sub (by omega : 3 ≤ n), Nat.cast_sub hn] at heq
-  linear_combination heq
+  obtain ⟨m, rfl⟩ := Nat.exists_eq_add_of_le' hn
+  have z (k : ℕ) [k.AtLeastTwo] : derivative ℤ (OfNat.ofNat k : ℤ⟦X⟧) = 0 :=
+    Derivation.map_natCast _ k
+  set F : ℤ⟦X⟧ := mk a with hF
+  set B : ℤ⟦X⟧ := mk fun n => a (n + 1) - ∑ j ∈ Finset.range (n + 1), a j * a (n - j) with hB
+  have e1 : F = 1 + X * (F * F + B) := by
+    ext (_ | n)
+    · simp [hF, a, aList]
+    · rw [map_add, coeff_succ_X_mul, map_add, coeff_mul,
+        Finset.Nat.sum_antidiagonal_eq_sum_range_succ_mk]
+      simp [hF, hB]
+  have e2 : (1 - X) * B = 4 - 3 * X := by
+    simp only [← map_ofNat (C (R := ℤ))]
+    ext (_ | _ | n)
+    · simp [sub_mul, hB, -eq_intCast]; decide
+    · simp [sub_mul, coeff_succ_X_mul, hB, -eq_intCast]; decide
+    · simp [sub_mul, coeff_succ_X_mul, hB, cv, -eq_intCast]
+  have hs : (1 - X) * (1 - 2 * X * F) ^ 2 = 1 - 5 * X - 12 * X ^ 2 + 12 * X ^ 3 := by
+    linear_combination (-4 * X) * ((1 - X) * e1 + X * e2)
+  have f (i : ℕ) : coeff i F = a i := by simp [hF]
+  have t (i : ℕ) : coeff i (X * derivative ℤ F) = i * a i := by
+    cases i <;> simp [coeff_derivative, hF, mul_comm]
+  generalize hS : (1 - 2 * X * F : ℤ⟦X⟧) = S at hs
+  have dS : derivative ℤ S = -2 * F - 2 * (X * derivative ℤ F) := by
+    rw [← hS]
+    simp [Derivation.leibniz, z]
+    ring
+  have hd := congrArg (derivative ℤ) hs
+  simp [Derivation.leibniz, Derivation.leibniz_pow, z] at hd
+  have E : 2 * (1 - X) * (1 - 5 * X - 12 * X ^ 2 + 12 * X ^ 3) * derivative ℤ S
+      - ((1 - X) * (-5 - 24 * X + 36 * X ^ 2) + (1 - 5 * X - 12 * X ^ 2 + 12 * X ^ 3)) * S = 0 :=
+    (mul_eq_zero.1 (by
+      linear_combination (1 - 5 * X - 12 * X ^ 2 + 12 * X ^ 3) * hd - (-5 - 24 * X + 36 * X ^ 2) * hs : S * _ = 0)).resolve_left
+      (by rw [← hS]; exact fun e => by simpa using congrArg constantCoeff e)
+  rw [dS, ← hS] at E
+  simp only [← map_ofNat (C (R := ℤ))] at E
+  have c := congrArg (coeff (m + 4)) E
+  simp [mul_add, mul_sub, add_mul, sub_mul, mul_assoc, pow_succ, t, f, coeff_X, -eq_intCast] at c ⊢
+  linarith
