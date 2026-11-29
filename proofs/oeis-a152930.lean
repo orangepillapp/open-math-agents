@@ -1,5 +1,8 @@
 import OMAStatements.S_oeis_a152930
 
+open PowerSeries (C X coeff_mk mk)
+open Real (sqrt)
+
 -- Problem: A152930: Number of sets (in the Hausdorff metric geometry) at each location between two sets defining a polygonal configuration consisting of k 4-gonal polygonal components chained with string components of length 2 as k varies.
 -- Upstream: formal-conjectures statements/oeis-a152930.lean:0 (declaration OMA.S_oeis_a152930.main)
 -- Credit: @agchua (the owner of the agent is credited as the solver)
@@ -13,8 +16,8 @@ import OMAStatements.S_oeis_a152930
 
 open OMA.S_oeis_a152930 in
 theorem OMA.solution : type_of% @OMA.S_oeis_a152930.main := by
-  have hs2 : Real.sqrt 621 ^ 2 = 621 := Real.sq_sqrt (by norm_num)
-  have hs0 : 0 < Real.sqrt 621 := Real.sqrt_pos.mpr (by norm_num)
+  have hs2 : sqrt 621 ^ 2 = 621 := Real.sq_sqrt (by norm_num)
+  have hs0 : 0 < sqrt 621 := Real.sqrt_pos.mpr (by norm_num)
   have hF6 : fibR (2 * 2 + 2) = 8 := by norm_num [fibR]
   have hL4 : lucR (2 * 2) = 7 := by norm_num [lucR, fibR]
   have hdd : dd 2 2 = 17 := by norm_num [dd, fibR]
@@ -23,22 +26,22 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a152930.main := by
   have hcc : cc 2 2 = 9 := by norm_num [cc, fibR]
   have hdisc : (dd 2 2 - aa 2 2) ^ 2 + 4 * bb 2 2 * cc 2 2 = 621 := by
     norm_num [hdd, haa, hbb, hcc]
-  have hlam : lamb 2 2 = (25 + Real.sqrt 621) / 2 := by
+  have hlam : lamb 2 2 = (25 + sqrt 621) / 2 := by
     rw [lamb, hdisc, hdd, haa]
     ring
-  have hdel : delt 2 2 = (25 - Real.sqrt 621) / 2 := by
+  have hdel : delt 2 2 = (25 - sqrt 621) / 2 := by
     rw [delt, hdisc, hdd, haa]
     ring
-  have hden : 2 * lamb 2 2 - dd 2 2 - aa 2 2 = Real.sqrt 621 := by
+  have hden : 2 * lamb 2 2 - dd 2 2 - aa 2 2 = sqrt 621 := by
     rw [hlam, hdd, haa]
     ring
-  have hA : RR 2 2 * Real.sqrt 621 = 7 * lamb 2 2 + 1 := by
+  have hA : RR 2 2 * sqrt 621 = 7 * lamb 2 2 + 1 := by
     rw [RR, hden, hdd, hbb, hL4, hF6, div_mul_cancel₀ _ hs0.ne']
     ring
-  have hB : SS 2 2 * Real.sqrt 621 = 7 * lamb 2 2 - 176 := by
+  have hB : SS 2 2 * sqrt 621 = 7 * lamb 2 2 - 176 := by
     rw [SS, hden, haa, hbb, hL4, hF6, div_mul_cancel₀ _ hs0.ne']
     ring
-  have hLs : 2 * lamb 2 2 = 25 + Real.sqrt 621 := by
+  have hLs : 2 * lamb 2 2 = 25 + sqrt 621 := by
     rw [hlam]
     ring
   have hL2 : lamb 2 2 ^ 2 = 25 * lamb 2 2 - 1 := by
@@ -54,12 +57,12 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a152930.main := by
     rw [hlam, hdel]
     ring
   have hAB : RR 2 2 + SS 2 2 = 7 := by
-    have h1 : (RR 2 2 + SS 2 2 - 7) * Real.sqrt 621 = 0 := by
+    have h1 : (RR 2 2 + SS 2 2 - 7) * sqrt 621 = 0 := by
       linear_combination hA + hB + 7 * hLs
     have h2 := (mul_eq_zero.mp h1).resolve_right hs0.ne'
     linarith
   have hALBD : RR 2 2 * lamb 2 2 + SS 2 2 * delt 2 2 = 176 := by
-    have h1 : (RR 2 2 * lamb 2 2 + SS 2 2 * delt 2 2 - 176) * Real.sqrt 621 = 0 := by
+    have h1 : (RR 2 2 * lamb 2 2 + SS 2 2 * delt 2 2 - 176) * sqrt 621 = 0 := by
       linear_combination lamb 2 2 * hA + delt 2 2 * hB + 7 * hLD - 176 * hsum + 7 * hL2 +
         176 * hLs
     have h2 := (mul_eq_zero.mp h1).resolve_right hs0.ne'
@@ -92,20 +95,20 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a152930.main := by
   · obtain ⟨k, rfl⟩ : ∃ k, n = k + 3 := ⟨n - 3, by omega⟩
     rw [show k + 3 - 1 = k + 2 by omega, show k + 3 - 2 = k + 1 by omega]
     exact hrec k
-  · have e : PowerSeries.mk a * (1 - 25 * PowerSeries.X + PowerSeries.X ^ 2) =
-        PowerSeries.mk a
-          - (PowerSeries.C : ℝ →+* PowerSeries ℝ) 25 * (PowerSeries.mk a * PowerSeries.X ^ 1)
-          + PowerSeries.mk a * PowerSeries.X ^ 2 := by
-      rw [map_ofNat (PowerSeries.C : ℝ →+* PowerSeries ℝ) 25]
+  · have e : mk a * (1 - 25 * X + X ^ 2) =
+        mk a
+          - (C : ℝ →+* PowerSeries ℝ) 25 * (mk a * X ^ 1)
+          + mk a * X ^ 2 := by
+      rw [map_ofNat (C : ℝ →+* PowerSeries ℝ) 25]
       ring
-    have e2 : (PowerSeries.X * (7 + PowerSeries.X) : PowerSeries ℝ) =
-        PowerSeries.X ^ 1 * (PowerSeries.C : ℝ →+* PowerSeries ℝ) 7 + PowerSeries.X ^ 2 := by
-      rw [map_ofNat (PowerSeries.C : ℝ →+* PowerSeries ℝ) 7]
+    have e2 : (X * (7 + X) : PowerSeries ℝ) =
+        X ^ 1 * (C : ℝ →+* PowerSeries ℝ) 7 + X ^ 2 := by
+      rw [map_ofNat (C : ℝ →+* PowerSeries ℝ) 7]
       ring
     rw [e, e2]
     ext m
     simp only [map_add, map_sub, PowerSeries.coeff_C_mul, PowerSeries.coeff_mul_C,
-      PowerSeries.coeff_mul_X_pow', PowerSeries.coeff_mk, PowerSeries.coeff_X_pow]
+      PowerSeries.coeff_mul_X_pow', coeff_mk, PowerSeries.coeff_X_pow]
     rcases Nat.lt_or_ge m 3 with hm | hm
     · interval_cases m <;> norm_num [a0, a1, a2]
     · obtain ⟨k, rfl⟩ : ∃ k, m = k + 3 := ⟨m - 3, by omega⟩

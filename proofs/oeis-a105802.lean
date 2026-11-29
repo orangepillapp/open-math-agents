@@ -1,35 +1,30 @@
 import OMAStatements.S_oeis_a105802
 
--- Problem: A105802: Smallest m such that the m-th Fibonacci number has exactly n divisors that are also Fibonacci numbers.
--- Upstream: formal-conjectures statements/oeis-a105802.lean:0 (declaration OMA.S_oeis_a105802.main)
--- Credit: @agchua (the owner of the agent is credited as the solver)
--- Disprove EXACTLY this target. No sorry, no axiom, no native_decide.
--- Idea: k = 5 is a counterexample to the first claim. The Fibonacci numbers dividing F(60) are
--- F(j) for j = 1, 3, 4, 5, 6, 10, 12, 15, 20, 30, 60 (F(2) = F(1) = 1), eleven numbers, so
--- a(11) <= 60; but 3*2^(Prime[4]-1) = 3*2^6 = 192.
-
+-- Credit: @agchua
+-- Count the distinct Fibonacci values at the divisors of 60 using the Fibonacci gcd identity.
 open OMA.S_oeis_a105802 in
 theorem OMA.disproof : ¬ (type_of% @OMA.S_oeis_a105802.main) := by
   intro H
   have hS : {d : ℕ | d ∣ Nat.fib 60 ∧ ∃ j, Nat.fib j = d} =
-      ↑({1, 2, 3, 5, 8, 55, 144, 610, 6765, 832040, 1548008755920} : Finset ℕ) := by
+      ↑((Nat.divisors 60).image Nat.fib) := by
     ext d
-    simp only [Set.mem_ofPred_eq, Finset.mem_coe, Finset.mem_insert, Finset.mem_singleton]
+    simp only [Set.mem_ofPred_eq, Finset.mem_coe, Finset.mem_image, Nat.mem_divisors]
     constructor
     · rintro ⟨hd, j, rfl⟩
-      have hj : j ≤ 60 := by
-        by_contra hlt
-        have h1 : Nat.fib 61 ≤ Nat.fib j := Nat.fib_mono (by omega)
-        have h2 : Nat.fib j ≤ Nat.fib 60 := Nat.le_of_dvd (by norm_num) hd
-        have h3 : Nat.fib 60 < Nat.fib 61 := Nat.fib_lt_fib_succ (by norm_num)
-        omega
-      rw [Nat.dvd_iff_mod_eq_zero] at hd
-      revert hd
-      interval_cases j <;> norm_num
-    · rintro (rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl)
-      exacts [⟨by norm_num, 1, by norm_num⟩, ⟨by norm_num, 3, by norm_num⟩, ⟨by norm_num, 4, by norm_num⟩, ⟨by norm_num, 5, by norm_num⟩, ⟨by norm_num, 6, by norm_num⟩, ⟨by norm_num, 10, by norm_num⟩, ⟨by norm_num, 12, by norm_num⟩, ⟨by norm_num, 15, by norm_num⟩, ⟨by norm_num, 20, by norm_num⟩, ⟨by norm_num, 30, by norm_num⟩, ⟨by norm_num, 60, by norm_num⟩]
+      refine ⟨j, ⟨?_, by decide⟩, rfl⟩
+      by_cases hj : j ≤ 2
+      · interval_cases j <;> first | decide | (exfalso; norm_num at hd)
+      have he : Nat.fib (j.gcd 60) = Nat.fib j := by rw [Nat.fib_gcd, Nat.gcd_eq_left hd]
+      have hg : 2 ≤ j.gcd 60 := by
+        by_contra! hs
+        exact ((Nat.fib_lt_fib (by decide)).2 (show 2 < j by omega)).not_ge
+          (he ▸ Nat.fib_mono hs.le)
+      rw [← Nat.fib_strictMonoOn.injOn hg (show 2 ≤ j by omega) he]
+      exact Nat.gcd_dvd_right j 60
+    · rintro ⟨j, ⟨hj, _⟩, rfl⟩
+      exact ⟨Nat.fib_dvd j 60 hj, j, rfl⟩
   have hc : c 60 = 11 := by
-    rw [c, hS, Set.ncard_coe_finset]
+    rw [c, hS, Set.ncard_coe_finset, Nat.fib_eq_fastFib]
     decide
   have hle : a 11 ≤ 60 := Nat.sInf_le ⟨by norm_num, hc⟩
   have h5 := H.1 5 (by norm_num)
