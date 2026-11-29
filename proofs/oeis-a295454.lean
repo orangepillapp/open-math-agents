@@ -66,19 +66,13 @@ lemma landau_floor (A B : List ℕ) (L : ℕ) (hL : 0 < L)
     (B.map fun c => c * m / q).sum ≤ (A.map fun c => c * m / q).sum := by
   have hmap (C : List ℕ) (hC : ∀ c ∈ C, 0 < c ∧ c ∣ L) :
       C.map (fun c => c * m / q) = C.map (fun c => (L * m / q) / (L / c)) := by
-    apply List.map_congr_left
-    intro c hc
-    exact floor_scale L c m q hL (hC c hc).1 (hC c hc).2
+    exact List.map_congr_left fun c hc => floor_scale L c m q hL (hC c hc).1 (hC c hc).2
   rw [hmap A hA, hmap B hB, floor_sum_period A L _ hL hA,
     floor_sum_period B L _ hL hB, hs]
   exact Nat.add_le_add_right (hcheck _ (Nat.mod_lt _ hL)) _
 
 lemma factorial_prod_ne_zero (C : List ℕ) : (C.map Nat.factorial).prod ≠ 0 := by
-  induction C with
-  | nil => simp
-  | cons c C ih =>
-    simpa only [List.map_cons, List.prod_cons] using
-      (mul_ne_zero (Nat.factorial_ne_zero c) ih)
+  simp [List.prod_eq_zero_iff, Nat.factorial_ne_zero]
 
 lemma factorial_prod_valuation (C : List ℕ) (p b : ℕ) (hp : p.Prime)
     (hb : ∀ c ∈ C, Nat.log p c < b) :
@@ -120,11 +114,9 @@ lemma gamma_half_factorial (k : ℕ) :
     push_cast
     ring
   rw [harg, Real.Gamma_nat_add_half]
-  have hi : 2 * (k + 1) - 1 = 2 * k + 1 := by omega
-  rw [hi, Nat.factorial_eq_mul_doubleFactorial, Nat.doubleFactorial_two_mul]
+  rw [show 2 * (k + 1) - 1 = 2 * k + 1 by omega, Nat.factorial_eq_mul_doubleFactorial, Nat.doubleFactorial_two_mul]
   push_cast
   rw [show 2 * k + 1 = k + (k + 1) by omega, pow_add]
-  have hk : (k.factorial : ℝ) ≠ 0 := by exact_mod_cast Nat.factorial_ne_zero k
   field_simp
   ring
 
@@ -165,8 +157,7 @@ lemma odd_divisibility (n : ℕ) :
   have hd := landau_factorial_dvd [15, 1] [9, 5, 2] 90 (by decide)
     (by norm_num) (by norm_num) (by norm_num)
     (fun j hj => hc ⟨j, hj⟩) n 2
-  have h2 : 2 * n / 2 = n := by omega
-  simpa [h2, mul_assoc] using hd
+  simpa [show 2 * n / 2 = n by omega, mul_assoc] using hd
 
 lemma fac_nat (k : ℕ) : fac (k : ℝ) = (k.factorial : ℝ) :=
   Real.Gamma_nat_eq_factorial k
@@ -174,16 +165,12 @@ lemma fac_nat (k : ℕ) : fac (k : ℝ) = (k.factorial : ℝ) :=
 lemma fac_half_odd (n : ℕ) (hn : n % 2 = 1) :
     fac ((n : ℝ) / 2) = (n.factorial : ℝ) * Real.sqrt Real.pi /
       ((2 : ℝ) ^ n * ((n / 2).factorial : ℝ)) := by
-  have he : 2 * (n / 2) + 1 = n := by omega
-  simpa only [he, fac] using gamma_half_factorial (n / 2)
+  simpa only [show 2 * (n / 2) + 1 = n by omega, fac] using gamma_half_factorial (n / 2)
 
 lemma integer_of_dvd (N D : ℕ) (hD : D ≠ 0) (h : D ∣ N) :
     ∃ z : ℤ, (N : ℝ) / D = (z : ℝ) := by
   obtain ⟨k, rfl⟩ := h
-  refine ⟨(k : ℤ), ?_⟩
-  have hd : (D : ℝ) ≠ 0 := by exact_mod_cast hD
-  push_cast
-  field_simp
+  exact ⟨k, by push_cast; exact mul_div_cancel_left₀ _ (by exact_mod_cast hD)⟩
 
 lemma even_value (m : ℕ) :
     a (((2 * m : ℕ) : ℝ) / 2) =
@@ -232,32 +219,25 @@ lemma odd_value (n : ℕ) (hn : n % 2 = 1) :
     a ((n : ℝ) / 2) =
       ((2 ^ (2 * n) * ((15 * n / 2).factorial * (n / 2).factorial) : ℕ) : ℝ) /
         (((9 * n / 2).factorial * (5 * n / 2).factorial * n.factorial : ℕ) : ℝ) := by
-  have h9 : (9 * n) % 2 = 1 := by omega
-  have h5 : (5 * n) % 2 = 1 := by omega
-  have h15 : (15 * n) % 2 = 1 := by omega
-  rw [half_value, fac_half_odd (9 * n) h9, fac_half_odd (5 * n) h5,
-    fac_half_odd (15 * n) h15, fac_half_odd n hn]
+  rw [half_value, fac_half_odd (9 * n) (by omega), fac_half_odd (5 * n) (by omega),
+    fac_half_odd (15 * n) (by omega), fac_half_odd n hn]
   have hp : (2 : ℝ) ^ (15 * n) = 2 ^ (9 * n) * 2 ^ (5 * n) * 2 ^ n := by
     rw [show 15 * n = (9 * n + 5 * n) + n by omega, pow_add, pow_add]
-  have hp2 : (2 : ℝ) ^ (2 * n) = 2 ^ n * 2 ^ n := by
-    rw [show 2 * n = n + n by omega, pow_add]
   rw [hp]
-  have hf (k : ℕ) : (k.factorial : ℝ) ≠ 0 := by exact_mod_cast Nat.factorial_ne_zero k
-  have hs : Real.sqrt Real.pi ≠ 0 := Real.sqrt_ne_zero'.mpr Real.pi_pos
   push_cast
-  rw [hp2]
+  rw [two_mul, pow_add]
   field_simp
 
 end OMA.A295454Proof
 
+open OMA.A295454Proof in
 theorem OMA.solution : type_of% @OMA.S_oeis_a295454.main := by
   intro n
   obtain ⟨m, he | ho⟩ := Nat.even_or_odd' n
   · subst n
-    rw [OMA.A295454Proof.even_value]
-    exact OMA.A295454Proof.integer_of_dvd _ _ (by positivity)
-      (OMA.A295454Proof.even_divisibility m)
-  · have hn : n % 2 = 1 := by omega
-    rw [OMA.A295454Proof.odd_value n hn]
-    exact OMA.A295454Proof.integer_of_dvd _ _ (by positivity)
-      (dvd_mul_of_dvd_right (OMA.A295454Proof.odd_divisibility n) (2 ^ (2 * n)))
+    rw [even_value]
+    exact integer_of_dvd _ _ (by positivity)
+      (even_divisibility m)
+  · rw [odd_value n (by omega)]
+    exact integer_of_dvd _ _ (by positivity)
+      (dvd_mul_of_dvd_right (odd_divisibility n) (2 ^ (2 * n)))

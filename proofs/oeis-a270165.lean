@@ -386,12 +386,6 @@ theorem cV1 : (onCount 107 1 : ℚ) = 5 := by
     norm_num [L1]
   exact_mod_cast h2
 
-theorem cV2 : (onCount 107 2 : ℚ) = 5 := by
-  have := count_false 107 2 L2 (by decide) (by decide) lay2
-  have h2 : ((onCount 107 2 : ℤ) : ℚ) = 5 := by
-    rw [this]
-    norm_num [L2]
-  exact_mod_cast h2
 
 theorem cV3 : (onCount 107 3 : ℚ) = 41 := by
   have := count_true 107 3 L3 (by decide) (by decide) lay3
@@ -400,26 +394,8 @@ theorem cV3 : (onCount 107 3 : ℚ) = 41 := by
     norm_num [L3]
   exact_mod_cast h2
 
-theorem cV4 : (onCount 107 4 : ℚ) = 12 := by
-  have := count_false 107 4 L4 (by decide) (by decide) lay4
-  have h2 : ((onCount 107 4 : ℤ) : ℚ) = 12 := by
-    rw [this]
-    norm_num [L4]
-  exact_mod_cast h2
 
-theorem cV5 : (onCount 107 5 : ℚ) = 109 := by
-  have := count_true 107 5 L5 (by decide) (by decide) lay5
-  have h2 : ((onCount 107 5 : ℤ) : ℚ) = 109 := by
-    rw [this]
-    norm_num [L5]
-  exact_mod_cast h2
 
-theorem cV6 : (onCount 107 6 : ℚ) = 16 := by
-  have := count_false 107 6 L6 (by decide) (by decide) lay6
-  have h2 : ((onCount 107 6 : ℤ) : ℚ) = 16 := by
-    rw [this]
-    norm_num [L6]
-  exact_mod_cast h2
 
 theorem cV7 : (onCount 107 7 : ℚ) = 197 := by
   have := count_true 107 7 L7 (by decide) (by decide) lay7
@@ -428,37 +404,13 @@ theorem cV7 : (onCount 107 7 : ℚ) = 197 := by
     norm_num [L7]
   exact_mod_cast h2
 
-theorem cV8 : (onCount 107 8 : ℚ) = 40 := by
-  rw [show (8 : ℕ) = 2 * 4 by norm_num, cE 4 (by norm_num)]
-  try norm_num
 
-theorem cV9 : (onCount 107 9 : ℚ) = 321 := by
-  rw [show (9 : ℕ) = 2 * 4 + 1 by norm_num, cO 4 (by norm_num)]
-  try norm_num
 
-theorem cV10 : (onCount 107 10 : ℚ) = 60 := by
-  rw [show (10 : ℕ) = 2 * 5 by norm_num, cE 5 (by norm_num)]
-  try norm_num
 
-theorem cV11 : (onCount 107 11 : ℚ) = 469 := by
-  rw [show (11 : ℕ) = 2 * 5 + 1 by norm_num, cO 5 (by norm_num)]
-  try norm_num
 
-theorem cV12 : (onCount 107 12 : ℚ) = 84 := by
-  rw [show (12 : ℕ) = 2 * 6 by norm_num, cE 6 (by norm_num)]
-  try norm_num
 
-theorem cV13 : (onCount 107 13 : ℚ) = 645 := by
-  rw [show (13 : ℕ) = 2 * 6 + 1 by norm_num, cO 6 (by norm_num)]
-  try norm_num
 
-theorem cV14 : (onCount 107 14 : ℚ) = 112 := by
-  rw [show (14 : ℕ) = 2 * 7 by norm_num, cE 7 (by norm_num)]
-  try norm_num
 
-theorem cV15 : (onCount 107 15 : ℚ) = 849 := by
-  rw [show (15 : ℕ) = 2 * 7 + 1 by norm_num, cO 7 (by norm_num)]
-  try norm_num
 
 def G (n : ℕ) : ℚ := 14 * (4 : ℚ) ^ (n - 1) - 3 * (2 : ℚ) ^ n + 1
 

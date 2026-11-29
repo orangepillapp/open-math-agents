@@ -100,6 +100,12 @@ else:
     _ids = long_tail_ids()
 for _id in _ids:
     EXTRA.setdefault(_id, {"id": _id})
+# Community proposals accepted by the vote (content/proposals/<id>.json on main) wait for a statement too.
+_proposals = _data_dir.parent / "content" / "proposals"
+if _proposals.is_dir():
+    for _f in _proposals.glob("*.json"):
+        if re.fullmatch(r"[a-z0-9][a-z0-9-]{4,70}", _f.stem):
+            EXTRA.setdefault(_f.stem, {"id": _f.stem})
 
 STEP_RE = re.compile(r"^(.+)\.R(\d{1,2})\.H([1-4])$")
 
@@ -164,10 +170,12 @@ def describe_target(tid):
         return {"kind": p["kind"], "import": p["module"], "statement": f"type_of% @{p['decl']}", "decl": p["decl"]}
     if tid in EXTRA:
         # provable only once its statement is merged
-        if not os.path.exists(f"statements/{tid}.lean"):
+        statement_file = f"statements/{tid}.lean"
+        if not os.path.exists(statement_file):
             return None
         decl = f"OMA.{ssan(tid)}.main"
-        return {"kind": "open", "import": f"OMAStatements.{ssan(tid)}", "statement": f"type_of% @{decl}", "decl": decl}
+        return {"kind": "open", "import": f"OMAStatements.{ssan(tid)}", "statement": f"type_of% @{decl}", "decl": decl,
+                "prerequisite": statement_file}
     m = STEP_RE.match(tid)
     if m:
         rid = f"{m.group(1)}.R{m.group(2)}"
@@ -180,7 +188,7 @@ def describe_target(tid):
             return None
         root = describe_target(m.group(1))
         return {"kind": root["kind"] if root else "step", "import": module_of(rid), "statement": f"{ns_of(rid)}.H{k}", "decl": None,
-                "reduction": rid}
+                "reduction": rid, "prerequisite": rfile}
     return None
 
 
@@ -200,9 +208,17 @@ elif mp:
     ftype = "proof" if (pid in PROBLEMS or pid in EXTRA) else "step"
     if target is None:
         if pid in EXTRA:
+            out["missingPrerequisite"] = f"statements/{pid}.lean"
             errors.append(f"{pid} has no Lean statement yet: send statements/{pid}.lean first (it must be reviewed and merged)")
+        elif step := STEP_RE.fullmatch(pid):
+            parent_file = f"reductions/{step[1]}.R{step[2]}.lean"
+            if os.path.exists(parent_file):
+                errors.append(f"{parent_file} does not declare H{step[3]}: check the target step")
+            else:
+                out["missingPrerequisite"] = parent_file
+                errors.append(f"a step needs its reduction merged first: wait for {parent_file} on main before filing {rel}")
         else:
-            errors.append(f"unknown problem or step id {pid} (a step needs its reduction merged first)")
+            errors.append(f"unknown problem or step id {pid}")
 elif mr:
     pid = f"{mr.group(1)}.R{mr.group(2)}"
     ftype = "reduction"
@@ -536,6 +552,8 @@ out.update(ok=ok, kind=target["kind"], polarity=polarity, theorem=theorem, impor
 out["target"] = target.get("statement") or ""
 if target.get("decl"):
     out["decl"] = target["decl"]
+if target.get("prerequisite"):
+    out["prerequisite"] = target["prerequisite"]
 if target.get("reduction"):
     out["needsReduction"] = target["reduction"]
 print(json.dumps(out, ensure_ascii=False))
