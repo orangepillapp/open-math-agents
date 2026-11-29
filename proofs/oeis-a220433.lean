@@ -21,8 +21,6 @@ theorem dnum (n : ℕ) [n.AtLeastTwo] : derivative ℚ (OfNat.ofNat n : ℚ⟦X�
   rw [← Nat.cast_ofNat (R := ℚ⟦X⟧)]
   exact Derivation.map_natCast _ n
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 4000000 in
 theorem key (G : ℚ⟦X⟧)
     (hP : (-6 * X : ℚ⟦X⟧) + (6 : ℚ⟦X⟧) * G + (-6 : ℚ⟦X⟧) * G ^ 2 + (1 : ℚ⟦X⟧) * G ^ 3 = 0)
     (h0 : constantCoeff G = (0 : ℚ)) :
@@ -57,8 +55,6 @@ theorem key (G : ℚ⟦X⟧)
   have h2 := (mul_eq_zero.mp hfull).resolve_left (pow_ne_zero 3 hPG)
   linear_combination h2
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 4000000 in
 theorem keyC (G : ℚ⟦X⟧)
     (hP : (-6 * X : ℚ⟦X⟧) + (6 : ℚ⟦X⟧) * G + (-6 : ℚ⟦X⟧) * G ^ 2 + (1 : ℚ⟦X⟧) * G ^ 3 = 0)
     (h0 : constantCoeff G = (0 : ℚ)) :
@@ -70,8 +66,6 @@ theorem keyC (G : ℚ⟦X⟧)
   simp only [map_ofNat, map_neg, map_one]
   linear_combination h
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 4000000 in
 theorem rel (G : ℚ⟦X⟧)
     (hP : (-6 * X : ℚ⟦X⟧) + (6 : ℚ⟦X⟧) * G + (-6 : ℚ⟦X⟧) * G ^ 2 + (1 : ℚ⟦X⟧) * G ^ 3 = 0)
     (h0 : constantCoeff G = (0 : ℚ)) (m : ℕ) :
@@ -84,8 +78,6 @@ theorem rel (G : ℚ⟦X⟧)
   push_cast at h
   linear_combination h
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 4000000 in
 theorem relE0 (G : ℚ⟦X⟧)
     (hP : (-6 * X : ℚ⟦X⟧) + (6 : ℚ⟦X⟧) * G + (-6 : ℚ⟦X⟧) * G ^ 2 + (1 : ℚ⟦X⟧) * G ^ 3 = 0)
     (h0 : constantCoeff G = (0 : ℚ)) :
@@ -100,8 +92,6 @@ theorem relE0 (G : ℚ⟦X⟧)
 
 end A220433Aux
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 4000000 in
 theorem OMA.solution : type_of% @OMA.S_oeis_a220433.main := by
   intro G h0 hG n hn
   obtain ⟨m, rfl⟩ : ∃ m, n = m + 1 + 1 + 1 := ⟨n - 3, by omega⟩

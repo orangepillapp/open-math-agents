@@ -22,10 +22,7 @@ theorem G_spec (t M : ℕ) : (Even M → G M t = Nat.fib (M + t + 2) * Nat.fib M
       simp [G, sum_range_succ]
     constructor
     · intro he
-      have ho : Odd M := by
-        rcases Nat.even_or_odd M with h | h
-        · exact absurd he (by simpa [Nat.even_add_one] using h)
-        · exact h
+      have ho : Odd M := by grind
       rw [hs, ih.2 ho]
       have e1 : Nat.fib (M + 1 + t + 2) = Nat.fib (M + t + 1) + Nat.fib (M + t + 2) := by
         have e3 : M + 1 + t + 2 = (M + t + 1) + 2 := by ring
@@ -34,10 +31,7 @@ theorem G_spec (t M : ℕ) : (Even M → G M t = Nat.fib (M + t + 2) * Nat.fib M
       rw [e1]
       ring
     · intro ho
-      have he : Even M := by
-        rcases Nat.even_or_odd M with h | h
-        · exact h
-        · exact absurd ho (by simpa [Nat.odd_add_one] using h)
+      have he : Even M := by grind
       rw [hs, ih.1 he]
       have e1 : M + 1 + t + 1 = M + t + 2 := by ring
       have e2 : Nat.fib (M + 1 + 1) = Nat.fib M + Nat.fib (M + 1) := Nat.fib_add_two (n := M)
@@ -81,9 +75,10 @@ theorem sum_pairs {R : Type*} [AddCommMonoid R] (f : ℕ → R) (N : ℕ) :
     have e : 2 * (N + 1) = 2 * N + 1 + 1 := by ring
     rw [e, sum_range_succ, sum_range_succ, ih, sum_range_succ, add_assoc]
 
-theorem main_proof : ∀ n : ℕ, Odd n →
-    r (n + 1) = (Polynomial.C (Nat.fib (n + 2) : ℤ) + Polynomial.X * Polynomial.C (Nat.fib (n + 3) : ℤ)) *
-      ∑ i ∈ Finset.range ((n + 1) / 2), Polynomial.C (Nat.fib (2 * i + 2) : ℤ) * Polynomial.X ^ (2 * i) := by
+end OMA.P_oeis_a194001
+
+open OMA.P_oeis_a194001 Finset OMA.S_oeis_a194001 in
+theorem OMA.solution : type_of% @OMA.S_oeis_a194001.main := by
   rintro n ⟨q, rfl⟩
   have e0 : (2 * q + 1 + 1) / 2 = q + 1 := by omega
   have e1 : 2 * q + 1 + 1 = 2 * (q + 1) := by ring
@@ -99,12 +94,12 @@ theorem main_proof : ∀ n : ℕ, Odd n →
   have a3 : 2 * (i + e + 1) - 1 - (2 * e + 1) = 2 * i := by omega
   have a4 : 2 * (i + e + 1) - 1 - (2 * e) = 2 * i + 1 := by omega
   have b1 : h (2 * (i + e + 1)) (2 * e + 1) = Nat.fib (2 * (i + e) + 1 + 2) * Nat.fib (2 * i + 2) := by
-    have : 2 * (i + e + 1) = (2 * e + 1) + (2 * i + 1) := by ring
+    have : 2 * (i + e + 1) = (2 * e + 1) + (2 * i + 1) := by omega
     rw [this, h_eq, (G_spec _ _).2 ⟨i, rfl⟩]
     congr 2
     ring
   have b2 : h (2 * (i + e + 1)) (2 * e) = Nat.fib (2 * (i + e) + 1 + 3) * Nat.fib (2 * i + 2) := by
-    have : 2 * (i + e + 1) = (2 * e) + (2 * i + 2) := by ring
+    have : 2 * (i + e + 1) = (2 * e) + (2 * i + 2) := by omega
     rw [this, h_eq, (G_spec _ _).1 ⟨i + 1, by ring⟩]
     congr 2
     ring
@@ -112,7 +107,3 @@ theorem main_proof : ∀ n : ℕ, Odd n →
   push_cast
   simp only [Polynomial.C_mul]
   ring
-
-end OMA.P_oeis_a194001
-
-theorem OMA.solution : type_of% @OMA.S_oeis_a194001.main := OMA.P_oeis_a194001.main_proof

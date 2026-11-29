@@ -44,9 +44,9 @@ theorem mem_W_succ (L y : ℕ) (s : Fin (L + 2) → ℕ) :
   constructor
   · rintro ⟨h0, hN, hs⟩
     refine ⟨s ⟨L, by omega⟩, fun i => s ⟨i.val, by omega⟩, ⟨?_, ?_, ?_⟩, ?_, ?_⟩
-    · intro i hi; exact h0 _ hi
+    · exact fun i => h0 ⟨i, by omega⟩
     · intro i hi; exact congrArg s (Fin.ext (by simp at hi ⊢; omega))
-    · intro i j hij; exact hs _ _ hij
+    · exact fun i j => hs ⟨i, by omega⟩ ⟨j, by omega⟩
     · have h1 := hs ⟨L, by omega⟩ ⟨L + 1, by omega⟩ rfl
       rw [hN ⟨L + 1, by omega⟩ (by simp)] at h1
       exact h1
@@ -101,10 +101,8 @@ theorem W_finite (L : ℕ) : ∀ y, (W (L + 1) y).Finite := by
   induction L with
   | zero =>
     intro y
-    apply Set.Subsingleton.finite
-    intro s hs s' hs'
-    funext i
-    rw [hs.1 i (by omega), hs'.1 i (by omega)]
+    exact Set.Subsingleton.finite fun s hs s' hs' => funext fun i => by
+      rw [hs.1 i (by omega), hs'.1 i (by omega)]
   | succ L ih =>
     intro y
     cases y with
@@ -145,26 +143,19 @@ theorem B_succ (L : ℕ) (k : ℤ) : B (L + 1) k = B L (k - 1) + B L k := by
     push_cast; ring
 
 theorem B_symm (L : ℕ) (k₁ k₂ : ℤ) (h : k₁ + k₂ = L) : B L k₁ = B L k₂ := by
-  by_cases h₁ : 0 ≤ k₁
-  · by_cases h₂ : 0 ≤ k₂
-    · obtain ⟨t₁, rfl⟩ : ∃ t : ℕ, k₁ = t := ⟨k₁.toNat, by omega⟩
-      obtain ⟨t₂, rfl⟩ : ∃ t : ℕ, k₂ = t := ⟨k₂.toNat, by omega⟩
-      rw [B_nat, B_nat]
-      exact_mod_cast Nat.choose_symm_of_eq_add (show L = t₁ + t₂ by omega)
-    · simp only [B, h₁, h₂, if_true, if_false]
-      rw [Nat.choose_eq_zero_of_lt (by omega)]; simp
-  · by_cases h₂ : 0 ≤ k₂
-    · simp only [B, h₁, h₂, if_true, if_false]
-      rw [Nat.choose_eq_zero_of_lt (by omega)]; simp
-    · simp [B, h₁, h₂]
+  by_cases h₁ : 0 ≤ k₁ <;> by_cases h₂ : 0 ≤ k₂
+  · lift k₁ to ℕ using h₁
+    lift k₂ to ℕ using h₂
+    rw [B_nat, B_nat]
+    exact_mod_cast Nat.choose_symm_of_eq_add (by omega)
+  all_goals simp only [B, h₁, h₂, if_true, if_false]
+  all_goals rw [Nat.choose_eq_zero_of_lt (by omega)]; simp
 
 theorem B_zero (k : ℤ) : B 0 k = if k = 0 then 1 else 0 := by
-  by_cases h1 : 0 ≤ k
-  · by_cases h2 : k = 0
-    · subst h2; simp [B]
-    · simp only [B, h1, h2, if_true, if_false]
-      rw [Nat.choose_eq_zero_of_lt (by omega)]; simp
-  · simp [B, h1, show k ≠ 0 by omega]
+  rcases le_or_gt 0 k with h | h
+  · lift k to ℕ using h
+    cases k <;> simp [B] <;> omega
+  · simp [B, h.not_ge, h.ne]
 
 /-- The reflection principle: walks of length `L` from `2` to `y`. -/
 theorem c_closed (L : ℕ) : ∀ (y : ℕ) (m : ℤ), (L : ℤ) + y = 2 * m →
@@ -178,18 +169,13 @@ theorem c_closed (L : ℕ) : ∀ (y : ℕ) (m : ℤ), (L : ℤ) + y = 2 * m →
       have : W 1 2 = {fun _ => 2} := by
         ext s
         simp only [Set.mem_singleton_iff]
-        constructor
-        · intro hs; funext i; exact hs.1 i (by omega)
-        · rintro rfl
-          refine ⟨fun _ _ => rfl, fun _ _ => rfl, ?_⟩
-          intro i j hij; omega
+        exact ⟨fun hs => funext fun i => hs.1 i (by omega),
+          by rintro rfl; exact ⟨fun _ _ => rfl, fun _ _ => rfl, fun i j h => by omega⟩⟩
       simp only [c, this, Set.ncard_singleton]
       split_ifs <;> omega
     · have : W 1 y = ∅ := by
         ext s
-        simp only [Set.mem_empty_iff_false, iff_false]
-        intro hs
-        exact hy ((hs.2.1 0 (by simp)).symm.trans (hs.1 0 rfl))
+        exact ⟨fun hs => hy ((hs.2.1 0 (by simp)).symm.trans (hs.1 0 rfl)), False.elim⟩
       simp only [c, this, Set.ncard_empty]
       split_ifs <;> omega
   | succ L ih =>
@@ -264,10 +250,7 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a026017.main := by
   have e6 : a 6 = 319 := by rw [a_closed2 4]; decide
   have e7 : a 7 = 1209 := by rw [a_closed2 5]; decide
   obtain ⟨k, rfl⟩ : ∃ k, n = k + 5 := ⟨n - 5, by omega⟩
-  rcases (show k = 0 ∨ k = 1 ∨ k = 2 ∨ 3 ≤ k by omega) with rfl | rfl | rfl | hk
-  · norm_num [e2, e3, e4, e5]
-  · norm_num [e3, e4, e5, e6]
-  · norm_num [e4, e5, e6, e7]
+  by_cases hk : 3 ≤ k
   · obtain ⟨q, rfl⟩ : ∃ q, k = q + 3 := ⟨k - 3, by omega⟩
     rw [show q + 3 + 5 = q + 8 by ring, show q + 8 - 1 = q + 7 by omega,
       show q + 8 - 2 = q + 6 by omega, show q + 8 - 3 = q + 5 by omega]
@@ -275,11 +258,7 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a026017.main := by
     have h7 := a_closed (q + 2)
     have h6 := a_closed (q + 1)
     have h5 := a_closed q
-    simp only [show q + 3 + 5 = q + 8 by ring, show q + 2 + 5 = q + 7 by ring,
-      show q + 1 + 5 = q + 6 by ring, show 2 * (q + 3) + 9 = 2 * q + 15 by ring,
-      show 2 * (q + 2) + 9 = 2 * q + 13 by ring, show 2 * (q + 1) + 9 = 2 * q + 11 by ring,
-      show q + 2 + 3 = q + 5 by ring,
-      show q + 1 + 3 = q + 4 by ring] at h8 h7 h6 h5
+    ring_nf at h8 h7 h6 h5 ⊢
     rw [h8, h7, h6, h5]
     have s0 := choose_shift3 q
     have p1 := choose_step (q + 3) (q + 6)
@@ -288,16 +267,10 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a026017.main := by
     have n1 := choose_step q (q + 9)
     have n2 := choose_step (q + 1) (q + 10)
     have n3 := choose_step (q + 2) (q + 11)
-    simp only [show q + 3 + (q + 6) = 2 * q + 9 by ring,
-      show q + 4 + (q + 7) = 2 * q + 11 by ring,
-      show q + 5 + (q + 8) = 2 * q + 13 by ring,
-      show q + (q + 9) = 2 * q + 9 by ring,
-      show q + 1 + (q + 10) = 2 * q + 11 by ring,
-      show q + 2 + (q + 11) = 2 * q + 13 by ring,
-      show q + 3 + 1 = q + 4 by ring, show q + 4 + 1 = q + 5 by ring, show q + 5 + 1 = q + 6 by ring,
-      show q + 1 + 1 = q + 2 by ring, show q + 2 + 1 = q + 3 by ring] at p1 p2 p3 n1 n2 n3
     push_cast at p1 p2 p3 n1 n2 n3 ⊢
     qify
+    ring_nf at p1 p2 p3 n1 n2 n3 s0 ⊢
     rw [p3, p2, p1, s0, n3, n2, n1]
     field_simp
     ring
+  · interval_cases k <;> norm_num [e2, e3, e4, e5, e6, e7]
