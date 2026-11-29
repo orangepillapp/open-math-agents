@@ -84,15 +84,6 @@ lemma G_diag (n : ℕ) : G n n = rev (n + 1) := by
   rw [show n - (n + 1 - 1 - j) = j by omega, show n + 1 - 1 - j = n - j by omega,
     Nat.choose_symm (by omega)]
 
-lemma exp_shift (n i : ℕ) (hi : i ≤ n) :
-    n + 1 + ((n + 1).choose 2 - (n - i + 1).choose 2)
-      = (n + 1 + 1).choose 2 - (n + 1 - (i + 1) + 1).choose 2 := by
-  have h1 : (n + 1 + 1).choose 2 = (n + 1) + (n + 1).choose 2 := by
-    rw [Nat.choose_succ_succ, Nat.choose_one_right]
-  have h2 : (n - i + 1).choose 2 ≤ (n + 1).choose 2 := Nat.choose_le_choose 2 (by omega)
-  rw [show n + 1 - (i + 1) + 1 = n - i + 1 by omega]
-  omega
-
 lemma G_step (n k : ℕ) (hk : k ≤ n) :
     G (n + 1) (k + 1) = G (n + 1) k + X ^ (n + 1) * G n k := by
   have e0 : G (n + 1) k = rev (n + 1) + ∑ i ∈ range (k + 1), (k.choose (i + 1) : ℕ[X]) *
