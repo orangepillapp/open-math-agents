@@ -3,66 +3,57 @@ import OMAStatements.S_mo_101522
 namespace OMA
 open Finset S_mo_101522
 
-private noncomputable def value (i j : Fin 3) : ℝ := if i = j then 3 else 2
-private noncomputable def cost (i j : Fin 3) : ℝ := if i = j then 2 else 1
-private def candidate (i j : Fin 3) : Bool := decide (i ≠ j)
+noncomputable def Z1 (i j : Fin 3) : ℝ := if i = j then 3 else 2
+noncomputable def Z2 (i j : Fin 3) : ℝ := if i = j then 2 else 1
+def Z3 (i j : Fin 3) : Bool := decide (i ≠ j)
 
-private theorem finThree : ∀ i : Fin 3, i = 0 ∨ i = 1 ∨ i = 2 := by decide
+lemma Z4 : ∀ i : Fin 3, i = 0 ∨ i = 1 ∨ i = 2 := by decide
 
-private theorem two_ne_zero : (2 : Fin 3) ≠ 0 := by decide
-private theorem zero_ne_two : (0 : Fin 3) ≠ 2 := by decide
-private theorem two_ne_one : (2 : Fin 3) ≠ 1 := by decide
-private theorem one_ne_two : (1 : Fin 3) ≠ 2 := by decide
+lemma Z5 : (2 : Fin 3) ≠ 0 ∧ (0 : Fin 3) ≠ 2 ∧ (2 : Fin 3) ≠ 1 ∧ (1 : Fin 3) ≠ 2 := by decide
 
-private theorem candidateFeasible : Feasible cost (fun _ => 2) candidate := by
+
+lemma Z9 : Feasible Z2 (fun _ => 2) Z3 := by
   intro j
-  rcases finThree j with rfl | rfl | rfl <;>
-    norm_num [Fin.sum_univ_three, cost, candidate, bitValue,
-      two_ne_zero, zero_ne_two, two_ne_one, one_ne_two]
+  rcases Z4 j with rfl | rfl | rfl <;>
+    norm_num [Z5, Fin.sum_univ_three, Z2, Z3, bitValue]
 
-private theorem candidateValue : assignmentValue value candidate = 12 := by
-  norm_num [assignmentValue, rowValue, Fin.sum_univ_three, value, candidate,
-    bitValue, two_ne_zero, zero_ne_two, two_ne_one, one_ne_two]
+lemma Z10 : assignmentValue Z1 Z3 = 12 := by
+  norm_num [Z5, assignmentValue, rowValue, Fin.sum_univ_three, Z1, Z3,
+    bitValue]
 
-private theorem columnBounds (j : Fin 3) (y : Fin 3 → Bool)
-    (h : ∑ i, cost i j * bitValue (y i) ≤ 2) :
-    (∑ i, value i j * bitValue (y i) ≤ 4) ∧
-      (y j = true → ∑ i, value i j * bitValue (y i) ≤ 3) := by
-  rcases finThree j with rfl | rfl | rfl <;> cases h₀ : y 0 <;>
+lemma Z11 (j : Fin 3) (y : Fin 3 → Bool)
+    (h : ∑ i, Z2 i j * bitValue (y i) ≤ 2) :
+    (∑ i, Z1 i j * bitValue (y i) ≤ 4) ∧
+      (y j = true → ∑ i, Z1 i j * bitValue (y i) ≤ 3) := by
+  rcases Z4 j with rfl | rfl | rfl <;> cases h₀ : y 0 <;>
     cases h₁ : y 1 <;> cases h₂ : y 2 <;>
-    norm_num [Fin.sum_univ_three, cost, bitValue,
-      two_ne_zero, zero_ne_two, two_ne_one, one_ne_two, h₀, h₁, h₂] at h <;>
-    norm_num [Fin.sum_univ_three, value, bitValue,
-      two_ne_zero, zero_ne_two, two_ne_one, one_ne_two, h₀, h₁, h₂]
+    norm_num [Z5, Fin.sum_univ_three, Z2, bitValue, h₀, h₁, h₂] at h <;>
+    norm_num [Z5, Fin.sum_univ_three, Z1, bitValue, h₀, h₁, h₂]
 
-private theorem firstRowValue (i : Fin 3) (y : Fin 3 → Bool)
-    (h : rowValue value i (fun _ => true) ≤ rowValue value i y) : y i = true := by
-  rcases finThree i with rfl | rfl | rfl <;> cases h₀ : y 0 <;>
+lemma Z12 (i : Fin 3) (y : Fin 3 → Bool)
+    (h : rowValue Z1 i (fun _ => true) ≤ rowValue Z1 i y) : y i = true := by
+  rcases Z4 i with rfl | rfl | rfl <;> cases h₀ : y 0 <;>
     cases h₁ : y 1 <;> cases h₂ : y 2 <;>
-    norm_num [rowValue, Fin.sum_univ_three, value, bitValue,
-      two_ne_zero, zero_ne_two, two_ne_one, one_ne_two, h₀, h₁, h₂] at *
+    norm_num [Z5, rowValue, Fin.sum_univ_three, Z1, bitValue, h₀, h₁, h₂] at *
 
 end OMA
 
 open Finset OMA OMA.S_mo_101522 in
 theorem OMA.disproof : ¬ (type_of% @OMA.S_mo_101522.main) := by
   intro h
-  obtain ⟨π, X, hG, hR⟩ := h 3 3 value cost (fun _ => 2) ⟨candidate, candidateFeasible⟩
-  have hfit : WithinRemaining cost (fun _ => 2) π X 0 (fun _ => true) := by
-    have hzero : ∀ i : Fin 3, ¬ i < 0 := fun i => by omega
+  obtain ⟨π, X, hG, hR⟩ := h 3 3 Z1 Z2 (fun _ => 2) ⟨Z3, Z9⟩
+  have w1 : WithinRemaining Z2 (fun _ => 2) π X 0 (fun _ => true) := by
+    have w2 : ∀ i : Fin 3, ¬ i < 0 := fun i => by omega
     intro j
-    simp only [hzero, filter_false, sum_empty, zero_add, bitValue, mul_one, cost]
+    simp only [w2, filter_false, sum_empty, zero_add, bitValue, mul_one, Z2]
     split <;> norm_num
-  have hfirst : X (π 0) (π 0) = true := firstRowValue _ _ ((hR 0).2 _ hfit)
-  have hge : 12 ≤ assignmentValue value X := candidateValue ▸ hG.2 candidate candidateFeasible
-  have hcol (j : Fin 3) :=
-    columnBounds j (fun i => X i j) (hG.1 j)
-  have hlt : (∑ j : Fin 3, ∑ i : Fin 3, value i j * bitValue (X i j)) < ∑ _ : Fin 3, (4 : ℝ) :=
-    sum_lt_sum (fun j _ => (hcol j).1)
-      ⟨π 0, mem_univ _, lt_of_le_of_lt ((hcol (π 0)).2 hfirst) (by norm_num)⟩
-  rw [sum_comm] at hlt
-  have hsum : (∑ _ : Fin 3, (4 : ℝ)) = 12 := by norm_num
-  rw [hsum] at hlt
-  apply not_lt_of_ge hge
-  exact hlt
+  have w3 : X (π 0) (π 0) = true := Z12 _ _ ((hR 0).2 _ w1)
+  have hge : 12 ≤ assignmentValue Z1 X := Z10 ▸ hG.2 Z3 Z9
+  have w4 (j : Fin 3) :=
+    Z11 j (fun i => X i j) (hG.1 j)
+  have hlt : (∑ j : Fin 3, ∑ i : Fin 3, Z1 i j * bitValue (X i j)) < ∑ _ : Fin 3, (4 : ℝ) :=
+    sum_lt_sum (fun j _ => (w4 j).1)
+      ⟨π 0, mem_univ _, lt_of_le_of_lt ((w4 (π 0)).2 w3) (by norm_num)⟩
+  rw [sum_comm, show (∑ _ : Fin 3, (4 : ℝ)) = 12 by norm_num] at hlt
+  exact not_lt_of_ge hge hlt
 

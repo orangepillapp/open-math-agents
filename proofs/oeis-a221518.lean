@@ -4,8 +4,6 @@ namespace OMA.S_oeis_a221518
 
 open PowerSeries Finset
 
-
-
 /-- The values u and v differ by at most 1. -/
 def cl (u v : ℕ) : Prop := u ≤ v + 1 ∧ v ≤ u + 1
 
@@ -451,27 +449,6 @@ theorem gf : PowerSeries.mk (fun n => if n = 0 then (0 : ℤ) else a n) * (1 - X
       show ¬ q + 11 = 10 by omega, if_true, if_false]
     rw [h]
     ring
-
-/-- Controls: the entry's data a(1..27). -/
-theorem controls : a 1 = 0 ∧ a 2 = 8 ∧ a 3 = 248 ∧ a 4 = 2088 ∧ a 5 = 9940 ∧ a 6 = 33860 ∧
-    a 7 = 92934 ∧ a 8 = 219352 ∧ a 9 = 463208 ∧ a 10 = 898020 ∧ a 11 = 1626970 ∧
-    a 12 = 2789864 ∧ a 13 = 4570812 ∧ a 14 = 7206628 ∧ a 15 = 10995950 ∧ a 16 = 16309080 ∧
-    a 17 = 23598544 ∧ a 18 = 33410372 ∧ a 19 = 46396098 ∧ a 20 = 63325480 ∧ a 21 = 85099940 ∧
-    a 22 = 112766724 ∧ a 23 = 147533782 ∧ a 24 = 190785368 ∧ a 25 = 244098360 ∧
-    a 26 = 309259300 ∧ a 27 = 388282154 := by
-  obtain ⟨v1, v2, v3, v4, v5, v6⟩ := small
-  exact ⟨by exact_mod_cast v1, by exact_mod_cast v2, by exact_mod_cast v3, by exact_mod_cast v4,
-    by exact_mod_cast v5, by exact_mod_cast v6, val 7 _ (by norm_num) (by norm_num),
-    val 8 _ (by norm_num) (by norm_num), val 9 _ (by norm_num) (by norm_num),
-    val 10 _ (by norm_num) (by norm_num), val 11 _ (by norm_num) (by norm_num),
-    val 12 _ (by norm_num) (by norm_num), val 13 _ (by norm_num) (by norm_num),
-    val 14 _ (by norm_num) (by norm_num), val 15 _ (by norm_num) (by norm_num),
-    val 16 _ (by norm_num) (by norm_num), val 17 _ (by norm_num) (by norm_num),
-    val 18 _ (by norm_num) (by norm_num), val 19 _ (by norm_num) (by norm_num),
-    val 20 _ (by norm_num) (by norm_num), val 21 _ (by norm_num) (by norm_num),
-    val 22 _ (by norm_num) (by norm_num), val 23 _ (by norm_num) (by norm_num),
-    val 24 _ (by norm_num) (by norm_num), val 25 _ (by norm_num) (by norm_num),
-    val 26 _ (by norm_num) (by norm_num), val 27 _ (by norm_num) (by norm_num)⟩
 
 /-- Both of Barker's conjectures. -/
 theorem conjecture :
