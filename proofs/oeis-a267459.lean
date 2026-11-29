@@ -3,28 +3,25 @@ import Mathlib
 
 namespace A267459Aux
 
-open OMA.S_oeis_a267459 in
+open OMA.S_oeis_a267459
+
 lemma rule_iff (l c r : Bool) : ruleOut 133 l c r = true ↔
     ((¬ l = true ∧ ¬ c = true ∧ ¬ r = true) ∨ (¬ l = true ∧ c = true ∧ ¬ r = true) ∨ (l = true ∧ c = true ∧ r = true)) := by
   cases l <;> cases c <;> cases r <;> decide
 
-open OMA.S_oeis_a267459 in
 lemma s0 (i : ℤ) : cell 133 0 i = true ↔ i = 0 := by
   simp [cell]
 
-open OMA.S_oeis_a267459 in
 lemma s1 (i : ℤ) : cell 133 1 i = true ↔ ¬(i = -1 ∨ i = 1) := by
   rw [show (1 : ℕ) = 0 + 1 from rfl, cell, rule_iff]
   simp only [s0]
   omega
 
-open OMA.S_oeis_a267459 in
 lemma s2 (i : ℤ) : cell 133 2 i = true ↔ ¬(i = -2 ∨ i = -1 ∨ i = 1 ∨ i = 2) := by
   rw [show (2 : ℕ) = 1 + 1 from rfl, cell, rule_iff]
   simp only [s1]
   omega
 
-open OMA.S_oeis_a267459 in
 lemma state (t : ℕ) (ht : 2 ≤ t) : ∀ i : ℤ, cell 133 t i = true ↔
     ((i < -(t : ℤ) ∨ (t : ℤ) < i) ∨ (i % 2 = 0 ∧
       ((t % 2 = 0 ∧ -((t : ℤ) - 2) ≤ i ∧ i ≤ (t : ℤ) - 2) ∨
@@ -41,7 +38,6 @@ lemma state (t : ℕ) (ht : 2 ≤ t) : ∀ i : ℤ, cell 133 t i = true ↔
     push_cast
     omega
 
-open OMA.S_oeis_a267459 in
 lemma on_even (t : ℕ) (ht : 2 ≤ t) (he : t % 2 = 0) : onCount 133 t = t - 1 := by
   have h := state t ht
   unfold onCount
@@ -61,7 +57,6 @@ lemma on_even (t : ℕ) (ht : 2 ≤ t) (he : t % 2 = 0) : onCount 133 t = t - 1 
   rw [hset, Finset.card_image_of_injective _ (by intro x y hxy; simp only at hxy; omega),
     Finset.card_range]
 
-open OMA.S_oeis_a267459 in
 lemma on_odd (t : ℕ) (ht : 3 ≤ t) (ho : t % 2 = 1) : onCount 133 t = t - 2 := by
   have h := state t (by omega)
   unfold onCount
@@ -81,7 +76,6 @@ lemma on_odd (t : ℕ) (ht : 3 ≤ t) (ho : t % 2 = 1) : onCount 133 t = t - 2 :
   rw [hset, Finset.card_image_of_injective _ (by intro x y hxy; simp only at hxy; omega),
     Finset.card_range]
 
-open OMA.S_oeis_a267459 in
 lemma on_big (t : ℕ) (ht : 2 ≤ t) : ((onCount 133 t : ℕ) : ℚ) =
     (2 * (t : ℚ) - 3) / 2 + (-1 : ℚ) ^ t / 2 := by
   rcases Nat.even_or_odd t with he | ho
@@ -95,19 +89,16 @@ lemma on_big (t : ℕ) (ht : 2 ≤ t) : ((onCount 133 t : ℕ) : ℚ) =
     push_cast
     ring
 
-open OMA.S_oeis_a267459 in
 lemma a_succ (n : ℕ) : (a (n + 1) : ℚ) = (a n : ℚ) + ((onCount 133 (n + 1) : ℕ) : ℚ) := by
   unfold a
   rw [Finset.sum_range_succ]
   push_cast
   ring
 
-open OMA.S_oeis_a267459 in
 lemma a_one : (a 1 : ℚ) = 2 := by
   have h : a 1 = 2 := by decide
   rw [h]; norm_num
 
-open OMA.S_oeis_a267459 in
 lemma a_cl (n : ℕ) (hn : 1 ≤ n) :
     (a n : ℚ) = (2 * (n : ℚ) ^ 2 - 4 * (n : ℚ) + (-1 : ℚ) ^ n + 11) / 4 := by
   induction n, hn using Nat.le_induction with
@@ -117,24 +108,16 @@ lemma a_cl (n : ℕ) (hn : 1 ≤ n) :
     push_cast
     ring
 
-open OMA.S_oeis_a267459 in
 lemma a_0 : (a 0 : ℚ) = 1 := by
   have h : a 0 = 1 := by decide
   rw [h]; norm_num
 
-open OMA.S_oeis_a267459 in
-lemma a_1 : (a 1 : ℚ) = 2 := by
-  rw [a_cl 1 (by norm_num)]; norm_num
-
-open OMA.S_oeis_a267459 in
 lemma a_2 : (a 2 : ℚ) = 3 := by
   rw [a_cl 2 (by norm_num)]; norm_num
 
-open OMA.S_oeis_a267459 in
 lemma a_3 : (a 3 : ℚ) = 4 := by
   rw [a_cl 3 (by norm_num)]; norm_num
 
-open OMA.S_oeis_a267459 in
 lemma a_4 : (a 4 : ℚ) = 7 := by
   rw [a_cl 4 (by norm_num)]; norm_num
 
@@ -170,10 +153,10 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a267459.main := by
     simp only [mul_add, map_add, coeff_term, PowerSeries.coeff_C_mul_X_pow]
     rcases n with _ | _ | _ | _ | _ | n
     · simp [a_0] <;> norm_num
-    · simp [a_0, a_1] <;> norm_num
-    · simp [a_0, a_1, a_2] <;> norm_num
-    · simp [a_0, a_1, a_2, a_3] <;> norm_num
-    · simp [a_0, a_1, a_2, a_3, a_4] <;> norm_num
+    · simp [a_0, a_one] <;> norm_num
+    · simp [a_0, a_one, a_2] <;> norm_num
+    · simp [a_0, a_one, a_2, a_3] <;> norm_num
+    · simp [a_0, a_one, a_2, a_3, a_4] <;> norm_num
     · have f0 := a_cl (n + 5) (by omega)
       have f1 := a_cl (n + 4) (by omega)
       have f3 := a_cl (n + 2) (by omega)

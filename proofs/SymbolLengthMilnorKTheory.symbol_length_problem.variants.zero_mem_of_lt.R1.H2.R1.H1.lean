@@ -108,8 +108,6 @@ theorem exists_common_zero [IsAlgClosed k] {N : ℕ} (s : Finset (MvPolynomial (
   have : ((N : ℕ) : ℕ∞) ≤ s.card := h2.trans h1
   exact absurd (by exact_mod_cast this) (not_le.mpr hs)
 
-
-
 theorem exists_common_zero' [IsAlgClosed k] {σ : Type*} [Fintype σ]
     (s : Finset (MvPolynomial σ k)) (hs : s.card < Fintype.card σ)
     (h0 : ∀ f ∈ s, constantCoeff f = 0) :
@@ -133,110 +131,6 @@ noncomputable def mono (j l : ℕ) : Fin 2 →₀ ℕ := Finsupp.single 0 j + Fi
 
 @[simp] lemma mono_zero (j l : ℕ) : mono j l 0 = j := by simp [mono]
 @[simp] lemma mono_one (j l : ℕ) : mono j l 1 = l := by simp [mono]
-lemma eq_mono (m : Fin 2 →₀ ℕ) : m = mono (m 0) (m 1) := by
-  ext i; fin_cases i <;> simp
-
-lemma degreeOf_map_le' {R S : Type*} [CommSemiring R] [CommSemiring S] (f : R →+* S)
-    (n : Fin 2) (p : MvPolynomial (Fin 2) R) : degreeOf n (map f p) ≤ degreeOf n p := by
-  rw [degreeOf_le_iff]
-  intro m hm
-  exact monomial_le_degreeOf n (support_map_subset f p hm)
-
-/-- Lang's count for `C(x, y)`: a diagonal quadratic form in `5` variables with polynomial
-coefficients has a nonzero polynomial zero. -/
-theorem lang_poly (P : Fin 5 → MvPolynomial (Fin 2) ℂ) :
-    ∃ W : Fin 5 → MvPolynomial (Fin 2) ℂ, W ≠ 0 ∧ ∑ i, P i * W i ^ 2 = 0 := by
-  classical
-  set r := ∑ i, (degreeOf 0 (P i) + degreeOf 1 (P i)) with hr
-  set S := 5 * r + 5 with hS
-  set E := 11 * r + 9 with hE
-  have hPr : ∀ i n, degreeOf n (P i) ≤ r := by
-    intro i n
-    have h1 : degreeOf 0 (P i) + degreeOf 1 (P i) ≤ r :=
-      Finset.single_le_sum (f := fun i ↦ degreeOf 0 (P i) + degreeOf 1 (P i))
-        (fun _ _ ↦ Nat.zero_le _) (Finset.mem_univ i)
-    fin_cases n <;> simp <;> omega
-  let U := Fin 5 × Fin S × Fin S
-  let V : Fin 5 → MvPolynomial (Fin 2) (MvPolynomial U ℂ) := fun i ↦
-    ∑ jl : Fin S × Fin S, monomial (mono jl.1 jl.2) (X (i, jl.1, jl.2))
-  let Q : MvPolynomial (Fin 2) (MvPolynomial U ℂ) := ∑ i, map C (P i) * V i ^ 2
-  let eqs : Finset (MvPolynomial U ℂ) :=
-    (Finset.univ : Finset (Fin E × Fin E)).image fun jl ↦ coeff (mono jl.1 jl.2) Q
-  have hV : ∀ i n, degreeOf n (V i) ≤ S - 1 := by
-    intro i n
-    rw [degreeOf_le_iff]
-    intro m hm
-    obtain ⟨jl, -, hjl⟩ := Finset.mem_biUnion.mp (MvPolynomial.support_sum hm)
-    have := support_monomial_subset hjl
-    rw [Finset.mem_singleton] at this
-    subst this
-    have h1 := jl.1.isLt
-    have h2 := jl.2.isLt
-    fin_cases n <;> simp <;> omega
-  have hQ : ∀ n, degreeOf n Q ≤ r + 2 * (S - 1) := by
-    intro n
-    refine (degreeOf_sum_le n _ _).trans (Finset.sup_le fun i _ ↦ ?_)
-    refine (degreeOf_mul_le n _ _).trans (add_le_add ((degreeOf_map_le' C n _).trans (hPr i n))
-      ((degreeOf_pow_le n _ 2).trans ?_))
-    exact Nat.mul_le_mul_left 2 (hV i n)
-  have hcoeff : ∀ m : Fin 2 →₀ ℕ, E ≤ m 0 ∨ E ≤ m 1 → coeff m Q = 0 := by
-    intro m hm
-    by_contra hc
-    have hsupp : m ∈ Q.support := mem_support_iff.mpr hc
-    have h0 := (monomial_le_degreeOf 0 hsupp).trans (hQ 0)
-    have h1 := (monomial_le_degreeOf 1 hsupp).trans (hQ 1)
-    omega
-  have hmap0 : map (constantCoeff : MvPolynomial U ℂ →+* ℂ) Q = 0 := by
-    have : ∀ i, map (constantCoeff : MvPolynomial U ℂ →+* ℂ) (V i) = 0 := by
-      intro i
-      simp [V, map_sum, map_monomial]
-    simp [Q, map_sum, this]
-  have hcard : eqs.card < Fintype.card U := by
-    refine lt_of_le_of_lt Finset.card_image_le ?_
-    simp only [Finset.card_univ, Fintype.card_prod, Fintype.card_fin, U]
-    nlinarith
-  have h0 : ∀ f ∈ eqs, constantCoeff f = 0 := by
-    intro f hf
-    obtain ⟨jl, -, rfl⟩ := Finset.mem_image.mp hf
-    rw [← coeff_map, hmap0, coeff_zero]
-  obtain ⟨t, ht0, ht⟩ := exists_common_zero' (k := ℂ) eqs hcard h0
-  let W : Fin 5 → MvPolynomial (Fin 2) ℂ := fun i ↦ map (eval t) (V i)
-  have hmapQ : map (eval t) Q = ∑ i, P i * W i ^ 2 := by
-    have hc : (eval t).comp (C : ℂ →+* MvPolynomial U ℂ) = RingHom.id ℂ := by
-      ext; simp
-    simp only [Q, W, map_sum, map_mul, map_pow, map_map, hc, map_id]
-  have hQ0 : map (eval t) Q = 0 := by
-    ext m
-    rw [coeff_map, coeff_zero]
-    by_cases hm : m 0 < E ∧ m 1 < E
-    · apply ht
-      refine Finset.mem_image.mpr ⟨(⟨m 0, hm.1⟩, ⟨m 1, hm.2⟩), Finset.mem_univ _, ?_⟩
-      simp only
-      rw [← eq_mono m]
-    · rw [hcoeff m (by omega), map_zero]
-  refine ⟨W, ?_, hmapQ ▸ hQ0⟩
-  obtain ⟨⟨i, j, l⟩, hu⟩ := Function.ne_iff.mp ht0
-  intro hW
-  apply hu
-  have hWi : W i = 0 := congrFun hW i
-  have key : coeff (mono j l) (W i) = t (i, j, l) := by
-    simp only [W, V, map_sum, map_monomial, eval_X, coeff_sum, coeff_monomial]
-    rw [Finset.sum_eq_single (j, l)]
-    · simp
-    · rintro ⟨j', l'⟩ _ hne
-      rw [if_neg]
-      intro h
-      apply hne
-      have e0 := congrArg (fun m ↦ m 0) h
-      have e1 := congrArg (fun m ↦ m 1) h
-      simp only [mono_zero, mono_one] at e0 e1
-      ext <;> simp [e0, e1]
-    · simp
-  rw [← key, hWi, coeff_zero]
-  rfl
-
-
-
 /-- Exponent vector of the monomial `∏ x_i ^ e_i`. -/
 noncomputable def expo {m : ℕ} (e : Fin m → ℕ) : Fin m →₀ ℕ := Finsupp.equivFunOnFinite.symm e
 
@@ -409,7 +303,6 @@ theorem isotropic_gen {m : ℕ} {ι : Type*} [Fintype ι] (hι : 2 ^ m < Fintype
 
 end OMA.Artin2
 
-
 namespace OMA.Artin2K
 
 open MilnorK
@@ -512,92 +405,6 @@ theorem norm_slot (hi : ∃ i : F, i * i = -1) (b u : Fˣ) (x z : F) (h : (u : F
   have := slot2 hi b 1 u z x (by rw [h]; simp; ring)
   rw [of_one, mul_zero, mul_one] at this
   exact this.symm
-
-/-- If `e = a x² + b y² + a b z² ≠ 0` then `{a, b} = {e, f}` for some `f`. -/
-theorem slot3 (hi : ∃ i : F, i * i = -1) (a b e : Fˣ) (x y z : F) (h : (e : F) = a * x ^ 2 + b * y ^ 2 + a * b * z ^ 2) :
-    ∃ f : Fˣ, of 2 a * of 2 b = of 2 e * of 2 f := by
-  by_cases hu : x ^ 2 + (b : F) * z ^ 2 = 0
-  · exact ⟨a * b, slot2 hi a b e 0 y (by rw [h]; linear_combination (a : F) * hu)⟩
-  set u := Units.mk0 _ hu
-  have hub := norm_slot hi b u x z rfl
-  refine ⟨a * u * b, ?_⟩
-  have h2 := slot2 hi (a * u) b e 1 y (by rw [h]; simp [u]; ring)
-  rw [of_mul 2 a u, add_mul, hub, add_zero] at h2
-  exact h2
-
-/-- If `a x² + b y² + a b z² = 0` with `(x, y, z) ≠ 0` then `{a, b} = 0`. -/
-theorem slot3_zero (hi : ∃ i : F, i * i = -1) (a b : Fˣ) (x y z : F) (hne : x ≠ 0 ∨ y ≠ 0 ∨ z ≠ 0)
-    (h : (a : F) * x ^ 2 + b * y ^ 2 + a * b * z ^ 2 = 0) : of 2 a * of 2 b = 0 := by
-  by_cases hu : x ^ 2 + (b : F) * z ^ 2 = 0
-  · have hy : (b : F) * y ^ 2 = 0 := by linear_combination h - (a : F) * hu
-    have hy0 : y = 0 := by
-      rcases mul_eq_zero.mp hy with hb | hy
-      · exact absurd hb b.ne_zero
-      · exact pow_eq_zero_iff (n := 2) (by norm_num) |>.mp hy
-    have hz : z ≠ 0 := by
-      rintro rfl
-      have : x = 0 := by simpa using hu
-      rcases hne with h1 | h1 | h1 <;> contradiction
-    have hx : x ≠ 0 := by
-      rintro rfl
-      have : (b : F) * z ^ 2 = 0 := by simpa using hu
-      rcases mul_eq_zero.mp this with hb | hz'
-      · exact b.ne_zero hb
-      · exact hz (pow_eq_zero_iff (n := 2) (by norm_num) |>.mp hz')
-    have hb : b = -(Units.mk0 x hx * (Units.mk0 z hz)⁻¹) ^ 2 := by
-      ext
-      simp only [Units.val_neg, Units.val_pow_eq_pow_val, Units.val_mul, Units.val_mk0,
-        Units.val_inv_eq_inv_val]
-      field_simp
-      linear_combination hu
-    rw [hb, of_neg hi, of_sq, mul_zero]
-  · set u := Units.mk0 _ hu
-    have hub := norm_slot hi b u x z rfl
-    have hy : y ≠ 0 := by
-      rintro rfl
-      apply hu
-      have : (a : F) * (x ^ 2 + b * z ^ 2) = 0 := by linear_combination h
-      exact (mul_eq_zero.mp this).resolve_left a.ne_zero
-    -- a u = -b y², so a = -b y² u⁻¹
-    have ha : a = -(b * (Units.mk0 y hy) ^ 2 * u⁻¹) := by
-      ext
-      have hu0 : (u : F) ≠ 0 := u.ne_zero
-      simp only [Units.val_neg, Units.val_mul, Units.val_pow_eq_pow_val, Units.val_mk0,
-        Units.val_inv_eq_inv_val]
-      field_simp
-      simp only [u, Units.val_mk0]
-      linear_combination h
-    rw [ha, of_neg hi, of_mul, of_mul, of_sq, add_zero, of_inv, neg_eq_self, add_mul,
-      of_mul_self hi, hub, add_zero]
-
-/-- Common slot: over a field where `-1` is a square and every diagonal quadratic form in `5`
-variables is isotropic, the sum of two symbols mod `2` is a symbol. -/
-theorem sum_two (hi : ∃ i : F, i * i = -1) (hu : ∀ q : Fin 5 → F, ∃ v : Fin 5 → F, v ≠ 0 ∧ ∑ i, q i * v i ^ 2 = 0)
-    (a b c d : Fˣ) : ∃ e f : Fˣ, of 2 a * of 2 b + of 2 c * of 2 d = of 2 e * of 2 f := by
-  obtain ⟨i, hi'⟩ := hi
-  obtain ⟨v, hv0, hv⟩ := hu ![a, b, a * b, c, d]
-  replace hv : (a : F) * v 0 ^ 2 + b * v 1 ^ 2 + a * b * v 2 ^ 2 + c * v 3 ^ 2 + d * v 4 ^ 2 = 0 := by
-    simpa [Fin.sum_univ_five] using hv
-  set E : F := a * v 0 ^ 2 + b * v 1 ^ 2 + a * b * v 2 ^ 2 with hE
-  by_cases hE0 : E = 0
-  · have hcd : (c : F) * v 3 ^ 2 + d * v 4 ^ 2 = 0 := by linear_combination hv - hE0
-    by_cases hx : v 0 ≠ 0 ∨ v 1 ≠ 0 ∨ v 2 ≠ 0
-    · refine ⟨c, d, ?_⟩
-      rw [slot3_zero ⟨i, hi'⟩ a b _ _ _ hx hE0, zero_add]
-    · push Not at hx
-      have hy : v 3 ≠ 0 ∨ v 4 ≠ 0 := by
-        by_contra hy; push Not at hy
-        apply hv0; funext j; fin_cases j <;> simp [hx, hy]
-      refine ⟨a, b, ?_⟩
-      have := slot3_zero ⟨i, hi'⟩ c d (v 3) (v 4) 0 (by tauto) (by simpa using hcd)
-      rw [this, add_zero]
-  · set e := Units.mk0 E hE0
-    obtain ⟨f, hf⟩ := slot3 ⟨i, hi'⟩ a b e (v 0) (v 1) (v 2) rfl
-    have hcd := slot2 ⟨i, hi'⟩ c d e (i * v 3) (i * v 4) (by
-      simp only [e, Units.val_mk0]
-      linear_combination (-(c : F) * v 3 ^ 2 - d * v 4 ^ 2) * hi' + hv)
-    refine ⟨e, f * (c * d), ?_⟩
-    rw [hf, hcd, ← mul_add, ← of_mul]
 
 end OMA.Artin2K
 
@@ -905,7 +712,6 @@ theorem grade_succ_bot (m : ℕ) : grade (MvRatFunc (Fin m) ℂ) 2 (m + 1) = ⊥
   simp [Fintype.card_sum]
 
 end OMA.PfK
-
 
 theorem OMA.solution : OMA.R_SymbolLengthMilnorKTheory_symbol_length_problem_variants_zero_mem_of_lt_R1_H2_R1.H1 :=
   fun m _ ↦ (MilnorK.zero_mem_symbolLengthBounds_iff _ _).mpr (OMA.PfK.grade_succ_bot m)

@@ -82,8 +82,6 @@ private theorem packedEval_eq (C : Circuit) (xs : List Bool) : packedEval C xs =
 private def circuit0 : Circuit := ⟨[
     ], []⟩
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 2200000 in
 private theorem computes0 : ∀ x : Fin 0 → Fin 3,
     packedEval circuit0 (enc (List.ofFn x)) = target (List.ofFn x) := by
   decide +kernel
@@ -91,8 +89,6 @@ private theorem computes0 : ∀ x : Fin 0 → Fin 3,
 private def circuit1 : Circuit := ⟨[
     ], [0, 1]⟩
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 2200000 in
 private theorem computes1 : ∀ x : Fin 1 → Fin 3,
     packedEval circuit1 (enc (List.ofFn x)) = target (List.ofFn x) := by
   decide +kernel
@@ -101,8 +97,6 @@ private def circuit2 : Circuit := ⟨[
     (Op.and, 0, 2), (Op.or, 0, 2), (Op.and, 0, 3), (Op.or, 1, 6),
     (Op.not, 0, 0), (Op.and, 3, 8)], [4, 7, 5, 9]⟩
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 2200000 in
 private theorem computes2 : ∀ x : Fin 2 → Fin 3,
     packedEval circuit2 (enc (List.ofFn x)) = target (List.ofFn x) := by
   decide +kernel
@@ -114,8 +108,6 @@ private def circuit3 : Circuit := ⟨[
     (Op.and, 6, 12), (Op.or, 6, 12), (Op.and, 6, 15), (Op.or, 9, 20),
     (Op.not, 6, 0), (Op.and, 15, 22)], [18, 21, 19, 23, 13, 17]⟩
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 2200000 in
 private theorem computes3 : ∀ x : Fin 3 → Fin 3,
     packedEval circuit3 (enc (List.ofFn x)) = target (List.ofFn x) := by
   decide +kernel
@@ -131,8 +123,6 @@ private def circuit4 : Circuit := ⟨[
     (Op.not, 21, 0), (Op.and, 29, 36), (Op.and, 20, 32), (Op.or, 20, 32),
     (Op.and, 20, 35), (Op.or, 23, 40), (Op.not, 20, 0), (Op.and, 35, 42)], [38, 41, 39, 43, 33, 37, 27, 31]⟩
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 2200000 in
 private theorem computes4 : ∀ x : Fin 4 → Fin 3,
     packedEval circuit4 (enc (List.ofFn x)) = target (List.ofFn x) := by
   decide +kernel
@@ -154,8 +144,6 @@ private def circuit5 : Circuit := ⟨[
     (Op.not, 41, 0), (Op.and, 55, 62), (Op.and, 40, 58), (Op.or, 40, 58),
     (Op.and, 40, 61), (Op.or, 43, 66), (Op.not, 40, 0), (Op.and, 61, 68)], [64, 67, 65, 69, 59, 63, 53, 57, 47, 51]⟩
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 2200000 in
 private theorem computes5 : ∀ x : Fin 5 → Fin 3,
     packedEval circuit5 (enc (List.ofFn x)) = target (List.ofFn x) := by
   decide +kernel
@@ -185,8 +173,6 @@ private def circuit6 : Circuit := ⟨[
     (Op.and, 66, 90), (Op.or, 66, 90), (Op.and, 66, 93), (Op.or, 69, 98),
     (Op.not, 66, 0), (Op.and, 93, 100)], [96, 99, 97, 101, 91, 95, 85, 89, 79, 83, 73, 77]⟩
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 2200000 in
 private theorem computes6 : ∀ x : Fin 6 → Fin 3,
     packedEval circuit6 (enc (List.ofFn x)) = target (List.ofFn x) := by
   decide +kernel

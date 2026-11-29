@@ -275,22 +275,6 @@ theorem stepAux_simulation (haltTarget : Option (Λ ⊕ Λextra))
   | goto f => rfl
   | halt => cases haltTarget <;> rfl
 
-theorem stepAux_preserves_extra_state (haltTarget : Option (Λ ⊕ Λextra))
-    (extraState : τ) (extraTapes : ∀ e, List (Δ e))
-    (q : Stmt Γ Λ σ) (state : σ) (source : ∀ k, List (Γ k)) :
-    (stepAux (statement haltTarget q) (state, extraState)
-      (tapes source extraTapes)).var.2 = extraState := by
-  rw [stepAux_simulation]
-  rfl
-
-theorem stepAux_preserves_extra_tape (haltTarget : Option (Λ ⊕ Λextra))
-    (extraState : τ) (extraTapes : ∀ e, List (Δ e))
-    (q : Stmt Γ Λ σ) (state : σ) (source : ∀ k, List (Γ k)) (e : E) :
-    (stepAux (statement haltTarget q) (state, extraState)
-      (tapes source extraTapes)).stk (.inr e) = extraTapes e := by
-  rw [stepAux_simulation]
-  rfl
-
 def program (haltTarget : Option (Λ ⊕ Λextra)) (source : Λ → Stmt Γ Λ σ)
     (extra : Λextra → Stmt (Alphabet Γ Δ) (Λ ⊕ Λextra) (σ × τ)) :
     Λ ⊕ Λextra → Stmt (Alphabet Γ Δ) (Λ ⊕ Λextra) (σ × τ)
@@ -332,7 +316,6 @@ end MaxCutGames.Foundations.Complexity.MachineEmbedding
 /-!
 Execution transport and polynomial budget arithmetic for genuine TM2 sequential
 composition. These lemmas preserve actual transition witnesses. The four-phase
-lemma requires all phases to be executions of the same combined program; it is
 not a replacement for constructing that program and proving its tape handoffs.
 -/
 
@@ -398,26 +381,6 @@ def liftExecutionInTime {σ τ : Type} (source : σ → Option σ)
     (execution : StateTransition.EvalsToInTime source start (some finish) budget) :
     (liftExecutionInTime source target embed simulation execution).steps = execution.steps := rfl
 
-/-- The checked disjoint-stack embedding transports a complete successful run
-with no additional transitions, including its final jump to a bridge label. -/
-def embeddedExecution {K E Λ Λextra σ τ : Type} {Γ : K → Type} {Δ : E → Type}
-    [DecidableEq K] [DecidableEq E]
-    (haltTarget : Option (Λ ⊕ Λextra)) (extraState : τ)
-    (extraTapes : ∀ e, List (Δ e))
-    (source : Λ → Turing.TM2.Stmt Γ Λ σ)
-    (extra : Λextra → Turing.TM2.Stmt (MachineEmbedding.Alphabet Γ Δ)
-      (Λ ⊕ Λextra) (σ × τ))
-    {start finish : Turing.TM2.Cfg Γ Λ σ} {budget : Nat}
-    (execution : StateTransition.EvalsToInTime (Turing.TM2.step source)
-      start (some finish) budget) :
-    StateTransition.EvalsToInTime (Turing.TM2.step (MachineEmbedding.program haltTarget source extra))
-      (MachineEmbedding.configuration haltTarget extraState extraTapes start)
-      (some (MachineEmbedding.configuration haltTarget extraState extraTapes finish)) budget :=
-  liftExecutionInTime (Turing.TM2.step source)
-    (Turing.TM2.step (MachineEmbedding.program haltTarget source extra))
-    (MachineEmbedding.configuration haltTarget extraState extraTapes)
-    (MachineEmbedding.step_simulation haltTarget extraState extraTapes source extra) execution
-
 theorem natPolynomial_eval_mono (p : Polynomial Nat) {a b : Nat} (h : a ≤ b) :
     p.eval a ≤ p.eval b := by
   induction p using Polynomial.induction_on' with
@@ -440,33 +403,6 @@ theorem compositionBudget_le (first second intermediate : Polynomial Nat)
   have transferBound := Nat.mul_le_mul_left 2 (Nat.add_le_add_right intermediateBound 1)
   simp only [compositionPolynomial, Polynomial.eval_add, Polynomial.eval_mul,
     Polynomial.eval_C, Polynomial.eval_one, Polynomial.eval_comp]
-  omega
-
-def fourPhaseExecution {σ : Type} (step : σ → Option σ)
-    (start afterFirst afterTransfer₁ afterTransfer₂ : σ) (finish : Option σ)
-    (first second intermediate : Polynomial Nat) (inputLength intermediateLength : Nat)
-    (intermediateBound : intermediateLength ≤ intermediate.eval inputLength)
-    (runFirst : StateTransition.EvalsToInTime step start (some afterFirst) (first.eval inputLength))
-    (transfer₁ : StateTransition.EvalsToInTime step afterFirst (some afterTransfer₁)
-      (intermediateLength + 1))
-    (transfer₂ : StateTransition.EvalsToInTime step afterTransfer₁ (some afterTransfer₂)
-      (intermediateLength + 1))
-    (runSecond : StateTransition.EvalsToInTime step afterTransfer₂ finish
-      (second.eval intermediateLength)) :
-    StateTransition.EvalsToInTime step start finish
-      ((compositionPolynomial first second intermediate).eval inputLength) := by
-  let firstTwo := StateTransition.EvalsToInTime.trans step _ _ start afterFirst
-    (some afterTransfer₁) runFirst transfer₁
-  let firstThree := StateTransition.EvalsToInTime.trans step _ _ start afterTransfer₁
-    (some afterTransfer₂) firstTwo transfer₂
-  let allFour := StateTransition.EvalsToInTime.trans step _ _ start afterTransfer₂
-    finish firstThree runSecond
-  refine {
-    toEvalsTo := allFour.toEvalsTo
-    steps_le_m := Nat.le_trans allFour.steps_le_m ?_
-  }
-  have bounded := compositionBudget_le first second intermediate inputLength intermediateLength
-    intermediateBound
   omega
 
 end MaxCutGames.Foundations.Complexity.MachineComposition
@@ -605,24 +541,6 @@ def outputsInTime (f : α → β) (fallback : β) (input : List α) :
 @[simp] theorem outputsInTime_steps (f : α → β) (fallback : β) (input : List α) :
     (outputsInTime f fallback input).steps = input.length + 1 := rfl
 
-/-- A genuine finite-machine certificate with identity encodings and bound `X+1`. -/
-noncomputable def computableInPolyTime (f : α → β) (fallback : β) :
-    TM2ComputableInPolyTime (id : List α → List α) (id : List β → List β)
-      (fun input => input.reverse.map f) where
-  tm := machine f fallback
-  inputAlphabet := Equiv.refl α
-  outputAlphabet := Equiv.refl β
-  time := Polynomial.X + 1
-  outputsFun input := by
-    change TM2OutputsInTime (machine f fallback) (input.map id)
-      (some ((input.reverse.map f).map id))
-      ((Polynomial.X + 1 : Polynomial Nat).eval input.length)
-    have hi := @List.map_id ((machine f fallback).Γ (machine f fallback).k₀) input
-    have ho := @List.map_id ((machine f fallback).Γ (machine f fallback).k₁) (input.reverse.map f)
-    erw [hi, ho]
-    simpa only [Polynomial.eval_add, Polynomial.eval_X, Polynomial.eval_one]
-      using outputsInTime f fallback input
-
 variable {K Λ σ : Type} {Γ : K → Type} [DecidableEq K]
 
 def exitAt (dst : K) (exit : Option Λ) : TM2.Stmt Γ Λ (σ × Option (Γ dst)) :=
@@ -650,11 +568,6 @@ def tapesAt (src dst : K) (base : (k : K) → List (Γ k))
     (base : (k : K) → List (Γ k)) (input : List (Γ src)) (output : List (Γ dst)) :
     tapesAt src dst base input output dst = output := by
   simp [tapesAt]
-
-theorem tapesAt_other (src dst k : K) (notSrc : k ≠ src) (notDst : k ≠ dst)
-    (base : (k : K) → List (Γ k)) (input : List (Γ src)) (output : List (Γ dst)) :
-    tapesAt src dst base input output k = base k := by
-  simp [tapesAt, notSrc, notDst]
 
 @[simp] theorem tapesAt_self (src dst : K) (base : (k : K) → List (Γ k)) :
     tapesAt src dst base (base src) (base dst) = base := by
@@ -888,11 +801,6 @@ def tapes (source : ∀ k, List (Alphabet ΓA ΓB ΓC k)) :
     tapes source (.inl b) = source (.inr (.inl b)) := rfl
 @[simp] theorem tapes_third (source : ∀ k, List (Alphabet ΓA ΓB ΓC k)) (c : C) :
     tapes source (.inr (.inr c)) = source (.inr (.inr c)) := rfl
-
-theorem tapes_involutive (source : ∀ k, List (Alphabet ΓA ΓB ΓC k)) :
-    tapes (tapes source) = source := by
-  funext k
-  rcases k with a | b | c <;> rfl
 
 def configuration (c : Cfg (Alphabet ΓA ΓB ΓC) Λ σ) :
     Cfg (Alphabet ΓB ΓA ΓC) Λ σ where
@@ -1411,7 +1319,6 @@ end MaxCutGames.Foundations.Complexity.MachineSequential
 end OAI
 
 end
-
 
 theorem OMA.solution : OMA.R_oeis_a203914_R1_H1_R1_H1_R1.H3 := by
   rintro Y enc f g ⟨hf⟩ ⟨hg⟩

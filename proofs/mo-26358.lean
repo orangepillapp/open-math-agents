@@ -1318,7 +1318,6 @@ private lemma transportWindowBit {u v n w : ℕ} (he : u = v)
 private lemma runWindow_one (u : ℕ) : runWindow u 1 = u := rfl
 private lemma runWindow_two (u : ℕ) : runWindow u 2 = windowTwo u := rfl
 
-set_option maxRecDepth 6000 in
 private lemma searchAfterEleven_complete {h : ℕ → ZMod 211} {known : List ℕ} {s : SearchState}
     (hst : Tracks h known s) (hz : getResidue s 1 = 0) (h2 : h 2 = 1)
     (hinj : Set.InjOn h (Set.Icc 1 211))
@@ -1358,7 +1357,6 @@ private lemma searchAfterEleven_complete {h : ℕ → ZMod 211} {known : List �
   rw [zero_add, mask13_eq, checkSquare_clear _ _ _ _ guard hno]
   exact search_complete h2 hinj hmul _ _ dest hbTail hrTail ht'
 
-set_option maxRecDepth 6000 in
 private lemma searchAfterSevenSpec_complete {h : ℕ → ZMod 211} {known : List ℕ} {s : SearchState}
     (hst : Tracks h known s) (h1 : h 1 = 0) (h2 : h 2 = 1) (hmem1 : 1 ∈ known)
     (hinj : Set.InjOn h (Set.Icc 1 211))
@@ -1474,14 +1472,10 @@ private lemma searchAfterFive_complete {h : ℕ → ZMod 211} {known : List ℕ}
   rw [high_eq, ← hsq, hdisjoint, Nat.beq_refl, Bool.cond_true]
   exact hnext _ hstOut
 
-set_option maxRecDepth 10000 in
 private lemma batches_validated : batchesReady batches [1] := by decide +kernel
 
-set_option maxRecDepth 10000 in
 private lemma runs_validated : ∀ b ∈ batches, RunsReady b := by decide +kernel
 
-set_option maxRecDepth 6000 in
-set_option maxHeartbeats 2000000 in
 private lemma find_searchFor3 (h : ℕ → ZMod 211) (hl : IsLogarithm 211 h) (h2 : h 2 = 1) :
     searchFor3 (h 3).val = true := by
   obtain ⟨hinj, h1, hmul⟩ := hl
@@ -1541,7 +1535,6 @@ private lemma normalize_log (h : ℕ → ZMod 211) (hl : IsLogarithm 211 h) :
     simp [g, hl.2.2 a b ha hb hprod, mul_add]
   · exact inv_mul_cancel₀ ht
 
-set_option maxRecDepth 6000 in
 private lemma disproof_from_certificate (certificate : ∀ w : ℕ, w < 211 → searchFor3 w = false) :
     ¬ (∀ n : ℕ, 1 ≤ n → ∃ c : ℕ+ → Fin n, ∀ a : ℕ+,
       Function.Injective (fun i : Fin n => c (a * ⟨i.val + 1, Nat.succ_pos _⟩))) := by
@@ -1566,848 +1559,426 @@ private lemma checkedThrough0 : ∀ w < 0, searchFor3 w = false := by
   exact (Nat.not_lt_zero w h).elim
 
 -- Separate kernel checks keep the finite proof's working set bounded.
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000 in
 private lemma checked0 : searchFor3 0 = false := by decide +kernel
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000 in
 private lemma checked1 : searchFor3 1 = false := by decide +kernel
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000 in
 private lemma checked2 : searchFor3 2 = false := by decide +kernel
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000 in
 private lemma checked3 : searchFor3 3 = false := by decide +kernel
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000 in
 private lemma checked4 : searchFor3 4 = false := by decide +kernel
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000 in
 private lemma checked5 : searchFor3 5 = false := by decide +kernel
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000 in
 private lemma checked6 : searchFor3 6 = false := by decide +kernel
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000 in
 private lemma checked7 : searchFor3 7 = false := by decide +kernel
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000 in
 private lemma checked8 : searchFor3 8 = false := by decide +kernel
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000 in
 private lemma checked9 : searchFor3 9 = false := by decide +kernel
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000 in
 private lemma checked10 : searchFor3 10 = false := by decide +kernel
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000 in
 private lemma checked11 : searchFor3 11 = false := by decide +kernel
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000 in
 private lemma checked12 : searchFor3 12 = false := by decide +kernel
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000 in
 private lemma checked13 : searchFor3 13 = false := by decide +kernel
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000 in
 private lemma checked14 : searchFor3 14 = false := by decide +kernel
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000 in
 private lemma checked15 : searchFor3 15 = false := by decide +kernel
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000 in
 private lemma checked16 : searchFor3 16 = false := by decide +kernel
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000 in
 private lemma checked17 : searchFor3 17 = false := by decide +kernel
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000 in
 private lemma checked18 : searchFor3 18 = false := by decide +kernel
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000 in
 private lemma checked19 : searchFor3 19 = false := by decide +kernel
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000 in
 private lemma checked20 : searchFor3 20 = false := by decide +kernel
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000 in
 private lemma checked21 : searchFor3 21 = false := by decide +kernel
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000 in
 private lemma checked22 : searchFor3 22 = false := by decide +kernel
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000 in
 private lemma checked23 : searchFor3 23 = false := by decide +kernel
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000 in
 private lemma checked24 : searchFor3 24 = false := by decide +kernel
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000 in
 private lemma checked25 : searchFor3 25 = false := by decide +kernel
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000 in
 private lemma checked26 : searchFor3 26 = false := by decide +kernel
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000 in
 private lemma checked27 : searchFor3 27 = false := by decide +kernel
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000 in
 private lemma checked28 : searchFor3 28 = false := by decide +kernel
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000 in
 private lemma checked29 : searchFor3 29 = false := by decide +kernel
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000 in
 private lemma checked30 : searchFor3 30 = false := by decide +kernel
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000 in
 private lemma checked31 : searchFor3 31 = false := by decide +kernel
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000 in
 private lemma checked32 : searchFor3 32 = false := by decide +kernel
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000 in
 private lemma checked33 : searchFor3 33 = false := by decide +kernel
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000 in
 private lemma checked34 : searchFor3 34 = false := by decide +kernel
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000 in
 private lemma checked35 : searchFor3 35 = false := by decide +kernel
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000 in
 private lemma checked36 : searchFor3 36 = false := by decide +kernel
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000 in
 private lemma checked37 : searchFor3 37 = false := by decide +kernel
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000 in
 private lemma checked38 : searchFor3 38 = false := by decide +kernel
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000 in
 private lemma checked39 : searchFor3 39 = false := by decide +kernel
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000 in
 private lemma checked40 : searchFor3 40 = false := by decide +kernel
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000 in
 private lemma checked41 : searchFor3 41 = false := by decide +kernel
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000 in
 private lemma checked42 : searchFor3 42 = false := by decide +kernel
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000 in
 private lemma checked43 : searchFor3 43 = false := by decide +kernel
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000 in
 private lemma checked44 : searchFor3 44 = false := by decide +kernel
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000 in
 private lemma checked45 : searchFor3 45 = false := by decide +kernel
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000 in
 private lemma checked46 : searchFor3 46 = false := by decide +kernel
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000 in
 private lemma checked47 : searchFor3 47 = false := by decide +kernel
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000 in
 private lemma checked48 : searchFor3 48 = false := by decide +kernel
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000 in
 private lemma checked49 : searchFor3 49 = false := by decide +kernel
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000 in
 private lemma checked50 : searchFor3 50 = false := by decide +kernel
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000 in
 private lemma checked51 : searchFor3 51 = false := by decide +kernel
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000 in
 private lemma checked52 : searchFor3 52 = false := by decide +kernel
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000 in
 private lemma checked53 : searchFor3 53 = false := by decide +kernel
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000 in
 private lemma checked54 : searchFor3 54 = false := by decide +kernel
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000 in
 private lemma checked55 : searchFor3 55 = false := by decide +kernel
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000 in
 private lemma checked56 : searchFor3 56 = false := by decide +kernel
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000 in
 private lemma checked57 : searchFor3 57 = false := by decide +kernel
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000 in
 private lemma checked58 : searchFor3 58 = false := by decide +kernel
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000 in
 private lemma checked59 : searchFor3 59 = false := by decide +kernel
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000 in
 private lemma checked60 : searchFor3 60 = false := by decide +kernel
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000 in
 private lemma checked61 : searchFor3 61 = false := by decide +kernel
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000 in
 private lemma checked62 : searchFor3 62 = false := by decide +kernel
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000 in
 private lemma checked63 : searchFor3 63 = false := by decide +kernel
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000 in
 private lemma checked64 : searchFor3 64 = false := by decide +kernel
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000 in
 private lemma checked65 : searchFor3 65 = false := by decide +kernel
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000 in
 private lemma checked66 : searchFor3 66 = false := by decide +kernel
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000 in
 private lemma checked67 : searchFor3 67 = false := by decide +kernel
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000 in
 private lemma checked68 : searchFor3 68 = false := by decide +kernel
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000 in
 private lemma checked69 : searchFor3 69 = false := by decide +kernel
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000 in
 private lemma checked70 : searchFor3 70 = false := by decide +kernel
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000 in
 private lemma checked71 : searchFor3 71 = false := by decide +kernel
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000 in
 private lemma checked72 : searchFor3 72 = false := by decide +kernel
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000 in
 private lemma checked73 : searchFor3 73 = false := by decide +kernel
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000 in
 private lemma checked74 : searchFor3 74 = false := by decide +kernel
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000 in
 private lemma checked75 : searchFor3 75 = false := by decide +kernel
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000 in
 private lemma checked76 : searchFor3 76 = false := by decide +kernel
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000 in
 private lemma checked77 : searchFor3 77 = false := by decide +kernel
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000 in
 private lemma checked78 : searchFor3 78 = false := by decide +kernel
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000 in
 private lemma checked79 : searchFor3 79 = false := by decide +kernel
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000 in
 private lemma checked80 : searchFor3 80 = false := by decide +kernel
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000 in
 private lemma checked81 : searchFor3 81 = false := by decide +kernel
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000 in
 private lemma checked82 : searchFor3 82 = false := by decide +kernel
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000 in
 private lemma checked83 : searchFor3 83 = false := by decide +kernel
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000 in
 private lemma checked84 : searchFor3 84 = false := by decide +kernel
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000 in
 private lemma checked85 : searchFor3 85 = false := by decide +kernel
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000 in
 private lemma checked86 : searchFor3 86 = false := by decide +kernel
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000 in
 private lemma checked87 : searchFor3 87 = false := by decide +kernel
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000 in
 private lemma checked88 : searchFor3 88 = false := by decide +kernel
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000 in
 private lemma checked89 : searchFor3 89 = false := by decide +kernel
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000 in
 private lemma checked90 : searchFor3 90 = false := by decide +kernel
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000 in
 private lemma checked91 : searchFor3 91 = false := by decide +kernel
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000 in
 private lemma checked92 : searchFor3 92 = false := by decide +kernel
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000 in
 private lemma checked93 : searchFor3 93 = false := by decide +kernel
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000 in
 private lemma checked94 : searchFor3 94 = false := by decide +kernel
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000 in
 private lemma checked95 : searchFor3 95 = false := by decide +kernel
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000 in
 private lemma checked96 : searchFor3 96 = false := by decide +kernel
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000 in
 private lemma checked97 : searchFor3 97 = false := by decide +kernel
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000 in
 private lemma checked98 : searchFor3 98 = false := by decide +kernel
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000 in
 private lemma checked99 : searchFor3 99 = false := by decide +kernel
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000 in
 private lemma checked100 : searchFor3 100 = false := by decide +kernel
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000 in
 private lemma checked101 : searchFor3 101 = false := by decide +kernel
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000 in
 private lemma checked102 : searchFor3 102 = false := by decide +kernel
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000 in
 private lemma checked103 : searchFor3 103 = false := by decide +kernel
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000 in
 private lemma checked104 : searchFor3 104 = false := by decide +kernel
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000 in
 private lemma checked105 : searchFor3 105 = false := by decide +kernel
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000 in
 private lemma checked106 : searchFor3 106 = false := by decide +kernel
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000 in
 private lemma checked107 : searchFor3 107 = false := by decide +kernel
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000 in
 private lemma checked108 : searchFor3 108 = false := by decide +kernel
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000 in
 private lemma checked109 : searchFor3 109 = false := by decide +kernel
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000 in
 private lemma checked110 : searchFor3 110 = false := by decide +kernel
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000 in
 private lemma checked111 : searchFor3 111 = false := by decide +kernel
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000 in
 private lemma checked112 : searchFor3 112 = false := by decide +kernel
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000 in
 private lemma checked113 : searchFor3 113 = false := by decide +kernel
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000 in
 private lemma checked114 : searchFor3 114 = false := by decide +kernel
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000 in
 private lemma checked115 : searchFor3 115 = false := by decide +kernel
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000 in
 private lemma checked116 : searchFor3 116 = false := by decide +kernel
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000 in
 private lemma checked117 : searchFor3 117 = false := by decide +kernel
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000 in
 private lemma checked118 : searchFor3 118 = false := by decide +kernel
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000 in
 private lemma checked119 : searchFor3 119 = false := by decide +kernel
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000 in
 private lemma checked120 : searchFor3 120 = false := by decide +kernel
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000 in
 private lemma checked121 : searchFor3 121 = false := by decide +kernel
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000 in
 private lemma checked122 : searchFor3 122 = false := by decide +kernel
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000 in
 private lemma checked123 : searchFor3 123 = false := by decide +kernel
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000 in
 private lemma checked124 : searchFor3 124 = false := by decide +kernel
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000 in
 private lemma checked125 : searchFor3 125 = false := by decide +kernel
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000 in
 private lemma checked126 : searchFor3 126 = false := by decide +kernel
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000 in
 private lemma checked127 : searchFor3 127 = false := by decide +kernel
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000 in
 private lemma checked128 : searchFor3 128 = false := by decide +kernel
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000 in
 private lemma checked129 : searchFor3 129 = false := by decide +kernel
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000 in
 private lemma checked130 : searchFor3 130 = false := by decide +kernel
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000 in
 private lemma checked131 : searchFor3 131 = false := by decide +kernel
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000 in
 private lemma checked132 : searchFor3 132 = false := by decide +kernel
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000 in
 private lemma checked133 : searchFor3 133 = false := by decide +kernel
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000 in
 private lemma checked134 : searchFor3 134 = false := by decide +kernel
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000 in
 private lemma checked135 : searchFor3 135 = false := by decide +kernel
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000 in
 private lemma checked136 : searchFor3 136 = false := by decide +kernel
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000 in
 private lemma checked137 : searchFor3 137 = false := by decide +kernel
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000 in
 private lemma checked138 : searchFor3 138 = false := by decide +kernel
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000 in
 private lemma checked139 : searchFor3 139 = false := by decide +kernel
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000 in
 private lemma checked140 : searchFor3 140 = false := by decide +kernel
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000 in
 private lemma checked141 : searchFor3 141 = false := by decide +kernel
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000 in
 private lemma checked142 : searchFor3 142 = false := by decide +kernel
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000 in
 private lemma checked143 : searchFor3 143 = false := by decide +kernel
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000 in
 private lemma checked144 : searchFor3 144 = false := by decide +kernel
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000 in
 private lemma checked145 : searchFor3 145 = false := by decide +kernel
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000 in
 private lemma checked146 : searchFor3 146 = false := by decide +kernel
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000 in
 private lemma checked147 : searchFor3 147 = false := by decide +kernel
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000 in
 private lemma checked148 : searchFor3 148 = false := by decide +kernel
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000 in
 private lemma checked149 : searchFor3 149 = false := by decide +kernel
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000 in
 private lemma checked150 : searchFor3 150 = false := by decide +kernel
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000 in
 private lemma checked151 : searchFor3 151 = false := by decide +kernel
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000 in
 private lemma checked152 : searchFor3 152 = false := by decide +kernel
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000 in
 private lemma checked153 : searchFor3 153 = false := by decide +kernel
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000 in
 private lemma checked154 : searchFor3 154 = false := by decide +kernel
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000 in
 private lemma checked155 : searchFor3 155 = false := by decide +kernel
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000 in
 private lemma checked156 : searchFor3 156 = false := by decide +kernel
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000 in
 private lemma checked157 : searchFor3 157 = false := by decide +kernel
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000 in
 private lemma checked158 : searchFor3 158 = false := by decide +kernel
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000 in
 private lemma checked159 : searchFor3 159 = false := by decide +kernel
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000 in
 private lemma checked160 : searchFor3 160 = false := by decide +kernel
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000 in
 private lemma checked161 : searchFor3 161 = false := by decide +kernel
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000 in
 private lemma checked162 : searchFor3 162 = false := by decide +kernel
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000 in
 private lemma checked163 : searchFor3 163 = false := by decide +kernel
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000 in
 private lemma checked164 : searchFor3 164 = false := by decide +kernel
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000 in
 private lemma checked165 : searchFor3 165 = false := by decide +kernel
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000 in
 private lemma checked166 : searchFor3 166 = false := by decide +kernel
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000 in
 private lemma checked167 : searchFor3 167 = false := by decide +kernel
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000 in
 private lemma checked168 : searchFor3 168 = false := by decide +kernel
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000 in
 private lemma checked169 : searchFor3 169 = false := by decide +kernel
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000 in
 private lemma checked170 : searchFor3 170 = false := by decide +kernel
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000 in
 private lemma checked171 : searchFor3 171 = false := by decide +kernel
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000 in
 private lemma checked172 : searchFor3 172 = false := by decide +kernel
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000 in
 private lemma checked173 : searchFor3 173 = false := by decide +kernel
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000 in
 private lemma checked174 : searchFor3 174 = false := by decide +kernel
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000 in
 private lemma checked175 : searchFor3 175 = false := by decide +kernel
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000 in
 private lemma checked176 : searchFor3 176 = false := by decide +kernel
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000 in
 private lemma checked177 : searchFor3 177 = false := by decide +kernel
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000 in
 private lemma checked178 : searchFor3 178 = false := by decide +kernel
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000 in
 private lemma checked179 : searchFor3 179 = false := by decide +kernel
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000 in
 private lemma checked180 : searchFor3 180 = false := by decide +kernel
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000 in
 private lemma checked181 : searchFor3 181 = false := by decide +kernel
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000 in
 private lemma checked182 : searchFor3 182 = false := by decide +kernel
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000 in
 private lemma checked183 : searchFor3 183 = false := by decide +kernel
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000 in
 private lemma checked184 : searchFor3 184 = false := by decide +kernel
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000 in
 private lemma checked185 : searchFor3 185 = false := by decide +kernel
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000 in
 private lemma checked186 : searchFor3 186 = false := by decide +kernel
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000 in
 private lemma checked187 : searchFor3 187 = false := by decide +kernel
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000 in
 private lemma checked188 : searchFor3 188 = false := by decide +kernel
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000 in
 private lemma checked189 : searchFor3 189 = false := by decide +kernel
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000 in
 private lemma checked190 : searchFor3 190 = false := by decide +kernel
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000 in
 private lemma checked191 : searchFor3 191 = false := by decide +kernel
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000 in
 private lemma checked192 : searchFor3 192 = false := by decide +kernel
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000 in
 private lemma checked193 : searchFor3 193 = false := by decide +kernel
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000 in
 private lemma checked194 : searchFor3 194 = false := by decide +kernel
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000 in
 private lemma checked195 : searchFor3 195 = false := by decide +kernel
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000 in
 private lemma checked196 : searchFor3 196 = false := by decide +kernel
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000 in
 private lemma checked197 : searchFor3 197 = false := by decide +kernel
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000 in
 private lemma checked198 : searchFor3 198 = false := by decide +kernel
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000 in
 private lemma checked199 : searchFor3 199 = false := by decide +kernel
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000 in
 private lemma checked200 : searchFor3 200 = false := by decide +kernel
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000 in
 private lemma checked201 : searchFor3 201 = false := by decide +kernel
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000 in
 private lemma checked202 : searchFor3 202 = false := by decide +kernel
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000 in
 private lemma checked203 : searchFor3 203 = false := by decide +kernel
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000 in
 private lemma checked204 : searchFor3 204 = false := by decide +kernel
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000 in
 private lemma checked205 : searchFor3 205 = false := by decide +kernel
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000 in
 private lemma checked206 : searchFor3 206 = false := by decide +kernel
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000 in
 private lemma checked207 : searchFor3 207 = false := by decide +kernel
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000 in
 private lemma checked208 : searchFor3 208 = false := by decide +kernel
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000 in
 private lemma checked209 : searchFor3 209 = false := by decide +kernel
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000 in
 private lemma checked210 : searchFor3 210 = false := by decide +kernel
 
 private lemma checkedThrough12 : ∀ w < 12, searchFor3 w = false := by

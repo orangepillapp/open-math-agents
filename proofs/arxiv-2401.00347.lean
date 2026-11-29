@@ -1,2115 +1,1515 @@
 import OMAStatements.S_arxiv_2401_00347
+namespace OMA.X_arxiv_2401_00347
 
-/-!
-Proof of Conjecture 2 from Ghanbari, Hartman, Jelinek, Pokorna, Samal and Valtr
-(arXiv:2401.00347): every connected betweenness-uniform graph with common betweenness
-strictly below 1 has a complement that is a disjoint union of stars of equal size.
--/
+open OMA.S_arxiv_2401_00347 Finset SimpleGraph
+variable {n : ℕ} (G F : SimpleGraph (Fin n)) [DecidableRel G.Adj] [DecidableRel F.Adj]
 
-namespace OMA.P_arxiv_2401_00347
+def DiameterTwo (G : SimpleGraph (Fin n)) : Prop :=
+  ∀ u v, u = v ∨ G.Adj u v ∨ ∃ x, G.Adj u x ∧ G.Adj x v
 
-open SimpleGraph OMA.S_arxiv_2401_00347
-open scoped BigOperators
+def close (F : SimpleGraph (Fin n)) (x a b : Fin n) : Prop :=
+  F.Adj x a ∨ F.Adj x b
+instance (x a b : Fin n) :
+    Decidable (close F x a b) := inferInstanceAs (Decidable (_ ∨ _))
 
-section Helpers
+def closeVertices  (a b : Fin n) :
+    Finset (Fin n) := univ.filter (fun x => close F x a b)
+def pole  (a b : Fin n) : ℕ :=
+  (closeVertices F a b).card
 
-variable {n : ℕ} (H : SimpleGraph (Fin n)) [DecidableRel H.Adj]
-
-/-- Vertices close to an edge `e`: adjacent to at least one endpoint of `e`. -/
-def closeVerts (e : Sym2 (Fin n)) : Finset (Fin n) :=
-  Finset.univ.filter fun x => ∃ u ∈ e, H.Adj x u
-
-/-- Edges of `H` close to a vertex `x`. -/
-def closeEdges (x : Fin n) : Finset (Sym2 (Fin n)) :=
-  H.edgeFinset.filter fun e => x ∈ closeVerts H e
-
-/-- Weight of an edge `e` in `H`. -/
-def edgeWeight (e : Sym2 (Fin n)) : ℚ :=
-  ((n : ℚ) - (closeVerts H e).card)⁻¹
-
-/-- Co-betweenness of a vertex `x` in `H`. -/
-def coB (x : Fin n) : ℚ :=
-  ∑ e ∈ closeEdges H x, edgeWeight H e
-
-/-- Edges of `H` with both endpoints in `W`. -/
-def edgesIn (W : Finset (Fin n)) : Finset (Sym2 (Fin n)) :=
-  H.edgeFinset.filter fun e => ∀ u ∈ e, u ∈ W
-
-lemma mem_closeVerts_pair {v w x : Fin n} :
-    x ∈ closeVerts H s(v, w) ↔ H.Adj x v ∨ H.Adj x w := by
-  simp [closeVerts, Sym2.mem_iff]
-
-lemma closeVerts_pair_eq_union {v w : Fin n} :
-    closeVerts H s(v, w) = H.neighborFinset v ∪ H.neighborFinset w := by
-  ext x
-  simp [mem_closeVerts_pair, mem_neighborFinset, adj_comm]
-
-lemma mem_closeEdges {x : Fin n} {e : Sym2 (Fin n)} :
-    e ∈ closeEdges H x ↔ e ∈ H.edgeFinset ∧ x ∈ closeVerts H e := by
-  simp [closeEdges]
-
-lemma mem_closeEdges_pair {x v w : Fin n} :
-    s(v, w) ∈ closeEdges H x ↔ H.Adj v w ∧ (H.Adj x v ∨ H.Adj x w) := by
-  simp [mem_closeEdges, mem_closeVerts_pair]
-
-lemma card_closeVerts_le_add_deg {v w : Fin n} :
-    (closeVerts H s(v, w)).card ≤ H.degree v + H.degree w := by
-  rw [closeVerts_pair_eq_union]
-  exact (Finset.card_union_le _ _).trans (by simp [card_neighborFinset_eq_degree])
-
-lemma closeEdges_subset_edgesIn {W : Finset (Fin n)}
-    (hW : ∀ a ∈ W, ∀ b, H.Adj a b → b ∈ W) {x : Fin n} (hx : x ∈ W) :
-    closeEdges H x ⊆ edgesIn H W := by
-  intro e he
-  rw [mem_closeEdges] at he
-  rcases he with ⟨heE, hxC⟩
-  rw [edgesIn, Finset.mem_filter]
-  refine ⟨heE, ?_⟩
-  induction e using Sym2.ind with
-  | _ a b =>
-    rw [mem_closeVerts_pair] at hxC
-    rw [mem_edgeFinset] at heE
-    intro u hu
-    rw [Sym2.mem_iff] at hu
-    rcases hxC with hxa | hxb
-    · have ha : a ∈ W := hW x hx a hxa
-      rcases hu with h | h
-      · exact h ▸ ha
-      · exact h ▸ hW a ha b heE
-    · have hb : b ∈ W := hW x hx b hxb
-      rcases hu with h | h
-      · exact h ▸ hW b hb a heE.symm
-      · exact h ▸ hb
-
-lemma closeVerts_subset_of_closed {W : Finset (Fin n)}
-    (hW : ∀ a ∈ W, ∀ b, H.Adj a b → b ∈ W) {e : Sym2 (Fin n)} (he : e ∈ edgesIn H W) :
-    closeVerts H e ⊆ W := by
-  intro x hx
-  rw [edgesIn, Finset.mem_filter] at he
-  rw [closeVerts, Finset.mem_filter] at hx
-  rcases hx.2 with ⟨u, hu, hxu⟩
-  exact hW u (he.2 u hu) x hxu.symm
-
-lemma sum_coB_eq_sum_edges {W : Finset (Fin n)}
-    (hW : ∀ a ∈ W, ∀ b, H.Adj a b → b ∈ W) :
-    ∑ x ∈ W, coB H x =
-      ∑ e ∈ edgesIn H W, ((closeVerts H e).card : ℚ) * edgeWeight H e := by
-  have h1 : ∀ x ∈ W, coB H x =
-      ∑ e ∈ edgesIn H W, if x ∈ closeVerts H e then edgeWeight H e else 0 := by
-    intro x hx
-    rw [coB, ← Finset.sum_filter]
-    congr 1
-    ext e
-    simp only [Finset.mem_filter, mem_closeEdges]
-    constructor
-    · intro ⟨heE, hxC⟩
-      have heW := closeEdges_subset_edgesIn H hW hx ((mem_closeEdges H).mpr ⟨heE, hxC⟩)
-      exact ⟨heW, hxC⟩
-    · intro ⟨heW, hxC⟩
-      rw [edgesIn, Finset.mem_filter] at heW
-      exact ⟨heW.1, hxC⟩
-  rw [Finset.sum_congr rfl h1, Finset.sum_comm]
-  refine Finset.sum_congr rfl fun e he => ?_
-  rw [Finset.sum_ite, Finset.sum_const_zero, add_zero, Finset.sum_const, nsmul_eq_mul]
-  congr 2
-  have hsub := closeVerts_subset_of_closed H hW he
-  rw [Finset.filter_mem_eq_inter, Finset.inter_eq_right.mpr hsub]
-
-lemma sum_card_closeEdges_eq_sum_card_closeVerts {W : Finset (Fin n)}
-    (hW : ∀ a ∈ W, ∀ b, H.Adj a b → b ∈ W) :
-    ∑ x ∈ W, (closeEdges H x).card = ∑ e ∈ edgesIn H W, (closeVerts H e).card := by
-  have h1 : ∀ x ∈ W, (closeEdges H x).card =
-      ∑ e ∈ edgesIn H W, if x ∈ closeVerts H e then 1 else 0 := by
-    intro x hx
-    rw [Finset.sum_boole, Nat.cast_id]
-    congr 1
-    ext e
-    simp only [Finset.mem_filter, mem_closeEdges]
-    constructor
-    · intro ⟨heE, hxC⟩
-      exact ⟨closeEdges_subset_edgesIn H hW hx ((mem_closeEdges H).mpr ⟨heE, hxC⟩), hxC⟩
-    · intro ⟨heW, hxC⟩
-      rw [edgesIn, Finset.mem_filter] at heW
-      exact ⟨heW.1, hxC⟩
-  rw [Finset.sum_congr rfl h1, Finset.sum_comm]
-  refine Finset.sum_congr rfl fun e he => ?_
-  rw [Finset.sum_boole, Nat.cast_id]
-  have hsub := closeVerts_subset_of_closed H hW he
-  rw [Finset.filter_mem_eq_inter, Finset.inter_eq_right.mpr hsub]
-
-lemma sum_deg_eq_twice_edgesIn {W : Finset (Fin n)}
-    (hW : ∀ a ∈ W, ∀ b, H.Adj a b → b ∈ W) :
-    ∑ x ∈ W, H.degree x = 2 * (edgesIn H W).card := by
-  have h1 : ∑ x ∈ W, H.degree x =
-      ∑ x ∈ W, ∑ e ∈ edgesIn H W, if x ∈ e then 1 else 0 := by
-    refine Finset.sum_congr rfl fun x hx => ?_
-    rw [Finset.sum_boole, Nat.cast_id, ← card_incidenceFinset_eq_degree]
-    refine Finset.card_bij (fun e _ => e) ?_ ?_ ?_
-    · intro e he
-      rw [mem_incidenceFinset] at he
-      rcases he with ⟨heE, hxe⟩
-      rw [Finset.mem_filter, edgesIn, Finset.mem_filter]
-      refine ⟨⟨mem_edgeFinset.mpr heE, ?_⟩, hxe⟩
-      induction e using Sym2.ind with
-      | _ a b =>
-        intro u hu
-        have hab : H.Adj a b := heE
-        rw [Sym2.mem_iff] at hxe hu
-        rcases hxe with h1 | h1
-        · rcases hu with h2 | h2
-          · exact h2 ▸ h1 ▸ hx
-          · exact h2 ▸ hW x hx b (h1 ▸ hab)
-        · rcases hu with h2 | h2
-          · exact h2 ▸ hW x hx a (h1 ▸ hab.symm)
-          · exact h2 ▸ h1 ▸ hx
-    · intro _ _ _ _ h; exact h
-    · intro e he
-      rw [Finset.mem_filter, edgesIn, Finset.mem_filter] at he
-      exact ⟨e, (mem_incidenceFinset H x e).mpr ⟨mem_edgeFinset.mp he.1.1, he.2⟩, rfl⟩
-  rw [h1, Finset.sum_comm]
-  have h2 : ∀ e ∈ edgesIn H W, (∑ x ∈ W, if x ∈ e then 1 else 0) = 2 := by
-    intro e he
-    rw [edgesIn, Finset.mem_filter] at he
-    induction e using Sym2.ind with
-    | _ a b =>
-      have hab : a ≠ b := H.ne_of_adj (mem_edgeFinset.mp he.1)
-      have ha : a ∈ W := he.2 a (Sym2.mem_mk_left a b)
-      have hb : b ∈ W := he.2 b (Sym2.mem_mk_right a b)
-      rw [Finset.sum_boole, Nat.cast_id]
-      have hset : W.filter (fun x => x ∈ s(a, b)) = {a, b} := by
-        ext x
-        simp only [Finset.mem_filter, Sym2.mem_iff, Finset.mem_insert, Finset.mem_singleton]
-        constructor
-        · exact fun h => h.2
-        · rintro (rfl | rfl) <;> simp [ha, hb]
-      rw [hset, Finset.card_pair hab]
-  rw [Finset.sum_congr rfl h2, Finset.sum_const, smul_eq_mul, mul_comm]
-
-lemma edgeWeight_pos {e : Sym2 (Fin n)} (hlt : (closeVerts H e).card < n) :
-    0 < edgeWeight H e := by
-  rw [edgeWeight, inv_pos, sub_pos]
-  exact_mod_cast hlt
-
-lemma closeEdges_eq_of_subset
-    (hCloseLt : ∀ e ∈ H.edgeFinset, (closeVerts H e).card < n)
-    (hCoB : ∀ x y, coB H x = coB H y)
-    {x y : Fin n} (hsub : closeEdges H x ⊆ closeEdges H y) :
-    closeEdges H x = closeEdges H y := by
-  by_contra hne
-  have hss : closeEdges H x ⊂ closeEdges H y := Finset.ssubset_iff_subset_ne.mpr ⟨hsub, hne⟩
-  obtain ⟨e₀, he₀y, he₀x⟩ := Finset.exists_of_ssubset hss
-  have hlt : coB H x < coB H y := by
-    rw [coB, coB]
-    exact Finset.sum_lt_sum_of_subset hsub he₀y he₀x
-      (edgeWeight_pos H (hCloseLt e₀ ((mem_closeEdges H).mp he₀y).1))
-      (fun e he _ => (edgeWeight_pos H (hCloseLt e ((mem_closeEdges H).mp he).1)).le)
-  exact hlt.ne (hCoB x y)
-
-end Helpers
-
-section BetweennessToCompl
-
-variable {n : ℕ} (G : SimpleGraph (Fin n)) [DecidableRel G.Adj]
-
-omit [DecidableRel G.Adj] in
-/-- Number of internal vertices of a shortest walk between `v` and `w`. -/
-private lemma card_internal_of_dist {v w : Fin n} (p : G.Walk v w)
-    (hp : p.length = G.dist v w) :
-    (Finset.univ.filter fun x => x ∈ p.support ∧ x ≠ v ∧ x ≠ w).card = G.dist v w - 1 := by
-  have hpath : p.IsPath := p.isPath_of_length_eq_dist hp
-  have hnodup : p.support.Nodup := hpath.support_nodup
-  by_cases hvw : v = w
-  · subst hvw
-    have hlen : p.length = 0 := by rw [hp, dist_self]
-    cases p with
-    | nil => simp
-    | cons _ _ => simp at hlen
-  · have hlen_supp : p.support.length = p.length + 1 := Walk.length_support p
-    have hsub : ({v, w} : Finset (Fin n)) ⊆ p.support.toFinset := by
-      intro x hx
-      simp only [Finset.mem_insert, Finset.mem_singleton, List.mem_toFinset] at hx ⊢
-      rcases hx with rfl | rfl
-      · exact Walk.start_mem_support p
-      · exact Walk.end_mem_support p
-    have hfilt : (Finset.univ.filter fun x => x ∈ p.support ∧ x ≠ v ∧ x ≠ w) =
-        p.support.toFinset \ {v, w} := by
-      ext x
-      simp
-    rw [hfilt, Finset.card_sdiff, Finset.inter_eq_left.mpr hsub,
-      List.toFinset_card_of_nodup hnodup, hlen_supp, Finset.card_pair hvw, hp]
-    omega
-
-/-- Double-counting internal vertices over all shortest `v`-`w` walks. -/
-private lemma sum_sigmaThrough (v w : Fin n) :
-    ∑ x : Fin n, sigmaThrough G v w x = (G.dist v w - 1) * sigma G v w := by
-  simp only [sigmaThrough, sigma]
-  have h1 : ∀ x : Fin n,
-      ((G.finsetWalkLength (G.dist v w) v w).filter
-        (fun p => x ∈ p.support ∧ x ≠ v ∧ x ≠ w)).card =
-      ∑ p ∈ G.finsetWalkLength (G.dist v w) v w,
-        if x ∈ p.support ∧ x ≠ v ∧ x ≠ w then 1 else 0 := fun x => by
-    rw [Finset.sum_boole, Nat.cast_id]
-  simp_rw [h1]
-  rw [Finset.sum_comm]
-  have h2 : ∀ p ∈ G.finsetWalkLength (G.dist v w) v w,
-      (∑ x : Fin n, if x ∈ p.support ∧ x ≠ v ∧ x ≠ w then 1 else 0) = G.dist v w - 1 := by
-    intro p hp
-    rw [Finset.sum_boole, Nat.cast_id]
-    exact card_internal_of_dist G p (G.mem_finsetWalkLength_iff.mp hp)
-  rw [Finset.sum_congr rfl h2, Finset.sum_const, smul_eq_mul, mul_comm]
-
-private lemma sigma_pos_of_connected (hconn : G.Connected) (v w : Fin n) :
-    0 < sigma G v w := by
-  rw [sigma, Finset.card_pos]
-  obtain ⟨p, hp⟩ := (hconn v w).exists_walk_length_eq_dist
-  exact ⟨p, G.mem_finsetWalkLength_iff.mpr hp⟩
-
-/-- Sum of betweenness over all vertices equals sum of `dist(v,w) - 1` over unordered pairs. -/
-private lemma sum_betweenness_eq (hconn : G.Connected) :
-    ∑ x : Fin n, betweenness G x =
-      ∑ v : Fin n, ∑ w : Fin n, if v < w then ((G.dist v w - 1 : ℕ) : ℚ) else 0 := by
-  simp only [betweenness]
-  rw [Finset.sum_comm]
-  refine Finset.sum_congr rfl fun v _ => ?_
-  rw [Finset.sum_comm]
-  refine Finset.sum_congr rfl fun w _ => ?_
-  split_ifs with hlt
-  · rw [← Finset.sum_div, ← Nat.cast_sum, sum_sigmaThrough]
-    have hpos : (sigma G v w : ℚ) ≠ 0 :=
-      Nat.cast_ne_zero.mpr (sigma_pos_of_connected G hconn v w).ne'
-    push_cast
-    exact mul_div_cancel_right₀ _ hpos
-  · simp
-
-/-- Reindex a sum over unordered pairs `v < w` in `H.Adj` to a sum over `H.edgeFinset`. -/
-private lemma sum_lt_adj_eq_sum_edgeFinset {M : Type*} [AddCommMonoid M]
-    (H : SimpleGraph (Fin n)) [DecidableRel H.Adj] (f : Sym2 (Fin n) → M) :
-    (∑ v : Fin n, ∑ w : Fin n, if v < w ∧ H.Adj v w then f s(v, w) else 0) =
-      ∑ e ∈ H.edgeFinset, f e := by
-  have h1 : (∑ v : Fin n, ∑ w : Fin n, if v < w ∧ H.Adj v w then f s(v, w) else 0) =
-      ∑ p ∈ (Finset.univ ×ˢ Finset.univ).filter (fun p : Fin n × Fin n => p.1 < p.2 ∧ H.Adj p.1 p.2),
-        f s(p.1, p.2) := by
-    rw [Finset.sum_filter, Finset.sum_product]
-  rw [h1]
-  refine Finset.sum_bij (fun p _ => s(p.1, p.2)) ?_ ?_ ?_ (fun _ _ => rfl)
-  · intro p hp
-    rw [Finset.mem_filter] at hp
-    exact mem_edgeFinset.mpr hp.2.2
-  · intro p₁ hp₁ p₂ hp₂ heq
-    rw [Finset.mem_filter] at hp₁ hp₂
-    rw [Sym2.eq_iff] at heq
-    rcases heq with ⟨h1, h2⟩ | ⟨h1, h2⟩
-    · exact Prod.ext h1 h2
-    · exfalso
-      have := hp₁.2.1
-      have := hp₂.2.1
-      omega
-  · intro e he
-    induction e using Sym2.ind with
-    | _ a b =>
-      have hab : H.Adj a b := mem_edgeFinset.mp he
-      have hne : a ≠ b := H.ne_of_adj hab
-      rcases lt_or_gt_of_ne hne with hlt | hgt
-      · exact ⟨(a, b), Finset.mem_filter.mpr ⟨Finset.mem_product.mpr ⟨Finset.mem_univ _, Finset.mem_univ _⟩, hlt, hab⟩, rfl⟩
-      · exact ⟨(b, a), Finset.mem_filter.mpr ⟨Finset.mem_product.mpr ⟨Finset.mem_univ _, Finset.mem_univ _⟩, hgt, hab.symm⟩, Sym2.eq_swap⟩
-
-/-- Lemma 1 (density): `#E(Gᶜ) ≤ ∑ x, betweenness G x`, hence `#E(Gᶜ) < n` for a `LowBUG`. -/
-private lemma card_compl_edges_le_sum_betweenness [DecidableRel Gᶜ.Adj] (hconn : G.Connected) :
-    (Gᶜ.edgeFinset.card : ℚ) ≤ ∑ x : Fin n, betweenness G x := by
-  rw [sum_betweenness_eq G hconn]
-  have hcard : (Gᶜ.edgeFinset.card : ℚ) =
-      ∑ v : Fin n, ∑ w : Fin n, if v < w ∧ Gᶜ.Adj v w then (1 : ℚ) else 0 := by
-    rw [sum_lt_adj_eq_sum_edgeFinset Gᶜ (fun _ => (1 : ℚ)), Finset.sum_const, nsmul_eq_mul, mul_one]
-  rw [hcard]
-  refine Finset.sum_le_sum fun v _ => Finset.sum_le_sum fun w _ => ?_
-  by_cases hlt : v < w
-  · by_cases hadj : Gᶜ.Adj v w
-    · simp only [hlt, hadj, and_self, ↓reduceIte]
-      have hne : v ≠ w := hlt.ne
-      have hng : ¬ G.Adj v w := (compl_adj G v w).mp hadj |>.2
-      have hpos : 0 < G.dist v w := (hconn v w).pos_dist_of_ne hne
-      have hne1 : G.dist v w ≠ 1 := by
-        intro h1
-        exact hng (G.dist_eq_one_iff_adj.mp h1)
-      have hge2 : 2 ≤ G.dist v w := by omega
-      have : (1 : ℕ) ≤ G.dist v w - 1 := by omega
-      exact_mod_cast this
-    · simp only [hlt, hadj, and_false, ↓reduceIte]
-      positivity
-  · simp [hlt]
-
-private lemma card_compl_edges_lt_n [DecidableRel Gᶜ.Adj] (hLow : LowBUG G) :
-    Gᶜ.edgeFinset.card < n := by
-  have hle := card_compl_edges_le_sum_betweenness G hLow.1
-  have hne : (Finset.univ : Finset (Fin n)).Nonempty := by
-    obtain ⟨v⟩ := hLow.1.nonempty
-    exact ⟨v, Finset.mem_univ v⟩
-  have hlt : ∑ x : Fin n, betweenness G x < ∑ _x : Fin n, (1 : ℚ) :=
-    Finset.sum_lt_sum_of_nonempty hne fun x _ => hLow.2.2 x
-  have h1 : (∑ _x : Fin n, (1 : ℚ)) = (n : ℚ) := by simp
-  rw [h1] at hlt
-  exact_mod_cast hle.trans_lt hlt
-
-omit [DecidableRel G.Adj] in
-/-- If a shortest walk `p` has an internal vertex `a`, its predecessor and successor on `p`
-are distinct non-adjacent neighbors of `a`. -/
-private lemma exists_nonadj_neighbors_of_mem_internal {v w a : Fin n} (p : G.Walk v w)
-    (hp : p.length = G.dist v w) (ha : a ∈ p.support) (hav : a ≠ v) (haw : a ≠ w) :
-    ∃ x y : Fin n, x ≠ y ∧ G.Adj x a ∧ G.Adj a y ∧ ¬ G.Adj x y := by
-  induction p with
-  | nil =>
-    simp at ha
-    exact absurd ha hav
-  | @cons u u' w' huu' q ih =>
-    have hq_dist : q.length = G.dist u' w' := by
-      have hle : G.dist u' w' ≤ q.length := G.dist_le q
-      obtain ⟨r, hr⟩ := Reachable.exists_walk_length_eq_dist (G := G) (u := u') (v := w') ⟨q⟩
-      have h1 : G.dist u w' ≤ (Walk.cons huu' r).length := G.dist_le (Walk.cons huu' r)
-      simp only [Walk.length_cons] at hp h1
-      omega
-    simp only [Walk.support_cons, List.mem_cons] at ha
-    rcases ha with rfl | haq
-    · exact absurd rfl hav
-    · by_cases hau' : a = u'
-      · subst hau'
-        cases q with
-        | nil => exact absurd rfl haw
-        | @cons _ z _ haz r =>
-          refine ⟨u, z, ?_, huu', haz, ?_⟩
-          · intro huz
-            subst huz
-            have hpath := (Walk.cons huu' (Walk.cons haz r)).isPath_of_length_eq_dist hp
-            have hnd := hpath.support_nodup
-            simp at hnd
-          · intro huz
-            have hshort : G.dist u w' ≤ (Walk.cons huz r).length := G.dist_le (Walk.cons huz r)
-            simp only [Walk.length_cons] at hp hshort
-            omega
-      · exact ih hq_dist haq hau' haw
-
-/-- Theorem `thm-diam3`: in a `LowBUG`, every non-edge of `G` has distance 2 in `G`. -/
-private lemma dist_eq_two_of_compl_adj [DecidableRel Gᶜ.Adj] (hLow : LowBUG G)
-    {a b : Fin n} (hab : Gᶜ.Adj a b) : G.dist a b = 2 := by
-  have hne : a ≠ b := Gᶜ.ne_of_adj hab
-  have hng : ¬ G.Adj a b := (compl_adj G a b).mp hab |>.2
-  have hge2 : 2 ≤ G.dist a b := by
-    have hpos : 0 < G.dist a b := (hLow.1 a b).pos_dist_of_ne hne
-    have hne1 : G.dist a b ≠ 1 := fun h1 => hng (G.dist_eq_one_iff_adj.mp h1)
-    omega
-  by_contra hne2
-  have hge3 : 3 ≤ G.dist a b := by omega
-  have hcov : ∀ c : Fin n, c ≠ a → c ≠ b → Gᶜ.Adj a c ∨ Gᶜ.Adj b c := by
-    intro c hca hcb
-    by_contra h
-    push Not at h
-    have hac : G.Adj a c := by
-      have := mt (compl_adj G a c).mpr h.1
-      push Not at this
-      exact this hca.symm
-    have hcb_g : G.Adj c b := by
-      have := mt (compl_adj G b c).mpr h.2
-      push Not at this
-      exact (this hcb.symm).symm
-    have hd2 : G.dist a b ≤ 2 := G.dist_le (Walk.cons hac (Walk.cons hcb_g Walk.nil))
-    omega
-  let f : Fin n → Sym2 (Fin n) := fun c =>
-    if c = b then s(a, b) else if Gᶜ.Adj a c then s(a, c) else s(b, c)
-  have hf_mem : ∀ c ∈ Finset.univ.erase a, f c ∈ Gᶜ.edgeFinset := by
-    intro c hc
-    have hca : c ≠ a := (Finset.mem_erase.mp hc).1
-    simp only [f]
-    split_ifs with hcb hac
-    · exact mem_edgeFinset.mpr hab
-    · exact mem_edgeFinset.mpr hac
-    · exact mem_edgeFinset.mpr ((hcov c hca hcb).resolve_left hac)
-  have hf_inj : Set.InjOn f (Finset.univ.erase a : Set (Fin n)) := by
-    intro c₁ hc₁ c₂ hc₂ heq
-    have hc₁a : c₁ ≠ a := (Finset.mem_erase.mp hc₁).1
-    have hc₂a : c₂ ≠ a := (Finset.mem_erase.mp hc₂).1
-    have hmem_c : ∀ c, c ≠ a → c ≠ b → c ∈ f c ∧ ∀ u ∈ f c, u = a ∨ u = b ∨ u = c := by
-      intro c hca hcb
-      simp only [f, hcb, ↓reduceIte]
-      split_ifs <;> simp [Sym2.mem_iff]
-    by_cases h1 : c₁ = b <;> by_cases h2 : c₂ = b
-    · rw [h1, h2]
-    · exfalso
-      simp only [f, h1, ↓reduceIte] at heq
-      have hc2_in : c₂ ∈ s(a, b) := heq ▸ (hmem_c c₂ hc₂a h2).1
-      rw [Sym2.mem_iff] at hc2_in
-      rcases hc2_in with rfl | rfl <;> contradiction
-    · exfalso
-      simp only [f, h2, ↓reduceIte] at heq
-      have hc1_in : c₁ ∈ s(a, b) := heq.symm ▸ (hmem_c c₁ hc₁a h1).1
-      rw [Sym2.mem_iff] at hc1_in
-      rcases hc1_in with rfl | rfl <;> contradiction
-    · have hc1_in : c₁ ∈ f c₂ := heq ▸ (hmem_c c₁ hc₁a h1).1
-      rcases (hmem_c c₂ hc₂a h2).2 c₁ hc1_in with rfl | rfl | rfl
-      · exact absurd rfl hc₁a
-      · exact absurd rfl h1
-      · rfl
-  have hsub_img : (Finset.univ.erase a).image f ⊆ Gᶜ.edgeFinset := by
-    intro e he
-    rcases Finset.mem_image.mp he with ⟨c, hc, rfl⟩
-    exact hf_mem c hc
-  have hcard_img : ((Finset.univ.erase a).image f).card = n - 1 := by
-    rw [Finset.card_image_of_injOn hf_inj, Finset.card_erase_of_mem (Finset.mem_univ a),
-      Finset.card_univ, Fintype.card_fin]
-  have hlt_n := card_compl_edges_lt_n G hLow
-  have hle_img : n - 1 ≤ Gᶜ.edgeFinset.card := hcard_img ▸ Finset.card_le_card hsub_img
-  have heq_img : (Finset.univ.erase a).image f = Gᶜ.edgeFinset :=
-    Finset.eq_of_subset_of_card_le hsub_img (by omega)
-  have hno_other : ∀ x y : Fin n, x ≠ a → x ≠ b → y ≠ a → y ≠ b → ¬ Gᶜ.Adj x y := by
-    intro x y hxa hxb hya hyb hxy
-    have hmem : s(x, y) ∈ (Finset.univ.erase a).image f :=
-      heq_img.symm ▸ (mem_edgeFinset (G := Gᶜ)).mpr hxy
-    rcases Finset.mem_image.mp hmem with ⟨c, _, hfc⟩
-    have ha_or_b : a ∈ f c ∨ b ∈ f c := by
-      simp only [f]
-      split_ifs <;> simp [Sym2.mem_iff]
-    rw [hfc] at ha_or_b
-    rcases ha_or_b with ha' | hb'
-    · rw [Sym2.mem_iff] at ha'
-      rcases ha' with h | h
-      · exact hxa h.symm
-      · exact hya h.symm
-    · rw [Sym2.mem_iff] at hb'
-      rcases hb' with h | h
-      · exact hxb h.symm
-      · exact hyb h.symm
-  have hst0 : ∀ v w : Fin n, sigmaThrough G v w a = 0 := by
-    intro v w
-    rw [sigmaThrough, Finset.card_eq_zero, Finset.filter_eq_empty_iff]
-    intro p hp ⟨ha, hav, haw⟩
-    have hplen : p.length = G.dist v w := G.mem_finsetWalkLength_iff.mp hp
-    obtain ⟨x, y, hxy, hxa, hay, hnxy⟩ :=
-      exists_nonadj_neighbors_of_mem_internal G p hplen ha hav haw
-    have hxa' : x ≠ a := G.ne_of_adj hxa
-    have hya' : y ≠ a := (G.ne_of_adj hay).symm
-    have hxb' : x ≠ b := fun h => hng (h ▸ hxa.symm)
-    have hyb' : y ≠ b := fun h => hng (h ▸ hay)
-    have hcomp : Gᶜ.Adj x y := (compl_adj G x y).mpr ⟨hxy, hnxy⟩
-    exact hno_other x y hxa' hxb' hya' hyb' hcomp
-  have hba0 : betweenness G a = 0 := by
-    simp [betweenness, hst0]
-  have hsum0 : ∑ x : Fin n, betweenness G x = 0 := by
-    refine Finset.sum_eq_zero fun x _ => ?_
-    rw [hLow.2.1 x a, hba0]
-  have hle := card_compl_edges_le_sum_betweenness G hLow.1
-  rw [hsum0] at hle
-  have hpos : (0 : ℚ) < (Gᶜ.edgeFinset.card : ℚ) := by
-    exact_mod_cast Finset.card_pos.mpr ⟨s(a, b), (mem_edgeFinset (G := Gᶜ)).mpr hab⟩
-  linarith
-
-/-- For a non-edge `v, w` at distance 2 in `G`, shortest walks correspond to vertices outside `closeVerts Gᶜ s(v, w)`. -/
-private lemma sigma_and_sigmaThrough_of_dist_two [DecidableRel Gᶜ.Adj]
-    {v w : Fin n} (hvw : Gᶜ.Adj v w) (hd : G.dist v w = 2) :
-    sigma G v w = n - (closeVerts Gᶜ s(v, w)).card ∧
-    ∀ x : Fin n, sigmaThrough G v w x = if x ∈ closeVerts Gᶜ s(v, w) then 0 else 1 := by
-  have hmem_iff : ∀ x : Fin n, x ∉ closeVerts Gᶜ s(v, w) ↔ G.Adj v x ∧ G.Adj x w := by
-    intro x
-    rw [mem_closeVerts_pair]
-    push Not
-    constructor
-    · intro ⟨hxv, hxw⟩
-      have hne1 : v ≠ x := fun h => hxw (h ▸ hvw)
-      have hne2 : x ≠ w := fun h => hxv (h ▸ hvw.symm)
-      have hg1 : G.Adj v x := by
-        have := mt (compl_adj G x v).mpr hxv
-        push Not at this
-        exact (this hne1.symm).symm
-      have hg2 : G.Adj x w := by
-        have := mt (compl_adj G x w).mpr hxw
-        push Not at this
-        exact this hne2
-      exact ⟨hg1, hg2⟩
-    · intro ⟨hg1, hg2⟩
-      exact ⟨fun h => ((compl_adj G x v).mp h).2 hg1.symm,
-             fun h => ((compl_adj G x w).mp h).2 hg2⟩
-  have hwalk_mid : ∀ p : G.Walk v w, p.length = 2 →
-      ∃ (x : Fin n) (h1 : G.Adj v x) (h2 : G.Adj x w), p = Walk.cons h1 (Walk.cons h2 Walk.nil) := by
-    intro p hp
-    cases p with
-    | nil => simp at hp
-    | @cons _ x _ h1 q =>
-      cases q with
-      | nil => simp at hp
-      | @cons _ y _ h2 r =>
-        cases r with
-        | nil => exact ⟨x, h1, h2, rfl⟩
-        | cons _ _ => simp at hp
-  have hsigma : sigma G v w = (Finset.univ \ closeVerts Gᶜ s(v, w)).card := by
-    rw [sigma, hd]
-    refine Finset.card_bij (fun p _ => p.getVert 1) ?_ ?_ ?_
-    · intro p hp
-      obtain ⟨x, h1, h2, rfl⟩ := hwalk_mid p (G.mem_finsetWalkLength_iff.mp hp)
-      exact Finset.mem_sdiff.mpr ⟨Finset.mem_univ x, (hmem_iff x).mpr ⟨h1, h2⟩⟩
-    · intro p₁ hp₁ p₂ hp₂ heq
-      obtain ⟨x₁, h11, h12, rfl⟩ := hwalk_mid p₁ (G.mem_finsetWalkLength_iff.mp hp₁)
-      obtain ⟨x₂, h21, h22, rfl⟩ := hwalk_mid p₂ (G.mem_finsetWalkLength_iff.mp hp₂)
-      simp only [Walk.getVert_cons_succ, Walk.getVert_zero] at heq
-      subst heq
-      rfl
-    · intro x hx
-      obtain ⟨h1, h2⟩ := (hmem_iff x).mp (Finset.mem_sdiff.mp hx).2
-      exact ⟨Walk.cons h1 (Walk.cons h2 Walk.nil),
-        G.mem_finsetWalkLength_iff.mpr rfl, rfl⟩
-  constructor
-  · rw [hsigma, Finset.card_sdiff, Finset.inter_univ, Finset.card_univ, Fintype.card_fin]
-  · intro x
-    rw [sigmaThrough, hd]
-    by_cases hx : x ∈ closeVerts Gᶜ s(v, w)
-    · simp only [hx, ↓reduceIte]
-      rw [Finset.card_eq_zero, Finset.filter_eq_empty_iff]
-      intro p hp ⟨hmem, hxv, hxw⟩
-      obtain ⟨y, h1, h2, rfl⟩ := hwalk_mid p (G.mem_finsetWalkLength_iff.mp hp)
-      simp only [Walk.support_cons, Walk.support_nil, List.mem_cons, List.not_mem_nil, or_false] at hmem
-      rcases hmem with rfl | rfl | rfl
-      · exact hxv rfl
-      · exact ((hmem_iff x).mpr ⟨h1, h2⟩) hx
-      · exact hxw rfl
-    · simp only [hx, ↓reduceIte]
-      obtain ⟨h1, h2⟩ := (hmem_iff x).mp hx
-      have hxv : x ≠ v := (G.ne_of_adj h1).symm
-      have hxw : x ≠ w := G.ne_of_adj h2
-      have hfilt : (G.finsetWalkLength 2 v w).filter (fun p => x ∈ p.support ∧ x ≠ v ∧ x ≠ w) =
-          {Walk.cons h1 (Walk.cons h2 Walk.nil)} := by
-        ext p
-        simp only [Finset.mem_filter, Finset.mem_singleton, G.mem_finsetWalkLength_iff]
-        constructor
-        · intro ⟨hlen, hmem, _, _⟩
-          obtain ⟨y, h1', h2', rfl⟩ := hwalk_mid p hlen
-          simp only [Walk.support_cons, Walk.support_nil, List.mem_cons, List.not_mem_nil, or_false] at hmem
-          rcases hmem with rfl | rfl | rfl
-          · exact absurd rfl hxv
-          · rfl
-          · exact absurd rfl hxw
-        · rintro rfl
-          exact ⟨rfl, by simp, hxv, hxw⟩
-      rw [hfilt, Finset.card_singleton]
-
-/-- Lemma `lem-weight` and Corollary `cor-weight`: in a `LowBUG`, `coB Gᶜ` is constant and
-every edge of `Gᶜ` is close to fewer than `n` vertices. -/
-private lemma lowBUG_to_coBUG [DecidableRel Gᶜ.Adj] (hLow : LowBUG G) :
-    Gᶜ.edgeFinset.card < n ∧
-    (∀ e ∈ Gᶜ.edgeFinset, (closeVerts Gᶜ e).card < n) ∧
-    (∀ x y : Fin n, coB Gᶜ x = coB Gᶜ y) := by
-  have hEdge : Gᶜ.edgeFinset.card < n := card_compl_edges_lt_n G hLow
-  have hCloseLt : ∀ e ∈ Gᶜ.edgeFinset, (closeVerts Gᶜ e).card < n := by
-    intro e he
-    induction e using Sym2.ind with
-    | _ v w =>
-      have hvw : Gᶜ.Adj v w := mem_edgeFinset.mp he
-      have hd : G.dist v w = 2 := dist_eq_two_of_compl_adj G hLow hvw
-      have hpos : 0 < sigma G v w := sigma_pos_of_connected G hLow.1 v w
-      have hsig := (sigma_and_sigmaThrough_of_dist_two G hvw hd).1
-      omega
-  have hBetw : ∀ x : Fin n,
-      betweenness G x = (∑ e ∈ Gᶜ.edgeFinset, edgeWeight Gᶜ e) - coB Gᶜ x := by
-    intro x
-    have h1 : betweenness G x =
-        ∑ v : Fin n, ∑ w : Fin n,
-          if v < w ∧ Gᶜ.Adj v w then
-            (if x ∈ closeVerts Gᶜ s(v, w) then 0 else edgeWeight Gᶜ s(v, w))
-          else 0 := by
-      simp only [betweenness]
-      refine Finset.sum_congr rfl fun v _ => Finset.sum_congr rfl fun w _ => ?_
-      by_cases hlt : v < w
-      · by_cases hvw : Gᶜ.Adj v w
-        · simp only [hlt, hvw, and_self, ↓reduceIte]
-          have hd := dist_eq_two_of_compl_adj G hLow hvw
-          obtain ⟨hsig, hst⟩ := sigma_and_sigmaThrough_of_dist_two G hvw hd
-          have hcl := hCloseLt s(v, w) ((mem_edgeFinset (G := Gᶜ)).mpr hvw)
-          rw [hst x, hsig]
-          split_ifs
-          · simp
-          · rw [edgeWeight, Nat.cast_one, one_div, Nat.cast_sub hcl.le]
-        · simp only [hlt, hvw, and_false, ↓reduceIte]
-          have hne : v ≠ w := hlt.ne
-          have hadj : G.Adj v w := by
-            have := mt (compl_adj G v w).mpr hvw
-            push Not at this
-            exact this hne
-          have hd1 : G.dist v w = 1 := G.dist_eq_one_iff_adj.mpr hadj
-          have hst0 : sigmaThrough G v w x = 0 := by
-            rw [sigmaThrough, hd1, Finset.card_eq_zero, Finset.filter_eq_empty_iff]
-            intro p hp ⟨hmem, hxv, hxw⟩
-            have hlen : p.length = 1 := G.mem_finsetWalkLength_iff.mp hp
-            cases p with
-            | nil => simp at hlen
-            | cons _ q =>
-              cases q with
-              | nil =>
-                simp at hmem
-                rcases hmem with rfl | rfl
-                · exact hxv rfl
-                · exact hxw rfl
-              | cons _ _ => simp at hlen
-          simp [hst0]
-      · simp [hlt]
-    have hsplit : (∑ e ∈ Gᶜ.edgeFinset, if x ∈ closeVerts Gᶜ e then (0 : ℚ) else edgeWeight Gᶜ e) =
-        ∑ e ∈ Gᶜ.edgeFinset.filter (fun e => ¬ x ∈ closeVerts Gᶜ e), edgeWeight Gᶜ e := by
-      rw [← Finset.sum_filter_not_add_sum_filter Gᶜ.edgeFinset (fun e => x ∈ closeVerts Gᶜ e)]
-      have h0 : (∑ e ∈ Gᶜ.edgeFinset.filter (fun e => x ∈ closeVerts Gᶜ e),
-          if x ∈ closeVerts Gᶜ e then (0 : ℚ) else edgeWeight Gᶜ e) = 0 :=
-        Finset.sum_eq_zero fun e he => by simp [(Finset.mem_filter.mp he).2]
-      have hrest : (∑ e ∈ Gᶜ.edgeFinset.filter (fun e => ¬ x ∈ closeVerts Gᶜ e),
-          if x ∈ closeVerts Gᶜ e then (0 : ℚ) else edgeWeight Gᶜ e) =
-          ∑ e ∈ Gᶜ.edgeFinset.filter (fun e => ¬ x ∈ closeVerts Gᶜ e), edgeWeight Gᶜ e :=
-        Finset.sum_congr rfl fun e he => by simp [(Finset.mem_filter.mp he).2]
-      rw [h0, add_zero, hrest]
-    rw [h1, sum_lt_adj_eq_sum_edgeFinset Gᶜ (fun e => if x ∈ closeVerts Gᶜ e then 0 else edgeWeight Gᶜ e),
-      hsplit, coB, closeEdges]
-    have htot := Finset.sum_filter_add_sum_filter_not Gᶜ.edgeFinset
-      (fun e => x ∈ closeVerts Gᶜ e) (edgeWeight Gᶜ)
-    linarith
-  refine ⟨hEdge, hCloseLt, fun x y => ?_⟩
-  have hxy := hLow.2.1 x y
-  rw [hBetw x, hBetw y] at hxy
-  linarith
-
-end BetweennessToCompl
-
-section CoBUGStructure
-
-variable {n : ℕ} (H : SimpleGraph (Fin n)) [DecidableRel H.Adj]
-
-/-- A graph with fewer edges than vertices has a vertex of degree at most 1. -/
-private lemma exists_deg_le_one (hEdge : H.edgeFinset.card < n) :
-    ∃ x : Fin n, H.degree x ≤ 1 := by
-  by_contra h
-  push Not at h
-  have hsum : ∑ v : Fin n, 2 ≤ ∑ v : Fin n, H.degree v :=
-    Finset.sum_le_sum fun v _ => h v
-  rw [H.sum_degrees_eq_twice_card_edges, Finset.sum_const, Finset.card_univ, Fintype.card_fin,
-    smul_eq_mul] at hsum
-  omega
-
-/-- If some vertex has degree 0, then `H` has no edges and is an equal star union (`l = 0`). -/
-private lemma equalStarUnion_of_exists_deg_zero
-    (hCloseLt : ∀ e ∈ H.edgeFinset, (closeVerts H e).card < n)
-    (hCoB : ∀ x y, coB H x = coB H y)
-    {x₀ : Fin n} (hdeg0 : H.degree x₀ = 0) :
-    EqualStarUnion H := by
-  have hce0 : closeEdges H x₀ = ∅ := by
-    rw [Finset.eq_empty_iff_forall_notMem]
-    intro e he
-    rw [mem_closeEdges, closeVerts, Finset.mem_filter] at he
-    rcases he.2.2 with ⟨u, _, hxu⟩
-    have := (H.mem_neighborFinset x₀ u).mpr hxu
-    have hpos : 0 < H.degree x₀ := by
-      rw [← H.card_neighborFinset_eq_degree]
-      exact Finset.card_pos.mpr ⟨u, this⟩
-    omega
-  have hcoB0 : ∀ x, coB H x = 0 := fun x => by
-    rw [hCoB x x₀, coB, hce0, Finset.sum_empty]
-  have hnoEdge : ∀ u v, ¬ H.Adj u v := by
-    intro u v huv
-    have hmem : s(u, v) ∈ closeEdges H u := (mem_closeEdges_pair H).mpr ⟨huv, Or.inr huv⟩
-    have hpos : 0 < coB H u := by
-      rw [coB]
-      exact Finset.sum_pos' (fun e he => (edgeWeight_pos H (hCloseLt _ ((mem_closeEdges H).mp he).1)).le)
-        ⟨s(u, v), hmem, edgeWeight_pos H (hCloseLt _ ((mem_edgeFinset (G := H)).mpr huv))⟩
-    linarith [hcoB0 u]
-  refine ⟨0, fun K => ?_⟩
-  induction K using ConnectedComponent.ind with
-  | _ c =>
-    have hsupp : (H.connectedComponentMk c).supp = {c} := by
-      ext u
-      rw [ConnectedComponent.mem_supp_iff, ConnectedComponent.eq, Set.mem_singleton_iff]
-      constructor
-      · intro hr
-        obtain ⟨p⟩ := hr
-        cases p with
-        | nil => rfl
-        | cons h _ => exact absurd h (hnoEdge _ _)
-      · intro h
-        rw [h]
-    refine ⟨c, by simp [hsupp], by simp [hsupp], ?_⟩
-    intro u hu v hv
-    rw [hsupp] at hu hv
-    simp only [Set.mem_singleton_iff] at hu hv
-    subst hu; subst hv
-    simp
-
-omit [DecidableRel H.Adj] in
-/-- Helper via induction on walk starting at `c`. -/
-private lemma reachable_from_star_center {c u : Fin n}
-    (hleaf : ∀ v, H.Adj c v → ∀ w, H.Adj v w → w = c)
-    (hr : H.Reachable c u) : u = c ∨ H.Adj c u := by
-  obtain ⟨p⟩ := hr
-  have haux : ∀ {a b : Fin n} (q : H.Walk a b),
-      (a = c ∨ H.Adj c a) → (b = c ∨ H.Adj c b) := by
-    intro a b q
-    induction q with
-    | nil => exact id
-    | @cons x y z hxy r ih =>
-      intro hx
-      apply ih
-      rcases hx with rfl | hcx
-      · exact Or.inr hxy
-      · exact Or.inl (hleaf x hcx y hxy)
-  exact haux p (Or.inl rfl)
-
-/-- A component containing a vertex of degree 1 is a star `K_{1, l}` with `coB = l / (n - (l + 1))`. -/
-private lemma star_of_deg_one
-    (hCloseLt : ∀ e ∈ H.edgeFinset, (closeVerts H e).card < n)
-    (hCoB : ∀ x y, coB H x = coB H y)
-    {x : Fin n} (hdeg1 : H.degree x = 1) :
-    ∃ c : Fin n, H.Adj x c ∧ 1 ≤ H.degree c ∧
-      StarComponent H (H.degree c) (H.connectedComponentMk c) ∧
-      H.degree c + 1 < n ∧
-      (∀ z : Fin n, coB H z = (H.degree c : ℚ) / ((n : ℚ) - (H.degree c + 1))) := by
-  have hcard1 : (H.neighborFinset x).card = 1 := by
-    rw [card_neighborFinset_eq_degree, hdeg1]
-  obtain ⟨c, hc_eq⟩ := Finset.card_eq_one.mp hcard1
-  have hxc : H.Adj x c := (mem_neighborFinset H x c).mp (hc_eq ▸ Finset.mem_singleton_self c)
-  have hx_uniq : ∀ u, H.Adj x u ↔ u = c := fun u => by
-    rw [← mem_neighborFinset, hc_eq, Finset.mem_singleton]
-  have hsub : closeEdges H x ⊆ closeEdges H c := by
-    intro e he
-    induction e using Sym2.ind with
-    | _ u v =>
-      rw [mem_closeEdges_pair] at he ⊢
-      refine ⟨he.1, ?_⟩
-      rcases he.2 with hxu | hxv
-      · rw [hx_uniq] at hxu; subst hxu; exact Or.inr he.1
-      · rw [hx_uniq] at hxv; subst hxv; exact Or.inl he.1.symm
-  have heq_ce : closeEdges H x = closeEdges H c := closeEdges_eq_of_subset H hCloseLt hCoB hsub
-  have hleaf : ∀ u, H.Adj c u → ∀ w, H.Adj u w → w = c := by
-    intro u hcu w huw
-    have hmem : s(u, w) ∈ closeEdges H c := (mem_closeEdges_pair H).mpr ⟨huw, Or.inl hcu⟩
-    rw [← heq_ce, mem_closeEdges_pair] at hmem
-    rcases hmem.2 with hxu | hxw
-    · rw [hx_uniq] at hxu
-      subst hxu
-      exact absurd hcu (H.loopless.irrefl u)
-    · exact (hx_uniq w).mp hxw
-  have hsupp : (H.connectedComponentMk c).supp = insert c (H.neighborFinset c : Set (Fin n)) := by
-    ext u
-    simp only [ConnectedComponent.mem_supp_iff, ConnectedComponent.eq, Set.mem_insert_iff,
-      Finset.mem_coe, mem_neighborFinset]
-    constructor
-    · intro hr
-      exact reachable_from_star_center H hleaf hr.symm
-    · rintro (h | hcu)
-      · rw [h]
-      · exact hcu.symm.reachable
-  have hc_not_mem : c ∉ H.neighborFinset c :=
-    fun h => H.loopless.irrefl c ((mem_neighborFinset H c c).mp h)
-  have hncard : (H.connectedComponentMk c).supp.ncard = H.degree c + 1 := by
-    rw [hsupp, ← Finset.coe_insert, Set.ncard_coe_finset, Finset.card_insert_of_notMem hc_not_mem,
-      card_neighborFinset_eq_degree]
-  have hstar : StarComponent H (H.degree c) (H.connectedComponentMk c) := by
-    refine ⟨c, by simp [hsupp], hncard, ?_⟩
-    intro u hu v hv
-    rw [hsupp] at hu hv
-    simp only [Set.mem_insert_iff, Finset.mem_coe, mem_neighborFinset] at hu hv
-    constructor
-    · intro huv
-      refine ⟨H.ne_of_adj huv, ?_⟩
-      rcases hu with rfl | hcu
-      · exact Or.inl rfl
-      · exact Or.inr (hleaf u hcu v huv)
-    · rintro ⟨hne, rfl | rfl⟩
-      · exact hv.resolve_left hne.symm
-      · exact (hu.resolve_left hne).symm
-  have hdeg_pos : 1 ≤ H.degree c := by
-    rw [← card_neighborFinset_eq_degree]
-    exact Finset.card_pos.mpr ⟨x, (mem_neighborFinset H c x).mpr hxc.symm⟩
-  have hcv_edge : ∀ u, H.Adj c u → closeVerts H s(c, u) = insert c (H.neighborFinset c) := by
-    intro u hcu
-    ext y
-    rw [mem_closeVerts_pair, Finset.mem_insert, mem_neighborFinset]
-    constructor
-    · rintro (hyc | hyu)
-      · exact Or.inr hyc.symm
-      · exact Or.inl (hleaf u hcu y hyu.symm)
-    · rintro (rfl | hcy)
-      · exact Or.inr hcu
-      · exact Or.inl hcy.symm
-  have hlt_n : H.degree c + 1 < n := by
-    have h1 := hCloseLt s(c, x) ((mem_edgeFinset (G := H)).mpr hxc.symm)
-    rw [hcv_edge x hxc.symm, Finset.card_insert_of_notMem hc_not_mem, card_neighborFinset_eq_degree] at h1
-    exact h1
-  have hcoB_x : coB H x = (H.degree c : ℚ) / ((n : ℚ) - (H.degree c + 1)) := by
-    have hce_x : closeEdges H x = (H.neighborFinset c).image (fun u => s(c, u)) := by
-      ext e
-      induction e using Sym2.ind with
-      | _ u v =>
-        simp only [mem_closeEdges_pair, Finset.mem_image, mem_neighborFinset]
-        constructor
-        · intro ⟨huv, h⟩
-          rcases h with hxu | hxv
-          · rw [hx_uniq] at hxu; subst hxu; exact ⟨v, huv, rfl⟩
-          · rw [hx_uniq] at hxv; subst hxv; exact ⟨u, huv.symm, Sym2.eq_swap⟩
-        · rintro ⟨w, hcw, heq⟩
-          rw [Sym2.eq_iff] at heq
-          rcases heq with ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩
-          · exact ⟨hcw, Or.inl hxc⟩
-          · exact ⟨hcw.symm, Or.inr hxc⟩
-    rw [coB, hce_x]
-    have hinj : Set.InjOn (fun u => s(c, u)) (H.neighborFinset c : Set (Fin n)) := by
-      intro u₁ _ u₂ _ heq
-      rw [Sym2.eq_iff] at heq
-      rcases heq with ⟨_, h⟩ | ⟨rfl, rfl⟩
-      · exact h
-      · rfl
-    rw [Finset.sum_image hinj]
-    have hterm : ∀ u ∈ H.neighborFinset c, edgeWeight H s(c, u) = ((n : ℚ) - (H.degree c + 1))⁻¹ := by
-      intro u hu
-      rw [edgeWeight, hcv_edge u ((mem_neighborFinset H c u).mp hu),
-        Finset.card_insert_of_notMem hc_not_mem, card_neighborFinset_eq_degree]
-      push_cast; rfl
-    rw [Finset.sum_congr rfl hterm, Finset.sum_const, card_neighborFinset_eq_degree,
-      nsmul_eq_mul, div_eq_mul_inv]
-  exact ⟨c, hxc, hdeg_pos, hstar, hlt_n, fun z => (hCoB z x).trans hcoB_x⟩
-
-/-- Every star component `K_{1, l}` has `l` edges and `l + 1` vertices. -/
-private lemma starComponent_card_edges {l : ℕ} {K : H.ConnectedComponent}
-    (hK : StarComponent H l K) {W : Finset (Fin n)}
-    (hW_mem : ∀ v, v ∈ W ↔ H.connectedComponentMk v = K) :
-    W.card = l + 1 ∧ (edgesIn H W).card = l := by
-  rcases hK with ⟨c, hcK, hncard, hadj⟩
-  have hW_coe : (W : Set (Fin n)) = K.supp := by
-    ext v
-    simp [hW_mem, ConnectedComponent.mem_supp_iff]
-  have hWcard : W.card = l + 1 := by
-    rw [← Set.ncard_coe_finset, hW_coe, hncard]
-  have hcW : c ∈ W := by
-    rw [← Finset.mem_coe, hW_coe]; exact hcK
-  have hedge_eq : edgesIn H W = (W.erase c).image (fun u => s(c, u)) := by
-    ext e
-    induction e using Sym2.ind with
-    | _ u v =>
-      simp only [edgesIn, Finset.mem_filter, mem_edgeFinset, Sym2.mem_iff, Finset.mem_image,
-        Finset.mem_erase]
-      constructor
-      · intro ⟨huv, hmem⟩
-        have hu : u ∈ K.supp := by rw [← hW_coe, Finset.mem_coe]; exact hmem u (Or.inl rfl)
-        have hv : v ∈ K.supp := by rw [← hW_coe, Finset.mem_coe]; exact hmem v (Or.inr rfl)
-        obtain ⟨hne, h⟩ := (hadj u hu v hv).mp huv
-        rcases h with rfl | rfl
-        · exact ⟨v, ⟨hne.symm, hmem v (Or.inr rfl)⟩, rfl⟩
-        · exact ⟨u, ⟨hne, hmem u (Or.inl rfl)⟩, Sym2.eq_swap⟩
-      · rintro ⟨w, ⟨hwc, hwW⟩, heq⟩
-        have hwK : w ∈ K.supp := by rw [← hW_coe, Finset.mem_coe]; exact hwW
-        have hcw : H.Adj c w := (hadj c hcK w hwK).mpr ⟨hwc.symm, Or.inl rfl⟩
-        rw [Sym2.eq_iff] at heq
-        rcases heq with ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩
-        · exact ⟨hcw, fun a ha => by rcases ha with h | h <;> rw [h] <;> assumption⟩
-        · exact ⟨hcw.symm, fun a ha => by rcases ha with h | h <;> rw [h] <;> assumption⟩
-  have hinj : Set.InjOn (fun u => s(c, u)) ((W.erase c) : Set (Fin n)) := by
-    intro u₁ _ u₂ _ heq
-    rw [Sym2.eq_iff] at heq
-    rcases heq with ⟨_, h⟩ | ⟨rfl, rfl⟩
-    · exact h
-    · rfl
-  refine ⟨hWcard, ?_⟩
-  rw [hedge_eq, Finset.card_image_of_injOn hinj, Finset.card_erase_of_mem hcW, hWcard]
-  omega
-
-/-- If `K` is a component with a vertex of degree 1, then it is a `StarComponent H l K` for the
-unique `l` determined by `coB`. -/
-private lemma starComponent_eq_l_of_deg_one
-    (hCloseLt : ∀ e ∈ H.edgeFinset, (closeVerts H e).card < n)
-    (hCoB : ∀ x y, coB H x = coB H y)
-    {l : ℕ} (hl_lt : l + 1 < n)
-    (hcoB_l : ∀ z, coB H z = (l : ℚ) / ((n : ℚ) - (l + 1)))
-    {x : Fin n} (hdeg1 : H.degree x = 1) :
-    StarComponent H l (H.connectedComponentMk x) := by
-  obtain ⟨c, hxc, _, hstar, hlt_c, hcoB_c⟩ := star_of_deg_one H hCloseLt hCoB hdeg1
-  have heq_rat : (H.degree c : ℚ) / ((n : ℚ) - (H.degree c + 1)) = (l : ℚ) / ((n : ℚ) - (l + 1)) := by
-    rw [← hcoB_c x, hcoB_l x]
-  have hd1 : ((n : ℚ) - (H.degree c + 1)) ≠ 0 := by
-    have : (H.degree c + 1 : ℚ) < n := by exact_mod_cast hlt_c
-    linarith
-  have hd2 : ((n : ℚ) - (l + 1)) ≠ 0 := by
-    have : (l + 1 : ℚ) < n := by exact_mod_cast hl_lt
-    linarith
-  have hcross : (H.degree c : ℚ) * ((n : ℚ) - (l + 1)) = (l : ℚ) * ((n : ℚ) - (H.degree c + 1)) :=
-    (div_eq_div_iff hd1 hd2).mp heq_rat
-  have hdeg_eq : H.degree c = l := by
-    have hn_pos : (1 : ℚ) < n := by
-      have : (l + 1 : ℚ) < n := by exact_mod_cast hl_lt
-      have : (0 : ℚ) ≤ l := Nat.cast_nonneg l
-      linarith
-    have hdiff : ((H.degree c : ℚ) - l) * ((n : ℚ) - 1) = 0 := by linarith
-    have hne : (n : ℚ) - 1 ≠ 0 := by linarith
-    have : (H.degree c : ℚ) = l := sub_eq_zero.mp ((mul_eq_zero.mp hdiff).resolve_right hne)
-    exact_mod_cast this
-  have hcomp_eq : H.connectedComponentMk x = H.connectedComponentMk c :=
-    ConnectedComponent.eq.mpr hxc.reachable
-  rw [hcomp_eq, ← hdeg_eq]
-  exact hstar
-
-/-- Partitioning `V` into star components `K_{1, l}` and the remaining vertices `U`:
-every union of components `W ⊆ U` satisfies `n ≥ (e_W - v_W + 1)(l + 1) + v_W`. -/
-private lemma excess_lower_bound_n
-    (hEdge : H.edgeFinset.card < n)
-    {l : ℕ}
-    {U : Finset (Fin n)}
-    (hU_mem : ∀ v, v ∈ U ↔ ¬ StarComponent H l (H.connectedComponentMk v))
-    (hU_deg : ∀ v ∈ U, 2 ≤ H.degree v)
-    {W : Finset (Fin n)}
-    (hWU : W ⊆ U)
-    (hW_closed : ∀ a ∈ W, ∀ b, H.Adj a b → b ∈ W) :
-    ((edgesIn H W).card - W.card + 1) * (l + 1) + W.card ≤ n ∧ W.card ≤ (edgesIn H W).card := by
+def pairs  : Finset (Fin n × Fin n) :=
+  univ.filter (fun e => e.1 < e.2 ∧ F.Adj e.1 e.2)
+def closeEdges  (x : Fin n) :=
+  (pairs F).filter (fun e => close F x e.1 e.2)
+def componentEdges     (K : F.ConnectedComponent) : Finset (Fin n × Fin n) := by
   classical
-  have hU_closed : ∀ a ∈ U, ∀ b, H.Adj a b → b ∈ U := by
-    intro a ha b hab
-    rw [hU_mem] at ha ⊢
-    have hcomp : H.connectedComponentMk a = H.connectedComponentMk b :=
-      ConnectedComponent.eq.mpr hab.reachable
-    rwa [← hcomp]
-  have hUdiff_closed : ∀ a ∈ U \ W, ∀ b, H.Adj a b → b ∈ U \ W := by
-    intro a ha b hab
-    rw [Finset.mem_sdiff] at ha ⊢
-    refine ⟨hU_closed a ha.1 b hab, fun hbW => ha.2 (hW_closed b hbW a hab.symm)⟩
-  have hW_ege : W.card ≤ (edgesIn H W).card := by
-    have hsum := sum_deg_eq_twice_edgesIn H hW_closed
-    have h2 : 2 * W.card ≤ ∑ x ∈ W, H.degree x := by
-      calc 2 * W.card = ∑ _x ∈ W, 2 := by rw [Finset.sum_const, smul_eq_mul, mul_comm]
-        _ ≤ ∑ x ∈ W, H.degree x := Finset.sum_le_sum fun x hx => hU_deg x (hWU hx)
-    omega
-  have hUdiff_ege : (U \ W).card ≤ (edgesIn H (U \ W)).card := by
-    have hsum := sum_deg_eq_twice_edgesIn H hUdiff_closed
-    have h2 : 2 * (U \ W).card ≤ ∑ x ∈ U \ W, H.degree x := by
-      calc 2 * (U \ W).card = ∑ _x ∈ U \ W, 2 := by rw [Finset.sum_const, smul_eq_mul, mul_comm]
-        _ ≤ ∑ x ∈ U \ W, H.degree x := Finset.sum_le_sum fun x hx => hU_deg x (Finset.mem_sdiff.mp hx).1
-    omega
-  let S_comps : Finset H.ConnectedComponent :=
-    Finset.univ.filter fun K => StarComponent H l K
-  have hV_part : (Finset.univ \ U).card = S_comps.card * (l + 1) := by
-    have hbi : Finset.univ \ U = S_comps.biUnion (fun K => Finset.univ.filter fun v => H.connectedComponentMk v = K) := by
-      ext v
-      simp only [Finset.mem_sdiff, Finset.mem_univ, true_and, hU_mem, not_not,
-        Finset.mem_biUnion, Finset.mem_filter, S_comps]
+  exact (pairs F).filter (fun e => e.1 ∈ K.supp)
+
+def weight  (a b : Fin n) : ℚ :=
+  1 / ((n : ℚ) - pole F a b)
+def coBetweenness  (x : Fin n) : ℚ :=
+  ∑ e ∈ closeEdges F x, weight F e.1 e.2
+
+lemma sigma_pos     (h : G.Connected) (v w : Fin n) : 0 < sigma G v w := by
+  obtain ⟨p, hp⟩ := h.exists_walk_length_eq_dist v w
+  exact card_pos.mpr ⟨p, mem_finsetWalkLength_iff.mpr hp⟩
+
+lemma shortest_isPath     {v w : Fin n} {p : G.Walk v w}
+    (hp : p ∈ G.finsetWalkLength (G.dist v w) v w) : p.IsPath :=
+  p.isPath_of_length_eq_dist (mem_finsetWalkLength_iff.mp hp)
+
+
+lemma sigma_eq_commonNeighbors {v w : Fin n} (h : G.dist v w = 2) :
+    sigma G v w = Fintype.card (G.commonNeighbors v w) := by
+  rw [sigma, h, ← card_set_walk_length_eq]
+  exact Fintype.card_congr (G.walkLengthTwoEquivCommonNeighbors v w)
+
+lemma walk_two_internal {v w x : Fin n} (p : G.Walk v w) (hp : p.length = 2) :
+    (x ∈ p.support ∧ x ≠ v ∧ x ≠ w) ↔ p.snd = x := by
+  match p, hp with
+  | .cons ha (.cons hb .nil), _ =>
+    simp only [Walk.support_cons, Walk.support_nil,
+      List.mem_cons, List.not_mem_nil, or_false, Walk.snd_cons]
+    have := ha.ne; have := hb.ne
+    grind
+
+lemma sigmaThrough_eq_of_dist_two {v w x : Fin n} (h : G.dist v w = 2) :
+    sigmaThrough G v w x = if G.Adj v x ∧ G.Adj x w then 1 else 0 := by
+  classical
+  rw [sigmaThrough, h]
+  split_ifs with hx
+  · let p : G.Walk v w := .cons hx.1 (.cons hx.2 .nil)
+    have hs : (G.finsetWalkLength 2 v w).filter
+        (fun q => x ∈ q.support ∧ x ≠ v ∧ x ≠ w) = {p} := by
+      ext q
+      simp only [mem_filter, mem_finsetWalkLength_iff,
+        mem_singleton]
       constructor
-      · intro h; exact ⟨H.connectedComponentMk v, h, rfl⟩
-      · rintro ⟨K, hK, rfl⟩; exact hK
-    rw [hbi, Finset.card_biUnion]
-    · have hc : ∀ K ∈ S_comps, (Finset.univ.filter fun v => H.connectedComponentMk v = K).card = l + 1 := by
-        intro K hK
-        exact (starComponent_card_edges H (Finset.mem_filter.mp hK).2 (fun v => by simp)).1
-      rw [Finset.sum_congr rfl hc, Finset.sum_const, smul_eq_mul]
-    · intro K₁ _ K₂ _ hne
-      simp only [Function.onFun]
-      rw [Finset.disjoint_left]
-      intro v hv₁ hv₂
-      exact hne ((Finset.mem_filter.mp hv₁).2.symm.trans (Finset.mem_filter.mp hv₂).2)
-  have hn_eq : n = S_comps.card * (l + 1) + U.card := by
-    have h1 := Finset.card_sdiff_add_card_eq_card (Finset.subset_univ U)
-    rw [hV_part, Finset.card_univ, Fintype.card_fin] at h1
-    exact h1.symm
-  have hE_part : H.edgeFinset.card = S_comps.card * l + (edgesIn H U).card := by
-    have hdisj : Disjoint (S_comps.biUnion fun K => edgesIn H (Finset.univ.filter fun v => H.connectedComponentMk v = K)) (edgesIn H U) := by
-      rw [Finset.disjoint_left]
-      intro e he₁ he₂
-      rcases Finset.mem_biUnion.mp he₁ with ⟨K, hK, heK⟩
-      induction e using Sym2.ind with
-      | _ a b =>
-        rw [edgesIn, Finset.mem_filter] at heK he₂
-        have haK : H.connectedComponentMk a = K := (Finset.mem_filter.mp (heK.2 a (Sym2.mem_mk_left a b))).2
-        have haU : a ∈ U := he₂.2 a (Sym2.mem_mk_left a b)
-        exact (hU_mem a).mp haU (haK ▸ (Finset.mem_filter.mp hK).2)
-    have hunion : (S_comps.biUnion fun K => edgesIn H (Finset.univ.filter fun v => H.connectedComponentMk v = K)) ∪ edgesIn H U = H.edgeFinset := by
-      ext e
-      induction e using Sym2.ind with
-      | _ a b =>
-        simp only [Finset.mem_union, Finset.mem_biUnion, edgesIn, Finset.mem_filter,
-          Finset.mem_univ, true_and, S_comps]
-        constructor
-        · rintro (⟨_, _, he, _⟩ | ⟨he, _⟩) <;> exact he
-        · intro he
-          have hab : H.Adj a b := mem_edgeFinset.mp he
-          have hcomp : H.connectedComponentMk a = H.connectedComponentMk b :=
-            ConnectedComponent.eq.mpr hab.reachable
-          by_cases hst : StarComponent H l (H.connectedComponentMk a)
-          · left
-            refine ⟨H.connectedComponentMk a, hst, he, ?_⟩
-            intro u hu
-            rw [Sym2.mem_iff] at hu
-            rcases hu with h | h
-            · rw [h]
-            · rw [h]; exact hcomp.symm
-          · right
-            refine ⟨he, ?_⟩
-            intro u hu
-            rw [Sym2.mem_iff] at hu
-            rcases hu with h | h
-            · rw [h]; exact (hU_mem a).mpr hst
-            · rw [h]; exact (hU_mem b).mpr (hcomp ▸ hst)
-    rw [← hunion, Finset.card_union_of_disjoint hdisj, Finset.card_biUnion]
-    · have hc : ∀ K ∈ S_comps, (edgesIn H (Finset.univ.filter fun v => H.connectedComponentMk v = K)).card = l := by
-        intro K hK
-        exact (starComponent_card_edges H (Finset.mem_filter.mp hK).2 (fun v => by simp)).2
-      rw [Finset.sum_congr rfl hc, Finset.sum_const, smul_eq_mul]
-    · intro K₁ _ K₂ _ hne
-      simp only [Function.onFun]
-      rw [Finset.disjoint_left]
-      intro e he₁ he₂
-      induction e using Sym2.ind with
-      | _ a b =>
-        rw [edgesIn, Finset.mem_filter] at he₁ he₂
-        have h1 := (Finset.mem_filter.mp (he₁.2 a (Sym2.mem_mk_left a b))).2
-        have h2 := (Finset.mem_filter.mp (he₂.2 a (Sym2.mem_mk_left a b))).2
-        exact hne (h1.symm.trans h2)
-  have hEU_split : (edgesIn H U).card = (edgesIn H W).card + (edgesIn H (U \ W)).card := by
-    have hdisj : Disjoint (edgesIn H W) (edgesIn H (U \ W)) := by
-      rw [Finset.disjoint_left]
-      intro e he₁ he₂
-      induction e using Sym2.ind with
-      | _ a b =>
-        rw [edgesIn, Finset.mem_filter] at he₁ he₂
-        exact (Finset.mem_sdiff.mp (he₂.2 a (Sym2.mem_mk_left a b))).2 (he₁.2 a (Sym2.mem_mk_left a b))
-    have hunion : edgesIn H W ∪ edgesIn H (U \ W) = edgesIn H U := by
-      ext e
-      induction e using Sym2.ind with
-      | _ a b =>
-        simp only [Finset.mem_union, edgesIn, Finset.mem_filter, Sym2.mem_iff]
-        constructor
-        · rintro (⟨he, h⟩ | ⟨he, h⟩)
-          · exact ⟨he, fun u hu => hWU (h u hu)⟩
-          · exact ⟨he, fun u hu => (Finset.mem_sdiff.mp (h u hu)).1⟩
-        · intro ⟨he, h⟩
-          have haU : a ∈ U := h a (Or.inl rfl)
-          have hbU : b ∈ U := h b (Or.inr rfl)
-          have hab : H.Adj a b := mem_edgeFinset.mp he
-          by_cases haW : a ∈ W
-          · left
-            refine ⟨he, fun u hu => ?_⟩
-            rcases hu with h1 | h1
-            · exact h1 ▸ haW
-            · exact h1 ▸ hW_closed a haW b hab
-          · right
-            refine ⟨he, fun u hu => ?_⟩
-            rcases hu with h1 | h1
-            · exact h1 ▸ Finset.mem_sdiff.mpr ⟨haU, haW⟩
-            · exact h1 ▸ Finset.mem_sdiff.mpr ⟨hbU, fun hbW => haW (hW_closed b hbW a hab.symm)⟩
-    rw [← hunion, Finset.card_union_of_disjoint hdisj]
-  have hU_card_split : U.card = W.card + (U \ W).card := by
-    have := Finset.card_sdiff_add_card_eq_card hWU
+      · rintro ⟨hq, hi⟩
+        have hs := (walk_two_internal G q hq).mp hi
+        match q, hq with
+        | .cons ha (.cons hb .nil), _ =>
+          simp only [Walk.snd_cons] at hs
+          subst x
+          rfl
+      · rintro rfl
+        exact ⟨rfl, (walk_two_internal G p rfl).mpr rfl⟩
+    rw [hs, card_singleton]
+  · refine card_eq_zero.mpr (eq_empty_iff_forall_notMem.mpr fun p hp => ?_)
+    obtain ⟨hp, hi⟩ := mem_filter.mp hp
+    have hl := mem_finsetWalkLength_iff.mp hp
+    have hs := (walk_two_internal G p hl).mp hi
+    have hc := (G.walkLengthTwoEquivCommonNeighbors v w ⟨p, hl⟩).property
+    change G.Adj v p.snd ∧ G.Adj w p.snd at hc
+    rw [hs] at hc
+    exact hx ⟨hc.1, hc.2.symm⟩
+
+lemma sigmaThrough_eq_zero_of_dist_le_one {v w x : Fin n} (h : G.dist v w ≤ 1) :
+    sigmaThrough G v w x = 0 := by
+  refine card_eq_zero.mpr (eq_empty_iff_forall_notMem.mpr fun p hp => ?_)
+  obtain ⟨hp, hi⟩ := mem_filter.mp hp
+  have hl := mem_finsetWalkLength_iff.mp hp
+  rcases p with _ | ⟨ha, _ | ⟨hb, r⟩⟩
+  · simp at hi
+  · simp at hi; tauto
+  · simp at hl; omega
+
+lemma diameterTwo_dist (h : DiameterTwo G) (u v : Fin n) : G.dist u v ≤ 2 := by
+  rcases h u v with rfl | hadj | ⟨x, hx, hy⟩
+  · simp
+  · simp [dist_eq_one_iff_adj.mpr hadj]
+  · exact G.dist_le (.cons hx (.cons hy .nil))
+
+lemma internal_count {v w : Fin n} (p : G.Walk v w) (hp : p.IsPath) :
+    (univ.filter (fun x => x ∈ p.support ∧ x ≠ v ∧ x ≠ w)).card =
+      p.length - 1 := by
+  classical
+  have hs : univ.filter (fun x => x ∈ p.support ∧ x ≠ v ∧ x ≠ w) =
+      (p.support.toFinset.erase v).erase w := by ext x; simp [and_comm, and_left_comm, and_assoc]
+  rw [hs]
+  by_cases hvw : v = w
+  · subst w
+    have hz : p.length = 0 := by
+      exact Walk.length_eq_zero_iff.mpr (Walk.isPath_iff_nil.mp hp)
+    have hn : p = .nil := Walk.eq_nil_iff_nil.mpr (Walk.length_eq_zero_iff.mp hz)
+    subst p
+    simp
+  · rw [card_erase_of_mem (by simp [Ne.symm hvw, p.end_mem_support]),
+      card_erase_of_mem (by simp [p.start_mem_support]),
+      List.toFinset_card_of_nodup hp.support_nodup, p.length_support]
     omega
-  have hS_mul : S_comps.card * (l + 1) = S_comps.card * l + S_comps.card := by ring
-  have hK_ge : (edgesIn H W).card - W.card + 1 ≤ S_comps.card := by omega
-  refine ⟨?_, hW_ege⟩
-  have hmul : ((edgesIn H W).card - W.card + 1) * (l + 1) ≤ S_comps.card * (l + 1) :=
-    Nat.mul_le_mul_right (l + 1) hK_ge
+
+lemma sigmaThrough_sum (_h : G.Connected) (v w : Fin n) :
+    ∑ x, sigmaThrough G v w x = (G.dist v w - 1) * sigma G v w := by
+  classical
+  unfold sigmaThrough
+  simp only [card_eq_sum_ones, sum_filter]
+  rw [sum_comm]
+  have hpoint : ∀ p ∈ G.finsetWalkLength (G.dist v w) v w,
+      (∑ x : Fin n, if x ∈ p.support ∧ x ≠ v ∧ x ≠ w then 1 else 0) =
+        G.dist v w - 1 := by
+    intro p hp
+    rw [← sum_filter]
+    simpa [mem_finsetWalkLength_iff.mp hp] using
+      internal_count G p (shortest_isPath G hp)
+  rw [sum_congr rfl hpoint]
+  simp [sigma, Nat.mul_comm]
+
+lemma total_betweenness (h : G.Connected) :
+    ∑ x, betweenness G x =
+      ∑ v, ∑ w, if v < w then ((G.dist v w - 1 : ℕ) : ℚ) else 0 := by
+  unfold betweenness
+  rw [sum_comm]
+  refine sum_congr rfl fun v _ => ?_
+  rw [sum_comm]
+  refine sum_congr rfl fun w _ => ?_
+  by_cases hvw : v < w
+  · simp only [hvw, ite_true]
+    rw [← sum_div, ← Nat.cast_sum, sigmaThrough_sum G h, Nat.cast_mul]
+    exact mul_div_cancel_right₀ _ (by exact_mod_cast ne_of_gt (sigma_pos G h v w))
+  · simp [hvw]
+
+lemma complement_edge_bound (h : G.Connected) :
+    ((pairs Gᶜ).card : ℚ) ≤ ∑ x, betweenness G x := by
+  rw [total_betweenness G h]
+  have hcount : ((pairs Gᶜ).card : ℚ) =
+      ∑ v, ∑ w, if v < w ∧ Gᶜ.Adj v w then (1 : ℚ) else 0 := by
+    simp only [pairs, card_eq_sum_ones, sum_filter,
+      Fintype.sum_prod_type]
+    push_cast
+    rfl
+  rw [hcount]
+  refine sum_le_sum fun v _ => sum_le_sum fun w _ => ?_
+  by_cases hvw : v < w
+  · simp only [hvw, true_and, ite_true]
+    split_ifs with ha
+    · have hd := h.one_lt_dist_of_ne_of_not_adj hvw.ne ha.2
+      exact_mod_cast (by omega : 1 ≤ G.dist v w - 1)
+    · positivity
+  · simp [hvw]
+
+lemma lowBUG_sparse (h : LowBUG G) : (pairs Gᶜ).card < n := by
+  have hb := complement_edge_bound G h.1
+  have hs : (∑ x, betweenness G x) < ∑ _x : Fin n, (1 : ℚ) :=
+    sum_lt_sum_of_nonempty (univ_nonempty_iff.2 h.1.nonempty) fun x _ => h.2.2 x
+  simp only [sum_const, card_univ, Fintype.card_fin, nsmul_eq_mul, mul_one] at hs
+  exact_mod_cast lt_of_le_of_lt hb hs
+
+/-- An internal vertex of a shortest walk cannot have a clique neighbourhood. -/
+lemma shortest_no_internal_of_clique (x : Fin n)
+    (hc : ∀ u v, G.Adj x u → G.Adj x v → u ≠ v → G.Adj u v)
+    {v w : Fin n} (p : G.Walk v w) (hp : p.length = G.dist v w) :
+    ¬ (x ∈ p.support ∧ x ≠ v ∧ x ≠ w) := by
+  induction p with
+  | nil => simp
+  | @cons v u w h p ih =>
+    intro hx
+    have hq : p.length = G.dist u w :=
+      length_eq_dist_of_subwalk hp (p.isSubwalk_cons h)
+    by_cases hxu : x = u
+    · subst x
+      cases p with
+      | nil => exact hx.2.2 rfl
+      | @cons u z w hz r =>
+        have hpath := (Walk.cons h (.cons hz r)).isPath_of_length_eq_dist hp
+        have hvz : v ≠ z := by
+          have hn := hpath.support_nodup
+          simp only [Walk.support_cons, List.nodup_cons] at hn
+          rintro rfl
+          simp at hn
+        have hadj := hc v z h.symm hz hvz
+        have hshort := G.dist_le (Walk.cons hadj r)
+        simp only [Walk.length_cons] at hp hshort
+        omega
+    · apply ih hq
+      exact ⟨by simpa only [Walk.support_cons, List.mem_cons,
+        or_iff_right hx.2.1] using hx.1, hxu, hx.2.2⟩
+
+lemma betweenness_zero_of_clique (x : Fin n)
+    (hc : ∀ u v, G.Adj x u → G.Adj x v → u ≠ v → G.Adj u v) :
+    betweenness G x = 0 := by
+  have ht : ∀ v w, sigmaThrough G v w x = 0 := fun v w =>
+    card_eq_zero.mpr (eq_empty_iff_forall_notMem.mpr fun p hp => by
+      obtain ⟨hp, hi⟩ := mem_filter.mp hp
+      exact shortest_no_internal_of_clique G x hc p (mem_finsetWalkLength_iff.mp hp) hi)
+  simp [betweenness, ht]
+
+lemma lowBUG_complete_of_zero (h : LowBUG G) (x : Fin n)
+    (hx : betweenness G x = 0) : G = ⊤ := by
+  have hz : ∀ y, betweenness G y = 0 := fun y => (h.2.1 y x).trans hx
+  have hb := complement_edge_bound G h.1
+  simp only [hz, sum_const_zero] at hb
+  have hcard : (pairs Gᶜ).card = 0 := by exact_mod_cast (le_antisymm hb (Nat.cast_nonneg _))
+  ext v w
+  simp only [top_adj]
+  constructor
+  · exact fun ha => ha.ne
+  · intro hne
+    by_contra hna
+    have hp : (pairs Gᶜ).Nonempty := by
+      rcases lt_or_gt_of_ne hne with hl | hl
+      · exact ⟨(v,w), by simp [pairs, hl, compl_adj, hne, hna]⟩
+      · exact ⟨(w,v), by simp [pairs, hl, compl_adj, hne.symm,
+          show ¬ G.Adj w v from fun hh => hna hh.symm]⟩
+    exact (Nat.ne_of_gt (card_pos.mpr hp)) hcard
+
+
+lemma pairs_card_eq_edgeSet  :
+    (pairs F).card = Nat.card F.edgeSet := by
+  classical
+  rw [Nat.card_eq_fintype_card, ← F.edgeFinset_card]
+  apply card_bij (fun e _ => s(e.1, e.2))
+  · intro e he
+    simpa using (mem_filter.mp he).2.2
+  · intro e he f hf hef
+    simp only [pairs, mem_filter] at he hf
+    rcases Sym2.eq_iff.mp hef with hh | hh
+    · exact Prod.ext hh.1 hh.2
+    · grind
+  · intro e he
+    induction e using Sym2.inductionOn with
+    | hf a b =>
+      have hab : F.Adj a b := by simpa using he
+      rcases lt_or_gt_of_ne hab.ne with hl | hl
+      exacts [⟨(a,b), by simp [pairs, hl, hab], rfl⟩, ⟨(b,a), by simp [pairs, hl, hab.symm], Sym2.eq_swap⟩]
+
+/-- Keep just edges incident with one of two chosen centres. -/
+def centreEdges (F : SimpleGraph (Fin n)) (a b : Fin n) : SimpleGraph (Fin n) where
+  Adj u v := F.Adj u v ∧ (u = a ∨ u = b ∨ v = a ∨ v = b)
+  symm := ⟨by intro u v h; exact ⟨h.1.symm, by tauto⟩⟩
+  loopless := ⟨by intro u h; exact h.1.ne rfl⟩
+
+lemma centreEdges_le (F : SimpleGraph (Fin n)) (a b : Fin n) : centreEdges F a b ≤ F :=
+  fun _ _ h => h.1
+
+lemma centreEdges_connected (F : SimpleGraph (Fin n)) (a b : Fin n)
+    (hab : F.Adj a b) (hc : ∀ v, v = a ∨ v = b ∨ F.Adj a v ∨ F.Adj b v) :
+    (centreEdges F a b).Connected := by
+  have : Nonempty (Fin n) := ⟨a⟩
+  have hr : (centreEdges F a b).Adj a b := ⟨hab, .inl rfl⟩
+  have hra : ∀ v, (centreEdges F a b).Reachable a v := fun v => by
+    rcases hc v with rfl | rfl | ha | hb
+    · rfl
+    · exact hr.reachable
+    · exact Adj.reachable (G := centreEdges F a b) ⟨ha, .inl rfl⟩
+    · exact hr.reachable.trans (Adj.reachable (G := centreEdges F a b) ⟨hb, by simp⟩)
+  exact ⟨fun u v => (hra u).symm.trans (hra v)⟩
+
+lemma lowBUG_diameterTwo     (h : LowBUG G) : DiameterTwo G := by
+  classical
+  by_contra hnot
+  obtain ⟨a, b, hab⟩ : ∃ a b, ¬ (a = b ∨ G.Adj a b ∨ ∃ x, G.Adj a x ∧ G.Adj x b) := by
+    simpa only [DiameterTwo, not_forall] using hnot
+  have hne : a ≠ b := fun he => hab (Or.inl he)
+  have hna : ¬G.Adj a b := fun he => hab (Or.inr (Or.inl he))
+  have hFab : Gᶜ.Adj a b := ⟨hne, hna⟩
+  have hc : ∀ v, v = a ∨ v = b ∨ Gᶜ.Adj a v ∨ Gᶜ.Adj b v := fun v => by
+    simp only [compl_adj]
+    grind [adj_comm]
+  have hDc := centreEdges_connected Gᶜ a b hFab hc
+  have hFc : Gᶜ.Connected := hDc.mono (centreEdges_le Gᶜ a b)
+  have hsp := lowBUG_sparse G h
+  rw [pairs_card_eq_edgeSet] at hsp
+  have hlo := hFc.card_vert_le_card_edgeSet_add_one
+  simp only [Nat.card_eq_fintype_card, Fintype.card_fin] at hlo
+  have ht : Gᶜ.IsTree := isTree_iff_connected_and_card.mpr
+    ⟨hFc, by simpa only [Nat.card_eq_fintype_card, Fintype.card_fin] using
+      (show Fintype.card Gᶜ.edgeSet + 1 = n by
+        rw [Nat.card_eq_fintype_card] at hsp; omega)⟩
+  have heq : centreEdges Gᶜ a b = Gᶜ :=
+    (isTree_iff_minimal_connected.mp ht).eq_of_le hDc (centreEdges_le Gᶜ a b)
+  have hclique : ∀ u v, G.Adj a u → G.Adj a v → u ≠ v → G.Adj u v := by
+    intro u v hau hav huv
+    by_contra hnv
+    have hfuv : Gᶜ.Adj u v := ⟨huv, hnv⟩
+    rw [← heq] at hfuv
+    rcases hfuv.2 with hua | hub | hva | hvb
+    · exact hau.ne hua.symm
+    · exact hna (hub ▸ hau)
+    · exact hav.ne hva.symm
+    · exact hna (hvb ▸ hav)
+  have hz := betweenness_zero_of_clique G a hclique
+  have htop := lowBUG_complete_of_zero G h a hz
+  have : G.Adj a b := by rw [htop]; exact hne
+  exact hna this
+
+
+lemma dist_two_of_diameterTwo (h : DiameterTwo G) {v w : Fin n}
+    (hne : v ≠ w) (hna : ¬ G.Adj v w) : G.dist v w = 2 := by
+  obtain he | he | ⟨x, hx, hy⟩ := h v w
+  · exact (hne he).elim
+  · exact (hna he).elim
+  · have := (hx.reachable.trans hy.reachable).one_lt_dist_of_ne_of_not_adj hne hna
+    have := diameterTwo_dist G h v w
+    omega
+
+lemma contribution_diameterTwo (h : DiameterTwo G) {v w : Fin n}
+    (hne : v ≠ w) (x : Fin n) :
+    (sigmaThrough G v w x : ℚ) / sigma G v w =
+      if ¬G.Adj v w ∧ G.Adj v x ∧ G.Adj x w then
+        1 / (Fintype.card (G.commonNeighbors v w) : ℚ) else 0 := by
+  by_cases ha : G.Adj v w
+  · rw [sigmaThrough_eq_zero_of_dist_le_one G
+      (by rw [dist_eq_one_iff_adj.mpr ha])]
+    simp [ha]
+  · have hd := dist_two_of_diameterTwo G h hne ha
+    rw [sigmaThrough_eq_of_dist_two G hd, sigma_eq_commonNeighbors G hd]
+    by_cases hx : G.Adj v x ∧ G.Adj x w <;> simp [ha, hx]
+
+lemma commonNeighbors_complement {a b : Fin n} (hab : Gᶜ.Adj a b) :
+    Fintype.card (G.commonNeighbors a b) = n - pole Gᶜ a b := by
+  classical
+  have hne : a ≠ b := hab.ne
+  have hs : univ.filter (fun x => G.Adj a x ∧ G.Adj b x) =
+      univ \ closeVertices Gᶜ a b := by
+    ext x
+    simp only [mem_filter, mem_univ, true_and,
+      mem_sdiff, closeVertices, close, compl_adj]
+    have := hab.2
+    grind [adj_comm]
+  have hcard : Fintype.card (G.commonNeighbors a b) =
+      (univ.filter (fun x => G.Adj a x ∧ G.Adj b x)).card := by
+    exact Fintype.card_ofFinset _ (by intro x; simp [mem_commonNeighbors])
+  rw [hcard, hs, card_sdiff_of_subset (subset_univ _)]
+  simp [pole]
+
+lemma pole_lt_of_diameterTwo (h : DiameterTwo G) {a b : Fin n}
+    (hab : Gᶜ.Adj a b) : pole Gᶜ a b < n := by
+  have hd := dist_two_of_diameterTwo G h hab.ne hab.2
+  have hp : 0 < Fintype.card (G.commonNeighbors a b) := by
+    rw [← sigma_eq_commonNeighbors G hd]
+    apply card_pos.mpr
+    obtain ⟨p, hp⟩ := (Reachable.of_dist_ne_zero (by omega : G.dist a b ≠ 0)).exists_walk_length_eq_dist
+    exact ⟨p, mem_finsetWalkLength_iff.mpr hp⟩
+  rw [commonNeighbors_complement G hab] at hp
   omega
 
-/-- Key Jensen-type contradiction: no nonempty closed subset `W ⊆ U` can have
-`m_W ≥ l + 1` and `t_W < l + 1`. -/
-private lemma jensen_contradiction
-    (hCloseLt : ∀ e ∈ H.edgeFinset, (closeVerts H e).card < n)
-    {l : ℕ} (hl_pos : 1 ≤ l) (hl_lt : l + 1 < n)
-    (hcoB_l : ∀ z, coB H z = (l : ℚ) / ((n : ℚ) - (l + 1)))
-    {W : Finset (Fin n)} (hW_ne : W.Nonempty)
-    (hW_closed : ∀ a ∈ W, ∀ b, H.Adj a b → b ∈ W)
-    (hW_ege : W.card ≤ (edgesIn H W).card)
-    (hn_lb : ((edgesIn H W).card - W.card + 1) * (l + 1) + W.card ≤ n)
-    (hm_ge : ((l : ℚ) + 1) * (W.card : ℚ) ≤ (∑ e ∈ edgesIn H W, ((closeVerts H e).card : ℚ)))
-    (ht_lt : (∑ e ∈ edgesIn H W, ((closeVerts H e).card : ℚ)) < ((l : ℚ) + 1) * ((edgesIn H W).card : ℚ)) :
-    False := by
-  set S : ℚ := ∑ e ∈ edgesIn H W, ((closeVerts H e).card : ℚ)
-  set v : ℚ := (W.card : ℚ)
-  set eW : ℚ := ((edgesIn H W).card : ℚ)
-  have hv_pos : 0 < v := Nat.cast_pos.mpr hW_ne.card_pos
-  have heW_ge_v : v ≤ eW := Nat.cast_le.mpr hW_ege
-  have heW_pos : 0 < eW := hv_pos.trans_le heW_ge_v
-  set m : ℚ := S / v
-  set t : ℚ := S / eW
-  have hm_ge1 : (l : ℚ) + 1 ≤ m := by
-    rw [le_div_iff₀ hv_pos]; exact hm_ge
-  have ht_lt1 : t < (l : ℚ) + 1 := by
-    rw [div_lt_iff₀ heW_pos]; exact ht_lt
-  have hS_le_ev : S ≤ eW * v := by
-    calc S = ∑ e ∈ edgesIn H W, ((closeVerts H e).card : ℚ) := rfl
-      _ ≤ ∑ _e ∈ edgesIn H W, v := Finset.sum_le_sum fun e he =>
-            Nat.cast_le.mpr (Finset.card_le_card (closeVerts_subset_of_closed H hW_closed he))
-      _ = eW * v := by rw [Finset.sum_const, nsmul_eq_mul]
-  have ht_le_v : t ≤ v := by
-    rw [div_le_iff₀ heW_pos]; linarith
-  have ht_pos : 0 < t := by
-    have hS_pos : 0 < S := by
-      have : (0 : ℚ) < ((l : ℚ) + 1) * v := by positivity
-      linarith
-    exact div_pos hS_pos heW_pos
-  have hn_gt_l1 : (l : ℚ) + 1 < (n : ℚ) := by exact_mod_cast hl_lt
-  have hnt_pos : 0 < (n : ℚ) - t := by linarith
-  have hnl_pos : 0 < (n : ℚ) - ((l : ℚ) + 1) := by linarith
-  have hjensen : eW * (t / ((n : ℚ) - t)) ≤
-      ∑ e ∈ edgesIn H W, ((closeVerts H e).card : ℚ) * edgeWeight H e := by
-    have hpt : ∀ e ∈ edgesIn H W,
-        t / ((n : ℚ) - t) + ((n : ℚ) / ((n : ℚ) - t) ^ 2) * (((closeVerts H e).card : ℚ) - t) ≤
-          ((closeVerts H e).card : ℚ) * edgeWeight H e := by
-      intro e he
-      set y : ℚ := ((closeVerts H e).card : ℚ)
-      have hny_pos : 0 < (n : ℚ) - y := by
-        have hlt := hCloseLt e (Finset.mem_filter.mp he).1
-        have hy_lt : y < (n : ℚ) := Nat.cast_lt.mpr hlt
-        linarith
-      have hn_pos : (0 : ℚ) < (n : ℚ) := by linarith
-      rw [edgeWeight, ← div_eq_mul_inv]
-      have hdiff : y / ((n : ℚ) - y) -
-          (t / ((n : ℚ) - t) + ((n : ℚ) / ((n : ℚ) - t) ^ 2) * (y - t)) =
-          (n : ℚ) * (y - t) ^ 2 / (((n : ℚ) - y) * ((n : ℚ) - t) ^ 2) := by
-        field_simp
-        ring
-      have hnn : 0 ≤ (n : ℚ) * (y - t) ^ 2 / (((n : ℚ) - y) * ((n : ℚ) - t) ^ 2) := by positivity
-      linarith
-    have hsum := Finset.sum_le_sum hpt
-    have hzero : ∑ e ∈ edgesIn H W, (((closeVerts H e).card : ℚ) - t) = 0 := by
-      rw [Finset.sum_sub_distrib, Finset.sum_const, nsmul_eq_mul]
-      change S - eW * (S / eW) = 0
-      rw [mul_div_cancel₀ _ heW_pos.ne', sub_self]
-    rw [Finset.sum_add_distrib, ← Finset.mul_sum, hzero, mul_zero, add_zero,
-      Finset.sum_const, nsmul_eq_mul] at hsum
-    exact hsum
-  have hsum_coB : ∑ e ∈ edgesIn H W, ((closeVerts H e).card : ℚ) * edgeWeight H e =
-      v * ((l : ℚ) / ((n : ℚ) - ((l : ℚ) + 1))) := by
-    rw [← sum_coB_eq_sum_edges H hW_closed]
-    have hc : ∀ x ∈ W, coB H x = (l : ℚ) / ((n : ℚ) - ((l : ℚ) + 1)) := fun x _ => hcoB_l x
-    rw [Finset.sum_congr rfl hc, Finset.sum_const, nsmul_eq_mul]
-  have h_et_eq_vm : eW * t = v * m := by
-    simp only [t, m]
-    rw [mul_div_cancel₀ _ heW_pos.ne', mul_div_cancel₀ _ hv_pos.ne']
-  have hrat : m / ((n : ℚ) - t) ≤ (l : ℚ) / ((n : ℚ) - ((l : ℚ) + 1)) := by
-    have h1 : v * (m / ((n : ℚ) - t)) ≤ v * ((l : ℚ) / ((n : ℚ) - ((l : ℚ) + 1))) := by
-      calc v * (m / ((n : ℚ) - t)) = (v * m) / ((n : ℚ) - t) := by ring
-        _ = (eW * t) / ((n : ℚ) - t) := by rw [h_et_eq_vm]
-        _ = eW * (t / ((n : ℚ) - t)) := by ring
-        _ ≤ ∑ e ∈ edgesIn H W, ((closeVerts H e).card : ℚ) * edgeWeight H e := hjensen
-        _ = v * ((l : ℚ) / ((n : ℚ) - ((l : ℚ) + 1))) := hsum_coB
-    exact le_of_mul_le_mul_left h1 hv_pos
-  have hcross : m * ((n : ℚ) - ((l : ℚ) + 1)) ≤ (l : ℚ) * ((n : ℚ) - t) :=
-    (div_le_div_iff₀ hnt_pos hnl_pos).mp hrat
-  have hn_lb_q : (eW - v + 1) * ((l : ℚ) + 1) + v ≤ (n : ℚ) := by
-    have hcast : (((((edgesIn H W).card - W.card + 1) * (l + 1) + W.card : ℕ) : ℚ)) ≤ (n : ℚ) := by
-      exact_mod_cast hn_lb
-    push_cast at hcast
-    rw [Nat.cast_sub hW_ege] at hcast
-    exact hcast
-  have hev_ge_mt : m - t ≤ eW - v := by
-    have h1 : (eW - v) * t = v * (m - t) := by linarith [h_et_eq_vm]
-    have hmt_pos : 0 < m - t := by linarith
-    have h2 : t * (m - t) ≤ v * (m - t) := mul_le_mul_of_nonneg_right ht_le_v hmt_pos.le
-    nlinarith
-  have hn_lb2 : (m - t + 1) * ((l : ℚ) + 1) + t ≤ (n : ℚ) := by
-    have : (m - t) * ((l : ℚ) + 1) ≤ (eW - v) * ((l : ℚ) + 1) :=
-      mul_le_mul_of_nonneg_right hev_ge_mt (by positivity)
-    linarith
-  have hl_ge1 : (1 : ℚ) ≤ (l : ℚ) := by exact_mod_cast hl_pos
+lemma not_close_compl_iff {a b x : Fin n} (hab : Gᶜ.Adj a b) :
+    ¬ close Gᶜ x a b ↔ G.Adj a x ∧ G.Adj x b := by
+  simp only [close, compl_adj, not_or]
+  constructor
+  · rintro ⟨ha, hb⟩
+    have hxa : x ≠ a := by
+      intro hx; subst x
+      exact hb ⟨hab.ne, hab.2⟩
+    have hxb : x ≠ b := by
+      intro hx; subst x
+      exact ha ⟨hab.ne.symm, fun h => hab.2 h.symm⟩
+    exact ⟨(not_not.mp (fun h => ha ⟨hxa, h⟩)).symm,
+      not_not.mp (fun h => hb ⟨hxb, h⟩)⟩
+  · rintro ⟨ha, hb⟩
+    exact ⟨fun h => h.2 ha.symm, fun h => h.2 hb⟩
+
+lemma contribution_complement (h : DiameterTwo G) {v w : Fin n}
+    (hne : v ≠ w) (x : Fin n) :
+    (sigmaThrough G v w x : ℚ) / sigma G v w =
+      if Gᶜ.Adj v w ∧ ¬close Gᶜ x v w then weight Gᶜ v w else 0 := by
+  rw [contribution_diameterTwo G h hne]
+  by_cases ha : Gᶜ.Adj v w
+  · have hcard := commonNeighbors_complement G ha
+    have hp := pole_lt_of_diameterTwo G h ha
+    have hweight : (1 : ℚ) / Fintype.card (G.commonNeighbors v w) = weight Gᶜ v w := by
+      rw [hcard, Nat.cast_sub hp.le]
+      rfl
+    simp only [ha, true_and, not_close_compl_iff G ha, ha.2, not_false_eq_true]
+    split_ifs <;> simp_all
+  · simp_all
+
+lemma betweenness_eq_nonclose (h : DiameterTwo G) (x : Fin n) :
+    betweenness G x = ∑ e ∈ pairs Gᶜ,
+      if ¬close Gᶜ x e.1 e.2 then weight Gᶜ e.1 e.2 else 0 := by
+  unfold betweenness pairs
+  rw [sum_filter, Fintype.sum_prod_type]
+  refine sum_congr rfl fun v _ => sum_congr rfl fun w _ => ?_
+  by_cases hvw : v < w
+  · simp only [hvw, ite_true, true_and, contribution_complement G h hvw.ne]
+    by_cases ha : Gᶜ.Adj v w <;> simp [ha]
+  · simp [hvw]
+
+lemma betweenness_eq_total_sub_co (h : DiameterTwo G) (x : Fin n) :
+    betweenness G x = (∑ e ∈ pairs Gᶜ, weight Gᶜ e.1 e.2) - coBetweenness Gᶜ x := by
+  rw [eq_sub_iff_add_eq, betweenness_eq_nonclose G h, coBetweenness, closeEdges, sum_filter,
+    ← sum_add_distrib]
+  exact sum_congr rfl fun e _ => by by_cases hc : close Gᶜ x e.1 e.2 <;> simp [hc]
+
+lemma uniform_iff_coUniform (h : DiameterTwo G) :
+    (∀ x y, betweenness G x = betweenness G y) ↔
+      (∀ x y, coBetweenness Gᶜ x = coBetweenness Gᶜ y) := by
+  simp_rw [betweenness_eq_total_sub_co G h, sub_right_inj]
+
+
+theorem lowBUG_reduction (h : LowBUG G) : ∀ x y, coBetweenness Gᶜ x = coBetweenness Gᶜ y :=
+  (uniform_iff_coUniform G (lowBUG_diameterTwo G h)).mp h.2.1
+
+
+lemma weight_pos (h : DiameterTwo G) {a b : Fin n} (hab : Gᶜ.Adj a b) :
+    0 < weight Gᶜ a b := by
+  have := pole_lt_of_diameterTwo G h hab
+  unfold weight
+  simpa using (by exact_mod_cast this : (pole Gᶜ a b : ℚ) < n)
+
+lemma coBetweenness_lt_of_close_ssubset (h : DiameterTwo G) (x y : Fin n)
+    (hs : closeEdges Gᶜ x ⊂ closeEdges Gᶜ y) :
+    coBetweenness Gᶜ x < coBetweenness Gᶜ y := by
+  obtain ⟨e, he, hne⟩ := exists_of_ssubset hs
+  have hp : ∀ e ∈ closeEdges Gᶜ y, 0 < weight Gᶜ e.1 e.2 := fun e he =>
+    weight_pos G h (mem_filter.mp (mem_filter.mp he).1).2.2
+  exact sum_lt_sum_of_subset hs.1 he hne (hp e he) (fun e he _ => (hp e he).le)
+
+lemma lowBUG_close_not_ssubset (h : LowBUG G) (x y : Fin n) :
+    ¬ closeEdges Gᶜ x ⊂ closeEdges Gᶜ y := by
+  intro hs
+  exact (coBetweenness_lt_of_close_ssubset G (lowBUG_diameterTwo G h) x y hs).ne
+    (lowBUG_reduction G h x y)
+
+
+lemma close_of_closeEdges_subset     {x y a b : Fin n} (hs : closeEdges F y ⊆ closeEdges F x)
+    (hab : F.Adj a b) (hy : close F y a b) : close F x a b := by
+  rcases lt_or_gt_of_ne hab.ne with hl | hl
+  · have he : (a,b) ∈ closeEdges F y := by simp [closeEdges, pairs, hl, hab, hy]
+    exact (mem_filter.mp (hs he)).2
+  · have hy' : close F y b a := hy.symm
+    have he : (b,a) ∈ closeEdges F y := by simp [closeEdges, pairs, hl, hab.symm, hy']
+    exact (mem_filter.mp (hs he)).2.symm
+
+/-- The leaf argument underlying source Lemma 14, with uniqueness of the
+neighbour exposed so no degree convention is hidden. -/
+theorem lowBUG_component_of_leaf     (h : LowBUG G) (K : Gᶜ.ConnectedComponent) (x y : Fin n)
+    (hxK : x ∈ K.supp) (hxy : Gᶜ.Adj x y)
+    (hx : ∀ z, Gᶜ.Adj x z → z = y) : ∃ l, StarComponent Gᶜ l K := by
+  classical
+  have hyK := K.mem_supp_of_adj_mem_supp hxK hxy
+  have hsub : closeEdges Gᶜ x ⊆ closeEdges Gᶜ y := by
+    intro ab hab
+    simp only [closeEdges, pairs, close, mem_filter] at hab ⊢
+    have := hx ab.1; have := hx ab.2
+    grind [adj_symm]
+  have heq : closeEdges Gᶜ x = closeEdges Gᶜ y := by
+    by_contra hne
+    exact lowBUG_close_not_ssubset G h x y (Finset.ssubset_iff_subset_ne.mpr ⟨hsub, hne⟩)
+  have hstar : ∀ u v, Gᶜ.Adj y u → Gᶜ.Adj u v → u = y ∨ v = y := fun u v hyu huv =>
+    (close_of_closeEdges_subset Gᶜ heq.symm.le huv (.inl hyu)).imp (hx _) (hx _)
+  have hreach : ∀ v, Gᶜ.Reachable y v → v = y ∨ Gᶜ.Adj y v := by
+    intro v hv
+    obtain ⟨p⟩ := hv
+    have hwalk : ∀ {u v}, (p : Gᶜ.Walk u v) → (u = y ∨ Gᶜ.Adj y u) →
+        v = y ∨ Gᶜ.Adj y v := by
+      intro u v p
+      induction p with
+      | nil => exact id
+      | @cons u z v huz p ih =>
+        intro hu
+        apply ih
+        rcases hu with rfl | hu
+        · exact Or.inr huz
+        · rcases hstar u z hu huz with he | he
+          · exact (hu.ne he.symm).elim
+          · exact Or.inl he
+    exact hwalk p (Or.inl rfl)
+  have hvertices : ∀ v ∈ K.supp, v = y ∨ Gᶜ.Adj y v := by
+    intro v hv
+    exact hreach v (K.reachable_of_mem_supp hyK hv)
+  have hpos : 0 < K.supp.ncard := by
+    rw [Set.ncard_eq_toFinset_card']
+    exact card_pos.mpr ⟨y, Set.mem_toFinset.mpr hyK⟩
+  refine ⟨K.supp.ncard - 1, y, hyK, by omega, fun u hu v hv => ⟨fun huv => ⟨huv.ne, ?_⟩, ?_⟩⟩
+  · rcases hvertices u hu with he | hyu
+    · exact .inl he
+    · exact hstar u v hyu huv
+  · rintro ⟨huv, rfl | rfl⟩
+    · exact (hvertices v hv).resolve_left huv.symm
+    · exact ((hvertices u hu).resolve_left huv).symm
+
+lemma isolated_starComponent (F : SimpleGraph (Fin n)) (K : F.ConnectedComponent)
+    (x : Fin n) (hxK : x ∈ K.supp) (hx : F.IsIsolated x) : StarComponent F 0 K := by
+  have hs : K.supp = {x} := by
+    ext v
+    refine ⟨fun hv => ?_, fun hv => hv ▸ hxK⟩
+    obtain ⟨p⟩ := K.reachable_of_mem_supp hxK hv
+    cases p with
+    | nil => rfl
+    | cons h _ => exact (hx _ h).elim
+  refine ⟨x, hxK, by simp [hs], ?_⟩
+  simp [hs]
+
+lemma lowBUG_component_of_degree_le_one     (h : LowBUG G) (K : Gᶜ.ConnectedComponent) (x : Fin n) (hxK : x ∈ K.supp)
+    (hx : Gᶜ.degree x ≤ 1) : ∃ l, StarComponent Gᶜ l K := by
+  by_cases hz : Gᶜ.degree x = 0
+  · exact ⟨0, isolated_starComponent Gᶜ K x hxK ((Gᶜ.degree_eq_zero x).mp hz)⟩
+  · obtain ⟨y, hxy, hy⟩ := degree_eq_one_iff_existsUnique_adj.mp (by omega : Gᶜ.degree x = 1)
+    exact lowBUG_component_of_leaf G h K x y hxK hxy hy
+
+lemma exotic_min_degree     (h : LowBUG G) (K : Gᶜ.ConnectedComponent) (hk : ¬ ∃ l, StarComponent Gᶜ l K)
+    (v : Fin n) (hv : v ∈ K.supp) : 2 ≤ Gᶜ.degree v := by
+  by_contra hh
+  exact hk (lowBUG_component_of_degree_le_one G h K v hv (by omega))
+
+lemma lowBUG_exists_degree_le_one     (h : LowBUG G) : ∃ x, Gᶜ.degree x ≤ 1 := by
+  classical
+  by_contra hn
+  have hs : ∑ _x : Fin n, 2 ≤ ∑ x, Gᶜ.degree x :=
+    sum_le_sum fun x _ => by push Not at hn; exact hn x
+  rw [Gᶜ.sum_degrees_eq_twice_card_edges] at hs
+  simp only [sum_const, card_univ, Fintype.card_fin, smul_eq_mul] at hs
+  have hsp := lowBUG_sparse G h
+  rw [pairs_card_eq_edgeSet, Nat.card_eq_fintype_card, ← Gᶜ.edgeFinset_card] at hsp
+  omega
+
+lemma lowBUG_exists_starComponent     (h : LowBUG G) : ∃ l, ∃ K : Gᶜ.ConnectedComponent, StarComponent Gᶜ l K := by
+  obtain ⟨x, hx⟩ := lowBUG_exists_degree_le_one G h
+  obtain ⟨l, hl⟩ := lowBUG_component_of_degree_le_one G h (Gᶜ.connectedComponentMk x) x rfl hx
+  exact ⟨l, _, hl⟩
+
+
+lemma close_component_iff (K : F.ConnectedComponent) {x a b : Fin n}
+    (hab : F.Adj a b) (hx : close F x a b) : x ∈ K.supp ↔ a ∈ K.supp := by
+  rcases hx with hxa | hxb
+  exacts [K.mem_supp_congr_adj hxa, (K.mem_supp_congr_adj hxb).trans (K.mem_supp_congr_adj hab).symm]
+
+lemma weighted_double_count (K : F.ConnectedComponent) (f : Fin n × Fin n → ℚ) :
+    ∑ v ∈ K.supp.toFinset, ∑ e ∈ closeEdges F v, f e =
+      ∑ e ∈ componentEdges F K, (pole F e.1 e.2 : ℚ) * f e := by
+  classical
+  simp only [closeEdges, sum_filter]
+  rw [sum_comm, componentEdges, sum_filter]
+  refine sum_congr rfl fun e he => ?_
+  have hadj := (mem_filter.mp he).2.2
+  by_cases hk : e.1 ∈ K.supp
+  · have hs : K.supp.toFinset.filter (fun v => close F v e.1 e.2) =
+        closeVertices F e.1 e.2 := by
+      ext v
+      simp only [mem_filter, Set.mem_toFinset, closeVertices,
+        mem_univ, true_and]
+      exact ⟨fun hv => hv.2, fun hv => ⟨(close_component_iff F K hadj hv).mpr hk, hv⟩⟩
+    simp only [hk, ite_true]
+    rw [← sum_filter, sum_const, hs, nsmul_eq_mul]
+    rfl
+  · simp only [hk, ite_false]
+    refine sum_eq_zero fun v hv => if_neg fun hc => hk ?_
+    exact (close_component_iff F K hadj hc).mp (Set.mem_toFinset.mp hv)
+
+lemma close_double_count (K : F.ConnectedComponent) :
+    ∑ v ∈ K.supp.toFinset, (closeEdges F v).card =
+      ∑ e ∈ componentEdges F K, pole F e.1 e.2 := by
+  have hh := weighted_double_count F K (fun _ => 1)
+  simp only [sum_const, nsmul_eq_mul, mul_one] at hh
+  exact_mod_cast hh
+
+lemma co_double_count (K : F.ConnectedComponent) :
+    ∑ v ∈ K.supp.toFinset, coBetweenness F v =
+      ∑ e ∈ componentEdges F K, (pole F e.1 e.2 : ℚ) * weight F e.1 e.2 :=
+  weighted_double_count F K (fun e => weight F e.1 e.2)
+
+
+def orderedPair (a b : Fin n) : Fin n × Fin n := if a < b then (a,b) else (b,a)
+
+lemma star_component_edge_count     (K : F.ConnectedComponent) (l : ℕ) (hs : StarComponent F l K) :
+    (componentEdges F K).card = l := by
+  classical
+  obtain ⟨c, hc, hsize, hform⟩ := hs
+  let leaves := K.supp.toFinset.erase c
+  have hcard : leaves.card = l := by
+    dsimp [leaves]
+    rw [card_erase_of_mem (Set.mem_toFinset.mpr hc),
+      ← Set.ncard_eq_toFinset_card']
+    omega
+  have hb : leaves.card = (componentEdges F K).card := by
+    apply card_bij (fun b _ => orderedPair c b)
+    · intro b hb
+      have hbK : b ∈ K.supp := Set.mem_toFinset.mp (mem_erase.mp hb).2
+      have hbc : b ≠ c := (mem_erase.mp hb).1
+      have hcb : F.Adj c b := (hform c hc b hbK).mpr ⟨Ne.symm hbc, Or.inl rfl⟩
+      by_cases hlt : c < b
+      · simp only [orderedPair, hlt, ite_true]
+        exact mem_filter.mpr ⟨mem_filter.mpr ⟨mem_univ _, hlt, hcb⟩, hc⟩
+      · have hlt' : b < c := lt_of_le_of_ne (le_of_not_gt hlt) hbc
+        simp only [orderedPair, hlt, ite_false]
+        exact mem_filter.mpr ⟨mem_filter.mpr ⟨mem_univ _, hlt', hcb.symm⟩, hbK⟩
+    · intro b hb d hd he
+      have hbc := (mem_erase.mp hb).1
+      have hdc := (mem_erase.mp hd).1
+      by_cases hcb : c < b <;> by_cases hcd : c < d <;>
+        simp_all [orderedPair, Prod.mk.injEq]
+    · rintro ⟨a,b⟩ hab
+      have hab' := (mem_filter.mp (mem_filter.mp hab).1).2
+      have haK := (mem_filter.mp hab).2
+      have hbK := K.mem_supp_of_adj_mem_supp haK hab'.2
+      rcases (hform a haK b hbK).mp hab'.2 with ⟨hne, ha | hb⟩
+      · subst a
+        exact ⟨b, mem_erase.mpr ⟨Ne.symm hne, Set.mem_toFinset.mpr hbK⟩,
+          by simp [orderedPair, hab'.1]⟩
+      · subst b
+        refine ⟨a, mem_erase.mpr ⟨hne, Set.mem_toFinset.mpr haK⟩, ?_⟩
+        simp [orderedPair, not_lt_of_gt hab'.1]
+  omega
+
+lemma star_edge_closeVertices     (K : F.ConnectedComponent) (l : ℕ) (hs : StarComponent F l K)
+    {a b : Fin n} (he : (a,b) ∈ componentEdges F K) :
+    closeVertices F a b = K.supp.toFinset := by
+  classical
+  obtain ⟨c, hc, _, hform⟩ := hs
+  have hadj := (mem_filter.mp (mem_filter.mp he).1).2.2
+  have haK := (mem_filter.mp he).2
+  have hbK := K.mem_supp_of_adj_mem_supp haK hadj
+  have hcent := ((hform a haK b hbK).mp hadj).2
+  ext x
+  simp only [closeVertices, mem_filter, mem_univ, true_and, Set.mem_toFinset]
+  refine ⟨fun hx => (close_component_iff F K hadj hx).mpr haK, fun hxK => ?_⟩
+  have := (hform x hxK c hc).2
+  rcases hcent with rfl | rfl <;> by_cases hxc : x = a <;> grind [close, adj_comm]
+
+lemma star_closeEdges     (K : F.ConnectedComponent) (l : ℕ) (hs : StarComponent F l K)
+    (v : Fin n) (hv : v ∈ K.supp) : closeEdges F v = componentEdges F K := by
+  classical
+  ext ab
+  refine ⟨fun hab => ?_, fun hab => ?_⟩
+  · obtain ⟨he, hc⟩ := mem_filter.mp hab
+    exact mem_filter.mpr ⟨he, (close_component_iff F K (mem_filter.mp he).2.2 hc).mp hv⟩
+  · have hc : v ∈ closeVertices F ab.1 ab.2 := by
+      simpa [star_edge_closeVertices F K l hs hab]
+    exact mem_filter.mpr ⟨(mem_filter.mp hab).1, (mem_filter.mp hc).2⟩
+
+lemma star_coBetweenness     (K : F.ConnectedComponent) (l : ℕ) (hs : StarComponent F l K)
+    (v : Fin n) (hv : v ∈ K.supp) :
+    coBetweenness F v = (l : ℚ) / ((n : ℚ) - l - 1) := by
+  classical
+  unfold coBetweenness
+  rw [star_closeEdges F K l hs v hv]
+  have hp : ∀ ab ∈ componentEdges F K, pole F ab.1 ab.2 = l + 1 := by
+    intro ab hab
+    unfold pole
+    rw [star_edge_closeVertices F K l hs hab, ← Set.ncard_eq_toFinset_card']
+    exact hs.choose_spec.2.1
+  have hw : ∀ ab ∈ componentEdges F K, weight F ab.1 ab.2 = 1 / ((n : ℚ) - l - 1) :=
+    fun ab hab => by rw [weight, hp ab hab]; push_cast; ring_nf
+  rw [sum_congr rfl hw, sum_const, nsmul_eq_mul, star_component_edge_count F K l hs]
+  simp [div_eq_mul_inv]
+
+lemma component_ncard_le (F : SimpleGraph (Fin n)) (K : F.ConnectedComponent) :
+    K.supp.ncard ≤ n := by
+  simpa using Set.ncard_le_card K.supp
+
+lemma star_size_lt_of_lowBUG     (h : LowBUG G) (K : Gᶜ.ConnectedComponent) (l : ℕ)
+    (hs : StarComponent Gᶜ l K) (hn : 1 < n) : l + 1 < n := by
+  classical
+  by_cases hl : l = 0
+  · simpa [hl] using hn
+  obtain ⟨ab, hab⟩ : (componentEdges Gᶜ K).Nonempty :=
+    card_pos.mp (by rw [star_component_edge_count Gᶜ K l hs]; omega)
+  have hp : pole Gᶜ ab.1 ab.2 = l + 1 := by
+    unfold pole
+    rw [star_edge_closeVertices Gᶜ K l hs hab, ← Set.ncard_eq_toFinset_card']
+    exact hs.choose_spec.2.1
+  have hd := pole_lt_of_diameterTwo G (lowBUG_diameterTwo G h)
+    (mem_filter.mp (mem_filter.mp hab).1).2.2
+  omega
+
+lemma lowBUG_star_sizes_equal     (h : LowBUG G) (K L : Gᶜ.ConnectedComponent) (l k : ℕ)
+    (hs : StarComponent Gᶜ l K) (ht : StarComponent Gᶜ k L) : l = k := by
+  have hln := hs.choose_spec.2.1 ▸ component_ncard_le Gᶜ K
+  have hkn := ht.choose_spec.2.1 ▸ component_ncard_le Gᶜ L
+  by_cases hn : 1 < n
+  · have hlq : (l : ℚ) + 1 < n := by exact_mod_cast star_size_lt_of_lowBUG G h K l hs hn
+    have hkq : (k : ℚ) + 1 < n := by exact_mod_cast star_size_lt_of_lowBUG G h L k ht hn
+    have heq := lowBUG_reduction G h hs.choose ht.choose
+    rw [star_coBetweenness Gᶜ K l hs hs.choose hs.choose_spec.1,
+      star_coBetweenness Gᶜ L k ht ht.choose ht.choose_spec.1,
+      div_eq_div_iff (by linarith) (by linarith)] at heq
+    have hnq : (1 : ℚ) < n := by exact_mod_cast hn
+    have : ((l : ℚ) - k) * ((n : ℚ) - 1) = 0 := by linarith
+    exact_mod_cast sub_eq_zero.mp ((mul_eq_zero.mp this).resolve_right (by linarith))
+  · omega
+
+lemma star_component_reduction     (h : LowBUG G) :
+    ∃ l, (∃ K, StarComponent Gᶜ l K) ∧
+      (∀ K k, StarComponent Gᶜ k K → k = l) ∧
+      (∀ K, (∃ v ∈ K.supp, Gᶜ.degree v ≤ 1) → StarComponent Gᶜ l K) := by
+  obtain ⟨l, K, hs⟩ := lowBUG_exists_starComponent G h
+  have heq : ∀ J k, StarComponent Gᶜ k J → k = l := fun J k hk =>
+    lowBUG_star_sizes_equal G h J K k l hk hs
+  refine ⟨l, ⟨K, hs⟩, heq, fun J ⟨v, hv, hd⟩ => ?_⟩
+  obtain ⟨k, hk⟩ := lowBUG_component_of_degree_le_one G h J v hv hd
+  exact heq J k hk ▸ hk
+
+def componentGraph (F : SimpleGraph (Fin n)) (K : F.ConnectedComponent) : SimpleGraph (Fin n) where
+  Adj u v := F.Adj u v ∧ u ∈ K.supp
+  symm := ⟨by intro u v h; exact ⟨h.1.symm, K.mem_supp_of_adj_mem_supp h.2 h.1⟩⟩
+  loopless := ⟨by intro u h; exact h.1.ne rfl⟩
+
+lemma pairs_componentGraph     (K : F.ConnectedComponent) :
+    (by classical exact pairs (componentGraph F K)) = componentEdges F K := by
+  classical
+  ext ab
+  simp [pairs, componentEdges, componentGraph, and_assoc]
+
+lemma component_degree_sum     (K : F.ConnectedComponent) :
+    ∑ v ∈ K.supp.toFinset, F.degree v = 2 * (componentEdges F K).card := by
+  classical
+  let H := componentGraph F K
+  have hi : ∀ v ∈ K.supp, H.degree v = F.degree v := by
+    intro v hv
+    change (H.neighborFinset v).card = (F.neighborFinset v).card
+    congr 1
+    ext w
+    simp only [mem_neighborFinset]
+    exact and_iff_left hv
+  have ho : ∀ v ∉ K.supp, H.degree v = 0 := by
+    intro v hv
+    apply (H.degree_eq_zero v).mpr
+    intro w hw
+    exact hv hw.2
+  have he : H.edgeFinset.card = (componentEdges F K).card := by
+    rw [← pairs_componentGraph F K]
+    rw [pairs_card_eq_edgeSet, Nat.card_eq_fintype_card, H.card_edgeSet]
+  have hs := H.sum_degrees_eq_twice_card_edges
+  rw [he] at hs
+  rw [← hs]
+  have hset : K.supp.toFinset = univ.filter (fun v => v ∈ K.supp) := by
+    ext v; simp
+  rw [hset, sum_filter]
+  apply sum_congr rfl
+  intro v hv
+  by_cases hk : v ∈ K.supp
+  · simp only [hk, ite_true]
+    exact (hi v hk).symm
+  · simp only [hk, ite_false]
+    exact (ho v hk).symm
+
+lemma component_vertices_sum (F : SimpleGraph (Fin n)) [Fintype F.ConnectedComponent] :
+    ∑ K : F.ConnectedComponent, K.supp.ncard = n := by
+  classical
+  simp_rw [Set.ncard_eq_toFinset_card']
+  have hh := sum_card_fiberwise_eq_card_filter
+    (univ : Finset (Fin n)) (univ : Finset F.ConnectedComponent) F.connectedComponentMk
+  have hset : ∀ K : F.ConnectedComponent,
+      (univ.filter (fun v => F.connectedComponentMk v = K)) = K.supp.toFinset := by
+    intro K; ext v; simp
+  simp_rw [hset] at hh
+  simpa using hh
+
+lemma component_edges_sum     [Fintype F.ConnectedComponent] :
+    ∑ K : F.ConnectedComponent, (componentEdges F K).card = (pairs F).card := by
+  classical
+  have hh := sum_card_fiberwise_eq_card_filter (pairs F)
+    (univ : Finset F.ConnectedComponent) (fun e => F.connectedComponentMk e.1)
+  simpa only [componentEdges, ConnectedComponent.mem_supp_iff,
+    mem_univ, filter_true] using hh
+
+lemma nonstar_component_edges_ge_vertices     (h : LowBUG G) (K : Gᶜ.ConnectedComponent) (hk : ¬ ∃ l, StarComponent Gᶜ l K) :
+    K.supp.ncard ≤ (componentEdges Gᶜ K).card := by
+  classical
+  have hs : ∑ _v ∈ K.supp.toFinset, 2 ≤ ∑ v ∈ K.supp.toFinset, Gᶜ.degree v :=
+    sum_le_sum fun v hv => exotic_min_degree G h K hk v (Set.mem_toFinset.mp hv)
+  rw [component_degree_sum] at hs
+  have hcard : K.supp.toFinset.card = K.supp.ncard := (Set.ncard_eq_toFinset_card' _).symm
+  simp only [sum_const, smul_eq_mul, hcard] at hs
+  omega
+
+lemma exotic_star_count     (h : LowBUG G) (K : Gᶜ.ConnectedComponent)
+    (hk : ¬ ∃ k, StarComponent Gᶜ k K)
+    (l : ℕ) (hs : ∃ J, StarComponent Gᶜ l J) :
+    K.supp.ncard + ((componentEdges Gᶜ K).card - K.supp.ncard + 1) * (l + 1) ≤ n := by
+  classical
+  let _ := Fintype.ofFinite Gᶜ.ConnectedComponent
+  let U : Finset Gᶜ.ConnectedComponent := univ
+  let S := U.filter (fun J => ∃ k, StarComponent Gᶜ k J)
+  let T := Sᶜ
+  have hK : K ∈ T := by simpa only [T, S, U, mem_compl, mem_filter, mem_univ, true_and] using hk
+  have hJ : ∀ J ∈ S, StarComponent Gᶜ l J := fun J hJ => by
+    obtain ⟨k, hj⟩ := (mem_filter.mp hJ).2
+    obtain ⟨L, hL⟩ := hs
+    exact lowBUG_star_sizes_equal G h J L k l hj hL ▸ hj
+  have hsV : ∑ J ∈ S, J.supp.ncard = S.card * (l + 1) := by
+    rw [sum_congr rfl (fun J hj => (hJ J hj).choose_spec.2.1)]; simp
+  have hsE : ∑ J ∈ S, (componentEdges Gᶜ J).card = S.card * l := by
+    rw [sum_congr rfl (fun J hj => star_component_edge_count Gᶜ J l (hJ J hj))]; simp
+  have hT : ∀ J ∈ T, J.supp.ncard ≤ (componentEdges Gᶜ J).card := fun J hj =>
+    nonstar_component_edges_ge_vertices G h J (by simpa [T, S, U] using hj)
+  have hV : S.card * (l + 1) + ∑ J ∈ T, J.supp.ncard = n := by
+    rw [← hsV]
+    have hh := sum_add_sum_compl S (fun J => J.supp.ncard)
+    have he : (∑ J ∈ S, J.supp.ncard) + (∑ J ∈ T, J.supp.ncard) =
+        ∑ J : Gᶜ.ConnectedComponent, J.supp.ncard := by simpa [T, U] using hh
+    rw [he, component_vertices_sum]
+  have hE : S.card * l + ∑ J ∈ T, (componentEdges Gᶜ J).card < n := by
+    rw [← hsE]
+    have hh := sum_add_sum_compl S (fun J => (componentEdges Gᶜ J).card)
+    have he : (∑ J ∈ S, (componentEdges Gᶜ J).card) + (∑ J ∈ T, (componentEdges Gᶜ J).card) =
+        ∑ J : Gᶜ.ConnectedComponent, (componentEdges Gᶜ J).card := by simpa [T, U] using hh
+    rw [he, component_edges_sum]
+    exact lowBUG_sparse G h
+  have hrest := sum_le_sum (s := T.erase K) (fun J hj => hT J (mem_of_mem_erase hj))
+  have hvK : K.supp.ncard ≤ ∑ J ∈ T, J.supp.ncard :=
+    single_le_sum (f := fun J : Gᶜ.ConnectedComponent => J.supp.ncard) (fun _ _ => Nat.zero_le _) hK
+  have hvsplit := sum_erase_add T (fun J => J.supp.ncard) hK
+  have hesplit := sum_erase_add T (fun J => (componentEdges Gᶜ J).card) hK
+  have hm := hT K hK
+  have hS : (componentEdges Gᶜ K).card - K.supp.ncard + 1 ≤ S.card := by
+    simp only [Nat.mul_add, Nat.mul_one] at hV
+    omega
+  have hmul := Nat.mul_le_mul_right (l + 1) hS
   nlinarith
 
-/-- Case A excluded: there exists an edge in `U` with at least `l + 1` close vertices. -/
-private lemma exists_large_closeVerts_edge
-    (hCloseLt : ∀ e ∈ H.edgeFinset, (closeVerts H e).card < n)
-    {l : ℕ} (hl_pos : 1 ≤ l) (hl_lt : l + 1 < n)
-    (hcoB_l : ∀ z, coB H z = (l : ℚ) / ((n : ℚ) - (l + 1)))
-    {U : Finset (Fin n)} (hU_ne : U.Nonempty)
-    (hU_closed : ∀ a ∈ U, ∀ b, H.Adj a b → b ∈ U)
-    (hU_ege : U.card ≤ (edgesIn H U).card)
-    (hn_lb : ((edgesIn H U).card - U.card + 1) * (l + 1) + U.card ≤ n) :
-    ∃ e ∈ edgesIn H U, l + 1 ≤ (closeVerts H e).card := by
-  by_contra h
-  push Not at h
-  have hle_l : ∀ e ∈ edgesIn H U, (closeVerts H e).card ≤ l := fun e he => Nat.lt_succ_iff.mp (h e he)
-  have hce_ge : ∀ x ∈ U, l + 1 ≤ (closeEdges H x).card := by
-    intro x hx
-    by_contra hlt
-    push Not at hlt
-    have hle : (closeEdges H x).card ≤ l := Nat.lt_succ_iff.mp hlt
-    have hnl_pos : (0 : ℚ) < (n : ℚ) - (l : ℚ) := by
-      have : (l + 1 : ℚ) < n := by exact_mod_cast hl_lt
-      linarith
-    have hcoB_ub : coB H x ≤ (l : ℚ) / ((n : ℚ) - (l : ℚ)) := by
-      rw [coB]
-      have hpt : ∀ e ∈ closeEdges H x, edgeWeight H e ≤ ((n : ℚ) - (l : ℚ))⁻¹ := by
-        intro e he
-        have heU := closeEdges_subset_edgesIn H hU_closed hx he
-        have hcv : ((closeVerts H e).card : ℚ) ≤ (l : ℚ) := by exact_mod_cast hle_l e heU
-        rw [edgeWeight]
-        exact inv_anti₀ hnl_pos (by linarith)
-      calc ∑ e ∈ closeEdges H x, edgeWeight H e
-          ≤ ∑ _e ∈ closeEdges H x, ((n : ℚ) - (l : ℚ))⁻¹ := Finset.sum_le_sum hpt
-        _ = ((closeEdges H x).card : ℚ) * ((n : ℚ) - (l : ℚ))⁻¹ := by rw [Finset.sum_const, nsmul_eq_mul]
-        _ ≤ (l : ℚ) * ((n : ℚ) - (l : ℚ))⁻¹ :=
-              mul_le_mul_of_nonneg_right (by exact_mod_cast hle) (inv_nonneg.mpr hnl_pos.le)
-        _ = (l : ℚ) / ((n : ℚ) - (l : ℚ)) := by rw [div_eq_mul_inv]
-    rw [hcoB_l x] at hcoB_ub
-    have h1 : (0 : ℚ) < (n : ℚ) - ((l : ℚ) + 1) := by
-      have : (l + 1 : ℚ) < n := by exact_mod_cast hl_lt
-      linarith
-    have hl_p : (0 : ℚ) < (l : ℚ) := by exact_mod_cast hl_pos
-    have hcross := (div_le_div_iff₀ h1 hnl_pos).mp hcoB_ub
-    nlinarith
-  have hm_ge : ((l : ℚ) + 1) * (U.card : ℚ) ≤ ∑ e ∈ edgesIn H U, ((closeVerts H e).card : ℚ) := by
-    have hsum_nat := sum_card_closeEdges_eq_sum_card_closeVerts H hU_closed
-    have hsum_q : (∑ x ∈ U, ((closeEdges H x).card : ℚ)) =
-        ∑ e ∈ edgesIn H U, ((closeVerts H e).card : ℚ) := by
-      exact_mod_cast hsum_nat
-    rw [← hsum_q]
-    calc ((l : ℚ) + 1) * (U.card : ℚ)
-        = ∑ _x ∈ U, ((l : ℚ) + 1) := by rw [Finset.sum_const, nsmul_eq_mul, mul_comm]
-      _ ≤ ∑ x ∈ U, ((closeEdges H x).card : ℚ) := Finset.sum_le_sum fun x hx => by
-            exact_mod_cast hce_ge x hx
-  have ht_lt : (∑ e ∈ edgesIn H U, ((closeVerts H e).card : ℚ)) < ((l : ℚ) + 1) * ((edgesIn H U).card : ℚ) := by
-    have hEU_ne : (edgesIn H U).Nonempty := Finset.card_pos.mp (lt_of_lt_of_le hU_ne.card_pos hU_ege)
-    calc ∑ e ∈ edgesIn H U, ((closeVerts H e).card : ℚ)
-        < ∑ _e ∈ edgesIn H U, ((l : ℚ) + 1) := Finset.sum_lt_sum_of_nonempty hEU_ne fun e he => by
-            have : (closeVerts H e).card < l + 1 := h e he
-            exact_mod_cast this
-      _ = ((l : ℚ) + 1) * ((edgesIn H U).card : ℚ) := by rw [Finset.sum_const, nsmul_eq_mul, mul_comm]
-  exact jensen_contradiction H hCloseLt hl_pos hl_lt hcoB_l hU_ne hU_closed hU_ege hn_lb hm_ge ht_lt
+lemma uniform_component_impossible     (h : LowBUG G) (K : Gᶜ.ConnectedComponent)
+    (hk : ¬ ∃ k, StarComponent Gᶜ k K)
+    (hc : ∀ v ∈ K.supp, closeEdges Gᶜ v = componentEdges Gᶜ K)
+    (hp : ∀ ab ∈ componentEdges Gᶜ K, pole Gᶜ ab.1 ab.2 = K.supp.ncard) : False := by
+  classical
+  obtain ⟨l, J, hs⟩ := lowBUG_exists_starComponent G h
+  have ht : 0 < K.supp.ncard := (Set.ncard_pos (Set.toFinite _)).2 K.nonempty_supp
+  have hm := nonstar_component_edges_ge_vertices G h K hk
+  have hlo := exotic_star_count G h K hk l ⟨J, hs⟩
+  have hln : l + 1 < n := star_size_lt_of_lowBUG G h J l hs (by nlinarith)
+  have htn : K.supp.ncard < n := by nlinarith
+  obtain ⟨v, hv⟩ := K.nonempty_supp
+  have hq := lowBUG_reduction G h v hs.choose
+  rw [star_coBetweenness Gᶜ J l hs hs.choose hs.choose_spec.1] at hq
+  have hval : coBetweenness Gᶜ v =
+      ((componentEdges Gᶜ K).card : ℚ) / ((n : ℚ) - K.supp.ncard) := by
+    rw [coBetweenness, hc v hv, sum_congr rfl fun ab hab => by rw [weight, hp ab hab]]
+    simp [div_eq_mul_inv]
+  rw [hval] at hq
+  have htnq : (K.supp.ncard : ℚ) < n := by exact_mod_cast htn
+  have hlnq : (l : ℚ) + 1 < n := by exact_mod_cast hln
+  have heq := (div_eq_div_iff (by linarith : (n : ℚ) - K.supp.ncard ≠ 0)
+    (by linarith : (n : ℚ) - l - 1 ≠ 0)).mp hq
+  have hmq : (K.supp.ncard : ℚ) ≤ (componentEdges Gᶜ K).card := by exact_mod_cast hm
+  have htq : (0 : ℚ) < K.supp.ncard := by exact_mod_cast ht
+  have hlm : l < (componentEdges Gᶜ K).card := by
+    by_contra hh
+    have hhq : ((componentEdges Gᶜ K).card : ℚ) ≤ l := by exact_mod_cast (Nat.le_of_not_gt hh)
+    nlinarith [mul_nonneg (Nat.cast_nonneg l) (sub_nonneg.mpr hmq)]
+  have hlmq : (l : ℚ) + 1 ≤ (componentEdges Gᶜ K).card := by exact_mod_cast hlm
+  have hd : ((componentEdges Gᶜ K).card : ℚ) - K.supp.ncard =
+      ((componentEdges Gᶜ K).card - K.supp.ncard : ℕ) := by rw [Nat.cast_sub hm]
+  have hloq : (K.supp.ncard : ℚ) +
+      (((componentEdges Gᶜ K).card - K.supp.ncard : ℕ) + 1) * ((l : ℚ) + 1) ≤ n := by
+    exact_mod_cast hlo
+  nlinarith
 
-/-- Structure of a component containing a degree-2 vertex in a triangle: it is `K_{1, 1, k}`
-with every edge close to all `k + 2` vertices and every vertex close to all `2k + 1` edges. -/
-private lemma deg2_triangle_component_structure
-    (hCloseLt : ∀ e ∈ H.edgeFinset, (closeVerts H e).card < n)
-    (hCoB : ∀ x y, coB H x = coB H y)
-    {U : Finset (Fin n)}
-    (hU_closed : ∀ a ∈ U, ∀ b, H.Adj a b → b ∈ U)
-    (hU_deg : ∀ v ∈ U, 2 ≤ H.degree v)
-    {w y z : Fin n} (hw : w ∈ U) (hdeg2 : H.degree w = 2)
-    (hwy : H.Adj w y) (hwz : H.Adj w z) (hyz : H.Adj y z) :
-    ∃ (W : Finset (Fin n)) (k : ℕ),
-      1 ≤ k ∧ w ∈ W ∧ W ⊆ U ∧ (∀ a ∈ W, ∀ b, H.Adj a b → b ∈ W) ∧
-      W.card = k + 2 ∧ (edgesIn H W).card = 2 * k + 1 ∧
-      (∀ e ∈ edgesIn H W, closeVerts H e = W) ∧
-      coB H w = ((2 * k + 1 : ℕ) : ℚ) / ((n : ℚ) - ((k + 2 : ℕ) : ℚ)) ∧
-      k + 2 < n := by
-  have hyz_ne : y ≠ z := H.ne_of_adj hyz
-  have hNw : H.neighborFinset w = {y, z} := by
-    symm
-    refine Finset.eq_of_subset_of_card_le ?_ ?_
-    · intro u hu
-      simp only [Finset.mem_insert, Finset.mem_singleton] at hu
-      rcases hu with h | h
-      · exact h ▸ (mem_neighborFinset H w y).mpr hwy
-      · exact h ▸ (mem_neighborFinset H w z).mpr hwz
-    · rw [Finset.card_pair hyz_ne, card_neighborFinset_eq_degree, hdeg2]
-  have hmem_Nw : ∀ u, H.Adj w u → u = y ∨ u = z := fun u hwu => by
-    have := (mem_neighborFinset H w u).mpr hwu
-    rw [hNw, Finset.mem_insert, Finset.mem_singleton] at this
-    exact this
-  have hce_wy : closeEdges H w = closeEdges H y := by
-    refine closeEdges_eq_of_subset H hCloseLt hCoB fun e he => ?_
-    induction e using Sym2.ind with
-    | _ a b =>
-      rw [mem_closeEdges_pair] at he ⊢
-      refine ⟨he.1, ?_⟩
-      rcases he.2 with hwa | hwb
-      · rcases hmem_Nw a hwa with rfl | rfl
-        · exact Or.inr he.1
-        · exact Or.inl hyz
-      · rcases hmem_Nw b hwb with rfl | rfl
-        · exact Or.inl he.1.symm
-        · exact Or.inr hyz
-  have hce_wz : closeEdges H w = closeEdges H z := by
-    refine closeEdges_eq_of_subset H hCloseLt hCoB fun e he => ?_
-    induction e using Sym2.ind with
-    | _ a b =>
-      rw [mem_closeEdges_pair] at he ⊢
-      refine ⟨he.1, ?_⟩
-      rcases he.2 with hwa | hwb
-      · rcases hmem_Nw a hwa with rfl | rfl
-        · exact Or.inl hyz.symm
-        · exact Or.inr he.1
-      · rcases hmem_Nw b hwb with rfl | rfl
-        · exact Or.inr hyz.symm
-        · exact Or.inl he.1.symm
-  have hq_adj : ∀ q : Fin n, (H.Adj y q ∨ H.Adj z q) → q ≠ y → q ≠ z →
-      ∀ r : Fin n, H.Adj q r → r = y ∨ r = z := by
-    intro q hq hqy hqz r hqr
-    have hmem : s(q, r) ∈ closeEdges H w := by
-      rcases hq with hyq | hzq
-      · rw [hce_wy]; exact (mem_closeEdges_pair H).mpr ⟨hqr, Or.inl hyq⟩
-      · rw [hce_wz]; exact (mem_closeEdges_pair H).mpr ⟨hqr, Or.inl hzq⟩
-    rw [mem_closeEdges_pair] at hmem
-    rcases hmem.2 with hwq | hwr
-    · rcases hmem_Nw q hwq with rfl | rfl <;> contradiction
-    · exact hmem_Nw r hwr
-  have hyU : y ∈ U := hU_closed w hw y hwy
-  have hzU : z ∈ U := hU_closed w hw z hwz
-  have hq_both : ∀ q : Fin n, (H.Adj y q ∨ H.Adj z q) → q ≠ y → q ≠ z →
-      H.Adj y q ∧ H.Adj z q := by
-    intro q hq hqy hqz
-    have hqU : q ∈ U := by
-      rcases hq with hyq | hzq
-      · exact hU_closed y hyU q hyq
-      · exact hU_closed z hzU q hzq
-    have hsub : H.neighborFinset q ⊆ {y, z} := by
-      intro r hr
-      simp only [Finset.mem_insert, Finset.mem_singleton]
-      exact hq_adj q hq hqy hqz r ((mem_neighborFinset H q r).mp hr)
-    have heq : H.neighborFinset q = {y, z} := by
-      refine Finset.eq_of_subset_of_card_le hsub ?_
-      rw [Finset.card_pair hyz_ne, card_neighborFinset_eq_degree]
-      exact hU_deg q hqU
-    exact ⟨((mem_neighborFinset H q y).mp (heq ▸ Finset.mem_insert_self y {z})).symm,
-           ((mem_neighborFinset H q z).mp (heq ▸ Finset.mem_insert_of_mem (Finset.mem_singleton_self z))).symm⟩
-  let K : Finset (Fin n) := (H.neighborFinset y).erase z
-  let W : Finset (Fin n) := insert y (insert z K)
-  have hy_not_K : y ∉ K :=
-    fun h => H.loopless.irrefl y ((mem_neighborFinset H y y).mp (Finset.mem_of_mem_erase h))
-  have hz_not_K : z ∉ K := Finset.notMem_erase z _
-  have hwK : w ∈ K := Finset.mem_erase.mpr ⟨H.ne_of_adj hwz, (mem_neighborFinset H y w).mpr hwy.symm⟩
-  have hK_pos : 1 ≤ K.card := Finset.card_pos.mpr ⟨w, hwK⟩
-  have hW_card : W.card = K.card + 2 := by
-    rw [Finset.card_insert_of_notMem, Finset.card_insert_of_notMem hz_not_K]
-    simp [Finset.mem_insert, hyz_ne, hy_not_K]
-  have hW_closed : ∀ a ∈ W, ∀ b, H.Adj a b → b ∈ W := by
-    intro a ha b hab
-    simp only [W, Finset.mem_insert] at ha ⊢
-    rcases ha with h1 | h1 | haK
-    · rw [h1] at hab
-      by_cases hbz : b = z
-      · exact Or.inr (Or.inl hbz)
-      · exact Or.inr (Or.inr (Finset.mem_erase.mpr ⟨hbz, (mem_neighborFinset H y b).mpr hab⟩))
-    · rw [h1] at hab
-      by_cases hby : b = y
-      · exact Or.inl hby
-      · have hbz : b ≠ z := (H.ne_of_adj hab).symm
-        have hyb := (hq_both b (Or.inr hab) hby hbz).1
-        exact Or.inr (Or.inr (Finset.mem_erase.mpr ⟨hbz, (mem_neighborFinset H y b).mpr hyb⟩))
-    · have hay : H.Adj y a := (mem_neighborFinset H y a).mp (Finset.mem_of_mem_erase haK)
-      have haz : a ≠ z := (Finset.mem_erase.mp haK).1
-      rcases hq_adj a (Or.inl hay) (H.ne_of_adj hay).symm haz b hab with rfl | rfl
-      · exact Or.inl rfl
-      · exact Or.inr (Or.inl rfl)
-  have hWU : W ⊆ U := by
-    intro a ha
-    simp only [W, Finset.mem_insert] at ha
-    rcases ha with rfl | rfl | haK
-    · exact hyU
-    · exact hzU
-    · exact hU_closed y hyU a ((mem_neighborFinset H y a).mp (Finset.mem_of_mem_erase haK))
-  have hEW_card : (edgesIn H W).card = 2 * K.card + 1 := by
-    have hW_deg_sum : ∑ x ∈ W, H.degree x = 4 * K.card + 2 := by
-      rw [Finset.sum_insert (by simp [Finset.mem_insert, hyz_ne, hy_not_K]),
-        Finset.sum_insert hz_not_K]
-      have hdy : H.degree y = K.card + 1 := by
-        have hzNy : z ∈ H.neighborFinset y := (mem_neighborFinset H y z).mpr hyz
-        have h1 := Finset.card_erase_add_one hzNy
-        rw [card_neighborFinset_eq_degree] at h1
-        change K.card + 1 = H.degree y at h1
-        omega
-      have hdz : H.degree z = K.card + 1 := by
-        rw [← card_neighborFinset_eq_degree]
-        have hNz : H.neighborFinset z = insert y K := by
-          ext q
-          simp only [mem_neighborFinset, Finset.mem_insert, K, Finset.mem_erase]
-          constructor
-          · intro hzq
-            by_cases hqy : q = y
-            · exact Or.inl hqy
-            · have hqz : q ≠ z := (H.ne_of_adj hzq).symm
-              exact Or.inr ⟨hqz, (hq_both q (Or.inr hzq) hqy hqz).1⟩
-          · rintro (rfl | ⟨hqz, hyq⟩)
-            · exact hyz.symm
-            · exact (hq_both q (Or.inl hyq) (H.ne_of_adj hyq).symm hqz).2
-        rw [hNz, Finset.card_insert_of_notMem hy_not_K]
-      have hdK : ∀ q ∈ K, H.degree q = 2 := by
-        intro q hq
-        have hqz : q ≠ z := (Finset.mem_erase.mp hq).1
-        have hyq : H.Adj y q := (mem_neighborFinset H y q).mp (Finset.mem_of_mem_erase hq)
-        have hsub : H.neighborFinset q ⊆ {y, z} := by
-          intro r hr
-          simp only [Finset.mem_insert, Finset.mem_singleton]
-          exact hq_adj q (Or.inl hyq) (H.ne_of_adj hyq).symm hqz r ((mem_neighborFinset H q r).mp hr)
-        have hge := hU_deg q (hU_closed y hyU q hyq)
-        have hle : H.degree q ≤ 2 := by
-          rw [← card_neighborFinset_eq_degree]
-          exact (Finset.card_le_card hsub).trans (by rw [Finset.card_pair hyz_ne])
-        omega
-      rw [hdy, hdz, Finset.sum_congr rfl hdK, Finset.sum_const, smul_eq_mul]
+lemma closeEdges_eq_of_subset     (h : LowBUG G) {x y : Fin n} (hs : closeEdges Gᶜ x ⊆ closeEdges Gᶜ y) :
+    closeEdges Gᶜ x = closeEdges Gᶜ y := by
+  by_contra hn
+  exact lowBUG_close_not_ssubset G h x y (Finset.ssubset_iff_subset_ne.mpr ⟨hs, hn⟩)
+
+lemma exotic_no_degree_two_triangle     (h : LowBUG G) (K : Gᶜ.ConnectedComponent) (hk : ¬ ∃ l, StarComponent Gᶜ l K)
+    (a b c : Fin n) (ha : a ∈ K.supp)
+    (hab : Gᶜ.Adj a b) (hbc : Gᶜ.Adj b c) (hca : Gᶜ.Adj c a) :
+    Gᶜ.degree a ≠ 2 := by
+  classical
+  intro hdeg
+  have hb := K.mem_supp_of_adj_mem_supp ha hab
+  have hc := K.mem_supp_of_adj_mem_supp ha hca.symm
+  have hneigh : ∀ z, Gᶜ.Adj a z → z = b ∨ z = c := by
+    have hset : {b,c} = Gᶜ.neighborFinset a := eq_of_subset_of_card_le
+      (by simp [insert_subset_iff, hab, hca.symm]) (by simp [hdeg, hbc.ne])
+    intro z hz
+    have h := (mem_neighborFinset _ _ _).2 hz
+    rw [← hset] at h
+    simpa using h
+  have hsub (y z : Fin n) (hay : Gᶜ.Adj a y) (haz : Gᶜ.Adj a z)
+      (hyz : Gᶜ.Adj y z) (hn : ∀ w, Gᶜ.Adj a w → w = y ∨ w = z) :
+      closeEdges Gᶜ a ⊆ closeEdges Gᶜ y := by
+    intro uv huv
+    simp only [closeEdges, pairs, close] at huv ⊢
+    have := hn uv.1; have := hn uv.2
+    grind [adj_symm]
+  have heb := closeEdges_eq_of_subset G h (hsub b c hab hca.symm hbc hneigh)
+  have hec := closeEdges_eq_of_subset G h (hsub c b hca.symm hab hbc.symm
+    (fun z hz => (hneigh z hz).symm))
+  have htouch (y : Fin n) (hy : y = b ∨ y = c) {u v : Fin n}
+      (hyu : Gᶜ.Adj y u) (huv : Gᶜ.Adj u v) :
+      u = b ∨ u = c ∨ v = b ∨ v = c := by
+    have heq : closeEdges Gᶜ y = closeEdges Gᶜ a := by
+      rcases hy with rfl | rfl; exact heb.symm; exact hec.symm
+    rcases close_of_closeEdges_subset Gᶜ heq.le huv (.inl hyu) with hh | hh <;> grind
+  have hreach : ∀ v, Gᶜ.Reachable b v →
+      v = b ∨ v = c ∨ (Gᶜ.Adj b v ∧ Gᶜ.Adj c v) := by
+    intro v hv
+    obtain ⟨p⟩ := hv
+    have hw : ∀ {u v}, (p : Gᶜ.Walk u v) →
+        (u = b ∨ u = c ∨ (Gᶜ.Adj b u ∧ Gᶜ.Adj c u)) →
+        v = b ∨ v = c ∨ (Gᶜ.Adj b v ∧ Gᶜ.Adj c v) := by
+      intro u v p
+      induction p with
+      | nil => exact id
+      | @cons u w v huw p ih =>
+        intro hu
+        apply ih
+        by_cases hwb : w = b
+        · exact .inl hwb
+        by_cases hwc : w = c
+        · exact .inr (.inl hwc)
+        have hu' : u = b ∨ u = c := by
+          rcases hu with hh | hh | hh
+          · grind
+          · grind
+          · have := htouch b (.inl rfl) hh.1 huw
+            grind [hh.1.ne]
+        have hwK : w ∈ K.supp := K.mem_supp_of_adj_mem_supp (by rcases hu' with rfl | rfl <;> assumption) huw
+        have hdegree := exotic_min_degree G h K hk w hwK
+        have hends : ∀ z, Gᶜ.Adj w z → z = b ∨ z = c := fun z hwz => by
+          grind [htouch u hu' huw hwz]
+        have hset : Gᶜ.neighborFinset w = {b,c} := eq_of_subset_of_card_le
+          (fun z hz => by simpa using hends z (by simpa using hz)) (by simpa [hbc.ne] using hdegree)
+        have := (mem_neighborFinset _ _ _).1 (hset ▸ mem_insert_self b {c})
+        have := (mem_neighborFinset _ _ _).1 (hset ▸ mem_insert_of_mem (mem_singleton_self c))
+        exact .inr (.inr ⟨adj_symm _ ‹_›, adj_symm _ ‹_›⟩)
+    exact hw p (Or.inl rfl)
+  have hverts : ∀ v ∈ K.supp, v = b ∨ v = c ∨ (Gᶜ.Adj b v ∧ Gᶜ.Adj c v) :=
+    fun v hv => hreach v (K.reachable_of_mem_supp hb hv)
+  have hedges : ∀ {u v}, Gᶜ.Adj u v → u ∈ K.supp →
+      u = b ∨ u = c ∨ v = b ∨ v = c := by
+    intro u v huv hu
+    rcases hverts u hu with hh | hh | hh
+    · grind
+    · grind
+    · exact htouch b (.inl rfl) hh.1 huv
+  have hclose : ∀ v ∈ K.supp, ∀ u ∈ K.supp, ∀ w, Gᶜ.Adj u w → close Gᶜ v u w := by
+    intro v hv u hu w huw
+    rcases hedges huw hu with rfl | rfl | rfl | rfl
+    all_goals
+      rcases hverts v hv with rfl | rfl | hh <;>
+        simp_all [close, adj_comm]
+  apply uniform_component_impossible G h K hk
+  · intro v hv
+    ext uv
+    simp only [closeEdges, componentEdges, mem_filter]
+    exact ⟨fun he => ⟨he.1, (close_component_iff Gᶜ K (mem_filter.mp he.1).2.2 he.2).mp hv⟩,
+      fun he => ⟨he.1, hclose v hv uv.1 he.2 uv.2 (mem_filter.mp he.1).2.2⟩⟩
+  · intro uv he
+    have he' := mem_filter.mp he
+    have hadj := (mem_filter.mp he'.1).2.2
+    have hset : closeVertices Gᶜ uv.1 uv.2 = K.supp.toFinset := by
+      ext v
+      simp only [closeVertices, mem_filter, mem_univ, true_and, Set.mem_toFinset]
+      exact ⟨fun hv => (close_component_iff Gᶜ K hadj hv).mpr he'.2,
+        fun hv => hclose v hv uv.1 he'.2 uv.2 hadj⟩
+    simpa [pole, hset] using (Set.ncard_eq_toFinset_card' K.supp).symm
+
+lemma pairs_incident_sum     (u : Fin n) (f : Fin n → ℕ) :
+    ∑ ab ∈ pairs F, ((if ab.1 = u then f ab.2 else 0) +
+      (if ab.2 = u then f ab.1 else 0)) = ∑ w ∈ F.neighborFinset u, f w := by
+  classical
+  rw [sum_add_distrib]
+  have hleft : (∑ ab ∈ pairs F, if ab.1 = u then f ab.2 else 0) =
+      ∑ w, if u < w ∧ F.Adj u w then f w else 0 := by
+    simp only [pairs, sum_filter, Fintype.sum_prod_type]
+    have hh : ∀ x w : Fin n,
+        (if x < w ∧ F.Adj x w then if x = u then f w else 0 else 0) =
+        (if x = u then if x < w ∧ F.Adj x w then f w else 0 else 0) := by
+      intro x w; split_ifs <;> rfl
+    simp_rw [hh, sum_ite_irrel]
+    simp
+  have hright : (∑ ab ∈ pairs F, if ab.2 = u then f ab.1 else 0) =
+      ∑ w, if w < u ∧ F.Adj u w then f w else 0 := by
+    simp only [pairs, sum_filter, Fintype.sum_prod_type]
+    have hh : ∀ x w : Fin n,
+        (if x < w ∧ F.Adj x w then if w = u then f x else 0 else 0) =
+        (if w = u then if x < w ∧ F.Adj x w then f x else 0 else 0) := by
+      intro x w; split_ifs <;> rfl
+    simp_rw [hh]
+    simp [adj_comm]
+  rw [hleft, hright, ← sum_add_distrib, show F.neighborFinset u = univ.filter (F.Adj u) by
+    ext w; simp, sum_filter]
+  refine sum_congr rfl fun w _ => ?_
+  by_cases ha : F.Adj u w
+  · rcases lt_or_gt_of_ne ha.ne with hh | hh <;> simp [ha, hh, not_lt_of_ge hh.le]
+  · simp [ha]
+
+lemma close_incidence_double     (v : Fin n) :
+    ∑ u ∈ F.neighborFinset v, ∑ w ∈ F.neighborFinset u,
+      (if F.Adj v w then 1 else 2) = 2 * (closeEdges F v).card := by
+  classical
+  simp_rw [← pairs_incident_sum F _ (fun w => if F.Adj v w then 1 else 2)]
+  rw [sum_comm]
+  have hterm : ∀ ab ∈ pairs F,
+      (∑ u ∈ F.neighborFinset v,
+        ((if ab.1 = u then (if F.Adj v ab.2 then 1 else 2) else 0) +
+        (if ab.2 = u then (if F.Adj v ab.1 then 1 else 2) else 0))) =
+        if close F v ab.1 ab.2 then 2 else 0 := by
+    intro ab hab
+    rw [sum_add_distrib]
+    simp only [sum_ite_eq, mem_neighborFinset]
+    by_cases ha : F.Adj v ab.1 <;> by_cases hb : F.Adj v ab.2 <;> simp [ha, hb, close]
+  rw [sum_congr rfl hterm, closeEdges, card_eq_sum_ones, sum_filter, mul_sum]
+  exact sum_congr rfl fun e _ => by split_ifs <;> rfl
+
+lemma exotic_degree_close     (h : LowBUG G) (K : Gᶜ.ConnectedComponent) (hk : ¬ ∃ l, StarComponent Gᶜ l K)
+    (v : Fin n) (hv : v ∈ K.supp) : 2 * Gᶜ.degree v ≤ (closeEdges Gᶜ v).card := by
+  classical
+  have hsum : ∀ u ∈ Gᶜ.neighborFinset v,
+      4 ≤ ∑ w ∈ Gᶜ.neighborFinset u, (if Gᶜ.Adj v w then 1 else 2) := by
+    intro u hu
+    have hvu : Gᶜ.Adj v u := by simpa using hu
+    have huK := K.mem_supp_of_adj_mem_supp hv hvu
+    have hd := exotic_min_degree G h K hk u huK
+    by_cases htwo : Gᶜ.degree u = 2
+    · rw [sum_congr rfl fun w hw => if_neg fun hvw => exotic_no_degree_two_triangle G h K hk u v w
+        huK hvu.symm hvw (by simpa using hw : Gᶜ.Adj u w).symm htwo]
+      simp [htwo]
+    · have hvN : v ∈ Gᶜ.neighborFinset u := by simpa using hvu.symm
+      have hs := sum_erase_add (Gᶜ.neighborFinset u)
+        (fun w => if Gᶜ.Adj v w then 1 else 2) hvN
+      have hlo : ((Gᶜ.neighborFinset u).erase v).card ≤
+          ∑ w ∈ (Gᶜ.neighborFinset u).erase v, (if Gᶜ.Adj v w then 1 else 2) :=
+        card_eq_sum_ones _ ▸ sum_le_sum fun _ _ => by split_ifs <;> omega
+      have hcard := card_erase_add_one hvN
+      rw [card_neighborFinset_eq_degree] at hcard
+      simp only [SimpleGraph.irrefl, ite_false] at hs
       omega
-    have h2 := sum_deg_eq_twice_edgesIn H hW_closed
-    omega
-  have hcv_W : ∀ e ∈ edgesIn H W, closeVerts H e = W := by
-    intro e he
-    refine Finset.eq_of_subset_of_card_le (closeVerts_subset_of_closed H hW_closed he) ?_
-    refine Finset.card_le_card fun x hx => ?_
-    induction e using Sym2.ind with
-    | _ a b =>
-      rw [edgesIn, Finset.mem_filter] at he
-      have hab : H.Adj a b := mem_edgeFinset.mp he.1
-      have haW : a ∈ W := he.2 a (Sym2.mem_mk_left a b)
-      have hor : a = y ∨ a = z ∨ b = y ∨ b = z := by
-        simp only [W, Finset.mem_insert] at haW
-        rcases haW with h1 | h1 | haK
-        · exact Or.inl h1
-        · exact Or.inr (Or.inl h1)
-        · have hay : H.Adj y a := (mem_neighborFinset H y a).mp (Finset.mem_of_mem_erase haK)
-          have haz : a ≠ z := (Finset.mem_erase.mp haK).1
-          rcases hq_adj a (Or.inl hay) (H.ne_of_adj hay).symm haz b hab with h2 | h2
-          · exact Or.inr (Or.inr (Or.inl h2))
-          · exact Or.inr (Or.inr (Or.inr h2))
-      rw [mem_closeVerts_pair]
-      simp only [W, Finset.mem_insert] at hx
-      rcases hx with rfl | rfl | hxK
-      · rcases hor with rfl | rfl | rfl | rfl
-        · exact Or.inr hab
-        · exact Or.inl hyz
-        · exact Or.inl hab.symm
-        · exact Or.inr hyz
-      · rcases hor with rfl | rfl | rfl | rfl
-        · exact Or.inl hyz.symm
-        · exact Or.inr hab
-        · exact Or.inr hyz.symm
-        · exact Or.inl hab.symm
-      · have hyx : H.Adj y x := (mem_neighborFinset H y x).mp (Finset.mem_of_mem_erase hxK)
-        have hxz : x ≠ z := (Finset.mem_erase.mp hxK).1
-        have hzx : H.Adj z x := (hq_both x (Or.inl hyx) (H.ne_of_adj hyx).symm hxz).2
-        rcases hor with rfl | rfl | rfl | rfl
-        · exact Or.inl hyx.symm
-        · exact Or.inl hzx.symm
-        · exact Or.inr hyx.symm
-        · exact Or.inr hzx.symm
-  have hwW : w ∈ W := by simp [W, hwK]
-  have hce_w_eq : closeEdges H w = edgesIn H W := by
-    refine Finset.eq_of_subset_of_card_le (closeEdges_subset_edgesIn H hW_closed hwW) ?_
-    refine Finset.card_le_card fun e he => ?_
-    rw [mem_closeEdges]
-    exact ⟨(Finset.mem_filter.mp he).1, by rw [hcv_W e he]; exact hwW⟩
-  have hcoB_w : coB H w = ((2 * K.card + 1 : ℕ) : ℚ) / ((n : ℚ) - ((K.card + 2 : ℕ) : ℚ)) := by
-    rw [coB, hce_w_eq]
-    have ht : ∀ e ∈ edgesIn H W, edgeWeight H e = ((n : ℚ) - ((K.card + 2 : ℕ) : ℚ))⁻¹ := by
-      intro e he
-      rw [edgeWeight, hcv_W e he, hW_card]
-    rw [Finset.sum_congr rfl ht, Finset.sum_const, hEW_card, nsmul_eq_mul, div_eq_mul_inv]
-  have hk_lt_n : K.card + 2 < n := by
-    have hlt := hCloseLt s(y, z) ((mem_edgeFinset (G := H)).mpr hyz)
-    have heW : s(y, z) ∈ edgesIn H W := by
-      rw [edgesIn, Finset.mem_filter]
-      refine ⟨(mem_edgeFinset (G := H)).mpr hyz, fun u hu => ?_⟩
-      rw [Sym2.mem_iff] at hu
-      rcases hu with h | h <;> rw [h] <;> simp [W]
-    rw [hcv_W s(y, z) heW, hW_card] at hlt
-    exact hlt
-  exact ⟨W, K.card, hK_pos, hwW, hWU, hW_closed, hW_card, hEW_card, hcv_W, hcoB_w, hk_lt_n⟩
-
-/-- No vertex of degree 2 in `U` can lie in a triangle. -/
-private lemma no_deg2_triangle
-    (hEdge : H.edgeFinset.card < n)
-    (hCloseLt : ∀ e ∈ H.edgeFinset, (closeVerts H e).card < n)
-    (hCoB : ∀ x y, coB H x = coB H y)
-    {l : ℕ} (hl_pos : 1 ≤ l) (hl_lt : l + 1 < n)
-    (hcoB_l : ∀ z, coB H z = (l : ℚ) / ((n : ℚ) - (l + 1)))
-    {U : Finset (Fin n)}
-    (hU_mem : ∀ v, v ∈ U ↔ ¬ StarComponent H l (H.connectedComponentMk v))
-    (hU_closed : ∀ a ∈ U, ∀ b, H.Adj a b → b ∈ U)
-    (hU_deg : ∀ v ∈ U, 2 ≤ H.degree v)
-    {w y z : Fin n} (hw : w ∈ U) (hdeg2 : H.degree w = 2)
-    (hwy : H.Adj w y) (hwz : H.Adj w z) :
-    ¬ H.Adj y z := by
-  intro hyz
-  obtain ⟨W, k, hk_pos, hwW, hWU, hW_closed, hW_card, hEW_card, hcv_W, hcoB_w, hk_lt_n⟩ :=
-    deg2_triangle_component_structure H hCloseLt hCoB hU_closed hU_deg hw hdeg2 hwy hwz hyz
-  obtain ⟨hn_lb, hW_ege⟩ := excess_lower_bound_n H hEdge hU_mem hU_deg hWU hW_closed
-  have hW_ne : W.Nonempty := ⟨w, hwW⟩
-  have heq_rat : ((2 * k + 1 : ℕ) : ℚ) / ((n : ℚ) - ((k + 2 : ℕ) : ℚ)) =
-      (l : ℚ) / ((n : ℚ) - ((l : ℚ) + 1)) := by
-    rw [← hcoB_w, hcoB_l w]
-  have hd1 : (0 : ℚ) < (n : ℚ) - ((k + 2 : ℕ) : ℚ) := by
-    have : ((k + 2 : ℕ) : ℚ) < n := Nat.cast_lt.mpr hk_lt_n
-    linarith
-  have hd2 : (0 : ℚ) < (n : ℚ) - ((l : ℚ) + 1) := by
-    have : (l + 1 : ℚ) < n := by exact_mod_cast hl_lt
-    linarith
-  have hcross : ((2 * k + 1 : ℕ) : ℚ) * ((n : ℚ) - ((l : ℚ) + 1)) =
-      (l : ℚ) * ((n : ℚ) - ((k + 2 : ℕ) : ℚ)) :=
-    (div_eq_div_iff hd1.ne' hd2.ne').mp heq_rat
-  by_cases hk1 : k = 1
-  · subst hk1
-    rw [hW_card, hEW_card] at hn_lb
-    have hn_ge5 : 5 ≤ n := by omega
-    have hn_ge5q : (5 : ℚ) ≤ (n : ℚ) := by exact_mod_cast hn_ge5
-    have h3 : (3 - (l : ℚ)) * (n : ℚ) = 3 := by push_cast at hcross; linarith
-    rcases le_or_gt l 2 with hl2 | hl3
-    · have : (1 : ℚ) ≤ 3 - (l : ℚ) := by
-        have : (l : ℚ) ≤ 2 := by exact_mod_cast hl2
-        linarith
-      nlinarith
-    · have : 3 - (l : ℚ) ≤ 0 := by
-        have : (3 : ℚ) ≤ (l : ℚ) := by exact_mod_cast hl3
-        linarith
-      nlinarith
-  · have hk2 : 2 ≤ k := by omega
-    have hm_gt_l : l + 1 ≤ 2 * k + 1 := by
-      by_contra hle
-      push Not at hle
-      have h1 : (2 * k + 1 : ℚ) ≤ (l : ℚ) := by exact_mod_cast Nat.lt_succ_iff.mp hle
-      have h2 : (k + 2 : ℚ) < (2 * k + 1 : ℚ) := by
-        have : k + 2 < 2 * k + 1 := by omega
-        exact_mod_cast this
-      push_cast at hcross
-      nlinarith
-    have ht_lt_l1 : k + 2 < l + 1 := by
-      by_contra hge
-      push Not at hge
-      have h1 : (l + 1 : ℚ) ≤ (k + 2 : ℚ) := by exact_mod_cast hge
-      have h2 : (l : ℚ) < (2 * k + 1 : ℚ) := by
-        have : l < 2 * k + 1 := by omega
-        exact_mod_cast this
-      push_cast at hcross
-      nlinarith
-    have hsum_cv : ∑ e ∈ edgesIn H W, ((closeVerts H e).card : ℚ) =
-        ((2 * k + 1 : ℕ) : ℚ) * ((k + 2 : ℕ) : ℚ) := by
-      have ht : ∀ e ∈ edgesIn H W, ((closeVerts H e).card : ℚ) = ((k + 2 : ℕ) : ℚ) := by
-        intro e he; rw [hcv_W e he, hW_card]
-      rw [Finset.sum_congr rfl ht, Finset.sum_const, hEW_card, nsmul_eq_mul]
-    have hm_ge : ((l : ℚ) + 1) * (W.card : ℚ) ≤ ∑ e ∈ edgesIn H W, ((closeVerts H e).card : ℚ) := by
-      rw [hsum_cv, hW_card]
-      have h1 : ((l : ℚ) + 1) ≤ ((2 * k + 1 : ℕ) : ℚ) := by exact_mod_cast hm_gt_l
-      have h2 : (0 : ℚ) ≤ ((k + 2 : ℕ) : ℚ) := by positivity
-      nlinarith
-    have ht_lt : ∑ e ∈ edgesIn H W, ((closeVerts H e).card : ℚ) < ((l : ℚ) + 1) * ((edgesIn H W).card : ℚ) := by
-      rw [hsum_cv, hEW_card]
-      have h1 : ((k + 2 : ℕ) : ℚ) < ((l : ℚ) + 1) := by exact_mod_cast ht_lt_l1
-      have h2 : (0 : ℚ) < ((2 * k + 1 : ℕ) : ℚ) := by positivity
-      nlinarith
-    exact jensen_contradiction H hCloseLt hl_pos hl_lt hcoB_l hW_ne hW_closed hW_ege hn_lb hm_ge ht_lt
-
-/-- Lemma `lem-close-2deg`: every vertex `x ∈ U` satisfies `2 * deg(x) ≤ |closeEdges x|`. -/
-private lemma two_mul_deg_le_card_closeEdges
-    {U : Finset (Fin n)}
-    (hU_closed : ∀ a ∈ U, ∀ b, H.Adj a b → b ∈ U)
-    (hU_deg : ∀ v ∈ U, 2 ≤ H.degree v)
-    (hno_tri : ∀ w ∈ U, H.degree w = 2 → ∀ y z, H.Adj w y → H.Adj w z → ¬ H.Adj y z)
-    {x : Fin n} (hx : x ∈ U) :
-    2 * H.degree x ≤ (closeEdges H x).card := by
-  let N := H.neighborFinset x
-  let A : Finset (Sym2 (Fin n)) := N.image (fun w => s(x, w))
-  let B : Finset (Sym2 (Fin n)) := (closeEdges H x).filter (fun e => x ∉ e)
-  have hdisj : Disjoint A B := by
-    rw [Finset.disjoint_left]
-    intro e heA heB
-    rcases Finset.mem_image.mp heA with ⟨w, _, rfl⟩
-    exact (Finset.mem_filter.mp heB).2 (Sym2.mem_mk_left x w)
-  have hsub : A ∪ B ⊆ closeEdges H x := by
-    intro e he
-    rcases Finset.mem_union.mp he with heA | heB
-    · rcases Finset.mem_image.mp heA with ⟨w, hw, rfl⟩
-      have hxw := (mem_neighborFinset H x w).mp hw
-      exact (mem_closeEdges_pair H).mpr ⟨hxw, Or.inr hxw⟩
-    · exact (Finset.mem_filter.mp heB).1
-  have hA_card : A.card = H.degree x := by
-    have hinj : Set.InjOn (fun w => s(x, w)) (N : Set (Fin n)) := by
-      intro w₁ _ w₂ _ heq
-      rw [Sym2.eq_iff] at heq
-      rcases heq with ⟨_, h⟩ | ⟨rfl, rfl⟩
-      · exact h
-      · rfl
-    rw [Finset.card_image_of_injOn hinj, card_neighborFinset_eq_degree]
-  have hB_ge : 2 * N.card ≤ 2 * B.card := by
-    let wt : Fin n → Sym2 (Fin n) → ℕ := fun w e =>
-      if w ∈ e then (if (N.filter fun z => z ∈ e).card = 1 then 2 else 1) else 0
-    have hsum_e : ∀ e ∈ B, (∑ w ∈ N, wt w e) ≤ 2 := by
-      intro e _
-      have hcard_le2 : (N.filter fun z => z ∈ e).card ≤ 2 := by
-        induction e using Sym2.ind with
-        | _ a b =>
-          have hsub2 : N.filter (fun z => z ∈ s(a, b)) ⊆ {a, b} := by
-            intro z hz
-            simpa [Sym2.mem_iff] using (Finset.mem_filter.mp hz).2
-          exact (Finset.card_le_card hsub2).trans Finset.card_le_two
-      have h1 : (∑ w ∈ N, wt w e) =
-          (N.filter fun z => z ∈ e).card * (if (N.filter fun z => z ∈ e).card = 1 then 2 else 1) := by
-        simp only [wt]
-        rw [← Finset.sum_filter, Finset.sum_const, smul_eq_mul]
-      rw [h1]
-      split_ifs <;> omega
-    have hsum_w : ∀ w ∈ N, 2 ≤ ∑ e ∈ B, wt w e := by
-      intro w hw
-      have hxw : H.Adj x w := (mem_neighborFinset H x w).mp hw
-      have hwU : w ∈ U := hU_closed x hx w hxw
-      let Nw' := (H.neighborFinset w).erase x
-      have hsub_img : Nw'.image (fun z => s(w, z)) ⊆ B := by
-        intro e he
-        rcases Finset.mem_image.mp he with ⟨z, hz, rfl⟩
-        have hzx : z ≠ x := (Finset.mem_erase.mp hz).1
-        have hwz : H.Adj w z := (mem_neighborFinset H w z).mp (Finset.mem_of_mem_erase hz)
-        rw [Finset.mem_filter, mem_closeEdges_pair]
-        exact ⟨⟨hwz, Or.inl hxw⟩, by simp [Sym2.mem_iff, H.ne_of_adj hxw, hzx.symm]⟩
-      have hsum_ge : ∑ e ∈ Nw'.image (fun z => s(w, z)), wt w e ≤ ∑ e ∈ B, wt w e :=
-        Finset.sum_le_sum_of_subset hsub_img
-      have hinj : Set.InjOn (fun z => s(w, z)) (Nw' : Set (Fin n)) := by
-        intro z₁ _ z₂ _ heq
-        rw [Sym2.eq_iff] at heq
-        rcases heq with ⟨_, h⟩ | ⟨rfl, rfl⟩
-        · exact h
-        · rfl
-      rw [Finset.sum_image hinj] at hsum_ge
-      have hNw'_eq : Nw'.card + 1 = H.degree w := by
-        have hxNw : x ∈ H.neighborFinset w := (mem_neighborFinset H w x).mpr hxw.symm
-        have h1 := Finset.card_erase_add_one hxNw
-        rw [card_neighborFinset_eq_degree] at h1
-        exact h1
-      have hdw2 := hU_deg w hwU
-      by_cases h2 : 2 ≤ Nw'.card
-      · have hpt : ∀ z ∈ Nw', 1 ≤ wt w s(w, z) := by
-          intro z _
-          simp only [wt, Sym2.mem_mk_left, ↓reduceIte]
-          split_ifs <;> omega
-        have := Finset.sum_le_sum hpt
-        rw [Finset.sum_const, smul_eq_mul, mul_one] at this
-        omega
-      · have hNw'1 : Nw'.card = 1 := by omega
-        obtain ⟨z, hz_eq⟩ := Finset.card_eq_one.mp hNw'1
-        have hz_mem : z ∈ Nw' := hz_eq ▸ Finset.mem_singleton_self z
-        have hwz : H.Adj w z := (mem_neighborFinset H w z).mp (Finset.mem_of_mem_erase hz_mem)
-        have hdegw2 : H.degree w = 2 := by omega
-        have hz_not_N : z ∉ N := fun hzN =>
-          hno_tri w hwU hdegw2 x z hxw.symm hwz ((mem_neighborFinset H x z).mp hzN)
-        have hfilt1 : (N.filter fun u => u ∈ s(w, z)) = {w} := by
-          ext u
-          simp only [Finset.mem_filter, Sym2.mem_iff, Finset.mem_singleton]
-          constructor
-          · rintro ⟨huN, rfl | rfl⟩
-            · rfl
-            · exact absurd huN hz_not_N
-          · rintro rfl
-            exact ⟨hw, Or.inl rfl⟩
-        have hwt2 : wt w s(w, z) = 2 := by
-          simp only [wt, Sym2.mem_mk_left, ↓reduceIte]
-          rw [hfilt1]
-          simp
-        rw [hz_eq, Finset.sum_singleton, hwt2] at hsum_ge
-        exact hsum_ge
-    calc 2 * N.card = ∑ _w ∈ N, 2 := by rw [Finset.sum_const, smul_eq_mul, mul_comm]
-      _ ≤ ∑ w ∈ N, ∑ e ∈ B, wt w e := Finset.sum_le_sum hsum_w
-      _ = ∑ e ∈ B, ∑ w ∈ N, wt w e := Finset.sum_comm
-      _ ≤ ∑ _e ∈ B, 2 := Finset.sum_le_sum hsum_e
-      _ = 2 * B.card := by rw [Finset.sum_const, smul_eq_mul, mul_comm]
-  have h1 : A.card + B.card ≤ (closeEdges H x).card := by
-    rw [← Finset.card_union_of_disjoint hdisj]
-    exact Finset.card_le_card hsub
-  rw [hA_card] at h1
-  rw [card_neighborFinset_eq_degree] at hB_ge
+  have hh := sum_le_sum hsum
+  rw [close_incidence_double] at hh
+  simp only [sum_const, smul_eq_mul, card_neighborFinset_eq_degree] at hh
   omega
 
-/-- Every edge in `U` has at least 4 close vertices. -/
-private lemma four_le_card_closeVerts
-    {U : Finset (Fin n)}
-    (hU_deg : ∀ v ∈ U, 2 ≤ H.degree v)
-    (hno_tri : ∀ w ∈ U, H.degree w = 2 → ∀ y z, H.Adj w y → H.Adj w z → ¬ H.Adj y z)
-    {e : Sym2 (Fin n)} (he : e ∈ edgesIn H U) :
-    4 ≤ (closeVerts H e).card := by
-  induction e using Sym2.ind with
-  | _ u v =>
-    rw [edgesIn, Finset.mem_filter] at he
-    have huv : H.Adj u v := mem_edgeFinset.mp he.1
-    have huU : u ∈ U := he.2 u (Sym2.mem_mk_left u v)
-    have hvU : v ∈ U := he.2 v (Sym2.mem_mk_right u v)
-    rw [closeVerts_pair_eq_union]
-    have hu_in_Nv : u ∈ H.neighborFinset v := (mem_neighborFinset H v u).mpr huv.symm
-    have hu_not_Nu : u ∉ H.neighborFinset u :=
-      fun h => H.loopless.irrefl u ((mem_neighborFinset H u u).mp h)
-    have hv_in_Nu : v ∈ H.neighborFinset u := (mem_neighborFinset H u v).mpr huv
-    have hv_not_Nv : v ∉ H.neighborFinset v :=
-      fun h => H.loopless.irrefl v ((mem_neighborFinset H v v).mp h)
-    by_cases hdu3 : 3 ≤ H.degree u
-    · have hsub : insert u (H.neighborFinset u) ⊆ H.neighborFinset u ∪ H.neighborFinset v := by
-        intro x hx
-        rcases Finset.mem_insert.mp hx with rfl | hx'
-        · exact Finset.mem_union_right _ hu_in_Nv
-        · exact Finset.mem_union_left _ hx'
-      have hcard := Finset.card_le_card hsub
-      rw [Finset.card_insert_of_notMem hu_not_Nu, card_neighborFinset_eq_degree] at hcard
-      omega
-    · by_cases hdv3 : 3 ≤ H.degree v
-      · have hsub : insert v (H.neighborFinset v) ⊆ H.neighborFinset u ∪ H.neighborFinset v := by
-          intro x hx
-          rcases Finset.mem_insert.mp hx with rfl | hx'
-          · exact Finset.mem_union_left _ hv_in_Nu
-          · exact Finset.mem_union_right _ hx'
-        have hcard := Finset.card_le_card hsub
-        rw [Finset.card_insert_of_notMem hv_not_Nv, card_neighborFinset_eq_degree] at hcard
-        omega
-      · have hdu2 : H.degree u = 2 := by have := hU_deg u huU; omega
-        have hdv2 : H.degree v = 2 := by have := hU_deg v hvU; omega
-        have hdisj : Disjoint (H.neighborFinset u) (H.neighborFinset v) := by
-          rw [Finset.disjoint_left]
-          intro w hwu hwv
-          exact hno_tri u huU hdu2 v w huv ((mem_neighborFinset H u w).mp hwu)
-            ((mem_neighborFinset H v w).mp hwv)
-        rw [Finset.card_union_of_disjoint hdisj, card_neighborFinset_eq_degree,
-          card_neighborFinset_eq_degree, hdu2, hdv2]
-
-/-- Subcase B2 (`c = l + 1`, `d ≥ 3`): tight edge counting around `u` forces a degree-2 triangle
-or an edge with 3 endpoints. -/
-private lemma case_B2_contradiction
-    {U : Finset (Fin n)}
-    (hU_closed : ∀ a ∈ U, ∀ b, H.Adj a b → b ∈ U)
-    (hU_deg : ∀ v ∈ U, 2 ≤ H.degree v)
-    (hno_tri : ∀ w ∈ U, H.degree w = 2 → ∀ y z, H.Adj w y → H.Adj w z → ¬ H.Adj y z)
-    {u v : Fin n} (huU : u ∈ U) (huv : H.Adj u v)
-    {d : ℕ} (hd3 : 3 ≤ d) (hdu : H.degree u = d) (hdv : H.degree v = d)
-    (hcu_eq : (closeEdges H u).card = 2 * d)
-    (hdisj_uv : Disjoint (H.neighborFinset u) (H.neighborFinset v)) :
-    False := by
-  have huv_ne : u ≠ v := H.ne_of_adj huv
-  let E1 : Finset (Sym2 (Fin n)) := (H.neighborFinset u).image (fun w => s(u, w))
-  let E2 : Finset (Sym2 (Fin n)) := ((H.neighborFinset v).erase u).image (fun z => s(v, z))
-  have hE1_sub : E1 ⊆ closeEdges H u := by
-    intro e he
-    rcases Finset.mem_image.mp he with ⟨w, hw, rfl⟩
-    have huw := (mem_neighborFinset H u w).mp hw
-    exact (mem_closeEdges_pair H).mpr ⟨huw, Or.inr huw⟩
-  have hE2_sub : E2 ⊆ closeEdges H u := by
-    intro e he
-    rcases Finset.mem_image.mp he with ⟨z, hz, rfl⟩
-    have hvz := (mem_neighborFinset H v z).mp (Finset.mem_of_mem_erase hz)
-    exact (mem_closeEdges_pair H).mpr ⟨hvz, Or.inl huv⟩
-  have hE1_E2_disj : Disjoint E1 E2 := by
-    rw [Finset.disjoint_left]
-    intro e he1 he2
-    rcases Finset.mem_image.mp he1 with ⟨w, _, rfl⟩
-    rcases Finset.mem_image.mp he2 with ⟨z, hz, heq⟩
-    have hzu : z ≠ u := (Finset.mem_erase.mp hz).1
-    rw [Sym2.eq_iff] at heq
-    rcases heq with ⟨hvu, _⟩ | ⟨_, hzu'⟩
-    · exact huv_ne hvu.symm
-    · exact hzu hzu'
-  have hE1_card : E1.card = d := by
-    have hinj : Set.InjOn (fun w => s(u, w)) (H.neighborFinset u : Set (Fin n)) := by
-      intro a _ b _ heq; rw [Sym2.eq_iff] at heq
-      rcases heq with ⟨_, h⟩ | ⟨rfl, rfl⟩; exact h; rfl
-    rw [Finset.card_image_of_injOn hinj, card_neighborFinset_eq_degree, hdu]
-  have hE2_card : E2.card = d - 1 := by
-    have hinj : Set.InjOn (fun z => s(v, z)) (((H.neighborFinset v).erase u) : Set (Fin n)) := by
-      intro a _ b _ heq; rw [Sym2.eq_iff] at heq
-      rcases heq with ⟨_, h⟩ | ⟨rfl, rfl⟩; exact h; rfl
-    have huNv : u ∈ H.neighborFinset v := (mem_neighborFinset H v u).mpr huv.symm
-    rw [Finset.card_image_of_injOn hinj, Finset.card_erase_of_mem huNv,
-      card_neighborFinset_eq_degree, hdv]
-  let R : Finset (Sym2 (Fin n)) := closeEdges H u \ (E1 ∪ E2)
-  have hR_le1 : R.card ≤ 1 := by
-    have hsub : E1 ∪ E2 ⊆ closeEdges H u := Finset.union_subset hE1_sub hE2_sub
-    have h1 : R.card + (E1 ∪ E2).card = (closeEdges H u).card :=
-      Finset.card_sdiff_add_card_eq_card hsub
-    rw [Finset.card_union_of_disjoint hE1_E2_disj, hE1_card, hE2_card, hcu_eq] at h1
-    omega
-  let Nu' : Finset (Fin n) := (H.neighborFinset u).erase v
-  have hvNu : v ∈ H.neighborFinset u := (mem_neighborFinset H u v).mpr huv
-  have hNu'_card : Nu'.card = d - 1 := by
-    rw [Finset.card_erase_of_mem hvNu, card_neighborFinset_eq_degree, hdu]
-  have hNu'_edge_in_R : ∀ w ∈ Nu', ∃ z : Fin n, H.Adj w z ∧ z ≠ u ∧ s(w, z) ∈ R := by
-    intro w hw
-    have hwv : w ≠ v := (Finset.mem_erase.mp hw).1
-    have huw : H.Adj u w := (mem_neighborFinset H u w).mp (Finset.mem_of_mem_erase hw)
-    have hwU : w ∈ U := hU_closed u huU w huw
-    have hdw : 2 ≤ H.degree w := hU_deg w hwU
-    have hne_er : ((H.neighborFinset w).erase u).Nonempty := by
-      rw [Finset.nonempty_iff_ne_empty]
-      intro hemp
-      have huNw : u ∈ H.neighborFinset w := (mem_neighborFinset H w u).mpr huw.symm
-      have h1 := Finset.card_erase_add_one huNw
-      rw [hemp, Finset.card_empty, card_neighborFinset_eq_degree] at h1
-      omega
-    obtain ⟨z, hz⟩ := hne_er
-    have hzu : z ≠ u := (Finset.mem_erase.mp hz).1
-    have hwz : H.Adj w z := (mem_neighborFinset H w z).mp (Finset.mem_of_mem_erase hz)
-    have hzv : z ≠ v := by
-      intro hzv'
-      rw [hzv'] at hwz
-      exact Finset.disjoint_left.mp hdisj_uv ((mem_neighborFinset H u w).mpr huw)
-        ((mem_neighborFinset H v w).mpr hwz.symm)
-    refine ⟨z, hwz, hzu, Finset.mem_sdiff.mpr ⟨(mem_closeEdges_pair H).mpr ⟨hwz, Or.inl huw⟩, ?_⟩⟩
-    rw [Finset.mem_union]
-    push Not
-    constructor
-    · intro hE1
-      rcases Finset.mem_image.mp hE1 with ⟨a, _, heq⟩
-      rw [Sym2.eq_iff] at heq
-      rcases heq with ⟨huw', _⟩ | ⟨huz', _⟩
-      · exact H.ne_of_adj huw huw'
-      · exact hzu huz'.symm
-    · intro hE2
-      rcases Finset.mem_image.mp hE2 with ⟨a, _, heq⟩
-      rw [Sym2.eq_iff] at heq
-      rcases heq with ⟨hvw', _⟩ | ⟨hvz', _⟩
-      · exact hwv hvw'.symm
-      · exact hzv hvz'.symm
-  obtain ⟨w₀, hw₀⟩ := Finset.card_pos.mp (by omega : 0 < Nu'.card)
-  obtain ⟨z₀, _, _, heR⟩ := hNu'_edge_in_R w₀ hw₀
-  have hR1 : R.card = 1 := by
-    have := Finset.card_pos.mpr ⟨s(w₀, z₀), heR⟩
-    omega
-  obtain ⟨estar, hR_eq⟩ := Finset.card_eq_one.mp hR1
-  have hNu'_in_estar : ∀ w ∈ Nu', w ∈ estar := by
-    intro w hw
-    obtain ⟨z, _, _, hew⟩ := hNu'_edge_in_R w hw
-    rw [hR_eq, Finset.mem_singleton] at hew
-    rw [← hew]
-    exact Sym2.mem_mk_left w z
-  induction estar using Sym2.ind with
-  | _ a b =>
-    have hsub_ab : Nu' ⊆ {a, b} := by
-      intro w hw
-      simpa [Sym2.mem_iff] using hNu'_in_estar w hw
-    have hNu'_le2 : Nu'.card ≤ 2 := (Finset.card_le_card hsub_ab).trans Finset.card_le_two
-    have hNu'_eq2 : Nu'.card = 2 := by omega
-    have hab_ne : a ≠ b := by
-      intro hab
-      subst hab
-      have h1 : ({a, a} : Finset (Fin n)).card = 1 := by simp
-      have := (Finset.card_le_card hsub_ab).trans_eq h1
-      omega
-    have hNu'_eq_ab : Nu' = {a, b} :=
-      Finset.eq_of_subset_of_card_le hsub_ab (by rw [Finset.card_pair hab_ne, hNu'_eq2])
-    have haNu' : a ∈ Nu' := hNu'_eq_ab ▸ Finset.mem_insert_self a {b}
-    have hbNu' : b ∈ Nu' := hNu'_eq_ab ▸ Finset.mem_insert_of_mem (Finset.mem_singleton_self b)
-    have hua : H.Adj u a := (mem_neighborFinset H u a).mp (Finset.mem_of_mem_erase haNu')
-    have hub : H.Adj u b := (mem_neighborFinset H u b).mp (Finset.mem_of_mem_erase hbNu')
-    have haU : a ∈ U := hU_closed u huU a hua
-    have hNa_sub : H.neighborFinset a ⊆ {u, b} := by
-      intro r hr
-      have har : H.Adj a r := (mem_neighborFinset H a r).mp hr
-      simp only [Finset.mem_insert, Finset.mem_singleton]
-      by_cases hru : r = u
-      · exact Or.inl hru
-      · have hmem : s(a, r) ∈ closeEdges H u := (mem_closeEdges_pair H).mpr ⟨har, Or.inl hua⟩
-        have hnot1 : s(a, r) ∉ E1 := by
-          intro h1
-          rcases Finset.mem_image.mp h1 with ⟨w, _, heq⟩
-          rw [Sym2.eq_iff] at heq
-          rcases heq with ⟨h1', _⟩ | ⟨h2', _⟩
-          · exact H.ne_of_adj hua h1'
-          · exact hru h2'.symm
-        have hnot2 : s(a, r) ∉ E2 := by
-          intro h2
-          rcases Finset.mem_image.mp h2 with ⟨w, _, heq⟩
-          rw [Sym2.eq_iff] at heq
-          rcases heq with ⟨h1', _⟩ | ⟨h2', _⟩
-          · exact (Finset.mem_erase.mp haNu').1 h1'.symm
-          · exact Finset.disjoint_left.mp hdisj_uv ((mem_neighborFinset H u a).mpr hua)
-              ((mem_neighborFinset H v a).mpr (h2' ▸ har.symm))
-        have hmemR : s(a, r) ∈ R := Finset.mem_sdiff.mpr ⟨hmem, by simp [hnot1, hnot2]⟩
-        rw [hR_eq, Finset.mem_singleton, Sym2.eq_iff] at hmemR
-        rcases hmemR with ⟨_, rfl⟩ | ⟨h1', _⟩
-        · exact Or.inr rfl
-        · exact absurd h1' hab_ne
-    have hda_le2 : H.degree a ≤ 2 := by
-      rw [← card_neighborFinset_eq_degree]
-      exact (Finset.card_le_card hNa_sub).trans Finset.card_le_two
-    have hda2 : H.degree a = 2 := by have := hU_deg a haU; omega
-    have hub_ne : u ≠ b := H.ne_of_adj hub
-    have hNa_eq : H.neighborFinset a = {u, b} :=
-      Finset.eq_of_subset_of_card_le hNa_sub
-        (by rw [Finset.card_pair hub_ne, card_neighborFinset_eq_degree, hda2])
-    have hab_adj : H.Adj a b := (mem_neighborFinset H a b).mp
-      (hNa_eq ▸ Finset.mem_insert_of_mem (Finset.mem_singleton_self b))
-    exact hno_tri a haU hda2 u b hua.symm hab_adj hub
-
-/-- Final contradiction for Case B: an edge `e₀ = s(u, v)` with `|closeVerts e₀| ≥ l + 1` cannot exist. -/
-private lemma case_B_contradiction
-    (hEdge : H.edgeFinset.card < n)
-    (hCloseLt : ∀ e ∈ H.edgeFinset, (closeVerts H e).card < n)
-    (hCoB : ∀ x y, coB H x = coB H y)
-    {l : ℕ} (hl_pos : 1 ≤ l) (hl_lt : l + 1 < n)
-    (hcoB_l : ∀ z, coB H z = (l : ℚ) / ((n : ℚ) - (l + 1)))
-    {U : Finset (Fin n)} (hU_ne : U.Nonempty)
-    (hU_mem : ∀ v, v ∈ U ↔ ¬ StarComponent H l (H.connectedComponentMk v))
-    (hU_closed : ∀ a ∈ U, ∀ b, H.Adj a b → b ∈ U)
-    (hU_deg : ∀ v ∈ U, 2 ≤ H.degree v)
-    (hn_lb : ((edgesIn H U).card - U.card + 1) * (l + 1) + U.card ≤ n)
-    (hU_ege : U.card ≤ (edgesIn H U).card)
-    {e₀ : Sym2 (Fin n)} (he₀ : e₀ ∈ edgesIn H U) (he₀_ge : l + 1 ≤ (closeVerts H e₀).card) :
-    False := by
-  have hno_tri : ∀ w ∈ U, H.degree w = 2 → ∀ y z, H.Adj w y → H.Adj w z → ¬ H.Adj y z :=
-    fun w hw hdeg2 y z hwy hwz =>
-      no_deg2_triangle H hEdge hCloseLt hCoB hl_pos hl_lt hcoB_l hU_mem hU_closed hU_deg hw hdeg2 hwy hwz
-  have h2deg : ∀ x ∈ U, 2 * H.degree x ≤ (closeEdges H x).card :=
-    fun x hx => two_mul_deg_le_card_closeEdges H hU_closed hU_deg hno_tri hx
-  have h4cv : ∀ e ∈ edgesIn H U, 4 ≤ (closeVerts H e).card :=
-    fun e he => four_le_card_closeVerts H hU_deg hno_tri he
-  induction e₀ using Sym2.ind with
-  | _ u v =>
-    rw [edgesIn, Finset.mem_filter] at he₀
-    have huv : H.Adj u v := mem_edgeFinset.mp he₀.1
-    have huU : u ∈ U := he₀.2 u (Sym2.mem_mk_left u v)
-    have hvU : v ∈ U := he₀.2 v (Sym2.mem_mk_right u v)
-    have huv_ne : u ≠ v := H.ne_of_adj huv
-    have hdeg_uv : l + 1 ≤ H.degree u + H.degree v :=
-      he₀_ge.trans (card_closeVerts_le_add_deg H)
-    have hU_ge_l1 : l + 1 ≤ U.card :=
-      he₀_ge.trans (Finset.card_le_card (closeVerts_subset_of_closed H hU_closed (Finset.mem_filter.mpr he₀)))
-    have h2n_ge : (l + 1) * (l + 1) ≤ 2 * n := by
-      have hsum_deg := sum_deg_eq_twice_edgesIn H hU_closed
-      have hpair_sub : ({u, v} : Finset (Fin n)) ⊆ U := by
-        intro x hx; simp only [Finset.mem_insert, Finset.mem_singleton] at hx
-        rcases hx with rfl | rfl <;> assumption
-      have hsum_ex : (H.degree u - 2) + (H.degree v - 2) ≤ ∑ x ∈ U, (H.degree x - 2) := by
-        have h1 := Finset.sum_le_sum_of_subset (f := fun x => H.degree x - 2) hpair_sub
-        rw [Finset.sum_pair huv_ne] at h1
-        exact h1
-      have hsum_ex_eq : ∑ x ∈ U, (H.degree x - 2) = 2 * ((edgesIn H U).card - U.card) := by
-        have hadd : ∑ x ∈ U, (H.degree x - 2) + 2 * U.card = ∑ x ∈ U, H.degree x := by
-          calc ∑ x ∈ U, (H.degree x - 2) + 2 * U.card
-              = ∑ x ∈ U, (H.degree x - 2) + ∑ _x ∈ U, 2 := by rw [Finset.sum_const, smul_eq_mul, mul_comm]
-            _ = ∑ x ∈ U, (H.degree x - 2 + 2) := (Finset.sum_add_distrib).symm
-            _ = ∑ x ∈ U, H.degree x := Finset.sum_congr rfl fun x hx => Nat.sub_add_cancel (hU_deg x hx)
-        omega
-      have hdu2 := hU_deg u huU
-      have hdv2 := hU_deg v hvU
-      have h2ex_ge : l - 1 ≤ 2 * ((edgesIn H U).card - U.card + 1) := by omega
-      have hmul1 : (l - 1) * (l + 1) ≤ 2 * ((edgesIn H U).card - U.card + 1) * (l + 1) :=
-        Nat.mul_le_mul_right (l + 1) h2ex_ge
-      have hmul_assoc : 2 * ((edgesIn H U).card - U.card + 1) * (l + 1) =
-          2 * (((edgesIn H U).card - U.card + 1) * (l + 1)) := by ring
-      have hmul2 : (l - 1) * (l + 1) + 2 * (l + 1) = (l + 1) * (l + 1) := by
-        have : l - 1 + 2 = l + 1 := by omega
-        calc (l - 1) * (l + 1) + 2 * (l + 1) = (l - 1 + 2) * (l + 1) := (Nat.add_mul _ _ _).symm
-          _ = (l + 1) * (l + 1) := by rw [this]
-      omega
-    obtain ⟨xstar, hxstar_mem, hxstar_max⟩ :=
-      Finset.exists_max_image U (fun x => (closeEdges H x).card) hU_ne
-    set c : ℕ := (closeEdges H xstar).card
-    have hc_ge : l + 1 ≤ c := by
-      have hcu : (closeEdges H u).card ≤ c := hxstar_max u huU
-      have hcv : (closeEdges H v).card ≤ c := hxstar_max v hvU
-      have h2u := h2deg u huU
-      have h2v := h2deg v hvU
-      omega
-    have h4_lt_n : 4 < n := by
-      have hcv4 := h4cv s(u, v) (Finset.mem_filter.mpr he₀)
-      have hlt := hCloseLt s(u, v) he₀.1
-      omega
-    have hcl_ineq : (n : ℚ) * ((c : ℚ) - (l : ℚ)) ≤ (c : ℚ) * ((l : ℚ) + 1) - 4 * (l : ℚ) := by
-      have hcoB_lb : (c : ℚ) / ((n : ℚ) - 4) ≤ coB H xstar := by
-        rw [coB]
-        have hpt : ∀ e ∈ closeEdges H xstar, ((n : ℚ) - 4)⁻¹ ≤ edgeWeight H e := by
-          intro e he
-          have heU := closeEdges_subset_edgesIn H hU_closed hxstar_mem he
-          have h4e : (4 : ℚ) ≤ ((closeVerts H e).card : ℚ) := by exact_mod_cast h4cv e heU
-          have hpos : 0 < (n : ℚ) - ((closeVerts H e).card : ℚ) := by
-            have : ((closeVerts H e).card : ℚ) < n := by
-              exact_mod_cast hCloseLt e ((mem_closeEdges H).mp he).1
-            linarith
-          rw [edgeWeight]
-          exact inv_anti₀ hpos (by linarith)
-        calc (c : ℚ) / ((n : ℚ) - 4)
-            = (c : ℚ) * ((n : ℚ) - 4)⁻¹ := by rw [div_eq_mul_inv]
-          _ = ∑ _e ∈ closeEdges H xstar, ((n : ℚ) - 4)⁻¹ := by rw [Finset.sum_const, nsmul_eq_mul]
-          _ ≤ ∑ e ∈ closeEdges H xstar, edgeWeight H e := Finset.sum_le_sum hpt
-      rw [hcoB_l xstar] at hcoB_lb
-      have h1 : (0 : ℚ) < (n : ℚ) - 4 := by
-        have h4q : (4 : ℚ) < n := by exact_mod_cast h4_lt_n
-        linarith
-      have h2 : (0 : ℚ) < (n : ℚ) - ((l : ℚ) + 1) := by
-        have hlq : (l + 1 : ℚ) < n := by exact_mod_cast hl_lt
-        linarith
-      have hcross := (div_le_div_iff₀ h1 h2).mp hcoB_lb
-      linarith
-    by_cases hc2 : l + 2 ≤ c
-    · have hc2q : (l : ℚ) + 2 ≤ (c : ℚ) := by exact_mod_cast hc2
-      have h2nq : ((l : ℚ) + 1) * ((l : ℚ) + 1) ≤ 2 * (n : ℚ) := by exact_mod_cast h2n_ge
-      have hl1q : (1 : ℚ) ≤ (l : ℚ) := by exact_mod_cast hl_pos
-      have hn_gt_l1 : (l : ℚ) + 1 < (n : ℚ) := by exact_mod_cast hl_lt
-      by_cases hl3 : l ≤ 3
-      · have hl3q : (l : ℚ) ≤ 3 := by exact_mod_cast hl3
-        nlinarith
-      · have hl4q : (4 : ℚ) ≤ (l : ℚ) := by
-          have : 4 ≤ l := by omega
-          exact_mod_cast this
-        nlinarith
-    · have hc_eq : c = l + 1 := by omega
-      have hcu_le : (closeEdges H u).card ≤ l + 1 := hc_eq ▸ hxstar_max u huU
-      have hcv_le : (closeEdges H v).card ≤ l + 1 := hc_eq ▸ hxstar_max v hvU
-      have h2u := h2deg u huU
-      have h2v := h2deg v hvU
-      set d : ℕ := H.degree u
-      have hdv_eq : H.degree v = d := by omega
-      have hl_eq : l + 1 = 2 * d := by omega
-      have hcu_eq : (closeEdges H u).card = 2 * d := by omega
-      have hdu2 : 2 ≤ d := hU_deg u huU
-      by_cases hd2 : d = 2
-      · have hl3 : l = 3 := by omega
-        have hc4 : c = 4 := by omega
-        rw [hl3, hc4] at hcl_ineq
-        have : (4 : ℚ) < (n : ℚ) := by exact_mod_cast h4_lt_n
-        push_cast at hcl_ineq
-        linarith
-      · have hd3 : 3 ≤ d := by omega
-        have hdisj_uv : Disjoint (H.neighborFinset u) (H.neighborFinset v) := by
-          have hcv_card : (H.neighborFinset u ∪ H.neighborFinset v).card = 2 * d := by
-            rw [← closeVerts_pair_eq_union]
-            have hle := card_closeVerts_le_add_deg H (v := u) (w := v)
-            omega
-          have hiu := Finset.card_union_add_card_inter (H.neighborFinset u) (H.neighborFinset v)
-          rw [hcv_card, card_neighborFinset_eq_degree, card_neighborFinset_eq_degree, hdv_eq] at hiu
-          exact Finset.disjoint_iff_inter_eq_empty.mpr (Finset.card_eq_zero.mp (by omega))
-        exact case_B2_contradiction H hU_closed hU_deg hno_tri huU huv hd3 rfl hdv_eq hcu_eq hdisj_uv
-
-/-- Main coBUG theorem: any `H` satisfying the coBUG hypotheses is an `EqualStarUnion`. -/
-private lemma equalStarUnion_of_coBUG
-    (hEdge : H.edgeFinset.card < n)
-    (hCloseLt : ∀ e ∈ H.edgeFinset, (closeVerts H e).card < n)
-    (hCoB : ∀ x y, coB H x = coB H y) :
-    EqualStarUnion H := by
+lemma exotic_pole_four     (h : LowBUG G) (K : Gᶜ.ConnectedComponent) (hk : ¬ ∃ l, StarComponent Gᶜ l K)
+    {a b : Fin n} (ha : a ∈ K.supp) (hab : Gᶜ.Adj a b) : 4 ≤ pole Gᶜ a b := by
   classical
-  obtain ⟨x₀, hdeg_x₀⟩ := exists_deg_le_one H hEdge
-  by_cases hdeg0 : H.degree x₀ = 0
-  · exact equalStarUnion_of_exists_deg_zero H hCloseLt hCoB hdeg0
-  · have hdeg1 : H.degree x₀ = 1 := by omega
-    obtain ⟨c₀, _, hl_pos, _, hl_lt, hcoB_l⟩ := star_of_deg_one H hCloseLt hCoB hdeg1
-    set l := H.degree c₀
-    by_cases hall : ∀ K : H.ConnectedComponent, StarComponent H l K
-    · exact ⟨l, hall⟩
-    · exfalso
-      let U : Finset (Fin n) := Finset.univ.filter fun v => ¬ StarComponent H l (H.connectedComponentMk v)
-      have hU_mem : ∀ v, v ∈ U ↔ ¬ StarComponent H l (H.connectedComponentMk v) := by
-        intro v; simp [U]
-      have hU_ne : U.Nonempty := by
-        push Not at hall
-        obtain ⟨K, hK⟩ := hall
-        obtain ⟨v, rfl⟩ := K.exists_rep
-        exact ⟨v, (hU_mem v).mpr hK⟩
-      have hU_closed : ∀ a ∈ U, ∀ b, H.Adj a b → b ∈ U := by
-        intro a ha b hab
-        rw [hU_mem] at ha ⊢
-        have hcomp : H.connectedComponentMk a = H.connectedComponentMk b :=
-          ConnectedComponent.eq.mpr hab.reachable
-        rwa [← hcomp]
-      have hU_deg : ∀ v ∈ U, 2 ≤ H.degree v := by
-        intro v hv
-        by_contra hlt
-        push Not at hlt
-        by_cases h0 : H.degree v = 0
-        · have hcoB_pos : 0 < coB H v := by
-            rw [hcoB_l v]
-            have h1 : (0 : ℚ) < (l : ℚ) := by exact_mod_cast hl_pos
-            have h2 : (0 : ℚ) < (n : ℚ) - ((l : ℚ) + 1) := by
-              have : (l + 1 : ℚ) < n := by exact_mod_cast hl_lt
-              linarith
-            exact div_pos h1 h2
-          have hce0 : closeEdges H v = ∅ := by
-            rw [Finset.eq_empty_iff_forall_notMem]
-            intro e he
-            rw [mem_closeEdges, closeVerts, Finset.mem_filter] at he
-            rcases he.2.2 with ⟨u, _, hvu⟩
-            have hpos : 0 < H.degree v := by
-              rw [← card_neighborFinset_eq_degree]
-              exact Finset.card_pos.mpr ⟨u, (mem_neighborFinset H v u).mpr hvu⟩
-            omega
-          rw [coB, hce0, Finset.sum_empty] at hcoB_pos
-          exact hcoB_pos.false
-        · have h1 : H.degree v = 1 := by omega
-          exact (hU_mem v).mp hv (starComponent_eq_l_of_deg_one H hCloseLt hCoB hl_lt hcoB_l h1)
-      obtain ⟨hn_lb, hU_ege⟩ := excess_lower_bound_n H hEdge hU_mem hU_deg (Finset.Subset.refl U) hU_closed
-      obtain ⟨e₀, he₀, he₀_ge⟩ :=
-        exists_large_closeVerts_edge H hCloseLt hl_pos hl_lt hcoB_l hU_ne hU_closed hU_ege hn_lb
-      exact case_B_contradiction H hEdge hCloseLt hCoB hl_pos hl_lt hcoB_l hU_ne hU_mem hU_closed
-        hU_deg hn_lb hU_ege he₀ he₀_ge
+  have hb := K.mem_supp_of_adj_mem_supp ha hab
+  have hda := exotic_min_degree G h K hk a ha
+  have hdb := exotic_min_degree G h K hk b hb
+  have hsub : Gᶜ.neighborFinset a ⊆ closeVertices Gᶜ a b := by
+    intro z hz
+    exact mem_filter.mpr ⟨mem_univ _, Or.inl (by simpa using ((Gᶜ.mem_neighborFinset a z).mp hz).symm)⟩
+  have haC : a ∈ closeVertices Gᶜ a b :=
+    mem_filter.mpr ⟨mem_univ _, Or.inr hab⟩
+  have haN : a ∉ Gᶜ.neighborFinset a := by simp
+  have hbound : Gᶜ.degree a + 1 ≤ pole Gᶜ a b := by
+    have hh := card_le_card (insert_subset haC hsub)
+    simpa [card_insert_of_notMem haN, card_neighborFinset_eq_degree, pole] using hh
+  by_contra hh
+  have htwo : Gᶜ.degree a = 2 := by omega
+  obtain ⟨c, hc, hcb⟩ := exists_mem_ne (by change 1 < Gᶜ.degree a; omega) b
+  have hac : Gᶜ.Adj a c := by simpa using hc
+  obtain ⟨d, hd, hda'⟩ := exists_mem_ne (by change 1 < Gᶜ.degree b; omega) a
+  have hbd : Gᶜ.Adj b d := by simpa using hd
+  have hcd : c ≠ d := by
+    intro he
+    subst d
+    exact exotic_no_degree_two_triangle G h K hk a b c ha hab hbd hac.symm htwo
+  have hset : ({a,b,c,d} : Finset (Fin n)) ⊆ closeVertices Gᶜ a b := by
+    intro z hz
+    simp only [mem_insert, mem_singleton] at hz
+    rcases hz with rfl | rfl | rfl | rfl
+    · exact haC
+    · exact mem_filter.mpr ⟨mem_univ _, Or.inl hab.symm⟩
+    · exact mem_filter.mpr ⟨mem_univ _, Or.inl hac.symm⟩
+    · exact mem_filter.mpr ⟨mem_univ _, Or.inr hbd.symm⟩
+  have hcard := card_le_card hset
+  have hfour : ({a,b,c,d} : Finset (Fin n)).card = 4 := by
+    simp [hab.ne, hac.ne, hbd.ne, hda'.symm, hcb.symm, hcd]
+  rw [hfour] at hcard
+  exact hh hcard
 
-end CoBUGStructure
+lemma closeEdges_subset_component     (K : F.ConnectedComponent) {v : Fin n} (hv : v ∈ K.supp) :
+    closeEdges F v ⊆ componentEdges F K := by
+  intro e he
+  obtain ⟨he, hc⟩ := mem_filter.mp he
+  exact mem_filter.mpr ⟨he, (close_component_iff F K (mem_filter.mp he).2.2 hc).mp hv⟩
 
-end OMA.P_arxiv_2401_00347
+lemma pole_le_degree_sum  (a b : Fin n) :
+    pole F a b ≤ F.degree a + F.degree b := by
+  rw [pole, show closeVertices F a b = F.neighborFinset a ∪ F.neighborFinset b by
+    ext v; simp [closeVertices, close, F.adj_comm]]
+  exact card_union_le _ _
+
+lemma edge_degree_excess_bound     (h : LowBUG G) (K : Gᶜ.ConnectedComponent) (hk : ¬ ∃ l, StarComponent Gᶜ l K)
+    {a b : Fin n} (ha : a ∈ K.supp) (hab : Gᶜ.Adj a b) :
+    Gᶜ.degree a + Gᶜ.degree b ≤
+      2 * ((componentEdges Gᶜ K).card - K.supp.ncard) + 4 := by
+  classical
+  let V := K.supp.toFinset
+  have ha' : a ∈ V := Set.mem_toFinset.mpr ha
+  have hb : b ∈ K.supp := K.mem_supp_of_adj_mem_supp ha hab
+  have hb' : b ∈ V.erase a := mem_erase.mpr ⟨hab.ne.symm, Set.mem_toFinset.mpr hb⟩
+  have hh := sum_le_sum (s := (V.erase a).erase b) fun v hv =>
+    exotic_min_degree G h K hk v (by simpa [V] using mem_of_mem_erase (mem_of_mem_erase hv))
+  have hs1 := sum_erase_add V (fun v => Gᶜ.degree v) ha'
+  have hs2 := sum_erase_add (V.erase a) (fun v => Gᶜ.degree v) hb'
+  have hc1 := card_erase_add_one ha'
+  have hc2 := card_erase_add_one hb'
+  have hs : (∑ v ∈ V, Gᶜ.degree v) = 2 * (componentEdges Gᶜ K).card :=
+    component_degree_sum Gᶜ K
+  have hc : V.card = K.supp.ncard := (Set.ncard_eq_toFinset_card' _).symm
+  have hm := nonstar_component_edges_ge_vertices G h K hk
+  simp only [sum_const, smul_eq_mul] at hh
+  omega
+
+lemma adjacent_close_pair     {v u : Fin n} (hvu : F.Adj v u) :
+    ∃ e ∈ closeEdges F v,
+      (e.1 = v ∧ e.2 = u) ∨ (e.1 = u ∧ e.2 = v) := by
+  rcases lt_or_gt_of_ne hvu.ne with hh | hh
+  · refine ⟨(v,u), ?_, Or.inl ⟨rfl,rfl⟩⟩
+    exact mem_filter.mpr ⟨mem_filter.mpr ⟨mem_univ _, hh, hvu⟩, Or.inr hvu⟩
+  · refine ⟨(u,v), ?_, Or.inr ⟨rfl,rfl⟩⟩
+    exact mem_filter.mpr ⟨mem_filter.mpr ⟨mem_univ _, hh, hvu.symm⟩, Or.inl hvu⟩
+
+/-- The degree/excess and maximum-closeness bounds cannot both hold
+when a vertex has too few close edges and the maximum exceeds ell+1. -/
+theorem small_vertex_bounds_impossible
+    (ell e t n : ℚ) (hl : 4 ≤ ell) (ht : 1 ≤ t)
+    (he : ell - 3 ≤ 2 * e)
+    (hlo : (e + 1) * (ell + 1) + t ≤ n)
+    (hhi : 2 * n ≤ ell * ell - ell + 2) : False := by
+  have hp := mul_le_mul_of_nonneg_right he (show 0 ≤ ell + 1 by linarith)
+  nlinarith
+
+/-- A finite rational remainder identity proving convexity without analysis. -/
+theorem reciprocal_variance_identity
+    (n x mu : ℚ) (hx : n - x ≠ 0) (hm : n - mu ≠ 0) :
+    x / (n - x) - mu / (n - mu) - n / (n - mu)^2 * (x - mu) =
+      n * (x - mu)^2 / ((n - x) * (n - mu)^2) := by
+  field_simp
+  ring
+
+/-- The average-closeness inequality contradicts the global excess bound. -/
+theorem average_bounds_impossible
+    (ell e t n m C : ℚ)
+    (hl : 4 ≤ ell) (he : 0 ≤ e) (hm : 0 < m)
+    (hcount : m = t + e)
+    (hC : ell + 1 ≤ C) (hCm : C ≤ m)
+    (hlo : t + (ell + 1) * e < n)
+    (hmaster : (C - ell) * n ≤ C * (1 + ell * e / m)) : False := by
+  have hCpos : 0 < C := by linarith
+  have hbound : C ≤ m * (C - ell) := by
+    nlinarith [mul_nonneg (show 0 ≤ m - 1 by linarith) (show 0 ≤ C - ell - 1 by linarith)]
+  have hnpos : 0 < n := by nlinarith [mul_nonneg (show 0 ≤ ell by linarith) he]
+  have hmul := mul_le_mul_of_nonneg_left hmaster (le_of_lt hm)
+  have heq : m * (C * (1 + ell * e / m)) = C * (m + ell * e) := by
+    field_simp
+  rw [heq] at hmul
+  have hmulC := mul_le_mul_of_nonneg_right hbound hnpos.le
+  have hstrict : C * (m + ell * e) < C * n := mul_lt_mul_of_pos_left (by nlinarith) hCpos
+  nlinarith
+
+theorem finite_inverse_jensen
+    {ι : Type*} (s : Finset ι) (p : ι → ℚ) (n mu : ℚ)
+    (hn : 0 ≤ n) (hm : mu < n) (hp : ∀ i ∈ s, p i < n)
+    (hcenter : ∑ i ∈ s, (p i - mu) = 0) :
+    (s.card : ℚ) * (mu / (n - mu)) ≤ ∑ i ∈ s, p i / (n - p i) := by
+  have hpoint : ∀ i ∈ s,
+      mu / (n - mu) + n / (n - mu)^2 * (p i - mu) ≤ p i / (n - p i) := fun i hi => by
+    have hx : 0 < n - p i := sub_pos.mpr (hp i hi)
+    have := reciprocal_variance_identity n (p i) mu hx.ne' (sub_pos.mpr hm).ne'
+    have : 0 ≤ n * (p i - mu)^2 / ((n - p i) * (n - mu)^2) := by positivity
+    linarith
+  simpa only [sum_add_distrib, ← mul_sum, hcenter, mul_zero, add_zero, sum_const,
+    nsmul_eq_mul] using sum_le_sum hpoint
+
+theorem reciprocal_equality_forces_poles
+    {ι : Type*} (s : Finset ι) (p : ι → ℚ) (n ell : ℚ)
+    (hden : 0 < n - ell - 1)
+    (hp : ∀ i ∈ s, p i ≤ ell + 1)
+    (hcard : (s.card : ℚ) ≤ ell)
+    (hsum : ∑ i ∈ s, 1 / (n - p i) = ell / (n - ell - 1)) :
+    ∀ i ∈ s, p i = ell + 1 := by
+  have hpoint : ∀ i ∈ s, 1 / (n - p i) ≤ 1 / (n - ell - 1) := fun i hi =>
+    one_div_le_one_div_of_le hden (by linarith [hp i hi])
+  have hb : 0 ≤ 1 / (n - ell - 1) := by positivity
+  have hs : (∑ i ∈ s, (1 / (n - ell - 1) - 1 / (n - p i))) ≤ 0 := by
+    rw [sum_sub_distrib, sum_const, nsmul_eq_mul, hsum]
+    have hmul := mul_le_mul_of_nonneg_right hcard hb
+    simpa only [div_eq_mul_inv, one_mul] using sub_nonpos.mpr hmul
+  intro i hi
+  have hsingle := single_le_sum
+    (fun j hj => sub_nonneg.mpr (hpoint j hj)) hi
+  have heq : 1 / (n - ell - 1) = 1 / (n - p i) := by
+    linarith [hpoint i hi]
+  have hpi : n - p i ≠ 0 := ne_of_gt (by linarith [hp i hi])
+  have hne := hden.ne'
+  field_simp at heq
+  linarith
+
+lemma finite_reciprocal_upper
+    {ι : Type*} (s : Finset ι) (p : ι → ℕ) (n : ℚ) (K : ℕ)
+    (hden : 0 < n - K) (hp : ∀ i ∈ s, p i ≤ K) :
+    (∑ i ∈ s, 1 / (n - (p i : ℚ))) ≤ (s.card : ℚ) / (n - K) := by
+  calc
+    (∑ i ∈ s, 1 / (n - (p i : ℚ))) ≤ ∑ _i ∈ s, 1 / (n - K) := sum_le_sum fun i hi =>
+      one_div_le_one_div_of_le hden (by linarith [(by exact_mod_cast hp i hi : (p i : ℚ) ≤ K)])
+    _ = (s.card : ℚ) / (n - K) := by simp [div_eq_mul_inv]
+
+theorem low_closeness_impossible
+    {ι : Type*} (s : Finset ι) (p : ι → ℕ)
+    (ell cap D degree : ℕ) (e t n : ℚ)
+    (hl : 4 ≤ ell) (ht : 1 ≤ t)
+    (hcap : ell < cap) (hDelta : 2 * D ≤ cap)
+    (hden : 0 < n - ell - 1)
+    (hsmall : s.card ≤ ell) (hdegree : 2 * degree ≤ s.card)
+    (hp : ∀ i ∈ s, p i ≤ 2 * D)
+    (hpexcess : ∀ i ∈ s, (p i : ℚ) - 4 ≤ 2 * e)
+    (hincident : ∃ i ∈ s, p i ≤ degree + D)
+    (hlo : (e + 1) * ((ell : ℚ) + 1) + t ≤ n)
+    (hhi : ((cap : ℚ) - ell) * n ≤ cap * ((ell : ℚ) + 1) - 4 * ell)
+    (hsum : ∑ i ∈ s, 1 / (n - (p i : ℚ)) =
+      (ell : ℚ) / (n - ell - 1)) : False := by
+  have hlarge : ∃ i ∈ s, ell + 1 ≤ p i := by
+    by_contra hnot
+    push Not at hnot
+    have hupper := finite_reciprocal_upper s p n ell (by linarith) fun i hi => by
+      have := hnot i hi; omega
+    have hcard : (s.card : ℚ) ≤ ell := by exact_mod_cast hsmall
+    have hdiv : (s.card : ℚ) / (n - ell) ≤ (ell : ℚ) / (n - ell) :=
+      div_le_div_of_nonneg_right hcard (by linarith)
+    have hrec := one_div_lt_one_div_of_lt hden
+      (show n - ell - 1 < n - ell by linarith)
+    have helpos : (0 : ℚ) < ell := by exact_mod_cast (show 0 < ell by omega)
+    have hstrict := mul_lt_mul_of_pos_left hrec helpos
+    simp only [div_eq_mul_inv, one_mul] at hupper hdiv hsum hstrict
+    linarith
+  obtain ⟨i, hi, hip⟩ := hlarge
+  have hex : (ell : ℚ) - 3 ≤ 2 * e := by
+    have hh : (ell : ℚ) + 1 ≤ p i := by exact_mod_cast hip
+    linarith [hpexcess i hi]
+  have hc_eq : cap = ell + 1 := by
+    by_contra hcnot
+    have hc2q : (ell : ℚ) + 2 ≤ cap := by exact_mod_cast (by omega : ell + 2 ≤ cap)
+    have hnhi : 2 * n ≤ (ell : ℚ) * ell - ell + 2 := by
+      nlinarith [mul_le_mul_of_nonneg_right (show (2 : ℚ) ≤ (cap : ℚ) - ell by linarith) hden.le]
+    exact small_vertex_bounds_impossible ell e t n (by exact_mod_cast hl) ht hex hlo hnhi
+  have hpcap : ∀ i ∈ s, (p i : ℚ) ≤ (ell : ℚ) + 1 := fun i hi => by
+    exact_mod_cast (by have := hp i hi; omega : p i ≤ ell + 1)
+  have hequality := reciprocal_equality_forces_poles s (fun i => (p i : ℚ)) n ell
+    hden hpcap (by exact_mod_cast hsmall) hsum
+  obtain ⟨j, hj, hjp⟩ := hincident
+  have hj_eq : p j = ell + 1 := by exact_mod_cast hequality j hj
+  omega
+
+lemma exotic_co_value     (h : LowBUG G) (l : ℕ) (hs : ∃ J, StarComponent Gᶜ l J) (v : Fin n) :
+    coBetweenness Gᶜ v = (l : ℚ) / ((n : ℚ) - l - 1) := by
+  obtain ⟨J, hj⟩ := hs
+  rw [lowBUG_reduction G h v hj.choose]
+  exact star_coBetweenness Gᶜ J l hj hj.choose hj.choose_spec.1
+
+lemma exotic_n_gt_four     (h : LowBUG G) (K : Gᶜ.ConnectedComponent) (hk : ¬ ∃ l, StarComponent Gᶜ l K) : 4 < n := by
+  obtain ⟨v, hv⟩ := K.nonempty_supp
+  have hd := exotic_min_degree G h K hk v hv
+  obtain ⟨u, hu⟩ := card_pos.mp (show 0 < (Gᶜ.neighborFinset v).card by simp; omega)
+  have hvu : Gᶜ.Adj v u := by simpa using hu
+  exact lt_of_le_of_lt (exotic_pole_four G h K hk hv hvu)
+    (pole_lt_of_diameterTwo G (lowBUG_diameterTwo G h) hvu)
+
+lemma exotic_co_lower     (h : LowBUG G) (K : Gᶜ.ConnectedComponent) (hk : ¬ ∃ l, StarComponent Gᶜ l K)
+    (v : Fin n) (hv : v ∈ K.supp) :
+    ((closeEdges Gᶜ v).card : ℚ) / ((n : ℚ) - 4) ≤ coBetweenness Gᶜ v := by
+  rw [show ((closeEdges Gᶜ v).card : ℚ) / ((n : ℚ) - 4) =
+    ∑ _e ∈ closeEdges Gᶜ v, (1 : ℚ) / ((n : ℚ) - 4) by simp [div_eq_mul_inv]]
+  refine sum_le_sum fun e he => ?_
+  have hadj := (mem_filter.mp (mem_filter.mp he).1).2.2
+  have hpq : (4 : ℚ) ≤ pole Gᶜ e.1 e.2 := by
+    exact_mod_cast exotic_pole_four G h K hk (mem_filter.mp (closeEdges_subset_component Gᶜ K hv he)).2 hadj
+  have hpnq : (pole Gᶜ e.1 e.2 : ℚ) < n := by
+    exact_mod_cast pole_lt_of_diameterTwo G (lowBUG_diameterTwo G h) hadj
+  exact one_div_le_one_div_of_le (by linarith) (by linarith)
+
+lemma exotic_star_size_ge_four     (h : LowBUG G) (K : Gᶜ.ConnectedComponent) (hk : ¬ ∃ k, StarComponent Gᶜ k K)
+    (l : ℕ) (hs : ∃ J, StarComponent Gᶜ l J) : 4 ≤ l := by
+  obtain ⟨v, hv⟩ := K.nonempty_supp
+  have hn := exotic_n_gt_four G h K hk
+  have hnq : (4 : ℚ) < n := by exact_mod_cast hn
+  obtain ⟨J, hj⟩ := hs
+  have hlnq : (l : ℚ) + 1 < n := by exact_mod_cast star_size_lt_of_lowBUG G h J l hj (by omega)
+  have hd := exotic_min_degree G h K hk v hv
+  have hc := exotic_degree_close G h K hk v hv
+  have hcq : (4 : ℚ) ≤ (closeEdges Gᶜ v).card := by exact_mod_cast (show 4 ≤ (closeEdges Gᶜ v).card by omega)
+  have hb := exotic_co_lower G h K hk v hv
+  rw [exotic_co_value G h l ⟨J, hj⟩, div_le_div_iff₀ (by linarith) (by linarith)] at hb
+  by_contra hh
+  have hlq : (l : ℚ) ≤ 3 := by exact_mod_cast (show l ≤ 3 by omega)
+  nlinarith [mul_nonneg (sub_nonneg.mpr hcq) (show (0 : ℚ) ≤ n - l - 1 by linarith),
+    mul_nonneg (show (0 : ℚ) ≤ 3 - l by linarith) (show (0 : ℚ) ≤ n - 4 by linarith)]
+
+lemma exotic_max_data     (h : LowBUG G) (K : Gᶜ.ConnectedComponent) (hk : ¬ ∃ k, StarComponent Gᶜ k K)
+    (l : ℕ) (hs : ∃ J, StarComponent Gᶜ l J) :
+    ∃ cap D : ℕ, l < cap ∧ 2 * D ≤ cap ∧
+      (∀ v ∈ K.supp, Gᶜ.degree v ≤ D) ∧
+      (((cap : ℚ) - l) * n ≤ (cap : ℚ) * (l + 1) - 4 * l) := by
+  classical
+  have hne : K.supp.toFinset.Nonempty := by simpa using K.nonempty_supp
+  obtain ⟨v, hv, hmax⟩ := exists_max_image K.supp.toFinset (fun v => (closeEdges Gᶜ v).card) hne
+  obtain ⟨w, hw, hD⟩ := exists_max_image K.supp.toFinset (fun u => Gᶜ.degree u) hne
+  let cap := (closeEdges Gᶜ v).card
+  let D := Gᶜ.degree w
+  have hvK := Set.mem_toFinset.mp hv
+  have hn := exotic_n_gt_four G h K hk
+  have hl := exotic_star_size_ge_four G h K hk l hs
+  obtain ⟨J, hj⟩ := hs
+  have hlnq : (l : ℚ) + 1 < n := by exact_mod_cast star_size_lt_of_lowBUG G h J l hj (by omega)
+  have hnq : (4 : ℚ) < n := by exact_mod_cast hn
+  have hDelta : 2 * D ≤ cap :=
+    (exotic_degree_close G h K hk w (Set.mem_toFinset.mp hw)).trans (hmax w hw)
+  have hdegrees : ∀ u ∈ K.supp, Gᶜ.degree u ≤ D := fun u hu => hD u (Set.mem_toFinset.mpr hu)
+  have hp : ∀ e ∈ closeEdges Gᶜ v, pole Gᶜ e.1 e.2 ≤ 2 * D := by
+    intro e he
+    have heK := mem_filter.mp (closeEdges_subset_component Gᶜ K hvK he)
+    have := hdegrees e.1 heK.2
+    have := hdegrees e.2 (K.mem_supp_of_adj_mem_supp heK.2 (mem_filter.mp heK.1).2.2)
+    exact (pole_le_degree_sum Gᶜ _ _).trans (by omega)
+  have hcap : l < cap := by
+    by_contra hh
+    have hcl : cap ≤ l := by omega
+    have hu := finite_reciprocal_upper (closeEdges Gᶜ v)
+      (fun e => pole Gᶜ e.1 e.2) (n : ℚ) l (by linarith)
+      (fun e he => (hp e he).trans (hDelta.trans hcl))
+    change coBetweenness Gᶜ v ≤ (cap : ℚ) / ((n : ℚ) - l) at hu
+    rw [exotic_co_value G h l ⟨J, hj⟩, div_le_div_iff₀ (by linarith) (by linarith)] at hu
+    have hclq : (cap : ℚ) ≤ l := by exact_mod_cast hcl
+    have hlq : (4 : ℚ) ≤ l := by exact_mod_cast hl
+    nlinarith [mul_nonneg (sub_nonneg.mpr hclq) (show (0 : ℚ) ≤ n - l - 1 by linarith)]
+  have he := exotic_co_lower G h K hk v hvK
+  rw [exotic_co_value G h l ⟨J, hj⟩, div_le_div_iff₀ (by linarith) (by linarith)] at he
+  exact ⟨cap, D, hcap, hDelta, hdegrees, by nlinarith⟩
+
+lemma exotic_closeness_lower     (h : LowBUG G) (K : Gᶜ.ConnectedComponent) (hk : ¬ ∃ k, StarComponent Gᶜ k K)
+    (l : ℕ) (hs : ∃ J, StarComponent Gᶜ l J) :
+    ∀ v ∈ K.supp, l + 1 ≤ (closeEdges Gᶜ v).card := by
+  classical
+  have hl := exotic_star_size_ge_four G h K hk l hs
+  have hn := exotic_n_gt_four G h K hk
+  have ht : 0 < K.supp.ncard := (Set.ncard_pos (Set.toFinite _)).mpr K.nonempty_supp
+  have hm := nonstar_component_edges_ge_vertices G h K hk
+  have hlo := exotic_star_count G h K hk l hs
+  obtain ⟨J, hj⟩ := hs
+  have hln := star_size_lt_of_lowBUG G h J l hj (by omega)
+  have hlnq : (l : ℚ) + 1 < n := by exact_mod_cast hln
+  obtain ⟨cap, D, hcap, hDelta, hdegrees, hhi⟩ := exotic_max_data G h K hk l ⟨J, hj⟩
+  intro v hv
+  by_contra hh
+  have hsmall : (closeEdges Gᶜ v).card ≤ l := by omega
+  have hdeg := exotic_degree_close G h K hk v hv
+  have heK : ∀ e ∈ closeEdges Gᶜ v, e.1 ∈ K.supp ∧ e.2 ∈ K.supp ∧ Gᶜ.Adj e.1 e.2 := by
+    intro e he
+    have hh := mem_filter.mp (closeEdges_subset_component Gᶜ K hv he)
+    have hadj := (mem_filter.mp hh.1).2.2
+    exact ⟨hh.2, K.mem_supp_of_adj_mem_supp hh.2 hadj, hadj⟩
+  apply low_closeness_impossible (closeEdges Gᶜ v)
+    (fun e => pole Gᶜ e.1 e.2) l cap D (Gᶜ.degree v)
+    (((componentEdges Gᶜ K).card - K.supp.ncard : ℕ) : ℚ) (K.supp.ncard : ℚ) (n : ℚ)
+    hl (by exact_mod_cast ht) hcap hDelta (by linarith) hsmall hdeg
+  · intro e he
+    have h1 := hdegrees e.1 (heK e he).1
+    have h2 := hdegrees e.2 (heK e he).2.1
+    exact (pole_le_degree_sum Gᶜ _ _).trans (by omega)
+  · intro e he
+    have hpq : (pole Gᶜ e.1 e.2 : ℚ) ≤
+        2 * (((componentEdges Gᶜ K).card - K.supp.ncard : ℕ) : ℚ) + 4 := by
+      exact_mod_cast (pole_le_degree_sum Gᶜ e.1 e.2).trans
+        (edge_degree_excess_bound G h K hk (heK e he).1 (heK e he).2.2)
+    linarith
+  · have hd := exotic_min_degree G h K hk v hv
+    obtain ⟨u, hu⟩ := card_pos.mp (show 0 < (Gᶜ.neighborFinset v).card by simp; omega)
+    have hvu : Gᶜ.Adj v u := by simpa using hu
+    have huK := K.mem_supp_of_adj_mem_supp hv hvu
+    obtain ⟨e, he, heq⟩ := adjacent_close_pair Gᶜ hvu
+    refine ⟨e, he, ?_⟩
+    have hp := pole_le_degree_sum Gᶜ e.1 e.2
+    have hDu := hdegrees u huK
+    rcases heq with ⟨he1, he2⟩ | ⟨he1, he2⟩ <;> rw [he1, he2] at hp ⊢ <;> omega
+  · exact_mod_cast (by omega : ((componentEdges Gᶜ K).card - K.supp.ncard + 1) * (l + 1) + K.supp.ncard ≤ n)
+  · exact hhi
+  · exact exotic_co_value G h l ⟨J, hj⟩ v
+
+theorem finite_average_obstruction
+    {ι : Type*} (s : Finset ι) (p : ι → ℚ)
+    (ell e t n m C : ℚ)
+    (hl : 4 ≤ ell) (he : 0 ≤ e) (ht : 0 < t)
+    (hm : 0 < m) (hmcard : (s.card : ℚ) = m)
+    (hmcount : m = t + e)
+    (hC : ell + 1 ≤ C) (hCm : C ≤ m)
+    (htn : t < n) (helln : ell + 1 < n)
+    (hp : ∀ i ∈ s, p i < n)
+    (hsump : ∑ i ∈ s, p i = t * C)
+    (hsumf : ∑ i ∈ s, p i / (n - p i) = t * ell / (n - ell - 1))
+    (hlo : t + (ell + 1) * e < n) : False := by
+  set mu := t * C / m with hmu_def
+  have hmne : m ≠ 0 := hm.ne'
+  have hmu : mu < n := lt_of_le_of_lt ((div_le_iff₀ hm).mpr (mul_le_mul_of_nonneg_left hCm ht.le)) htn
+  have hj := finite_inverse_jensen s p n mu (by linarith) hmu hp (by
+    rw [sum_sub_distrib, hsump, sum_const, nsmul_eq_mul, hmcard, hmu_def]
+    field_simp
+    ring)
+  rw [hmcard, hsumf, show m * (mu / (n - mu)) = (t * C) / (n - mu) by rw [hmu_def]; field_simp,
+    div_le_div_iff₀ (sub_pos.mpr hmu) (by linarith)] at hj
+  have hcancel : C * (n - ell - 1) ≤ ell * (n - mu) := by
+    by_contra hbad
+    nlinarith [mul_pos ht (by linarith : 0 < C * (n - ell - 1) - ell * (n - mu))]
+  have heqm : ell * mu = C * (ell - ell * e / m) := by
+    rw [hmu_def]
+    field_simp
+    nlinarith [hmcount]
+  have hmaster : (C - ell) * n ≤ C * (1 + ell * e / m) := by
+    nlinarith [hcancel, heqm]
+  exact average_bounds_impossible ell e t n m C hl he hm hmcount hC hCm hlo hmaster
+
+/-- Conditional graph form of the new Jensen/excess obstruction. The component
+structure and lower-closeness hypotheses are supplied by the classification module. -/
+theorem component_average_obstruction     (h : LowBUG G) (K : Gᶜ.ConnectedComponent) (l : ℕ)
+    (hl : 4 ≤ l)
+    (ht : 0 < K.supp.ncard) (htn : K.supp.ncard < n)
+    (hm : K.supp.ncard ≤ (componentEdges Gᶜ K).card)
+    (helln : l + 1 < n)
+    (hlo : K.supp.ncard +
+      (((componentEdges Gᶜ K).card - K.supp.ncard) + 1) * (l + 1) ≤ n)
+    (hc : ∀ v ∈ K.supp, l + 1 ≤ (closeEdges Gᶜ v).card)
+    (hq : ∀ v ∈ K.supp, coBetweenness Gᶜ v =
+      (l : ℚ) / ((n : ℚ) - l - 1)) : False := by
+  classical
+  let s := componentEdges Gᶜ K
+  let t : ℚ := K.supp.ncard
+  let m : ℚ := s.card
+  let e : ℚ := m - t
+  let C : ℚ := (∑ v ∈ K.supp.toFinset, ((closeEdges Gᶜ v).card : ℚ)) / t
+  have htc : (K.supp.toFinset.card : ℚ) = t := by
+    dsimp [t]
+    rw [Set.ncard_eq_toFinset_card']
+  have htq : 0 < t := by dsimp [t]; exact_mod_cast ht
+  have hmq : 0 < m := by dsimp [m, s]; exact_mod_cast lt_of_lt_of_le ht hm
+  have heq : 0 ≤ e := by
+    dsimp [e, m, t, s]
+    exact sub_nonneg.mpr (by exact_mod_cast hm)
+  have hClow : (l : ℚ) + 1 ≤ C := by
+    apply (le_div_iff₀ htq).mpr
+    have hh : ∑ _v ∈ K.supp.toFinset, ((l : ℚ) + 1) ≤
+        ∑ v ∈ K.supp.toFinset, ((closeEdges Gᶜ v).card : ℚ) :=
+      sum_le_sum fun v hv => by exact_mod_cast hc v (Set.mem_toFinset.mp hv)
+    simpa only [sum_const, nsmul_eq_mul, htc, mul_comm] using hh
+  have hCm : C ≤ m := by
+    apply (div_le_iff₀ htq).mpr
+    have hh : (∑ v ∈ K.supp.toFinset, ((closeEdges Gᶜ v).card : ℚ)) ≤
+        ∑ _v ∈ K.supp.toFinset, m := by
+      apply sum_le_sum
+      intro v hv
+      have hsub : closeEdges Gᶜ v ⊆ s := by
+        intro ab hab
+        obtain ⟨hab, hclose⟩ := mem_filter.mp hab
+        have hadj := (mem_filter.mp hab).2.2
+        have hk := (close_component_iff Gᶜ K hadj hclose).mp (Set.mem_toFinset.mp hv)
+        exact mem_filter.mpr ⟨hab, hk⟩
+      dsimp [m]
+      exact_mod_cast card_le_card hsub
+    simpa only [sum_const, nsmul_eq_mul, htc, mul_comm] using hh
+  have hsump : ∑ ab ∈ s, (pole Gᶜ ab.1 ab.2 : ℚ) = t * C := by
+    rw [mul_div_cancel₀ _ htq.ne']
+    exact_mod_cast (close_double_count Gᶜ K).symm
+  have hsumf : ∑ ab ∈ s, (pole Gᶜ ab.1 ab.2 : ℚ) /
+      ((n : ℚ) - pole Gᶜ ab.1 ab.2) = t * l / ((n : ℚ) - l - 1) := by
+    have hh' : ∑ v ∈ K.supp.toFinset, coBetweenness Gᶜ v =
+        ∑ ab ∈ s, (pole Gᶜ ab.1 ab.2 : ℚ) / ((n : ℚ) - pole Gᶜ ab.1 ab.2) := by
+      simpa only [weight, div_eq_mul_inv, one_mul] using co_double_count Gᶜ K
+    rw [← hh', sum_congr rfl (fun v hv => hq v (Set.mem_toFinset.mp hv)),
+      sum_const, nsmul_eq_mul, htc, mul_div_assoc]
+  have hpn : ∀ ab ∈ s, (pole Gᶜ ab.1 ab.2 : ℚ) < n := fun ab hab => by
+    exact_mod_cast pole_lt_of_diameterTwo G (lowBUG_diameterTwo G h) (mem_filter.mp (mem_filter.mp hab).1).2.2
+  have hloq : t + ((l : ℚ) + 1) * e < n := by
+    have hh : t + (e + 1) * ((l : ℚ) + 1) ≤ n := by
+      dsimp [t, e, m, s]
+      exact_mod_cast hlo
+    nlinarith
+  apply finite_average_obstruction s (fun ab => (pole Gᶜ ab.1 ab.2 : ℚ))
+    l e t n m C (by exact_mod_cast hl) heq htq hmq rfl (by dsimp [e]; ring)
+    hClow hCm (by dsimp [t]; exact_mod_cast htn) (by exact_mod_cast helln) hpn hsump hsumf hloq
+
+theorem lowBUG_complement_equal_stars (h : LowBUG G) : EqualStarUnion Gᶜ := by
+  classical
+  obtain ⟨l, hs, heq, -⟩ := star_component_reduction G h
+  by_contra hn
+  obtain ⟨K, hk⟩ : ∃ K : Gᶜ.ConnectedComponent, ¬ ∃ k, StarComponent Gᶜ k K := by
+    by_contra hh
+    push Not at hh
+    exact hn ⟨l, fun K => by obtain ⟨k, hk⟩ := hh K; exact heq K k hk ▸ hk⟩
+  have hl := exotic_star_size_ge_four G h K hk l hs
+  have ht : 0 < K.supp.ncard := (Set.ncard_pos (Set.toFinite _)).mpr K.nonempty_supp
+  have hm := nonstar_component_edges_ge_vertices G h K hk
+  have hlo := exotic_star_count G h K hk l hs
+  have htn : K.supp.ncard < n := by nlinarith
+  obtain ⟨J, hj⟩ := hs
+  exact component_average_obstruction G h K l hl ht htn hm
+    (star_size_lt_of_lowBUG G h J l hj (by omega)) hlo
+    (exotic_closeness_lower G h K hk l ⟨J, hj⟩) fun v _ => exotic_co_value G h l ⟨J, hj⟩ v
+
+end OMA.X_arxiv_2401_00347
 
 theorem OMA.solution : type_of% @OMA.S_arxiv_2401_00347.main := by
-  intro n G _ hLow
-  classical
-  obtain ⟨hEdge, hCloseLt, hCoB⟩ := OMA.P_arxiv_2401_00347.lowBUG_to_coBUG G hLow
-  exact OMA.P_arxiv_2401_00347.equalStarUnion_of_coBUG Gᶜ hEdge hCloseLt hCoB
+  intro n G _inst h
+  exact OMA.X_arxiv_2401_00347.lowBUG_complement_equal_stars G h

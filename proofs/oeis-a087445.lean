@@ -12,24 +12,21 @@ namespace OMA.P_oeis_a087445
 
 open OMA.S_oeis_a087445
 
-/-- From a positive m not divisible by 3, halving reaches an odd number not divisible by 3. -/
-theorem reach_odd : ∀ N m : ℕ, m ≤ N → 1 ≤ m → m % 3 ≠ 0 →
-    ∃ k : ℕ, collatz^[k] m % 2 = 1 ∧ collatz^[k] m % 3 ≠ 0 := by
+/-- From a positive m, halving reaches an odd number, not divisible by 3 if m is not. -/
+theorem reach_odd : ∀ N m : ℕ, m ≤ N → 1 ≤ m →
+    ∃ k : ℕ, collatz^[k] m % 2 = 1 ∧ (m % 3 ≠ 0 → collatz^[k] m % 3 ≠ 0) := by
   intro N
   induction N with
   | zero => intro m h1 h2; omega
   | succ N ih =>
-    intro m hm h1 h3
+    intro m hm h1
     by_cases hp : m % 2 = 1
-    · exact ⟨0, by simpa using hp, by simpa using h3⟩
-    · obtain ⟨k, hk1, hk2⟩ := ih (m / 2) (by omega) (by omega) (by omega)
-      refine ⟨k + 1, ?_, ?_⟩
-      · rw [Function.iterate_succ_apply]
-        have : collatz m = m / 2 := by unfold collatz; rw [if_pos (by omega)]
-        rw [this]; exact hk1
-      · rw [Function.iterate_succ_apply]
-        have : collatz m = m / 2 := by unfold collatz; rw [if_pos (by omega)]
-        rw [this]; exact hk2
+    · exact ⟨0, by simpa using hp, by simp⟩
+    · obtain ⟨k, hk1, hk2⟩ := ih (m / 2) (by omega) (by omega)
+      have hc : collatz m = m / 2 := by unfold collatz; rw [if_pos (by omega)]
+      refine ⟨k + 1, ?_⟩
+      rw [Function.iterate_succ_apply, hc]
+      exact ⟨hk1, fun h => hk2 (by omega)⟩
 
 /-- Induction on the power of 2 not dividing y + 1. -/
 theorem from_odd : ∀ e y : ℕ, y % 2 = 1 → y % 3 ≠ 0 → ¬ (2 ^ e ∣ y + 1) →
@@ -66,31 +63,18 @@ theorem hits : ∀ n : ℕ, 1 ≤ n → ∃ k : ℕ, collatz^[k] n % 12 = 1 ∨ 
   intro n hn
   by_cases h3 : n % 3 = 0
   · -- first reach an odd x, possibly divisible by 3
-    have step : ∀ N m : ℕ, m ≤ N → 1 ≤ m → ∃ k : ℕ, collatz^[k] m % 2 = 1 := by
-      intro N
-      induction N with
-      | zero => intro m h1 h2; omega
-      | succ N ih =>
-        intro m hm h1
-        by_cases hp : m % 2 = 1
-        · exact ⟨0, by simpa using hp⟩
-        · obtain ⟨k, hk1⟩ := ih (m / 2) (by omega) (by omega)
-          refine ⟨k + 1, ?_⟩
-          rw [Function.iterate_succ_apply]
-          have : collatz m = m / 2 := by unfold collatz; rw [if_pos (by omega)]
-          rw [this]; exact hk1
-    obtain ⟨k1, hk1⟩ := step n n le_rfl hn
+    obtain ⟨k1, hk1, -⟩ := reach_odd n n le_rfl hn
     set x := collatz^[k1] n with hx
     have hcx : collatz x = 3 * x + 1 := by unfold collatz; rw [if_neg (by omega)]
-    obtain ⟨k2, hk2, hk2'⟩ := reach_odd (3 * x + 1) (3 * x + 1) le_rfl (by omega) (by omega)
-    obtain ⟨k3, hk3⟩ := from_odd (collatz^[k2] (3 * x + 1) + 1) (collatz^[k2] (3 * x + 1)) hk2 hk2'
+    obtain ⟨k2, hk2, hk2'⟩ := reach_odd (3 * x + 1) (3 * x + 1) le_rfl (by omega)
+    obtain ⟨k3, hk3⟩ := from_odd (collatz^[k2] (3 * x + 1) + 1) (collatz^[k2] (3 * x + 1)) hk2 (hk2' (by omega))
       (Nat.not_dvd_of_pos_of_lt (by omega) (Nat.lt_two_pow_self))
     refine ⟨k3 + (k2 + (1 + k1)), ?_⟩
     rw [Function.iterate_add_apply, Function.iterate_add_apply, Function.iterate_add_apply,
       ← hx, Function.iterate_one, hcx]
     exact hk3
-  · obtain ⟨k2, hk2, hk2'⟩ := reach_odd n n le_rfl hn h3
-    obtain ⟨k3, hk3⟩ := from_odd (collatz^[k2] n + 1) (collatz^[k2] n) hk2 hk2'
+  · obtain ⟨k2, hk2, hk2'⟩ := reach_odd n n le_rfl hn
+    obtain ⟨k3, hk3⟩ := from_odd (collatz^[k2] n + 1) (collatz^[k2] n) hk2 (hk2' h3)
       (Nat.not_dvd_of_pos_of_lt (by omega) (Nat.lt_two_pow_self))
     refine ⟨k3 + k2, ?_⟩
     rw [Function.iterate_add_apply]

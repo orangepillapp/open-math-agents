@@ -30,8 +30,8 @@ lemma fact_ne (k : ℕ) : (k.factorial : ℚ) ≠ 0 := by
   exact_mod_cast Nat.factorial_ne_zero k
 
 /-- The Bessel differential equation, written with the operator `x * d/dx`. -/
-lemma odeB : X * d⁄dX ℚ (X * d⁄dX ℚ (PowerSeries.mk b))
-    = C (16 : ℚ) * (X * (X * PowerSeries.mk b)) + PowerSeries.mk b := by
+lemma odeB : X * d⁄dX ℚ (X * d⁄dX ℚ (mk b))
+    = C (16 : ℚ) * (X * (X * mk b)) + mk b := by
   ext n
   rw [xder, xder, map_add, coeff_C_mul, coeff_mk]
   rcases Nat.even_or_odd' n with ⟨k, rfl | rfl⟩
@@ -55,19 +55,19 @@ lemma odeB : X * d⁄dX ℚ (X * d⁄dX ℚ (PowerSeries.mk b))
       ring
 
 /-- The differential equation of the exponential generating function. -/
-lemma odeA : X * d⁄dX ℚ (X * d⁄dX ℚ (exp ℚ * PowerSeries.mk b))
-    = C (2 : ℚ) * (X * (X * d⁄dX ℚ (exp ℚ * PowerSeries.mk b)))
-      + exp ℚ * PowerSeries.mk b + X * (exp ℚ * PowerSeries.mk b)
-      + C (15 : ℚ) * (X * (X * (exp ℚ * PowerSeries.mk b))) := by
+lemma odeA : X * d⁄dX ℚ (X * d⁄dX ℚ (exp ℚ * mk b))
+    = C (2 : ℚ) * (X * (X * d⁄dX ℚ (exp ℚ * mk b)))
+      + exp ℚ * mk b + X * (exp ℚ * mk b)
+      + C (15 : ℚ) * (X * (X * (exp ℚ * mk b))) := by
   have hB := odeB
   have hE : d⁄dX ℚ (exp ℚ) = exp ℚ := derivative_exp ℚ
   simp only [Derivation.leibniz, derivative_X, smul_eq_mul, hE, map_add, map_ofNat] at hB ⊢
   linear_combination exp ℚ * hB
 
 lemma recC (k : ℕ) :
-    (((k : ℚ) + 2) ^ 2 - 1) * coeff (k + 2) (exp ℚ * PowerSeries.mk b)
-      - (2 * (k : ℚ) + 3) * coeff (k + 1) (exp ℚ * PowerSeries.mk b)
-      - 15 * coeff k (exp ℚ * PowerSeries.mk b) = 0 := by
+    (((k : ℚ) + 2) ^ 2 - 1) * coeff (k + 2) (exp ℚ * mk b)
+      - (2 * (k : ℚ) + 3) * coeff (k + 1) (exp ℚ * mk b)
+      - 15 * coeff k (exp ℚ * mk b) = 0 := by
   have hc := congrArg (coeff (k + 2)) odeA
   simp only [map_add, coeff_C_mul, coeff_succ_X_mul, coeff_derivative] at hc
   push_cast at hc
@@ -78,7 +78,7 @@ end OMA.P098520
 open OMA.S_oeis_a098520 OMA.P098520 PowerSeries in
 theorem OMA.solution : type_of% @OMA.S_oeis_a098520.main := by
   intro n hn
-  obtain ⟨k, rfl⟩ : ∃ k, n = k + 2 := ⟨n - 2, by omega⟩
+  obtain ⟨k, rfl⟩ := Nat.exists_eq_add_of_le' (by omega : 2 ≤ n)
   have hr := recC k
   have e1 : k + 2 - 1 = k + 1 := by omega
   have e2 : k + 2 - 2 = k := by omega

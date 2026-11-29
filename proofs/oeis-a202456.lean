@@ -4,10 +4,6 @@ namespace OMA.S_oeis_a202456
 
 open PowerSeries
 
-
-
-
-
 /-- The 10 good rows. -/
 def R : Fin 10 → Fin 5 → Bool :=
   ![![false, false, false, false, false],
@@ -155,7 +151,6 @@ theorem a_T (m : ℕ) : a (m + 1) = T m := by
 /-- A table lookup. -/
 def look (t : List (List (List ℕ))) (a b c : Fin 10) : ℕ := ((t.getD a.val []).getD b.val []).getD c.val 0
 abbrev s : List ℕ := [0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
-
 
 /-- The table of G_1. -/
 def t1 : List (List (List ℕ)) :=
@@ -337,44 +332,6 @@ theorem gf : PowerSeries.mk (fun n => if n = 0 then (0 : ℤ) else a n) * (1 - X
       show ¬ q + 7 = 6 by omega, if_true, if_false]
     rw [h]
     ring
-
-/-- Hardin's empirical formula, for n >= 1. -/
-theorem empirical (n : ℕ) (hn : 1 ≤ n) :
-    (a n : ℚ) = 1 / 20 * n ^ 5 + 2 * n ^ 4 + 275 / 12 * n ^ 3 + 113 * n ^ 2 + 10351 / 30 * n + 517 := by
-  obtain ⟨v1, v2, v3, v4, v5, v6⟩ := values
-  induction n using Nat.strong_induction_on with
-  | _ n ih =>
-    rcases Nat.lt_or_ge n 7 with h7 | h7
-    · interval_cases n
-      · rw [v1]; norm_num
-      · rw [v2]; norm_num
-      · rw [v3]; norm_num
-      · rw [v4]; norm_num
-      · rw [v5]; norm_num
-      · rw [v6]; norm_num
-    · obtain ⟨k, rfl⟩ : ∃ k, n = k + 7 := ⟨n - 7, by omega⟩
-      have h := recurrence (k + 7) (by omega)
-      simp only [show k + 7 - 1 = k + 6 by omega, show k + 7 - 2 = k + 5 by omega,
-        show k + 7 - 3 = k + 4 by omega, show k + 7 - 4 = k + 3 by omega,
-        show k + 7 - 5 = k + 2 by omega, show k + 7 - 6 = k + 1 by omega] at h
-      have h' : (a (k + 7) : ℚ) = 6 * a (k + 6) - 15 * a (k + 5) + 20 * a (k + 4) - 15 * a (k + 3) +
-          6 * a (k + 2) - a (k + 1) := by exact_mod_cast h
-      rw [h', ih (k + 6) (by omega) (by omega), ih (k + 5) (by omega) (by omega),
-        ih (k + 4) (by omega) (by omega), ih (k + 3) (by omega) (by omega),
-        ih (k + 2) (by omega) (by omega), ih (k + 1) (by omega) (by omega)]
-      push_cast
-      ring
-
-/-- Controls: the entry's data a(1..31). -/
-theorem controls : a 1 = 1000 ∧ a 2 = 1876 ∧ a 3 = 3362 ∧ a 4 = 5735 ∧ a 5 = 9338 ∧ a 6 = 14586 ∧
-    a 7 = 21972 ∧ a 8 = 32073 ∧ a 9 = 45556 ∧ a 10 = 63184 ∧ a 11 = 85822 ∧ a 12 = 114443 ∧
-    a 13 = 150134 ∧ a 14 = 194102 ∧ a 15 = 247680 ∧ a 16 = 312333 ∧ a 17 = 389664 ∧ a 18 = 481420 ∧
-    a 19 = 589498 ∧ a 20 = 715951 ∧ a 21 = 862994 ∧ a 22 = 1033010 ∧ a 23 = 1228556 ∧
-    a 24 = 1452369 ∧ a 25 = 1707372 ∧ a 26 = 1996680 ∧ a 27 = 2323606 ∧ a 28 = 2691667 ∧
-    a 29 = 3104590 ∧ a 30 = 3566318 ∧ a 31 = 4081016 := by
-  refine ⟨?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩ <;>
-  · rw [← Nat.cast_inj (R := ℚ), empirical _ (by norm_num)]
-    norm_num
 
 /-- Both of Barker's conjectures. -/
 theorem conjecture :

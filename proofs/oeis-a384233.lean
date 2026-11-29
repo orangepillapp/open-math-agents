@@ -20,12 +20,10 @@ lemma char (m : ℕ) : hasProperty 2 m ↔ IsOddPrimePower m ∧ m ≠ 1 := by
     have hd1 : d ≠ 1 := by
       rintro rfl
       have : m.divisors.filter (· < 1) = ∅ := by
-        rw [Finset.filter_eq_empty_iff]
-        intro x hx
-        have := Nat.pos_of_mem_divisors hx
-        omega
-      rw [this, Finset.card_empty] at hcard
-      omega
+        simp [Finset.filter_eq_empty_iff]
+        aesop
+      rw [this] at hcard
+      simp at hcard
     have hdp : d.Prime := hdnc.resolve_left hd1
     have hm1 : m ≠ 1 := by
       rintro rfl
@@ -36,12 +34,7 @@ lemma char (m : ℕ) : hasProperty 2 m ↔ IsOddPrimePower m ∧ m ≠ 1 := by
       by_contra hne
       have hlt : m.minFac < d := lt_of_le_of_ne hqd hne
       have hsub : ({1, m.minFac} : Finset ℕ) ⊆ m.divisors.filter (· < d) := by
-        intro x hx
-        rw [Finset.mem_insert, Finset.mem_singleton] at hx
-        rw [Finset.mem_filter]
-        rcases hx with rfl | rfl
-        · exact ⟨Nat.one_mem_divisors.2 hm0, hdp.one_lt⟩
-        · exact ⟨Nat.mem_divisors.2 ⟨Nat.minFac_dvd m, hm0⟩, hlt⟩
+        simp [Finset.insert_subset_iff, hm0, hdp.one_lt, hlt, Nat.minFac_dvd]
       have h2 := Finset.card_le_card hsub
       rw [Finset.card_pair (Ne.symm hq.one_lt.ne')] at h2
       omega
@@ -50,13 +43,10 @@ lemma char (m : ℕ) : hasProperty 2 m ↔ IsOddPrimePower m ∧ m ≠ 1 := by
       have := Nat.minFac_le_of_dvd le_rfl h2
       have := hq.two_le
       have hd2 : d = 2 := by omega
-      rw [hd2] at hdodd
-      exact absurd hdodd (by decide)
+      exact absurd (hd2 ▸ hdodd) (by decide)
     have huniq : ∀ {r : ℕ}, r.Prime → r ∣ m → r = d := by
       intro r hr hrm
-      have hr2 : r ≠ 2 := by
-        rintro rfl
-        exact hodd hrm
+      have hr2 : r ≠ 2 := fun h => hodd (h ▸ hrm)
       have h1 : r ≤ d := hmax r (Nat.mem_divisors.2 ⟨hrm, hm0⟩) (hr.odd_of_ne_two hr2) (Or.inr hr)
       have h2 : m.minFac ≤ r := Nat.minFac_le_of_dvd hr.two_le hrm
       omega
@@ -65,7 +55,7 @@ lemma char (m : ℕ) : hasProperty 2 m ↔ IsOddPrimePower m ∧ m ≠ 1 := by
   · rintro ⟨⟨p, j, hp, hpo, rfl⟩, h1⟩
     have hj : j ≠ 0 := by
       rintro rfl
-      exact h1 (pow_zero p)
+      simp at h1
     have hpj : p ^ j ≠ 0 := pow_ne_zero _ hp.ne_zero
     refine ⟨Nat.pos_of_ne_zero hpj, p,
       ⟨Nat.mem_divisors.2 ⟨dvd_pow_self p hj, hpj⟩, hpo, Or.inr hp, ?_⟩, ?_⟩
@@ -81,9 +71,7 @@ lemma char (m : ℕ) : hasProperty 2 m ↔ IsOddPrimePower m ∧ m ≠ 1 := by
           obtain ⟨i, _, rfl⟩ := (Nat.dvd_prime_pow hp).1 hdv
           rcases Nat.eq_zero_or_pos i with rfl | hi
           · rfl
-          · exact absurd hlt (not_lt.2 (by
-              calc p = p ^ 1 := (pow_one p).symm
-                _ ≤ p ^ i := Nat.pow_le_pow_right hp.pos hi))
+          · exact absurd hlt (not_lt.2 (Nat.le_self_pow hi.ne' p))
         · rintro rfl
           exact ⟨⟨one_dvd _, hpj⟩, hp.one_lt⟩
       rw [this, Finset.card_singleton]
@@ -91,13 +79,8 @@ lemma char (m : ℕ) : hasProperty 2 m ↔ IsOddPrimePower m ∧ m ≠ 1 := by
 lemma one_mem : IsOddPrimePower 1 := ⟨3, 0, Nat.prime_three, by decide, rfl⟩
 
 lemma infinite : {m | hasProperty 2 m}.Infinite := by
-  have hinj : Function.Injective (fun i : ℕ => 3 ^ (i + 1)) := by
-    intro a b h
-    have := Nat.pow_right_injective (le_refl 2) (show 2 ^ (a+1) = 2 ^ (b+1) from by
-      have h' : 3 ^ (a+1) = 3 ^ (b+1) := h
-      have := Nat.pow_right_injective (show 2 ≤ 3 by norm_num) h'
-      rw [this])
-    omega
+  have hinj : Function.Injective (fun i : ℕ => 3 ^ (i + 1)) :=
+    (Nat.pow_right_injective (by norm_num)).comp (add_left_injective 1)
   refine Set.infinite_of_injective_forall_mem hinj ?_
   intro i
   show hasProperty 2 (3 ^ (i+1))
