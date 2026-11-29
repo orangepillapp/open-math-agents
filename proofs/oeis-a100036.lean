@@ -44,10 +44,6 @@ lemma g_pos (k r : ℕ) (hr : r ≤ 4 * k + 3) : 1 ≤ g k r := by unfold g; spl
 
 lemma g_end (k : ℕ) (hk : 1 ≤ k) : g k (4 * k + 3) = 1 := by unfold g; split_ifs <;> omega
 
-lemma g_occ (k r v : ℕ) (hr : r ≤ 4 * k + 3) (hv : 2 ≤ v) (hvk : v ≤ 2 * k) :
-    g k r = v ↔ r = 4 * k + 5 - 2 * v := by
-  unfold g; split_ifs <;> omega
-
 lemma g0 (k : ℕ) : g k 0 = 1 := by simp [g]
 lemma g1 (k : ℕ) : g k 1 = 2 * k + 2 := by simp [g]
 lemma g2 (k : ℕ) : g k 2 = 2 * k + 1 := by simp [g]
@@ -62,26 +58,6 @@ lemma gB (k r : ℕ) (h4 : 4 ≤ r) (h : r % 4 = 2) : g k r = 2 * k + 3 := by
 
 lemma gV (k r : ℕ) (h5 : 5 ≤ r) (h : r % 2 = 1) : g k r = 2 * k + 1 - (r - 3) / 2 := by
   unfold g; split_ifs <;> omega
-
-lemma g_one (k r : ℕ) (hk : 1 ≤ k) (hr : r ≤ 4 * k + 2) (h : g k r = 1) : r = 0 := by
-  by_contra hne
-  rcases (show r = 1 ∨ r = 2 ∨ r = 3 ∨ (4 ≤ r ∧ r % 4 = 0) ∨ (4 ≤ r ∧ r % 4 = 2) ∨
-      (5 ≤ r ∧ r % 2 = 1) by omega) with h' | h' | h' | h' | h' | h'
-  · subst h'
-    rw [g1] at h
-    omega
-  · subst h'
-    rw [g2] at h
-    omega
-  · subst h'
-    rw [g3] at h
-    omega
-  · rw [gA k r h'.1 h'.2] at h
-    omega
-  · rw [gB k r h'.1 h'.2] at h
-    omega
-  · rw [gV k r h'.1 h'.2] at h
-    omega
 
 lemma g_pair (k r : ℕ) (hk : 1 ≤ k) (hr : r ≤ 4 * k + 2) :
     (r = 0 ∧ g k r = 1 ∧ g k (r + 1) = 2 * k + 2) ∨
@@ -429,47 +405,9 @@ lemma b_eq (n : ℕ) (hn : 1 ≤ n) : b n = f n := by
   unfold b
   rw [pre_eq, L_last]
 
-lemma b_zero : b 0 = 0 := by
-  unfold b
-  rw [pre_eq]
-  rfl
-
 lemma b_blk (k r : ℕ) (hk : 1 ≤ k) (hr : r ≤ 4 * k + 3) : b (P k + r) = g k r := by
   have := P_ge k
   rw [b_eq (P k + r) (by omega), f_blk k r hk hr]
-
-/-- The value `1` occurs exactly at the block starts `P k`. -/
-lemma ones (m : ℕ) : b m = 1 ↔ ∃ k, m = P k := by
-  constructor
-  · intro h
-    rcases Nat.eq_zero_or_pos m with h0 | h0
-    · subst h0
-      rw [b_zero] at h
-      omega
-    · rw [b_eq m h0] at h
-      by_cases h3 : m ≤ 3
-      · rw [f_small h3] at h
-        exact ⟨0, by simp only [P]; omega⟩
-      · obtain ⟨k, r, hk, hr, rfl⟩ := L_dec m (by omega)
-        rw [f_blk k r hk (by omega)] at h
-        have := g_one k r hk hr h
-        exact ⟨k, by omega⟩
-  · rintro ⟨k, rfl⟩
-    rcases Nat.eq_zero_or_pos k with h0 | h0
-    · subst h0
-      rw [show P 0 = 1 from rfl, b_eq 1 le_rfl, f1]
-    · have := b_blk k 0 h0 (by omega)
-      rw [Nat.add_zero] at this
-      rw [this]
-      simp [g]
-
-lemma next_occ (p q v : ℕ) (hpq : p < q) (hq : b q = v) (hne : ∀ m, p < m → m < q → b m ≠ v) :
-    sInf {m : ℕ | p < m ∧ b m = v} = q := by
-  apply IsLeast.csInf_eq
-  refine ⟨⟨hpq, hq⟩, ?_⟩
-  rintro m ⟨h1, h2⟩
-  by_contra hc
-  exact hne m h1 (by omega) h2
 
 /-! ## A100036 -/
 

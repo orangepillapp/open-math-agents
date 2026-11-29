@@ -3,33 +3,33 @@ import OMAStatements.S_oeis_a183761
 -- Problem: A183761, rows-increasing nonsingular matrices are as many as positive-determinant ones.
 -- Credit: @bnb9001
 
-namespace OMA_A183761_Proof
+namespace L0
 
 open OMA.S_oeis_a183761
 
-lemma det_swap (M : (ℕ × ℕ) × (ℕ × ℕ)) : det M.swap = - det M := by
+lemma L1 (M : (ℕ × ℕ) × (ℕ × ℕ)) : det M.swap = - det M := by
   unfold det; simp; ring
 
-lemma swap_mem {n : ℕ} {M : (ℕ × ℕ) × (ℕ × ℕ)} (h : M ∈ mats n) : M.swap ∈ mats n := by
+lemma L2 {n : ℕ} {M : (ℕ × ℕ) × (ℕ × ℕ)} (h : M ∈ mats n) : M.swap ∈ mats n := by
   unfold mats at *
   simp only [Finset.mem_product] at *
   exact ⟨h.2, h.1⟩
 
-lemma card_swap_eq (n : ℕ) (p : (ℕ × ℕ) × (ℕ × ℕ) → Prop) [DecidablePred p] :
+lemma L3 (n : ℕ) (p : (ℕ × ℕ) × (ℕ × ℕ) → Prop) [DecidablePred p] :
     ((mats n).filter p).card = ((mats n).filter (fun M => p M.swap)).card := by
   refine Finset.card_bij (fun M _ => M.swap) ?_ ?_ ?_
   · intro M hM
     simp only [Finset.mem_filter] at hM ⊢
-    exact ⟨swap_mem hM.1, by simpa using hM.2⟩
+    exact ⟨L2 hM.1, by simpa using hM.2⟩
   · intro M _ M' _ h
     exact Prod.swap_injective h
   · intro M hM
     simp only [Finset.mem_filter] at hM
-    exact ⟨M.swap, by simp only [Finset.mem_filter]; exact ⟨swap_mem hM.1, hM.2⟩, by simp⟩
+    exact ⟨M.swap, by simp only [Finset.mem_filter]; exact ⟨L2 hM.1, hM.2⟩, by simp⟩
 
-end OMA_A183761_Proof
+end L0
 
-open OMA_A183761_Proof OMA.S_oeis_a183761 in
+open L0 OMA.S_oeis_a183761 in
 theorem OMA.solution : type_of% @OMA.S_oeis_a183761.main := by
   intro n _
   set N := (mats n).filter (fun M => det M ≠ 0) with hN
@@ -66,10 +66,10 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a183761.main := by
       omega
   have h2 : ((mats n).filter (fun M => RowLt M.1 M.2 ∧ det M ≠ 0)).card =
       ((mats n).filter (fun M => RowLt M.2 M.1 ∧ det M ≠ 0)).card := by
-    rw [card_swap_eq n]
+    rw [L3 n]
     congr 1
     ext M
-    simp [det_swap]
+    simp [L1]
   -- split by sign of the determinant
   have h3 : ((mats n).filter (fun M => 0 < det M)).card +
       ((mats n).filter (fun M => det M < 0)).card = N.card := by
@@ -88,8 +88,8 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a183761.main := by
       omega
   have h4 : ((mats n).filter (fun M => 0 < det M)).card =
       ((mats n).filter (fun M => det M < 0)).card := by
-    rw [card_swap_eq n]
+    rw [L3 n]
     congr 1
     ext M
-    simp [det_swap]
+    simp [L1]
   omega

@@ -25,19 +25,6 @@ lemma seg {V : Type*} {G : SimpleGraph V} {x y : V} (p : G.Walk x y) (i j : ℕ)
     · obtain rfl : i = j + 1 := by omega
       exact ⟨Walk.nil, by simp⟩
 
-/-- A segment of a walk, as a walk in an induced subgraph containing it. -/
-lemma segInd {V : Type*} {G : SimpleGraph V} {x y : V} (p : G.Walk x y) (S : Set V)
-    (hS : ∀ n, p.getVert n ∈ S) (j : ℕ) (hj : j ≤ p.length) :
-    ∃ q : (G.induce S).Walk ⟨p.getVert 0, hS 0⟩ ⟨p.getVert j, hS j⟩, q.length = j := by
-  induction j with
-  | zero => exact ⟨Walk.nil, by simp⟩
-  | succ j ih =>
-    obtain ⟨q, hq⟩ := ih (by omega)
-    have hadj : (G.induce S).Adj ⟨p.getVert j, hS j⟩ ⟨p.getVert (j + 1), hS (j + 1)⟩ := by
-      simpa using p.adj_getVert_succ (by omega : j < p.length)
-    refine ⟨q.concat hadj, ?_⟩
-    rw [Walk.length_concat, hq]
-
 /-- The colour of position `i` on a closed walk of length `k`. -/
 def g (k i : ℕ) : ℕ := if i + 3 < k then i % 2 else i + 5 - k
 
@@ -54,56 +41,37 @@ open SimpleGraph in
 theorem OMA.solution : type_of% @Erdos1111.erdos_1111.variants.three_three := by
   classical
   intro V _ G hG hT
-  -- G is not 2-colourable
-  have h2 : ¬ G.Colorable 2 := by
-    intro h
-    have := hG.trans h.chromaticNumber_le
-    exact absurd this (by decide)
-  rw [two_colorable_iff_forall_loop_even] at h2
-  push_neg at h2
-  obtain ⟨u0, w0, hw0⟩ := h2
-  rw [Nat.not_even_iff_odd] at hw0
-  have hex : ∃ k, ∃ u, ∃ w : G.Walk u u, w.length = k ∧ Odd k := ⟨_, u0, w0, rfl, hw0⟩
+  have h2 : ¬ G.Colorable 2 := fun h => absurd (hG.trans h.chromaticNumber_le) (by decide)
+  have hex : ∃ k, ∃ u, ∃ w : G.Walk u u, w.length = k ∧ Odd k := by
+    simpa [two_colorable_iff_forall_loop_even] using h2
   obtain ⟨x, p, hpk, hodd⟩ := Nat.find_spec hex
   have hmin : ∀ u (w : G.Walk u u), Odd w.length → Nat.find hex ≤ w.length :=
     fun u w hw => Nat.find_min' hex ⟨u, w, rfl, hw⟩
   generalize Nat.find hex = k at hpk hodd hmin
   have hk0 : 0 < k := hodd.pos
-  have hck : ∀ n, k ≤ n → p.getVert n = p.getVert 0 := by
-    intro n hn
-    rw [Walk.getVert_of_length_le p (by omega), Walk.getVert_zero]
-  set N : Set V := {v | ∃ i, i < k ∧ G.Adj v (p.getVert i)} with hN
-  set A : Set V := {v | ∃ n, v = p.getVert n} with hA
-  have hAN : A ⊆ N := by
-    rintro v ⟨n, rfl⟩
-    have key : ∀ n, n < k → p.getVert n ∈ N := by
-      intro n hn
-      have hadj := p.adj_getVert_succ (by omega : n < p.length)
-      rcases Nat.lt_or_ge (n + 1) k with h | h
-      · exact ⟨n + 1, h, hadj⟩
-      · exact ⟨0, hk0, by rw [← hck (n + 1) h]; exact hadj⟩
-    rcases Nat.lt_or_ge n k with h | h
-    · exact key n h
-    · rw [hck n h]; exact key 0 hk0
-  refine ⟨A, Nᶜ, ⟨?_, ?_⟩, ?_, ?_⟩
+  have hc : ∀ n, ∃ i < k, p.getVert n = p.getVert i := fun n =>
+    if h : n < k then ⟨n, h, rfl⟩ else
+      ⟨0, hk0, by rw [Walk.getVert_of_length_le p (by omega), Walk.getVert_zero]⟩
+  set N : Set V := {v | ∃ i < k, G.Adj v (p.getVert i)}
+  have hAN : Set.range p.getVert ⊆ N := by
+    rintro _ ⟨n, rfl⟩
+    obtain ⟨i, hi, e⟩ := hc n
+    obtain ⟨j, hj, e'⟩ := hc (i + 1)
+    exact ⟨j, hj, e ▸ e' ▸ p.adj_getVert_succ (by omega)⟩
+  refine ⟨Set.range p.getVert, Nᶜ, ⟨?_, ?_⟩, ?_, ?_⟩
   · exact Set.disjoint_left.mpr fun v hv hv' => hv' (hAN hv)
-  · rintro a ⟨n, rfl⟩ b hb hab
-    apply hb
-    rcases Nat.lt_or_ge n k with h | h
-    · exact ⟨n, h, hab.symm⟩
-    · exact ⟨0, hk0, by rw [← hck n h]; exact hab.symm⟩
-  · obtain ⟨q, hq⟩ := OMA.segInd p A (fun n => ⟨n, rfl⟩) k (by omega)
-    have hend : (⟨p.getVert k, ⟨k, rfl⟩⟩ : A) = ⟨p.getVert 0, ⟨0, rfl⟩⟩ :=
-      Subtype.ext (hck k le_rfl)
-    have := (q.copy rfl hend).three_le_chromaticNumber_of_odd_loop
-      (by rw [Walk.length_copy, hq]; exact hodd)
-    exact this
+  · rintro _ ⟨n, rfl⟩ b hb hab
+    obtain ⟨i, hi, e⟩ := hc n
+    exact hb ⟨i, hi, e ▸ hab.symm⟩
+  · exact (p.induce _ fun v hv => by
+      obtain ⟨n, hn, -⟩ := p.mem_support_iff_exists_getVert.1 hv
+      exact ⟨n, hn⟩).three_le_chromaticNumber_of_odd_loop
+      (by rw [← Walk.length_map (Embedding.induce (Set.range p.getVert)).toHom, Walk.map_induce]
+          exact hpk ▸ hodd)
   · by_contra hcon
-    have hB : (G.induce Nᶜ).Colorable 2 := by
+    obtain ⟨C2⟩ : (G.induce Nᶜ).Colorable 2 := by
       rw [← chromaticNumber_le_iff_colorable]
       exact Order.le_of_lt_add_one (not_le.mp hcon)
-    obtain ⟨C2⟩ := hB
-    -- key property of the colouring of N
     have hkey : ∀ i j u w, i < j → j < k → G.Adj u (p.getVert i) → G.Adj w (p.getVert j) →
         G.Adj u w → OMA.g k i ≠ OMA.g k j := by
       intro i j u w hij hj hu hw huw heq
@@ -114,10 +82,12 @@ theorem OMA.solution : type_of% @Erdos1111.erdos_1111.variants.three_three := by
         rw [Nat.odd_iff]; omega)
       simp only [Walk.length_cons, Walk.length_reverse, hq] at this
       omega
+    have hgl : ∀ v (h : v ∈ N), OMA.g k (Classical.choose h) < 5 := fun v h =>
+      OMA.g_lt k _ (Classical.choose_spec h).1
     have hG7 : G.Colorable 7 := by
       rw [colorable_iff_exists_bdd_nat_coloring]
       refine ⟨Coloring.mk (fun v => if h : v ∈ N then OMA.g k (Classical.choose h)
-        else 5 + (C2 ⟨v, h⟩ : ℕ)) ?_, ?_⟩
+        else 5 + (C2 ⟨v, h⟩ : ℕ)) ?_, fun v => ?_⟩
       · intro v w hvw
         by_cases hv : v ∈ N <;> by_cases hw : w ∈ N
         · simp only [dif_pos hv, dif_pos hw]
@@ -130,23 +100,17 @@ theorem OMA.solution : type_of% @Erdos1111.erdos_1111.variants.three_three := by
             exact hT _ (is3Clique_triple_iff.mpr ⟨hvw, hvi, hwj⟩)
           · exact (hkey _ _ w v h hi hwj hvi hvw.symm).symm
         · simp only [dif_pos hv, dif_neg hw]
-          have := OMA.g_lt k _ (Classical.choose_spec hv).1
+          have := hgl v hv
           omega
         · simp only [dif_neg hv, dif_pos hw]
-          have := OMA.g_lt k _ (Classical.choose_spec hw).1
+          have := hgl w hw
           omega
         · simp only [dif_neg hv, dif_neg hw]
-          have hadj : (G.induce Nᶜ).Adj ⟨v, hv⟩ ⟨w, hw⟩ := by simpa using hvw
-          have := C2.valid hadj
           intro h
-          apply this
-          apply Fin.ext
-          omega
-      · intro v
-        show (if h : v ∈ N then OMA.g k (Classical.choose h) else 5 + (C2 ⟨v, h⟩ : ℕ)) < 7
+          exact C2.valid (by simpa using hvw : (G.induce Nᶜ).Adj ⟨v, hv⟩ ⟨w, hw⟩) (Fin.ext (by omega))
+      · show (if h : v ∈ N then OMA.g k (Classical.choose h) else 5 + (C2 ⟨v, h⟩ : ℕ)) < 7
         split_ifs with h
-        · have := OMA.g_lt k _ (Classical.choose_spec h).1
+        · have := hgl v h
           omega
         · omega
-    have := hG.trans hG7.chromaticNumber_le
-    exact absurd this (by decide)
+    exact absurd (hG.trans hG7.chromaticNumber_le) (by decide)
