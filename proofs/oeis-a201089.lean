@@ -184,40 +184,6 @@ end A201089Proof
 namespace A201089Proof
 open Finset
 
-lemma mem_endpoint_iff (n : ℕ) (b c x : ℤ) :
-    x ∈ Icc (lo n b c) (hi n b c) ↔
-      -(n : ℤ) ≤ x ∧ x ≤ n ∧
-      -(n : ℤ) ≤ b-x ∧ b-x ≤ n ∧
-      -(n : ℤ) ≤ c-2*b+x ∧ c-2*b+x ≤ n := by
-  simp only [mem_Icc, lo, hi]
-  constructor
-  · rintro ⟨hl, hu⟩
-    have h0 := le_max_left (0 : ℤ) (max b (2*b-c))
-    have hb := (le_max_left b (2*b-c)).trans (le_max_right 0 (max b (2*b-c)))
-    have hc := (le_max_right b (2*b-c)).trans (le_max_right 0 (max b (2*b-c)))
-    have h0' := min_le_left (0 : ℤ) (min b (2*b-c))
-    have hb' := (min_le_right 0 (min b (2*b-c))).trans (min_le_left b (2*b-c))
-    have hc' := (min_le_right 0 (min b (2*b-c))).trans (min_le_right b (2*b-c))
-    omega
-  · intro h
-    constructor
-    · have : max (0 : ℤ) (max b (2*b-c)) ≤ x+n := by
-        simp only [max_le_iff]
-        omega
-      omega
-    · have : x-n ≤ min (0 : ℤ) (min b (2*b-c)) := by
-        simp only [le_min_iff]
-        omega
-      omega
-
-lemma lo_le_hi (n : ℕ) {b c : ℤ}
-    (hb : b ∈ Icc (-(n : ℤ)) n) (hc : c ∈ Icc (-(n : ℤ)) n)
-    (hm : validMiddle n b c) : lo n b c ≤ hi n b c := by
-  simp only [mem_Icc] at hb hc
-  unfold validMiddle at hm
-  simp only [lo, hi, max_def, min_def]
-  split_ifs <;> omega
-
 lemma weight_swap (n : ℕ) (b c : ℤ) : weight n b c = weight n c b := by
   have h : validMiddle n b c ↔ validMiddle n c b := by unfold validMiddle; omega
   simp only [weight, h]
@@ -562,16 +528,6 @@ open Finset
 lemma sum_quadratic (n : ℕ) (a b c : ℤ) :
     6 * (∑ i ∈ range (n+1), (a*(i:ℤ)^2+b*i+c)) =
       a*n*(n+1)*(2*n+1)+3*b*n*(n+1)+6*c*(n+1) := by
-  induction n with
-  | zero => simp
-  | succ n ih =>
-    rw [sum_range_succ]
-    simp only [Nat.cast_succ]
-    linear_combination ih
-
-lemma sum_cubic (n : ℕ) (a b c d : ℤ) :
-    12 * (∑ i ∈ range (n+1), (a*(i:ℤ)^3+b*i^2+c*i+d)) =
-      3*a*n^2*(n+1)^2+2*b*n*(n+1)*(2*n+1)+6*c*n*(n+1)+12*d*(n+1) := by
   induction n with
   | zero => simp
   | succ n ih =>
