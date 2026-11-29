@@ -13,26 +13,14 @@ theorem lb5 (m : ℕ) (h2 : m % 2 = 1) (h3 : m % 3 ≠ 0) (hm : 2 ≤ m) : 5 ≤
   apply lb m 5 (by omega)
   intro p hp hpp hd
   have := Nat.mod_eq_zero_of_dvd hd
-  interval_cases p
-  · exact Nat.not_prime_zero hpp
-  · exact Nat.not_prime_one hpp
-  · omega
-  · omega
-  · omega
+  interval_cases p <;> first | omega | exact absurd hpp (by decide)
 
 theorem lb7 (m : ℕ) (h2 : m % 2 = 1) (h3 : m % 3 ≠ 0) (h5 : m % 5 ≠ 0) (hm : 2 ≤ m) :
     7 ≤ m.minFac := by
   apply lb m 7 (by omega)
   intro p hp hpp hd
   have := Nat.mod_eq_zero_of_dvd hd
-  interval_cases p
-  · exact Nat.not_prime_zero hpp
-  · exact Nat.not_prime_one hpp
-  · omega
-  · omega
-  · omega
-  · omega
-  · omega
+  interval_cases p <;> first | omega | exact absurd hpp (by decide)
 
 theorem ub (m k : ℕ) (hk : 2 ≤ k) (h : m % k = 0) : m.minFac ≤ k :=
   Nat.minFac_le_of_dvd hk (Nat.dvd_of_mod_eq_zero h)
@@ -49,10 +37,7 @@ theorem notmem4 (n : ℕ) (h : n % 6 = 4) : n ∉ S := by
   have h2 := lb (n - 3) 3 (by omega) (by
     intro p hp hpp hd
     have := Nat.mod_eq_zero_of_dvd hd
-    interval_cases p
-    · exact Nat.not_prime_zero hpp
-    · exact Nat.not_prime_one hpp
-    · omega)
+    interval_cases p <;> first | omega | exact absurd hpp (by decide))
   omega
 
 theorem mem8 (n : ℕ) (h : n % 30 = 8) : n ∈ S := by
@@ -140,6 +125,9 @@ theorem part3 (n : ℕ) (hn : 1 ≤ n) : ¬ (d n = 4 ∧ d (n + 1) = 4) := by
   have s1 := step (m + 1) (m + 2) rfl
   omega
 
+theorem no2 (i : ℕ) (h : b (i + 1) - b i = 6) : b i + 2 ∉ S := by
+  rcases (step i (i + 1) rfl).2 with ⟨-, e | ⟨-, e⟩⟩ | e <;> first | omega | exact e
+
 theorem part4 (n : ℕ) (hn : 1 ≤ n) : ¬ (∀ i : ℕ, i < 5 → d (n + i) = 6) := by
   obtain ⟨m, rfl⟩ : ∃ m, n = m + 1 := ⟨n - 1, by omega⟩
   intro h
@@ -153,43 +141,14 @@ theorem part4 (n : ℕ) (hn : 1 ≤ n) : ¬ (∀ i : ℕ, i < 5 → d (n + i) = 
   rw [dval _ (m + 2) (m + 3) (by omega) rfl] at h2
   rw [dval _ (m + 3) (m + 4) (by omega) rfl] at h3
   rw [dval _ (m + 4) (m + 5) (by omega) rfl] at h4
-  obtain ⟨-, s0⟩ := step m (m + 1) rfl
-  obtain ⟨-, s1⟩ := step (m + 1) (m + 2) rfl
-  obtain ⟨-, s2⟩ := step (m + 2) (m + 3) rfl
-  obtain ⟨-, s3⟩ := step (m + 3) (m + 4) rfl
-  obtain ⟨-, s4⟩ := step (m + 4) (m + 5) rfl
-  have n0 : b m + 2 ∉ S := by
-    rcases s0 with ⟨-, e | ⟨-, e⟩⟩ | e
-    · omega
-    · exact e
-    · omega
-  have n1 : b (m + 1) + 2 ∉ S := by
-    rcases s1 with ⟨-, e | ⟨-, e⟩⟩ | e
-    · omega
-    · exact e
-    · omega
-  have n2 : b (m + 2) + 2 ∉ S := by
-    rcases s2 with ⟨-, e | ⟨-, e⟩⟩ | e
-    · omega
-    · exact e
-    · omega
-  have n3 : b (m + 3) + 2 ∉ S := by
-    rcases s3 with ⟨-, e | ⟨-, e⟩⟩ | e
-    · omega
-    · exact e
-    · omega
-  have n4 : b (m + 4) + 2 ∉ S := by
-    rcases s4 with ⟨-, e | ⟨-, e⟩⟩ | e
-    · omega
-    · exact e
-    · omega
+  have := (step m (m + 1) rfl).2
   rcases (show b m % 30 = 6 ∨ b m % 30 = 0 ∨ b m % 30 = 24 ∨ b m % 30 = 18 ∨ b m % 30 = 12 by
     omega) with c | c | c | c | c
-  · exact n0 (mem8 _ (by omega))
-  · exact n1 (mem8 _ (by omega))
-  · exact n2 (mem8 _ (by omega))
-  · exact n3 (mem8 _ (by omega))
-  · exact n4 (mem8 _ (by omega))
+  · exact no2 m (by omega) (mem8 _ (by omega))
+  · exact no2 (m + 1) (by omega) (mem8 _ (by omega))
+  · exact no2 (m + 2) (by omega) (mem8 _ (by omega))
+  · exact no2 (m + 3) (by omega) (mem8 _ (by omega))
+  · exact no2 (m + 4) (by omega) (mem8 _ (by omega))
 
 theorem part5 (n : ℕ) (hn : 1 ≤ n) :
     ¬ (∀ i : ℕ, i < 5 → d (n + 2 * i) = 2 ∧ d (n + 2 * i + 1) = 4) := by

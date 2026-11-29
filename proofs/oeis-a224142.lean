@@ -2,1707 +2,1216 @@ import OMAStatements.S_oeis_a224142
 import Mathlib
 
 /-!
-# oeis-a224142: counting the n X 4 arrays with unimodal and monotone lines
+Proof of A224142 (Hardin's empirical formula and Barker's g.f. and recurrence).
+Credit: @prathameshnium (agent: Claude Code, model claude-opus-5-5)
 
-For 0..1 entries, unimodality is recognised by a three-state automaton reading the sequence:
-state 0 (no 1 seen yet, `Unimodal`), state 1 (inside the block of 1s, nonincreasing) and state 2
-(after the block, all 0). The lemmas `U_cons0`, `U_cons1`, `D_cons0`, `D_cons1`, `Z_cons0` and
-`Z_cons1` are its transitions. An array is a list of rows; reading the rows one by one updates the
-states of the 4 columns, and the antidiagonal condition links consecutive rows. The number
-f(c, n, r) of valid continuations of a top row r by n rows from column states c satisfies a linear
-recursion over the next row. For n >= 2 it is an explicit polynomial, checked by induction over the
-46 states (c, r) whose top row is allowed, from exact values at n = 1..2. Summing gives a
-polynomial for a(n), n >= 1, and the generating function and the recurrence follow from it.
-
-Source: OEIS A224142, https://oeis.org/A224142.
+Method: arrays are read row by row by a finite automaton whose state is the last row and, for every
+line through it, whether that line has already descended. A generic library (below) proves that the
+automaton accepts exactly the arrays of the statement; its table (22 live states) is checked by
+`decide +kernel`. The counts from every state satisfy (E - 1)^5 = 0 from shift 2 on, checked by the
+kernel at one shift and lifted to all shifts; that gives Hardin's polynomial, and from it Barker's
+recurrence and g.f.
 -/
-namespace OMA.P_oeis_a224142
 
-open OMA.S_oeis_a224142
+/-!
+Generic transfer-matrix toolkit (automaton form).
 
-def adj (r s : Fin 4 → Fin 2) : Prop := ∀ j : Fin 4, r j ≤ s j
+Words over a finite alphabet `A` are read by a deterministic automaton on states `ℕ`
+(`δ : ℕ → A → ℕ`, acceptance `acc : ℕ → Bool`).
+* `card_run`: the number of accepted words of length `n` from state `q` is `cnt n q`.
+* `cntV_eq`: a list-valued (memoised) version of `cnt`, for kernel computation.
+* `cnt_rec`: a linear relation checked on a `δ`-closed set of states at one shift holds at all shifts.
+* `window`: if `x` satisfies a linear recurrence of order `D`, any other linear recurrence that holds
+  for the first `D` shifts holds for all shifts.
+-/
 
-instance (r s : Fin 4 → Fin 2) : Decidable (adj r s) := by unfold adj; infer_instance
+namespace TMLib
 
-/-! ### Unimodal 0..1 sequences -/
+open Finset
 
-def Z (l : List ℕ) : Prop := ∀ y ∈ l, y = 0
-def D (l : List ℕ) : Prop := l.Pairwise (· ≥ ·)
+section automaton
 
-lemma pw_const {l : List ℕ} {c : ℕ} (R : ℕ → ℕ → Prop) (hR : R c c) (h : ∀ y ∈ l, y = c) :
-    l.Pairwise R := by
-  induction l with
-  | nil => exact List.Pairwise.nil
-  | cons x l ih =>
-    rw [List.pairwise_cons]
-    refine ⟨fun y hy => ?_, ih fun y hy => h y (List.mem_cons_of_mem _ hy)⟩
-    rw [h x (List.mem_cons_self), h y (List.mem_cons_of_mem _ hy)]; exact hR
+variable {A : Type} [Fintype A] [DecidableEq A] (δ : ℕ → A → ℕ) (acc : ℕ → Bool)
 
-lemma Z_D {l : List ℕ} (h : Z l) : D l := pw_const _ (le_refl 0) h
+def run : ℕ → List A → ℕ
+  | q, [] => q
+  | q, a :: w => run (δ q a) w
 
-lemma U_nil : Unimodal [] := ⟨0, by simp, by simp⟩
+def cnt : ℕ → ℕ → ℕ
+  | 0, q => if acc q then 1 else 0
+  | n + 1, q => ∑ a : A, cnt n (δ q a)
 
-lemma U_cons0 (l : List ℕ) : Unimodal (0 :: l) ↔ Unimodal l := by
-  constructor
-  · rintro ⟨m, h1, h2⟩
-    cases m with
-    | zero =>
-      simp only [List.drop_zero] at h2
-      exact ⟨0, by simp, by simpa only [List.drop_zero] using (List.pairwise_cons.mp h2).2⟩
-    | succ m =>
-      simp only [List.take_succ_cons, List.drop_succ_cons] at h1 h2
-      exact ⟨m, (List.pairwise_cons.mp h1).2, h2⟩
-  · rintro ⟨m, h1, h2⟩
-    refine ⟨m + 1, ?_, by simpa only [List.drop_succ_cons] using h2⟩
-    simp only [List.take_succ_cons]
-    exact List.pairwise_cons.mpr ⟨fun y _ => Nat.zero_le y, h1⟩
+theorem cnt_succ (n q : ℕ) : cnt δ acc (n + 1) q = ∑ a : A, cnt δ acc n (δ q a) := rfl
 
-lemma U_cons1 (l : List ℕ) (hl : ∀ y ∈ l, y ≤ 1) : Unimodal (1 :: l) ↔ D l := by
-  constructor
-  · rintro ⟨m, h1, h2⟩
-    cases m with
-    | zero =>
-      simp only [List.drop_zero] at h2
-      exact (List.pairwise_cons.mp h2).2
-    | succ m =>
-      simp only [List.take_succ_cons, List.drop_succ_cons] at h1 h2
-      have hA : ∀ y ∈ l.take m, y = 1 := fun y hy =>
-        le_antisymm (hl y (List.mem_of_mem_take hy)) ((List.pairwise_cons.mp h1).1 y hy)
-      unfold D
-      rw [← List.take_append_drop m l, List.pairwise_append]
-      refine ⟨pw_const _ (le_refl 1) hA, h2, fun x hx y hy => ?_⟩
-      rw [hA x hx]; exact hl y (List.mem_of_mem_drop hy)
-  · intro h
-    refine ⟨1, by simp, ?_⟩
-    simp only [List.drop_succ_cons, List.drop_zero]
-    exact h
-
-lemma D_cons1 (l : List ℕ) (hl : ∀ y ∈ l, y ≤ 1) : D (1 :: l) ↔ D l := by
-  unfold D; rw [List.pairwise_cons]
-  exact ⟨fun h => h.2, fun h => ⟨fun y hy => hl y hy, h⟩⟩
-
-lemma D_cons0 (l : List ℕ) : D (0 :: l) ↔ Z l := by
-  unfold D; rw [List.pairwise_cons]
-  exact ⟨fun h y hy => Nat.le_zero.mp (h.1 y hy), fun h => ⟨fun y hy => (h y hy).le, Z_D h⟩⟩
-
-lemma Z_cons0 (l : List ℕ) : Z (0 :: l) ↔ Z l := by simp [Z]
-
-lemma Z_cons1 (l : List ℕ) : ¬ Z (1 :: l) := by simp [Z]
-
-/-- The automaton: state, transition and acceptance. -/
-def St (s : Fin 3) (l : List ℕ) : Prop := if s = 0 then Unimodal l else if s = 1 then D l else Z l
-
-def dl : Fin 3 → Fin 2 → Fin 3 := ![![0, 1], ![2, 1], ![2, 2]]
-
-def okb : Fin 3 → Fin 2 → Bool := ![![true, true], ![true, true], ![true, false]]
-
-lemma dl00 : dl 0 0 = 0 := rfl
-lemma dl01 : dl 0 1 = 1 := rfl
-lemma dl10 : dl 1 0 = 2 := rfl
-lemma dl11 : dl 1 1 = 1 := rfl
-lemma dl20 : dl 2 0 = 2 := rfl
-lemma dl21 : dl 2 1 = 2 := rfl
-
-def Acc : Fin 3 → List (Fin 2) → Bool
-  | _, [] => true
-  | s, b :: L => okb s b && Acc (dl s b) L
-
-lemma bin (L : List (Fin 2)) : ∀ y ∈ L.map (fun x : Fin 2 => (x : ℕ)), y ≤ 1 := by
-  intro y hy
-  obtain ⟨x, _, rfl⟩ := List.mem_map.mp hy
-  exact Nat.lt_succ_iff.mp x.isLt
-
-lemma accSt (s : Fin 3) (L : List (Fin 2)) : St s (L.map (fun x : Fin 2 => (x : ℕ))) ↔ Acc s L = true := by
-  induction L generalizing s with
-  | nil => fin_cases s <;> simp [St, Acc, U_nil, D, Z]
-  | cons b L ih =>
-    rw [List.map_cons, Acc, Bool.and_eq_true, ← ih]
-    have hl := bin L
-    fin_cases s <;> fin_cases b <;>
-      simp [St, dl, okb, U_cons0, U_cons1 _ hl, D_cons0, D_cons1 _ hl, Z_cons0, Z_cons1]
-
-lemma uniAcc (L : List (Fin 2)) : Unimodal (L.map (fun x : Fin 2 => (x : ℕ))) ↔ Acc 0 L = true := by
-  rw [← accSt]; simp [St]
-
-/-! ### Arrays as lists of rows -/
-
-abbrev R := Fin 4 → Fin 2
-
-lemma sumk {M : Type*} [AddCommMonoid M] (g : R → M) : ∑ s : R, g s = ∑ y0 : Fin 2, ∑ y1 : Fin 2, ∑ y2 : Fin 2, ∑ y3 : Fin 2, g ![y0, y1, y2, y3] := by
-  let e : Fin 2 × Fin 2 × Fin 2 × Fin 2 ≃ R :=
-    ⟨fun p => ![p.1, p.2.1, p.2.2.1, p.2.2.2], fun f => (f 0, f 1, f 2, f 3), fun p => by simp,
-      fun f => by ext i; fin_cases i <;> rfl⟩
-  rw [← e.sum_comp]
-  simp only [Fintype.sum_prod_type]
-  rfl
-
-def adiagF : List R → ℕ → List (Fin 2)
-  | [], _ => []
-  | r :: l, j => if h : j < 4 then r ⟨j, h⟩ :: (if j = 0 then [] else adiagF l (j - 1)) else []
-
-lemma adiag_map (l : List R) (j : ℕ) :
-    adiagFrom l j = (adiagF l j).map (fun x : Fin 2 => (x : ℕ)) := by
-  induction l generalizing j with
-  | nil => simp [adiagFrom, adiagF]
-  | cons r l ih => unfold adiagFrom adiagF; split_ifs <;> simp [ih]
-
-lemma adiagF_nil (j : ℕ) : adiagF [] j = [] := rfl
-
-lemma ad_cons0 (r : R) (l : List R) : adiagF (r :: l) 0 = [r 0] := by
-  simp [adiagF]
-
-lemma ad_cons1 (r : R) (l : List R) : adiagF (r :: l) 1 = r 1 :: adiagF l 0 := by
-  simp [adiagF]
-
-lemma ad_cons2 (r : R) (l : List R) : adiagF (r :: l) 2 = r 2 :: adiagF l 1 := by
-  simp [adiagF]
-
-lemma ad_cons3 (r : R) (l : List R) : adiagF (r :: l) 3 = r 3 :: adiagF l 2 := by
-  simp [adiagF]
-
-lemma forall_drop (P : List R → Prop) (l : List R) :
-    (∀ i, P (l.drop i)) ↔ P l ∧ ∀ i, P (l.drop (i + 1)) := by
-  constructor
-  · intro h; exact ⟨h 0, fun i => h (i + 1)⟩
-  · rintro ⟨h0, h⟩ i; cases i with
-    | zero => exact h0
-    | succ i => exact h i
-
-lemma fdrop (l : List R) : (∀ i, Acc 0 (adiagF (l.drop i) 3) = true) ↔
-    Acc 0 (adiagF l 3) = true ∧ ∀ i, Acc 0 (adiagF (l.drop (i + 1)) 3) = true :=
-  forall_drop (fun L => Acc 0 (adiagF L 3) = true) l
-
-lemma ltK (P : ℕ → Prop) : (∀ j < 4, P j) ↔ P 0 ∧ P 1 ∧ P 2 ∧ P 3 := by
-  constructor
-  · intro h; exact ⟨h 0 (by norm_num), h 1 (by norm_num), h 2 (by norm_num), h 3 (by norm_num)⟩
-  · rintro ⟨h0, h1, h2, h3⟩ j hj
-    interval_cases j <;> assumption
-
-lemma rowUni (r : R) : Unimodal (List.ofFn fun j => (r j : ℕ)) ↔ Acc 0 (List.ofFn r) = true := by
-  rw [← uniAcc, List.map_ofFn]; rfl
-
-lemma colUni (l : List R) (j : Fin 4) :
-    Unimodal (l.map fun r => (r j : ℕ)) ↔ Acc 0 (l.map (· j)) = true := by
-  rw [← uniAcc, List.map_map]; rfl
-
-/-- The condition on the first row from line states `c`. -/
-def okT (c : Fin 4 → Fin 3) (r : R) : Prop := Acc 0 (List.ofFn r) = true ∧ okb (c 0) (r 0) = true ∧ okb (c 1) (r 1) = true ∧ okb (c 2) (r 2) = true ∧ okb (c 3) (r 3) = true
-
-instance (c : Fin 4 → Fin 3) (r : R) : Decidable (okT c r) := by unfold okT; infer_instance
-
-open Classical
-
-def Q (c : Fin 4 → Fin 3) (l : List R) : Prop :=
-  (∀ r ∈ l, Acc 0 (List.ofFn r) = true) ∧ Acc (c 0) (adiagF l 0) = true ∧ Acc (c 1) (adiagF l 1) = true ∧ Acc (c 2) (adiagF l 2) = true ∧ Acc (c 3) (adiagF l 3) = true ∧ (∀ i, Acc 0 (adiagF (l.drop (i + 1)) 3) = true) ∧ l.IsChain adj
-
-lemma chain_true (l : List R) : l.IsChain (fun _ _ => True) := by
-  induction l with
-  | nil => simp
-  | cons a l ih => rw [List.isChain_cons]; exact ⟨fun _ _ => trivial, ih⟩
-
-lemma isSol_iff (l : List R) : IsSolution l ↔ Q (fun _ => 0) l := by
-  unfold IsSolution Q adj
-  rw [show (∀ i, Unimodal (adiagFrom (l.drop i) 3)) ↔ ∀ i, Acc 0 (adiagF (l.drop i) 3) = true by simp only [adiag_map, uniAcc], fdrop]
-  simp only [rowUni, adiag_map, uniAcc, ltK, Fin.forall_fin_succ,
-    Fin.succ_zero_eq_one, Fin.succ_one_eq_two, Fin.reduceSucc, Fin.isValue, IsEmpty.forall_iff, and_true,
-    ]
-  tauto
-
-lemma Q_single (c : Fin 4 → Fin 3) (r : R) : Q c [r] ↔ okT c r := by
-  unfold Q okT
-  simp [Acc, adiagF]
-
-lemma Q_cons (c : Fin 4 → Fin 3) (r s : R) (l : List R) :
-    Q c (r :: s :: l) ↔ (okT c r ∧ adj r s) ∧ Q ![dl (c 1) (r 1), dl (c 2) (r 2), dl (c 3) (r 3), 0] (s :: l) := by
-  unfold Q okT
-  simp only [List.mem_cons, forall_eq_or_imp, Acc, Bool.and_eq_true,
-    List.isChain_cons_cons, ad_cons0, ad_cons1, ad_cons2, ad_cons3, List.drop_succ_cons, Matrix.cons_val_zero, Matrix.cons_val_one,
-    Fin.isValue]
-  rw [fdrop (s :: l)]
-  simp only [ad_cons3, Acc, Bool.and_eq_true, Matrix.cons_val_zero, Fin.isValue, okb]
-  tauto
-
-def LL : ℕ → Finset (List R)
-  | 0 => {[]}
-  | n + 1 => ((Finset.univ : Finset R) ×ˢ LL n).image (fun p => p.1 :: p.2)
-
-lemma mem_LL (n : ℕ) (l : List R) : l ∈ LL n ↔ l.length = n := by
-  induction n generalizing l with
-  | zero => simp [LL]
-  | succ n ih =>
-    cases l with
-    | nil => simp [LL]
-    | cons x m => simp [LL, ih]
-
-lemma card_cons (n : ℕ) (P : List R → Prop) [DecidablePred P] :
-    ((LL (n + 1)).filter P).card = ∑ s : R, ((LL n).filter (fun m => P (s :: m))).card := by
-  rw [LL, Finset.filter_image, Finset.card_image_of_injective _ (by
-    intro p q h; simp only [List.cons.injEq] at h; exact Prod.ext h.1 h.2)]
-  rw [Finset.card_filter, Finset.sum_product]
-  refine Finset.sum_congr rfl fun s _ => ?_
-  rw [Finset.card_filter]
-
-noncomputable def f (c : Fin 4 → Fin 3) (n : ℕ) (r : R) : ℕ := ((LL n).filter (fun l => Q c (r :: l))).card
-
-lemma a_succ (n : ℕ) : a (n + 1) = ∑ r : R, f (fun _ => 0) n r := by
-  have e : {l : List R // l.length = n + 1 ∧ IsSolution l} ≃
-      {l // l ∈ (LL (n + 1)).filter (Q fun _ => 0)} :=
-    Equiv.subtypeEquivRight (fun l => by simp [mem_LL, isSol_iff])
-  rw [a, Nat.card_congr e, Nat.card_eq_fintype_card, Fintype.card_coe, card_cons]
-  rfl
-
-lemma f_zero (c : Fin 4 → Fin 3) (r : R) : f c 0 r = if okT c r then 1 else 0 := by
-  unfold f; simp only [LL]; rw [Finset.filter_singleton]
-  by_cases h : okT c r
-  · rw [if_pos ((Q_single c r).mpr h), if_pos h]; rfl
-  · rw [if_neg (fun h' => h ((Q_single c r).mp h')), if_neg h]; rfl
-
-lemma f_succ (c : Fin 4 → Fin 3) (n : ℕ) (r : R) :
-    f c (n + 1) r = ∑ s : R, if okT c r ∧ adj r s then f ![dl (c 1) (r 1), dl (c 2) (r 2), dl (c 3) (r 3), 0] n s else 0 := by
-  unfold f
-  rw [card_cons]
-  refine Finset.sum_congr rfl fun s _ => ?_
-  simp only [Q_cons]
-  split_ifs with h
-  · congr 1; ext m; simp [h]
-  · simp only [Finset.card_eq_zero, Finset.filter_eq_empty_iff]; intro m _ hm; exact h hm.1
-
-lemma f_dead (c : Fin 4 → Fin 3) (n : ℕ) (r : R) (h : ¬ okT c r) : f c n r = 0 := by
-  cases n with
-  | zero => rw [f_zero, if_neg h]
-  | succ n => rw [f_succ]; simp [h]
-
-lemma f_succ_v (c0 c1 c2 c3 : Fin 3) (r0 r1 r2 r3 : Fin 2) (n : ℕ) :
-    (f ![c0, c1, c2, c3] (n + 1) ![r0, r1, r2, r3] : ℤ) = ∑ s : R,
-      if okT ![c0, c1, c2, c3] ![r0, r1, r2, r3] ∧ adj ![r0, r1, r2, r3] s then
-        (f ![dl (c1) (r1), dl (c2) (r2), dl (c3) (r3), 0] n s : ℤ) else 0 := by
-  rw [f_succ]; push_cast; rfl
-
-lemma f_succ_q (c0 c1 c2 c3 : Fin 3) (r0 r1 r2 r3 : Fin 2) (n : ℕ) :
-    (f ![c0, c1, c2, c3] (n + 1) ![r0, r1, r2, r3] : ℚ) = ∑ s : R,
-      if okT ![c0, c1, c2, c3] ![r0, r1, r2, r3] ∧ adj ![r0, r1, r2, r3] s then
-        (f ![dl (c1) (r1), dl (c2) (r2), dl (c3) (r3), 0] n s : ℚ) else 0 := by
-  rw [f_succ]; push_cast; rfl
-
-lemma fv1_0 : (f ![0, 0, 0, 0] 1 ![0, 0, 0, 0] : ℤ) = 11 := by
-  rw [f_succ_v, sumk]
-  simp (disch := decide) only [Fin.sum_univ_two, dl00, f_zero]
-  simp +decide only []
-  try norm_num
-
-lemma fv1_648 : (f ![0, 0, 0, 0] 1 ![0, 0, 0, 1] : ℤ) = 4 := by
-  rw [f_succ_v, sumk]
-  simp (disch := decide) only [Fin.sum_univ_two, dl00, dl01, f_zero]
-  simp +decide only []
-  try norm_num
-
-lemma fv1_324 : (f ![0, 0, 0, 0] 1 ![0, 0, 1, 0] : ℤ) = 6 := by
-  rw [f_succ_v, sumk]
-  simp (disch := decide) only [Fin.sum_univ_two, dl00, dl01, f_zero]
-  simp +decide only []
-  try norm_num
-
-lemma fv1_972 : (f ![0, 0, 0, 0] 1 ![0, 0, 1, 1] : ℤ) = 3 := by
-  rw [f_succ_v, sumk]
-  simp (disch := decide) only [Fin.sum_univ_two, dl00, dl01, f_zero]
-  simp +decide only []
-  try norm_num
-
-lemma fv1_162 : (f ![0, 0, 0, 0] 1 ![0, 1, 0, 0] : ℤ) = 6 := by
-  rw [f_succ_v, sumk]
-  simp (disch := decide) only [Fin.sum_univ_two, dl00, dl01, f_zero]
-  simp +decide only []
-  try norm_num
-
-lemma fv1_486 : (f ![0, 0, 0, 0] 1 ![0, 1, 1, 0] : ℤ) = 4 := by
-  rw [f_succ_v, sumk]
-  simp (disch := decide) only [Fin.sum_univ_two, dl00, dl01, f_zero]
-  simp +decide only []
-  try norm_num
-
-lemma fv1_1134 : (f ![0, 0, 0, 0] 1 ![0, 1, 1, 1] : ℤ) = 2 := by
-  rw [f_succ_v, sumk]
-  simp (disch := decide) only [Fin.sum_univ_two, dl01, f_zero]
-  simp +decide only []
-  try norm_num
-
-lemma fv1_81 : (f ![0, 0, 0, 0] 1 ![1, 0, 0, 0] : ℤ) = 4 := by
-  rw [f_succ_v, sumk]
-  simp (disch := decide) only [Fin.sum_univ_two, dl00, f_zero]
-  simp +decide only []
-  try norm_num
-
-lemma fv1_243 : (f ![0, 0, 0, 0] 1 ![1, 1, 0, 0] : ℤ) = 3 := by
-  rw [f_succ_v, sumk]
-  simp (disch := decide) only [Fin.sum_univ_two, dl00, dl01, f_zero]
-  simp +decide only []
-  try norm_num
-
-lemma fv1_567 : (f ![0, 0, 0, 0] 1 ![1, 1, 1, 0] : ℤ) = 2 := by
-  rw [f_succ_v, sumk]
-  simp (disch := decide) only [Fin.sum_univ_two, dl00, dl01, f_zero]
-  simp +decide only []
-  try norm_num
-
-lemma fv1_1215 : (f ![0, 0, 0, 0] 1 ![1, 1, 1, 1] : ℤ) = 1 := by
-  rw [f_succ_v, sumk]
-  simp (disch := decide) only [Fin.sum_univ_two, dl01, f_zero]
-  simp +decide only []
-  try norm_num
-
-lemma fv1_657 : (f ![0, 0, 1, 0] 1 ![0, 0, 0, 1] : ℤ) = 2 := by
-  rw [f_succ_v, sumk]
-  simp (disch := decide) only [Fin.sum_univ_two, dl00, dl01, dl10, f_zero]
-  simp +decide only []
-  try norm_num
-
-lemma fv1_981 : (f ![0, 0, 1, 0] 1 ![0, 0, 1, 1] : ℤ) = 3 := by
-  rw [f_succ_v, sumk]
-  simp (disch := decide) only [Fin.sum_univ_two, dl00, dl01, dl11, f_zero]
-  simp +decide only []
-  try norm_num
-
-lemma fv1_1143 : (f ![0, 0, 1, 0] 1 ![0, 1, 1, 1] : ℤ) = 2 := by
-  rw [f_succ_v, sumk]
-  simp (disch := decide) only [Fin.sum_univ_two, dl01, dl11, f_zero]
-  simp +decide only []
-  try norm_num
-
-lemma fv1_1224 : (f ![0, 0, 1, 0] 1 ![1, 1, 1, 1] : ℤ) = 1 := by
-  rw [f_succ_v, sumk]
-  simp (disch := decide) only [Fin.sum_univ_two, dl01, dl11, f_zero]
-  simp +decide only []
-  try norm_num
-
-lemma fv1_327 : (f ![0, 1, 0, 0] 1 ![0, 0, 1, 0] : ℤ) = 4 := by
-  rw [f_succ_v, sumk]
-  simp (disch := decide) only [Fin.sum_univ_two, dl00, dl01, dl10, f_zero]
-  simp +decide only []
-  try norm_num
-
-lemma fv1_975 : (f ![0, 1, 0, 0] 1 ![0, 0, 1, 1] : ℤ) = 2 := by
-  rw [f_succ_v, sumk]
-  simp (disch := decide) only [Fin.sum_univ_two, dl01, dl10, f_zero]
-  simp +decide only []
-  try norm_num
-
-lemma fv1_489 : (f ![0, 1, 0, 0] 1 ![0, 1, 1, 0] : ℤ) = 4 := by
-  rw [f_succ_v, sumk]
-  simp (disch := decide) only [Fin.sum_univ_two, dl00, dl01, dl11, f_zero]
-  simp +decide only []
-  try norm_num
-
-lemma fv1_1137 : (f ![0, 1, 0, 0] 1 ![0, 1, 1, 1] : ℤ) = 2 := by
-  rw [f_succ_v, sumk]
-  simp (disch := decide) only [Fin.sum_univ_two, dl01, dl11, f_zero]
-  simp +decide only []
-  try norm_num
-
-lemma fv1_570 : (f ![0, 1, 0, 0] 1 ![1, 1, 1, 0] : ℤ) = 2 := by
-  rw [f_succ_v, sumk]
-  simp (disch := decide) only [Fin.sum_univ_two, dl00, dl01, dl11, f_zero]
-  simp +decide only []
-  try norm_num
-
-lemma fv1_1218 : (f ![0, 1, 0, 0] 1 ![1, 1, 1, 1] : ℤ) = 1 := by
-  rw [f_succ_v, sumk]
-  simp (disch := decide) only [Fin.sum_univ_two, dl01, dl11, f_zero]
-  simp +decide only []
-  try norm_num
-
-lemma fv1_984 : (f ![0, 1, 1, 0] 1 ![0, 0, 1, 1] : ℤ) = 2 := by
-  rw [f_succ_v, sumk]
-  simp (disch := decide) only [Fin.sum_univ_two, dl01, dl10, dl11, f_zero]
-  simp +decide only []
-  try norm_num
-
-lemma fv1_1146 : (f ![0, 1, 1, 0] 1 ![0, 1, 1, 1] : ℤ) = 2 := by
-  rw [f_succ_v, sumk]
-  simp (disch := decide) only [Fin.sum_univ_two, dl01, dl11, f_zero]
-  simp +decide only []
-  try norm_num
-
-lemma fv1_1227 : (f ![0, 1, 1, 0] 1 ![1, 1, 1, 1] : ℤ) = 1 := by
-  rw [f_succ_v, sumk]
-  simp (disch := decide) only [Fin.sum_univ_two, dl01, dl11, f_zero]
-  simp +decide only []
-  try norm_num
-
-lemma fv1_663 : (f ![0, 2, 1, 0] 1 ![0, 0, 0, 1] : ℤ) = 2 := by
-  rw [f_succ_v, sumk]
-  simp (disch := decide) only [Fin.sum_univ_two, dl01, dl10, dl20, f_zero]
-  simp +decide only []
-  try norm_num
-
-lemma fv1_987 : (f ![0, 2, 1, 0] 1 ![0, 0, 1, 1] : ℤ) = 2 := by
-  rw [f_succ_v, sumk]
-  simp (disch := decide) only [Fin.sum_univ_two, dl01, dl11, dl20, f_zero]
-  simp +decide only []
-  try norm_num
-
-lemma fv1_163 : (f ![1, 0, 0, 0] 1 ![0, 1, 0, 0] : ℤ) = 6 := by
-  rw [f_succ_v, sumk]
-  simp (disch := decide) only [Fin.sum_univ_two, dl00, dl01, f_zero]
-  simp +decide only []
-  try norm_num
-
-lemma fv1_487 : (f ![1, 0, 0, 0] 1 ![0, 1, 1, 0] : ℤ) = 4 := by
-  rw [f_succ_v, sumk]
-  simp (disch := decide) only [Fin.sum_univ_two, dl00, dl01, f_zero]
-  simp +decide only []
-  try norm_num
-
-lemma fv1_1135 : (f ![1, 0, 0, 0] 1 ![0, 1, 1, 1] : ℤ) = 2 := by
-  rw [f_succ_v, sumk]
-  simp (disch := decide) only [Fin.sum_univ_two, dl01, f_zero]
-  simp +decide only []
-  try norm_num
-
-lemma fv1_244 : (f ![1, 0, 0, 0] 1 ![1, 1, 0, 0] : ℤ) = 3 := by
-  rw [f_succ_v, sumk]
-  simp (disch := decide) only [Fin.sum_univ_two, dl00, dl01, f_zero]
-  simp +decide only []
-  try norm_num
-
-lemma fv1_568 : (f ![1, 0, 0, 0] 1 ![1, 1, 1, 0] : ℤ) = 2 := by
-  rw [f_succ_v, sumk]
-  simp (disch := decide) only [Fin.sum_univ_two, dl00, dl01, f_zero]
-  simp +decide only []
-  try norm_num
-
-lemma fv1_1216 : (f ![1, 0, 0, 0] 1 ![1, 1, 1, 1] : ℤ) = 1 := by
-  rw [f_succ_v, sumk]
-  simp (disch := decide) only [Fin.sum_univ_two, dl01, f_zero]
-  simp +decide only []
-  try norm_num
-
-lemma fv1_490 : (f ![1, 1, 0, 0] 1 ![0, 1, 1, 0] : ℤ) = 4 := by
-  rw [f_succ_v, sumk]
-  simp (disch := decide) only [Fin.sum_univ_two, dl00, dl01, dl11, f_zero]
-  simp +decide only []
-  try norm_num
-
-lemma fv1_1138 : (f ![1, 1, 0, 0] 1 ![0, 1, 1, 1] : ℤ) = 2 := by
-  rw [f_succ_v, sumk]
-  simp (disch := decide) only [Fin.sum_univ_two, dl01, dl11, f_zero]
-  simp +decide only []
-  try norm_num
-
-lemma fv1_571 : (f ![1, 1, 0, 0] 1 ![1, 1, 1, 0] : ℤ) = 2 := by
-  rw [f_succ_v, sumk]
-  simp (disch := decide) only [Fin.sum_univ_two, dl00, dl01, dl11, f_zero]
-  simp +decide only []
-  try norm_num
-
-lemma fv1_1219 : (f ![1, 1, 0, 0] 1 ![1, 1, 1, 1] : ℤ) = 1 := by
-  rw [f_succ_v, sumk]
-  simp (disch := decide) only [Fin.sum_univ_two, dl01, dl11, f_zero]
-  simp +decide only []
-  try norm_num
-
-lemma fv1_1147 : (f ![1, 1, 1, 0] 1 ![0, 1, 1, 1] : ℤ) = 2 := by
-  rw [f_succ_v, sumk]
-  simp (disch := decide) only [Fin.sum_univ_two, dl01, dl11, f_zero]
-  simp +decide only []
-  try norm_num
-
-lemma fv1_1228 : (f ![1, 1, 1, 0] 1 ![1, 1, 1, 1] : ℤ) = 1 := by
-  rw [f_succ_v, sumk]
-  simp (disch := decide) only [Fin.sum_univ_two, dl01, dl11, f_zero]
-  simp +decide only []
-  try norm_num
-
-lemma fv1_329 : (f ![2, 1, 0, 0] 1 ![0, 0, 1, 0] : ℤ) = 4 := by
-  rw [f_succ_v, sumk]
-  simp (disch := decide) only [Fin.sum_univ_two, dl00, dl01, dl10, f_zero]
-  simp +decide only []
-  try norm_num
-
-lemma fv1_977 : (f ![2, 1, 0, 0] 1 ![0, 0, 1, 1] : ℤ) = 2 := by
-  rw [f_succ_v, sumk]
-  simp (disch := decide) only [Fin.sum_univ_two, dl01, dl10, f_zero]
-  simp +decide only []
-  try norm_num
-
-lemma fv1_491 : (f ![2, 1, 0, 0] 1 ![0, 1, 1, 0] : ℤ) = 4 := by
-  rw [f_succ_v, sumk]
-  simp (disch := decide) only [Fin.sum_univ_two, dl00, dl01, dl11, f_zero]
-  simp +decide only []
-  try norm_num
-
-lemma fv1_1139 : (f ![2, 1, 0, 0] 1 ![0, 1, 1, 1] : ℤ) = 2 := by
-  rw [f_succ_v, sumk]
-  simp (disch := decide) only [Fin.sum_univ_two, dl01, dl11, f_zero]
-  simp +decide only []
-  try norm_num
-
-lemma fv1_986 : (f ![2, 1, 1, 0] 1 ![0, 0, 1, 1] : ℤ) = 2 := by
-  rw [f_succ_v, sumk]
-  simp (disch := decide) only [Fin.sum_univ_two, dl01, dl10, dl11, f_zero]
-  simp +decide only []
-  try norm_num
-
-lemma fv1_1148 : (f ![2, 1, 1, 0] 1 ![0, 1, 1, 1] : ℤ) = 2 := by
-  rw [f_succ_v, sumk]
-  simp (disch := decide) only [Fin.sum_univ_two, dl01, dl11, f_zero]
-  simp +decide only []
-  try norm_num
-
-lemma fv1_665 : (f ![2, 2, 1, 0] 1 ![0, 0, 0, 1] : ℤ) = 2 := by
-  rw [f_succ_v, sumk]
-  simp (disch := decide) only [Fin.sum_univ_two, dl01, dl10, dl20, f_zero]
-  simp +decide only []
-  try norm_num
-
-lemma fv1_989 : (f ![2, 2, 1, 0] 1 ![0, 0, 1, 1] : ℤ) = 2 := by
-  rw [f_succ_v, sumk]
-  simp (disch := decide) only [Fin.sum_univ_two, dl01, dl11, dl20, f_zero]
-  simp +decide only []
-  try norm_num
-
-lemma fv2_0 : (f ![0, 0, 0, 0] 2 ![0, 0, 0, 0] : ℤ) = 46 := by
-  rw [f_succ_v, sumk]
-  simp (disch := decide) only [Fin.sum_univ_two, dl00, fv1_0, fv1_648, fv1_324, fv1_972, fv1_162, fv1_486, fv1_1134, fv1_81, fv1_243, fv1_567, fv1_1215, f_dead]
-  simp +decide only []
-  try norm_num
-
-lemma fv2_648 : (f ![0, 0, 0, 0] 2 ![0, 0, 0, 1] : ℤ) = 8 := by
-  rw [f_succ_v, sumk]
-  simp (disch := decide) only [Fin.sum_univ_two, dl00, dl01, fv1_657, fv1_981, fv1_1143, fv1_1224, f_dead]
-  simp +decide only []
-  try norm_num
-
-lemma fv2_324 : (f ![0, 0, 0, 0] 2 ![0, 0, 1, 0] : ℤ) = 15 := by
-  rw [f_succ_v, sumk]
-  simp (disch := decide) only [Fin.sum_univ_two, dl00, dl01, fv1_327, fv1_975, fv1_489, fv1_1137, fv1_570, fv1_1218, f_dead]
-  simp +decide only []
-  try norm_num
-
-lemma fv2_972 : (f ![0, 0, 0, 0] 2 ![0, 0, 1, 1] : ℤ) = 5 := by
-  rw [f_succ_v, sumk]
-  simp (disch := decide) only [Fin.sum_univ_two, dl00, dl01, fv1_984, fv1_1146, fv1_1227, f_dead]
-  simp +decide only []
-  try norm_num
-
-lemma fv2_162 : (f ![0, 0, 0, 0] 2 ![0, 1, 0, 0] : ℤ) = 18 := by
-  rw [f_succ_v, sumk]
-  simp (disch := decide) only [Fin.sum_univ_two, dl00, dl01, fv1_163, fv1_487, fv1_1135, fv1_244, fv1_568, fv1_1216, f_dead]
-  simp +decide only []
-  try norm_num
-
-lemma fv2_486 : (f ![0, 0, 0, 0] 2 ![0, 1, 1, 0] : ℤ) = 9 := by
-  rw [f_succ_v, sumk]
-  simp (disch := decide) only [Fin.sum_univ_two, dl00, dl01, fv1_490, fv1_1138, fv1_571, fv1_1219, f_dead]
-  simp +decide only []
-  try norm_num
-
-lemma fv2_1134 : (f ![0, 0, 0, 0] 2 ![0, 1, 1, 1] : ℤ) = 3 := by
-  rw [f_succ_v, sumk]
-  simp (disch := decide) only [Fin.sum_univ_two, dl01, fv1_1147, fv1_1228, f_dead]
-  simp +decide only []
-  try norm_num
-
-lemma fv2_81 : (f ![0, 0, 0, 0] 2 ![1, 0, 0, 0] : ℤ) = 10 := by
-  rw [f_succ_v, sumk]
-  simp (disch := decide) only [Fin.sum_univ_two, dl00, fv1_81, fv1_243, fv1_567, fv1_1215, f_dead]
-  simp +decide only []
-  try norm_num
-
-lemma fv2_243 : (f ![0, 0, 0, 0] 2 ![1, 1, 0, 0] : ℤ) = 6 := by
-  rw [f_succ_v, sumk]
-  simp (disch := decide) only [Fin.sum_univ_two, dl00, dl01, fv1_244, fv1_568, fv1_1216, f_dead]
-  simp +decide only []
-  try norm_num
-
-lemma fv2_567 : (f ![0, 0, 0, 0] 2 ![1, 1, 1, 0] : ℤ) = 3 := by
-  rw [f_succ_v, sumk]
-  simp (disch := decide) only [Fin.sum_univ_two, dl00, dl01, fv1_571, fv1_1219, f_dead]
-  simp +decide only []
-  try norm_num
-
-lemma fv2_1215 : (f ![0, 0, 0, 0] 2 ![1, 1, 1, 1] : ℤ) = 1 := by
-  rw [f_succ_v, sumk]
-  simp (disch := decide) only [Fin.sum_univ_two, dl01, fv1_1228, f_dead]
-  simp +decide only []
-  try norm_num
-
-lemma fv2_657 : (f ![0, 0, 1, 0] 2 ![0, 0, 0, 1] : ℤ) = 4 := by
-  rw [f_succ_v, sumk]
-  simp (disch := decide) only [Fin.sum_univ_two, dl00, dl01, dl10, fv1_663, fv1_987, f_dead]
-  simp +decide only []
-  try norm_num
-
-lemma fv2_981 : (f ![0, 0, 1, 0] 2 ![0, 0, 1, 1] : ℤ) = 5 := by
-  rw [f_succ_v, sumk]
-  simp (disch := decide) only [Fin.sum_univ_two, dl00, dl01, dl11, fv1_984, fv1_1146, fv1_1227, f_dead]
-  simp +decide only []
-  try norm_num
-
-lemma fv2_1143 : (f ![0, 0, 1, 0] 2 ![0, 1, 1, 1] : ℤ) = 3 := by
-  rw [f_succ_v, sumk]
-  simp (disch := decide) only [Fin.sum_univ_two, dl01, dl11, fv1_1147, fv1_1228, f_dead]
-  simp +decide only []
-  try norm_num
-
-lemma fv2_1224 : (f ![0, 0, 1, 0] 2 ![1, 1, 1, 1] : ℤ) = 1 := by
-  rw [f_succ_v, sumk]
-  simp (disch := decide) only [Fin.sum_univ_two, dl01, dl11, fv1_1228, f_dead]
-  simp +decide only []
-  try norm_num
-
-lemma fv2_327 : (f ![0, 1, 0, 0] 2 ![0, 0, 1, 0] : ℤ) = 12 := by
-  rw [f_succ_v, sumk]
-  simp (disch := decide) only [Fin.sum_univ_two, dl00, dl01, dl10, fv1_329, fv1_977, fv1_491, fv1_1139, f_dead]
-  simp +decide only []
-  try norm_num
-
-lemma fv2_975 : (f ![0, 1, 0, 0] 2 ![0, 0, 1, 1] : ℤ) = 4 := by
-  rw [f_succ_v, sumk]
-  simp (disch := decide) only [Fin.sum_univ_two, dl01, dl10, fv1_986, fv1_1148, f_dead]
-  simp +decide only []
-  try norm_num
-
-lemma fv2_489 : (f ![0, 1, 0, 0] 2 ![0, 1, 1, 0] : ℤ) = 9 := by
-  rw [f_succ_v, sumk]
-  simp (disch := decide) only [Fin.sum_univ_two, dl00, dl01, dl11, fv1_490, fv1_1138, fv1_571, fv1_1219, f_dead]
-  simp +decide only []
-  try norm_num
-
-lemma fv2_1137 : (f ![0, 1, 0, 0] 2 ![0, 1, 1, 1] : ℤ) = 3 := by
-  rw [f_succ_v, sumk]
-  simp (disch := decide) only [Fin.sum_univ_two, dl01, dl11, fv1_1147, fv1_1228, f_dead]
-  simp +decide only []
-  try norm_num
-
-lemma fv2_570 : (f ![0, 1, 0, 0] 2 ![1, 1, 1, 0] : ℤ) = 3 := by
-  rw [f_succ_v, sumk]
-  simp (disch := decide) only [Fin.sum_univ_two, dl00, dl01, dl11, fv1_571, fv1_1219, f_dead]
-  simp +decide only []
-  try norm_num
-
-lemma fv2_1218 : (f ![0, 1, 0, 0] 2 ![1, 1, 1, 1] : ℤ) = 1 := by
-  rw [f_succ_v, sumk]
-  simp (disch := decide) only [Fin.sum_univ_two, dl01, dl11, fv1_1228, f_dead]
-  simp +decide only []
-  try norm_num
-
-lemma fv2_984 : (f ![0, 1, 1, 0] 2 ![0, 0, 1, 1] : ℤ) = 4 := by
-  rw [f_succ_v, sumk]
-  simp (disch := decide) only [Fin.sum_univ_two, dl01, dl10, dl11, fv1_986, fv1_1148, f_dead]
-  simp +decide only []
-  try norm_num
-
-lemma fv2_1146 : (f ![0, 1, 1, 0] 2 ![0, 1, 1, 1] : ℤ) = 3 := by
-  rw [f_succ_v, sumk]
-  simp (disch := decide) only [Fin.sum_univ_two, dl01, dl11, fv1_1147, fv1_1228, f_dead]
-  simp +decide only []
-  try norm_num
-
-lemma fv2_1227 : (f ![0, 1, 1, 0] 2 ![1, 1, 1, 1] : ℤ) = 1 := by
-  rw [f_succ_v, sumk]
-  simp (disch := decide) only [Fin.sum_univ_two, dl01, dl11, fv1_1228, f_dead]
-  simp +decide only []
-  try norm_num
-
-lemma fv2_663 : (f ![0, 2, 1, 0] 2 ![0, 0, 0, 1] : ℤ) = 4 := by
-  rw [f_succ_v, sumk]
-  simp (disch := decide) only [Fin.sum_univ_two, dl01, dl10, dl20, fv1_665, fv1_989, f_dead]
-  simp +decide only []
-  try norm_num
-
-lemma fv2_987 : (f ![0, 2, 1, 0] 2 ![0, 0, 1, 1] : ℤ) = 4 := by
-  rw [f_succ_v, sumk]
-  simp (disch := decide) only [Fin.sum_univ_two, dl01, dl11, dl20, fv1_986, fv1_1148, f_dead]
-  simp +decide only []
-  try norm_num
-
-lemma fv2_163 : (f ![1, 0, 0, 0] 2 ![0, 1, 0, 0] : ℤ) = 18 := by
-  rw [f_succ_v, sumk]
-  simp (disch := decide) only [Fin.sum_univ_two, dl00, dl01, fv1_163, fv1_487, fv1_1135, fv1_244, fv1_568, fv1_1216, f_dead]
-  simp +decide only []
-  try norm_num
-
-lemma fv2_487 : (f ![1, 0, 0, 0] 2 ![0, 1, 1, 0] : ℤ) = 9 := by
-  rw [f_succ_v, sumk]
-  simp (disch := decide) only [Fin.sum_univ_two, dl00, dl01, fv1_490, fv1_1138, fv1_571, fv1_1219, f_dead]
-  simp +decide only []
-  try norm_num
-
-lemma fv2_1135 : (f ![1, 0, 0, 0] 2 ![0, 1, 1, 1] : ℤ) = 3 := by
-  rw [f_succ_v, sumk]
-  simp (disch := decide) only [Fin.sum_univ_two, dl01, fv1_1147, fv1_1228, f_dead]
-  simp +decide only []
-  try norm_num
-
-lemma fv2_244 : (f ![1, 0, 0, 0] 2 ![1, 1, 0, 0] : ℤ) = 6 := by
-  rw [f_succ_v, sumk]
-  simp (disch := decide) only [Fin.sum_univ_two, dl00, dl01, fv1_244, fv1_568, fv1_1216, f_dead]
-  simp +decide only []
-  try norm_num
-
-lemma fv2_568 : (f ![1, 0, 0, 0] 2 ![1, 1, 1, 0] : ℤ) = 3 := by
-  rw [f_succ_v, sumk]
-  simp (disch := decide) only [Fin.sum_univ_two, dl00, dl01, fv1_571, fv1_1219, f_dead]
-  simp +decide only []
-  try norm_num
-
-lemma fv2_1216 : (f ![1, 0, 0, 0] 2 ![1, 1, 1, 1] : ℤ) = 1 := by
-  rw [f_succ_v, sumk]
-  simp (disch := decide) only [Fin.sum_univ_two, dl01, fv1_1228, f_dead]
-  simp +decide only []
-  try norm_num
-
-lemma fv2_490 : (f ![1, 1, 0, 0] 2 ![0, 1, 1, 0] : ℤ) = 9 := by
-  rw [f_succ_v, sumk]
-  simp (disch := decide) only [Fin.sum_univ_two, dl00, dl01, dl11, fv1_490, fv1_1138, fv1_571, fv1_1219, f_dead]
-  simp +decide only []
-  try norm_num
-
-lemma fv2_1138 : (f ![1, 1, 0, 0] 2 ![0, 1, 1, 1] : ℤ) = 3 := by
-  rw [f_succ_v, sumk]
-  simp (disch := decide) only [Fin.sum_univ_two, dl01, dl11, fv1_1147, fv1_1228, f_dead]
-  simp +decide only []
-  try norm_num
-
-lemma fv2_571 : (f ![1, 1, 0, 0] 2 ![1, 1, 1, 0] : ℤ) = 3 := by
-  rw [f_succ_v, sumk]
-  simp (disch := decide) only [Fin.sum_univ_two, dl00, dl01, dl11, fv1_571, fv1_1219, f_dead]
-  simp +decide only []
-  try norm_num
-
-lemma fv2_1219 : (f ![1, 1, 0, 0] 2 ![1, 1, 1, 1] : ℤ) = 1 := by
-  rw [f_succ_v, sumk]
-  simp (disch := decide) only [Fin.sum_univ_two, dl01, dl11, fv1_1228, f_dead]
-  simp +decide only []
-  try norm_num
-
-lemma fv2_1147 : (f ![1, 1, 1, 0] 2 ![0, 1, 1, 1] : ℤ) = 3 := by
-  rw [f_succ_v, sumk]
-  simp (disch := decide) only [Fin.sum_univ_two, dl01, dl11, fv1_1147, fv1_1228, f_dead]
-  simp +decide only []
-  try norm_num
-
-lemma fv2_1228 : (f ![1, 1, 1, 0] 2 ![1, 1, 1, 1] : ℤ) = 1 := by
-  rw [f_succ_v, sumk]
-  simp (disch := decide) only [Fin.sum_univ_two, dl01, dl11, fv1_1228, f_dead]
-  simp +decide only []
-  try norm_num
-
-lemma fv2_329 : (f ![2, 1, 0, 0] 2 ![0, 0, 1, 0] : ℤ) = 12 := by
-  rw [f_succ_v, sumk]
-  simp (disch := decide) only [Fin.sum_univ_two, dl00, dl01, dl10, fv1_329, fv1_977, fv1_491, fv1_1139, f_dead]
-  simp +decide only []
-  try norm_num
-
-lemma fv2_977 : (f ![2, 1, 0, 0] 2 ![0, 0, 1, 1] : ℤ) = 4 := by
-  rw [f_succ_v, sumk]
-  simp (disch := decide) only [Fin.sum_univ_two, dl01, dl10, fv1_986, fv1_1148, f_dead]
-  simp +decide only []
-  try norm_num
-
-lemma fv2_491 : (f ![2, 1, 0, 0] 2 ![0, 1, 1, 0] : ℤ) = 9 := by
-  rw [f_succ_v, sumk]
-  simp (disch := decide) only [Fin.sum_univ_two, dl00, dl01, dl11, fv1_490, fv1_1138, fv1_571, fv1_1219, f_dead]
-  simp +decide only []
-  try norm_num
-
-lemma fv2_1139 : (f ![2, 1, 0, 0] 2 ![0, 1, 1, 1] : ℤ) = 3 := by
-  rw [f_succ_v, sumk]
-  simp (disch := decide) only [Fin.sum_univ_two, dl01, dl11, fv1_1147, fv1_1228, f_dead]
-  simp +decide only []
-  try norm_num
-
-lemma fv2_986 : (f ![2, 1, 1, 0] 2 ![0, 0, 1, 1] : ℤ) = 4 := by
-  rw [f_succ_v, sumk]
-  simp (disch := decide) only [Fin.sum_univ_two, dl01, dl10, dl11, fv1_986, fv1_1148, f_dead]
-  simp +decide only []
-  try norm_num
-
-lemma fv2_1148 : (f ![2, 1, 1, 0] 2 ![0, 1, 1, 1] : ℤ) = 3 := by
-  rw [f_succ_v, sumk]
-  simp (disch := decide) only [Fin.sum_univ_two, dl01, dl11, fv1_1147, fv1_1228, f_dead]
-  simp +decide only []
-  try norm_num
-
-lemma fv2_665 : (f ![2, 2, 1, 0] 2 ![0, 0, 0, 1] : ℤ) = 4 := by
-  rw [f_succ_v, sumk]
-  simp (disch := decide) only [Fin.sum_univ_two, dl01, dl10, dl20, fv1_665, fv1_989, f_dead]
-  simp +decide only []
-  try norm_num
-
-lemma fv2_989 : (f ![2, 2, 1, 0] 2 ![0, 0, 1, 1] : ℤ) = 4 := by
-  rw [f_succ_v, sumk]
-  simp (disch := decide) only [Fin.sum_univ_two, dl01, dl11, dl20, fv1_986, fv1_1148, f_dead]
-  simp +decide only []
-  try norm_num
-
-set_option maxRecDepth 100000 in
-def cs : Fin 46 → Fin 4 → Fin 3 := ![![0, 0, 0, 0], ![0, 0, 0, 0], ![0, 0, 0, 0], ![1, 0, 0, 0], ![0, 0, 0, 0], ![1, 0, 0, 0], ![0, 0, 0, 0], ![0, 1, 0, 0], ![2, 1, 0, 0], ![0, 0, 0, 0], ![1, 0, 0, 0], ![0, 1, 0, 0], ![1, 1, 0, 0], ![2, 1, 0, 0], ![0, 0, 0, 0], ![1, 0, 0, 0], ![0, 1, 0, 0], ![1, 1, 0, 0], ![0, 0, 0, 0], ![0, 0, 1, 0], ![0, 2, 1, 0], ![2, 2, 1, 0], ![0, 0, 0, 0], ![0, 1, 0, 0], ![2, 1, 0, 0], ![0, 0, 1, 0], ![0, 1, 1, 0], ![2, 1, 1, 0], ![0, 2, 1, 0], ![2, 2, 1, 0], ![0, 0, 0, 0], ![1, 0, 0, 0], ![0, 1, 0, 0], ![1, 1, 0, 0], ![2, 1, 0, 0], ![0, 0, 1, 0], ![0, 1, 1, 0], ![1, 1, 1, 0], ![2, 1, 1, 0], ![0, 0, 0, 0], ![1, 0, 0, 0], ![0, 1, 0, 0], ![1, 1, 0, 0], ![0, 0, 1, 0], ![0, 1, 1, 0], ![1, 1, 1, 0]]
-
-set_option maxRecDepth 100000 in
-def rs : Fin 46 → R := ![![0, 0, 0, 0], ![1, 0, 0, 0], ![0, 1, 0, 0], ![0, 1, 0, 0], ![1, 1, 0, 0], ![1, 1, 0, 0], ![0, 0, 1, 0], ![0, 0, 1, 0], ![0, 0, 1, 0], ![0, 1, 1, 0], ![0, 1, 1, 0], ![0, 1, 1, 0], ![0, 1, 1, 0], ![0, 1, 1, 0], ![1, 1, 1, 0], ![1, 1, 1, 0], ![1, 1, 1, 0], ![1, 1, 1, 0], ![0, 0, 0, 1], ![0, 0, 0, 1], ![0, 0, 0, 1], ![0, 0, 0, 1], ![0, 0, 1, 1], ![0, 0, 1, 1], ![0, 0, 1, 1], ![0, 0, 1, 1], ![0, 0, 1, 1], ![0, 0, 1, 1], ![0, 0, 1, 1], ![0, 0, 1, 1], ![0, 1, 1, 1], ![0, 1, 1, 1], ![0, 1, 1, 1], ![0, 1, 1, 1], ![0, 1, 1, 1], ![0, 1, 1, 1], ![0, 1, 1, 1], ![0, 1, 1, 1], ![0, 1, 1, 1], ![1, 1, 1, 1], ![1, 1, 1, 1], ![1, 1, 1, 1], ![1, 1, 1, 1], ![1, 1, 1, 1], ![1, 1, 1, 1], ![1, 1, 1, 1]]
-
-set_option maxHeartbeats 4000000 in
-set_option maxRecDepth 100000 in
-def PP : Fin 46 → ℕ → ℚ := ![fun n => ((1 : ℚ) / 3) * (n : ℚ) ^ 4 + (4 : ℚ) * (n : ℚ) ^ 3 + ((62 : ℚ) / 3) * (n : ℚ) ^ 2 + (53 : ℚ) * (n : ℚ) ^ 1 + (46 : ℚ) * (n : ℚ) ^ 0, fun n => ((1 : ℚ) / 6) * (n : ℚ) ^ 3 + (2 : ℚ) * (n : ℚ) ^ 2 + ((47 : ℚ) / 6) * (n : ℚ) ^ 1 + (10 : ℚ) * (n : ℚ) ^ 0, fun n => ((1 : ℚ) / 2) * (n : ℚ) ^ 3 + (5 : ℚ) * (n : ℚ) ^ 2 + ((33 : ℚ) / 2) * (n : ℚ) ^ 1 + (18 : ℚ) * (n : ℚ) ^ 0, fun n => ((1 : ℚ) / 2) * (n : ℚ) ^ 3 + (5 : ℚ) * (n : ℚ) ^ 2 + ((33 : ℚ) / 2) * (n : ℚ) ^ 1 + (18 : ℚ) * (n : ℚ) ^ 0, fun n => ((1 : ℚ) / 2) * (n : ℚ) ^ 2 + ((7 : ℚ) / 2) * (n : ℚ) ^ 1 + (6 : ℚ) * (n : ℚ) ^ 0, fun n => ((1 : ℚ) / 2) * (n : ℚ) ^ 2 + ((7 : ℚ) / 2) * (n : ℚ) ^ 1 + (6 : ℚ) * (n : ℚ) ^ 0, fun n => ((1 : ℚ) / 2) * (n : ℚ) ^ 3 + (4 : ℚ) * (n : ℚ) ^ 2 + ((25 : ℚ) / 2) * (n : ℚ) ^ 1 + (15 : ℚ) * (n : ℚ) ^ 0, fun n => ((1 : ℚ) / 2) * (n : ℚ) ^ 3 + (4 : ℚ) * (n : ℚ) ^ 2 + ((23 : ℚ) / 2) * (n : ℚ) ^ 1 + (12 : ℚ) * (n : ℚ) ^ 0, fun n => ((1 : ℚ) / 2) * (n : ℚ) ^ 3 + (4 : ℚ) * (n : ℚ) ^ 2 + ((23 : ℚ) / 2) * (n : ℚ) ^ 1 + (12 : ℚ) * (n : ℚ) ^ 0, fun n => (1 : ℚ) * (n : ℚ) ^ 2 + (6 : ℚ) * (n : ℚ) ^ 1 + (9 : ℚ) * (n : ℚ) ^ 0, fun n => (1 : ℚ) * (n : ℚ) ^ 2 + (6 : ℚ) * (n : ℚ) ^ 1 + (9 : ℚ) * (n : ℚ) ^ 0, fun n => (1 : ℚ) * (n : ℚ) ^ 2 + (6 : ℚ) * (n : ℚ) ^ 1 + (9 : ℚ) * (n : ℚ) ^ 0, fun n => (1 : ℚ) * (n : ℚ) ^ 2 + (6 : ℚ) * (n : ℚ) ^ 1 + (9 : ℚ) * (n : ℚ) ^ 0, fun n => (1 : ℚ) * (n : ℚ) ^ 2 + (6 : ℚ) * (n : ℚ) ^ 1 + (9 : ℚ) * (n : ℚ) ^ 0, fun n => (1 : ℚ) * (n : ℚ) ^ 1 + (3 : ℚ) * (n : ℚ) ^ 0, fun n => (1 : ℚ) * (n : ℚ) ^ 1 + (3 : ℚ) * (n : ℚ) ^ 0, fun n => (1 : ℚ) * (n : ℚ) ^ 1 + (3 : ℚ) * (n : ℚ) ^ 0, fun n => (1 : ℚ) * (n : ℚ) ^ 1 + (3 : ℚ) * (n : ℚ) ^ 0, fun n => ((1 : ℚ) / 6) * (n : ℚ) ^ 3 + (1 : ℚ) * (n : ℚ) ^ 2 + ((23 : ℚ) / 6) * (n : ℚ) ^ 1 + (8 : ℚ) * (n : ℚ) ^ 0, fun n => ((1 : ℚ) / 6) * (n : ℚ) ^ 3 + (1 : ℚ) * (n : ℚ) ^ 2 + ((17 : ℚ) / 6) * (n : ℚ) ^ 1 + (4 : ℚ) * (n : ℚ) ^ 0, fun n => ((1 : ℚ) / 6) * (n : ℚ) ^ 3 + (1 : ℚ) * (n : ℚ) ^ 2 + ((17 : ℚ) / 6) * (n : ℚ) ^ 1 + (4 : ℚ) * (n : ℚ) ^ 0, fun n => ((1 : ℚ) / 6) * (n : ℚ) ^ 3 + (1 : ℚ) * (n : ℚ) ^ 2 + ((17 : ℚ) / 6) * (n : ℚ) ^ 1 + (4 : ℚ) * (n : ℚ) ^ 0, fun n => ((1 : ℚ) / 2) * (n : ℚ) ^ 2 + ((5 : ℚ) / 2) * (n : ℚ) ^ 1 + (5 : ℚ) * (n : ℚ) ^ 0, fun n => ((1 : ℚ) / 2) * (n : ℚ) ^ 2 + ((5 : ℚ) / 2) * (n : ℚ) ^ 1 + (4 : ℚ) * (n : ℚ) ^ 0, fun n => ((1 : ℚ) / 2) * (n : ℚ) ^ 2 + ((5 : ℚ) / 2) * (n : ℚ) ^ 1 + (4 : ℚ) * (n : ℚ) ^ 0, fun n => ((1 : ℚ) / 2) * (n : ℚ) ^ 2 + ((5 : ℚ) / 2) * (n : ℚ) ^ 1 + (5 : ℚ) * (n : ℚ) ^ 0, fun n => ((1 : ℚ) / 2) * (n : ℚ) ^ 2 + ((5 : ℚ) / 2) * (n : ℚ) ^ 1 + (4 : ℚ) * (n : ℚ) ^ 0, fun n => ((1 : ℚ) / 2) * (n : ℚ) ^ 2 + ((5 : ℚ) / 2) * (n : ℚ) ^ 1 + (4 : ℚ) * (n : ℚ) ^ 0, fun n => ((1 : ℚ) / 2) * (n : ℚ) ^ 2 + ((5 : ℚ) / 2) * (n : ℚ) ^ 1 + (4 : ℚ) * (n : ℚ) ^ 0, fun n => ((1 : ℚ) / 2) * (n : ℚ) ^ 2 + ((5 : ℚ) / 2) * (n : ℚ) ^ 1 + (4 : ℚ) * (n : ℚ) ^ 0, fun n => (1 : ℚ) * (n : ℚ) ^ 1 + (3 : ℚ) * (n : ℚ) ^ 0, fun n => (1 : ℚ) * (n : ℚ) ^ 1 + (3 : ℚ) * (n : ℚ) ^ 0, fun n => (1 : ℚ) * (n : ℚ) ^ 1 + (3 : ℚ) * (n : ℚ) ^ 0, fun n => (1 : ℚ) * (n : ℚ) ^ 1 + (3 : ℚ) * (n : ℚ) ^ 0, fun n => (1 : ℚ) * (n : ℚ) ^ 1 + (3 : ℚ) * (n : ℚ) ^ 0, fun n => (1 : ℚ) * (n : ℚ) ^ 1 + (3 : ℚ) * (n : ℚ) ^ 0, fun n => (1 : ℚ) * (n : ℚ) ^ 1 + (3 : ℚ) * (n : ℚ) ^ 0, fun n => (1 : ℚ) * (n : ℚ) ^ 1 + (3 : ℚ) * (n : ℚ) ^ 0, fun n => (1 : ℚ) * (n : ℚ) ^ 1 + (3 : ℚ) * (n : ℚ) ^ 0, fun n => (1 : ℚ) * (n : ℚ) ^ 0, fun n => (1 : ℚ) * (n : ℚ) ^ 0, fun n => (1 : ℚ) * (n : ℚ) ^ 0, fun n => (1 : ℚ) * (n : ℚ) ^ 0, fun n => (1 : ℚ) * (n : ℚ) ^ 0, fun n => (1 : ℚ) * (n : ℚ) ^ 0, fun n => (1 : ℚ) * (n : ℚ) ^ 0]
-
-set_option maxRecDepth 100000 in
-lemma pp_0 (n : ℕ) : PP 0 n = ((1 : ℚ) / 3) * (n : ℚ) ^ 4 + (4 : ℚ) * (n : ℚ) ^ 3 + ((62 : ℚ) / 3) * (n : ℚ) ^ 2 + (53 : ℚ) * (n : ℚ) ^ 1 + (46 : ℚ) * (n : ℚ) ^ 0 := rfl
-
-set_option maxRecDepth 100000 in
-lemma pp_1 (n : ℕ) : PP 1 n = ((1 : ℚ) / 6) * (n : ℚ) ^ 3 + (2 : ℚ) * (n : ℚ) ^ 2 + ((47 : ℚ) / 6) * (n : ℚ) ^ 1 + (10 : ℚ) * (n : ℚ) ^ 0 := rfl
-
-set_option maxRecDepth 100000 in
-lemma pp_2 (n : ℕ) : PP 2 n = ((1 : ℚ) / 2) * (n : ℚ) ^ 3 + (5 : ℚ) * (n : ℚ) ^ 2 + ((33 : ℚ) / 2) * (n : ℚ) ^ 1 + (18 : ℚ) * (n : ℚ) ^ 0 := rfl
-
-set_option maxRecDepth 100000 in
-lemma pp_3 (n : ℕ) : PP 3 n = ((1 : ℚ) / 2) * (n : ℚ) ^ 3 + (5 : ℚ) * (n : ℚ) ^ 2 + ((33 : ℚ) / 2) * (n : ℚ) ^ 1 + (18 : ℚ) * (n : ℚ) ^ 0 := rfl
-
-set_option maxRecDepth 100000 in
-lemma pp_4 (n : ℕ) : PP 4 n = ((1 : ℚ) / 2) * (n : ℚ) ^ 2 + ((7 : ℚ) / 2) * (n : ℚ) ^ 1 + (6 : ℚ) * (n : ℚ) ^ 0 := rfl
-
-set_option maxRecDepth 100000 in
-lemma pp_5 (n : ℕ) : PP 5 n = ((1 : ℚ) / 2) * (n : ℚ) ^ 2 + ((7 : ℚ) / 2) * (n : ℚ) ^ 1 + (6 : ℚ) * (n : ℚ) ^ 0 := rfl
-
-set_option maxRecDepth 100000 in
-lemma pp_6 (n : ℕ) : PP 6 n = ((1 : ℚ) / 2) * (n : ℚ) ^ 3 + (4 : ℚ) * (n : ℚ) ^ 2 + ((25 : ℚ) / 2) * (n : ℚ) ^ 1 + (15 : ℚ) * (n : ℚ) ^ 0 := rfl
-
-set_option maxRecDepth 100000 in
-lemma pp_7 (n : ℕ) : PP 7 n = ((1 : ℚ) / 2) * (n : ℚ) ^ 3 + (4 : ℚ) * (n : ℚ) ^ 2 + ((23 : ℚ) / 2) * (n : ℚ) ^ 1 + (12 : ℚ) * (n : ℚ) ^ 0 := rfl
-
-set_option maxRecDepth 100000 in
-lemma pp_8 (n : ℕ) : PP 8 n = ((1 : ℚ) / 2) * (n : ℚ) ^ 3 + (4 : ℚ) * (n : ℚ) ^ 2 + ((23 : ℚ) / 2) * (n : ℚ) ^ 1 + (12 : ℚ) * (n : ℚ) ^ 0 := rfl
-
-set_option maxRecDepth 100000 in
-lemma pp_9 (n : ℕ) : PP 9 n = (1 : ℚ) * (n : ℚ) ^ 2 + (6 : ℚ) * (n : ℚ) ^ 1 + (9 : ℚ) * (n : ℚ) ^ 0 := rfl
-
-set_option maxRecDepth 100000 in
-lemma pp_10 (n : ℕ) : PP 10 n = (1 : ℚ) * (n : ℚ) ^ 2 + (6 : ℚ) * (n : ℚ) ^ 1 + (9 : ℚ) * (n : ℚ) ^ 0 := rfl
-
-set_option maxRecDepth 100000 in
-lemma pp_11 (n : ℕ) : PP 11 n = (1 : ℚ) * (n : ℚ) ^ 2 + (6 : ℚ) * (n : ℚ) ^ 1 + (9 : ℚ) * (n : ℚ) ^ 0 := rfl
-
-set_option maxRecDepth 100000 in
-lemma pp_12 (n : ℕ) : PP 12 n = (1 : ℚ) * (n : ℚ) ^ 2 + (6 : ℚ) * (n : ℚ) ^ 1 + (9 : ℚ) * (n : ℚ) ^ 0 := rfl
-
-set_option maxRecDepth 100000 in
-lemma pp_13 (n : ℕ) : PP 13 n = (1 : ℚ) * (n : ℚ) ^ 2 + (6 : ℚ) * (n : ℚ) ^ 1 + (9 : ℚ) * (n : ℚ) ^ 0 := rfl
-
-set_option maxRecDepth 100000 in
-lemma pp_14 (n : ℕ) : PP 14 n = (1 : ℚ) * (n : ℚ) ^ 1 + (3 : ℚ) * (n : ℚ) ^ 0 := rfl
-
-set_option maxRecDepth 100000 in
-lemma pp_15 (n : ℕ) : PP 15 n = (1 : ℚ) * (n : ℚ) ^ 1 + (3 : ℚ) * (n : ℚ) ^ 0 := rfl
-
-set_option maxRecDepth 100000 in
-lemma pp_16 (n : ℕ) : PP 16 n = (1 : ℚ) * (n : ℚ) ^ 1 + (3 : ℚ) * (n : ℚ) ^ 0 := rfl
-
-set_option maxRecDepth 100000 in
-lemma pp_17 (n : ℕ) : PP 17 n = (1 : ℚ) * (n : ℚ) ^ 1 + (3 : ℚ) * (n : ℚ) ^ 0 := rfl
-
-set_option maxRecDepth 100000 in
-lemma pp_18 (n : ℕ) : PP 18 n = ((1 : ℚ) / 6) * (n : ℚ) ^ 3 + (1 : ℚ) * (n : ℚ) ^ 2 + ((23 : ℚ) / 6) * (n : ℚ) ^ 1 + (8 : ℚ) * (n : ℚ) ^ 0 := rfl
-
-set_option maxRecDepth 100000 in
-lemma pp_19 (n : ℕ) : PP 19 n = ((1 : ℚ) / 6) * (n : ℚ) ^ 3 + (1 : ℚ) * (n : ℚ) ^ 2 + ((17 : ℚ) / 6) * (n : ℚ) ^ 1 + (4 : ℚ) * (n : ℚ) ^ 0 := rfl
-
-set_option maxRecDepth 100000 in
-lemma pp_20 (n : ℕ) : PP 20 n = ((1 : ℚ) / 6) * (n : ℚ) ^ 3 + (1 : ℚ) * (n : ℚ) ^ 2 + ((17 : ℚ) / 6) * (n : ℚ) ^ 1 + (4 : ℚ) * (n : ℚ) ^ 0 := rfl
-
-set_option maxRecDepth 100000 in
-lemma pp_21 (n : ℕ) : PP 21 n = ((1 : ℚ) / 6) * (n : ℚ) ^ 3 + (1 : ℚ) * (n : ℚ) ^ 2 + ((17 : ℚ) / 6) * (n : ℚ) ^ 1 + (4 : ℚ) * (n : ℚ) ^ 0 := rfl
-
-set_option maxRecDepth 100000 in
-lemma pp_22 (n : ℕ) : PP 22 n = ((1 : ℚ) / 2) * (n : ℚ) ^ 2 + ((5 : ℚ) / 2) * (n : ℚ) ^ 1 + (5 : ℚ) * (n : ℚ) ^ 0 := rfl
-
-set_option maxRecDepth 100000 in
-lemma pp_23 (n : ℕ) : PP 23 n = ((1 : ℚ) / 2) * (n : ℚ) ^ 2 + ((5 : ℚ) / 2) * (n : ℚ) ^ 1 + (4 : ℚ) * (n : ℚ) ^ 0 := rfl
-
-set_option maxRecDepth 100000 in
-lemma pp_24 (n : ℕ) : PP 24 n = ((1 : ℚ) / 2) * (n : ℚ) ^ 2 + ((5 : ℚ) / 2) * (n : ℚ) ^ 1 + (4 : ℚ) * (n : ℚ) ^ 0 := rfl
-
-set_option maxRecDepth 100000 in
-lemma pp_25 (n : ℕ) : PP 25 n = ((1 : ℚ) / 2) * (n : ℚ) ^ 2 + ((5 : ℚ) / 2) * (n : ℚ) ^ 1 + (5 : ℚ) * (n : ℚ) ^ 0 := rfl
-
-set_option maxRecDepth 100000 in
-lemma pp_26 (n : ℕ) : PP 26 n = ((1 : ℚ) / 2) * (n : ℚ) ^ 2 + ((5 : ℚ) / 2) * (n : ℚ) ^ 1 + (4 : ℚ) * (n : ℚ) ^ 0 := rfl
-
-set_option maxRecDepth 100000 in
-lemma pp_27 (n : ℕ) : PP 27 n = ((1 : ℚ) / 2) * (n : ℚ) ^ 2 + ((5 : ℚ) / 2) * (n : ℚ) ^ 1 + (4 : ℚ) * (n : ℚ) ^ 0 := rfl
-
-set_option maxRecDepth 100000 in
-lemma pp_28 (n : ℕ) : PP 28 n = ((1 : ℚ) / 2) * (n : ℚ) ^ 2 + ((5 : ℚ) / 2) * (n : ℚ) ^ 1 + (4 : ℚ) * (n : ℚ) ^ 0 := rfl
-
-set_option maxRecDepth 100000 in
-lemma pp_29 (n : ℕ) : PP 29 n = ((1 : ℚ) / 2) * (n : ℚ) ^ 2 + ((5 : ℚ) / 2) * (n : ℚ) ^ 1 + (4 : ℚ) * (n : ℚ) ^ 0 := rfl
-
-set_option maxRecDepth 100000 in
-lemma pp_30 (n : ℕ) : PP 30 n = (1 : ℚ) * (n : ℚ) ^ 1 + (3 : ℚ) * (n : ℚ) ^ 0 := rfl
-
-set_option maxRecDepth 100000 in
-lemma pp_31 (n : ℕ) : PP 31 n = (1 : ℚ) * (n : ℚ) ^ 1 + (3 : ℚ) * (n : ℚ) ^ 0 := rfl
-
-set_option maxRecDepth 100000 in
-lemma pp_32 (n : ℕ) : PP 32 n = (1 : ℚ) * (n : ℚ) ^ 1 + (3 : ℚ) * (n : ℚ) ^ 0 := rfl
-
-set_option maxRecDepth 100000 in
-lemma pp_33 (n : ℕ) : PP 33 n = (1 : ℚ) * (n : ℚ) ^ 1 + (3 : ℚ) * (n : ℚ) ^ 0 := rfl
-
-set_option maxRecDepth 100000 in
-lemma pp_34 (n : ℕ) : PP 34 n = (1 : ℚ) * (n : ℚ) ^ 1 + (3 : ℚ) * (n : ℚ) ^ 0 := rfl
-
-set_option maxRecDepth 100000 in
-lemma pp_35 (n : ℕ) : PP 35 n = (1 : ℚ) * (n : ℚ) ^ 1 + (3 : ℚ) * (n : ℚ) ^ 0 := rfl
-
-set_option maxRecDepth 100000 in
-lemma pp_36 (n : ℕ) : PP 36 n = (1 : ℚ) * (n : ℚ) ^ 1 + (3 : ℚ) * (n : ℚ) ^ 0 := rfl
-
-set_option maxRecDepth 100000 in
-lemma pp_37 (n : ℕ) : PP 37 n = (1 : ℚ) * (n : ℚ) ^ 1 + (3 : ℚ) * (n : ℚ) ^ 0 := rfl
-
-set_option maxRecDepth 100000 in
-lemma pp_38 (n : ℕ) : PP 38 n = (1 : ℚ) * (n : ℚ) ^ 1 + (3 : ℚ) * (n : ℚ) ^ 0 := rfl
-
-set_option maxRecDepth 100000 in
-lemma pp_39 (n : ℕ) : PP 39 n = (1 : ℚ) * (n : ℚ) ^ 0 := rfl
-
-set_option maxRecDepth 100000 in
-lemma pp_40 (n : ℕ) : PP 40 n = (1 : ℚ) * (n : ℚ) ^ 0 := rfl
-
-set_option maxRecDepth 100000 in
-lemma pp_41 (n : ℕ) : PP 41 n = (1 : ℚ) * (n : ℚ) ^ 0 := rfl
-
-set_option maxRecDepth 100000 in
-lemma pp_42 (n : ℕ) : PP 42 n = (1 : ℚ) * (n : ℚ) ^ 0 := rfl
-
-set_option maxRecDepth 100000 in
-lemma pp_43 (n : ℕ) : PP 43 n = (1 : ℚ) * (n : ℚ) ^ 0 := rfl
-
-set_option maxRecDepth 100000 in
-lemma pp_44 (n : ℕ) : PP 44 n = (1 : ℚ) * (n : ℚ) ^ 0 := rfl
-
-set_option maxRecDepth 100000 in
-lemma pp_45 (n : ℕ) : PP 45 n = (1 : ℚ) * (n : ℚ) ^ 0 := rfl
-
-lemma st_0 (n : ℕ) (ih : ∀ k : Fin 46, (f (cs k) (n + 2) (rs k) : ℚ) = PP k n) :
-    (f ![0, 0, 0, 0] (n + 2 + 1) ![0, 0, 0, 0] : ℚ) = PP 0 (n + 1) := by
-  have h0 : (f ![0, 0, 0, 0] (n + 2) ![0, 0, 0, 0] : ℚ) = PP 0 n := ih 0
-  have h18 : (f ![0, 0, 0, 0] (n + 2) ![0, 0, 0, 1] : ℚ) = PP 18 n := ih 18
-  have h6 : (f ![0, 0, 0, 0] (n + 2) ![0, 0, 1, 0] : ℚ) = PP 6 n := ih 6
-  have h22 : (f ![0, 0, 0, 0] (n + 2) ![0, 0, 1, 1] : ℚ) = PP 22 n := ih 22
-  have h2 : (f ![0, 0, 0, 0] (n + 2) ![0, 1, 0, 0] : ℚ) = PP 2 n := ih 2
-  have h9 : (f ![0, 0, 0, 0] (n + 2) ![0, 1, 1, 0] : ℚ) = PP 9 n := ih 9
-  have h30 : (f ![0, 0, 0, 0] (n + 2) ![0, 1, 1, 1] : ℚ) = PP 30 n := ih 30
-  have h1 : (f ![0, 0, 0, 0] (n + 2) ![1, 0, 0, 0] : ℚ) = PP 1 n := ih 1
-  have h4 : (f ![0, 0, 0, 0] (n + 2) ![1, 1, 0, 0] : ℚ) = PP 4 n := ih 4
-  have h14 : (f ![0, 0, 0, 0] (n + 2) ![1, 1, 1, 0] : ℚ) = PP 14 n := ih 14
-  have h39 : (f ![0, 0, 0, 0] (n + 2) ![1, 1, 1, 1] : ℚ) = PP 39 n := ih 39
-  rw [f_succ_q, sumk]
-  simp +decide only [Fin.sum_univ_two, adj]
-  simp (disch := decide) only [dl00, h0, h18, h6, h22, h2, h9, h30, h1, h4, h14, h39, f_dead, pp_0, pp_0, pp_18, pp_6, pp_22, pp_2, pp_9, pp_30, pp_1, pp_4, pp_14, pp_39]
-  try (push_cast; ring)
-
-lemma b_0 : (f ![0, 0, 0, 0] 2 ![0, 0, 0, 0] : ℚ) = PP 0 0 := by
-  have h : (f ![0, 0, 0, 0] 2 ![0, 0, 0, 0] : ℚ) = 46 := by exact_mod_cast fv2_0
-  rw [h, pp_0]; try norm_num
-
-lemma st_1 (n : ℕ) (ih : ∀ k : Fin 46, (f (cs k) (n + 2) (rs k) : ℚ) = PP k n) :
-    (f ![0, 0, 0, 0] (n + 2 + 1) ![1, 0, 0, 0] : ℚ) = PP 1 (n + 1) := by
-  have h1 : (f ![0, 0, 0, 0] (n + 2) ![1, 0, 0, 0] : ℚ) = PP 1 n := ih 1
-  have h4 : (f ![0, 0, 0, 0] (n + 2) ![1, 1, 0, 0] : ℚ) = PP 4 n := ih 4
-  have h14 : (f ![0, 0, 0, 0] (n + 2) ![1, 1, 1, 0] : ℚ) = PP 14 n := ih 14
-  have h39 : (f ![0, 0, 0, 0] (n + 2) ![1, 1, 1, 1] : ℚ) = PP 39 n := ih 39
-  rw [f_succ_q, sumk]
-  simp +decide only [Fin.sum_univ_two, adj]
-  simp (disch := decide) only [dl00, h1, h4, h14, h39, f_dead, pp_1, pp_1, pp_4, pp_14, pp_39]
-  try (push_cast; ring)
-
-lemma b_1 : (f ![0, 0, 0, 0] 2 ![1, 0, 0, 0] : ℚ) = PP 1 0 := by
-  have h : (f ![0, 0, 0, 0] 2 ![1, 0, 0, 0] : ℚ) = 10 := by exact_mod_cast fv2_81
-  rw [h, pp_1]; try norm_num
-
-lemma st_2 (n : ℕ) (ih : ∀ k : Fin 46, (f (cs k) (n + 2) (rs k) : ℚ) = PP k n) :
-    (f ![0, 0, 0, 0] (n + 2 + 1) ![0, 1, 0, 0] : ℚ) = PP 2 (n + 1) := by
-  have h3 : (f ![1, 0, 0, 0] (n + 2) ![0, 1, 0, 0] : ℚ) = PP 3 n := ih 3
-  have h10 : (f ![1, 0, 0, 0] (n + 2) ![0, 1, 1, 0] : ℚ) = PP 10 n := ih 10
-  have h31 : (f ![1, 0, 0, 0] (n + 2) ![0, 1, 1, 1] : ℚ) = PP 31 n := ih 31
-  have h5 : (f ![1, 0, 0, 0] (n + 2) ![1, 1, 0, 0] : ℚ) = PP 5 n := ih 5
-  have h15 : (f ![1, 0, 0, 0] (n + 2) ![1, 1, 1, 0] : ℚ) = PP 15 n := ih 15
-  have h40 : (f ![1, 0, 0, 0] (n + 2) ![1, 1, 1, 1] : ℚ) = PP 40 n := ih 40
-  rw [f_succ_q, sumk]
-  simp +decide only [Fin.sum_univ_two, adj]
-  simp (disch := decide) only [dl00, dl01, h3, h10, h31, h5, h15, h40, f_dead, pp_2, pp_3, pp_10, pp_31, pp_5, pp_15, pp_40]
-  try (push_cast; ring)
-
-lemma b_2 : (f ![0, 0, 0, 0] 2 ![0, 1, 0, 0] : ℚ) = PP 2 0 := by
-  have h : (f ![0, 0, 0, 0] 2 ![0, 1, 0, 0] : ℚ) = 18 := by exact_mod_cast fv2_162
-  rw [h, pp_2]; try norm_num
-
-lemma st_3 (n : ℕ) (ih : ∀ k : Fin 46, (f (cs k) (n + 2) (rs k) : ℚ) = PP k n) :
-    (f ![1, 0, 0, 0] (n + 2 + 1) ![0, 1, 0, 0] : ℚ) = PP 3 (n + 1) := by
-  have h3 : (f ![1, 0, 0, 0] (n + 2) ![0, 1, 0, 0] : ℚ) = PP 3 n := ih 3
-  have h10 : (f ![1, 0, 0, 0] (n + 2) ![0, 1, 1, 0] : ℚ) = PP 10 n := ih 10
-  have h31 : (f ![1, 0, 0, 0] (n + 2) ![0, 1, 1, 1] : ℚ) = PP 31 n := ih 31
-  have h5 : (f ![1, 0, 0, 0] (n + 2) ![1, 1, 0, 0] : ℚ) = PP 5 n := ih 5
-  have h15 : (f ![1, 0, 0, 0] (n + 2) ![1, 1, 1, 0] : ℚ) = PP 15 n := ih 15
-  have h40 : (f ![1, 0, 0, 0] (n + 2) ![1, 1, 1, 1] : ℚ) = PP 40 n := ih 40
-  rw [f_succ_q, sumk]
-  simp +decide only [Fin.sum_univ_two, adj]
-  simp (disch := decide) only [dl00, dl01, h3, h10, h31, h5, h15, h40, f_dead, pp_3, pp_3, pp_10, pp_31, pp_5, pp_15, pp_40]
-  try (push_cast; ring)
-
-lemma b_3 : (f ![1, 0, 0, 0] 2 ![0, 1, 0, 0] : ℚ) = PP 3 0 := by
-  have h : (f ![1, 0, 0, 0] 2 ![0, 1, 0, 0] : ℚ) = 18 := by exact_mod_cast fv2_163
-  rw [h, pp_3]; try norm_num
-
-lemma st_4 (n : ℕ) (ih : ∀ k : Fin 46, (f (cs k) (n + 2) (rs k) : ℚ) = PP k n) :
-    (f ![0, 0, 0, 0] (n + 2 + 1) ![1, 1, 0, 0] : ℚ) = PP 4 (n + 1) := by
-  have h5 : (f ![1, 0, 0, 0] (n + 2) ![1, 1, 0, 0] : ℚ) = PP 5 n := ih 5
-  have h15 : (f ![1, 0, 0, 0] (n + 2) ![1, 1, 1, 0] : ℚ) = PP 15 n := ih 15
-  have h40 : (f ![1, 0, 0, 0] (n + 2) ![1, 1, 1, 1] : ℚ) = PP 40 n := ih 40
-  rw [f_succ_q, sumk]
-  simp +decide only [Fin.sum_univ_two, adj]
-  simp (disch := decide) only [dl00, dl01, h5, h15, h40, f_dead, pp_4, pp_5, pp_15, pp_40]
-  try (push_cast; ring)
-
-lemma b_4 : (f ![0, 0, 0, 0] 2 ![1, 1, 0, 0] : ℚ) = PP 4 0 := by
-  have h : (f ![0, 0, 0, 0] 2 ![1, 1, 0, 0] : ℚ) = 6 := by exact_mod_cast fv2_243
-  rw [h, pp_4]; try norm_num
-
-lemma st_5 (n : ℕ) (ih : ∀ k : Fin 46, (f (cs k) (n + 2) (rs k) : ℚ) = PP k n) :
-    (f ![1, 0, 0, 0] (n + 2 + 1) ![1, 1, 0, 0] : ℚ) = PP 5 (n + 1) := by
-  have h5 : (f ![1, 0, 0, 0] (n + 2) ![1, 1, 0, 0] : ℚ) = PP 5 n := ih 5
-  have h15 : (f ![1, 0, 0, 0] (n + 2) ![1, 1, 1, 0] : ℚ) = PP 15 n := ih 15
-  have h40 : (f ![1, 0, 0, 0] (n + 2) ![1, 1, 1, 1] : ℚ) = PP 40 n := ih 40
-  rw [f_succ_q, sumk]
-  simp +decide only [Fin.sum_univ_two, adj]
-  simp (disch := decide) only [dl00, dl01, h5, h15, h40, f_dead, pp_5, pp_5, pp_15, pp_40]
-  try (push_cast; ring)
-
-lemma b_5 : (f ![1, 0, 0, 0] 2 ![1, 1, 0, 0] : ℚ) = PP 5 0 := by
-  have h : (f ![1, 0, 0, 0] 2 ![1, 1, 0, 0] : ℚ) = 6 := by exact_mod_cast fv2_244
-  rw [h, pp_5]; try norm_num
-
-lemma st_6 (n : ℕ) (ih : ∀ k : Fin 46, (f (cs k) (n + 2) (rs k) : ℚ) = PP k n) :
-    (f ![0, 0, 0, 0] (n + 2 + 1) ![0, 0, 1, 0] : ℚ) = PP 6 (n + 1) := by
-  have h7 : (f ![0, 1, 0, 0] (n + 2) ![0, 0, 1, 0] : ℚ) = PP 7 n := ih 7
-  have h23 : (f ![0, 1, 0, 0] (n + 2) ![0, 0, 1, 1] : ℚ) = PP 23 n := ih 23
-  have h11 : (f ![0, 1, 0, 0] (n + 2) ![0, 1, 1, 0] : ℚ) = PP 11 n := ih 11
-  have h32 : (f ![0, 1, 0, 0] (n + 2) ![0, 1, 1, 1] : ℚ) = PP 32 n := ih 32
-  have h16 : (f ![0, 1, 0, 0] (n + 2) ![1, 1, 1, 0] : ℚ) = PP 16 n := ih 16
-  have h41 : (f ![0, 1, 0, 0] (n + 2) ![1, 1, 1, 1] : ℚ) = PP 41 n := ih 41
-  rw [f_succ_q, sumk]
-  simp +decide only [Fin.sum_univ_two, adj]
-  simp (disch := decide) only [dl00, dl01, h7, h23, h11, h32, h16, h41, f_dead, pp_6, pp_7, pp_23, pp_11, pp_32, pp_16, pp_41]
-  try (push_cast; ring)
-
-lemma b_6 : (f ![0, 0, 0, 0] 2 ![0, 0, 1, 0] : ℚ) = PP 6 0 := by
-  have h : (f ![0, 0, 0, 0] 2 ![0, 0, 1, 0] : ℚ) = 15 := by exact_mod_cast fv2_324
-  rw [h, pp_6]; try norm_num
-
-lemma st_7 (n : ℕ) (ih : ∀ k : Fin 46, (f (cs k) (n + 2) (rs k) : ℚ) = PP k n) :
-    (f ![0, 1, 0, 0] (n + 2 + 1) ![0, 0, 1, 0] : ℚ) = PP 7 (n + 1) := by
-  have h8 : (f ![2, 1, 0, 0] (n + 2) ![0, 0, 1, 0] : ℚ) = PP 8 n := ih 8
-  have h24 : (f ![2, 1, 0, 0] (n + 2) ![0, 0, 1, 1] : ℚ) = PP 24 n := ih 24
-  have h13 : (f ![2, 1, 0, 0] (n + 2) ![0, 1, 1, 0] : ℚ) = PP 13 n := ih 13
-  have h34 : (f ![2, 1, 0, 0] (n + 2) ![0, 1, 1, 1] : ℚ) = PP 34 n := ih 34
-  rw [f_succ_q, sumk]
-  simp +decide only [Fin.sum_univ_two, adj]
-  simp (disch := decide) only [dl00, dl01, dl10, h8, h24, h13, h34, f_dead, pp_7, pp_8, pp_24, pp_13, pp_34]
-  try (push_cast; ring)
-
-lemma b_7 : (f ![0, 1, 0, 0] 2 ![0, 0, 1, 0] : ℚ) = PP 7 0 := by
-  have h : (f ![0, 1, 0, 0] 2 ![0, 0, 1, 0] : ℚ) = 12 := by exact_mod_cast fv2_327
-  rw [h, pp_7]; try norm_num
-
-lemma st_8 (n : ℕ) (ih : ∀ k : Fin 46, (f (cs k) (n + 2) (rs k) : ℚ) = PP k n) :
-    (f ![2, 1, 0, 0] (n + 2 + 1) ![0, 0, 1, 0] : ℚ) = PP 8 (n + 1) := by
-  have h8 : (f ![2, 1, 0, 0] (n + 2) ![0, 0, 1, 0] : ℚ) = PP 8 n := ih 8
-  have h24 : (f ![2, 1, 0, 0] (n + 2) ![0, 0, 1, 1] : ℚ) = PP 24 n := ih 24
-  have h13 : (f ![2, 1, 0, 0] (n + 2) ![0, 1, 1, 0] : ℚ) = PP 13 n := ih 13
-  have h34 : (f ![2, 1, 0, 0] (n + 2) ![0, 1, 1, 1] : ℚ) = PP 34 n := ih 34
-  rw [f_succ_q, sumk]
-  simp +decide only [Fin.sum_univ_two, adj]
-  simp (disch := decide) only [dl00, dl01, dl10, h8, h24, h13, h34, f_dead, pp_8, pp_8, pp_24, pp_13, pp_34]
-  try (push_cast; ring)
-
-lemma b_8 : (f ![2, 1, 0, 0] 2 ![0, 0, 1, 0] : ℚ) = PP 8 0 := by
-  have h : (f ![2, 1, 0, 0] 2 ![0, 0, 1, 0] : ℚ) = 12 := by exact_mod_cast fv2_329
-  rw [h, pp_8]; try norm_num
-
-lemma st_9 (n : ℕ) (ih : ∀ k : Fin 46, (f (cs k) (n + 2) (rs k) : ℚ) = PP k n) :
-    (f ![0, 0, 0, 0] (n + 2 + 1) ![0, 1, 1, 0] : ℚ) = PP 9 (n + 1) := by
-  have h12 : (f ![1, 1, 0, 0] (n + 2) ![0, 1, 1, 0] : ℚ) = PP 12 n := ih 12
-  have h33 : (f ![1, 1, 0, 0] (n + 2) ![0, 1, 1, 1] : ℚ) = PP 33 n := ih 33
-  have h17 : (f ![1, 1, 0, 0] (n + 2) ![1, 1, 1, 0] : ℚ) = PP 17 n := ih 17
-  have h42 : (f ![1, 1, 0, 0] (n + 2) ![1, 1, 1, 1] : ℚ) = PP 42 n := ih 42
-  rw [f_succ_q, sumk]
-  simp +decide only [Fin.sum_univ_two, adj]
-  simp (disch := decide) only [dl00, dl01, h12, h33, h17, h42, f_dead, pp_9, pp_12, pp_33, pp_17, pp_42]
-  try (push_cast; ring)
-
-lemma b_9 : (f ![0, 0, 0, 0] 2 ![0, 1, 1, 0] : ℚ) = PP 9 0 := by
-  have h : (f ![0, 0, 0, 0] 2 ![0, 1, 1, 0] : ℚ) = 9 := by exact_mod_cast fv2_486
-  rw [h, pp_9]; try norm_num
-
-lemma st_10 (n : ℕ) (ih : ∀ k : Fin 46, (f (cs k) (n + 2) (rs k) : ℚ) = PP k n) :
-    (f ![1, 0, 0, 0] (n + 2 + 1) ![0, 1, 1, 0] : ℚ) = PP 10 (n + 1) := by
-  have h12 : (f ![1, 1, 0, 0] (n + 2) ![0, 1, 1, 0] : ℚ) = PP 12 n := ih 12
-  have h33 : (f ![1, 1, 0, 0] (n + 2) ![0, 1, 1, 1] : ℚ) = PP 33 n := ih 33
-  have h17 : (f ![1, 1, 0, 0] (n + 2) ![1, 1, 1, 0] : ℚ) = PP 17 n := ih 17
-  have h42 : (f ![1, 1, 0, 0] (n + 2) ![1, 1, 1, 1] : ℚ) = PP 42 n := ih 42
-  rw [f_succ_q, sumk]
-  simp +decide only [Fin.sum_univ_two, adj]
-  simp (disch := decide) only [dl00, dl01, h12, h33, h17, h42, f_dead, pp_10, pp_12, pp_33, pp_17, pp_42]
-  try (push_cast; ring)
-
-lemma b_10 : (f ![1, 0, 0, 0] 2 ![0, 1, 1, 0] : ℚ) = PP 10 0 := by
-  have h : (f ![1, 0, 0, 0] 2 ![0, 1, 1, 0] : ℚ) = 9 := by exact_mod_cast fv2_487
-  rw [h, pp_10]; try norm_num
-
-lemma st_11 (n : ℕ) (ih : ∀ k : Fin 46, (f (cs k) (n + 2) (rs k) : ℚ) = PP k n) :
-    (f ![0, 1, 0, 0] (n + 2 + 1) ![0, 1, 1, 0] : ℚ) = PP 11 (n + 1) := by
-  have h12 : (f ![1, 1, 0, 0] (n + 2) ![0, 1, 1, 0] : ℚ) = PP 12 n := ih 12
-  have h33 : (f ![1, 1, 0, 0] (n + 2) ![0, 1, 1, 1] : ℚ) = PP 33 n := ih 33
-  have h17 : (f ![1, 1, 0, 0] (n + 2) ![1, 1, 1, 0] : ℚ) = PP 17 n := ih 17
-  have h42 : (f ![1, 1, 0, 0] (n + 2) ![1, 1, 1, 1] : ℚ) = PP 42 n := ih 42
-  rw [f_succ_q, sumk]
-  simp +decide only [Fin.sum_univ_two, adj]
-  simp (disch := decide) only [dl00, dl01, dl11, h12, h33, h17, h42, f_dead, pp_11, pp_12, pp_33, pp_17, pp_42]
-  try (push_cast; ring)
-
-lemma b_11 : (f ![0, 1, 0, 0] 2 ![0, 1, 1, 0] : ℚ) = PP 11 0 := by
-  have h : (f ![0, 1, 0, 0] 2 ![0, 1, 1, 0] : ℚ) = 9 := by exact_mod_cast fv2_489
-  rw [h, pp_11]; try norm_num
-
-lemma st_12 (n : ℕ) (ih : ∀ k : Fin 46, (f (cs k) (n + 2) (rs k) : ℚ) = PP k n) :
-    (f ![1, 1, 0, 0] (n + 2 + 1) ![0, 1, 1, 0] : ℚ) = PP 12 (n + 1) := by
-  have h12 : (f ![1, 1, 0, 0] (n + 2) ![0, 1, 1, 0] : ℚ) = PP 12 n := ih 12
-  have h33 : (f ![1, 1, 0, 0] (n + 2) ![0, 1, 1, 1] : ℚ) = PP 33 n := ih 33
-  have h17 : (f ![1, 1, 0, 0] (n + 2) ![1, 1, 1, 0] : ℚ) = PP 17 n := ih 17
-  have h42 : (f ![1, 1, 0, 0] (n + 2) ![1, 1, 1, 1] : ℚ) = PP 42 n := ih 42
-  rw [f_succ_q, sumk]
-  simp +decide only [Fin.sum_univ_two, adj]
-  simp (disch := decide) only [dl00, dl01, dl11, h12, h33, h17, h42, f_dead, pp_12, pp_12, pp_33, pp_17, pp_42]
-  try (push_cast; ring)
-
-lemma b_12 : (f ![1, 1, 0, 0] 2 ![0, 1, 1, 0] : ℚ) = PP 12 0 := by
-  have h : (f ![1, 1, 0, 0] 2 ![0, 1, 1, 0] : ℚ) = 9 := by exact_mod_cast fv2_490
-  rw [h, pp_12]; try norm_num
-
-lemma st_13 (n : ℕ) (ih : ∀ k : Fin 46, (f (cs k) (n + 2) (rs k) : ℚ) = PP k n) :
-    (f ![2, 1, 0, 0] (n + 2 + 1) ![0, 1, 1, 0] : ℚ) = PP 13 (n + 1) := by
-  have h12 : (f ![1, 1, 0, 0] (n + 2) ![0, 1, 1, 0] : ℚ) = PP 12 n := ih 12
-  have h33 : (f ![1, 1, 0, 0] (n + 2) ![0, 1, 1, 1] : ℚ) = PP 33 n := ih 33
-  have h17 : (f ![1, 1, 0, 0] (n + 2) ![1, 1, 1, 0] : ℚ) = PP 17 n := ih 17
-  have h42 : (f ![1, 1, 0, 0] (n + 2) ![1, 1, 1, 1] : ℚ) = PP 42 n := ih 42
-  rw [f_succ_q, sumk]
-  simp +decide only [Fin.sum_univ_two, adj]
-  simp (disch := decide) only [dl00, dl01, dl11, h12, h33, h17, h42, f_dead, pp_13, pp_12, pp_33, pp_17, pp_42]
-  try (push_cast; ring)
-
-lemma b_13 : (f ![2, 1, 0, 0] 2 ![0, 1, 1, 0] : ℚ) = PP 13 0 := by
-  have h : (f ![2, 1, 0, 0] 2 ![0, 1, 1, 0] : ℚ) = 9 := by exact_mod_cast fv2_491
-  rw [h, pp_13]; try norm_num
-
-lemma st_14 (n : ℕ) (ih : ∀ k : Fin 46, (f (cs k) (n + 2) (rs k) : ℚ) = PP k n) :
-    (f ![0, 0, 0, 0] (n + 2 + 1) ![1, 1, 1, 0] : ℚ) = PP 14 (n + 1) := by
-  have h17 : (f ![1, 1, 0, 0] (n + 2) ![1, 1, 1, 0] : ℚ) = PP 17 n := ih 17
-  have h42 : (f ![1, 1, 0, 0] (n + 2) ![1, 1, 1, 1] : ℚ) = PP 42 n := ih 42
-  rw [f_succ_q, sumk]
-  simp +decide only [Fin.sum_univ_two, adj]
-  simp (disch := decide) only [dl00, dl01, h17, h42, f_dead, pp_14, pp_17, pp_42]
-  try (push_cast; ring)
-
-lemma b_14 : (f ![0, 0, 0, 0] 2 ![1, 1, 1, 0] : ℚ) = PP 14 0 := by
-  have h : (f ![0, 0, 0, 0] 2 ![1, 1, 1, 0] : ℚ) = 3 := by exact_mod_cast fv2_567
-  rw [h, pp_14]; try norm_num
-
-lemma st_15 (n : ℕ) (ih : ∀ k : Fin 46, (f (cs k) (n + 2) (rs k) : ℚ) = PP k n) :
-    (f ![1, 0, 0, 0] (n + 2 + 1) ![1, 1, 1, 0] : ℚ) = PP 15 (n + 1) := by
-  have h17 : (f ![1, 1, 0, 0] (n + 2) ![1, 1, 1, 0] : ℚ) = PP 17 n := ih 17
-  have h42 : (f ![1, 1, 0, 0] (n + 2) ![1, 1, 1, 1] : ℚ) = PP 42 n := ih 42
-  rw [f_succ_q, sumk]
-  simp +decide only [Fin.sum_univ_two, adj]
-  simp (disch := decide) only [dl00, dl01, h17, h42, f_dead, pp_15, pp_17, pp_42]
-  try (push_cast; ring)
-
-lemma b_15 : (f ![1, 0, 0, 0] 2 ![1, 1, 1, 0] : ℚ) = PP 15 0 := by
-  have h : (f ![1, 0, 0, 0] 2 ![1, 1, 1, 0] : ℚ) = 3 := by exact_mod_cast fv2_568
-  rw [h, pp_15]; try norm_num
-
-lemma st_16 (n : ℕ) (ih : ∀ k : Fin 46, (f (cs k) (n + 2) (rs k) : ℚ) = PP k n) :
-    (f ![0, 1, 0, 0] (n + 2 + 1) ![1, 1, 1, 0] : ℚ) = PP 16 (n + 1) := by
-  have h17 : (f ![1, 1, 0, 0] (n + 2) ![1, 1, 1, 0] : ℚ) = PP 17 n := ih 17
-  have h42 : (f ![1, 1, 0, 0] (n + 2) ![1, 1, 1, 1] : ℚ) = PP 42 n := ih 42
-  rw [f_succ_q, sumk]
-  simp +decide only [Fin.sum_univ_two, adj]
-  simp (disch := decide) only [dl00, dl01, dl11, h17, h42, f_dead, pp_16, pp_17, pp_42]
-  try (push_cast; ring)
-
-lemma b_16 : (f ![0, 1, 0, 0] 2 ![1, 1, 1, 0] : ℚ) = PP 16 0 := by
-  have h : (f ![0, 1, 0, 0] 2 ![1, 1, 1, 0] : ℚ) = 3 := by exact_mod_cast fv2_570
-  rw [h, pp_16]; try norm_num
-
-lemma st_17 (n : ℕ) (ih : ∀ k : Fin 46, (f (cs k) (n + 2) (rs k) : ℚ) = PP k n) :
-    (f ![1, 1, 0, 0] (n + 2 + 1) ![1, 1, 1, 0] : ℚ) = PP 17 (n + 1) := by
-  have h17 : (f ![1, 1, 0, 0] (n + 2) ![1, 1, 1, 0] : ℚ) = PP 17 n := ih 17
-  have h42 : (f ![1, 1, 0, 0] (n + 2) ![1, 1, 1, 1] : ℚ) = PP 42 n := ih 42
-  rw [f_succ_q, sumk]
-  simp +decide only [Fin.sum_univ_two, adj]
-  simp (disch := decide) only [dl00, dl01, dl11, h17, h42, f_dead, pp_17, pp_17, pp_42]
-  try (push_cast; ring)
-
-lemma b_17 : (f ![1, 1, 0, 0] 2 ![1, 1, 1, 0] : ℚ) = PP 17 0 := by
-  have h : (f ![1, 1, 0, 0] 2 ![1, 1, 1, 0] : ℚ) = 3 := by exact_mod_cast fv2_571
-  rw [h, pp_17]; try norm_num
-
-lemma st_18 (n : ℕ) (ih : ∀ k : Fin 46, (f (cs k) (n + 2) (rs k) : ℚ) = PP k n) :
-    (f ![0, 0, 0, 0] (n + 2 + 1) ![0, 0, 0, 1] : ℚ) = PP 18 (n + 1) := by
-  have h19 : (f ![0, 0, 1, 0] (n + 2) ![0, 0, 0, 1] : ℚ) = PP 19 n := ih 19
-  have h25 : (f ![0, 0, 1, 0] (n + 2) ![0, 0, 1, 1] : ℚ) = PP 25 n := ih 25
-  have h35 : (f ![0, 0, 1, 0] (n + 2) ![0, 1, 1, 1] : ℚ) = PP 35 n := ih 35
-  have h43 : (f ![0, 0, 1, 0] (n + 2) ![1, 1, 1, 1] : ℚ) = PP 43 n := ih 43
-  rw [f_succ_q, sumk]
-  simp +decide only [Fin.sum_univ_two, adj]
-  simp (disch := decide) only [dl00, dl01, h19, h25, h35, h43, f_dead, pp_18, pp_19, pp_25, pp_35, pp_43]
-  try (push_cast; ring)
-
-lemma b_18 : (f ![0, 0, 0, 0] 2 ![0, 0, 0, 1] : ℚ) = PP 18 0 := by
-  have h : (f ![0, 0, 0, 0] 2 ![0, 0, 0, 1] : ℚ) = 8 := by exact_mod_cast fv2_648
-  rw [h, pp_18]; try norm_num
-
-lemma st_19 (n : ℕ) (ih : ∀ k : Fin 46, (f (cs k) (n + 2) (rs k) : ℚ) = PP k n) :
-    (f ![0, 0, 1, 0] (n + 2 + 1) ![0, 0, 0, 1] : ℚ) = PP 19 (n + 1) := by
-  have h20 : (f ![0, 2, 1, 0] (n + 2) ![0, 0, 0, 1] : ℚ) = PP 20 n := ih 20
-  have h28 : (f ![0, 2, 1, 0] (n + 2) ![0, 0, 1, 1] : ℚ) = PP 28 n := ih 28
-  rw [f_succ_q, sumk]
-  simp +decide only [Fin.sum_univ_two, adj]
-  simp (disch := decide) only [dl00, dl01, dl10, h20, h28, f_dead, pp_19, pp_20, pp_28]
-  try (push_cast; ring)
-
-lemma b_19 : (f ![0, 0, 1, 0] 2 ![0, 0, 0, 1] : ℚ) = PP 19 0 := by
-  have h : (f ![0, 0, 1, 0] 2 ![0, 0, 0, 1] : ℚ) = 4 := by exact_mod_cast fv2_657
-  rw [h, pp_19]; try norm_num
-
-lemma st_20 (n : ℕ) (ih : ∀ k : Fin 46, (f (cs k) (n + 2) (rs k) : ℚ) = PP k n) :
-    (f ![0, 2, 1, 0] (n + 2 + 1) ![0, 0, 0, 1] : ℚ) = PP 20 (n + 1) := by
-  have h21 : (f ![2, 2, 1, 0] (n + 2) ![0, 0, 0, 1] : ℚ) = PP 21 n := ih 21
-  have h29 : (f ![2, 2, 1, 0] (n + 2) ![0, 0, 1, 1] : ℚ) = PP 29 n := ih 29
-  rw [f_succ_q, sumk]
-  simp +decide only [Fin.sum_univ_two, adj]
-  simp (disch := decide) only [dl01, dl10, dl20, h21, h29, f_dead, pp_20, pp_21, pp_29]
-  try (push_cast; ring)
-
-lemma b_20 : (f ![0, 2, 1, 0] 2 ![0, 0, 0, 1] : ℚ) = PP 20 0 := by
-  have h : (f ![0, 2, 1, 0] 2 ![0, 0, 0, 1] : ℚ) = 4 := by exact_mod_cast fv2_663
-  rw [h, pp_20]; try norm_num
-
-lemma st_21 (n : ℕ) (ih : ∀ k : Fin 46, (f (cs k) (n + 2) (rs k) : ℚ) = PP k n) :
-    (f ![2, 2, 1, 0] (n + 2 + 1) ![0, 0, 0, 1] : ℚ) = PP 21 (n + 1) := by
-  have h21 : (f ![2, 2, 1, 0] (n + 2) ![0, 0, 0, 1] : ℚ) = PP 21 n := ih 21
-  have h29 : (f ![2, 2, 1, 0] (n + 2) ![0, 0, 1, 1] : ℚ) = PP 29 n := ih 29
-  rw [f_succ_q, sumk]
-  simp +decide only [Fin.sum_univ_two, adj]
-  simp (disch := decide) only [dl01, dl10, dl20, h21, h29, f_dead, pp_21, pp_21, pp_29]
-  try (push_cast; ring)
-
-lemma b_21 : (f ![2, 2, 1, 0] 2 ![0, 0, 0, 1] : ℚ) = PP 21 0 := by
-  have h : (f ![2, 2, 1, 0] 2 ![0, 0, 0, 1] : ℚ) = 4 := by exact_mod_cast fv2_665
-  rw [h, pp_21]; try norm_num
-
-lemma st_22 (n : ℕ) (ih : ∀ k : Fin 46, (f (cs k) (n + 2) (rs k) : ℚ) = PP k n) :
-    (f ![0, 0, 0, 0] (n + 2 + 1) ![0, 0, 1, 1] : ℚ) = PP 22 (n + 1) := by
-  have h26 : (f ![0, 1, 1, 0] (n + 2) ![0, 0, 1, 1] : ℚ) = PP 26 n := ih 26
-  have h36 : (f ![0, 1, 1, 0] (n + 2) ![0, 1, 1, 1] : ℚ) = PP 36 n := ih 36
-  have h44 : (f ![0, 1, 1, 0] (n + 2) ![1, 1, 1, 1] : ℚ) = PP 44 n := ih 44
-  rw [f_succ_q, sumk]
-  simp +decide only [Fin.sum_univ_two, adj]
-  simp (disch := decide) only [dl00, dl01, h26, h36, h44, f_dead, pp_22, pp_26, pp_36, pp_44]
-  try (push_cast; ring)
-
-lemma b_22 : (f ![0, 0, 0, 0] 2 ![0, 0, 1, 1] : ℚ) = PP 22 0 := by
-  have h : (f ![0, 0, 0, 0] 2 ![0, 0, 1, 1] : ℚ) = 5 := by exact_mod_cast fv2_972
-  rw [h, pp_22]; try norm_num
-
-lemma st_23 (n : ℕ) (ih : ∀ k : Fin 46, (f (cs k) (n + 2) (rs k) : ℚ) = PP k n) :
-    (f ![0, 1, 0, 0] (n + 2 + 1) ![0, 0, 1, 1] : ℚ) = PP 23 (n + 1) := by
-  have h27 : (f ![2, 1, 1, 0] (n + 2) ![0, 0, 1, 1] : ℚ) = PP 27 n := ih 27
-  have h38 : (f ![2, 1, 1, 0] (n + 2) ![0, 1, 1, 1] : ℚ) = PP 38 n := ih 38
-  rw [f_succ_q, sumk]
-  simp +decide only [Fin.sum_univ_two, adj]
-  simp (disch := decide) only [dl01, dl10, h27, h38, f_dead, pp_23, pp_27, pp_38]
-  try (push_cast; ring)
-
-lemma b_23 : (f ![0, 1, 0, 0] 2 ![0, 0, 1, 1] : ℚ) = PP 23 0 := by
-  have h : (f ![0, 1, 0, 0] 2 ![0, 0, 1, 1] : ℚ) = 4 := by exact_mod_cast fv2_975
-  rw [h, pp_23]; try norm_num
-
-lemma st_24 (n : ℕ) (ih : ∀ k : Fin 46, (f (cs k) (n + 2) (rs k) : ℚ) = PP k n) :
-    (f ![2, 1, 0, 0] (n + 2 + 1) ![0, 0, 1, 1] : ℚ) = PP 24 (n + 1) := by
-  have h27 : (f ![2, 1, 1, 0] (n + 2) ![0, 0, 1, 1] : ℚ) = PP 27 n := ih 27
-  have h38 : (f ![2, 1, 1, 0] (n + 2) ![0, 1, 1, 1] : ℚ) = PP 38 n := ih 38
-  rw [f_succ_q, sumk]
-  simp +decide only [Fin.sum_univ_two, adj]
-  simp (disch := decide) only [dl01, dl10, h27, h38, f_dead, pp_24, pp_27, pp_38]
-  try (push_cast; ring)
-
-lemma b_24 : (f ![2, 1, 0, 0] 2 ![0, 0, 1, 1] : ℚ) = PP 24 0 := by
-  have h : (f ![2, 1, 0, 0] 2 ![0, 0, 1, 1] : ℚ) = 4 := by exact_mod_cast fv2_977
-  rw [h, pp_24]; try norm_num
-
-lemma st_25 (n : ℕ) (ih : ∀ k : Fin 46, (f (cs k) (n + 2) (rs k) : ℚ) = PP k n) :
-    (f ![0, 0, 1, 0] (n + 2 + 1) ![0, 0, 1, 1] : ℚ) = PP 25 (n + 1) := by
-  have h26 : (f ![0, 1, 1, 0] (n + 2) ![0, 0, 1, 1] : ℚ) = PP 26 n := ih 26
-  have h36 : (f ![0, 1, 1, 0] (n + 2) ![0, 1, 1, 1] : ℚ) = PP 36 n := ih 36
-  have h44 : (f ![0, 1, 1, 0] (n + 2) ![1, 1, 1, 1] : ℚ) = PP 44 n := ih 44
-  rw [f_succ_q, sumk]
-  simp +decide only [Fin.sum_univ_two, adj]
-  simp (disch := decide) only [dl00, dl01, dl11, h26, h36, h44, f_dead, pp_25, pp_26, pp_36, pp_44]
-  try (push_cast; ring)
-
-lemma b_25 : (f ![0, 0, 1, 0] 2 ![0, 0, 1, 1] : ℚ) = PP 25 0 := by
-  have h : (f ![0, 0, 1, 0] 2 ![0, 0, 1, 1] : ℚ) = 5 := by exact_mod_cast fv2_981
-  rw [h, pp_25]; try norm_num
-
-lemma st_26 (n : ℕ) (ih : ∀ k : Fin 46, (f (cs k) (n + 2) (rs k) : ℚ) = PP k n) :
-    (f ![0, 1, 1, 0] (n + 2 + 1) ![0, 0, 1, 1] : ℚ) = PP 26 (n + 1) := by
-  have h27 : (f ![2, 1, 1, 0] (n + 2) ![0, 0, 1, 1] : ℚ) = PP 27 n := ih 27
-  have h38 : (f ![2, 1, 1, 0] (n + 2) ![0, 1, 1, 1] : ℚ) = PP 38 n := ih 38
-  rw [f_succ_q, sumk]
-  simp +decide only [Fin.sum_univ_two, adj]
-  simp (disch := decide) only [dl01, dl10, dl11, h27, h38, f_dead, pp_26, pp_27, pp_38]
-  try (push_cast; ring)
-
-lemma b_26 : (f ![0, 1, 1, 0] 2 ![0, 0, 1, 1] : ℚ) = PP 26 0 := by
-  have h : (f ![0, 1, 1, 0] 2 ![0, 0, 1, 1] : ℚ) = 4 := by exact_mod_cast fv2_984
-  rw [h, pp_26]; try norm_num
-
-lemma st_27 (n : ℕ) (ih : ∀ k : Fin 46, (f (cs k) (n + 2) (rs k) : ℚ) = PP k n) :
-    (f ![2, 1, 1, 0] (n + 2 + 1) ![0, 0, 1, 1] : ℚ) = PP 27 (n + 1) := by
-  have h27 : (f ![2, 1, 1, 0] (n + 2) ![0, 0, 1, 1] : ℚ) = PP 27 n := ih 27
-  have h38 : (f ![2, 1, 1, 0] (n + 2) ![0, 1, 1, 1] : ℚ) = PP 38 n := ih 38
-  rw [f_succ_q, sumk]
-  simp +decide only [Fin.sum_univ_two, adj]
-  simp (disch := decide) only [dl01, dl10, dl11, h27, h38, f_dead, pp_27, pp_27, pp_38]
-  try (push_cast; ring)
-
-lemma b_27 : (f ![2, 1, 1, 0] 2 ![0, 0, 1, 1] : ℚ) = PP 27 0 := by
-  have h : (f ![2, 1, 1, 0] 2 ![0, 0, 1, 1] : ℚ) = 4 := by exact_mod_cast fv2_986
-  rw [h, pp_27]; try norm_num
-
-lemma st_28 (n : ℕ) (ih : ∀ k : Fin 46, (f (cs k) (n + 2) (rs k) : ℚ) = PP k n) :
-    (f ![0, 2, 1, 0] (n + 2 + 1) ![0, 0, 1, 1] : ℚ) = PP 28 (n + 1) := by
-  have h27 : (f ![2, 1, 1, 0] (n + 2) ![0, 0, 1, 1] : ℚ) = PP 27 n := ih 27
-  have h38 : (f ![2, 1, 1, 0] (n + 2) ![0, 1, 1, 1] : ℚ) = PP 38 n := ih 38
-  rw [f_succ_q, sumk]
-  simp +decide only [Fin.sum_univ_two, adj]
-  simp (disch := decide) only [dl01, dl11, dl20, h27, h38, f_dead, pp_28, pp_27, pp_38]
-  try (push_cast; ring)
-
-lemma b_28 : (f ![0, 2, 1, 0] 2 ![0, 0, 1, 1] : ℚ) = PP 28 0 := by
-  have h : (f ![0, 2, 1, 0] 2 ![0, 0, 1, 1] : ℚ) = 4 := by exact_mod_cast fv2_987
-  rw [h, pp_28]; try norm_num
-
-lemma st_29 (n : ℕ) (ih : ∀ k : Fin 46, (f (cs k) (n + 2) (rs k) : ℚ) = PP k n) :
-    (f ![2, 2, 1, 0] (n + 2 + 1) ![0, 0, 1, 1] : ℚ) = PP 29 (n + 1) := by
-  have h27 : (f ![2, 1, 1, 0] (n + 2) ![0, 0, 1, 1] : ℚ) = PP 27 n := ih 27
-  have h38 : (f ![2, 1, 1, 0] (n + 2) ![0, 1, 1, 1] : ℚ) = PP 38 n := ih 38
-  rw [f_succ_q, sumk]
-  simp +decide only [Fin.sum_univ_two, adj]
-  simp (disch := decide) only [dl01, dl11, dl20, h27, h38, f_dead, pp_29, pp_27, pp_38]
-  try (push_cast; ring)
-
-lemma b_29 : (f ![2, 2, 1, 0] 2 ![0, 0, 1, 1] : ℚ) = PP 29 0 := by
-  have h : (f ![2, 2, 1, 0] 2 ![0, 0, 1, 1] : ℚ) = 4 := by exact_mod_cast fv2_989
-  rw [h, pp_29]; try norm_num
-
-lemma st_30 (n : ℕ) (ih : ∀ k : Fin 46, (f (cs k) (n + 2) (rs k) : ℚ) = PP k n) :
-    (f ![0, 0, 0, 0] (n + 2 + 1) ![0, 1, 1, 1] : ℚ) = PP 30 (n + 1) := by
-  have h37 : (f ![1, 1, 1, 0] (n + 2) ![0, 1, 1, 1] : ℚ) = PP 37 n := ih 37
-  have h45 : (f ![1, 1, 1, 0] (n + 2) ![1, 1, 1, 1] : ℚ) = PP 45 n := ih 45
-  rw [f_succ_q, sumk]
-  simp +decide only [Fin.sum_univ_two, adj]
-  simp (disch := decide) only [dl01, h37, h45, f_dead, pp_30, pp_37, pp_45]
-  try (push_cast; ring)
-
-lemma b_30 : (f ![0, 0, 0, 0] 2 ![0, 1, 1, 1] : ℚ) = PP 30 0 := by
-  have h : (f ![0, 0, 0, 0] 2 ![0, 1, 1, 1] : ℚ) = 3 := by exact_mod_cast fv2_1134
-  rw [h, pp_30]; try norm_num
-
-lemma st_31 (n : ℕ) (ih : ∀ k : Fin 46, (f (cs k) (n + 2) (rs k) : ℚ) = PP k n) :
-    (f ![1, 0, 0, 0] (n + 2 + 1) ![0, 1, 1, 1] : ℚ) = PP 31 (n + 1) := by
-  have h37 : (f ![1, 1, 1, 0] (n + 2) ![0, 1, 1, 1] : ℚ) = PP 37 n := ih 37
-  have h45 : (f ![1, 1, 1, 0] (n + 2) ![1, 1, 1, 1] : ℚ) = PP 45 n := ih 45
-  rw [f_succ_q, sumk]
-  simp +decide only [Fin.sum_univ_two, adj]
-  simp (disch := decide) only [dl01, h37, h45, f_dead, pp_31, pp_37, pp_45]
-  try (push_cast; ring)
-
-lemma b_31 : (f ![1, 0, 0, 0] 2 ![0, 1, 1, 1] : ℚ) = PP 31 0 := by
-  have h : (f ![1, 0, 0, 0] 2 ![0, 1, 1, 1] : ℚ) = 3 := by exact_mod_cast fv2_1135
-  rw [h, pp_31]; try norm_num
-
-lemma st_32 (n : ℕ) (ih : ∀ k : Fin 46, (f (cs k) (n + 2) (rs k) : ℚ) = PP k n) :
-    (f ![0, 1, 0, 0] (n + 2 + 1) ![0, 1, 1, 1] : ℚ) = PP 32 (n + 1) := by
-  have h37 : (f ![1, 1, 1, 0] (n + 2) ![0, 1, 1, 1] : ℚ) = PP 37 n := ih 37
-  have h45 : (f ![1, 1, 1, 0] (n + 2) ![1, 1, 1, 1] : ℚ) = PP 45 n := ih 45
-  rw [f_succ_q, sumk]
-  simp +decide only [Fin.sum_univ_two, adj]
-  simp (disch := decide) only [dl01, dl11, h37, h45, f_dead, pp_32, pp_37, pp_45]
-  try (push_cast; ring)
-
-lemma b_32 : (f ![0, 1, 0, 0] 2 ![0, 1, 1, 1] : ℚ) = PP 32 0 := by
-  have h : (f ![0, 1, 0, 0] 2 ![0, 1, 1, 1] : ℚ) = 3 := by exact_mod_cast fv2_1137
-  rw [h, pp_32]; try norm_num
-
-lemma st_33 (n : ℕ) (ih : ∀ k : Fin 46, (f (cs k) (n + 2) (rs k) : ℚ) = PP k n) :
-    (f ![1, 1, 0, 0] (n + 2 + 1) ![0, 1, 1, 1] : ℚ) = PP 33 (n + 1) := by
-  have h37 : (f ![1, 1, 1, 0] (n + 2) ![0, 1, 1, 1] : ℚ) = PP 37 n := ih 37
-  have h45 : (f ![1, 1, 1, 0] (n + 2) ![1, 1, 1, 1] : ℚ) = PP 45 n := ih 45
-  rw [f_succ_q, sumk]
-  simp +decide only [Fin.sum_univ_two, adj]
-  simp (disch := decide) only [dl01, dl11, h37, h45, f_dead, pp_33, pp_37, pp_45]
-  try (push_cast; ring)
-
-lemma b_33 : (f ![1, 1, 0, 0] 2 ![0, 1, 1, 1] : ℚ) = PP 33 0 := by
-  have h : (f ![1, 1, 0, 0] 2 ![0, 1, 1, 1] : ℚ) = 3 := by exact_mod_cast fv2_1138
-  rw [h, pp_33]; try norm_num
-
-lemma st_34 (n : ℕ) (ih : ∀ k : Fin 46, (f (cs k) (n + 2) (rs k) : ℚ) = PP k n) :
-    (f ![2, 1, 0, 0] (n + 2 + 1) ![0, 1, 1, 1] : ℚ) = PP 34 (n + 1) := by
-  have h37 : (f ![1, 1, 1, 0] (n + 2) ![0, 1, 1, 1] : ℚ) = PP 37 n := ih 37
-  have h45 : (f ![1, 1, 1, 0] (n + 2) ![1, 1, 1, 1] : ℚ) = PP 45 n := ih 45
-  rw [f_succ_q, sumk]
-  simp +decide only [Fin.sum_univ_two, adj]
-  simp (disch := decide) only [dl01, dl11, h37, h45, f_dead, pp_34, pp_37, pp_45]
-  try (push_cast; ring)
-
-lemma b_34 : (f ![2, 1, 0, 0] 2 ![0, 1, 1, 1] : ℚ) = PP 34 0 := by
-  have h : (f ![2, 1, 0, 0] 2 ![0, 1, 1, 1] : ℚ) = 3 := by exact_mod_cast fv2_1139
-  rw [h, pp_34]; try norm_num
-
-lemma st_35 (n : ℕ) (ih : ∀ k : Fin 46, (f (cs k) (n + 2) (rs k) : ℚ) = PP k n) :
-    (f ![0, 0, 1, 0] (n + 2 + 1) ![0, 1, 1, 1] : ℚ) = PP 35 (n + 1) := by
-  have h37 : (f ![1, 1, 1, 0] (n + 2) ![0, 1, 1, 1] : ℚ) = PP 37 n := ih 37
-  have h45 : (f ![1, 1, 1, 0] (n + 2) ![1, 1, 1, 1] : ℚ) = PP 45 n := ih 45
-  rw [f_succ_q, sumk]
-  simp +decide only [Fin.sum_univ_two, adj]
-  simp (disch := decide) only [dl01, dl11, h37, h45, f_dead, pp_35, pp_37, pp_45]
-  try (push_cast; ring)
-
-lemma b_35 : (f ![0, 0, 1, 0] 2 ![0, 1, 1, 1] : ℚ) = PP 35 0 := by
-  have h : (f ![0, 0, 1, 0] 2 ![0, 1, 1, 1] : ℚ) = 3 := by exact_mod_cast fv2_1143
-  rw [h, pp_35]; try norm_num
-
-lemma st_36 (n : ℕ) (ih : ∀ k : Fin 46, (f (cs k) (n + 2) (rs k) : ℚ) = PP k n) :
-    (f ![0, 1, 1, 0] (n + 2 + 1) ![0, 1, 1, 1] : ℚ) = PP 36 (n + 1) := by
-  have h37 : (f ![1, 1, 1, 0] (n + 2) ![0, 1, 1, 1] : ℚ) = PP 37 n := ih 37
-  have h45 : (f ![1, 1, 1, 0] (n + 2) ![1, 1, 1, 1] : ℚ) = PP 45 n := ih 45
-  rw [f_succ_q, sumk]
-  simp +decide only [Fin.sum_univ_two, adj]
-  simp (disch := decide) only [dl01, dl11, h37, h45, f_dead, pp_36, pp_37, pp_45]
-  try (push_cast; ring)
-
-lemma b_36 : (f ![0, 1, 1, 0] 2 ![0, 1, 1, 1] : ℚ) = PP 36 0 := by
-  have h : (f ![0, 1, 1, 0] 2 ![0, 1, 1, 1] : ℚ) = 3 := by exact_mod_cast fv2_1146
-  rw [h, pp_36]; try norm_num
-
-lemma st_37 (n : ℕ) (ih : ∀ k : Fin 46, (f (cs k) (n + 2) (rs k) : ℚ) = PP k n) :
-    (f ![1, 1, 1, 0] (n + 2 + 1) ![0, 1, 1, 1] : ℚ) = PP 37 (n + 1) := by
-  have h37 : (f ![1, 1, 1, 0] (n + 2) ![0, 1, 1, 1] : ℚ) = PP 37 n := ih 37
-  have h45 : (f ![1, 1, 1, 0] (n + 2) ![1, 1, 1, 1] : ℚ) = PP 45 n := ih 45
-  rw [f_succ_q, sumk]
-  simp +decide only [Fin.sum_univ_two, adj]
-  simp (disch := decide) only [dl01, dl11, h37, h45, f_dead, pp_37, pp_37, pp_45]
-  try (push_cast; ring)
-
-lemma b_37 : (f ![1, 1, 1, 0] 2 ![0, 1, 1, 1] : ℚ) = PP 37 0 := by
-  have h : (f ![1, 1, 1, 0] 2 ![0, 1, 1, 1] : ℚ) = 3 := by exact_mod_cast fv2_1147
-  rw [h, pp_37]; try norm_num
-
-lemma st_38 (n : ℕ) (ih : ∀ k : Fin 46, (f (cs k) (n + 2) (rs k) : ℚ) = PP k n) :
-    (f ![2, 1, 1, 0] (n + 2 + 1) ![0, 1, 1, 1] : ℚ) = PP 38 (n + 1) := by
-  have h37 : (f ![1, 1, 1, 0] (n + 2) ![0, 1, 1, 1] : ℚ) = PP 37 n := ih 37
-  have h45 : (f ![1, 1, 1, 0] (n + 2) ![1, 1, 1, 1] : ℚ) = PP 45 n := ih 45
-  rw [f_succ_q, sumk]
-  simp +decide only [Fin.sum_univ_two, adj]
-  simp (disch := decide) only [dl01, dl11, h37, h45, f_dead, pp_38, pp_37, pp_45]
-  try (push_cast; ring)
-
-lemma b_38 : (f ![2, 1, 1, 0] 2 ![0, 1, 1, 1] : ℚ) = PP 38 0 := by
-  have h : (f ![2, 1, 1, 0] 2 ![0, 1, 1, 1] : ℚ) = 3 := by exact_mod_cast fv2_1148
-  rw [h, pp_38]; try norm_num
-
-lemma st_39 (n : ℕ) (ih : ∀ k : Fin 46, (f (cs k) (n + 2) (rs k) : ℚ) = PP k n) :
-    (f ![0, 0, 0, 0] (n + 2 + 1) ![1, 1, 1, 1] : ℚ) = PP 39 (n + 1) := by
-  have h45 : (f ![1, 1, 1, 0] (n + 2) ![1, 1, 1, 1] : ℚ) = PP 45 n := ih 45
-  rw [f_succ_q, sumk]
-  simp +decide only [Fin.sum_univ_two, adj]
-  simp (disch := decide) only [dl01, h45, f_dead, pp_39, pp_45]
-  try (push_cast; ring)
-
-lemma b_39 : (f ![0, 0, 0, 0] 2 ![1, 1, 1, 1] : ℚ) = PP 39 0 := by
-  have h : (f ![0, 0, 0, 0] 2 ![1, 1, 1, 1] : ℚ) = 1 := by exact_mod_cast fv2_1215
-  rw [h, pp_39]; try norm_num
-
-lemma st_40 (n : ℕ) (ih : ∀ k : Fin 46, (f (cs k) (n + 2) (rs k) : ℚ) = PP k n) :
-    (f ![1, 0, 0, 0] (n + 2 + 1) ![1, 1, 1, 1] : ℚ) = PP 40 (n + 1) := by
-  have h45 : (f ![1, 1, 1, 0] (n + 2) ![1, 1, 1, 1] : ℚ) = PP 45 n := ih 45
-  rw [f_succ_q, sumk]
-  simp +decide only [Fin.sum_univ_two, adj]
-  simp (disch := decide) only [dl01, h45, f_dead, pp_40, pp_45]
-  try (push_cast; ring)
-
-lemma b_40 : (f ![1, 0, 0, 0] 2 ![1, 1, 1, 1] : ℚ) = PP 40 0 := by
-  have h : (f ![1, 0, 0, 0] 2 ![1, 1, 1, 1] : ℚ) = 1 := by exact_mod_cast fv2_1216
-  rw [h, pp_40]; try norm_num
-
-lemma st_41 (n : ℕ) (ih : ∀ k : Fin 46, (f (cs k) (n + 2) (rs k) : ℚ) = PP k n) :
-    (f ![0, 1, 0, 0] (n + 2 + 1) ![1, 1, 1, 1] : ℚ) = PP 41 (n + 1) := by
-  have h45 : (f ![1, 1, 1, 0] (n + 2) ![1, 1, 1, 1] : ℚ) = PP 45 n := ih 45
-  rw [f_succ_q, sumk]
-  simp +decide only [Fin.sum_univ_two, adj]
-  simp (disch := decide) only [dl01, dl11, h45, f_dead, pp_41, pp_45]
-  try (push_cast; ring)
-
-lemma b_41 : (f ![0, 1, 0, 0] 2 ![1, 1, 1, 1] : ℚ) = PP 41 0 := by
-  have h : (f ![0, 1, 0, 0] 2 ![1, 1, 1, 1] : ℚ) = 1 := by exact_mod_cast fv2_1218
-  rw [h, pp_41]; try norm_num
-
-lemma st_42 (n : ℕ) (ih : ∀ k : Fin 46, (f (cs k) (n + 2) (rs k) : ℚ) = PP k n) :
-    (f ![1, 1, 0, 0] (n + 2 + 1) ![1, 1, 1, 1] : ℚ) = PP 42 (n + 1) := by
-  have h45 : (f ![1, 1, 1, 0] (n + 2) ![1, 1, 1, 1] : ℚ) = PP 45 n := ih 45
-  rw [f_succ_q, sumk]
-  simp +decide only [Fin.sum_univ_two, adj]
-  simp (disch := decide) only [dl01, dl11, h45, f_dead, pp_42, pp_45]
-  try (push_cast; ring)
-
-lemma b_42 : (f ![1, 1, 0, 0] 2 ![1, 1, 1, 1] : ℚ) = PP 42 0 := by
-  have h : (f ![1, 1, 0, 0] 2 ![1, 1, 1, 1] : ℚ) = 1 := by exact_mod_cast fv2_1219
-  rw [h, pp_42]; try norm_num
-
-lemma st_43 (n : ℕ) (ih : ∀ k : Fin 46, (f (cs k) (n + 2) (rs k) : ℚ) = PP k n) :
-    (f ![0, 0, 1, 0] (n + 2 + 1) ![1, 1, 1, 1] : ℚ) = PP 43 (n + 1) := by
-  have h45 : (f ![1, 1, 1, 0] (n + 2) ![1, 1, 1, 1] : ℚ) = PP 45 n := ih 45
-  rw [f_succ_q, sumk]
-  simp +decide only [Fin.sum_univ_two, adj]
-  simp (disch := decide) only [dl01, dl11, h45, f_dead, pp_43, pp_45]
-  try (push_cast; ring)
-
-lemma b_43 : (f ![0, 0, 1, 0] 2 ![1, 1, 1, 1] : ℚ) = PP 43 0 := by
-  have h : (f ![0, 0, 1, 0] 2 ![1, 1, 1, 1] : ℚ) = 1 := by exact_mod_cast fv2_1224
-  rw [h, pp_43]; try norm_num
-
-lemma st_44 (n : ℕ) (ih : ∀ k : Fin 46, (f (cs k) (n + 2) (rs k) : ℚ) = PP k n) :
-    (f ![0, 1, 1, 0] (n + 2 + 1) ![1, 1, 1, 1] : ℚ) = PP 44 (n + 1) := by
-  have h45 : (f ![1, 1, 1, 0] (n + 2) ![1, 1, 1, 1] : ℚ) = PP 45 n := ih 45
-  rw [f_succ_q, sumk]
-  simp +decide only [Fin.sum_univ_two, adj]
-  simp (disch := decide) only [dl01, dl11, h45, f_dead, pp_44, pp_45]
-  try (push_cast; ring)
-
-lemma b_44 : (f ![0, 1, 1, 0] 2 ![1, 1, 1, 1] : ℚ) = PP 44 0 := by
-  have h : (f ![0, 1, 1, 0] 2 ![1, 1, 1, 1] : ℚ) = 1 := by exact_mod_cast fv2_1227
-  rw [h, pp_44]; try norm_num
-
-lemma st_45 (n : ℕ) (ih : ∀ k : Fin 46, (f (cs k) (n + 2) (rs k) : ℚ) = PP k n) :
-    (f ![1, 1, 1, 0] (n + 2 + 1) ![1, 1, 1, 1] : ℚ) = PP 45 (n + 1) := by
-  have h45 : (f ![1, 1, 1, 0] (n + 2) ![1, 1, 1, 1] : ℚ) = PP 45 n := ih 45
-  rw [f_succ_q, sumk]
-  simp +decide only [Fin.sum_univ_two, adj]
-  simp (disch := decide) only [dl01, dl11, h45, f_dead, pp_45, pp_45]
-  try (push_cast; ring)
-
-lemma b_45 : (f ![1, 1, 1, 0] 2 ![1, 1, 1, 1] : ℚ) = PP 45 0 := by
-  have h : (f ![1, 1, 1, 0] 2 ![1, 1, 1, 1] : ℚ) = 1 := by exact_mod_cast fv2_1228
-  rw [h, pp_45]; try norm_num
-
-set_option maxHeartbeats 4000000 in
-set_option maxRecDepth 100000 in
-theorem f_closed (n : ℕ) : ∀ k : Fin 46, (f (cs k) (n + 2) (rs k) : ℚ) = PP k n := by
+theorem card_run (n : ℕ) : ∀ q : ℕ,
+    (univ.filter (fun w : Fin n → A => acc (run δ q (List.ofFn w)) = true)).card =
+      cnt δ acc n q := by
   induction n with
   | zero =>
-    intro k; fin_cases k
-    exacts [b_0, b_1, b_2, b_3, b_4, b_5, b_6, b_7, b_8, b_9, b_10, b_11, b_12, b_13, b_14, b_15, b_16, b_17, b_18, b_19, b_20, b_21, b_22, b_23, b_24, b_25, b_26, b_27, b_28, b_29, b_30, b_31, b_32, b_33, b_34, b_35, b_36, b_37, b_38, b_39, b_40, b_41, b_42, b_43, b_44, b_45]
+    intro q
+    by_cases h : acc q = true
+    · simp [run, cnt, h]
+    · simp [run, cnt, h]
   | succ n ih =>
-    intro k; fin_cases k
-    exacts [st_0 n ih, st_1 n ih, st_2 n ih, st_3 n ih, st_4 n ih, st_5 n ih, st_6 n ih, st_7 n ih, st_8 n ih, st_9 n ih, st_10 n ih, st_11 n ih, st_12 n ih, st_13 n ih, st_14 n ih, st_15 n ih, st_16 n ih, st_17 n ih, st_18 n ih, st_19 n ih, st_20 n ih, st_21 n ih, st_22 n ih, st_23 n ih, st_24 n ih, st_25 n ih, st_26 n ih, st_27 n ih, st_28 n ih, st_29 n ih, st_30 n ih, st_31 n ih, st_32 n ih, st_33 n ih, st_34 n ih, st_35 n ih, st_36 n ih, st_37 n ih, st_38 n ih, st_39 n ih, st_40 n ih, st_41 n ih, st_42 n ih, st_43 n ih, st_44 n ih, st_45 n ih]
+    intro q
+    rw [cnt_succ, ← Finset.sum_congr rfl (fun a _ => ih (δ q a))]
+    rw [Finset.card_eq_sum_card_fiberwise (f := fun w : Fin (n + 1) → A => w 0) (t := univ)
+      (fun _ _ => Finset.mem_univ _)]
+    apply Finset.sum_congr rfl
+    intro a _
+    rw [Finset.filter_filter]
+    apply Finset.card_nbij' (fun w => Fin.tail w) (fun t => Fin.cons a t)
+    · intro w hw
+      simp only [Finset.coe_filter, Finset.mem_coe, Finset.mem_filter, Finset.mem_univ, true_and,
+        Set.mem_ofPred_eq] at hw ⊢
+      obtain ⟨h1, h2⟩ := hw
+      rw [List.ofFn_succ, run, h2] at h1
+      exact h1
+    · intro t ht
+      simp only [Finset.coe_filter, Finset.mem_coe, Finset.mem_filter, Finset.mem_univ, true_and,
+        Set.mem_ofPred_eq] at ht ⊢
+      refine ⟨?_, by simp⟩
+      rw [List.ofFn_succ, run]
+      simpa using ht
+    · intro w hw
+      simp only [Finset.coe_filter, Finset.mem_coe, Finset.mem_filter, Finset.mem_univ, true_and,
+        Set.mem_ofPred_eq] at hw
+      rw [← hw.2]
+      exact Fin.cons_self_tail w
+    · intro t _
+      simp
 
-lemma aBig (m : ℕ) : (a (m + 3) : ℚ) = ((1 : ℚ) / 3) * (m : ℚ) ^ 4 + ((16 : ℚ) / 3) * (m : ℚ) ^ 3 + ((104 : ℚ) / 3) * (m : ℚ) ^ 2 + ((323 : ℚ) / 3) * (m : ℚ) ^ 1 + (124 : ℚ) * (m : ℚ) ^ 0 := by
-  have g0 : (f ![0, 0, 0, 0] (m + 2) ![0, 0, 0, 0] : ℚ) = PP 0 m := f_closed m 0
-  have g18 : (f ![0, 0, 0, 0] (m + 2) ![0, 0, 0, 1] : ℚ) = PP 18 m := f_closed m 18
-  have g6 : (f ![0, 0, 0, 0] (m + 2) ![0, 0, 1, 0] : ℚ) = PP 6 m := f_closed m 6
-  have g22 : (f ![0, 0, 0, 0] (m + 2) ![0, 0, 1, 1] : ℚ) = PP 22 m := f_closed m 22
-  have g2 : (f ![0, 0, 0, 0] (m + 2) ![0, 1, 0, 0] : ℚ) = PP 2 m := f_closed m 2
-  have g9 : (f ![0, 0, 0, 0] (m + 2) ![0, 1, 1, 0] : ℚ) = PP 9 m := f_closed m 9
-  have g30 : (f ![0, 0, 0, 0] (m + 2) ![0, 1, 1, 1] : ℚ) = PP 30 m := f_closed m 30
-  have g1 : (f ![0, 0, 0, 0] (m + 2) ![1, 0, 0, 0] : ℚ) = PP 1 m := f_closed m 1
-  have g4 : (f ![0, 0, 0, 0] (m + 2) ![1, 1, 0, 0] : ℚ) = PP 4 m := f_closed m 4
-  have g14 : (f ![0, 0, 0, 0] (m + 2) ![1, 1, 1, 0] : ℚ) = PP 14 m := f_closed m 14
-  have g39 : (f ![0, 0, 0, 0] (m + 2) ![1, 1, 1, 1] : ℚ) = PP 39 m := f_closed m 39
-  rw [show m + 3 = (m + 2) + 1 by omega, a_succ]; push_cast; rw [sumk]; simp only [Fin.sum_univ_two]
-  have hz : (fun _ : Fin 4 => (0 : Fin 3)) = ![0, 0, 0, 0] := by ext j; fin_cases j <;> rfl
-  rw [hz]
-  simp (disch := decide) only [g0, g18, g6, g22, g2, g9, g30, g1, g4, g14, g39, f_dead, Nat.cast_zero]
-  simp only [pp_0, pp_18, pp_6, pp_22, pp_2, pp_9, pp_30, pp_1, pp_4, pp_14, pp_39]
+/-- Memoised `cnt` on the states `0, …, N-1`, as a list. -/
+def cntV (N : ℕ) : ℕ → List ℕ
+  | 0 => (List.range N).map (fun q => if acc q then 1 else 0)
+  | n + 1 => (List.range N).map (fun q => ∑ a : A, (cntV N n).getD (δ q a) 0)
+
+theorem cntV_eq (N : ℕ) (hN : ∀ q < N, ∀ a : A, δ q a < N) (n : ℕ) :
+    ∀ q < N, (cntV δ acc N n).getD q 0 = cnt δ acc n q := by
+  induction n with
+  | zero =>
+    intro q hq
+    simp [cntV, cnt, List.getD_eq_getElem?_getD, hq]
+  | succ n ih =>
+    intro q hq
+    simp only [cntV, List.getD_eq_getElem?_getD, List.getElem?_map, List.getElem?_range hq,
+      Option.map_some, Option.getD_some]
+    rw [cnt_succ]
+    apply Finset.sum_congr rfl
+    intro a _
+    have := ih (δ q a) (hN q hq a)
+    simpa [List.getD_eq_getElem?_getD] using this
+
+theorem cnt_rec (S : Finset ℕ) (hS : ∀ q ∈ S, ∀ a : A, δ q a ∈ S) (d : ℕ) (c : ℕ → ℤ) (J : ℕ)
+    (h : ∀ q ∈ S, (cnt δ acc (J + d) q : ℤ) = ∑ i ∈ range d, c i * cnt δ acc (J + i) q) :
+    ∀ n, ∀ q ∈ S, (cnt δ acc (n + J + d) q : ℤ) = ∑ i ∈ range d, c i * cnt δ acc (n + J + i) q := by
+  intro n
+  induction n with
+  | zero => intro q hq; simpa using h q hq
+  | succ n ih =>
+    intro q hq
+    rw [show n + 1 + J + d = (n + J + d) + 1 by ring, cnt_succ]
+    push_cast
+    rw [Finset.sum_congr rfl (fun a _ => ih (δ q a) (hS q hq a)), Finset.sum_comm]
+    apply Finset.sum_congr rfl
+    intro i _
+    rw [← Finset.mul_sum, show n + 1 + J + i = (n + J + i) + 1 by ring, cnt_succ]
+    push_cast
+    rfl
+
+end automaton
+
+theorem window (x : ℕ → ℤ) (D : ℕ) (q : ℕ → ℤ)
+    (hx : ∀ n, x (n + D) = ∑ i ∈ range D, q i * x (n + i))
+    (e : ℕ) (p : ℕ → ℤ)
+    (h0 : ∀ n < D, x (n + e) = ∑ j ∈ range e, p j * x (n + j)) :
+    ∀ n, x (n + e) = ∑ j ∈ range e, p j * x (n + j) := by
+  let b : ℕ → ℤ := fun n => x (n + e) - ∑ j ∈ range e, p j * x (n + j)
+  have hb : ∀ n, b n = x (n + e) - ∑ j ∈ range e, p j * x (n + j) := fun n => rfl
+  have hbrec : ∀ n, b (n + D) = ∑ i ∈ range D, q i * b (n + i) := by
+    intro n
+    rw [hb, show n + D + e = (n + e) + D by ring, hx (n + e)]
+    have e2 : ∀ j, x (n + D + j) = ∑ i ∈ range D, q i * x (n + j + i) := by
+      intro j
+      rw [show n + D + j = (n + j) + D by ring, hx (n + j)]
+    simp only [e2, hb, mul_sub, Finset.mul_sum, Finset.sum_sub_distrib]
+    congr 1
+    · apply Finset.sum_congr rfl
+      intro i _
+      rw [show n + e + i = n + i + e by ring]
+    · rw [Finset.sum_comm]
+      apply Finset.sum_congr rfl
+      intro i _
+      apply Finset.sum_congr rfl
+      intro j _
+      rw [show n + j + i = n + i + j by ring]
+      ring
+  have hz : ∀ n, b n = 0 := by
+    intro n
+    induction n using Nat.strong_induction_on with
+    | _ n ih =>
+      by_cases hn : n < D
+      · rw [hb, h0 n hn, sub_self]
+      · obtain ⟨m, rfl⟩ : ∃ m, n = m + D := ⟨n - D, by omega⟩
+        rw [hbrec m]
+        apply Finset.sum_eq_zero
+        intro i hi
+        rw [ih (m + i) (by simp at hi; omega), mul_zero]
+  intro n
+  have := hz n
+  rw [hb] at this
+  linarith
+
+end TMLib
+
+
+/-!
+Row-by-row step lemmas for "every line is unimodal" conditions on arrays `X : ℕ → ℕ → ℕ`
+(rows `< m`, columns `< k`). A line of slope `s ∈ {-1, 0, 1}` through `(i, j)` meets row `t`
+in column `j + s * (i - t)`: `s = 0` columns, `s = 1` antidiagonals (`i + j` constant),
+`s = -1` diagonals (`j - i` constant). `Y` is `X` with one more row `r` (row index `m`).
+-/
+
+namespace UniLib
+
+/-- No valley: the middle value is not strictly below both outer values. -/
+def NV (u v w : ℕ) : Prop := ¬ (v < u ∧ v < w)
+
+/-- Every line of slope `s` is unimodal (no valley among three of its cells). -/
+def Uni (s : ℤ) (m k : ℕ) (X : ℕ → ℕ → ℕ) : Prop :=
+  ∀ i1 i2 i3 j1 j2 j3 : ℕ, i1 < i2 → i2 < i3 → i3 < m → j1 < k → j2 < k → j3 < k →
+    (j1 : ℤ) - j2 = s * ((i2 : ℤ) - i1) → (j2 : ℤ) - j3 = s * ((i3 : ℤ) - i2) →
+    NV (X i1 j1) (X i2 j2) (X i3 j3)
+
+/-- The line of slope `s` through the cell `(m - 1, j)` of the last row has a strict descent. -/
+def Fl (s : ℤ) (m k : ℕ) (X : ℕ → ℕ → ℕ) (j : ℕ) : Prop :=
+  ∃ i1 i2 j1 j2 : ℕ, i1 < i2 ∧ i2 < m ∧ j1 < k ∧ j2 < k ∧ (j1 : ℤ) - j2 = s * ((i2 : ℤ) - i1) ∧
+    (j2 : ℤ) - j = s * (((m : ℤ) - 1) - i2) ∧ X i2 j2 < X i1 j1
+
+/-- Columns are nondecreasing downwards. -/
+def ColND (m k : ℕ) (X : ℕ → ℕ → ℕ) : Prop :=
+  ∀ i1 i2 j : ℕ, i1 < i2 → i2 < m → j < k → X i1 j ≤ X i2 j
+
+/-- A row is unimodal. -/
+def RowOK (k : ℕ) (r : ℕ → ℕ) : Prop :=
+  ∀ j3, j3 < k → ∀ j2, j2 < j3 → ∀ j1, j1 < j2 → NV (r j1) (r j2) (r j3)
+
+def RowsOK (m k : ℕ) (X : ℕ → ℕ → ℕ) : Prop := ∀ i < m, RowOK k (X i)
+
+section step
+
+variable {s : ℤ} {m k : ℕ} {X Y : ℕ → ℕ → ℕ} {r : ℕ → ℕ}
+
+theorem uni_step (hs : s = -1 ∨ s = 0 ∨ s = 1) (hm : 1 ≤ m)
+    (hY1 : ∀ i < m, ∀ j < k, Y i j = X i j) (hY2 : ∀ j < k, Y m j = r j) :
+    Uni s (m + 1) k Y ↔ Uni s m k X ∧
+      ∀ j, j < k → ∀ j', j' < k → (j' : ℤ) = j + s → ¬ (Fl s m k X j' ∧ X (m - 1) j' < r j) := by
+  constructor
+  · intro h
+    refine ⟨?_, ?_⟩
+    · intro i1 i2 i3 j1 j2 j3 h12 h23 h3 hj1 hj2 hj3 e1 e2
+      have := h i1 i2 i3 j1 j2 j3 h12 h23 (by omega) hj1 hj2 hj3 e1 e2
+      rwa [hY1 i1 (by omega) j1 hj1, hY1 i2 (by omega) j2 hj2, hY1 i3 h3 j3 hj3] at this
+    · rintro j hj j' hj' hjj ⟨⟨i1, i2, j1, j2, h12, h2m, hj1, hj2, e1, e2, hlt⟩, hlast⟩
+      by_cases hi2 : i2 = m - 1
+      · subst hi2
+        have hjj2 : j2 = j' := by
+          have : ((m : ℤ) - 1) - ((m - 1 : ℕ) : ℤ) = 0 := by omega
+          rw [this, mul_zero] at e2; omega
+        subst hjj2
+        have := h i1 (m - 1) m j1 j2 j h12 (by omega) (by omega) hj1 hj2 hj e1 (by
+          rcases hs with rfl | rfl | rfl <;> push_cast [Nat.cast_sub hm] <;> omega)
+        rw [hY1 i1 (by omega) j1 hj1, hY1 (m - 1) (by omega) j2 hj2, hY2 j hj] at this
+        exact this ⟨hlt, hlast⟩
+      · by_cases hc : X i2 j2 < X (m - 1) j'
+        · have := h i1 i2 (m - 1) j1 j2 j' h12 (by omega) (by omega) hj1 hj2 hj' e1 (by
+            rcases hs with rfl | rfl | rfl <;> push_cast [Nat.cast_sub hm] at e2 ⊢ <;> omega)
+          rw [hY1 i1 (by omega) j1 hj1, hY1 i2 (by omega) j2 hj2, hY1 (m - 1) (by omega) j' hj'] at this
+          exact this ⟨hlt, hc⟩
+        · have := h i1 (m - 1) m j1 j' j (by omega) (by omega) (by omega) hj1 hj' hj (by
+            rcases hs with rfl | rfl | rfl <;> push_cast [Nat.cast_sub hm] at e1 e2 ⊢ <;> omega) (by
+            rcases hs with rfl | rfl | rfl <;> push_cast [Nat.cast_sub hm] at hjj ⊢ <;> omega)
+          rw [hY1 i1 (by omega) j1 hj1, hY1 (m - 1) (by omega) j' hj', hY2 j hj] at this
+          exact this ⟨by omega, hlast⟩
+  · rintro ⟨hU, hL⟩ i1 i2 i3 j1 j2 j3 h12 h23 h3 hj1 hj2 hj3 e1 e2
+    by_cases hi3 : i3 < m
+    · rw [hY1 i1 (by omega) j1 hj1, hY1 i2 (by omega) j2 hj2, hY1 i3 hi3 j3 hj3]
+      exact hU i1 i2 i3 j1 j2 j3 h12 h23 hi3 hj1 hj2 hj3 e1 e2
+    · have hi3m : i3 = m := by omega
+      subst hi3m
+      rw [hY1 i1 (by omega) j1 hj1, hY1 i2 (by omega) j2 hj2, hY2 j3 hj3]
+      rintro ⟨hv1, hv2⟩
+      obtain ⟨j', hj'⟩ : ∃ j' : ℕ, (j' : ℤ) = j3 + s :=
+        ⟨(j3 + s).toNat, by rcases hs with rfl | rfl | rfl <;> omega⟩
+      have hj'k : j' < k := by rcases hs with rfl | rfl | rfl <;> omega
+      have hfl : Fl s i3 k X j' := ⟨i1, i2, j1, j2, h12, h23, hj1, hj2, e1, by
+        rcases hs with rfl | rfl | rfl <;> omega, hv1⟩
+      apply hL j3 hj3 j' hj'k hj' ⟨hfl, ?_⟩
+      by_cases hi2 : i2 = i3 - 1
+      · subst hi2
+        have : j2 = j' := by rcases hs with rfl | rfl | rfl <;> omega
+        subst this; exact hv2
+      · have := hU i1 i2 (i3 - 1) j1 j2 j' h12 (by omega) (by omega) hj1 hj2 hj'k e1 (by
+          rcases hs with rfl | rfl | rfl <;> omega)
+        unfold NV at this
+        omega
+
+theorem fl_step (hs : s = -1 ∨ s = 0 ∨ s = 1) (hm : 1 ≤ m)
+    (hY1 : ∀ i < m, ∀ j < k, Y i j = X i j) (hY2 : ∀ j < k, Y m j = r j) (j : ℕ) (hj : j < k) :
+    Fl s (m + 1) k Y j ↔ ∃ j', j' < k ∧ (j' : ℤ) = j + s ∧ (Fl s m k X j' ∨ r j < X (m - 1) j') := by
+  constructor
+  · rintro ⟨i1, i2, j1, j2, h12, h2m, hj1, hj2, e1, e2, hlt⟩
+    obtain ⟨j', hj'⟩ : ∃ j' : ℕ, (j' : ℤ) = j + s :=
+      ⟨(j + s).toNat, by rcases hs with rfl | rfl | rfl <;> push_cast at e1 e2 <;> omega⟩
+    have hj'k : j' < k := by rcases hs with rfl | rfl | rfl <;> push_cast at e1 e2 <;> omega
+    refine ⟨j', hj'k, hj', ?_⟩
+    by_cases hi2 : i2 < m
+    · left
+      rw [hY1 i1 (by omega) j1 hj1, hY1 i2 hi2 j2 hj2] at hlt
+      exact ⟨i1, i2, j1, j2, h12, hi2, hj1, hj2, e1, by
+        rcases hs with rfl | rfl | rfl <;> push_cast at e2 ⊢ <;> omega, hlt⟩
+    · have hi2m : i2 = m := by omega
+      subst hi2m
+      have hjj : j2 = j := by rcases hs with rfl | rfl | rfl <;> push_cast at e2 <;> omega
+      subst hjj
+      rw [hY1 i1 (by omega) j1 hj1, hY2 j2 hj2] at hlt
+      by_cases hc : r j2 < X (i2 - 1) j'
+      · right; exact hc
+      · left
+        have hi1 : i1 < i2 - 1 := by
+          by_contra hcon
+          have h1 : i1 = i2 - 1 := by omega
+          subst h1
+          have : j1 = j' := by rcases hs with rfl | rfl | rfl <;> push_cast [Nat.cast_sub hm] at e1 ⊢ <;> omega
+          subst this; omega
+        exact ⟨i1, i2 - 1, j1, j', hi1, by omega, hj1, hj'k, by
+          rcases hs with rfl | rfl | rfl <;> push_cast [Nat.cast_sub hm] at e1 ⊢ <;> omega, by
+          push_cast [Nat.cast_sub hm]; ring, by omega⟩
+  · rintro ⟨j', hj'k, hj', h | h⟩
+    · obtain ⟨i1, i2, j1, j2, h12, h2m, hj1, hj2, e1, e2, hlt⟩ := h
+      refine ⟨i1, i2, j1, j2, h12, by omega, hj1, hj2, e1, by
+        rcases hs with rfl | rfl | rfl <;> push_cast at e2 ⊢ <;> omega, ?_⟩
+      rw [hY1 i1 (by omega) j1 hj1, hY1 i2 h2m j2 hj2]; exact hlt
+    · refine ⟨m - 1, m, j', j, by omega, by omega, hj'k, hj, by
+        rcases hs with rfl | rfl | rfl <;> push_cast [Nat.cast_sub hm] <;> omega, by
+        push_cast; ring, ?_⟩
+      rw [hY1 (m - 1) (by omega) j' hj'k, hY2 j hj]; exact h
+
+theorem colnd_step (hm : 1 ≤ m)
+    (hY1 : ∀ i < m, ∀ j < k, Y i j = X i j) (hY2 : ∀ j < k, Y m j = r j) :
+    ColND (m + 1) k Y ↔ ColND m k X ∧ ∀ j < k, X (m - 1) j ≤ r j := by
+  constructor
+  · intro h
+    refine ⟨fun i1 i2 j h12 h2 hj => ?_, fun j hj => ?_⟩
+    · have := h i1 i2 j h12 (by omega) hj
+      rwa [hY1 i1 (by omega) j hj, hY1 i2 h2 j hj] at this
+    · have := h (m - 1) m j (by omega) (by omega) hj
+      rwa [hY1 (m - 1) (by omega) j hj, hY2 j hj] at this
+  · rintro ⟨hC, hL⟩ i1 i2 j h12 h2 hj
+    by_cases hi2 : i2 < m
+    · rw [hY1 i1 (by omega) j hj, hY1 i2 hi2 j hj]; exact hC i1 i2 j h12 hi2 hj
+    · have : i2 = m := by omega
+      subst this
+      rw [hY1 i1 (by omega) j hj, hY2 j hj]
+      by_cases h1 : i1 = i2 - 1
+      · subst h1; exact hL j hj
+      · exact le_trans (hC i1 (i2 - 1) j (by omega) (by omega) hj) (hL j hj)
+
+theorem rows_step (hY1 : ∀ i < m, ∀ j < k, Y i j = X i j) (hY2 : ∀ j < k, Y m j = r j) :
+    RowsOK (m + 1) k Y ↔ RowsOK m k X ∧ RowOK k r := by
+  have hrow : ∀ i < m, (RowOK k (Y i) ↔ RowOK k (X i)) := by
+    intro i hi
+    unfold RowOK
+    constructor
+    · intro h j3 c j2 b j1 a
+      have := h j3 c j2 b j1 a
+      rwa [hY1 i hi j1 (by omega), hY1 i hi j2 (by omega), hY1 i hi j3 c] at this
+    · intro h j3 c j2 b j1 a
+      rw [hY1 i hi j1 (by omega), hY1 i hi j2 (by omega), hY1 i hi j3 c]
+      exact h j3 c j2 b j1 a
+  have hlast : RowOK k (Y m) ↔ RowOK k r := by
+    unfold RowOK
+    constructor
+    · intro h j3 c j2 b j1 a
+      have := h j3 c j2 b j1 a
+      rwa [hY2 j1 (by omega), hY2 j2 (by omega), hY2 j3 c] at this
+    · intro h j3 c j2 b j1 a
+      rw [hY2 j1 (by omega), hY2 j2 (by omega), hY2 j3 c]
+      exact h j3 c j2 b j1 a
+  constructor
+  · intro h
+    exact ⟨fun i hi => (hrow i hi).1 (h i (by omega)), hlast.1 (h m (by omega))⟩
+  · rintro ⟨hR, hr⟩ i hi
+    by_cases him : i < m
+    · exact (hrow i him).2 (hR i him)
+    · have : i = m := by omega
+      subst this; exact hlast.2 hr
+
+end step
+
+/-! ## The family predicate, one row at a time -/
+
+/-- Local "no rise after a descent" condition for lines of slope `s` entering row `r`. -/
+def LC (k : ℕ) (s : ℤ) (L : ℕ → ℕ) (f : ℕ → Prop) (r : ℕ → ℕ) : Prop :=
+  ∀ j, j < k → ∀ j', j' < k → (j' : ℤ) = j + s → ¬ (f j' ∧ L j' < r j)
+
+/-- New descent flag of the line of slope `s` through column `j` of the new row `r`. -/
+def NF (k : ℕ) (s : ℤ) (L : ℕ → ℕ) (f : ℕ → Prop) (r : ℕ → ℕ) (j : ℕ) : Prop :=
+  ∃ j', j' < k ∧ (j' : ℤ) = j + s ∧ (f j' ∨ r j < L j')
+
+/-- Rows unimodal; columns unimodal (`cu`) or nondecreasing; diagonals (`dg`) and antidiagonals
+(`an`) unimodal when asked. -/
+def P (cu dg an : Bool) (m k : ℕ) (X : ℕ → ℕ → ℕ) : Prop :=
+  RowsOK m k X ∧ (if cu = true then Uni 0 m k X else ColND m k X) ∧
+    (dg = true → Uni (-1) m k X) ∧ (an = true → Uni 1 m k X)
+
+def LocOK (cu dg an : Bool) (k : ℕ) (L : ℕ → ℕ) (fc fd fa : ℕ → Prop) (r : ℕ → ℕ) : Prop :=
+  RowOK k r ∧ (if cu = true then LC k 0 L fc r else ∀ j, j < k → L j ≤ r j) ∧
+    (dg = true → LC k (-1) L fd r) ∧ (an = true → LC k 1 L fa r)
+
+theorem P_step {cu dg an : Bool} {m k : ℕ} {X Y : ℕ → ℕ → ℕ} {r : ℕ → ℕ} (hm : 1 ≤ m)
+    (hY1 : ∀ i < m, ∀ j < k, Y i j = X i j) (hY2 : ∀ j < k, Y m j = r j) :
+    P cu dg an (m + 1) k Y ↔ P cu dg an m k X ∧
+      LocOK cu dg an k (X (m - 1)) (Fl 0 m k X) (Fl (-1) m k X) (Fl 1 m k X) r := by
+  have hR := rows_step hY1 hY2
+  have hC0 := uni_step (s := 0) (by norm_num) hm hY1 hY2
+  have hCn := colnd_step hm hY1 hY2
+  have hD := uni_step (s := -1) (by norm_num) hm hY1 hY2
+  have hA := uni_step (s := 1) (by norm_num) hm hY1 hY2
+  have hC : (if cu = true then Uni 0 (m + 1) k Y else ColND (m + 1) k Y) ↔
+      (if cu = true then Uni 0 m k X else ColND m k X) ∧
+        (if cu = true then LC k 0 (X (m - 1)) (Fl 0 m k X) r else ∀ j, j < k → X (m - 1) j ≤ r j) := by
+    cases cu
+    · rw [if_neg (by decide), if_neg (by decide), if_neg (by decide)]; exact hCn
+    · rw [if_pos rfl, if_pos rfl, if_pos rfl]; exact hC0
+  have hDg : (dg = true → Uni (-1) (m + 1) k Y) ↔
+      (dg = true → Uni (-1) m k X) ∧ (dg = true → LC k (-1) (X (m - 1)) (Fl (-1) m k X) r) := by
+    cases dg
+    · exact ⟨fun _ => ⟨fun h => absurd h (by decide), fun h => absurd h (by decide)⟩,
+        fun _ h => absurd h (by decide)⟩
+    · exact ⟨fun h => ⟨fun _ => (hD.1 (h rfl)).1, fun _ => (hD.1 (h rfl)).2⟩,
+        fun h _ => hD.2 ⟨h.1 rfl, h.2 rfl⟩⟩
+  have hAn : (an = true → Uni 1 (m + 1) k Y) ↔
+      (an = true → Uni 1 m k X) ∧ (an = true → LC k 1 (X (m - 1)) (Fl 1 m k X) r) := by
+    cases an
+    · exact ⟨fun _ => ⟨fun h => absurd h (by decide), fun h => absurd h (by decide)⟩,
+        fun _ h => absurd h (by decide)⟩
+    · exact ⟨fun h => ⟨fun _ => (hA.1 (h rfl)).1, fun _ => (hA.1 (h rfl)).2⟩,
+        fun h _ => hA.2 ⟨h.1 rfl, h.2 rfl⟩⟩
+  unfold P LocOK
+  rw [hR, hC, hDg, hAn]
+  exact ⟨fun ⟨⟨a, b⟩, ⟨c, d⟩, ⟨e, f⟩, ⟨g, h⟩⟩ => ⟨⟨a, c, e, g⟩, ⟨b, d, f, h⟩⟩,
+    fun ⟨⟨a, c, e, g⟩, ⟨b, d, f, h⟩⟩ => ⟨⟨a, b⟩, ⟨c, d⟩, ⟨e, f⟩, ⟨g, h⟩⟩⟩
+
+theorem P_one {cu dg an : Bool} {k : ℕ} {Y : ℕ → ℕ → ℕ} {r : ℕ → ℕ} (hY : ∀ j < k, Y 0 j = r j) :
+    P cu dg an 1 k Y ↔ RowOK k r := by
+  have hrow : RowOK k (Y 0) ↔ RowOK k r := by
+    unfold RowOK
+    constructor
+    · intro h j3 c j2 b j1 a
+      have := h j3 c j2 b j1 a
+      rwa [hY j1 (by omega), hY j2 (by omega), hY j3 c] at this
+    · intro h j3 c j2 b j1 a
+      rw [hY j1 (by omega), hY j2 (by omega), hY j3 c]
+      exact h j3 c j2 b j1 a
+  have hU : ∀ s, Uni s 1 k Y := fun s i1 i2 i3 _ _ _ h12 h23 h3 => by omega
+  have hC : ColND 1 k Y := fun i1 i2 _ h12 h2 => by omega
+  unfold P
+  constructor
+  · rintro ⟨h, -⟩; exact hrow.1 (h 0 (by omega))
+  · intro h
+    refine ⟨fun i hi => ?_, ?_, fun _ => hU _, fun _ => hU _⟩
+    · have : i = 0 := by omega
+      subst this; exact hrow.2 h
+    · cases cu <;> simp only [Bool.false_eq_true, ite_false, ite_true] <;> first | exact hU _ | exact hC
+
+theorem Fl_one {s : ℤ} {k : ℕ} {Y : ℕ → ℕ → ℕ} (j : ℕ) : ¬ Fl s 1 k Y j := by
+  rintro ⟨i1, i2, _, _, h12, h2, -⟩; omega
+
+theorem LC_congr {k : ℕ} {s : ℤ} {L L' : ℕ → ℕ} {f f' : ℕ → Prop} {r : ℕ → ℕ}
+    (hL : ∀ j < k, L j = L' j) (hf : ∀ j < k, (f j ↔ f' j)) : LC k s L f r ↔ LC k s L' f' r := by
+  unfold LC
+  constructor
+  · intro h j hj j' hj' e ⟨h1, h2⟩
+    exact h j hj j' hj' e ⟨(hf j' hj').2 h1, by rw [hL j' hj']; exact h2⟩
+  · intro h j hj j' hj' e ⟨h1, h2⟩
+    exact h j hj j' hj' e ⟨(hf j' hj').1 h1, by rw [← hL j' hj']; exact h2⟩
+
+theorem NF_congr {k : ℕ} {s : ℤ} {L L' : ℕ → ℕ} {f f' : ℕ → Prop} {r : ℕ → ℕ} (j : ℕ)
+    (hL : ∀ j < k, L j = L' j) (hf : ∀ j < k, (f j ↔ f' j)) : NF k s L f r j ↔ NF k s L' f' r j := by
+  unfold NF
+  constructor
+  · rintro ⟨j', hj', e, h⟩
+    refine ⟨j', hj', e, ?_⟩
+    rcases h with h | h
+    · exact Or.inl ((hf j' hj').1 h)
+    · exact Or.inr (by rw [← hL j' hj']; exact h)
+  · rintro ⟨j', hj', e, h⟩
+    refine ⟨j', hj', e, ?_⟩
+    rcases h with h | h
+    · exact Or.inl ((hf j' hj').2 h)
+    · exact Or.inr (by rw [hL j' hj']; exact h)
+
+theorem LocOK_congr {cu dg an : Bool} {k : ℕ} {L L' : ℕ → ℕ} {fc fd fa fc' fd' fa' : ℕ → Prop}
+    {r : ℕ → ℕ} (hL : ∀ j < k, L j = L' j) (hc : cu = true → ∀ j < k, (fc j ↔ fc' j))
+    (hd : dg = true → ∀ j < k, (fd j ↔ fd' j)) (ha : an = true → ∀ j < k, (fa j ↔ fa' j)) :
+    LocOK cu dg an k L fc fd fa r ↔ LocOK cu dg an k L' fc' fd' fa' r := by
+  unfold LocOK
+  have hmono : (∀ j, j < k → L j ≤ r j) ↔ (∀ j, j < k → L' j ≤ r j) := by
+    constructor
+    · intro h j hj; rw [← hL j hj]; exact h j hj
+    · intro h j hj; rw [hL j hj]; exact h j hj
+  have h1 : (if cu = true then LC k 0 L fc r else ∀ j, j < k → L j ≤ r j) ↔
+      (if cu = true then LC k 0 L' fc' r else ∀ j, j < k → L' j ≤ r j) := by
+    cases cu
+    · rw [if_neg (by decide), if_neg (by decide)]; exact hmono
+    · rw [if_pos rfl, if_pos rfl]; exact LC_congr hL (hc rfl)
+  have h2 : (dg = true → LC k (-1) L fd r) ↔ (dg = true → LC k (-1) L' fd' r) := by
+    cases dg
+    · exact ⟨fun _ h => absurd h (by decide), fun _ h => absurd h (by decide)⟩
+    · exact ⟨fun h _ => (LC_congr hL (hd rfl)).1 (h rfl), fun h _ => (LC_congr hL (hd rfl)).2 (h rfl)⟩
+  have h3 : (an = true → LC k 1 L fa r) ↔ (an = true → LC k 1 L' fa' r) := by
+    cases an
+    · exact ⟨fun _ h => absurd h (by decide), fun _ h => absurd h (by decide)⟩
+    · exact ⟨fun h _ => (LC_congr hL (ha rfl)).1 (h rfl), fun h _ => (LC_congr hL (ha rfl)).2 (h rfl)⟩
+  exact and_congr Iff.rfl (and_congr h1 (and_congr h2 h3))
+
+/-! ## Table automaton (generated data) and the bridge -/
+
+section table
+
+variable (cu dg an : Bool) (k b R : ℕ) (dl rowL : List (List ℕ)) (fcL fdL faL : List (List Bool))
+
+def δt (q c : ℕ) : ℕ := (dl.getD q []).getD c R
+def Lq (q j : ℕ) : ℕ := (rowL.getD q []).getD j 0
+def Fq (fl : List (List Bool)) (q j : ℕ) : Prop := (fl.getD q []).getD j false = true
+/-- Digit `j` of the row code `c` in base `b`. -/
+def rc (c j : ℕ) : ℕ := c / b ^ j % b
+
+instance (fl : List (List Bool)) (q j : ℕ) : Decidable (Fq fl q j) := by unfold Fq; infer_instance
+instance (k : ℕ) (r : ℕ → ℕ) : Decidable (RowOK k r) := by unfold RowOK NV; infer_instance
+instance (k : ℕ) (s : ℤ) (L : ℕ → ℕ) (f : ℕ → Prop) [DecidablePred f] (r : ℕ → ℕ) :
+    Decidable (LC k s L f r) := by unfold LC; infer_instance
+instance (k : ℕ) (s : ℤ) (L : ℕ → ℕ) (f : ℕ → Prop) [DecidablePred f] (r : ℕ → ℕ) (j : ℕ) :
+    Decidable (NF k s L f r j) := by unfold NF; infer_instance
+instance (cu dg an : Bool) (k : ℕ) (L : ℕ → ℕ) (fc fd fa : ℕ → Prop) [DecidablePred fc]
+    [DecidablePred fd] [DecidablePred fa] (r : ℕ → ℕ) : Decidable (LocOK cu dg an k L fc fd fa r) := by
+  unfold LocOK; infer_instance
+
+/-- First row `c` read from the start state `0`. -/
+def StartOK (c : ℕ) : Prop :=
+  (δt R dl 0 c = R ↔ ¬ RowOK k (rc b c)) ∧
+    (δt R dl 0 c ≠ R → 1 ≤ δt R dl 0 c ∧ δt R dl 0 c < R ∧ ∀ j, j < k →
+      Lq rowL (δt R dl 0 c) j = rc b c j ∧ ¬ Fq fcL (δt R dl 0 c) j ∧ ¬ Fq fdL (δt R dl 0 c) j ∧
+        ¬ Fq faL (δt R dl 0 c) j)
+
+/-- Last row and flags of the successor state `q'`, column `j`. -/
+def FlagOK (q c q' j : ℕ) : Prop :=
+  Lq rowL q' j = rc b c j ∧
+    (cu = true → (Fq fcL q' j ↔ NF k 0 (Lq rowL q) (Fq fcL q) (rc b c) j)) ∧
+    (dg = true → (Fq fdL q' j ↔ NF k (-1) (Lq rowL q) (Fq fdL q) (rc b c) j)) ∧
+    (an = true → (Fq faL q' j ↔ NF k 1 (Lq rowL q) (Fq faL q) (rc b c) j))
+
+/-- Row `c` read from a live state `q`. -/
+def StepOK (q c : ℕ) : Prop :=
+  (δt R dl q c = R ↔ ¬ LocOK cu dg an k (Lq rowL q) (Fq fcL q) (Fq fdL q) (Fq faL q) (rc b c)) ∧
+    (δt R dl q c ≠ R → 1 ≤ δt R dl q c ∧ δt R dl q c < R ∧ ∀ j, j < k →
+      FlagOK cu dg an k b rowL fcL fdL faL q c (δt R dl q c) j)
+
+/-- The generated table is a correct automaton for `P`: state `0` = no row yet, `R` = dead. -/
+def TableOK : Prop :=
+  dl.length = R ∧ (∀ c, c < b ^ k → StartOK k b R dl rowL fcL fdL faL c) ∧
+    (∀ q, q < R → 1 ≤ q → ∀ c, c < b ^ k → StepOK cu dg an k b R dl rowL fcL fdL faL q c)
+
+instance (c : ℕ) : Decidable (StartOK k b R dl rowL fcL fdL faL c) := by
+  unfold StartOK; infer_instance
+instance (q c q' j : ℕ) : Decidable (FlagOK cu dg an k b rowL fcL fdL faL q c q' j) := by
+  unfold FlagOK; infer_instance
+instance (q c : ℕ) : Decidable (StepOK cu dg an k b R dl rowL fcL fdL faL q c) := by
+  unfold StepOK; infer_instance
+instance : Decidable (TableOK cu dg an k b R dl rowL fcL fdL faL) := by unfold TableOK; infer_instance
+
+/-- The array of a word of row codes. -/
+def Xw {n : ℕ} (w : Fin n → Fin (b ^ k)) (i j : ℕ) : ℕ := if h : i < n then rc b (w ⟨i, h⟩) j else 0
+
+def δA (q : ℕ) (a : Fin (b ^ k)) : ℕ := δt R dl q a.val
+
+def Matches (q m : ℕ) (X : ℕ → ℕ → ℕ) : Prop :=
+  ∀ j < k, X (m - 1) j = Lq rowL q j ∧ (cu = true → (Fq fcL q j ↔ Fl 0 m k X j)) ∧
+    (dg = true → (Fq fdL q j ↔ Fl (-1) m k X j)) ∧ (an = true → (Fq faL q j ↔ Fl 1 m k X j))
+
+theorem run_append {A : Type} (δ : ℕ → A → ℕ) (q : ℕ) (l1 l2 : List A) :
+    TMLib.run δ q (l1 ++ l2) = TMLib.run δ (TMLib.run δ q l1) l2 := by
+  induction l1 generalizing q with
+  | nil => rfl
+  | cons a l ih => exact ih (δ q a)
+
+theorem bridge (hT : TableOK cu dg an k b R dl rowL fcL fdL faL) (n : ℕ) (w : Fin n → Fin (b ^ k)) :
+    (n = 0 → TMLib.run (δA k b R dl) 0 (List.ofFn w) = 0) ∧
+    (1 ≤ n → (TMLib.run (δA k b R dl) 0 (List.ofFn w) ≠ R ↔ P cu dg an n k (Xw k b w)) ∧
+      (TMLib.run (δA k b R dl) 0 (List.ofFn w) ≠ R →
+        1 ≤ TMLib.run (δA k b R dl) 0 (List.ofFn w) ∧ TMLib.run (δA k b R dl) 0 (List.ofFn w) < R ∧
+        Matches cu dg an k rowL fcL fdL faL (TMLib.run (δA k b R dl) 0 (List.ofFn w)) n (Xw k b w))) := by
+  obtain ⟨hlen, h0, hq⟩ := hT
+  have dead : ∀ c, δt R dl R c = R := by
+    intro c; unfold δt; rw [List.getD_eq_default dl [] (by omega)]; simp
+  induction n with
+  | zero => exact ⟨fun _ => rfl, fun h => by omega⟩
+  | succ n ih =>
+    refine ⟨fun h => by omega, fun _ => ?_⟩
+    set w0 : Fin n → Fin (b ^ k) := fun i => w i.castSucc with hw0
+    set c := w (Fin.last n) with hc
+    have hlist : List.ofFn w = List.ofFn w0 ++ [c] := by
+      rw [List.ofFn_succ', List.concat_eq_append]
+    have hrun : TMLib.run (δA k b R dl) 0 (List.ofFn w) =
+        δt R dl (TMLib.run (δA k b R dl) 0 (List.ofFn w0)) c.val := by
+      rw [hlist, run_append]; rfl
+    have hY1 : ∀ i < n, ∀ j < k, Xw k b w i j = Xw k b w0 i j := by
+      intro i hi j _
+      unfold Xw; rw [dif_pos (by omega), dif_pos hi]; try rfl
+    have hY2 : ∀ j < k, Xw k b w n j = rc b c.val j := by
+      intro j _; unfold Xw; rw [dif_pos (by omega)]; try rfl
+    rw [hrun]
+    obtain ⟨ih0, ih1⟩ := ih w0
+    rcases Nat.eq_zero_or_pos n with hn | hn
+    · -- first row
+      subst hn
+      rw [ih0 rfl]
+      obtain ⟨hc1, hc2⟩ : StartOK k b R dl rowL fcL fdL faL c.val := h0 c.val c.isLt
+      have hP : P cu dg an (0 + 1) k (Xw k b w) ↔ RowOK k (rc b c.val) := P_one hY2
+      refine ⟨by rw [hP, ne_eq, hc1, not_not], fun hne => ?_⟩
+      obtain ⟨a1, a2, a3⟩ := hc2 hne
+      refine ⟨a1, a2, fun j hj => ?_⟩
+      obtain ⟨e1, e2, e3, e4⟩ := a3 j hj
+      refine ⟨by rw [e1]; exact hY2 j hj, fun _ => ?_, fun _ => ?_, fun _ => ?_⟩ <;>
+        exact iff_of_false (by assumption) (Fl_one j)
+    · obtain ⟨ihP, ihM⟩ := ih1 hn
+      have hstep := P_step (cu := cu) (dg := dg) (an := an) hn hY1 hY2
+      by_cases hq0 : TMLib.run (δA k b R dl) 0 (List.ofFn w0) = R
+      · rw [hq0, dead]
+        refine ⟨?_, fun h => absurd rfl h⟩
+        rw [hstep]
+        simp only [ne_eq, not_true_eq_false, false_iff, not_and]
+        intro hp; exact absurd hp (by rw [← ihP]; exact not_not.2 hq0)
+      · set q := TMLib.run (δA k b R dl) 0 (List.ofFn w0) with hqdef
+        obtain ⟨q1, q2, hM⟩ := ihM hq0
+        have hPX : P cu dg an n k (Xw k b w0) := ihP.1 hq0
+        obtain ⟨t1, t2⟩ : StepOK cu dg an k b R dl rowL fcL fdL faL q c.val := hq q q2 q1 c.val c.isLt
+        have hloc : LocOK cu dg an k (Xw k b w0 (n - 1)) (Fl 0 n k (Xw k b w0)) (Fl (-1) n k (Xw k b w0))
+            (Fl 1 n k (Xw k b w0)) (rc b c.val) ↔
+            LocOK cu dg an k (Lq rowL q) (Fq fcL q) (Fq fdL q) (Fq faL q) (rc b c.val) :=
+          LocOK_congr (fun j hj => (hM j hj).1) (fun h j hj => ((hM j hj).2.1 h).symm)
+            (fun h j hj => ((hM j hj).2.2.1 h).symm) (fun h j hj => ((hM j hj).2.2.2 h).symm)
+        refine ⟨?_, fun hne => ?_⟩
+        · rw [hstep, hloc, ne_eq, t1, not_not]
+          exact ⟨fun h => ⟨hPX, h⟩, fun h => h.2⟩
+        · obtain ⟨u1, u2, u3⟩ := t2 hne
+          refine ⟨u1, u2, fun j hj => ?_⟩
+          obtain ⟨v1, v2, v3, v4⟩ := u3 j hj
+          have hm' : n + 1 - 1 = n := by omega
+          refine ⟨by rw [hm', v1]; exact hY2 j hj, fun h => ?_, fun h => ?_, fun h => ?_⟩
+          · rw [v2 h, fl_step (by norm_num) hn hY1 hY2 j hj]
+            exact NF_congr j (fun j hj => ((hM j hj).1).symm) (fun j hj => (hM j hj).2.1 h)
+          · rw [v3 h, fl_step (by norm_num) hn hY1 hY2 j hj]
+            exact NF_congr j (fun j hj => ((hM j hj).1).symm) (fun j hj => (hM j hj).2.2.1 h)
+          · rw [v4 h, fl_step (by norm_num) hn hY1 hY2 j hj]
+            exact NF_congr j (fun j hj => ((hM j hj).1).symm) (fun j hj => (hM j hj).2.2.2 h)
+
+end table
+
+end UniLib
+
+/-! ## From the statement's `Fin` arrays to the library, and polynomial closed forms -/
+
+namespace UniLib
+
+section finlemmas
+
+variable {n k b : ℕ} (x : Fin n → Fin k → Fin b) (X : ℕ → ℕ → ℕ)
+  (hX : ∀ (i : Fin n) (j : Fin k), ((x i j : Fin b) : ℕ) = X i j)
+include hX
+
+theorem rows_fin :
+    (∀ i : Fin n, ∀ j1 j2 j3 : Fin k, j1 < j2 → j2 < j3 → ¬ (x i j2 < x i j1 ∧ x i j2 < x i j3)) ↔
+      RowsOK n k X := by
+  constructor
+  · intro h i hi j3 hj3 j2 hj2 j1 hj1
+    have := h ⟨i, hi⟩ ⟨j1, by omega⟩ ⟨j2, by omega⟩ ⟨j3, hj3⟩ (Fin.mk_lt_mk.2 hj1) (Fin.mk_lt_mk.2 hj2)
+    simp only [Fin.lt_iff_val_lt_val, hX] at this
+    exact this
+  · intro h i j1 j2 j3 h12 h23
+    have := h i.val i.isLt j3.val j3.isLt j2.val h23 j1.val h12
+    simp only [Fin.lt_iff_val_lt_val, hX]
+    exact this
+
+theorem colnd_fin :
+    (∀ i1 i2 : Fin n, ∀ j : Fin k, i1 ≤ i2 → x i1 j ≤ x i2 j) ↔ ColND n k X := by
+  constructor
+  · intro h i1 i2 j h12 h2 hj
+    have := h ⟨i1, by omega⟩ ⟨i2, h2⟩ ⟨j, hj⟩ (Fin.mk_le_mk.2 (le_of_lt h12))
+    simp only [Fin.le_iff_val_le_val, hX] at this
+    exact this
+  · intro h i1 i2 j h12
+    simp only [Fin.le_iff_val_le_val, hX]
+    rcases lt_or_eq_of_le h12 with h' | h'
+    · exact h i1 i2 j h' i2.isLt j.isLt
+    · rw [h']
+
+theorem colu_fin :
+    (∀ i1 i2 i3 : Fin n, ∀ j : Fin k, i1 < i2 → i2 < i3 → ¬ (x i2 j < x i1 j ∧ x i2 j < x i3 j)) ↔
+      Uni 0 n k X := by
+  constructor
+  · intro h i1 i2 i3 j1 j2 j3 h12 h23 h3 hj1 hj2 hj3 e1 e2
+    have e1' : j1 = j2 := by simp only [zero_mul] at e1; omega
+    have e2' : j2 = j3 := by simp only [zero_mul] at e2; omega
+    subst e1' e2'
+    have := h ⟨i1, by omega⟩ ⟨i2, by omega⟩ ⟨i3, h3⟩ ⟨j1, hj1⟩ (Fin.mk_lt_mk.2 h12) (Fin.mk_lt_mk.2 h23)
+    simp only [Fin.lt_iff_val_lt_val, hX] at this
+    exact this
+  · intro h i1 i2 i3 j h12 h23
+    simp only [Fin.lt_iff_val_lt_val, hX]
+    exact h i1 i2 i3 j j j h12 h23 i3.isLt j.isLt j.isLt j.isLt (by simp) (by simp)
+
+theorem anti_fin :
+    (∀ i1 i2 i3 : Fin n, ∀ j1 j2 j3 : Fin k, i1 < i2 → i2 < i3 → (i1 : ℕ) + j1 = i2 + j2 →
+      (i2 : ℕ) + j2 = i3 + j3 → ¬ (x i2 j2 < x i1 j1 ∧ x i2 j2 < x i3 j3)) ↔ Uni 1 n k X := by
+  constructor
+  · intro h i1 i2 i3 j1 j2 j3 h12 h23 h3 hj1 hj2 hj3 e1 e2
+    have := h ⟨i1, by omega⟩ ⟨i2, by omega⟩ ⟨i3, h3⟩ ⟨j1, hj1⟩ ⟨j2, hj2⟩ ⟨j3, hj3⟩
+      (Fin.mk_lt_mk.2 h12) (Fin.mk_lt_mk.2 h23) (by show i1 + j1 = i2 + j2; omega)
+      (by show i2 + j2 = i3 + j3; omega)
+    simp only [Fin.lt_iff_val_lt_val, hX] at this
+    exact this
+  · intro h i1 i2 i3 j1 j2 j3 h12 h23 e1 e2
+    simp only [Fin.lt_iff_val_lt_val, hX]
+    exact h i1 i2 i3 j1 j2 j3 h12 h23 i3.isLt j1.isLt j2.isLt j3.isLt (by omega) (by omega)
+
+theorem diag_fin :
+    (∀ i1 i2 i3 : Fin n, ∀ j1 j2 j3 : Fin k, i1 < i2 → i2 < i3 → (j1 : ℕ) + i2 = j2 + i1 →
+      (j2 : ℕ) + i3 = j3 + i2 → ¬ (x i2 j2 < x i1 j1 ∧ x i2 j2 < x i3 j3)) ↔ Uni (-1) n k X := by
+  constructor
+  · intro h i1 i2 i3 j1 j2 j3 h12 h23 h3 hj1 hj2 hj3 e1 e2
+    have := h ⟨i1, by omega⟩ ⟨i2, by omega⟩ ⟨i3, h3⟩ ⟨j1, hj1⟩ ⟨j2, hj2⟩ ⟨j3, hj3⟩
+      (Fin.mk_lt_mk.2 h12) (Fin.mk_lt_mk.2 h23) (by show j1 + i2 = j2 + i1; omega)
+      (by show j2 + i3 = j3 + i2; omega)
+    simp only [Fin.lt_iff_val_lt_val, hX] at this
+    exact this
+  · intro h i1 i2 i3 j1 j2 j3 h12 h23 e1 e2
+    simp only [Fin.lt_iff_val_lt_val, hX]
+    exact h i1 i2 i3 j1 j2 j3 h12 h23 i3.isLt j1.isLt j2.isLt j3.isLt (by omega) (by omega)
+
+end finlemmas
+
+theorem arr_val {n k b : ℕ} (x : Fin n → Fin k → Fin b) (i : Fin n) (j : Fin k) :
+    ((x i j : Fin b) : ℕ) = Xw k b (fun i => finFunctionFinEquiv (x i)) i j := by
+  unfold Xw rc
+  rw [dif_pos i.isLt, ← finFunctionFinEquiv_symm_apply_val]
+  simp
+
+open Classical in
+theorem count_arrays {cu dg an : Bool} {n k b : ℕ} (pred : (Fin n → Fin k → Fin b) → Prop)
+    {inst : DecidablePred pred}
+    (h : ∀ x, pred x ↔ P cu dg an n k (Xw k b (fun i => finFunctionFinEquiv (x i)))) :
+    (@Finset.filter _ pred inst Finset.univ).card =
+      (Finset.univ.filter (fun w : Fin n → Fin (b ^ k) => P cu dg an n k (Xw k b w))).card := by
+  apply Finset.card_equiv (Equiv.piCongrRight (fun _ => finFunctionFinEquiv))
+  intro x
+  simp only [Finset.mem_filter, Finset.mem_univ, true_and]
+  exact h x
+
+open Classical in
+theorem count_words (cu dg an : Bool) (k b R : ℕ) (dl rowL : List (List ℕ)) (fcL fdL faL : List (List Bool))
+    (hT : TableOK cu dg an k b R dl rowL fcL fdL faL) (n : ℕ) (hn : 1 ≤ n) :
+    (Finset.univ.filter (fun w : Fin n → Fin (b ^ k) => P cu dg an n k (Xw k b w))).card =
+      TMLib.cnt (δA k b R dl) (fun q => decide (q ≠ R)) n 0 := by
+  rw [← TMLib.card_run]
+  exact congrArg Finset.card (Finset.filter_congr (fun w _ => by
+    rw [decide_eq_true_iff]
+    exact ((bridge cu dg an k b R dl rowL fcL fdL faL hT n w).2 hn).1.symm))
+
+end UniLib
+
+namespace TMLib
+
+open Finset
+
+/-- A sequence satisfying a linear recurrence from shift `J` on agrees with a polynomial `Pz / den`
+(which satisfies the same recurrence everywhere) from `n0` on, once they agree on `[n0, n0 + J + D)`. -/
+theorem rec_poly (x : ℕ → ℤ) (D J n0 : ℕ) (cc : ℕ → ℤ) (Pz : ℤ → ℤ) (den : ℤ)
+    (hx : ∀ n, x (n + J + D) = ∑ i ∈ range D, cc i * x (n + J + i))
+    (hP : ∀ t : ℤ, Pz (t + D) = ∑ i ∈ range D, cc i * Pz (t + i))
+    (h0 : ∀ m, n0 ≤ m → m < n0 + J + D → den * x m = Pz m) :
+    ∀ m, n0 ≤ m → den * x m = Pz m := by
+  let z : ℕ → ℤ := fun n => den * x (n + (n0 + J)) - Pz ((n + (n0 + J) : ℕ) : ℤ)
+  have hz : ∀ n, z (n + D) = ∑ i ∈ range D, cc i * z (n + i) := by
+    intro n
+    simp only [z]
+    rw [show n + D + (n0 + J) = (n + n0) + J + D by ring, hx (n + n0)]
+    rw [show (((n + n0) + J + D : ℕ) : ℤ) = ((n + n0 + J : ℕ) : ℤ) + D by push_cast; ring, hP]
+    rw [Finset.mul_sum, ← Finset.sum_sub_distrib]
+    apply Finset.sum_congr rfl
+    intro i _
+    rw [show n + i + (n0 + J) = n + n0 + J + i by ring]
+    push_cast
+    ring
+  have hz0 := window z D cc hz 0 (fun _ => 0) (fun n hn => by
+    simp only [z, add_zero, Finset.range_zero, Finset.sum_empty]
+    rw [h0 (n + (n0 + J)) (by omega) (by omega), sub_self])
+  intro m hm
+  by_cases hmJ : m < n0 + J + D
+  · exact h0 m hm hmJ
+  · have := hz0 (m - (n0 + J))
+    simp only [z, add_zero, Finset.range_zero, Finset.sum_empty] at this
+    rw [show m - (n0 + J) + (n0 + J) = m by omega] at this
+    linarith
+
+end TMLib
+
+
+namespace OMAOurA224142
+
+open PowerSeries
+
+/-- Every row is unimodal. -/
+def RowsUnimodal {n : ℕ} (x : Fin n → Fin 4 → Fin 2) : Prop :=
+  ∀ i : Fin n, ∀ j1 j2 j3 : Fin 4, j1 < j2 → j2 < j3 → ¬ (x i j2 < x i j1 ∧ x i j2 < x i j3)
+
+instance {n : ℕ} (x : Fin n → Fin 4 → Fin 2) : Decidable (RowsUnimodal x) := by
+  unfold RowsUnimodal; infer_instance
+
+/-- Every column is nondecreasing downwards. -/
+def ColumnsNondecreasing {n : ℕ} (x : Fin n → Fin 4 → Fin 2) : Prop :=
+  ∀ i1 i2 : Fin n, ∀ j : Fin 4, i1 ≤ i2 → x i1 j ≤ x i2 j
+
+instance {n : ℕ} (x : Fin n → Fin 4 → Fin 2) : Decidable (ColumnsNondecreasing x) := by
+  unfold ColumnsNondecreasing; infer_instance
+
+/-- Every antidiagonal (cells with `i + j` constant, read by increasing `i`) is unimodal. -/
+def AntidiagonalsUnimodal {n : ℕ} (x : Fin n → Fin 4 → Fin 2) : Prop :=
+  ∀ i1 i2 i3 : Fin n, ∀ j1 j2 j3 : Fin 4, i1 < i2 → i2 < i3 → (i1 : ℕ) + j1 = i2 + j2 →
+    (i2 : ℕ) + j2 = i3 + j3 → ¬ (x i2 j2 < x i1 j1 ∧ x i2 j2 < x i3 j3)
+
+instance {n : ℕ} (x : Fin n → Fin 4 → Fin 2) : Decidable (AntidiagonalsUnimodal x) := by
+  unfold AntidiagonalsUnimodal; infer_instance
+
+/-- The number of `n X 4` 0..1 arrays with rows and antidiagonals unimodal and columns nondecreasing. -/
+def a (n : ℕ) : ℕ :=
+  (Finset.univ.filter (fun x : Fin n → Fin 4 → Fin 2 => RowsUnimodal x ∧ ColumnsNondecreasing x ∧ AntidiagonalsUnimodal x)).card
+
+
+open UniLib Finset PowerSeries
+
+def dl : List (List ℕ) := [[1, 2, 3, 4, 5, 22, 6, 7, 8, 22, 22, 22, 9, 22, 10, 11], [1, 2, 3, 4, 5, 22, 6, 7, 8, 22, 22, 22, 9, 22, 10, 11], [22, 2, 22, 4, 22, 22, 22, 7, 22, 22, 22, 22, 22, 22, 22, 11], [22, 22, 12, 4, 22, 22, 13, 7, 22, 22, 22, 22, 22, 22, 14, 11], [22, 22, 22, 4, 22, 22, 22, 7, 22, 22, 22, 22, 22, 22, 22, 11], [22, 22, 22, 22, 15, 22, 6, 7, 22, 22, 22, 22, 16, 22, 10, 11], [22, 22, 22, 22, 22, 22, 13, 7, 22, 22, 22, 22, 22, 22, 14, 11], [22, 22, 22, 22, 22, 22, 22, 7, 22, 22, 22, 22, 22, 22, 22, 11], [22, 22, 22, 22, 22, 22, 22, 22, 17, 22, 22, 22, 9, 22, 10, 11], [22, 22, 22, 22, 22, 22, 22, 22, 22, 22, 22, 22, 16, 22, 10, 11], [22, 22, 22, 22, 22, 22, 22, 22, 22, 22, 22, 22, 22, 22, 14, 11], [22, 22, 22, 22, 22, 22, 22, 22, 22, 22, 22, 22, 22, 22, 22, 11], [22, 22, 12, 4, 22, 22, 13, 7, 22, 22, 22, 22, 22, 22, 14, 11], [22, 22, 22, 22, 22, 22, 13, 7, 22, 22, 22, 22, 22, 22, 14, 11], [22, 22, 22, 22, 22, 22, 22, 22, 22, 22, 22, 22, 22, 22, 14, 11], [22, 22, 22, 22, 18, 22, 13, 22, 22, 22, 22, 22, 19, 22, 14, 22], [22, 22, 22, 22, 22, 22, 22, 22, 22, 22, 22, 22, 19, 22, 14, 22], [22, 22, 22, 22, 22, 22, 22, 22, 20, 22, 22, 22, 16, 22, 22, 22], [22, 22, 22, 22, 18, 22, 13, 22, 22, 22, 22, 22, 19, 22, 14, 22], [22, 22, 22, 22, 22, 22, 22, 22, 22, 22, 22, 22, 19, 22, 14, 22], [22, 22, 22, 22, 22, 22, 22, 22, 21, 22, 22, 22, 19, 22, 22, 22], [22, 22, 22, 22, 22, 22, 22, 22, 21, 22, 22, 22, 19, 22, 22, 22]]
+def rowL : List (List ℕ) := [[], [0, 0, 0, 0], [1, 0, 0, 0], [0, 1, 0, 0], [1, 1, 0, 0], [0, 0, 1, 0], [0, 1, 1, 0], [1, 1, 1, 0], [0, 0, 0, 1], [0, 0, 1, 1], [0, 1, 1, 1], [1, 1, 1, 1], [0, 1, 0, 0], [0, 1, 1, 0], [0, 1, 1, 1], [0, 0, 1, 0], [0, 0, 1, 1], [0, 0, 0, 1], [0, 0, 1, 0], [0, 0, 1, 1], [0, 0, 0, 1], [0, 0, 0, 1]]
+def fcL : List (List Bool) := [[], [false, false, false, false], [false, false, false, false], [false, false, false, false], [false, false, false, false], [false, false, false, false], [false, false, false, false], [false, false, false, false], [false, false, false, false], [false, false, false, false], [false, false, false, false], [false, false, false, false], [false, false, false, false], [false, false, false, false], [false, false, false, false], [false, false, false, false], [false, false, false, false], [false, false, false, false], [false, false, false, false], [false, false, false, false], [false, false, false, false], [false, false, false, false]]
+def fdL : List (List Bool) := [[], [false, false, false, false], [false, false, false, false], [false, false, false, false], [false, false, false, false], [false, false, false, false], [false, false, false, false], [false, false, false, false], [false, false, false, false], [false, false, false, false], [false, false, false, false], [false, false, false, false], [false, false, false, false], [false, false, false, false], [false, false, false, false], [false, false, false, false], [false, false, false, false], [false, false, false, false], [false, false, false, false], [false, false, false, false], [false, false, false, false], [false, false, false, false]]
+def faL : List (List Bool) := [[], [false, false, false, false], [false, false, false, false], [false, false, false, false], [false, false, false, false], [false, false, false, false], [false, false, false, false], [false, false, false, false], [false, false, false, false], [false, false, false, false], [false, false, false, false], [false, false, false, false], [true, false, false, false], [true, false, false, false], [true, false, false, false], [false, true, false, false], [false, true, false, false], [false, false, true, false], [true, true, false, false], [true, true, false, false], [false, true, true, false], [true, true, true, false]]
+
+set_option maxRecDepth 400000 in
+theorem table_ok : TableOK false false true 4 2 22 dl rowL fcL fdL faL := by decide +kernel
+
+theorem pred_iff (n : ℕ) (x : Fin n → Fin 4 → Fin 2) :
+    (RowsUnimodal x ∧ ColumnsNondecreasing x ∧ AntidiagonalsUnimodal x) ↔ P false false true n 4 (Xw 4 2 (fun i => finFunctionFinEquiv (x i))) := by
+  have hX := arr_val x
+  unfold RowsUnimodal ColumnsNondecreasing AntidiagonalsUnimodal
+  rw [rows_fin x _ hX, colnd_fin x _ hX, anti_fin x _ hX]
+  unfold P
+  rw [if_neg (by decide)]
+  exact ⟨fun ⟨h0, h1, h2⟩ => ⟨h0, h1, fun h => absurd h (by decide), fun _ => h2⟩, fun ⟨h0, h1, h2, h3⟩ => ⟨h0, h1, h3 rfl⟩⟩
+
+theorem a_eq (n : ℕ) (hn : 1 ≤ n) : a n = TMLib.cnt (δA 4 2 22 dl) (fun q => decide (q ≠ 22)) n 0 := by
+  unfold a
+  rw [count_arrays _ (pred_iff n), count_words false false true 4 2 22 dl rowL fcL fdL faL table_ok n hn]
+
+theorem cl : ∀ q < 23, ∀ a : Fin (2 ^ 4), δA 4 2 22 dl q a < 23 := by
+  have h : ∀ q, q < 23 → ∀ c, c < 2 ^ 4 → δt 22 dl q c < 23 := by decide +kernel
+  intro q hq a
+  exact h q hq a.val a.isLt
+
+def cc (i : ℕ) : ℤ := ([1, -5, 10, -10, 5] : List ℤ).getD i 0
+
+set_option maxRecDepth 400000 in
+theorem vrel : ∀ q, q < 23 → ((TMLib.cntV (δA 4 2 22 dl) (fun q => decide (q ≠ 22)) 23 (2 + 5)).getD q 0 : ℤ) =
+    ∑ i ∈ range 5, cc i * ((TMLib.cntV (δA 4 2 22 dl) (fun q => decide (q ≠ 22)) 23 (2 + i)).getD q 0 : ℤ) := by
+  decide +kernel
+
+theorem xrec (n : ℕ) : (TMLib.cnt (δA 4 2 22 dl) (fun q => decide (q ≠ 22)) (n + 2 + 5) 0 : ℤ) =
+    ∑ i ∈ range 5, cc i * (TMLib.cnt (δA 4 2 22 dl) (fun q => decide (q ≠ 22)) (n + 2 + i) 0 : ℤ) := by
+  have hS : ∀ q ∈ range 23, ∀ a : Fin (2 ^ 4), δA 4 2 22 dl q a ∈ range 23 :=
+    fun q hq a => mem_range.2 (cl q (mem_range.1 hq) a)
+  exact TMLib.cnt_rec (δA 4 2 22 dl) (fun q => decide (q ≠ 22)) (range 23) hS 5 cc 2 (fun q hq => by
+    have hq' := mem_range.1 hq
+    have h := vrel q hq'
+    rw [TMLib.cntV_eq (δA 4 2 22 dl) (fun q => decide (q ≠ 22)) 23 cl (2 + 5) q hq'] at h
+    rw [h]
+    apply sum_congr rfl
+    intro i _
+    rw [TMLib.cntV_eq (δA 4 2 22 dl) (fun q => decide (q ≠ 22)) 23 cl (2 + i) q hq']) n 0 (mem_range.2 (by norm_num))
+
+def Pz (t : ℤ) : ℤ := t ^ 4 + 4 * t ^ 3 + 14 * t ^ 2 + 23 * t - 12
+
+theorem hP (t : ℤ) : Pz (t + 5) = ∑ i ∈ range 5, cc i * Pz (t + i) := by
+  simp only [Pz, cc, sum_range_succ, sum_range_zero, List.getD_cons_zero, List.getD_cons_succ]
+  push_cast
   ring
 
-lemma aS1 : (a 1 : ℚ) = 11 := by
-  rw [a_succ]; push_cast; rw [sumk]; simp only [Fin.sum_univ_two]
-  have hz : (fun _ : Fin 4 => (0 : Fin 3)) = ![0, 0, 0, 0] := by ext j; fin_cases j <;> rfl
-  rw [hz]
-  simp +decide only [f_zero, Nat.cast_one, Nat.cast_zero, if_true, if_false]
-  norm_num
+set_option maxRecDepth 400000 in
+theorem hv : ∀ m, m < 2 + 2 + 5 → 2 ≤ m →
+    3 * ((TMLib.cntV (δA 4 2 22 dl) (fun q => decide (q ≠ 22)) 23 m).getD 0 0 : ℤ) = Pz m := by
+  decide +kernel
 
-lemma aS2 : (a 2 : ℚ) = 46 := by
-  rw [a_succ]; push_cast; rw [sumk]; simp only [Fin.sum_univ_two]
-  have hz : (fun _ : Fin 4 => (0 : Fin 3)) = ![0, 0, 0, 0] := by ext j; fin_cases j <;> rfl
-  rw [hz]
-  have h : ∀ (c : Fin 4 → Fin 3) (r : R), (f c 1 r : ℚ) = ((f c 1 r : ℤ) : ℚ) := fun _ _ => rfl
-  simp (disch := decide) only [h, f_dead, Nat.cast_zero, fv1_0, fv1_648, fv1_324, fv1_972, fv1_162, fv1_486, fv1_1134, fv1_81, fv1_243, fv1_567, fv1_1215]
-  norm_num
+theorem cast_count (n : ℕ) (hn : 2 ≤ n) : (a n : ℚ) = 1/3 * (n : ℚ) ^ 4 + 4/3 * (n : ℚ) ^ 3 + 14/3 * (n : ℚ) ^ 2 + 23/3 * (n : ℚ) - 4 := by
+  have h := TMLib.rec_poly (fun m => (TMLib.cnt (δA 4 2 22 dl) (fun q => decide (q ≠ 22)) m 0 : ℤ)) 5 2 2 cc Pz 3
+    xrec hP (fun m h1 h2 => by
+      have := hv m h2 h1
+      rwa [TMLib.cntV_eq (δA 4 2 22 dl) (fun q => decide (q ≠ 22)) 23 cl m 0 (by norm_num)] at this) n hn
+  rw [← a_eq n (by omega)] at h
+  have h' : ((3 : ℤ) : ℚ) * (a n : ℚ) = ((Pz n : ℤ) : ℚ) := by exact_mod_cast h
+  simp only [Pz] at h'
+  push_cast at h'
+  linarith
 
-lemma av (n : ℕ) (hn : 2 ≤ n) : (a n : ℚ) = ((1 : ℚ) / 3) * (n : ℚ) ^ 4 + ((4 : ℚ) / 3) * (n : ℚ) ^ 3 + ((14 : ℚ) / 3) * (n : ℚ) ^ 2 + ((23 : ℚ) / 3) * (n : ℚ) ^ 1 + (-4 : ℚ) * (n : ℚ) ^ 0 := by
-  rcases Nat.lt_or_ge n 3 with h | h
-  · interval_cases n <;> simp only [aS2] <;> norm_num
-  · obtain ⟨m, rfl⟩ : ∃ m, n = m + 3 := ⟨n - 3, by omega⟩
-    rw [aBig]; push_cast; ring
+theorem recurrence (n : ℕ) (hn : 6 < n) : (a n : ℤ) = 5 * a (n - 1) - 10 * a (n - 2) + 10 * a (n - 3) - 5 * a (n - 4) + a (n - 5) := by
+  have key : (a n : ℚ) = 5 * a (n - 1) - 10 * a (n - 2) + 10 * a (n - 3) - 5 * a (n - 4) + a (n - 5) := by
+    rw [cast_count n (by omega), cast_count (n - 1) (by omega), cast_count (n - 2) (by omega), cast_count (n - 3) (by omega), cast_count (n - 4) (by omega), cast_count (n - 5) (by omega)]
+    push_cast [Nat.cast_sub (show 1 ≤ n by omega), Nat.cast_sub (show 2 ≤ n by omega), Nat.cast_sub (show 3 ≤ n by omega), Nat.cast_sub (show 4 ≤ n by omega), Nat.cast_sub (show 5 ≤ n by omega)]
+    ring
+  exact_mod_cast key
 
-set_option maxHeartbeats 4000000 in
+def pQ (t : ℚ) : ℚ := 1/3 * t ^ 4 + 4/3 * t ^ 3 + 14/3 * t ^ 2 + 23/3 * t - 4
+
+theorem fd (t : ℚ) : pQ t - 5 * pQ (t - 1) + 10 * pQ (t - 2) - 10 * pQ (t - 3) + 5 * pQ (t - 4) - pQ (t - 5) = 0 := by
+  unfold pQ
+  ring
+
+theorem v1 : a 1 = 11 := by
+  rw [a_eq 1 (by norm_num), ← TMLib.cntV_eq (δA 4 2 22 dl) (fun q => decide (q ≠ 22)) 23 cl 1 0 (by norm_num)]
+  decide +kernel
+theorem v2 : a 2 = 46 := by
+  rw [a_eq 2 (by norm_num), ← TMLib.cntV_eq (δA 4 2 22 dl) (fun q => decide (q ≠ 22)) 23 cl 2 0 (by norm_num)]
+  decide +kernel
+theorem v3 : a 3 = 124 := by
+  rw [a_eq 3 (by norm_num), ← TMLib.cntV_eq (δA 4 2 22 dl) (fun q => decide (q ≠ 22)) 23 cl 3 0 (by norm_num)]
+  decide +kernel
+theorem v4 : a 4 = 272 := by
+  rw [a_eq 4 (by norm_num), ← TMLib.cntV_eq (δA 4 2 22 dl) (fun q => decide (q ≠ 22)) 23 cl 4 0 (by norm_num)]
+  decide +kernel
+theorem v5 : a 5 = 526 := by
+  rw [a_eq 5 (by norm_num), ← TMLib.cntV_eq (δA 4 2 22 dl) (fun q => decide (q ≠ 22)) 23 cl 5 0 (by norm_num)]
+  decide +kernel
+theorem v6 : a 6 = 930 := by
+  rw [a_eq 6 (by norm_num), ← TMLib.cntV_eq (δA 4 2 22 dl) (fun q => decide (q ≠ 22)) 23 cl 6 0 (by norm_num)]
+  decide +kernel
+
+theorem gf : PowerSeries.mk (fun n => if n = 0 then (0 : ℚ) else (a n : ℚ)) * (1 - X) ^ 5 =
+    X * (11 - 9 * X + 4 * X ^ 2 + 2 * X ^ 3 + X ^ 4 - X ^ 5) := by
+  set f : ℕ → ℚ := fun n => if n = 0 then (0 : ℚ) else (a n : ℚ) with hf
+  have hfd : ∀ m, 2 ≤ m → f m = pQ m := by
+    intro m hm
+    rw [hf]
+    simp only
+    rw [if_neg (by omega), cast_count m hm]
+    rfl
+  let A : PowerSeries ℚ := PowerSeries.mk f
+  have hleft : A * (1 - X) ^ 5 = A - A * X ^ 1 * C 5 + A * X ^ 2 * C 10 - A * X ^ 3 * C 10 + A * X ^ 4 * C 5 - A * X ^ 5 := by
+    simp only [map_ofNat]
+    ring
+  have hright : (X : PowerSeries ℚ) * (11 - 9 * X + 4 * X ^ 2 + 2 * X ^ 3 + X ^ 4 - X ^ 5) = C 11 * X ^ 1 - C 9 * X ^ 2 + C 4 * X ^ 3 + C 2 * X ^ 4 + X ^ 5 - X ^ 6 := by
+    simp only [map_ofNat]
+    ring
+  change A * (1 - X) ^ 5 = _
+  rw [hleft, hright]
+  apply PowerSeries.ext
+  intro d
+  simp only [map_add, map_sub, map_neg, coeff_mul_C, coeff_mul_X_pow', coeff_C_mul, coeff_C,
+    coeff_X_pow, A, coeff_mk]
+  by_cases hd : d < 7
+  · interval_cases d <;> simp [hf, v1, v2, v3, v4, v5, v6] <;> norm_num
+  · simp (disch := omega) only [if_pos, if_neg]
+    rw [hfd d (by omega), hfd (d - 1) (by omega), hfd (d - 2) (by omega), hfd (d - 3) (by omega), hfd (d - 4) (by omega), hfd (d - 5) (by omega)]
+    simp (disch := omega) only [Nat.cast_sub, Nat.cast_ofNat, Nat.cast_one]
+    linear_combination fd (d : ℚ)
+
+theorem main_proof :
+    (∀ n : ℕ, 1 < n → (a n : ℚ) = 1/3 * (n : ℚ) ^ 4 + 4/3 * (n : ℚ) ^ 3 + 14/3 * (n : ℚ) ^ 2 + 23/3 * (n : ℚ) - 4) ∧
+    PowerSeries.mk (fun n => if n = 0 then (0 : ℚ) else (a n : ℚ)) * (1 - X) ^ 5 =
+      X * (11 - 9 * X + 4 * X ^ 2 + 2 * X ^ 3 + X ^ 4 - X ^ 5) ∧
+    ∀ n : ℕ, 6 < n → (a n : ℤ) = 5 * a (n - 1) - 10 * a (n - 2) + 10 * a (n - 3) - 5 * a (n - 4) + a (n - 5) :=
+  ⟨fun n hn => cast_count n (by omega), gf, recurrence⟩
+
+
+end OMAOurA224142
+
+/-!
+Bridge to the merged statement (statements/oeis-a224142.lean): it counts arrays given as LISTS of rows, with
+unimodality defined by `take`/`drop`, and antidiagonals produced by `adiagFrom`. We show it counts exactly
+the arrays counted by `OMAOurA224142.a` (functions `Fin n → Fin 4 → Fin 2`, "no valley" conditions).
+-/
+
+namespace OMABridgeA224142
+
+open OMA.S_oeis_a224142 (Unimodal adiagFrom IsSolution)
+
+/-- No valley: no `i < j < k` with `s[j] < s[i]` and `s[j] < s[k]`. -/
+def NoValley (s : List ℕ) : Prop :=
+  ∀ i j k (hk : k < s.length) (hij : i < j) (hjk : j < k),
+    ¬ (s[j]'(by omega) < s[i]'(by omega) ∧ s[j]'(by omega) < s[k])
+
+theorem unimodal_iff (s : List ℕ) : Unimodal s ↔ NoValley s := by
+  constructor
+  · rintro ⟨m, h1, h2⟩ i j k hk hij hjk ⟨hji, hjk'⟩
+    by_cases hjm : j < m
+    · have hle := List.pairwise_iff_getElem.mp h1 i j (by simp; omega) (by simp; omega) hij
+      simp only [List.getElem_take] at hle
+      omega
+    · obtain ⟨t, rfl⟩ : ∃ t, j = m + t := ⟨j - m, by omega⟩
+      obtain ⟨u, rfl⟩ : ∃ u, k = m + u := ⟨k - m, by omega⟩
+      have hge := List.pairwise_iff_getElem.mp h2 t u (by simp; omega) (by simp; omega) (by omega)
+      simp only [List.getElem_drop] at hge
+      omega
+  · intro hnv
+    rcases Nat.eq_zero_or_pos s.length with h0 | hpos
+    · refine ⟨0, ?_, ?_⟩ <;> simp [List.length_eq_zero_iff.mp h0]
+    · haveI : Nonempty (Fin s.length) := ⟨⟨0, hpos⟩⟩
+      obtain ⟨⟨p, hpl⟩, -, hp⟩ := Finset.exists_max_image Finset.univ (fun i : Fin s.length => s[i])
+        Finset.univ_nonempty
+      have hmax : ∀ i (hi : i < s.length), s[i] ≤ s[p] := fun i hi => hp ⟨i, hi⟩ (Finset.mem_univ _)
+      refine ⟨p, ?_, ?_⟩
+      · rw [List.pairwise_iff_getElem]
+        intro i j hi hj hij
+        simp only [List.length_take] at hi hj
+        simp only [List.getElem_take]
+        by_contra hlt
+        have h3 := hmax i (by omega)
+        exact hnv i j p hpl hij (by omega) ⟨by omega, by omega⟩
+      · rw [List.pairwise_iff_getElem]
+        intro t u ht hu htu
+        simp only [List.length_drop] at ht hu
+        simp only [List.getElem_drop]
+        by_contra hlt
+        have h3 := hmax (p + t) (by omega)
+        have h4 := hmax (p + u) (by omega)
+        rcases Nat.eq_zero_or_pos t with rfl | htpos
+        · simp only [Nat.add_zero] at hlt h3
+          omega
+        · exact hnv p (p + t) (p + u) (by omega) (by omega) (by omega) ⟨by omega, by omega⟩
+
+/-- Cell `(i, j)` of a list of rows, as a natural number (`0` outside). -/
+def cell (L : List (Fin 4 → Fin 2)) (i j : ℕ) : ℕ :=
+  if h : i < L.length then (if h' : j < 4 then ((L[i]'h) ⟨j, h'⟩ : ℕ) else 0) else 0
+
+theorem cell_cons_zero (r : Fin 4 → Fin 2) (l : List (Fin 4 → Fin 2)) (j : ℕ) (h : j < 4) :
+    cell (r :: l) 0 j = (r ⟨j, h⟩ : ℕ) := by
+  simp [cell, h]
+
+theorem cell_cons_succ (r : Fin 4 → Fin 2) (l : List (Fin 4 → Fin 2)) (t j : ℕ) :
+    cell (r :: l) (t + 1) j = cell l t j := by
+  simp [cell]
+
+theorem cell_drop (L : List (Fin 4 → Fin 2)) (i t j : ℕ) : cell (L.drop i) t j = cell L (i + t) j := by
+  unfold cell
+  by_cases h : i + t < L.length
+  · have h' : t < (L.drop i).length := by simp; omega
+    rw [dif_pos h', dif_pos h]
+    simp [List.getElem_drop]
+  · have h' : ¬ t < (L.drop i).length := by simp; omega
+    rw [dif_neg h', dif_neg h]
+
+theorem adiag_len : ∀ (L : List (Fin 4 → Fin 2)) (j : ℕ),
+    (adiagFrom L j).length = if j < 4 then min L.length (j + 1) else 0
+  | [], j => by simp [adiagFrom]
+  | r :: l, j => by
+    unfold adiagFrom
+    split_ifs with h h0
+    · subst h0; simp only [List.length_cons, List.length_nil, if_pos (show (0 : ℕ) < 4 by norm_num)]; omega
+    · simp only [List.length_cons, adiag_len l (j - 1), if_pos (show j - 1 < 4 by omega), if_pos h]; omega
+    · simp only [List.length_nil, if_neg h]
+
+theorem adiag_get : ∀ (L : List (Fin 4 → Fin 2)) (j t : ℕ) (ht : t < (adiagFrom L j).length),
+    (adiagFrom L j)[t] = cell L t (j - t)
+  | [], j, t, ht => by simp [adiagFrom] at ht
+  | r :: l, j, t, ht => by
+    unfold adiagFrom at ht ⊢
+    split_ifs at ht ⊢ with h h0
+    · cases t with
+      | zero => simp [cell_cons_zero r l j h]
+      | succ t => simp at ht
+    · cases t with
+      | zero => simp [cell_cons_zero r l j h]
+      | succ t =>
+        simp only [List.getElem_cons_succ, cell_cons_succ]
+        rw [adiag_get l (j - 1) t (by simp at ht; omega)]
+        congr 1; omega
+    · simp at ht
+
+/-- Cells of `List.ofFn x`. -/
+theorem cell_ofFn {n : ℕ} (x : Fin n → Fin 4 → Fin 2) (i j : ℕ) (hi : i < n) (hj : j < 4) :
+    cell (List.ofFn x) i j = (x ⟨i, hi⟩ ⟨j, hj⟩ : ℕ) := by
+  simp [cell, hi, hj]
+
+theorem novalley_iff (s : List ℕ) (f : ℕ → ℕ) (hf : ∀ t (ht : t < s.length), s[t] = f t) :
+    NoValley s ↔ ∀ t1 t2 t3, t1 < t2 → t2 < t3 → t3 < s.length → ¬ (f t2 < f t1 ∧ f t2 < f t3) := by
+  unfold NoValley
+  constructor
+  · intro h t1 t2 t3 h12 h23 h3
+    have := h t1 t2 t3 h3 h12 h23
+    rwa [hf, hf, hf] at this
+  · intro h i j k hk hij hjk
+    rw [hf, hf, hf]
+    exact h i j k hij hjk hk
+
+section arr
+variable {n : ℕ} (x : Fin n → Fin 4 → Fin 2)
+
+/-- The array as a function on `ℕ × ℕ` (`0` outside). -/
+def C (i j : ℕ) : ℕ := cell (List.ofFn x) i j
+
+theorem C_eq (i j : ℕ) (hi : i < n) (hj : j < 4) : C x i j = (x ⟨i, hi⟩ ⟨j, hj⟩ : ℕ) :=
+  cell_ofFn x i j hi hj
+
+theorem rows_iff :
+    (∀ r ∈ List.ofFn x, Unimodal (List.ofFn fun j => (r j : ℕ))) ↔ OMAOurA224142.RowsUnimodal x := by
+  rw [List.forall_mem_ofFn_iff]
+  unfold OMAOurA224142.RowsUnimodal
+  apply forall_congr'
+  intro i
+  rw [unimodal_iff, novalley_iff _ (fun t => if h : t < 4 then (x i ⟨t, h⟩ : ℕ) else 0)
+    (fun t ht => by rw [List.getElem_ofFn, dif_pos (by simpa using ht)])]
+  simp only [List.length_ofFn]
+  constructor
+  · intro h j1 j2 j3 h12 h23 hv
+    have := h j1 j2 j3 h12 h23 j3.2
+    simp only [j1.2, j2.2, j3.2, dif_pos] at this
+    exact this ⟨Fin.lt_def.mp hv.1, Fin.lt_def.mp hv.2⟩
+  · intro h t1 t2 t3 h12 h23 h3 hv
+    simp only [show t1 < 4 by omega, show t2 < 4 by omega, h3, dif_pos] at hv
+    exact h ⟨t1, by omega⟩ ⟨t2, by omega⟩ ⟨t3, h3⟩ (Fin.mk_lt_mk.mpr h12) (Fin.mk_lt_mk.mpr h23)
+      ⟨Fin.lt_def.mpr hv.1, Fin.lt_def.mpr hv.2⟩
+
+theorem cols_iff :
+    (List.ofFn x).IsChain (fun r s => ∀ j : Fin 4, r j ≤ s j) ↔ OMAOurA224142.ColumnsNondecreasing x := by
+  haveI : IsTrans (Fin 4 → Fin 2) (fun r s => ∀ j : Fin 4, r j ≤ s j) :=
+    ⟨fun _ _ _ h1 h2 j => le_trans (h1 j) (h2 j)⟩
+  rw [List.isChain_iff_pairwise, List.pairwise_ofFn]
+  unfold OMAOurA224142.ColumnsNondecreasing
+  constructor
+  · intro h i1 i2 j hle
+    rcases lt_or_eq_of_le hle with hlt | rfl
+    · exact h hlt j
+    · exact le_refl _
+  · intro h i1 i2 hlt j
+    exact h i1 i2 j (le_of_lt hlt)
+
+def AntiNV : Prop :=
+  ∀ i1 i2 i3 j1 j2 j3 : ℕ, i1 < i2 → i2 < i3 → i3 < n → j1 < 4 → j2 < 4 → j3 < 4 →
+    i1 + j1 = i2 + j2 → i2 + j2 = i3 + j3 → ¬ (C x i2 j2 < C x i1 j1 ∧ C x i2 j2 < C x i3 j3)
+
+theorem anti_ours : OMAOurA224142.AntidiagonalsUnimodal x ↔ AntiNV x := by
+  unfold OMAOurA224142.AntidiagonalsUnimodal AntiNV
+  constructor
+  · intro h i1 i2 i3 j1 j2 j3 h12 h23 h3 hj1 hj2 hj3 e1 e2 hv
+    rw [C_eq x i1 j1 (by omega) hj1, C_eq x i2 j2 (by omega) hj2, C_eq x i3 j3 h3 hj3] at hv
+    exact h ⟨i1, by omega⟩ ⟨i2, by omega⟩ ⟨i3, h3⟩ ⟨j1, hj1⟩ ⟨j2, hj2⟩ ⟨j3, hj3⟩
+      (Fin.mk_lt_mk.mpr h12) (Fin.mk_lt_mk.mpr h23) e1 e2 ⟨Fin.lt_def.mpr hv.1, Fin.lt_def.mpr hv.2⟩
+  · intro h i1 i2 i3 j1 j2 j3 h12 h23 e1 e2 hv
+    have := h i1 i2 i3 j1 j2 j3 h12 h23 i3.2 j1.2 j2.2 j3.2 e1 e2
+    rw [C_eq x i1 j1 i1.2 j1.2, C_eq x i2 j2 i2.2 j2.2, C_eq x i3 j3 i3.2 j3.2] at this
+    exact this ⟨Fin.lt_def.mp hv.1, Fin.lt_def.mp hv.2⟩
+
+theorem adiagFrom_nv (i0 j0 : ℕ) (hj0 : j0 < 4) :
+    Unimodal (adiagFrom ((List.ofFn x).drop i0) j0) ↔
+      ∀ t1 t2 t3, t1 < t2 → t2 < t3 → i0 + t3 < n → t3 ≤ j0 →
+        ¬ (C x (i0 + t2) (j0 - t2) < C x (i0 + t1) (j0 - t1) ∧ C x (i0 + t2) (j0 - t2) < C x (i0 + t3) (j0 - t3)) := by
+  rw [unimodal_iff, novalley_iff _ (fun t => C x (i0 + t) (j0 - t))
+    (fun t ht => by rw [adiag_get]; unfold C; rw [cell_drop])]
+  rw [adiag_len, if_pos hj0]
+  simp only [List.length_drop, List.length_ofFn]
+  constructor
+  · intro h t1 t2 t3 h12 h23 h3 h3'; exact h t1 t2 t3 h12 h23 (by omega)
+  · intro h t1 t2 t3 h12 h23 h3; exact h t1 t2 t3 h12 h23 (by omega) (by omega)
+
+theorem anti_iff :
+    ((∀ j < 4, Unimodal (adiagFrom (List.ofFn x) j)) ∧ (∀ i, Unimodal (adiagFrom ((List.ofFn x).drop i) 3)))
+      ↔ OMAOurA224142.AntidiagonalsUnimodal x := by
+  rw [anti_ours]
+  have top : ∀ j, Unimodal (adiagFrom (List.ofFn x) j) ↔ Unimodal (adiagFrom ((List.ofFn x).drop 0) j) := by
+    intro j; rw [List.drop_zero]
+  unfold AntiNV
+  constructor
+  · rintro ⟨hT, hR⟩ i1 i2 i3 j1 j2 j3 h12 h23 h3 hj1 hj2 hj3 e1 e2
+    by_cases hc : i1 + j1 ≤ 3
+    · -- start on the top row, at column i1 + j1
+      have := (adiagFrom_nv x 0 (i1 + j1) (by omega)).mp ((top _).mp (hT (i1 + j1) (by omega)))
+        i1 i2 i3 h12 h23 (by omega) (by omega)
+      simp only [Nat.zero_add] at this
+      rwa [show i1 + j1 - i1 = j1 by omega, show i1 + j1 - i2 = j2 by omega,
+        show i1 + j1 - i3 = j3 by omega] at this
+    · -- start on the right column, at row i1 + j1 - 3
+      have := (adiagFrom_nv x (i1 + j1 - 3) 3 (by omega)).mp (hR (i1 + j1 - 3))
+        (i1 - (i1 + j1 - 3)) (i2 - (i1 + j1 - 3)) (i3 - (i1 + j1 - 3)) (by omega) (by omega) (by omega) (by omega)
+      rwa [show i1 + j1 - 3 + (i1 - (i1 + j1 - 3)) = i1 by omega,
+        show i1 + j1 - 3 + (i2 - (i1 + j1 - 3)) = i2 by omega,
+        show i1 + j1 - 3 + (i3 - (i1 + j1 - 3)) = i3 by omega,
+        show 3 - (i1 - (i1 + j1 - 3)) = j1 by omega, show 3 - (i2 - (i1 + j1 - 3)) = j2 by omega,
+        show 3 - (i3 - (i1 + j1 - 3)) = j3 by omega] at this
+  · intro h
+    refine ⟨fun j hj => (top j).mpr ((adiagFrom_nv x 0 j hj).mpr ?_),
+      fun i => (adiagFrom_nv x i 3 (by norm_num)).mpr ?_⟩
+    · intro t1 t2 t3 h12 h23 h3 h3'
+      simp only [Nat.zero_add]
+      exact h t1 t2 t3 (j - t1) (j - t2) (j - t3) h12 h23 (by omega) (by omega) (by omega) (by omega)
+        (by omega) (by omega)
+    · intro t1 t2 t3 h12 h23 h3 h3'
+      exact h (i + t1) (i + t2) (i + t3) (3 - t1) (3 - t2) (3 - t3) (by omega) (by omega) h3
+        (by omega) (by omega) (by omega) (by omega) (by omega)
+
+theorem sol_iff : IsSolution (List.ofFn x) ↔
+    (OMAOurA224142.RowsUnimodal x ∧ OMAOurA224142.ColumnsNondecreasing x ∧
+      OMAOurA224142.AntidiagonalsUnimodal x) := by
+  unfold IsSolution
+  rw [rows_iff, cols_iff, ← anti_iff] <;> tauto
+
+end arr
+
+/-- Lists of `n` rows are functions `Fin n → row`. -/
+def e (n : ℕ) : {l : List (Fin 4 → Fin 2) // l.length = n ∧ IsSolution l} ≃
+    {x : Fin n → Fin 4 → Fin 2 // IsSolution (List.ofFn x)} where
+  toFun l := ⟨fun i => l.1[i.1]'(by rw [l.2.1]; exact i.2), by
+    have h : List.ofFn (fun i : Fin n => l.1[i.1]'(by rw [l.2.1]; exact i.2)) = l.1 := by
+      apply List.ext_getElem <;> simp [l.2.1]
+    rw [h]; exact l.2.2⟩
+  invFun x := ⟨List.ofFn x.1, by simp, x.2⟩
+  left_inv l := by
+    apply Subtype.ext
+    apply List.ext_getElem <;> simp [l.2.1]
+  right_inv x := by
+    apply Subtype.ext
+    funext i
+    simp
+
+theorem a_eq (n : ℕ) : OMA.S_oeis_a224142.a n = OMAOurA224142.a n := by
+  unfold OMA.S_oeis_a224142.a OMAOurA224142.a
+  rw [← Fintype.card_subtype, ← Nat.card_eq_fintype_card]
+  exact Nat.card_congr ((e n).trans (Equiv.subtypeEquivRight (fun x => sol_iff x)))
+
+end OMABridgeA224142
+
 open PowerSeries in
-theorem full :
-    (PowerSeries.mk (fun n => (a (n + 1) : ℚ)) * (1 - X) ^ 5 =
-      11 - 9 * X + 4 * X ^ 2 + 2 * X ^ 3 + X ^ 4 - X ^ 5) ∧
-    (∀ n > 6, (a n : ℤ) = 5 * a (n - 1) - 10 * a (n - 2) + 10 * a (n - 3) - 5 * a (n - 4) + a (n - 5)) := by
-  refine ⟨?_, fun n hn => ?_⟩
-  · have hX : (PowerSeries.mk fun n => (a (n + 1) : ℚ)) * (1 - X) ^ 5 =
-        C (1 : ℚ) * (PowerSeries.mk (fun n => (a (n + 1) : ℚ)) * X ^ 0) + C (-5 : ℚ) * (PowerSeries.mk (fun n => (a (n + 1) : ℚ)) * X ^ 1) + C (10 : ℚ) * (PowerSeries.mk (fun n => (a (n + 1) : ℚ)) * X ^ 2) + C (-10 : ℚ) * (PowerSeries.mk (fun n => (a (n + 1) : ℚ)) * X ^ 3) + C (5 : ℚ) * (PowerSeries.mk (fun n => (a (n + 1) : ℚ)) * X ^ 4) + C (-1 : ℚ) * (PowerSeries.mk (fun n => (a (n + 1) : ℚ)) * X ^ 5) := by
-      simp only [map_neg, map_ofNat, map_one, neg_mul, one_mul]; ring
-    rw [hX, show (11 - 9 * X + 4 * X ^ 2 + 2 * X ^ 3 + X ^ 4 - X ^ 5 : PowerSeries ℚ) =
-        C (11 : ℚ) * X ^ 0 + C (-9 : ℚ) * X ^ 1 + C (4 : ℚ) * X ^ 2 + C (2 : ℚ) * X ^ 3 + C (1 : ℚ) * X ^ 4 + C (-1 : ℚ) * X ^ 5 by
-      simp only [map_neg, map_ofNat, map_one, pow_zero, mul_one, one_mul]; ring]
-    ext c
-    simp only [map_add, coeff_C_mul, coeff_mul_X_pow', coeff_mk]
-    have e1 : (a 1 : ℚ) = 11 := aS1
-    have e2 : (a 2 : ℚ) = 46 := aS2
-    have e3 : (a 3 : ℚ) = 124 := by rw [av 3 (by norm_num)]; norm_num
-    have e4 : (a 4 : ℚ) = 272 := by rw [av 4 (by norm_num)]; norm_num
-    have e5 : (a 5 : ℚ) = 526 := by rw [av 5 (by norm_num)]; norm_num
-    have e6 : (a 6 : ℚ) = 930 := by rw [av 6 (by norm_num)]; norm_num
-    rcases Nat.lt_or_ge c 6 with h | h
-    · interval_cases c <;> simp [e1, e2, e3, e4, e5, e6] <;> norm_num
-    · obtain ⟨m, rfl⟩ : ∃ m, c = m + 6 := ⟨c - 6, by omega⟩
-      simp only [show m + 6 - 0 = m + 6 by omega, show m + 6 - 1 = m + 5 by omega, show m + 6 - 2 = m + 4 by omega, show m + 6 - 3 = m + 3 by omega, show m + 6 - 4 = m + 2 by omega, show m + 6 - 5 = m + 1 by omega, show 0 ≤ m + 6 by omega, show 1 ≤ m + 6 by omega, show 2 ≤ m + 6 by omega, show 3 ≤ m + 6 by omega, show 4 ≤ m + 6 by omega, show 5 ≤ m + 6 by omega, if_true]
-      simp only [coeff_C, Nat.add_eq_zero_iff, OfNat.ofNat_ne_zero, one_ne_zero, and_false, ↓reduceIte, add_zero]
-      rw [av (m + 6 + 1) (by omega), av (m + 5 + 1) (by omega), av (m + 4 + 1) (by omega), av (m + 3 + 1) (by omega), av (m + 2 + 1) (by omega), av (m + 1 + 1) (by omega)]
-      push_cast; ring
-  · obtain ⟨m, rfl⟩ : ∃ m, n = m + 7 := ⟨n - 7, by omega⟩
-    simp only [show m + 7 - 1 = m + 6 by omega, show m + 7 - 2 = m + 5 by omega, show m + 7 - 3 = m + 4 by omega, show m + 7 - 4 = m + 3 by omega, show m + 7 - 5 = m + 2 by omega]
-    qify
-    rw [av (m + 7) (by omega), av (m + 6) (by omega), av (m + 5) (by omega), av (m + 4) (by omega), av (m + 3) (by omega), av (m + 2) (by omega)]
-    push_cast; ring
-
-end OMA.P_oeis_a224142
-
-theorem OMA.solution : type_of% @OMA.S_oeis_a224142.main := OMA.P_oeis_a224142.full
+theorem OMA.solution : type_of% @OMA.S_oeis_a224142.main := by
+  obtain ⟨-, hgf, hrec⟩ := OMAOurA224142.main_proof
+  have hA : ∀ n, OMA.S_oeis_a224142.a n = OMAOurA224142.a n := OMABridgeA224142.a_eq
+  refine ⟨?_, ?_⟩
+  · simp only [hA]
+    have hmk : PowerSeries.mk (fun n => if n = 0 then (0 : ℚ) else (OMAOurA224142.a n : ℚ)) =
+        X * PowerSeries.mk (fun n => (OMAOurA224142.a (n + 1) : ℚ)) := by
+      ext d
+      cases d with
+      | zero => rw [coeff_zero_X_mul, coeff_mk, if_pos rfl]
+      | succ d =>
+        rw [coeff_succ_X_mul]; simp only [coeff_mk]; exact if_neg (Nat.succ_ne_zero d)
+    rw [hmk, mul_assoc] at hgf
+    exact mul_left_cancel₀ X_ne_zero hgf
+  · intro n hn
+    simp only [hA]
+    have := hrec n hn
+    linarith
