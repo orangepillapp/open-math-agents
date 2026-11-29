@@ -250,13 +250,6 @@ def flip (B : K) (hB : B≠0) : RatFunc K →ₐ[K] RatFunc K :=
 
 @[simp] theorem flip_X (B : K) (hB : B≠0) : flip B hB RatFunc.X=RatFunc.C B/RatFunc.X := subst_X ..
 
-theorem flip_nontrivial (B : K) (hB : B≠0) : flip B hB RatFunc.X ≠ RatFunc.X := by
-  intro hx
-  rw [flip_X,div_eq_iff RatFunc.X_ne_zero] at hx
-  have e : (RatFunc.X : RatFunc K)^2 = RatFunc.C B := by simpa [pow_two] using hx.symm
-  exact (transcendental_of_deg (f:=(RatFunc.X : RatFunc K)^2) (by rw [square_degree]; decide))
-    (e ▸ isAlgebraic_algebraMap B)
-
 theorem flip_chart (A B : K) (hB : B≠0) : flip B hB (chart A B RatFunc.X)=chart A B RatFunc.X := by
   have hn : RatFunc.C B ≠ 0 := (_root_.map_ne_zero _).mpr hB
   have formula (x : RatFunc K) (hx : x≠0) : chart A B x = (x+RatFunc.C A+RatFunc.C B/x)⁻¹ := by
@@ -268,10 +261,6 @@ theorem flip_chart (A B : K) (hB : B≠0) : flip B hB (chart A B RatFunc.X)=char
     flip_X, flip_const, flip_const, div_div_cancel₀ hn]
   congr 1
   ring
-theorem through_chart (A B : K) (hB : B≠0) (v : RatFunc K) (hv : flip B hB v = v) :
-    ∃ q : RatFunc K, subst (chart A B RatFunc.X) (transcendental_of_deg (by rw [chart_degree A B hB]; decide)) q = v :=
-  factors _ (quadratic_fixed _ _ _ (chart_degree A B hB) (flip_nontrivial B hB) (flip_chart A B hB) hv)
-
 end
 end SunDescent
 
@@ -290,94 +279,6 @@ def phiX (v X : K) := (X+(3*(4-v)^2-35)/(X-(4-v)))/v^2
 
 /-- Ordinate of the normalized Vélu isogeny with differential multiplier v. -/
 def phiY (v X Y : K) := Y*(1-(3*(4-v)^2-35)/(X-(4-v))^2)/v^3
-
-/-- The two candidates for the traces of the CM endomorphisms satisfy
-φ(P)+φ̄(P)=P on the generic point: φ(P), φ̄(P), and −P are collinear. -/
-theorem trace_chord (v X Y : K) (hv : v^2=v-2) (hv0 : v≠0) (hc0 : 1-v≠0)
-    (h₁ : X-(4-v)≠0) (h₂ : X-(4-(1-v))≠0) :
-    (phiY v X Y + Y)*(phiX (1-v) X-X) = (phiY (1-v) X Y +Y)*(phiX v X-X) := by
-  unfold phiX phiY
-  field_simp [hv0,hc0,h₁,h₂]
-  grobner
-
-/-- Composition of the conjugate CM maps agrees with doubling in the
-x-coordinate. -/
-theorem norm_x (v X Y : K) (hv : v^2=v-2) (hv0 : v≠0) (hc0 : 1-v≠0)
-    (hy : Y^2=X^3-35*X+98) (h₂Y : 2*Y≠0)
-    (h₁ : X-(4-v)≠0) (h₂ : phiX v X - (4-(1-v))≠0) :
-    phiX (1-v) (phiX v X) = ((3*X^2-35)/(2*Y))^2-2*X := by
-  have h2 : (2:K) ≠ 0 := left_ne_zero_of_mul h₂Y
-  have hY : Y ≠ 0 := right_ne_zero_of_mul h₂Y
-  generalize hU : phiX v X = U at h₂ ⊢
-  unfold phiX
-  field_simp [hc0,h₂,h2,hY]
-  rw [← hU]
-  unfold phiX
-  field_simp [hv0,h₁]
-  rw [hy]
-  clear hv0 hc0 h₂ h2 hY h₁ h₂Y hU hy
-  grobner
-
-/-- After translating the chosen two-torsion point to the origin, Vélu's
-map sends a chord with nonzero intercept to the chord displayed here. -/
-theorem velu_chord (A B m n x y : K) (he : y^2=x^3+A*x^2+B*x)
-    (hl : y=m*x+n) (hx : x≠0) (hn : n≠0) :
-    y*(1-B/x^2) = (m-B/n)*(x+A+B/x) + (n-A*m+(B/n)*m^2) := by
-  field_simp [hx,hn]
-  rw [hl] at he ⊢
-  linear_combination -B * he
-
-/-- The coordinate multiplier of Vélu's map is the logarithmic derivative
-needed for its pullback of the invariant differential. -/
-theorem phi_differential {L : Type*} [NontriviallyNormedField L] (v X : L)
-    (h : X-(4-v) ≠ 0) :
-    HasDerivAt (phiX v) ((1-(3*(4-v)^2-35)/(X-(4-v))^2)/v^2) X := by
-  unfold phiX
-  have e := (hasDerivAt_const X (3*(4-v)^2-35)).div ((hasDerivAt_id X).sub_const (4-v)) h
-  simpa only [Pi.add_apply,Pi.div_apply,id_eq,zero_mul,zero_sub,zero_add,mul_one,neg_div,sub_eq_add_neg] using ((hasDerivAt_id X).add e).div_const (v^2)
-
-/-- The ordinate of the composite fixes the sign of the norm-two map. -/
-theorem norm_y (v X Y : K) (hv : v^2=v-2) (hv0 : v≠0) (hc0 : 1-v≠0)
-    (hy : Y^2=X^3-35*X+98) (h₂Y : 2*Y≠0)
-    (h₁ : X-(4-v)≠0) (h₂ : phiX v X - (4-(1-v))≠0) :
-    let m := (3*X^2-35)/(2*Y)
-    phiY (1-v) (phiX v X) (phiY v X Y) = m*(3*X-m^2)-Y := by
-  dsimp only
-  have h2 : (2:K) ≠ 0 := left_ne_zero_of_mul h₂Y
-  have hY : Y ≠ 0 := right_ne_zero_of_mul h₂Y
-  generalize hU : phiX v X = U at h₂ ⊢
-  unfold phiY
-  field_simp [hc0,h₂,h2,hY,hv0,h₁]
-  rw [← hU]
-  unfold phiX
-  field_simp [hv0,h₁]
-  rw [show Y^4=(Y^2)^2 by ring,hy]
-  clear hv0 hc0 h₂ h2 hY h₁ h₂Y hU hy
-  grobner
-
-/-- The quotient by the point at x=0 has the same coordinates on the two
-members of each kernel orbit. Coordinates are translated so that the other
-two roots are e and f. -/
-theorem kernel_translation (e f x y : K) (he : e≠0) (hf : f≠0) (hx : x≠0) :
-    let u := e*f/x
-    let w := -(e*f)*y/x^2
-    (u-e)*(u-f)/u=(x-e)*(x-f)/x ∧
-      (1-e*f/u^2)*w=(1-e*f/x^2)*y := by
-  dsimp only
-  constructor <;> field_simp [he,hf,hx] <;> ring
-
-/-- Translation by the point at x=e becomes translation by the point
-at zero on the quotient, separately for its abscissa and ordinate. -/
-theorem other_translation (e f x y : K) (he : e≠0) (hx : x≠0)
-    (hxe : x-e≠0) (hxf : x-f≠0) :
-    let u := e*(x-f)/(x-e)
-    let w := -e*(e-f)*y/(x-e)^2
-    let X' := (x-e)*(x-f)/x
-    let Y' := (1-e*f/x^2)*y
-    (u-e)*(u-f)/u=(e-f)^2/X' ∧
-      (1-e*f/u^2)*w=-(e-f)^2*Y'/X'^2 := by
-  dsimp only
-  constructor <;> field_simp [he,hx,hxe,hxf] <;> ring
 
 end SunSevenIsogeny
 
@@ -439,17 +340,6 @@ theorem cm_generator {v X Y : K} (hv : v^2=v-2) (hv0 : v≠0)
     rw [div_pow,div_pow,h]
     field_simp [hv0]
   exact scale _ _ he
-
-/-- Translation by the other nonzero two-torsion point acts by reciprocal
-substitution on the Coster–van Hamme parameter t=X/Y. -/
-theorem translate_parameter {x y e f : K} (he : e≠0) (hef : e≠f)
-    (_hx : x≠e) (hy : y≠0) (hxy : y^2=x*(x-e)*(x-f)) :
-    let X' := e*(x-f)/(x-e)
-    let Y' := -e*(e-f)*y/(x-e)^2
-    (x/y)*(X'/Y') = -1/(e-f) := by
-  dsimp only
-  field_simp [he,sub_ne_zero.mpr hef,sub_ne_zero.mpr _hx,hy]
-  linear_combination hxy
 
 end SunCoster
 
@@ -690,20 +580,6 @@ theorem symmetric_degree {a b c d F G H : K[X]} (hb : b≠0)
     rw [natDegree_mul ha hd,natDegree_mul hb hc] at h
     omega
 
-/-- An exact parallelogram upper bound gives the quadratic upper bound for
-the degrees of integer multiplications by a discrete second-difference argument. -/
-theorem degree_mul_bound (h : ℕ → ℕ) (h0 : h 0=0) (h1 : h 1≤1)
-    (hd : ∀ n, h (n+2)+h n ≤ 2*h (n+1)+2) (n : ℕ) : h n ≤ n^2 := by
-  have deriv (j : ℕ) : h (j+1) ≤ h j+2*j+1 := by
-    induction j with
-    | zero => simpa [h0] using h1
-    | succ j ih =>
-      change h (j+2) ≤ h (j+1)+2*(j+1)+1
-      have hh:=hd j; omega
-  induction n with
-  | zero => simp [h0]
-  | succ n ih => have h':=deriv n; nlinarith
-
 end SunCoster
 
 end
@@ -720,149 +596,6 @@ variable {K : Type*} [Field K]
 
 noncomputable def height (f : RatFunc K) := max f.num.natDegree f.denom.natDegree
 
-private theorem parts (f : RatFunc K) :
-    f * algebraMap K[X] (RatFunc K) f.denom = algebraMap K[X] (RatFunc K) f.num :=
-  ((div_eq_iff (RatFunc.algebraMap_ne_zero f.denom_ne_zero)).mp f.num_div_denom).symm
-
-/-- The rational function degree of the two conjugate addition results is
-bounded by twice the sum of the two input degrees. The equations are precisely
-the product and sum formulas for the squared parameters of P+Q and P−Q. -/
-theorem kummer_degree (A Δ : K) (u v r s : RatFunc K)
-    (hn : 1-RatFunc.C Δ*u*v ≠ 0)
-    (hp : r*s*(1-RatFunc.C Δ*u*v)^2 = (u-v)^2)
-    (ht : (r+s)*(1-RatFunc.C Δ*u*v)^2 =
-      2*(u+v - 4*RatFunc.C A*u*v + RatFunc.C Δ*u*v*(u+v))) :
-    height r + height s ≤ 2*(height u+height v) := by
-  let S := u.num*v.num
-  let T := u.num*v.denom+u.denom*v.num
-  let U := u.denom*v.denom
-  let V := u.num*v.denom-u.denom*v.num
-  let F := V^2
-  let G := 2*(T*U-C (4*A)*S*U+C Δ*S*T)
-  let H := (U-C Δ*S)^2
-  let ι := algebraMap K[X] (RatFunc K)
-  have hnum (z : RatFunc K) : ι z.num = z*ι z.denom := (parts z).symm
-  let B := ι u.denom * ι v.denom
-  have hB : B≠0 := mul_ne_zero (RatFunc.algebraMap_ne_zero u.denom_ne_zero)
-    (RatFunc.algebraMap_ne_zero v.denom_ne_zero)
-  have es : ι S = u*v*B := by dsimp [S,B]; rw [map_mul,hnum u,hnum v]; ring
-  have et : ι T = (u+v)*B := by dsimp [T,B]; rw [map_add,map_mul,map_mul,hnum u,hnum v]; ring
-  have eu : ι U = B := map_mul ..
-  have ev : ι V = (u-v)*B := by dsimp [V,B]; rw [map_sub,map_mul,map_mul,hnum u,hnum v]; ring
-  have hC (a : K) : ι (C a)=RatFunc.C a := RatFunc.algebraMap_C ..
-  have eF : ι F= ((u-v)*B)^2 := by dsimp only [F]; rw [map_pow,ev]
-  have eH : ι H= ((1-RatFunc.C Δ*u*v)*B)^2 := by
-    calc
-      _ = (ι U-ι (C Δ)*ι S)^2 := by simp only [H,map_pow,map_sub,map_mul]
-      _ = _ := by rw [eu,es,hC]; ring
-  have eG : ι G= 2*(u+v-4*RatFunc.C A*u*v+RatFunc.C Δ*u*v*(u+v))*B^2 := by
-    calc
-      _ = 2*(ι T*ι U-ι (C (4*A))*ι S*ι U+ι (C Δ)*ι S*ι T) := by
-        simp only [G,map_mul,map_ofNat,map_add,map_sub]
-      _ = _ := by rw [eu,es,et,hC,hC, map_mul RatFunc.C 4 A,map_ofNat]; ring
-  have eP : ι F = r*s*ι H := by rw [eF,eH]; linear_combination -B^2*hp
-  have eT : ι G = (r+s)*ι H := by rw [eG,eH]; linear_combination -B^2*ht
-  have inj := RatFunc.algebraMap_injective (K:=K)
-  let n := height u+height v
-  have partdeg (f : RatFunc K) : f.num.natDegree≤height f ∧ f.denom.natDegree≤height f :=
-    ⟨le_max_left .., le_max_right ..⟩
-  have bS : S.natDegree≤n := natDegree_mul_le_of_le (partdeg u).1 (partdeg v).1
-  have bU : U.natDegree≤n := natDegree_mul_le_of_le (partdeg u).2 (partdeg v).2
-  have bV : V.natDegree≤n := (natDegree_sub_le _ _).trans (max_le
-    (natDegree_mul_le_of_le (partdeg u).1 (partdeg v).2)
-    (natDegree_mul_le_of_le (partdeg u).2 (partdeg v).1))
-  have bT : T.natDegree≤n := (natDegree_add_le _ _).trans (max_le
-    (natDegree_mul_le_of_le (partdeg u).1 (partdeg v).2)
-    (natDegree_mul_le_of_le (partdeg u).2 (partdeg v).1))
-  apply symmetric_degree r.denom_ne_zero s.denom_ne_zero r.isCoprime_num_denom s.isCoprime_num_denom
-    (F:=F) (G:=G) (H:=H)
-  · apply inj
-    simp only [map_mul,map_add]
-    change (ι F)*((ι r.num)*(ι s.denom)+(ι r.denom)*(ι s.num))=
-      (ι G)*((ι r.num)*(ι s.num))
-    rw [eP,eT,hnum r,hnum s]; ring
-  · apply inj
-    simp only [map_mul]
-    change (ι F)*((ι r.denom)*(ι s.denom))=(ι H)*((ι r.num)*(ι s.num))
-    rw [eP,hnum r,hnum s]; ring
-  · apply inj
-    simp only [map_mul,map_add]
-    change (ι G)*((ι r.denom)*(ι s.denom))=
-      (ι H)*((ι r.num)*(ι s.denom)+(ι r.denom)*(ι s.num))
-    rw [eT,hnum r,hnum s]; ring
-  · intro z; rw [z,map_zero] at eH; exact (pow_ne_zero 2 (mul_ne_zero hn hB)) eH.symm
-  · exact natDegree_pow_le.trans (Nat.mul_le_mul_left 2 bV)
-  · have mid : (C (4*A)*S).natDegree≤n :=
-      (natDegree_C_mul_le ..).trans bS
-    have delt : (C Δ*S).natDegree≤n := (natDegree_C_mul_le ..).trans bS
-    have k := (natDegree_add_le _ _).trans (max_le ((natDegree_sub_le _ _).trans (max_le
-      (natDegree_mul_le_of_le bT bU) (natDegree_mul_le_of_le mid bU)))
-      (natDegree_mul_le_of_le delt bT))
-    change (2*(T*U-C (4*A)*S*U+C Δ*S*T)).natDegree≤2*n
-    rw [show (2:K[X])=C 2 from (map_ofNat C 2).symm]
-    exact (natDegree_C_mul_le ..).trans (by simpa [two_mul] using k)
-  · have bu := (natDegree_sub_le U (C Δ*S)).trans (max_le bU ((natDegree_C_mul_le ..).trans bS))
-    exact natDegree_pow_le.trans (Nat.mul_le_mul_left 2 bu)
-
-/-- The two identities in the theorem follow by squaring the Jacobi addition
-formula at Q and at −Q and eliminating the two radical coordinates. -/
-theorem jacobi_pair {A Δ u v U V r s : K} (hu : U^2=1-2*A*u^2+Δ*u^4)
-    (hv : V^2=1-2*A*v^2+Δ*v^4) (hd : 1-Δ*u^2*v^2 ≠ 0)
-    (hr : r*(1-Δ*u^2*v^2)=u*V+v*U) (hs : s*(1-Δ*u^2*v^2)=u*V-v*U) :
-    r^2*s^2*(1-Δ*u^2*v^2)^2 = (u^2-v^2)^2 ∧
-    (r^2+s^2)*(1-Δ*u^2*v^2)^2 =
-      2*(u^2+v^2-4*A*u^2*v^2+Δ*u^2*v^2*(u^2+v^2)) := by
-  let d := 1-Δ*u^2*v^2
-  have product : r*s*d = u^2-v^2 := by
-    apply mul_right_cancel₀ hd
-    calc
-      _ = (r*d)*(s*d) := by ring
-      _ = (u*V+v*U)*(u*V-v*U) := by rw [hr,hs]
-      _ = _ := by linear_combination u^2*hv-v^2*hu
-  constructor
-  · change r^2*s^2*d^2=(u^2-v^2)^2
-    rw [←mul_pow,←mul_pow,product]
-  · change (r^2+s^2)*d^2=_
-    calc
-      _ = (r*d)^2+(s*d)^2 := by ring
-      _ = (u*V+v*U)^2+(u*V-v*U)^2 := by rw [hr,hs]
-      _ = _ := by linear_combination 2*u^2*hv+2*v^2*hu
-
-/-- Quadratic growth along an integer multiplication sequence. -/
-theorem jacobi_integer_degree (A Δ : K) (f : ℕ → RatFunc K) (f0 : f 0=0)
-    (regular : ∀ n, 1-RatFunc.C Δ*f (n+1)*f 1≠0)
-    (product : ∀ n, f (n+2)*f n*(1-RatFunc.C Δ*f (n+1)*f 1)^2=(f (n+1)-f 1)^2)
-    (sum : ∀ n, (f (n+2)+f n)*(1-RatFunc.C Δ*f (n+1)*f 1)^2=
-      2*(f (n+1)+f 1-4*RatFunc.C A*f (n+1)*f 1+
-        RatFunc.C Δ*f (n+1)*f 1*(f (n+1)+f 1))) (n : ℕ) :
-    height (f n) ≤ n^2*height (f 1) := by
-  let d i := height (f i)
-  have h0 : d 0=0 := by simp [d,f0,height]
-  have step j : d (j+1) ≤ d j+(2*j+1)*d 1 := by
-    induction j with
-    | zero => simp [h0]
-    | succ j ih =>
-      change d (j+2)≤d (j+1)+(2*(j+1)+1)*d 1
-      have h : d (j+2)+d j≤2*(d (j+1)+d 1) :=
-        kummer_degree A Δ _ _ _ _ (regular j) (product j) (sum j)
-      nlinarith
-  change d n≤n^2*d 1
-  induction n with
-  | zero => simp [h0]
-  | succ n ih => have h:=step n; nlinarith
-
-/-- Conjugate addition maps with degree d and inputs of degrees x² and
-7y² have d at most x²+7y². -/
-theorem jacobi_norm_bound (A Δ : K) (u v r s : RatFunc K) (x y : ℕ)
-    (du : height u ≤ x^2) (dv : height v ≤ 7*y^2) (eqd : height r=height s)
-    (hn : 1-RatFunc.C Δ*u*v≠0)
-    (hp : r*s*(1-RatFunc.C Δ*u*v)^2=(u-v)^2)
-    (ht : (r+s)*(1-RatFunc.C Δ*u*v)^2=
-      2*(u+v-4*RatFunc.C A*u*v+RatFunc.C Δ*u*v*(u+v))) :
-    height r ≤ x^2+7*y^2 := by
-  have h := kummer_degree A Δ u v r s hn hp ht
-  omega
-
 end SunCoster
 
 end
@@ -876,8 +609,6 @@ namespace SunCoster
 open Polynomial
 
 variable {K : Type*} [Field K]
-
-
 
 private theorem short_parts (f : RatFunc K) :
     f * algebraMap K[X] (RatFunc K) f.denom = algebraMap K[X] (RatFunc K) f.num :=
@@ -1219,7 +950,6 @@ private theorem rational_add (P Q : (shortCurve L).Point) (hP : rationalCoordina
         apply coords (s:=(3*a^2-35)/(2*b*w))
         dsimp only [m]
         rw [slope_of_Y_ne hx hy]
-
 
         simp only [map_div₀,map_sub,map_mul,map_pow,map_ofNat,ha,hw,negY,shortCurve,
           zero_mul,mul_zero,add_zero,sub_zero]
@@ -1615,31 +1345,6 @@ theorem deg_square (f : RatFunc K) : deg (f^2) = 2 * deg f := by
     have ht := degree_substitution φ ((RatFunc.X : RatFunc K)^2)
     rw [map_pow,square_degree] at ht
     simpa [φ] using ht
-
-/-- The degree of the map in the local parameter `T=x/y` equals its degree on
-the x-coordinate. Both squares are related by the same degree-two chart. -/
-theorem chart_height_transfer (A B : K) (hB : B≠0) (R q : RatFunc K) (hR : Transcendental K R)
-    (hX : subst R hR (chart A B RatFunc.X) =
-      subst (chart A B RatFunc.X) (transcendental_of_deg (by rw [chart_degree A B hB]; decide))
-        (RatFunc.X*q^2)) :
-    deg (RatFunc.X * subst ((RatFunc.X : RatFunc K)^2)
-        (transcendental_of_deg (by rw [square_degree]; decide)) q) = deg R := by
-  let ξ := (RatFunc.X : RatFunc K)
-  let hξ : Transcendental K (ξ^2) := transcendental_of_deg (by rw [square_degree]; decide)
-  let ψ := subst (ξ^2) hξ
-  let t := ξ * ψ q
-  have ht : ψ (ξ * q^2) = t^2 := by simp [t,ψ,ξ,mul_pow]
-  have hd := congrArg deg hX
-  rw [degree_substitution (subst R hR) (chart A B RatFunc.X),
-    degree_substitution (subst (chart A B RatFunc.X) _) (RatFunc.X*q^2)] at hd
-  simp only [subst_X,chart_degree A B hB] at hd
-  have de := degree_substitution ψ (ξ*q^2)
-  rw [ht,deg_square] at de
-  have sq : deg (ψ ξ)=2 := by simp [ψ,ξ,square_degree]
-  rw [sq] at de
-  change 2 * deg t = deg (RatFunc.X*q^2)*2 at de
-  change deg t=deg R
-  omega
 
 end
 end SunDescent
@@ -2196,12 +1901,6 @@ theorem ratHom_ext (f g : RatFunc K →ₐ[K] L) (h : f RatFunc.X=g RatFunc.X) :
   induction u using RatFunc.induction_on with
   | f a b hb =>
     simp only [map_div₀,←RatFunc.aeval_X_left_eq_algebraMap,←aeval_algHom_apply,h]
-
-theorem ratEval_comp (g : RatFunc K →ₐ[K] L) (t : RatFunc K) (ht : Transcendental K t)
-    (w : L) (hw : Transcendental K w) (eq : g t=w) :
-    g.comp (subst t ht)=ratEval w hw := by
-  apply ratHom_ext
-  simpa [eq]
 
 def oddMap (q : RatFunc K) : RatFunc K :=
   RatFunc.X * subst ((RatFunc.X : RatFunc K)^2)
@@ -3256,16 +2955,6 @@ theorem lift_sqrt_neg_seven {k : ℕ} (hk : 0<k) (hp2 : p≠2)
   apply urs.mul_left_cancel
   linear_combination hva-hs
 
-/-- Reduction from precision four to precision three uses the same p-adic root. -/
-theorem lift_cube_four (hp2 : p≠2) (s : ZMod (p^3)) (hs : s^2 = -7) (hu : IsUnit s) :
-    ∃ z : ℤ_[p], z^2 = -7 ∧ PadicInt.toZModPow 3 z=s ∧ IsUnit z ∧
-      (PadicInt.toZModPow 4 z)^2 = -7 ∧
-      ZMod.castHom (pow_dvd_pow p (by decide : 3≤4)) (ZMod (p^3)) (PadicInt.toZModPow 4 z)=s := by
-  obtain ⟨z,hz,he,uu⟩ := lift_sqrt_neg_seven (by decide) hp2 s hs hu
-  refine ⟨z,hz,he,uu,?_,?_⟩
-  · simpa only [map_pow,map_neg,map_ofNat] using congrArg (PadicInt.toZModPow 4) hz
-  · exact (DFunLike.congr_fun (PadicInt.zmod_cast_comp_toZModPow 3 4 (by decide)) z).trans he
-
 /-- The factor inherited from the unit residue is a unit. The conjugate factor
 is p times its inverse, with both identities already in the integral ring. -/
 theorem oriented_padic_factors {k : ℕ} (hk : 0<k) (z : ℤ_[p]) (hz : z^2 = -7)
@@ -3282,28 +2971,6 @@ theorem oriented_padic_factors {k : ℕ} (hk : 0<k) (z : ℤ_[p]) (hz : z^2 = -7
     linear_combination -(y:ℤ_[p])^2*hz-hxy'
   refine ⟨u,uh,?_,norm⟩
   rw [←norm,←uh,mul_assoc,u.mul_inv, mul_one]
-
-/-- The chosen characteristic-zero embedding simultaneously realizes the
-prescribed cubic residue and the oriented factorization in the p-adic field. -/
-theorem lift_oriented_cube (hp2 : p≠2) (s : ZMod (p^3)) (hs : s^2 = -7)
-    (hsu : IsUnit s) (x y : ℤ) (hxy : (p:ℤ)=x^2+7*y^2)
-    (hunit : IsUnit ((x:ZMod (p^3))+(y:ZMod (p^3))*s)) :
-    ∃ (z : ℤ_[p]) (u : ℤ_[p]ˣ), z^2 = -7 ∧ PadicInt.toZModPow 3 z=s ∧
-      (PadicInt.toZModPow 4 z)^2 = -7 ∧
-      ZMod.castHom (pow_dvd_pow p (by decide : 3≤4)) (ZMod (p^3)) (PadicInt.toZModPow 4 z)=s ∧
-      (u:ℤ_[p])=x+y*z ∧
-      ((z:ℚ_[p])^2 = -7) ∧
-      ((x:ℚ_[p])-y*(z:ℚ_[p])) = (p:ℚ_[p])*((u:ℤ_[p]):ℚ_[p])⁻¹ ∧
-      ((x:ℚ_[p])-y*(z:ℚ_[p]))*(x+y*(z:ℚ_[p]))=p := by
-  obtain ⟨z,hz,he,_,h4,h34⟩ := lift_cube_four hp2 s hs hsu
-  obtain ⟨u,hu,hπ,hn⟩ := oriented_padic_factors (k:=3) (by decide) z hz x y hxy (he ▸ hunit)
-  refine ⟨z,u,hz,he,h4,h34,hu,?_,?_,?_⟩
-  · exact congrArg (fun w : ℤ_[p] => (w:ℚ_[p])) hz
-  · have hu0 : ((u:ℤ_[p]):ℚ_[p]) ≠ 0 := PadicInt.coe_ne_zero.mpr u.ne_zero
-    apply mul_right_cancel₀ hu0
-    rw [mul_assoc,inv_mul_cancel₀ hu0,mul_one,hu]
-    exact congrArg (fun w : ℤ_[p] => (w:ℚ_[p])) hn
-  · exact congrArg (fun w : ℤ_[p] => (w:ℚ_[p])) hn
 
 end SunCoster
 
@@ -4091,67 +3758,6 @@ theorem represented_ne_two {p : ℕ} {x y : ℤ}
   have hn : ∀ a b : ZMod 4, (2 : ZMod 4) ≠ a^2 + 7*b^2 := by decide
   exact hn x y hc
 
-theorem not_dvd_representative {p : ℕ} (hp : p.Prime) (hp7 : p ≠ 7) {x y : ℤ}
-    (h : (p : ℤ) = x^2 + 7*y^2) : ¬ (p : ℤ) ∣ x := by
-  rintro ⟨z, rfl⟩
-  have hp1 : 1 < (p : ℤ) := by exact_mod_cast hp.one_lt
-  have hz : z = 0 := by
-    by_contra hz
-    have z1 : 1 ≤ z^2 := by have := sq_pos_of_ne_zero hz; omega
-    nlinarith [mul_nonneg (sq_nonneg (p:ℤ)) (sub_nonneg.mpr z1),
-      mul_pos (show (0:ℤ) < p by omega) (show (0:ℤ) < p-1 by omega), sq_nonneg y]
-  simp [hz] at h
-  have d : (7 : ℤ) ∣ (p : ℤ) := ⟨y^2,h⟩
-  have d' : 7 ∣ p := by exact_mod_cast d
-  rcases (Nat.dvd_prime hp).mp d' with e | e <;> omega
-
-/-- Central binomial terms above the midpoint vanish to the full power of the prime. -/
-theorem truncate_central (p : ℕ) (hp : p.Prime) (r : ℕ) (w : ℕ → ℤ) :
-    (∑ k ∈ Finset.range p, w k * ((2*k).choose k : ℤ)^r) ≡
-    (∑ k ∈ Finset.range ((p-1)/2+1), w k * ((2*k).choose k : ℤ)^r)
-      [ZMOD (p : ℤ)^r] := by
-  let a := (p-1)/2+1
-  let f := fun k : ℕ => w k * ((2*k).choose k : ℤ)^r
-  change (∑ k ∈ Finset.range p, f k) ≡ (∑ k ∈ Finset.range a, f k) [ZMOD (p : ℤ)^r]
-  have hp1 := hp.pos
-  have hsplit := Finset.sum_range_add f a (p-a)
-  rw [show a+(p-a)=p by dsimp [a]; omega] at hsplit
-  have hd : (p : ℤ)^r ∣ ∑ k ∈ Finset.range (p-a), f (a+k) := by
-    apply Finset.dvd_sum
-    intro k hk
-    have hk := Finset.mem_range.mp hk
-    have hk1 : a+k < p := by dsimp [a] at *; omega
-    have hk2 : p ≤ 2*(a+k) := by dsimp [a]; omega
-    have hd : p ∣ (2*(a+k)).choose (a+k) := hp.dvd_choose hk1 (by omega) hk2
-    have hdZ : (p : ℤ) ∣ ((2*(a+k)).choose (a+k) : ℤ) := by exact_mod_cast hd
-    exact dvd_mul_of_dvd_right (pow_dvd_pow_of_dvd hdZ r) _
-  rw [hsplit]
-  simpa only [add_zero] using hd.modEq_zero_int.add_left (∑ k ∈ Finset.range a, f k)
-
-/-- Specialize the denominator-cleared Sun--Ye lift modulo p³ to the modulus p². -/
-theorem reduce_cubic_lift {p : ℕ} (hp : p.Prime) (hp7 : p ≠ 7) {x y S : ℤ}
-    (h : (p : ℤ) = x^2 + 7*y^2)
-    (lift : (4*x^2)*S ≡ (4*x^2)*(4*x^2-2*(p:ℤ)) - (p:ℤ)^2 [ZMOD (p:ℤ)^3]) :
-    S ≡ 4*x^2-2*(p:ℤ) [ZMOD (p:ℤ)^2] := by
-  have hodd := represented_ne_two h
-  have pi : Prime (p : ℤ) := Nat.prime_iff_prime_int.mp hp
-  have htwo : ¬ (p : ℤ) ∣ 2 := by
-    intro hd
-    have d : p ∣ 2 := by exact_mod_cast hd
-    rcases (Nat.dvd_prime Nat.prime_two).mp d with e | e <;> grind [hp.ne_one]
-  have cop : IsCoprime ((p:ℤ)^2) (4*x^2) := by
-    have a : IsCoprime (p : ℤ) 2 := pi.coprime_iff_not_dvd.mpr htwo
-    have b : IsCoprime (p : ℤ) x := pi.coprime_iff_not_dvd.mpr (not_dvd_representative hp hp7 h)
-    rw [show (4 : ℤ) = 2^2 by norm_num]
-    exact (a.pow_right.mul_right b.pow_right).pow_left
-  have d : (p : ℤ)^2 ∣ (p : ℤ)^3 := pow_dvd_pow _ (by decide : 2 ≤ 3)
-  have dl := (lift.of_dvd d).dvd
-  rw [Int.modEq_iff_dvd]
-  apply cop.dvd_of_dvd_mul_left
-  obtain ⟨t, ht⟩ := dl
-  use t+1
-  linear_combination ht
-
 end SunSplit
 
 end
@@ -4170,66 +3776,6 @@ theorem unit_square {p : ℕ} {a b x : ZMod (p^2)} (hu : IsUnit a)
     apply (hu.pow 2).mul_left_cancel
     rw [← mul_pow,hn,hz,mul_zero]
   linear_combination congrArg (fun t : ZMod (p^2) => t^2) hs - 2*hn - hb
-
-/-- An odd prime represented by x²+7y² canonically determines the split root
-at which x−yr is a unit. The construction uses only arithmetic modulo p². -/
-theorem exists_oriented_root {p : ℕ} (hp : p.Prime) (hp7 : p ≠ 7) {x y : ℤ}
-    (hsq : (p : ℤ) = x^2 + 7*y^2) :
-    ∃ r : ZMod (p^2), r^2 = -7 ∧ IsUnit ((x:ZMod (p^2))-(y:ZMod (p^2))*r) ∧
-        ((x:ZMod (p^2))-(y:ZMod (p^2))*r)^2 = 4*(x:ZMod (p^2))^2-2*(p:ZMod (p^2)) := by
-  have hp2 := SunSplit.represented_ne_two hsq
-  have pi : Prime (p : ℤ) := Nat.prime_iff_prime_int.mp hp
-  have hx := SunSplit.not_dvd_representative hp hp7 hsq
-  have hy : ¬ (p:ℤ) ∣ y := by
-    rintro ⟨t,ht⟩
-    apply hx
-    apply pi.dvd_of_dvd_pow
-    show (p:ℤ) ∣ x^2
-    refine ⟨1-7*y*t,?_⟩
-    linear_combination -hsq - 7*y*ht
-  have unit {v : ℤ} (h : ¬ (p:ℤ) ∣ v) : IsUnit (v : ZMod (p^2)) := by
-    apply (ZMod.coe_int_isUnit_iff_isCoprime ..).mpr
-    rw [Nat.cast_pow]
-    exact (pi.coprime_iff_not_dvd.mpr h).pow_left
-  have uy := unit hy
-  have htwo : ¬ (p:ℤ) ∣ 2 := by
-    intro h
-    have d : p ∣ 2 := by exact_mod_cast h
-    have := Nat.le_of_dvd (by decide : 0 < 2) d
-    have := hp.two_le
-    omega
-  let A := 2*(x:ZMod (p^2))
-  have uA : IsUnit A := by
-    exact (show IsUnit (2:ZMod (p^2)) by simpa using unit htwo).mul (unit hx)
-  have hAI := ZMod.mul_inv_of_unit A uA
-  let e := (p:ZMod (p^2)) * A⁻¹^2
-  have hz : (p : ZMod (p^2))^2 = 0 :=
-    (Nat.cast_pow (α:=ZMod (p^2)) p 2).symm.trans (ZMod.natCast_self (p^2))
-  have he : e^2 = 0 := by dsimp [e]; rw [mul_pow,hz,zero_mul]
-  have ue : IsUnit (1-e) :=
-    .of_mul_eq_one (1+e) (by linear_combination -he)
-  let u := A*(1-e)
-  have uu : IsUnit u := uA.mul ue
-  have hsum : u + (p:ZMod (p^2))*A⁻¹ = A := by
-    dsimp only [u,e]
-    linear_combination -(p:ZMod (p^2))*A⁻¹*hAI
-  have hprod : u * ((p:ZMod (p^2))*A⁻¹) = p := by
-    linear_combination ((p:ZMod (p^2))*A⁻¹)*hsum + (p:ZMod (p^2))*hAI - A⁻¹^2*hz
-  have usq := unit_square uu hsum hprod
-  let r := ((x:ZMod (p^2))-u)*(y:ZMod (p^2))⁻¹
-  have hr : (y:ZMod (p^2))*r = (x:ZMod (p^2))-u := by
-    dsimp only [r]
-    linear_combination ((x:ZMod (p^2))-u)*ZMod.mul_inv_of_unit (y:ZMod (p^2)) uy
-  have hxR := congrArg (fun z : ℤ => (z : ZMod (p^2))) hsq
-  push_cast at hxR
-  have hr2 : r^2 = -7 := by
-    apply (uy.pow 2).mul_left_cancel
-    rw [← mul_pow,hr]
-    dsimp only [A] at hsum
-    linear_combination u*hsum - hprod - hxR
-  refine ⟨r,hr2,?_,?_⟩ <;> rw [hr,sub_sub_cancel]
-  · exact uu
-  · exact usq
 
 end SunCMPoint
 
@@ -4638,54 +4184,6 @@ private theorem telescope (N m : ℕ) :
     push_cast at ih ⊢
     linear_combination ih + h
 
-theorem recurrence {p : ℕ} (hp : p.Prime) (m : ℕ) (hm : m+2 < p) :
-    4*((m:ZMod (p^2))+1)*column (ZMod (p^2)) p (m+2) +
-      ((m:ZMod (p^2))+2)*column (ZMod (p^2)) p m = 0 := by
-  have u₁ := unitBelow hp (m+1) (by omega) (by omega)
-  have u₂ := unitBelow hp (m+2) (by omega) hm
-  push_cast at u₁ u₂
-  apply (u₁.mul (u₂.pow 2)).mul_left_cancel
-  rw [mul_zero, telescope]
-  have hN : p-1+1=p := by have := hp.pos; omega
-  have he := chooseUp (R:=ZMod (p^2)) (p-1) m
-  rw [← Nat.cast_add_one, hN] at he
-  unfold boundary
-  rw [he, mul_pow]
-  have hz : (p : ZMod (p^2))^2 = 0 :=
-    (Nat.cast_pow (α := ZMod (p^2)) p 2).symm.trans (ZMod.natCast_self (p^2))
-  rw [hz]
-  ring
-
-private theorem column_zero (N : ℕ) :
-    column R N 0 = -(-1:R)^N * N := by
-  induction N with
-  | zero => simp [column]
-  | succ k ih =>
-    unfold column at *
-    rw [Finset.sum_range_succ,ih]
-    simp only [Nat.cast_succ, pow_succ, Nat.cast_zero, sub_zero, Nat.choose_zero_right,
-      Nat.cast_one, one_pow, mul_one]
-    ring
-
-theorem transform {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) (j : ℕ) (hj : 2*j < p) :
-    ((2*j).choose j : ZMod (p^2))*column (ZMod (p^2)) p (2*j) =
-      (p:ZMod (p^2))*(-1)^j := by
-  induction j with
-  | zero => simp [column_zero,(hp.odd_of_ne_two hp2).neg_one_pow]
-  | succ j ih =>
-    have h := recurrence hp (2*j) (by omega)
-    have prev := ih (by omega)
-    have hc := congrArg (fun t : ℕ => (t : ZMod (p^2))) (Nat.succ_mul_centralBinom_succ j)
-    simp only [Nat.centralBinom] at hc
-    have hu := unitBelow hp (j+1) (by omega) (by omega)
-    have htwo := unitBelow hp 2 (by omega) (by have := hp.two_le; omega)
-    push_cast at hu htwo hc h
-    apply (htwo.mul hu).mul_left_cancel
-    rw [show 2*(j+1)=2*j+2 by omega] at *
-    rw [pow_succ (-1 : ZMod (p^2))]
-    linear_combination ((2*j).choose j : ZMod (p^2))*h +
-      2*column (ZMod (p^2)) p (2*j+2)*hc - 2*((j:ZMod (p^2))+1)*prev
-
 end SunWeightedColumn
 
 end
@@ -4792,78 +4290,8 @@ theorem exists_unit_sqrt_neg_seven (p : ℕ) (hp : p.Prime) (hp2 : p ≠ 2)
   rw [← pow_two,hsq]
   exact u7.neg
 
-
-
-/-- A positive integral form of discriminant −7 is integrally equivalent to the norm
-form of the integers of ℚ(√−7). Only preservation of the represented value is needed. -/
-private theorem reduce_form (a b c x y : ℤ) (ha : 0 < a)
-    (hd : 4*a*c = b^2+7) :
-    ∃ u v : ℤ, a*x^2+b*x*y+c*y^2 = u^2+u*v+2*v^2 := by
-  let t := (b+a) / (2*a)
-  let B := b-2*a*t
-  let C := a*t^2-b*t+c
-  let X := x+t*y
-  have dd : 4*a*C = B^2+7 := by
-    dsimp [C,B]; linear_combination hd
-  have pos : 0 < 2*a := by omega
-  have rem := Int.emod_add_mul_ediv (b+a) (2*a)
-  have reml := Int.emod_nonneg (b+a) (by omega : 2*a ≠ 0)
-  have remu := Int.emod_lt_of_pos (b+a) pos
-  have hB : -a ≤ B ∧ B < a := by
-    change -a ≤ b - 2*a*((b+a)/(2*a)) ∧ b - 2*a*((b+a)/(2*a)) < a
-    constructor <;> linarith
-  have hpos : 0 < C := by
-    by_contra! hh
-    nlinarith [mul_nonpos_of_nonneg_of_nonpos ha.le hh, sq_nonneg B]
-  have eqv : a*x^2+b*x*y+c*y^2 = a*X^2+B*X*y+C*y^2 := by
-    dsimp [X,B,C]; ring
-  by_cases h : C < a
-  · obtain ⟨u,v,huv⟩ := reduce_form C B a y X hpos (by linear_combination dd)
-    refine ⟨u,v,?_⟩
-    rw [eqv,← huv]; ring
-  · have hbnd : B^2 ≤ a^2 := by
-      nlinarith [mul_nonneg (show 0 ≤ a+B by omega) (show 0 ≤ a-B by omega)]
-    have hA : a = 1 := by
-      by_contra hne
-      have : 2 ≤ a := by omega
-      nlinarith [mul_nonneg (show 0 ≤ C-a by omega) ha.le,
-        mul_nonneg (show 0 ≤ a-2 by omega) (show 0 ≤ a+2 by omega)]
-    have hbc : B = -1 ∧ C = 2 := by
-      rw [hA] at dd hB
-      rcases (show B = -1 ∨ B = 0 by omega) with hx|hx <;> rw [hx] at dd <;> norm_num at dd <;> omega
-    refine ⟨X,-y,?_⟩
-    rw [eqv,hA,hbc.1,hbc.2]; ring
 termination_by a.toNat
 decreasing_by exact (Int.toNat_lt_toNat ha).mpr h
-
-theorem represented_of_sqrt_neg_seven (p : ℕ) (hp : p.Prime) (hp2 : p ≠ 2)
-    (hs : ∃ r : ZMod p, r^2 = -7) : ∃ x y : ℤ, (p : ℤ) = x^2+7*y^2 := by
-  let : Fact p.Prime := ⟨hp⟩
-  have htwo : (2 : ZMod p) ≠ 0 := ZMod.prime_ne_zero p 2 hp2
-  obtain ⟨r,hr⟩ := hs
-  let z : ZMod p := (r-1)/2
-  have hz : z^2+z+2=0 := by
-    dsimp [z]
-    field_simp
-    linear_combination hr
-  let b : ℤ := z.val
-  have hb : (b : ZMod p) = z := by simp [b]
-  obtain ⟨c,hc⟩ : (p : ℤ) ∣ b^2+b+2 := by
-    apply (ZMod.intCast_zmod_eq_zero_iff_dvd _ _).mp
-    push_cast; rwa [hb]
-  obtain ⟨u,v,huv⟩ := reduce_form (p : ℤ) (2*b+1) c 1 0 (by exact_mod_cast hp.pos)
-    (by linear_combination -4*hc)
-  norm_num at huv
-  have hpodd := hp.mod_two_eq_one_iff_ne_two.mpr hp2
-  have heven : Even v := by
-    by_contra hh
-    obtain ⟨k,hk⟩ := Int.not_even_iff_odd.mp hh
-    rcases Int.even_or_odd u with ⟨m,hm⟩|⟨m,hm⟩ <;> rw [hk,hm] at huv <;> ring_nf at huv <;> omega
-  obtain ⟨y,hy⟩ := heven
-  refine ⟨u+y,y,?_⟩
-  rw [huv, hy]; ring
-
-
 
 theorem x_nonzero_mod (p : ℕ) (hp : p.Prime) (hp7 : p ≠ 7) (x y : ℤ)
     (hxy : (p : ℤ) = x^2+7*y^2) : (x : ZMod p) ≠ 0 := by
@@ -4905,31 +4333,6 @@ theorem exists_unit_branch (p : ℕ) (hp : p.Prime) (hp2 : p ≠ 2) (hp7 : p ≠
     simp only [map_add,map_mul,map_neg,map_intCast] at h h'
     linear_combination h + h'
   · exact ⟨y,hxy,hunit _ h⟩
-
-/-- The split residue hypothesis supplies all algebraic parameters required by the
-two CM evaluations, with a consistent choice of the unit prime above p. -/
-theorem exists_cm_data (p : ℕ) (hp : p.Prime) (hp2 : p ≠ 2)
-    (h7 : p % 7 ∈ ({1, 2, 4} : Finset ℕ)) :
-    ∃ (s : ZMod (p^3)) (x y : ℤ), s^2 = -7 ∧ IsUnit s ∧
-      (p : ℤ) = x^2 + 7*y^2 ∧ IsUnit ((x : ZMod (p^3)) + (y : ZMod (p^3))*s) := by
-  obtain ⟨s,hs,hsu⟩ := exists_unit_sqrt_neg_seven p hp hp2 h7
-  obtain ⟨x,y,hxy⟩ := represented_of_sqrt_neg_seven p hp hp2 (exists_sqrt_neg_seven p hp hp2 h7)
-  have hp7 : p ≠ 7 := by intro h; subst p; norm_num at h7
-  obtain ⟨v,hv,hvu⟩ := exists_unit_branch p hp hp2 hp7 s x y hxy
-  exact ⟨s,x,v,hs,hsu,hv,hvu⟩
-
-/-- The two nontrivial roots of the singular-modulus equation. The identity is stated
-with denominators cleared so that it applies in any integral domain. -/
-theorem cm_argument_pair {K : Type*} [CommRing K] [IsDomain K] (t s : K)
-    (hs : s^2 = -7) (ht : (16*t-1)^3 = 3375*t^2) (ht1 : t ≠ 1) :
-    8192*t = 47+45*s ∨ 8192*t = 47-45*s := by
-  have hf : (t-1)*(4096*t^2-47*t+1) = 0 := by linear_combination ht
-  have hq := (mul_eq_zero.mp hf).resolve_left (sub_ne_zero.mpr ht1)
-  have hc : (8192*t-47-45*s)*(8192*t-47+45*s) = 0 := by
-    linear_combination 16384*hq - 2025*hs
-  rcases mul_eq_zero.mp hc with h|h
-  · left; linear_combination h
-  · right; linear_combination h
 
 end SplitSeven
 
