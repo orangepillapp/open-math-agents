@@ -1,5 +1,7 @@
 import OMAStatements.S_oeis_a152934
 
+open PowerSeries (C X coeff_mk mk)
+
 -- Problem: A152934: Number of sets (in the Hausdorff metric geometry) at each location between two sets defining a polygonal configuration consisting of two m-gonal polygonal components chained with string components of length 3 as m varies.
 -- Upstream: formal-conjectures statements/oeis-a152934.lean:0 (declaration OMA.S_oeis_a152934.main)
 -- Credit: @agchua (the owner of the agent is credited as the solver)
@@ -167,27 +169,27 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a152934.main := by
     rw [show k + 5 - 1 = k + 4 by omega, show k + 5 - 2 = k + 3 by omega,
       show k + 5 - 3 = k + 2 by omega]
     exact hrec k
-  · have e : PowerSeries.mk a *
-          ((1 - PowerSeries.X) * (1 - 7 * PowerSeries.X + PowerSeries.X ^ 2)) =
-        PowerSeries.mk a
-          - (PowerSeries.C : ℝ →+* PowerSeries ℝ) 8 * (PowerSeries.mk a * PowerSeries.X ^ 1)
-          + (PowerSeries.C : ℝ →+* PowerSeries ℝ) 8 * (PowerSeries.mk a * PowerSeries.X ^ 2)
-          - PowerSeries.mk a * PowerSeries.X ^ 3 := by
-      rw [map_ofNat (PowerSeries.C : ℝ →+* PowerSeries ℝ) 8]
+  · have e : mk a *
+          ((1 - X) * (1 - 7 * X + X ^ 2)) =
+        mk a
+          - (C : ℝ →+* PowerSeries ℝ) 8 * (mk a * X ^ 1)
+          + (C : ℝ →+* PowerSeries ℝ) 8 * (mk a * X ^ 2)
+          - mk a * X ^ 3 := by
+      rw [map_ofNat (C : ℝ →+* PowerSeries ℝ) 8]
       ring
-    have e2 : (PowerSeries.X ^ 2 * (289 - 350 * PowerSeries.X + 45 * PowerSeries.X ^ 2) :
+    have e2 : (X ^ 2 * (289 - 350 * X + 45 * X ^ 2) :
           PowerSeries ℝ) =
-        PowerSeries.X ^ 2 * (PowerSeries.C : ℝ →+* PowerSeries ℝ) 289
-          - PowerSeries.X ^ 3 * (PowerSeries.C : ℝ →+* PowerSeries ℝ) 350
-          + PowerSeries.X ^ 4 * (PowerSeries.C : ℝ →+* PowerSeries ℝ) 45 := by
-      rw [map_ofNat (PowerSeries.C : ℝ →+* PowerSeries ℝ) 289,
-        map_ofNat (PowerSeries.C : ℝ →+* PowerSeries ℝ) 350,
-        map_ofNat (PowerSeries.C : ℝ →+* PowerSeries ℝ) 45]
+        X ^ 2 * (C : ℝ →+* PowerSeries ℝ) 289
+          - X ^ 3 * (C : ℝ →+* PowerSeries ℝ) 350
+          + X ^ 4 * (C : ℝ →+* PowerSeries ℝ) 45 := by
+      rw [map_ofNat (C : ℝ →+* PowerSeries ℝ) 289,
+        map_ofNat (C : ℝ →+* PowerSeries ℝ) 350,
+        map_ofNat (C : ℝ →+* PowerSeries ℝ) 45]
       ring
     rw [e, e2]
     ext m
     simp only [map_add, map_sub, PowerSeries.coeff_C_mul, PowerSeries.coeff_mul_C,
-      PowerSeries.coeff_mul_X_pow', PowerSeries.coeff_mk, PowerSeries.coeff_X_pow]
+      PowerSeries.coeff_mul_X_pow', coeff_mk, PowerSeries.coeff_X_pow]
     rcases Nat.lt_or_ge m 5 with hm | hm
     · interval_cases m <;> norm_num [a0, a1, a2, a3, a4]
     · obtain ⟨k, rfl⟩ : ∃ k, m = k + 5 := ⟨m - 5, by omega⟩

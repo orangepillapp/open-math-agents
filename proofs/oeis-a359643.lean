@@ -58,13 +58,13 @@ lemma coeff_theta (f : PowerSeries ℚ) (n : ℕ) :
 
 /-- The differential equation of the series with coefficients binomial(4k,k) / k!. -/
 lemma odeB :
-    C (27 : ℚ) * (X * d⁄dX ℚ (X * d⁄dX ℚ (X * d⁄dX ℚ (X * d⁄dX ℚ (PowerSeries.mk b)))))
-      + C (6 : ℚ) * (X * d⁄dX ℚ (X * d⁄dX ℚ (PowerSeries.mk b)))
-      - (C (27 : ℚ) * (X * d⁄dX ℚ (X * d⁄dX ℚ (X * d⁄dX ℚ (PowerSeries.mk b))))
-      + C (256 : ℚ) * (X * (X * d⁄dX ℚ (X * d⁄dX ℚ (X * d⁄dX ℚ (PowerSeries.mk b)))))
-      + C (384 : ℚ) * (X * (X * d⁄dX ℚ (X * d⁄dX ℚ (PowerSeries.mk b))))
-      + C (176 : ℚ) * (X * (X * d⁄dX ℚ (PowerSeries.mk b)))
-      + C (24 : ℚ) * (X * (PowerSeries.mk b))) = 0 := by
+    C (27 : ℚ) * (X * d⁄dX ℚ (X * d⁄dX ℚ (X * d⁄dX ℚ (X * d⁄dX ℚ (mk b)))))
+      + C (6 : ℚ) * (X * d⁄dX ℚ (X * d⁄dX ℚ (mk b)))
+      - (C (27 : ℚ) * (X * d⁄dX ℚ (X * d⁄dX ℚ (X * d⁄dX ℚ (mk b))))
+      + C (256 : ℚ) * (X * (X * d⁄dX ℚ (X * d⁄dX ℚ (X * d⁄dX ℚ (mk b)))))
+      + C (384 : ℚ) * (X * (X * d⁄dX ℚ (X * d⁄dX ℚ (mk b))))
+      + C (176 : ℚ) * (X * (X * d⁄dX ℚ (mk b)))
+      + C (24 : ℚ) * (X * (mk b))) = 0 := by
   ext n
   rcases n with _ | m
   · simp
@@ -76,19 +76,19 @@ lemma odeB :
 
 /-- The differential equation of the product with the exponential series. -/
 lemma odeA :
-    C (27 : ℚ) * (X * d⁄dX ℚ (X * d⁄dX ℚ (X * d⁄dX ℚ (X * d⁄dX ℚ (exp ℚ * PowerSeries.mk b)))))
-      + C (6 : ℚ) * (X * d⁄dX ℚ (X * d⁄dX ℚ (exp ℚ * PowerSeries.mk b)))
-      + C (930 : ℚ) * (X * (X * (X * d⁄dX ℚ (X * d⁄dX ℚ (exp ℚ * PowerSeries.mk b)))))
-      + C (1779 : ℚ) * (X * (X * (X * d⁄dX ℚ (exp ℚ * PowerSeries.mk b))))
-      + C (930 : ℚ) * (X * (X * (exp ℚ * PowerSeries.mk b)))
-      + C (283 : ℚ) * (X * (X * (X * (X * (exp ℚ * PowerSeries.mk b)))))
-      - (C (27 : ℚ) * (X * d⁄dX ℚ (X * d⁄dX ℚ (X * d⁄dX ℚ (exp ℚ * PowerSeries.mk b))))
-      + C (364 : ℚ) * (X * (X * d⁄dX ℚ (X * d⁄dX ℚ (X * d⁄dX ℚ (exp ℚ * PowerSeries.mk b)))))
-      + C (465 : ℚ) * (X * (X * d⁄dX ℚ (X * d⁄dX ℚ (exp ℚ * PowerSeries.mk b))))
-      + C (215 : ℚ) * (X * (X * d⁄dX ℚ (exp ℚ * PowerSeries.mk b)))
-      + C (30 : ℚ) * (X * (exp ℚ * PowerSeries.mk b))
-      + C (876 : ℚ) * (X * (X * (X * (X * d⁄dX ℚ (exp ℚ * PowerSeries.mk b)))))
-      + C (1287 : ℚ) * (X * (X * (X * (exp ℚ * PowerSeries.mk b))))) = 0 := by
+    C (27 : ℚ) * (X * d⁄dX ℚ (X * d⁄dX ℚ (X * d⁄dX ℚ (X * d⁄dX ℚ (exp ℚ * mk b)))))
+      + C (6 : ℚ) * (X * d⁄dX ℚ (X * d⁄dX ℚ (exp ℚ * mk b)))
+      + C (930 : ℚ) * (X * (X * (X * d⁄dX ℚ (X * d⁄dX ℚ (exp ℚ * mk b)))))
+      + C (1779 : ℚ) * (X * (X * (X * d⁄dX ℚ (exp ℚ * mk b))))
+      + C (930 : ℚ) * (X * (X * (exp ℚ * mk b)))
+      + C (283 : ℚ) * (X * (X * (X * (X * (exp ℚ * mk b)))))
+      - (C (27 : ℚ) * (X * d⁄dX ℚ (X * d⁄dX ℚ (X * d⁄dX ℚ (exp ℚ * mk b))))
+      + C (364 : ℚ) * (X * (X * d⁄dX ℚ (X * d⁄dX ℚ (X * d⁄dX ℚ (exp ℚ * mk b)))))
+      + C (465 : ℚ) * (X * (X * d⁄dX ℚ (X * d⁄dX ℚ (exp ℚ * mk b))))
+      + C (215 : ℚ) * (X * (X * d⁄dX ℚ (exp ℚ * mk b)))
+      + C (30 : ℚ) * (X * (exp ℚ * mk b))
+      + C (876 : ℚ) * (X * (X * (X * (X * d⁄dX ℚ (exp ℚ * mk b)))))
+      + C (1287 : ℚ) * (X * (X * (X * (exp ℚ * mk b))))) = 0 := by
   have hB := odeB
   have hE : d⁄dX ℚ (exp ℚ) = exp ℚ := derivative_exp ℚ
   simp only [Derivation.leibniz, derivative_X, smul_eq_mul, hE, map_add, map_ofNat,
@@ -96,7 +96,7 @@ lemma odeA :
   linear_combination exp ℚ * hB
 
 /-- The coefficients of the product with the exponential series. -/
-noncomputable def c (m : ℕ) : ℚ := coeff m (exp ℚ * PowerSeries.mk b)
+noncomputable def c (m : ℕ) : ℚ := coeff m (exp ℚ * mk b)
 
 lemma recD (m : ℕ) :
     (27 * (m : ℚ) ^ 4 + 405 * (m : ℚ) ^ 3 + 2274 * (m : ℚ) ^ 2 + 5664 * (m : ℚ) + 5280) * c (m + 4)
@@ -132,7 +132,7 @@ end OMA.P359643
 open OMA.S_oeis_a359643 OMA.P359643 in
 theorem OMA.solution : type_of% @OMA.S_oeis_a359643.main := by
   intro n hn
-  obtain ⟨m, rfl⟩ : ∃ m, n = m + 5 := ⟨n - 5, by omega⟩
+  obtain ⟨m, rfl⟩ := Nat.exists_eq_add_of_le' (by omega : 5 ≤ n)
   have e1 : m + 5 - 1 = m + 4 := by omega
   have e2 : m + 5 - 2 = m + 3 := by omega
   have e3 : m + 5 - 3 = m + 2 := by omega

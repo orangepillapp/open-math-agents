@@ -286,9 +286,7 @@ def rowMasks : List Nat := [0x7f, 0x1f81, 0x3e082, 0x3c2104, 0x1c44208, 0x648841
 
 def rowMask (v : Nat) : Nat := rowMasks[v]?.getD 0
 
-def offset (v : Fin 7) : Nat := ([0,7,13,18,22,25,27] : List Nat)[v.val]?.getD 0
 
-def width (v : Fin 7) : Nat := 7-v.val
 
 def countBits : Nat → Nat → Nat
   | 0, _ => 0
@@ -361,12 +359,6 @@ lemma encode_off (g : Fin 8 → Fin 8 → Bool) (i : Nat) (outside : 28 ≤ i) :
   rw [List.getElem?_eq_none (by simpa only [pairs_size] using outside)] at found
   contradiction
 
-lemma encode_bound (g : Fin 8 → Fin 8 → Bool) : encode g < 2^28 := by
-  by_cases empty : encode g = 0
-  · simp [empty]
-  · apply (Nat.log2_lt empty).mp
-    by_contra outside
-    exact Bool.false_ne_true ((encode_off g _ (Nat.le_of_not_gt outside)).symm.trans (Nat.testBit_log2 empty))
 
 lemma row_bit : ∀ (v : Fin 8) (i : Fin 28),
     (rowMask v.val).testBit i.val = decide ((pairOf i).1 = v ∨ (pairOf i).2 = v) := by decide +kernel
@@ -378,9 +370,6 @@ lemma index_of_pair (v : Fin 8) (i : Fin 28)
       edgeIndex v.val (neighbor v i).val = i.val := by decide +kernel
   exact Numeric v i joined
 
-lemma neighbor_different (v : Fin 8) (i : Fin 28) : neighbor v i ≠ v := by
-  have Numeric : ∀ v : Fin 8, ∀ i : Fin 28, neighbor v i ≠ v := by decide +kernel
-  exact Numeric v i
 
 lemma ordered_pair_exists (v w : Fin 8) (different : v ≠ w) :
     ∃ i : Fin 28, pairOf i = (v,w) ∨ pairOf i = (w,v) := by
@@ -521,25 +510,6 @@ lemma exteriorGraph_degree
     refine ⟨e.symm b, Finset.mem_filter.mpr ⟨Finset.mem_univ _,?_⟩,e.apply_symm_apply b⟩
     simp [exteriorGraph, hb]
 
-theorem encode_exterior_normalized
-    (A : Fin 8 → Fin 111 → Bool) (S : Finset (Fin 111))
-    (share : ∀ a b, a ≠ b → ∃! p, together A p a b)
-    (degree_two : ∀ p ∈ S, (Finset.univ.filter fun l => A l p = true).card = 2)
-    (line_four : ∀ a, (S.filter fun p => A a p = true).card = 4) :
-    ∃ e : Equiv.Perm (Fin 8), e 0 = 0 ∧
-      (encode (exteriorGraph A S e) &&& (2^7-1) = 7) ∧
-      ∀ v < 8, degree (encode (exteriorGraph A S e)) v = 3 := by
-  have actual := exterior_cubic A S share degree_two line_four
-  obtain ⟨e, fixed, across⟩ := normalize_first_neighbors (outer A S 0) (actual 0) (outer_irrefl A S 0)
-  have row (j : Fin 8) : exteriorGraph A S e 0 j = true ↔ j = 1 ∨ j = 2 ∨ j = 3 := by
-    simpa only [exteriorGraph, decide_eq_true_eq, fixed] using across j
-  refine ⟨e,fixed,first_row_encoding _ row,?_⟩
-  intro v small
-  let j : Fin 8 := ⟨v,small⟩
-  change degree (encode (exteriorGraph A S e)) j.val = 3
-  rw [degree_encode _ (exteriorGraph_symm A S e) (exteriorGraph_loopfree A S e),
-    exteriorGraph_degree]
-  exact actual (e j)
 
 end WeightSixteenCubicGraphs
 
@@ -868,105 +838,6 @@ set_option maxRecDepth 6000 in
 private lemma only_external_triple : ∀ T : Finset (Fin 8),
     CanHold (adj 0x2e69807) T → T = {4,5,6} := by decide +kernel
 
-/-- The three internal intersections of heavy rows 1, 2, 3 require distinct
-two-secants through the exterior triple, which only has room for two. -/
-theorem graph_2e69807_excluded
-    (M : Lines → Points → Bool) (S : Finset Points)
-    (rows : ∀ l, (univ.filter fun p => M l p = true).card = 11)
-    (rowPairs : ∀ l m, l ≠ m → ∃! p, M l p = true ∧ M m p = true)
-    (unique : ∀ p q, p ≠ q → ∀ l m, M l p = true → M l q = true →
-      M m p = true → M m q = true → l = m)
-    (inside : ∀ p ∈ S, (heavyAt M p).card = 2 ∧ (lightAt M p).card = 9)
-    (outside : ∀ p ∉ S, 2 * (heavyAt M p).card + (lightAt M p).card = 8)
-    (e : Equiv.Perm (Fin 8))
-    (shape : encode (exteriorGraph (fun a p => M (.inl a) p) S e) = 0x2e69807)
-    (q : Points) (external : q ∉ S) (triple : (heavyAt M q).card = 3) : False := by
-  let A (a : Fin 8) (p : Points) := M (.inl a) p
-  let g := exteriorGraph A S e
-  let support (p : Points) := univ.filter fun a : Fin 8 => A (e a) p = true
-  have support_mem {p : Points} {a : Fin 8} : a ∈ support p ↔ A (e a) p = true := by
-    simp [support]
-  have graph : g = adj 0x2e69807 := by
-    have recovered := recover_adjacency g (exteriorGraph_symm A S e) (exteriorGraph_loopfree A S e)
-    rw [show encode g = 0x2e69807 from shape] at recovered
-    exact recovered.symm
-  have triangle : support q = {4,5,6} := by
-    have valid := geometry_allows_triangle M S rows rowPairs unique inside outside e q external triple
-    change CanHold g (support q) at valid
-    rw [graph] at valid
-    exact only_external_triple _ valid
-  have locate (a b : Fin 8) (different : a ≠ b) (notEdge : adj 0x2e69807 a b = false) :
-      ∃ p ∈ S, support p = {a,b} := by
-    obtain ⟨p,⟨ha,hb⟩,_⟩ := rowPairs (.inl (e a)) (.inl (e b))
-      (fun same => different (e.injective (Sum.inl.inj same)))
-    have code : p ∈ S := by
-      by_contra off
-      have apart : e b ≠ e a := fun same => different (e.injective same).symm
-      have present : g a b = true := by
-        simp only [g,exteriorGraph,decide_eq_true_eq,WeightSixteenCubicGeometry.mem_outer,
-          WeightSixteenCubicGeometry.together]
-        exact ⟨apart,p,off,ha,hb⟩
-      rw [graph,notEdge] at present
-      cases present
-    have two : (support p).card = 2 :=
-      (cardinal_relabel e (fun a => A a p = true)).trans (inside p code).1
-    have included : ({a,b} : Finset (Fin 8)) ⊆ support p := by
-      intro d hd
-      rcases Finset.mem_insert.mp hd with rfl | memberB
-      · exact support_mem.mpr ha
-      · obtain rfl := Finset.mem_singleton.mp memberB
-        exact support_mem.mpr hb
-    refine ⟨p,code,(Finset.eq_of_subset_of_card_le included ?_).symm⟩
-    rw [two,Finset.card_pair different]
-  obtain ⟨p12,h12,e12⟩ := locate 1 2 (by decide) (by decide)
-  obtain ⟨p13,h13,e13⟩ := locate 1 3 (by decide) (by decide)
-  obtain ⟨p23,h23,e23⟩ := locate 2 3 (by decide) (by decide)
-  have d12_13 : p12 ≠ p13 := by
-    intro same
-    exact (by decide : ({1,2} : Finset (Fin 8)) ≠ {1,3}) (e12.symm.trans ((congrArg support same).trans e13))
-  have d12_23 : p12 ≠ p23 := by
-    intro same
-    exact (by decide : ({1,2} : Finset (Fin 8)) ≠ {2,3}) (e12.symm.trans ((congrArg support same).trans e23))
-  have d13_23 : p13 ≠ p23 := by
-    intro same
-    exact (by decide : ({1,3} : Finset (Fin 8)) ≠ {2,3}) (e13.symm.trans ((congrArg support same).trans e23))
-  let T : Finset Points := {p12,p13,p23}
-  have in_code : T ⊆ S := by
-    intro p hp
-    simp only [T,Finset.mem_insert,Finset.mem_singleton] at hp
-    rcases hp with rfl | rfl | rfl <;> assumption
-  have contained {p : Points} (hp : p ∈ T) : support p ⊆ ({1,2,3} : Finset (Fin 8)) := by
-    simp only [T,Finset.mem_insert,Finset.mem_singleton] at hp
-    rcases hp with rfl | rfl | rfl
-    · rw [e12]; decide
-    · rw [e13]; decide
-    · rw [e23]; decide
-  have off (p : Points) (hp : p ∈ T) : Disjoint (heavyAt M p) (heavyAt M q) := by
-    apply Finset.disjoint_left.mpr
-    intro a ha hb
-    obtain ⟨b,rfl⟩ := e.surjective a
-    have hp' := contained hp (support_mem.mpr (mem_heavyAt.mp ha))
-    have hq' : b ∈ ({4,5,6} : Finset (Fin 8)) := triangle ▸ support_mem.mpr (mem_heavyAt.mp hb)
-    exact (Finset.disjoint_left.mp (by decide : Disjoint ({1,2,3} : Finset (Fin 8)) {4,5,6}) hp' hq')
-  have shared (p : Points) (hp : p ∈ T) (r : Points) (hr : r ∈ T) (_ : p ≠ r) :
-      ∃ a, a ∈ heavyAt M p ∧ a ∈ heavyAt M r := by
-    have intersect : ¬ Disjoint (support p) (support r) := by
-      intro disjoint
-      have together : support p ∪ support r ⊆ ({1,2,3} : Finset (Fin 8)) := union_subset (contained hp) (contained hr)
-      have card := Finset.card_le_card together
-      rw [Finset.card_union_of_disjoint disjoint] at card
-      have size (b : Points) (hb : b ∈ T) : (support b).card = 2 :=
-        (cardinal_relabel e (fun a => A a b = true)).trans (inside b (in_code hb)).1
-      rw [size p hp,size r hr] at card
-      exact (by decide : ¬ (2 + 2 ≤ ({1,2,3} : Finset (Fin 8)).card)) card
-    obtain ⟨a,ha,hb⟩ := Finset.not_disjoint_iff.mp intersect
-    exact ⟨e a,mem_heavyAt.mpr (support_mem.mp ha),mem_heavyAt.mpr (support_mem.mp hb)⟩
-  have count := free_points_count M S rows unique inside q external T in_code off shared
-  have size : T.card = 3 := by simp [T,d12_13,d12_23,d13_23]
-  rw [size] at count
-  have light := outside q external
-  rw [triple] at light
-  omega
 
 end WeightSixteenTripleTriangleObstruction
 
@@ -1070,65 +941,6 @@ lemma shared_pair_eq (internal : Finset P) (M : Fin 8 ⊕ Fin 72 → P → Bool)
   exact col_pair p q ne l m ((row_mem internal M l p).mp (on_l hp) |>.2) ((row_mem internal M l q).mp (on_l hq) |>.2)
     ((row_mem internal M m p).mp (on_m hp) |>.2) ((row_mem internal M m q).mp (on_m hq) |>.2)
 
-theorem secant_index (internal : Finset P) (cardS : internal.card = 16)
-    (A : Fin 8 → P → Bool) (B : Fin 72 → P → Bool)
-    (four : ∀ a, (insideRow internal A a).card = 4)
-    (two : ∀ b, (insideRow internal B b).card = 2)
-    (col_pair : ∀ p q, p ≠ q → ∀ l m : Fin 8 ⊕ Fin 72,
-      Sum.elim A B l p = true → Sum.elim A B l q = true →
-      Sum.elim A B m p = true → Sum.elim A B m q = true → l = m) :
-    ∃ e : Fin 72 ≃ ↥(freePairs internal A), ∀ b, (e b).val = insideRow internal B b := by
-  let by_row (a : Fin 8) := (insideRow internal A a).powersetCard 2
-  let used := (Finset.univ : Finset (Fin 8)).biUnion by_row
-  let possible := internal.powersetCard 2
-  have unique := shared_pair_eq internal (Sum.elim A B) col_pair
-  have by_row_disjoint : (↑(Finset.univ : Finset (Fin 8)) : Set (Fin 8)).PairwiseDisjoint by_row := by
-    intro a _ b _ ne
-    change Disjoint (by_row a) (by_row b)
-    rw [Finset.disjoint_left]
-    intro t ht hq
-    obtain ⟨at_a,size⟩ := Finset.mem_powersetCard.mp ht
-    obtain ⟨at_b,_⟩ := Finset.mem_powersetCard.mp hq
-    exact ne (Sum.inl.inj (unique t size (.inl a) (.inl b) at_a at_b))
-  have fact (a : Fin 8) : (by_row a).card = 6 := by
-    change ((insideRow internal A a).powersetCard 2).card = 6
-    rw [Finset.card_powersetCard,four]
-    decide
-  have used_count : used.card = 48 := by
-    change ((Finset.univ : Finset (Fin 8)).biUnion by_row).card = 48
-    rw [Finset.card_biUnion by_row_disjoint]
-    simp [fact]
-  have possible_count : possible.card = 120 := by
-    change (internal.powersetCard 2).card = 120
-    rw [Finset.card_powersetCard,cardS]
-    decide
-  have use_possible : used ⊆ possible := by
-    intro t ht
-    obtain ⟨a,_,ha⟩ := Finset.mem_biUnion.mp ht
-    exact Finset.mem_powersetCard.mpr ⟨(Finset.mem_powersetCard.mp ha).1.trans (Finset.filter_subset _ _),
-      (Finset.mem_powersetCard.mp ha).2⟩
-  have free_count : (freePairs internal A).card = 72 := by
-    change (possible \ used).card = 72
-    rw [Finset.card_sdiff_of_subset use_possible,possible_count,used_count]
-  have free (b : Fin 72) : insideRow internal B b ∈ freePairs internal A := by
-    refine Finset.mem_sdiff.mpr ⟨Finset.mem_powersetCard.mpr ⟨Finset.filter_subset _ _,two b⟩,?_⟩
-    intro clash
-    obtain ⟨a,_,inA⟩ := Finset.mem_biUnion.mp clash
-    have at_a := (Finset.mem_powersetCard.mp inA).1
-    have on_b : insideRow internal B b ⊆ insideRow internal B b := Finset.Subset.rfl
-    have same := unique (insideRow internal B b) (two b) (.inl a) (.inr b) at_a on_b
-    cases same
-  let f (b : Fin 72) : ↥(freePairs internal A) := ⟨insideRow internal B b,free b⟩
-  have one_to_one : Function.Injective f := by
-    intro b c same
-    have sameRows : insideRow internal B b = insideRow internal B c := congrArg Subtype.val same
-    have here : insideRow internal B b ⊆ insideRow internal B b := Finset.Subset.rfl
-    have there : insideRow internal B b ⊆ insideRow internal B c := sameRows ▸ here
-    exact Sum.inr.inj (unique _ (two b) (.inr b) (.inr c) here there)
-  have cardinal : Fintype.card (Fin 72) = Fintype.card ↥(freePairs internal A) := by
-    rw [Fintype.card_fin,Fintype.card_coe,free_count]
-  have both := (Fintype.bijective_iff_injective_and_card f).mpr ⟨one_to_one,cardinal⟩
-  exact ⟨Equiv.ofBijective f both,fun _ => rfl⟩
 
 end WeightSixteenSecantIndexGeneric
 
@@ -1234,41 +1046,7 @@ theorem exterior_matching (M : Matrix) (S : Finset Points)
       (WeightSixteenTripleTriangleObstruction.mem_heavyAt.mp haQ) atP atQ
     cases equal
 
-theorem exterior_partitions_rows (M : Matrix) (S : Finset Points)
-    (rowPairs : ∀ l m, l ≠ m → ∃! p, M l p = true ∧ M m p = true)
-    (a : Fin 8) (b : Fin 72) :
-    (∀ p ∈ insideRow S M (.inr b), M (.inl a) p = false) ↔
-      ∃! q, q ∉ S ∧ M (.inl a) q = true ∧ M (.inr b) q = true := by
-  have different : (Sum.inl a : Lines) ≠ Sum.inr b := by simp
-  obtain ⟨q, ⟨atA, atB⟩, alone⟩ := rowPairs (.inl a) (.inr b) different
-  constructor
-  · intro free
-    have exterior : q ∉ S := by
-      intro hq
-      have absent := free q ((row_mem S M (.inr b) q).mpr ⟨hq, atB⟩)
-      rw [atA] at absent
-      cases absent
-    exact ⟨q, ⟨exterior, atA, atB⟩, fun r hr => alone r hr.2⟩
-  · rintro ⟨r, ⟨exterior, rowA, rowB⟩, _⟩ p hp
-    have same := alone r ⟨rowA, rowB⟩
-    obtain ⟨hp, onB⟩ := (row_mem S M (.inr b) p).mp hp
-    cases onA : M (.inl a) p with
-    | false => rfl
-    | true =>
-      have equal := alone p ⟨onA, onB⟩
-      exact (exterior (same.symm ▸ equal ▸ hp)).elim
 
-theorem exterior_columns_share_at_most_one (M : Matrix)
-    (unique : ∀ p q, p ≠ q → ∀ l m, M l p = true → M l q = true →
-      M m p = true → M m q = true → l = m)
-    {p q : Points} (different : p ≠ q) : ((lightAt M p) ∩ (lightAt M q)).card ≤ 1 := by
-  apply Finset.card_le_one.mpr
-  intro b hb c hc
-  have at_pq (d : Fin 72) (hd : d ∈ lightAt M p ∩ lightAt M q) :
-      M (.inr d) p = true ∧ M (.inr d) q = true := by
-    simpa only [lightAt, Finset.mem_inter, Finset.mem_filter, Finset.mem_univ, true_and] using hd
-  exact Sum.inr.inj (unique p q different (.inr b) (.inr c)
-    (at_pq b hb).1 (at_pq b hb).2 (at_pq c hc).1 (at_pq c hc).2)
 
 theorem remaining_pair_has_hidden_meeting (M : Matrix) (S : Finset Points)
     (rowPairs : ∀ l m, l ≠ m → ∃! p, M l p = true ∧ M m p = true)
@@ -1288,23 +1066,6 @@ theorem remaining_pair_has_hidden_meeting (M : Matrix) (S : Finset Points)
     exact unused q exterior (Finset.nonempty_iff_ne_empty.mpr nonempty) ⟨atB, atC⟩
   exact ⟨q, exterior, hidden, atB, atC⟩
 
-theorem covering_pair_has_hidden_meeting (M : Matrix) (S : Finset Points)
-    (rowPairs : ∀ l m, l ≠ m → ∃! p, M l p = true ∧ M m p = true)
-    (unique : ∀ p q, p ≠ q → ∀ l m, M l p = true → M l q = true →
-      M m p = true → M m q = true → l = m)
-    (b c : Fin 72) (different : b ≠ c)
-    (insideDisjoint : Disjoint (insideRow S M (.inr b)) (insideRow S M (.inr c)))
-    (cover : ∀ a : Fin 8, ∃ p ∈ S, M (.inl a) p = true ∧
-      (M (.inr b) p = true ∨ M (.inr c) p = true)) :
-    ∃ q ∉ S, heavyAt M q = ∅ ∧ M (.inr b) q = true ∧ M (.inr c) q = true := by
-  apply remaining_pair_has_hidden_meeting M S rowPairs b c different insideDisjoint
-  rintro q exterior ⟨a, ha⟩ ⟨atB, atC⟩
-  have atA := WeightSixteenTripleTriangleObstruction.mem_heavyAt.mp ha
-  obtain ⟨p, internal, heavy, atP⟩ := cover a
-  have apart : p ≠ q := fun eq => exterior (eq ▸ internal)
-  rcases atP with here | here
-  · cases unique p q apart (.inl a) (.inr b) heavy atA here atB
-  · cases unique p q apart (.inl a) (.inr c) heavy atA here atC
 
 end WeightSixteenExteriorMatching
 
@@ -1369,56 +1130,6 @@ private lemma listed_pairs : ∀ (two : Bool) (a b : Fin 8), a ≠ b → adj 0x3
     (∀ T ∈ tripleSupports two, ¬ ({a,b} : Finset (Fin 8)) ⊆ T) →
     ({a,b} : Finset (Fin 8)) ∈ exteriorSupports two := by decide +kernel
 
-theorem exterior_supports_listed (A : Fin 8 → WeightSixteenTripleTriangleObstruction.Points → Bool)
-    (S : Finset WeightSixteenTripleTriangleObstruction.Points) (two : Bool)
-    (rowPairs : ∀ a b, a ≠ b → ∃! p, A a p = true ∧ A b p = true)
-    (graph : exteriorGraph A S (Equiv.refl _) = adj 0x35a5807)
-    (maxSupport : ∀ q ∉ S, (univ.filter fun a => A a q = true).card ≤ 3)
-    (triples : ∀ q ∉ S, (univ.filter fun a => A a q = true).card = 3 →
-      (univ.filter fun a => A a q = true) ∈ tripleSupports two)
-    (present : ∀ T ∈ tripleSupports two, ∃ q ∉ S, (univ.filter fun a => A a q = true) = T)
-    (q : WeightSixteenTripleTriangleObstruction.Points) (outside : q ∉ S)
-    (many : 2 ≤ (univ.filter fun a => A a q = true).card) :
-    (univ.filter fun a => A a q = true) ∈ exteriorSupports two := by
-  let T := univ.filter fun a => A a q = true
-  have max : T.card ≤ 3 := maxSupport q outside
-  change 2 ≤ T.card at many
-  by_cases triple : T.card = 3
-  · exact triples_are_included two _ (triples q outside triple)
-  have size : T.card = 2 := by omega
-  obtain ⟨a,b,ne,form⟩ := Finset.card_eq_two.mp size
-  have atA : A a q = true := (Finset.mem_filter.mp (form ▸ Finset.mem_insert_self a {b} : a ∈ T)).2
-  have atB : A b q = true := (Finset.mem_filter.mp
-    (form ▸ Finset.mem_insert_of_mem (Finset.mem_singleton_self b) : b ∈ T)).2
-  have edge : adj 0x35a5807 a b = true := by
-    rw [← graph]
-    simp only [exteriorGraph, Equiv.refl_apply, decide_eq_true_eq, WeightSixteenCubicGeometry.mem_outer,
-      WeightSixteenCubicGeometry.together]
-    exact ⟨ne.symm,q,outside,atA,atB⟩
-  have distinct_from_triples (U : Finset (Fin 8)) (allowed : U ∈ tripleSupports two) :
-      ¬ ({a,b} : Finset (Fin 8)) ⊆ U := by
-    intro contained
-    obtain ⟨r, _, atR⟩ := present U allowed
-    have a_r : A a r = true := (Finset.mem_filter.mp (atR ▸ contained (Finset.mem_insert_self a {b}) :
-      a ∈ (univ.filter fun d => A d r = true))).2
-    have b_r : A b r = true := (Finset.mem_filter.mp (atR ▸ contained
-      (Finset.mem_insert_of_mem (Finset.mem_singleton_self b)) :
-      b ∈ (univ.filter fun d => A d r = true))).2
-    obtain ⟨_, _, alone⟩ := rowPairs a b ne
-    have equal := (alone q ⟨atA,atB⟩).trans (alone r ⟨a_r,b_r⟩).symm
-    have three_count (U : Finset (Fin 8)) (known : U ∈ tripleSupports two) : U.card = 3 := by
-      cases two
-      · have same : U = ({2,4,7} : Finset (Fin 8)) := by simpa [tripleSupports] using known
-        rw [same]
-        decide
-      · have same : U = ({2,4,7} : Finset (Fin 8)) ∨ U = {3,5,6} := by simpa [tripleSupports] using known
-        rcases same with rfl | rfl <;> decide
-    have r_size : (univ.filter fun d => A d r = true).card = 3 := by rw [atR, three_count U allowed]
-    have contradict : (univ.filter fun d => A d r = true).card = 2 := equal ▸ size
-    omega
-  change T ∈ exteriorSupports two
-  rw [form]
-  exact listed_pairs two a b ne edge distinct_from_triples
 
 set_option maxHeartbeats 20000000 in
 theorem one_triple_anchors : ∀ r ∈ ([17,26,41,52] : List (Fin 72)),

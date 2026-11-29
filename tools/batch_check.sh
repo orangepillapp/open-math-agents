@@ -110,7 +110,7 @@ sandbox() {  # $1 work dir
 # the file a check wrote. A fault is retried (up to 3 checks) before it is published.
 record() {  # $1 work dir, $2 PR, $3 merge, $4 head; sets RECORDED=1 once the verdict is kept for publishing
   local W="$1" PR="$2" M="$3" H="$4" OUT V; RECORDED=0
-  OUT=$(PR="$PR" M="$M" H="$H" python3 -I - "$W/verdict.json" <<'PY'
+  OUT=$(BC="$BC" PR="$PR" M="$M" H="$H" python3 -I - "$W/verdict.json" <<'PY'
 import json, os, sys, time
 try:
     d = json.load(open(sys.argv[1]))
@@ -121,9 +121,14 @@ v = d.get("verdict")
 if v not in ("accepted", "rejected", "fault"):
     v, d["reason"] = "fault", "unknown verdict"
 s = lambda k: d.get(k) if isinstance(d.get(k), str) else None
+retry = os.path.join(os.environ["BC"], "recheck.tsv")
+rechecked = False
+if os.path.isfile(retry):
+    with open(retry) as rows:
+        rechecked = any(row.split()[:2] == [os.environ["PR"], os.environ["H"]] for row in rows)
 print(json.dumps({"pr": int(os.environ["PR"]), "head": os.environ["H"], "merge": os.environ["M"], "verdict": v,
                   "reason": (s("reason") or "")[:2000], "problem": s("problem"), "kind": s("kind"),
-                  "polarity": s("polarity"), "t": int(time.time())}, ensure_ascii=False))
+                  "polarity": s("polarity"), **({"rechecked": True} if rechecked else {}), "t": int(time.time())}, ensure_ascii=False))
 PY
 )
   [ -n "$OUT" ] || return 0
@@ -154,15 +159,57 @@ sys.exit(0 if d.get("verdict") in ("rejected", "fault") and (r.startswith("does 
 # with whoever filed first. Two picks in three take the group with the freshest head (new submissions are answered in
 # minutes), the third the group with the oldest pull request (the backlog drains in filing order).
 
+# Fetch the immutable merge commits from one trusted ls-remote listing. If a
+# commit is no longer advertised, use the ordinary named-ref reads for that
+# chunk. describe() always checks what arrived against the original listing.
+fetch_batch_refs() {
+  local offset spec
+  local -a refs=() chunk=() named=()
+  mapfile -t refs < <(awk '$1 ~ /^[0-9]+$/ && length($3) == 40 && $3 ~ /^[0-9a-f]+$/ {
+    print "+" $3 ":refs/oma/m/" $1
+  }' "$BC/missing.txt")
+  for (( offset=0; offset<${#refs[@]}; offset+=400 )); do
+    chunk=("${refs[@]:offset:400}")
+    if git -C "$WS" fetch -q --no-tags --depth 2 origin "${chunk[@]}" 2>/dev/null; then continue; fi
+    named=()
+    for spec in "${chunk[@]}"; do
+      named+=("+refs/pull/${spec##*/}/merge:${spec#*:}")
+    done
+    printf '%s\n' "${named[@]}" | xargs -r -n 100 git -C "$WS" fetch -q --no-tags --depth 2 origin 2>/dev/null || true
+  done
+}
+
 # describe(): for each open pull request's merge commit not described yet, one line of meta.tsv:
 # merge, head, head commit time, number of changed paths, the path (when there is one), touches proofs/reductions/statements
 describe() {
-  awk 'FILENAME == ARGV[1] {seen[$1] = 1; next} !($3 in seen)' "$BC/meta.tsv" "$BC/open.txt" > "$BC/new.txt"
+  # pick() already skips these exact PR + head pairs. Exclude them before
+  # every shard fetches their merge commits. Keep open.txt intact for
+  # publication, and leave historical batch receipts to the recovery rules.
+  local reviewed="$BC/reviewed.tsv" other="$BC/other_routes.tsv" report=""
+  # A route is usable only for the same merge and submitted head. Its owner
+  # still fetches the ref and derives the full diff locally before selection.
+  if [[ -s "$other" && ! -e "$BC/routes.logged" ]]; then report=1; fi
+  [[ -r "$reviewed" ]] || reviewed=/dev/null
+  [[ -r "$other" ]] || other=/dev/null
+  awk -v report="$report" 'FILENAME == ARGV[1] || FILENAME == ARGV[2] {if (NF >= 2) answered[$1, $2] = 1; next}
+       FILENAME == ARGV[3] {seen[$1] = 1; next}
+       FILENAME == ARGV[4] {elsewhere[$1, $2] = 1; next}
+       !(($1, $2) in answered) && !($3 in seen) {
+         if (($3, $2) in elsewhere) skipped++; else print
+       }
+       END {if (report) print "batch: left " skipped+0 " verified merge refs to their owning shards" > "/dev/stderr"}' \
+    "$reviewed" "$BC/rej.tsv" "$BC/meta.tsv" "$other" "$BC/open.txt" > "$BC/new.txt"
+  if [[ -n "$report" ]]; then touch "$BC/routes.logged"; fi
   [ -s "$BC/new.txt" ] || return 0
   # merge commits not held yet (refs are compared, not objects: asking a partial clone for a missing object fetches it)
   git -C "$WS" for-each-ref --format='%(refname:lstrip=3) %(objectname)' refs/oma/m/ > "$BC/fetched.txt"
-  awk 'FILENAME == ARGV[1] {f[$1] = $2; next} f[$1] != $3 {print "+refs/pull/" $1 "/merge:refs/oma/m/" $1}' "$BC/fetched.txt" "$BC/new.txt" \
-    | xargs -r -n 100 git -C "$WS" fetch -q --no-tags --depth 2 origin 2>/dev/null || true
+  awk 'FILENAME == ARGV[1] {f[$1] = $2; next} f[$1] != $3' "$BC/fetched.txt" "$BC/new.txt" > "$BC/missing.txt"
+  if (( SHARDS >= 8 && SHARD < 8 )); then
+    fetch_batch_refs
+  else
+    awk '{print "+refs/pull/" $1 "/merge:refs/oma/m/" $1}' "$BC/missing.txt" \
+      | xargs -r -n 100 git -C "$WS" fetch -q --no-tags --depth 2 origin 2>/dev/null || true
+  fi
   git -C "$WS" for-each-ref --format='%(refname:lstrip=3) %(objectname)' refs/oma/m/ > "$BC/fetched.txt"
   awk 'FILENAME == ARGV[1] {f[$1] = $2; next} f[$1] == $3 {print $3}' "$BC/fetched.txt" "$BC/new.txt" > "$BC/new_m.txt"
   [ -s "$BC/new_m.txt" ] || return 0
@@ -206,7 +253,9 @@ def rows(name, k):
         return []
     return [l.rstrip("\n").split("\t") if "\t" in l else l.split() for l in open(path) if len(l.split()) >= k]
 meta = {r[0]: r for r in rows("meta.tsv", 4)}
-done = {(r[0], r[1]) for r in rows("done.tsv", 2)} | {(r[0], r[1]) for r in rows("rej.tsv", 2)}
+recheck = {tuple(r[:3]) for r in rows("recheck.tsv", 3)}
+done = {(r[0], r[1]) for r in rows("done.tsv", 2) if tuple(r[:3]) not in recheck}
+done.update((r[0], r[1]) for name in ("rej.tsv", "reviewed.tsv") for r in rows(name, 2))
 running = {r[0] for r in rows("running.txt", 1)}
 groups = {}
 for p, h, m in rows("open.txt", 3):
@@ -329,6 +378,11 @@ with open(os.path.join(bc, "pub", "done.tsv"), "w") as f:
         f.write(f"{a}\t{b}\t{t}\n")
 open(os.path.join(bc, "published.count"), "w").write("%d\n" % n)
 PY
+  # Each producer shares only its part of the verified file map. The next
+  # census already downloads this artifact for the verdicts and receipts.
+  if [[ -f "$BC/meta.tsv" && -f "$WS/tools/batch_routes.py" ]]; then
+    python3 -I "$WS/tools/batch_routes.py" publish "$BC/meta.tsv" "$BC/pub/routes.tsv" "$SHARD" "$SHARDS" || rm -f "$BC/pub/routes.tsv"
+  fi
   [ -n "${GITHUB_ENV:-}" ] && echo "BV_CHANGED=1" >> "$GITHUB_ENV"
   log "published $(wc -l < "$BC/pub/verdicts.jsonl") verdicts"
 }

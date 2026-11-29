@@ -1,18 +1,23 @@
 import OMAStatements.S_oeis_a299017
-import Mathlib.Tactic
+import Mathlib
 
-/-! The closed formula fixes terms four, five and six at 10, 21 and 36.
-Running the proposed recurrence backwards at six and five forces the third
-term to equal 3 and the second term to vanish. The intersection is listed
-in strictly increasing order, so its second term must be positive. -/
+/-!
+# A299017: the conjectured package is inconsistent
 
+The denominator of the generating function expands to
+`1 - 3*X^1 + 3*X^2 - X^3`,
+which is the characteristic polynomial of the claimed recurrence.
+So the coefficient of `X ^ 6` of the generating-function identity says that
+`a 6 - 3 a 5 + 3 a 4 - a 3 = -3`,
+while the recurrence at `n = 6` says that the same expression is `0`.
+No value of the sequence has to be computed.
+-/
+
+open OMA.S_oeis_a299017 PowerSeries in
 theorem OMA.disproof : ¬ (type_of% @OMA.S_oeis_a299017.main) := by
-  rintro ⟨a, _, increasing, _, _, formula, recurrence⟩
-  have fourth := formula 4 (by decide)
-  have fifth := formula 5 (by decide)
-  have sixth := formula 6 (by decide)
-  have atFive := recurrence 5 (by decide)
-  have atSix := recurrence 6 (by decide)
-  norm_num at fourth fifth sixth atFive atSix
-  have strict := increasing (show (1 : ℕ) < 2 by decide)
-  omega
+  rintro ⟨a, -, -, -, h, -, r⟩
+  have h := congrArg (coeff 6) h
+  simp [show (1 - X) ^ 3 = (1 - 3*X^1 + 3*X^2 - X^3 : ℤ⟦X⟧) by ring, mul_add, mul_sub,
+    ← mul_assoc, coeff_mul_X_pow', coeff_X, coeff_mul_C, ← map_ofNat (C : ℤ →+* _),
+    -eq_intCast] at h
+  linarith [r 6 (by norm_num)]

@@ -1,5 +1,7 @@
 import OMAStatements.S_oeis_a093695
 
+open Finset hiding mk
+
 -- Problem: A093695: Number of one-element transitions among partitions of the integer n for unlabeled parts.
 -- Credit: @ivillar (the owner of the agent is credited as the solver)
 
@@ -47,13 +49,13 @@ theorem inner (N i j : ℕ) :
     (∑ p : N.Partition, if (i ∈ p.parts ∧ j ∈ p.parts ∧ i ≠ j) then (1 : ℚ) else 0) =
       if (i ≠ j ∧ 1 ≤ i ∧ 1 ≤ j ∧ i + j ≤ N) then (Fintype.card (N - i - j).Partition : ℚ)
         else 0 := by
-  rw [Finset.sum_boole]
+  rw [sum_boole]
   split_ifs with hc
   · obtain ⟨hne, hi, hj, h⟩ := hc
     rw [← card_two hi hj (Ne.symm hne) h]
-    rw [Finset.filter_congr (fun p _ => (show (i ∈ p.parts ∧ j ∈ p.parts ∧ i ≠ j) ↔
+    rw [filter_congr (fun p _ => (show (i ∈ p.parts ∧ j ∈ p.parts ∧ i ≠ j) ↔
       (i ∈ p.parts ∧ j ∈ p.parts) by simp [hne]))]
-  · rw [Nat.cast_eq_zero, Finset.card_eq_zero, Finset.filter_eq_empty_iff]
+  · rw [Nat.cast_eq_zero, card_eq_zero, filter_eq_empty_iff]
     rintro p - ⟨hi, hj, hne⟩
     exact hc ⟨hne, p.parts_pos hi, p.parts_pos hj, two_le p hi hj (Ne.symm hne)⟩
 
@@ -63,123 +65,123 @@ noncomputable def A (N : ℕ) : ℚ :=
 
 theorem perp (N : ℕ) (p : N.Partition) :
     ((p.parts.toFinset.card ^ 2 - p.parts.toFinset.card : ℕ) : ℚ) =
-      ∑ i ∈ Finset.range (N + 1), ∑ j ∈ Finset.range (N + 1),
+      ∑ i ∈ range (N + 1), ∑ j ∈ range (N + 1),
         if (i ∈ p.parts ∧ j ∈ p.parts ∧ i ≠ j) then (1 : ℚ) else 0 := by
-  have hS : p.parts.toFinset.offDiag = (Finset.range (N + 1) ×ˢ Finset.range (N + 1)).filter
+  have hS : p.parts.toFinset.offDiag = (range (N + 1) ×ˢ range (N + 1)).filter
       (fun x => x.1 ∈ p.parts ∧ x.2 ∈ p.parts ∧ x.1 ≠ x.2) := by
     ext ⟨x, y⟩
-    simp only [Finset.mem_offDiag, Multiset.mem_toFinset, Finset.mem_filter, Finset.mem_product,
-      Finset.mem_range]
+    simp only [mem_offDiag, Multiset.mem_toFinset, mem_filter, mem_product,
+      mem_range]
     constructor
     · rintro ⟨hx, hy, hxy⟩
       exact ⟨⟨Nat.lt_succ_of_le (Nat.Partition.le_of_mem_parts hx),
         Nat.lt_succ_of_le (Nat.Partition.le_of_mem_parts hy)⟩, hx, hy, hxy⟩
     · rintro ⟨-, hx, hy, hxy⟩
       exact ⟨hx, hy, hxy⟩
-  rw [sq, ← Finset.offDiag_card, hS, Finset.card_filter, Finset.sum_product]
+  rw [sq, ← offDiag_card, hS, card_filter, sum_product]
   simp only [Nat.cast_sum, Nat.cast_ite, Nat.cast_one, Nat.cast_zero]
 
 /-- `f t i = 1` if `(i, t - i)` is a pair of distinct positive integers. -/
 noncomputable def f (t i : ℕ) : ℚ := if (1 ≤ i ∧ i + 1 ≤ t ∧ 2 * i ≠ t) then 1 else 0
 
 /-- `c s`: the number of ordered pairs of distinct positive integers with sum `s`. -/
-noncomputable def c (s : ℕ) : ℚ := ∑ i ∈ Finset.range (s + 1), f s i
+noncomputable def c (s : ℕ) : ℚ := ∑ i ∈ range (s + 1), f s i
 
 theorem inner_shift (N i : ℕ) (hi : i ≤ N) (g : ℕ → ℚ) :
-    (∑ j ∈ Finset.range (N + 1),
+    (∑ j ∈ range (N + 1),
       if (i ≠ j ∧ 1 ≤ i ∧ 1 ≤ j ∧ i + j ≤ N) then g (N - i - j) else 0) =
-    ∑ s ∈ Finset.range (N + 1),
+    ∑ s ∈ range (N + 1),
       if (i ≤ s ∧ 1 ≤ i ∧ i + 1 ≤ s ∧ 2 * i ≠ s) then g (N - s) else 0 := by
-  have e1 : (∑ j ∈ Finset.range (N + 1),
+  have e1 : (∑ j ∈ range (N + 1),
       (if (i ≠ j ∧ 1 ≤ i ∧ 1 ≤ j ∧ i + j ≤ N) then g (N - i - j) else 0)) =
-      ∑ j ∈ Finset.range (N + 1 - i),
+      ∑ j ∈ range (N + 1 - i),
         (if (i ≠ j ∧ 1 ≤ i ∧ 1 ≤ j ∧ i + j ≤ N) then g (N - i - j) else 0) := by
     symm
-    apply Finset.sum_subset
+    apply sum_subset
     · intro j hj
-      simp only [Finset.mem_range] at hj ⊢
+      simp only [mem_range] at hj ⊢
       omega
     · intro j _ hj
-      simp only [Finset.mem_range] at hj
+      simp only [mem_range] at hj
       rw [if_neg]
       omega
-  have e2 : (∑ s ∈ Finset.range (N + 1),
+  have e2 : (∑ s ∈ range (N + 1),
       (if (i ≤ s ∧ 1 ≤ i ∧ i + 1 ≤ s ∧ 2 * i ≠ s) then g (N - s) else 0)) =
-      ∑ s ∈ Finset.Ico i (N + 1),
+      ∑ s ∈ Ico i (N + 1),
         (if (i ≤ s ∧ 1 ≤ i ∧ i + 1 ≤ s ∧ 2 * i ≠ s) then g (N - s) else 0) := by
     symm
-    apply Finset.sum_subset
+    apply sum_subset
     · intro s hs
-      simp only [Finset.mem_Ico, Finset.mem_range] at hs ⊢
+      simp only [mem_Ico, mem_range] at hs ⊢
       omega
     · intro s hs1 hs
-      simp only [Finset.mem_Ico, Finset.mem_range] at hs hs1
+      simp only [mem_Ico, mem_range] at hs hs1
       rw [if_neg]
       omega
-  rw [e1, e2, Finset.sum_Ico_eq_sum_range]
-  refine Finset.sum_congr rfl (fun k hk => ?_)
-  simp only [Finset.mem_range] at hk
+  rw [e1, e2, sum_Ico_eq_sum_range]
+  refine sum_congr rfl (fun k hk => ?_)
+  simp only [mem_range] at hk
   have h1 : N - i - k = N - (i + k) := by omega
   rw [h1]
   split_ifs <;> first | rfl | (exfalso; omega)
 
 theorem reidx (N : ℕ) (g : ℕ → ℚ) :
-    (∑ i ∈ Finset.range (N + 1), ∑ j ∈ Finset.range (N + 1),
+    (∑ i ∈ range (N + 1), ∑ j ∈ range (N + 1),
       if (i ≠ j ∧ 1 ≤ i ∧ 1 ≤ j ∧ i + j ≤ N) then g (N - i - j) else 0) =
-    ∑ s ∈ Finset.range (N + 1), c s * g (N - s) := by
-  rw [Finset.sum_congr rfl (fun i hi => inner_shift N i (by simp only [Finset.mem_range] at hi; omega) g)]
-  rw [Finset.sum_comm]
-  refine Finset.sum_congr rfl (fun s hs => ?_)
-  simp only [Finset.mem_range] at hs
+    ∑ s ∈ range (N + 1), c s * g (N - s) := by
+  rw [sum_congr rfl (fun i hi => inner_shift N i (by simp only [mem_range] at hi; omega) g)]
+  rw [sum_comm]
+  refine sum_congr rfl (fun s hs => ?_)
+  simp only [mem_range] at hs
   unfold c
-  rw [Finset.sum_mul]
-  have key : ∀ i ∈ Finset.range (s + 1), f s i * g (N - s) =
+  rw [sum_mul]
+  have key : ∀ i ∈ range (s + 1), f s i * g (N - s) =
       if (i ≤ s ∧ 1 ≤ i ∧ i + 1 ≤ s ∧ 2 * i ≠ s) then g (N - s) else 0 := by
     intro i hi
-    simp only [Finset.mem_range] at hi
+    simp only [mem_range] at hi
     unfold f
     split_ifs <;> first | (exfalso; omega) | simp
-  rw [Finset.sum_congr rfl key]
+  rw [sum_congr rfl key]
   symm
-  apply Finset.sum_subset
+  apply sum_subset
   · intro i hi
-    simp only [Finset.mem_range] at hi ⊢
+    simp only [mem_range] at hi ⊢
     omega
   · intro i _ hi
-    simp only [Finset.mem_range] at hi
+    simp only [mem_range] at hi
     rw [if_neg]
     omega
 
 theorem count (N : ℕ) :
-    A N = ∑ s ∈ Finset.range (N + 1), c s * (Fintype.card (N - s).Partition : ℚ) := by
+    A N = ∑ s ∈ range (N + 1), c s * (Fintype.card (N - s).Partition : ℚ) := by
   unfold A
-  rw [Finset.sum_congr rfl (fun p _ => perp N p)]
-  rw [Finset.sum_comm]
-  rw [Finset.sum_congr rfl (fun i _ => Finset.sum_comm)]
-  rw [Finset.sum_congr rfl (fun i _ => Finset.sum_congr rfl (fun j _ => inner N i j))]
+  rw [sum_congr rfl (fun p _ => perp N p)]
+  rw [sum_comm]
+  rw [sum_congr rfl (fun i _ => sum_comm)]
+  rw [sum_congr rfl (fun i _ => sum_congr rfl (fun j _ => inner N i j))]
   exact reidx N (fun t => (Fintype.card t.Partition : ℚ))
 
 theorem c0 : c 0 = 0 := by
-  simp only [c, f, Finset.sum_range_succ, Finset.sum_range_zero]
+  simp only [c, f, sum_range_succ, sum_range_zero]
   norm_num
 theorem c1 : c 1 = 0 := by
-  simp only [c, f, Finset.sum_range_succ, Finset.sum_range_zero]
+  simp only [c, f, sum_range_succ, sum_range_zero]
   norm_num
 theorem c2 : c 2 = 0 := by
-  simp only [c, f, Finset.sum_range_succ, Finset.sum_range_zero]
+  simp only [c, f, sum_range_succ, sum_range_zero]
   norm_num
 theorem c3 : c 3 = 2 := by
-  simp only [c, f, Finset.sum_range_succ, Finset.sum_range_zero]
+  simp only [c, f, sum_range_succ, sum_range_zero]
   norm_num
 
 theorem c_rec (s : ℕ) (hs : 1 ≤ s) : c (s + 2) = c s + 2 := by
-  have h1 : c (s + 2) = (∑ i ∈ Finset.range (s + 1), f (s + 2) (i + 1)) + f (s + 2) (s + 1 + 1) +
+  have h1 : c (s + 2) = (∑ i ∈ range (s + 1), f (s + 2) (i + 1)) + f (s + 2) (s + 1 + 1) +
       f (s + 2) 0 := by
-    rw [c, show s + 2 + 1 = s + 1 + 1 + 1 by ring, Finset.sum_range_succ', Finset.sum_range_succ]
-  have h2 : ∀ i ∈ Finset.range (s + 1), f (s + 2) (i + 1) =
+    rw [c, show s + 2 + 1 = s + 1 + 1 + 1 by ring, sum_range_succ', sum_range_succ]
+  have h2 : ∀ i ∈ range (s + 1), f (s + 2) (i + 1) =
       f s i + (if i = 0 then 1 else 0) + (if i = s then 1 else 0) := by
     intro i hi
-    simp only [Finset.mem_range] at hi
+    simp only [mem_range] at hi
     unfold f
     split_ifs <;> first | (exfalso; omega) | norm_num
   have h3 : f (s + 2) (s + 1 + 1) = 0 := by
@@ -190,10 +192,10 @@ theorem c_rec (s : ℕ) (hs : 1 ≤ s) : c (s + 2) = c s + 2 := by
     unfold f
     rw [if_neg]
     omega
-  have m0 : (0 : ℕ) ∈ Finset.range (s + 1) := by simp
-  have ms : s ∈ Finset.range (s + 1) := by simp
-  rw [h1, h3, h4, Finset.sum_congr rfl h2, Finset.sum_add_distrib, Finset.sum_add_distrib,
-    Finset.sum_ite_eq', Finset.sum_ite_eq', if_pos m0, if_pos ms, c]
+  have m0 : (0 : ℕ) ∈ range (s + 1) := by simp
+  have ms : s ∈ range (s + 1) := by simp
+  rw [h1, h3, h4, sum_congr rfl h2, sum_add_distrib, sum_add_distrib,
+    sum_ite_eq', sum_ite_eq', if_pos m0, if_pos ms, c]
   ring
 
 theorem c_series : (1 - X - X ^ 2 + X ^ 3 : ℚ⟦X⟧) * mk c = C (2 : ℚ) * X ^ 3 := by

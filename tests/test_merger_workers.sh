@@ -21,6 +21,14 @@ review_worker_target "$NOW"
 for config in 'use 49' 'use 00' 'use 12 extra' 'other 12'; do
   echo "$config $expiry" > "$control"; review_worker_target "$NOW"; [[ "$TARGET_SLOTS" = 2 ]]
 done
+# The new ceiling is set by the running dispatcher. A helper loaded by an
+# older dispatcher still enforces its previous bound.
+MAX_TRIAL_SLOTS=56; MAXS=60
+for count in 55 56; do
+  echo "use $count $expiry" > "$control"; review_worker_target "$NOW"; [[ "$TARGET_SLOTS" = "$count" ]]
+done
+echo "use 57 $expiry" > "$control"; review_worker_target "$NOW"; [[ "$TARGET_SLOTS" = 2 ]]
+MAXS=12
 echo "use 40 $expiry" > "$control"
 review_worker_target "$NOW"; [[ "$TARGET_SLOTS" = 12 ]]
 review_worker_target "$expiry"; [[ "$TARGET_SLOTS" = 2 ]]
@@ -30,7 +38,7 @@ review_worker_target "$expiry"; [[ "$TARGET_SLOTS" = 2 ]]
 OMA_TOKEN_FILE=none
 gh() {
   [[ "${MOCK_DOWN:-0}" = 0 ]] || return 1
-  if [[ "${!#}" = .resources.core.limit ]]; then echo 15000; else echo "$rem_value $reset_value 9000 $reset_value"; fi
+  if [[ "${!#}" = .resources.core.limit ]]; then echo 15000; else echo "$rem_value $reset_value 9000 $reset_value 15000"; fi
 }
 nap() { :; }
 rem_value=13995; reset_value=$(( NOW + 3600 ))
@@ -44,6 +52,29 @@ MOCK_DOWN=1; sample 14000; [[ $(cat slots_cap) = 2 ]]; MOCK_DOWN=0
 sample 14994; [[ $(cat slots_cap) = 2 ]]
 rem_value=650; sample 850; [[ $(cat slots_cap) = 2 ]]
 rem_value=13995; sample 14000; [[ $(cat slots_cap) = 12 ]]
+(
+  # Cold-start sample from the live merger: background polling used most of
+  # the 252 calls/min even with just two workers. Compare with ordinary pacing.
+  SLOTS=32; MAXS=48
+  echo "use 48 $expiry" > "$control"
+  clock=$NOW
+  date() {
+    if [[ "${!#}" == +%s ]]; then echo "$clock"; else command date "$@"; fi
+  }
+  reset_value=$(( clock + 3000 )); rem_value=13347
+  for count in 2 0 unknown 31; do
+    echo "$count" > busy
+    sample 13410; [[ $(cat slots_cap) = 31 ]]
+  done
+  rm busy
+  sample 13410; [[ $(cat slots_cap) = 31 ]]
+  # With ample headroom a warming runner recovers to baseline; extending
+  # the grant requires a real observation of a fully occupied baseline.
+  echo 2 > busy; sample 13352; [[ $(cat slots_cap) = 32 ]]
+  echo 32 > busy; sample 13352; [[ $(cat slots_cap) = 48 ]]
+  rem_value=650; sample 713; [[ $(cat slots_cap) = 2 ]]
+)
+echo "use 40 $expiry" > "$control"; echo 2 > busy; sample 14000
 review_worker_target "$NOW"; RUNNING_REVIEWS=2
 echo "$(( NOW - 1 ))" > extra_slots_until
 if can_admit_review_slot 3; then exit 1; fi
@@ -60,6 +91,30 @@ FREE=5000; can_prepare_review_slot 3
 if can_prepare_review_slot 4; then exit 1; fi
 unset -f df
 
+# Alternate two observed windows. A first or stale observation cannot grant
+# extra slots, and a healthy window cannot lift a restriction in another one.
+(
+echo "use $expiry" > "$ROOT/base/.github/merger-budget-windows"
+echo token-generation > "$OMA_TOKEN_FILE"
+a=$(( NOW + 3500 )); b=$(( NOW + 3550 )); clock=$NOW
+date() {
+  if [[ "${!#}" == +%s ]]; then echo "$clock"; else command date "$@"; fi
+}
+observe() {
+  clock=$(( clock + 12 )); reset_value=$1; rem_value=$2; budget
+  [[ $(cat slots_cap) == "$3" ]]
+}
+observe "$a" 14000 2; observe "$b" 14000 2
+observe "$a" 13996 2; observe "$b" 13996 12; observe "$a" 13992 12
+observe "$b" 13100 2; observe "$a" 13988 2
+clock=$(( clock + 65 )); observe "$a" 13984 2
+MOCK_DOWN=1; observe "$a" 13980 2; MOCK_DOWN=0
+observe "$a" 13976 2; observe "$a" 13972 12
+mv "$OMA_TOKEN_FILE" old-generation; echo replacement > "$OMA_TOKEN_FILE"
+observe "$a" 13968 2
+rm "$ROOT/base/.github/merger-budget-windows" "$OMA_TOKEN_FILE"
+)
+rem_value=13995; sample 14000; [[ $(cat slots_cap) = 12 ]]
 # Run the actual dispatch loop with ordinary workers held open on a local signal.
 declare -A SPID=() SLOT_TICKET=() SLOT_HEADS=() SLOT_ROW=() SLOT_FAST=()
 ORDER_DIR="$ROOT/order"; mkdir -p "$ORDER_DIR"
@@ -70,18 +125,100 @@ for (( n=1; n<=25; n++ )); do
   printf -v row '%s\t%040d\t1\turl\t2026-01-01T00:00:00Z\tsuccess\tcheck-proof #%s\t' "$n" "$n" "$n"
   QL+=("$row")
 done
-sync_slot() { [[ ${SYNC_FAIL:-0} = 0 ]] && mkdir -p "$ROOT/base_$1"; }
+declare -A SYNCED=() SYNCED_AT=() SYNC_RETRY=() SYNC_PIDS=() SYNC_REVS=()
+TOOLS_REV=version-one; COLD_SYNC=""; MAXS=4
+sync_slot() {
+  [[ ${SYNC_FAIL:-0} = 0 ]] || return 1
+  while [[ -e "$ROOT/pause-copy" && ! -e "$ROOT/finish" ]]; do sleep .05; done
+  mkdir -p "$ROOT/base_$1"
+}
 verdict() { while [[ ! -e "$ROOT/finish" ]]; do sleep .05; done; }
 step() { NOW=$(date +%s); source ./admit.sh || return $?; }
 touch budget_low; step; [[ "$QI" = 0 ]]; rm budget_low
-SYNC_FAIL=1; step; [[ "$QI" = 0 && ! -e done/1.1 ]]; SYNC_FAIL=0
-step; [[ "$QI" = 3 && "$BUSY" = 3 ]]
-step; [[ "$QI" = 4 && "$BUSY" = 4 ]]
+SYNC_FAIL=1; step; finish_slot_sync wait
+[[ "$QI" = 0 && ! -e done/1.1 && ${SYNC_RETRY[1]} -gt "$NOW" ]]; SYNC_FAIL=0
+# Slot one is retrying. Slot two can prepare, then repeatedly serve eligible
+# rows while another checkout is blocked. A pending copy owns no queue row.
+step; finish_slot_sync wait
+touch pause-copy; step
+[[ "$QI" = 1 && -n ${SYNC_PIDS[3]:-} && ! -e done/2.1 ]]
+kill "${SPID[2]}"; wait "${SPID[2]}" || true
+step; [[ "$QI" = 2 && -n ${SYNC_PIDS[3]:-} && ! -e done/3.1 ]]
+# A trusted tools update during the delayed copy invalidates its result.
+TOOLS_REV=version-two; rm pause-copy; finish_slot_sync wait
+[[ ${SYNCED[3]} = version-one ]]
+SYNC_RETRY[1]=0
+for (( k=0; k<6; k++ )); do step; finish_slot_sync wait; done
+[[ "$QI" = 5 && "$BUSY" = 4 && ${SYNCED[3]} = version-two ]]
 # No admissions while high slots drain after an expiry, even if low slots are vacant.
 echo "use 40 $(( NOW - 1 ))" > "$control"
 kill "${SPID[1]}" "${SPID[2]}"
 wait "${SPID[1]}" || true; wait "${SPID[2]}" || true
-step; [[ "$QI" = 4 && "$BUSY" = 2 ]]
+step; [[ "$QI" = 5 && "$BUSY" = 2 ]]
 touch finish; wait
-step; [[ "$QI" = 6 ]]
+step; finish_slot_sync wait; step; [[ "$QI" -ge 6 ]]
 echo 'Timed worker capacity, disk limit, budget pause, expiry, and checkout retry passed.'
+
+# Two existing, idle destinations can copy at once under the timed trial.
+# Fresh checkouts stay serial. Expiry and low disk affect new copies only.
+(
+  ROOT="$ROOT/pairs"; mkdir -p "$ROOT/base/.github"
+  SYNC_PIDS=(); SYNC_REVS=(); SYNCED=(); SYNCED_AT=(); SYNC_RETRY=(); COLD_SYNC=""
+  NOW=$(date +%s); TOOLS_REV=first; SZ=100; SLOTS=4; NEW_CHECKOUT=0
+  policy="$ROOT/base/.github/merger-warm-checkouts"
+  echo "pair $(( NOW + 100 ))" > "$policy"
+  for slot in 1 2 3; do mkdir -p "$ROOT/base_$slot/.git"; touch "$ROOT/base_$slot/.git/HEAD"; done
+  sync_slot() { while [[ ! -e "$ROOT/go-$1" ]]; do sleep .05; done; [[ $1 != 2 ]]; }
+  df() { printf 'heading\nvolume 1 2 %s 4 /\n' "$FREE"; }
+  FREE=3172; ready_review_slot 1 || :; ready_review_slot 2 || :
+  [[ ${#SYNC_PIDS[@]} == 1 && -n ${SYNC_PIDS[1]:-} ]]
+  FREE=3400; NOW=$(( NOW + 1 )); ready_review_slot 4 || :
+  [[ ${#SYNC_PIDS[@]} == 1 ]]
+  ready_review_slot 2 || :; ready_review_slot 3 || :
+  [[ ${#SYNC_PIDS[@]} == 2 && -n ${SYNC_PIDS[2]:-} ]]
+  echo "pair $NOW" > "$policy"; TOOLS_REV=second; touch "$ROOT/go-1"
+  wait "${SYNC_PIDS[1]}"; finish_slot_sync
+  [[ ${SYNCED[1]} == first && -n ${SYNC_PIDS[2]:-} ]]
+  NOW=$(( NOW + 1 )); ready_review_slot 3 || :; [[ ${#SYNC_PIDS[@]} == 1 ]]
+  touch "$ROOT/go-2"; finish_slot_sync wait
+  [[ ${#SYNC_PIDS[@]} == 0 && ${SYNC_RETRY[2]} -gt $NOW && -z ${SYNCED[2]:-} ]]
+  echo "pair $(( NOW + 100 ))" > "$policy"; ready_review_slot 4 || :; ready_review_slot 3 || :
+  [[ $COLD_SYNC == 4 && ${#SYNC_PIDS[@]} == 1 ]]
+  touch "$ROOT/go-4"; finish_slot_sync wait; [[ -z $COLD_SYNC ]]
+)
+
+# A slot can read every pinned blob and materialize the selected submission.
+# Expiry or a failed conversion reconstructs the normal checkout, including
+# tracked files overwritten by a previous review.
+(
+  ROOT="$ROOT/copies"; mkdir -p "$ROOT/base"/{proofs,statements,reductions,tools,.github}
+  git -C "$ROOT/base" init -q
+  echo archived > "$ROOT/base/proofs/prior.lean"
+  echo trusted > "$ROOT/base/statements/existing.lean"
+  echo code > "$ROOT/base/tools/example"
+  git -C "$ROOT/base" add .
+  git -C "$ROOT/base" -c user.name=test -c user.email=test@example.org commit -qm fixture
+  echo 'use 1 4102444800' > "$ROOT/base/.github/merger-sparse-slots"
+  copy_review_checkout 2
+  [[ -f "$ROOT/base_2/proofs/prior.lean" ]]
+  if command -v rsync >/dev/null; then
+    copy_review_checkout 1
+    [[ ! -e "$ROOT/base_1/proofs/prior.lean" && -s "$ROOT/base_1/statements/existing.lean" ]]
+    [[ $(git -C "$ROOT/base_1" status --porcelain --untracked-files=no) == "" ]]
+    [[ $(git -C "$ROOT/base_1" write-tree) == "$(git -C "$ROOT/base" rev-parse 'HEAD^{tree}')" ]]
+    mkdir -p "$ROOT/base_1/proofs"
+    git -C "$ROOT/base_1" show HEAD:proofs/prior.lean > "$ROOT/base_1/proofs/prior.lean"
+    cmp "$ROOT/base_1/proofs/prior.lean" "$ROOT/base/proofs/prior.lean"
+    echo other > "$ROOT/base_1/proofs/stale.lean"
+    copy_review_checkout 1
+    [[ ! -e "$ROOT/base_1/proofs/stale.lean" && ! -e "$ROOT/base_1/proofs/prior.lean" ]]
+    git() { [[ " $* " != *" sparse-checkout set "* ]] && command git "$@"; }
+    copy_review_checkout 1
+    unset -f git
+    cmp "$ROOT/base_1/proofs/prior.lean" "$ROOT/base/proofs/prior.lean"
+    [[ $(git -C "$ROOT/base_1" config --bool core.sparseCheckout) != true ]]
+    echo 'use 1 1000000000' > "$ROOT/base/.github/merger-sparse-slots"
+    copy_review_checkout 1
+    [[ -f "$ROOT/base_1/proofs/prior.lean" ]]
+  fi
+)

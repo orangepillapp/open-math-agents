@@ -1,13 +1,15 @@
 import OMAStatements.S_oeis_a005309
 import Mathlib.Tactic
 
+open PowerSeries
+
 namespace OMA.P_oeis_a005309
 
 open OMA.S_oeis_a005309
 
 private lemma coeff_X_mul_eq (f : PowerSeries ℤ) (n : ℕ) :
-    PowerSeries.coeff n ((PowerSeries.X : PowerSeries ℤ) * f) =
-      if 1 ≤ n then PowerSeries.coeff (n - 1) f else 0 := by
+    coeff n ((PowerSeries.X : PowerSeries ℤ) * f) =
+      if 1 ≤ n then coeff (n - 1) f else 0 := by
   cases n with
   | zero => simp
   | succ m => simp
@@ -24,13 +26,13 @@ private lemma list_sum_range (f : ℕ → ℤ) (n : ℕ) :
   | succ m ih => simp [List.range_succ, Finset.sum_range_succ, ih]
 
 private lemma coeff_mulL_eq {f g : PowerSeries ℤ} {a b : List ℤ}
-    (hf : ∀ i < 8, PowerSeries.coeff i f = a.getD i 0)
-    (hg : ∀ i < 8, PowerSeries.coeff i g = b.getD i 0) :
-    ∀ i < 8, PowerSeries.coeff i (f * g) = (mulL a b).getD i 0 := by
+    (hf : ∀ i < 8, coeff i f = a.getD i 0)
+    (hg : ∀ i < 8, coeff i g = b.getD i 0) :
+    ∀ i < 8, coeff i (f * g) = (mulL a b).getD i 0 := by
   intro i hi
-  rw [PowerSeries.coeff_mul,
+  rw [coeff_mul,
     Finset.Nat.sum_antidiagonal_eq_sum_range_succ
-      (fun x y => PowerSeries.coeff x f * PowerSeries.coeff y g)]
+      (fun x y => coeff x f * coeff y g)]
   have hget : (mulL a b).getD i 0 =
       ((List.range (i + 1)).map fun j => a.getD j 0 * b.getD (i - j) 0).sum := by
     simp [mulL, List.getD_eq_getElem?_getD, hi]
@@ -39,35 +41,35 @@ private lemma coeff_mulL_eq {f g : PowerSeries ℤ} {a b : List ℤ}
   rw [Finset.mem_range] at hj
   rw [hf j (by omega), hg (i - j) (by omega)]
 
-private lemma coeff_f2 : ∀ i < 8, PowerSeries.coeff i (fermionicFactor 2) =
+private lemma coeff_f2 : ∀ i < 8, coeff i (fermionicFactor 2) =
     ([1, 0, 2, 0, 2, 0, 2, 0] : List ℤ).getD i 0 := by
   intro i hi; interval_cases i <;> simp [fermionicFactor]
 
-private lemma coeff_f3 : ∀ i < 8, PowerSeries.coeff i (fermionicFactor 3) =
+private lemma coeff_f3 : ∀ i < 8, coeff i (fermionicFactor 3) =
     ([1, 0, 0, 2, 0, 0, 2, 0] : List ℤ).getD i 0 := by
   intro i hi; interval_cases i <;> simp [fermionicFactor]
 
-private lemma coeff_f4 : ∀ i < 8, PowerSeries.coeff i (fermionicFactor 4) =
+private lemma coeff_f4 : ∀ i < 8, coeff i (fermionicFactor 4) =
     ([1, 0, 0, 0, 2, 0, 0, 0] : List ℤ).getD i 0 := by
   intro i hi; interval_cases i <;> simp [fermionicFactor]
 
-private lemma coeff_f5 : ∀ i < 8, PowerSeries.coeff i (fermionicFactor 5) =
+private lemma coeff_f5 : ∀ i < 8, coeff i (fermionicFactor 5) =
     ([1, 0, 0, 0, 0, 2, 0, 0] : List ℤ).getD i 0 := by
   intro i hi; interval_cases i <;> simp [fermionicFactor]
 
-private lemma coeff_f6 : ∀ i < 8, PowerSeries.coeff i (fermionicFactor 6) =
+private lemma coeff_f6 : ∀ i < 8, coeff i (fermionicFactor 6) =
     ([1, 0, 0, 0, 0, 0, 2, 0] : List ℤ).getD i 0 := by
   intro i hi; interval_cases i <;> simp [fermionicFactor]
 
-private lemma coeff_f7 : ∀ i < 8, PowerSeries.coeff i (fermionicFactor 7) =
+private lemma coeff_f7 : ∀ i < 8, coeff i (fermionicFactor 7) =
     ([1, 0, 0, 0, 0, 0, 0, 2] : List ℤ).getD i 0 := by
   intro i hi; interval_cases i <;> simp [fermionicFactor]
 
 private lemma coeff_step {f g : PowerSeries ℤ} {a b c : List ℤ}
-    (hf : ∀ i < 8, PowerSeries.coeff i f = a.getD i 0)
-    (hg : ∀ i < 8, PowerSeries.coeff i g = b.getD i 0)
+    (hf : ∀ i < 8, coeff i f = a.getD i 0)
+    (hg : ∀ i < 8, coeff i g = b.getD i 0)
     (hcalc : mulL a b = c) :
-    ∀ i < 8, PowerSeries.coeff i (f * g) = c.getD i 0 := by
+    ∀ i < 8, coeff i (f * g) = c.getD i 0 := by
   intro i hi
   rw [coeff_mulL_eq hf hg i hi, hcalc]
 
@@ -111,7 +113,7 @@ private lemma A005309_7_eq_60 : A005309 7 = 60 := by
 
 private theorem prove_disproof : ¬ type_of% @OMA.S_oeis_a005309.main := by
   intro hEq
-  set A : PowerSeries ℤ := PowerSeries.mk A005309
+  set A : PowerSeries ℤ := mk A005309
   have hstep : ∀ n : ℕ,
       -A005309 n + 2 * (if 1 ≤ n then A005309 (n - 1) else 0) =
       -(if n = 0 then 1 else 0) + 2 * (if n = 1 then 1 else 0) - 2 * (if n = 2 then 1 else 0) := by
@@ -124,12 +126,12 @@ private theorem prove_disproof : ¬ type_of% @OMA.S_oeis_a005309.main := by
         ring
       rw [← hR]
       exact hEq
-    have hc := congrArg (PowerSeries.coeff n) hId
+    have hc := congrArg (coeff n) hId
     rw [add_mul, neg_mul, one_mul, mul_assoc,
       map_add, map_neg, map_sub, map_add, map_neg,
-      PowerSeries.coeff_C_mul, PowerSeries.coeff_C_mul, PowerSeries.coeff_C_mul,
-      coeff_X_mul_eq, PowerSeries.coeff_one, PowerSeries.coeff_X, PowerSeries.coeff_X_pow] at hc
-    simp only [A, PowerSeries.coeff_mk] at hc
+      coeff_C_mul, coeff_C_mul, coeff_C_mul,
+      coeff_X_mul_eq, coeff_one, coeff_X, coeff_X_pow] at hc
+    simp only [A, coeff_mk] at hc
     exact hc
   have h0 : A005309 0 = 1 := by
     have h := hstep 0; norm_num at h; linarith

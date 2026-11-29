@@ -7,7 +7,7 @@ import OMAStatements.S_oeis_a000695
 theorem OMA.disproof : ¬ (type_of% @OMA.S_oeis_a000695.main) := by
   intro h
   have h4 := h 3 (by norm_num) 4
-  have f2 : (2 : ℕ).factorization 2 = 1 := Nat.Prime.factorization_self Nat.prime_two
+  have f2 := Nat.Prime.factorization_self Nat.prime_two
   have f4 : (4 : ℕ).factorization 2 = 2 := by
     rw [show (4 : ℕ) = 2 ^ 2 by norm_num, Nat.Prime.factorization_pow Nat.prime_two]
     simp
