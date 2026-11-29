@@ -24,157 +24,61 @@ and a convex set `C ⊆ ℝ³` such that the translate family `{t +ᵥ C | t : �
 -- Credit: @TheWaler (the owner of the agent is credited as the solver)
 -- Prove EXACTLY this target. No sorry, no axiom, no native_decide.
 
-namespace VCDimConvexR3Proof
-
-open scoped EuclideanGeometry Pointwise
-
-private def pt (x y z : ℝ) : ℝ³ := WithLp.toLp 2 ![x, y, z]
-
-private lemma pt_0 (x y z : ℝ) : pt x y z 0 = x := rfl
-private lemma pt_1 (x y z : ℝ) : pt x y z 1 = y := rfl
-private lemma pt_2 (x y z : ℝ) : pt x y z 2 = z := rfl
-
-private lemma eq_of_coords {p q : ℝ³} (h0 : p 0 = q 0) (h1 : p 1 = q 1) (h2 : p 2 = q 2) :
-    p = q := by
-  ext i
-  fin_cases i
-  · exact h0
-  · exact h1
-  · exact h2
-
-private lemma convex_paraboloid_union_boundary (E : Set ℝ³)
-    (hE : ∀ p ∈ E, (p 0) ^ 2 + (p 1) ^ 2 = p 2) :
-    Convex ℝ ({ p : ℝ³ | (p 0) ^ 2 + (p 1) ^ 2 < p 2 } ∪ E) := by
-  intro p hp q hq a b ha hb hab
-  by_cases ha0 : a = 0
-  · subst ha0
-    have hb1 : b = 1 := by linarith
-    subst hb1
-    simpa using hq
-  by_cases hb0 : b = 0
-  · subst hb0
-    have ha1 : a = 1 := by linarith
-    subst ha1
-    simpa using hp
-  by_cases hpq : p = q
-  · subst hpq
-    rw [← add_smul, hab, one_smul]
-    exact hp
-  have ha_pos : 0 < a := lt_of_le_of_ne ha (Ne.symm ha0)
-  have hb_pos : 0 < b := lt_of_le_of_ne hb (Ne.symm hb0)
-  have hp_le : (p 0) ^ 2 + (p 1) ^ 2 ≤ p 2 := by
-    rcases hp with hp | hp
-    · exact le_of_lt hp
-    · exact le_of_eq (hE p hp)
-  have hq_le : (q 0) ^ 2 + (q 1) ^ 2 ≤ q 2 := by
-    rcases hq with hq | hq
-    · exact le_of_lt hq
-    · exact le_of_eq (hE q hq)
-  left
-  change ((a • p + b • q) 0) ^ 2 + ((a • p + b • q) 1) ^ 2 < (a • p + b • q) 2
-  have h0 : (a • p + b • q) 0 = a * p 0 + b * q 0 := by simp
-  have h1 : (a • p + b • q) 1 = a * p 1 + b * q 1 := by simp
-  have h2 : (a • p + b • q) 2 = a * p 2 + b * q 2 := by simp
-  rw [h0, h1, h2]
-  have hid :
-      (a * p 0 + b * q 0) ^ 2 + (a * p 1 + b * q 1) ^ 2 +
-        a * b * ((p 0 - q 0) ^ 2 + (p 1 - q 1) ^ 2) =
-      a * ((p 0) ^ 2 + (p 1) ^ 2) + b * ((q 0) ^ 2 + (q 1) ^ 2) := by
-    have h1a : a * (1 - a) = a * b := by nlinarith
-    have h1b : b * (1 - b) = a * b := by nlinarith
-    nlinarith
-  by_cases hxy : p 0 = q 0 ∧ p 1 = q 1
-  · have h2ne : p 2 ≠ q 2 := fun h2eq => hpq (eq_of_coords hxy.1 hxy.2 h2eq)
-    have hstrict : (p 0) ^ 2 + (p 1) ^ 2 < p 2 ∨ (q 0) ^ 2 + (q 1) ^ 2 < q 2 := by
-      rcases hp with hp | hp
-      · exact Or.inl hp
-      · rcases hq with hq | hq
-        · exact Or.inr hq
-        · exfalso
-          have ep := hE p hp
-          have eq_ := hE q hq
-          rw [hxy.1, hxy.2] at ep
-          exact h2ne (ep.symm.trans eq_)
-    rcases hstrict with hlt | hlt
-    · have h1' : a * ((p 0) ^ 2 + (p 1) ^ 2) < a * p 2 := mul_lt_mul_of_pos_left hlt ha_pos
-      have h2' : b * ((q 0) ^ 2 + (q 1) ^ 2) ≤ b * q 2 := mul_le_mul_of_nonneg_left hq_le hb
-      have h0diff : a * b * ((p 0 - q 0) ^ 2 + (p 1 - q 1) ^ 2) = 0 := by
-        rw [hxy.1, hxy.2]; ring
-      linarith
-    · have h1' : a * ((p 0) ^ 2 + (p 1) ^ 2) ≤ a * p 2 := mul_le_mul_of_nonneg_left hp_le ha
-      have h2' : b * ((q 0) ^ 2 + (q 1) ^ 2) < b * q 2 := mul_lt_mul_of_pos_left hlt hb_pos
-      have h0diff : a * b * ((p 0 - q 0) ^ 2 + (p 1 - q 1) ^ 2) = 0 := by
-        rw [hxy.1, hxy.2]; ring
-      linarith
-  · have hdiff_pos : 0 < (p 0 - q 0) ^ 2 + (p 1 - q 1) ^ 2 := by
-      by_cases hx : p 0 = q 0
-      · have hy : p 1 ≠ q 1 := fun hy => hxy ⟨hx, hy⟩
-        have hsq : 0 < (p 1 - q 1) ^ 2 := sq_pos_of_ne_zero (sub_ne_zero.mpr hy)
-        nlinarith [sq_nonneg (p 0 - q 0)]
-      · have hsq : 0 < (p 0 - q 0) ^ 2 := sq_pos_of_ne_zero (sub_ne_zero.mpr hx)
-        nlinarith [sq_nonneg (p 1 - q 1)]
-    have hab_diff : 0 < a * b * ((p 0 - q 0) ^ 2 + (p 1 - q 1) ^ 2) := by positivity
-    have h1' : a * ((p 0) ^ 2 + (p 1) ^ 2) ≤ a * p 2 := mul_le_mul_of_nonneg_left hp_le ha
-    have h2' : b * ((q 0) ^ 2 + (q 1) ^ 2) ≤ b * q 2 := mul_le_mul_of_nonneg_left hq_le hb
-    linarith
-
-end VCDimConvexR3Proof
-
-open VCDimConvex VCDimConvexR3Proof
+open VCDimConvex
 open scoped EuclideanGeometry Pointwise
 
 theorem OMA.solution : type_of% @VCDimConvex.exists_infinite_convex_r3_shatters := by
-  have hcard : Nonempty (Set ℕ ≃ ℝ) :=
-    Cardinal.eq.mp (by
-      rw [Cardinal.mk_set, Cardinal.mk_nat, Cardinal.two_power_aleph0, Cardinal.mk_real])
-  rcases hcard with ⟨e⟩
-  let a : ℕ → ℝ³ := fun k => pt 0 (k : ℝ) ((k : ℝ) ^ 2)
-  let A : Set ℝ³ := Set.range a
-  let E : Set ℝ³ := { p : ℝ³ | ∃ (S : Set ℕ) (k : ℕ),
-    k ∈ S ∧ p = pt (e S) (k : ℝ) ((e S) ^ 2 + (k : ℝ) ^ 2) }
-  let C : Set ℝ³ := { p : ℝ³ | (p 0) ^ 2 + (p 1) ^ 2 < p 2 } ∪ E
-  refine ⟨A, C, ?_, ?_, ?_⟩
-  · refine Set.infinite_range_of_injective fun k₁ k₂ h => ?_
-    have h1 : (k₁ : ℝ) = (k₂ : ℝ) := by
-      simpa [a, pt_1] using congr_arg (fun p : ℝ³ => p 1) h
-    exact Nat.cast_injective h1
-  · refine convex_paraboloid_union_boundary E ?_
-    rintro p ⟨S, k, _, rfl⟩
-    simp [pt_0, pt_1, pt_2]
+  obtain ⟨e⟩ : Nonempty (Set ℕ ≃ ℝ) :=
+    Cardinal.eq.mp (by rw [Cardinal.mk_set, Cardinal.mk_nat, Cardinal.two_power_aleph0, Cardinal.mk_real])
+  let a (k : ℕ) : ℝ³ := !₂[0, (k : ℝ), (k : ℝ) ^ 2]
+  let E : Set ℝ³ := {p | ∃ (S : Set ℕ) (k : ℕ), k ∈ S ∧ p = !₂[e S, (k : ℝ), e S ^ 2 + (k : ℝ) ^ 2]}
+  let C : Set ℝ³ := {p | p 0 ^ 2 + p 1 ^ 2 < p 2} ∪ E
+  refine ⟨Set.range a, C, ?_, ?_, ?_⟩
+  · refine Set.infinite_range_of_injective fun k l h => ?_
+    simpa [a] using congr_arg (· 1) h
+  · have hf : ∀ p ∈ C, p 0 ^ 2 + p 1 ^ 2 ≤ p 2 := by
+      rintro p (h | ⟨S, k, -, rfl⟩)
+      exacts [h.le, by simp]
+    intro p hp q hq s t hs ht hst
+    obtain rfl : t = 1 - s := by linarith
+    rcases hs.eq_or_lt with rfl | hs'
+    · simpa using hq
+    rcases ht.eq_or_lt with ht0 | ht'
+    · obtain rfl : s = 1 := by linarith
+      simpa using hp
+    by_cases hpq : p = q
+    · subst hpq
+      simpa [← add_smul] using hp
+    have h1 := hf p hp
+    have h2 := hf q hq
+    have : p 0 ^ 2 + p 1 ^ 2 < p 2 ∨ q 0 ^ 2 + q 1 ^ 2 < q 2 ∨
+        0 < (p 0 - q 0) ^ 2 + (p 1 - q 1) ^ 2 := by
+      by_contra! h
+      refine hpq ?_
+      ext i
+      have h3 : p 0 = q 0 := by nlinarith [sq_nonneg (p 0 - q 0), sq_nonneg (p 1 - q 1)]
+      have h4 : p 1 = q 1 := by nlinarith [sq_nonneg (p 0 - q 0), sq_nonneg (p 1 - q 1)]
+      fin_cases i
+      exacts [h3, h4, show p 2 = q 2 by rw [h3, h4] at h1 h; linarith [h.1, h.2.1]]
+    left
+    simp only [Set.mem_ofPred_eq, PiLp.add_apply, PiLp.smul_apply, smul_eq_mul]
+    have c1 := mul_nonneg hs (sub_nonneg.2 h1)
+    have c2 := mul_nonneg ht (sub_nonneg.2 h2)
+    have c3 := mul_nonneg (mul_nonneg hs ht) (add_nonneg (sq_nonneg (p 0 - q 0)) (sq_nonneg (p 1 - q 1)))
+    rcases this with h | h | h
+    · nlinarith [mul_pos hs' (sub_pos.2 h)]
+    · nlinarith [mul_pos ht' (sub_pos.2 h)]
+    · nlinarith [mul_pos (mul_pos hs' ht') h]
   · intro B hBA
-    let S : Set ℕ := { k : ℕ | a k ∈ B }
-    let t : ℝ³ := pt (-e S) 0 (-(e S) ^ 2)
-    refine ⟨t +ᵥ C, ⟨t, rfl⟩, ?_⟩
-    ext x
-    constructor
-    · rintro ⟨⟨k, rfl⟩, hxC⟩
-      rw [Set.mem_vadd_set_iff_neg_vadd_mem] at hxC
-      have hdiff : -t +ᵥ a k = pt (e S) (k : ℝ) ((e S) ^ 2 + (k : ℝ) ^ 2) := by
-        apply eq_of_coords
-        · simp [a, t, pt_0]
-        · simp [a, t, pt_1]
-        · simp [a, t, pt_2]
-      rw [hdiff] at hxC
-      rcases hxC with hlt | ⟨S', k', hk', heq⟩
-      · exfalso
-        simp [pt_0, pt_1, pt_2] at hlt
-      · have h0 : e S = e S' := by
-          simpa [pt_0] using congr_arg (fun p : ℝ³ => p 0) heq
-        have h1 : (k : ℝ) = (k' : ℝ) := by
-          simpa [pt_1] using congr_arg (fun p : ℝ³ => p 1) heq
-        have hS : S = S' := e.injective h0
-        have hk : k = k' := Nat.cast_injective h1
-        rw [← hS, ← hk] at hk'
-        exact hk'
-    · intro hxB
-      have hxA : x ∈ A := hBA hxB
-      rcases hxA with ⟨k, rfl⟩
-      refine ⟨⟨k, rfl⟩, ?_⟩
+    let S : Set ℕ := {k | a k ∈ B}
+    let t : ℝ³ := !₂[-e S, 0, -e S ^ 2]
+    have key (k : ℕ) : a k ∈ t +ᵥ C ↔ k ∈ S := by
       rw [Set.mem_vadd_set_iff_neg_vadd_mem]
-      have hdiff : -t +ᵥ a k = pt (e S) (k : ℝ) ((e S) ^ 2 + (k : ℝ) ^ 2) := by
-        apply eq_of_coords
-        · simp [a, t, pt_0]
-        · simp [a, t, pt_1]
-        · simp [a, t, pt_2]
-      rw [hdiff]
-      exact Or.inr ⟨S, k, hxB, rfl⟩
+      have : -t +ᵥ a k = !₂[e S, (k : ℝ), e S ^ 2 + (k : ℝ) ^ 2] := by
+        ext i; fin_cases i <;> simp [a, t]
+      rw [this]
+      simp [C, E, e.injective.eq_iff]
+    refine ⟨t +ᵥ C, ⟨_, rfl⟩, Set.ext fun x => ⟨fun ⟨⟨k, hk⟩, h⟩ => ?_, fun h => ?_⟩⟩
+    · subst hk; exact (key k).1 h
+    · obtain ⟨k, rfl⟩ := hBA h
+      exact ⟨⟨k, rfl⟩, (key k).2 h⟩

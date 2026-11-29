@@ -1,0 +1,5 @@
+{
+ "about": "Statement reviews decided by a community vote (tools/review_vote.py). Read together with content/open_review.json, which takes precedence.",
+ "flagged": {},
+ "known": {}
+}
