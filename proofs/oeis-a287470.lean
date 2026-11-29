@@ -71,7 +71,7 @@ theorem a_even_nat (s : ℕ) : a (2 * s) + 2 ^ s = 2 ^ (2 * s + 1) := by
   rw [hsplit, ← Finset.mul_sum, Finset.sum_range_reflect (fun i => 2 ^ i) (s + 1)]
   have g := geom2 (s + 1)
   calc 2 ^ s * (∑ j ∈ Finset.range (s + 1), 2 ^ j) + 2 ^ s
-      = 2 ^ s * ((∑ j ∈ Finset.range (s + 1), 2 ^ j) + 1) := by ring
+      = 2 ^ s * ((∑ j ∈ Finset.range (s + 1), 2 ^ j) + 1) := by grind
     _ = 2 ^ s * 2 ^ (s + 1) := by rw [g]
     _ = 2 ^ (2 * s + 1) := by rw [← pow_add]; congr 1; ring
 
@@ -79,7 +79,7 @@ theorem a_even_nat (s : ℕ) : a (2 * s) + 2 ^ s = 2 ^ (2 * s + 1) := by
 theorem a_even (n : ℕ) (h : n % 2 = 0) : (a n : ℤ) = 2 ^ (n + 1) - 2 ^ (n / 2) := by
   obtain ⟨s, rfl⟩ : ∃ s, n = 2 * s := ⟨n / 2, by omega⟩
   have e := a_even_nat s
-  have e' : ((a (2 * s) + 2 ^ s : ℕ) : ℤ) = ((2 ^ (2 * s + 1) : ℕ) : ℤ) := by rw [e]
+  have e' : ((a (2 * s) + 2 ^ s : ℕ) : ℤ) = ((2 ^ (2 * s + 1) : ℕ) : ℤ) := by omega
   push_cast at e'
   rw [show 2 * s / 2 = s by omega]
   linarith
@@ -96,7 +96,7 @@ theorem recurrence (n : ℕ) (hn : 3 < n) :
     rw [show (k + 4) / 2 = k / 2 + 2 by omega] at c4
     rw [show (k + 2) / 2 = k / 2 + 1 by omega] at c2
     rw [c4, c2, c0]
-    simp only [pow_add, pow_succ]
+    simp only [pow_succ]
     ring
   · rw [a_odd (k + 4) (by omega), a_odd (k + 2) (by omega), a_odd k hk]
     norm_num
@@ -116,7 +116,7 @@ theorem gf : mk (fun n => (a n : ℤ)) * ((1 - 2 * X) * (1 + 2 * X) * (1 - 2 * X
   have v2 : (a 2 : ℤ) = 6 := by rw [a_even 2 rfl]; norm_num
   rcases Nat.lt_or_ge n 4 with h | h
   · interval_cases n
-    · simp only [v0]; norm_num
+    · omega
     · simp only [a_odd 1 rfl]; norm_num
     · simp only [v0, v2]; norm_num
     · simp only [a_odd 1 rfl, a_odd 3 rfl]; norm_num
@@ -125,16 +125,8 @@ theorem gf : mk (fun n => (a n : ℤ)) * ((1 - 2 * X) * (1 + 2 * X) * (1 - 2 * X
       if_false]
     linear_combination r
 
-/-- Barker's four conjectures. -/
-theorem conjecture :
-    mk (fun n => (a n : ℤ)) * ((1 - 2 * X) * (1 + 2 * X) * (1 - 2 * X ^ 2)) =
-      (1 : PowerSeries ℤ) ∧
-    (∀ n : ℕ, n % 2 = 0 → (a n : ℤ) = 2 ^ (n + 1) - 2 ^ (n / 2)) ∧
-    (∀ n : ℕ, n % 2 = 1 → a n = 0) ∧
-    (∀ n : ℕ, 3 < n → (a n : ℤ) = 6 * a (n - 2) - 8 * a (n - 4)) :=
-  ⟨gf, a_even, a_odd, recurrence⟩
-
 end OMA.S_oeis_a287470
 
+open OMA.S_oeis_a287470 PowerSeries in
 theorem OMA.solution : type_of% @OMA.S_oeis_a287470.main :=
-  OMA.S_oeis_a287470.conjecture
+  ⟨gf, a_even, a_odd, recurrence⟩

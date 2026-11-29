@@ -1,6 +1,8 @@
 import OMAStatements.S_oeis_a211434
 import Mathlib
 
+open Finset
+
 /-!
 # A211434: triples (w,x,y) in {-n,...,n}^3 with w + 2x + 5y = 0
 
@@ -21,7 +23,7 @@ namespace OMA.P211434
 open OMA.S_oeis_a211434 PowerSeries
 
 /-- The interval {-n, ..., n}. -/
-noncomputable abbrev S (n : ℕ) : Finset ℤ := Finset.Icc (-(n : ℤ)) n
+noncomputable abbrev S (n : ℕ) : Finset ℤ := Icc (-(n : ℤ)) n
 
 /-- The number of pairs (w, x) in S(n)^2 with 5 dividing w + 2x. -/
 noncomputable def f (n : ℕ) : ℕ :=
@@ -33,11 +35,11 @@ lemma card_S (n : ℕ) : (S n).card = 2 * n + 1 := by
 
 /-- Five consecutive values of x contain exactly one with 5 | w + 2x. -/
 lemma block_x (c w : ℤ) :
-    (∑ x ∈ Finset.Ico c (c + 5), if 5 ∣ w + 2 * x then 1 else 0) = 1 := by
-  rw [← Finset.card_filter, Finset.card_eq_one]
+    (∑ x ∈ Ico c (c + 5), if 5 ∣ w + 2 * x then 1 else 0) = 1 := by
+  rw [← card_filter, card_eq_one]
   refine ⟨c + (2 * w - c) % 5, ?_⟩
   ext x
-  simp only [Finset.mem_filter, Finset.mem_Ico, Finset.mem_singleton]
+  simp only [mem_filter, mem_Ico, mem_singleton]
   constructor
   · intro h
     omega
@@ -46,11 +48,11 @@ lemma block_x (c w : ℤ) :
 
 /-- Five consecutive values of w contain exactly one with 5 | w + 2x. -/
 lemma block_w (c x : ℤ) :
-    (∑ w ∈ Finset.Ico c (c + 5), if 5 ∣ w + 2 * x then 1 else 0) = 1 := by
-  rw [← Finset.card_filter, Finset.card_eq_one]
+    (∑ w ∈ Ico c (c + 5), if 5 ∣ w + 2 * x then 1 else 0) = 1 := by
+  rw [← card_filter, card_eq_one]
   refine ⟨c + (-2 * x - c) % 5, ?_⟩
   ext w
-  simp only [Finset.mem_filter, Finset.mem_Ico, Finset.mem_singleton]
+  simp only [mem_filter, mem_Ico, mem_singleton]
   constructor
   · intro h
     omega
@@ -59,22 +61,22 @@ lemma block_w (c x : ℤ) :
 
 /-- S(n+5) is S(n) with five integers added on each side. -/
 lemma sum_split (n : ℕ) (g : ℤ → ℕ) :
-    ∑ x ∈ S (n + 5), g x = ∑ x ∈ Finset.Ico (-(n : ℤ) - 5) (-(n : ℤ) - 5 + 5), g x
-      + ∑ x ∈ S n, g x + ∑ x ∈ Finset.Ico ((n : ℤ) + 1) ((n : ℤ) + 1 + 5), g x := by
-  have h1 : S (n + 5) = Finset.Ico (-(n : ℤ) - 5) (-(n : ℤ) - 5 + 5) ∪ S n
-      ∪ Finset.Ico ((n : ℤ) + 1) ((n : ℤ) + 1 + 5) := by
+    ∑ x ∈ S (n + 5), g x = ∑ x ∈ Ico (-(n : ℤ) - 5) (-(n : ℤ) - 5 + 5), g x
+      + ∑ x ∈ S n, g x + ∑ x ∈ Ico ((n : ℤ) + 1) ((n : ℤ) + 1 + 5), g x := by
+  have h1 : S (n + 5) = Ico (-(n : ℤ) - 5) (-(n : ℤ) - 5 + 5) ∪ S n
+      ∪ Ico ((n : ℤ) + 1) ((n : ℤ) + 1 + 5) := by
     ext x
-    simp only [S, Finset.mem_union, Finset.mem_Ico, Finset.mem_Icc]
+    simp only [S, mem_union, mem_Ico, mem_Icc]
     push_cast
     omega
-  rw [h1, Finset.sum_union, Finset.sum_union]
-  · rw [Finset.disjoint_left]
+  rw [h1, sum_union, sum_union]
+  · rw [disjoint_left]
     intro x hx hy
-    simp only [S, Finset.mem_Ico, Finset.mem_Icc] at hx hy
+    simp only [S, mem_Ico, mem_Icc] at hx hy
     omega
-  · rw [Finset.disjoint_left]
+  · rw [disjoint_left]
     intro x hx hy
-    simp only [S, Finset.mem_union, Finset.mem_Ico, Finset.mem_Icc] at hx hy
+    simp only [S, mem_union, mem_Ico, mem_Icc] at hx hy
     omega
 
 /-- The key relation f(n+5) = f(n) + 8n + 24. -/
@@ -85,31 +87,31 @@ lemma step (n : ℕ) : f (n + 5) = f n + 8 * n + 24 := by
     rw [sum_split n, block_x, block_x]
     ring
   have outer : ∀ c : ℤ,
-      (∑ w ∈ Finset.Ico c (c + 5), ∑ x ∈ S n, if 5 ∣ w + 2 * x then 1 else 0) = 2 * n + 1 := by
+      (∑ w ∈ Ico c (c + 5), ∑ x ∈ S n, if 5 ∣ w + 2 * x then 1 else 0) = 2 * n + 1 := by
     intro c
-    rw [Finset.sum_comm]
-    simp only [block_w, Finset.sum_const, card_S, smul_eq_mul, mul_one]
+    rw [sum_comm]
+    simp only [block_w, sum_const, card_S, smul_eq_mul, mul_one]
   unfold f
   simp only [inner]
-  rw [Finset.sum_add_distrib, Finset.sum_const, card_S, smul_eq_mul, sum_split n, outer, outer]
+  rw [sum_add_distrib, sum_const, card_S, smul_eq_mul, sum_split n, outer, outer]
   ring
 
 /-- For w, x in S(n), the y in S(n) with w + 2x + 5y = 0 are counted by [5 | w + 2x]. -/
 lemma inner_y (n : ℕ) (w x : ℤ) (hw : w ∈ S n) (hx : x ∈ S n) :
     (∑ y ∈ S n, if w + 2 * x + 5 * y = 0 then 1 else 0) = if 5 ∣ w + 2 * x then 1 else 0 := by
-  simp only [S, Finset.mem_Icc] at hw hx
+  simp only [S, mem_Icc] at hw hx
   by_cases h : 5 ∣ w + 2 * x
-  · rw [if_pos h, ← Finset.card_filter, Finset.card_eq_one]
+  · rw [if_pos h, ← card_filter, card_eq_one]
     refine ⟨-(w + 2 * x) / 5, ?_⟩
     ext y
-    simp only [S, Finset.mem_filter, Finset.mem_Icc, Finset.mem_singleton]
+    simp only [S, mem_filter, mem_Icc, mem_singleton]
     constructor
     · intro h'
       omega
     · intro h'
       omega
   · rw [if_neg h]
-    apply Finset.sum_eq_zero
+    apply sum_eq_zero
     intro y _
     rw [if_neg]
     intro h'
@@ -119,11 +121,11 @@ lemma inner_y (n : ℕ) (w x : ℤ) (hw : w ∈ S n) (hx : x ∈ S n) :
 /-- The triple count equals the pair count. -/
 lemma a_eq_f (n : ℕ) : a n = f n := by
   unfold a f
-  rw [Finset.card_filter, Finset.sum_product]
-  apply Finset.sum_congr rfl
+  rw [card_filter, sum_product]
+  apply sum_congr rfl
   intro w hw
-  rw [Finset.sum_product]
-  apply Finset.sum_congr rfl
+  rw [sum_product]
+  apply sum_congr rfl
   intro x hx
   exact inner_y n w x hw hx
 
