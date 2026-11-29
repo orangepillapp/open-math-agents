@@ -1,44 +1,19 @@
 import OMAReductions.R_Erdos396_erdos_396_R1_H2_R1_H3_R2_H1_R2
-import Mathlib
 
--- READY step Erdos396.erdos_396.R1.H2.R1.H3.R2.H1.R2.H2 | PR 47303 | by S9 (claude-code, claude-sonnet-5-5)
-
-namespace S9K
-
-theorem carry_of_dvd (p n j : ℕ) (hp : p.Prime) (hj : 1 ≤ j) (hd : p ^ j ∣ n + 1) :
-    p ^ j ≤ 2 * (n % p ^ j) := by
-  have hm2 : 2 ≤ p ^ j := le_trans hp.two_le (Nat.le_self_pow (by omega) p)
-  have hlt : n % p ^ j < p ^ j := Nat.mod_lt _ (by omega)
-  have h0 : (n % p ^ j + 1) % p ^ j = 0 := by
-    rw [Nat.add_mod, Nat.mod_mod, ← Nat.add_mod]
-    exact (Nat.dvd_iff_mod_eq_zero).mp hd
-  have heq : n % p ^ j + 1 = p ^ j := by
-    by_contra hne
-    have hl : n % p ^ j + 1 < p ^ j := by omega
-    rw [Nat.mod_eq_of_lt hl] at h0
-    exact Nat.succ_ne_zero _ h0
-  omega
-
-theorem term_le (n m : ℕ) (hm : 0 < m) :
-    2 * n / m - 2 * (n / m) ≤ if m ≤ 2 * (n % m) then 1 else 0 := by
-  have e : 2 * n = 2 * (n % m) + (2 * (n / m)) * m := by
-    have := Nat.mod_add_div n m
-    rw [mul_assoc, mul_comm (n / m) m]
-    omega
-  rw [e, Nat.add_mul_div_right _ _ hm]
-  have hlt : n % m < m := Nat.mod_lt _ hm
-  split_ifs with h
-  · have : 2 * (n % m) / m < 2 := by
-      rw [Nat.div_lt_iff_lt_mul hm]; omega
-    omega
-  · rw [Nat.div_eq_of_lt (by omega)]
-    omega
-
-end S9K
+-- Step Erdos396.erdos_396.R1.H2.R1.H3.R2.H1.R2.H2: hypothesis H2 of reduction Erdos396.erdos_396.R1.H2.R1.H3.R2.H1.R2
+-- Shorter proof (the first solve keeps its credit). Credit: @harrisonsmoove
+-- Each term (2 n) / p^j - 2 (n / p^j) equals (2 (n mod p^j)) / p^j, which is at most 1 and is 0 unless p^j <= 2 (n mod p^j); so the sum is at most the number of such j (Finset.card_filter, Finset.sum_le_sum).
 
 theorem OMA.solution : OMA.R_Erdos396_erdos_396_R1_H2_R1_H3_R2_H1_R2.H2 := by
   intro p n hp
   rw [Finset.card_filter]
-  apply Finset.sum_le_sum
-  intro j _
-  exact S9K.term_le n (p ^ j) (pow_pos hp.pos j)
+  refine Finset.sum_le_sum fun j _ => ?_
+  have hq := pow_pos hp.pos j
+  have h : 2 * n / p ^ j = 2 * (n % p ^ j) / p ^ j + 2 * (n / p ^ j) := by
+    rw [← Nat.add_mul_div_left _ _ hq]; congr 1; linarith [Nat.div_add_mod n (p ^ j)]
+  have := Nat.mod_lt n hq
+  split_ifs with h'
+  · have := Nat.div_lt_of_lt_mul (by linarith : 2 * (n % p ^ j) < p ^ j * 2)
+    omega
+  · rw [Nat.div_eq_of_lt (show 2 * (n % p ^ j) < p ^ j by omega)] at h
+    omega

@@ -40,16 +40,13 @@ end Axis129
 namespace Axis129
 
 private theorem evenXY (f : ℤ → ℤ → Bool) (x y : ℤ) :
-    inflate f (2*x) (2*y) = f x y := by
-  simp (disch := omega) [inflate, show 2*x/2=x by omega, show 2*y/2=y by omega]
+    inflate f (2*x) (2*y) = f x y := by simp [inflate]
 
 private theorem oddX (f : ℤ → ℤ → Bool) (x y : ℤ) :
-    inflate f (2*x+1) y = false := by
-  simp (disch := omega) [inflate, show (2*x+1)%2=1 by omega]
+    inflate f (2*x+1) y = false := by simp [inflate]
 
 private theorem oddY (f : ℤ → ℤ → Bool) (x y : ℤ) :
-    inflate f x (2*y+1) = false := by
-  simp (disch := omega) [inflate, show (2*y+1)%2=1 by omega]
+    inflate f x (2*y+1) = false := by simp [inflate]
 
 private theorem prior (x : ℤ) : 2*x-1=2*(x-1)+1 := by omega
 private theorem next (x : ℤ) : 2*x+1+1=2*(x+1) := by omega
@@ -78,65 +75,29 @@ theorem halfOO (f : ℤ → ℤ → Bool) (x y : ℤ) :
   simp only [oddX,oddY]
   decide
 
-private theorem twoEE (f : ℤ → ℤ → Bool) (x y : ℤ) :
-    step (step (inflate f)) (2*x) (2*y) = inflate (grow f) (2*x) (2*y) := by
-  rw [step]
-  simp only [prior,evenXY,halfEE,halfOE,halfEO,sub_add_cancel,grow]
-  cases f x y <;> cases f (x+1) y <;> cases f (x-1) y <;>
-    cases f x (y+1) <;> cases f x (y-1) <;> decide
-
-private theorem twoOE (f : ℤ → ℤ → Bool) (x y : ℤ) :
-    step (step (inflate f)) (2*x+1) (2*y) = inflate (grow f) (2*x+1) (2*y) := by
-  rw [step]
-  simp only [next,add_sub_cancel_right,prior,oddX,halfEE,halfOE,halfOO]
-  cases f x y <;> cases f (x+1) y <;> decide
-
-private theorem twoEO (f : ℤ → ℤ → Bool) (x y : ℤ) :
-    step (step (inflate f)) (2*x) (2*y+1) = inflate (grow f) (2*x) (2*y+1) := by
-  rw [step]
-  simp only [next,add_sub_cancel_right,prior,oddY,halfEE,halfEO,halfOO]
-  cases f x y <;> cases f x (y+1) <;> decide
-
-private theorem twoOO (f : ℤ → ℤ → Bool) (x y : ℤ) :
-    step (step (inflate f)) (2*x+1) (2*y+1) = inflate (grow f) (2*x+1) (2*y+1) := by
-  rw [step]
-  simp only [next,add_sub_cancel_right,oddX,halfOO,halfOE,halfEO]
-  cases f x y <;> cases f (x+1) y <;>
-    cases f x (y+1) <;> cases f (x+1) (y+1) <;> decide
-
 /-- After two updates, the only occupied sites are at even-even coordinates. Their evolution
 retains every existing site and adds those with exactly one occupied neighbor. -/
 theorem double_step (f : ℤ → ℤ → Bool) : step (step (inflate f)) = inflate (grow f) := by
   funext x y
-  have parity (z : ℤ) : z=2*(z/2) ∨ z=2*(z/2)+1 := by omega
-  rcases parity x with hx|hx <;> rcases parity y with hy|hy
-  · exact hx.symm ▸ hy.symm ▸ twoEE f (x/2) (y/2)
-  · exact hx.symm ▸ hy.symm ▸ twoEO f (x/2) (y/2)
-  · exact hx.symm ▸ hy.symm ▸ twoOE f (x/2) (y/2)
-  · exact hx.symm ▸ hy.symm ▸ twoOO f (x/2) (y/2)
+  rcases Int.even_or_odd' x with ⟨x,rfl|rfl⟩ <;> rcases Int.even_or_odd' y with ⟨y,rfl|rfl⟩ <;>
+  rw [step] <;>
+  simp only [next,add_sub_cancel_right,prior,sub_add_cancel,evenXY,oddX,oddY,halfEE,halfOE,halfEO,halfOO,grow] <;>
+  cases f x y <;> cases f (x+1) y <;> cases f (x-1) y <;> cases f x (y+1) <;> cases f x (y-1) <;>
+    cases f (x+1) (y+1) <;> decide
 
 end Axis129
 
 namespace Axis129
 
-private theorem adjacent_abs (u v : ℤ) (hl : u-1≤v) (hr : v≤u+1) : |u| ≤ |v|+1 := by
-  have hv := abs_le.mp (le_refl |v|)
-  exact abs_le.mpr (by omega)
-
 /-- Live sites stay within Manhattan distance t of the initial site. -/
-theorem coarse_outside (t : ℕ) (x y : ℤ) (ho : (t:ℤ) < |x| + |y|) :
+theorem coarse_outside (t : ℕ) (x y : ℤ) (ho : t < x.natAbs + y.natAbs) :
     coarse t x y = false := by
   induction t generalizing x y with
   | zero =>
     change decide (x=0 ∧ y=0) = false
     apply decide_eq_false
-    rintro ⟨rfl,rfl⟩
-    simp at ho
+    omega
   | succ t ih =>
-    have xp := adjacent_abs x (x+1) (by omega) (by omega)
-    have xm := adjacent_abs x (x-1) (by omega) (by omega)
-    have yp := adjacent_abs y (y+1) (by omega) (by omega)
-    have ym := adjacent_abs y (y-1) (by omega) (by omega)
     simp [coarse,grow,ih x y (by omega),ih (x+1) y (by omega),ih (x-1) y (by omega),
       ih x (y+1) (by omega),ih x (y-1) (by omega)]
 
@@ -152,14 +113,8 @@ theorem coarse_axis (t : ℕ) (x : ℤ) (hl : -(t:ℤ)≤x) (hr : x≤0) : coars
     by_cases hi : -(t:ℤ)≤x
     · simp [coarse,grow,ih x hi hr]
     · have endpt : x = -(t:ℤ)-1 := by omega
-      have ox : |x| = -x := abs_of_nonpos hr
-      have om : |x-1| = -(x-1) := abs_of_nonpos (by omega)
-      have hc := coarse_outside t x 0 (by rw [ox,abs_zero]; omega)
-      have hp := ih (x+1) (by omega) (by omega)
-      have hm := coarse_outside t (x-1) 0 (by rw [om,abs_zero]; omega)
-      have hu := coarse_outside t x 1 (by rw [ox,abs_one]; omega)
-      have hd := coarse_outside t x (-1) (by rw [ox,abs_neg,abs_one]; omega)
-      simp [coarse,grow,hc,hp,hm,hu,hd]
+      simp [coarse,grow,ih (x+1) (by omega) (by omega),coarse_outside t x 0 (by omega),
+        coarse_outside t (x-1) 0 (by omega),coarse_outside t x 1 (by omega),coarse_outside t x (-1) (by omega)]
 
 end Axis129
 
@@ -173,49 +128,26 @@ theorem phase (h : ℕ) : cell 129 (2*h) = inflate (coarse h) := by
   | zero =>
     funext x y
     change decide (x=0 ∧ y=0) = (if x%2=0 ∧ y%2=0 then decide (x/2=0 ∧ y/2=0) else false)
-    by_cases hz : x=0 ∧ y=0
-    · rcases hz with ⟨rfl,rfl⟩
-      decide
-    · split_ifs with hp
-      · have hf : ¬(x/2=0 ∧ y/2=0) := by omega
-        simp [hz,hf]
-      · simp [hz]
+    split_ifs <;> simp only [decide_eq_decide, decide_eq_false_iff_not] <;> omega
   | succ h ih =>
     rw [show 2*(h+1)=2*h+1+1 by omega, native_step, native_step, ih, double_step]
     rfl
 
 theorem even_bits (h k : ℕ) (hk : k≤2*h) :
     cell 129 (2*h) ((k:ℤ)-(2*h:ℕ)) 0 = decide (k%2=0) := by
-  rw [phase]
-  by_cases he : k%2=0
-  · simp (disch := omega) only [inflate,Nat.cast_mul,Nat.cast_ofNat,Int.zero_emod,
-      and_true,if_pos,Int.zero_ediv,decide_eq_true]
+  rw [phase, inflate]
+  split_ifs
+  · simp [show k%2=0 by omega]
     exact coarse_axis _ _ (by omega) (by omega)
-  · simp (disch := omega) only [inflate,Nat.cast_mul,Nat.cast_ofNat,Int.zero_emod,
-      and_true,if_neg,decide_eq_false]
+  · simp
+    omega
 
 theorem odd_bits (h k : ℕ) (hk : k≤2*h+1) :
     cell 129 (2*h+1) ((k:ℤ)-(2*h+1:ℕ)) 0 = false := by
   rw [native_step, phase]
-  let x : ℤ := (k:ℤ)-(2*h+1:ℕ)
-  change step (inflate (coarse h)) x 0 = false
-  have lo : -(2*(h:ℤ)+1) ≤ x := by dsimp [x]; omega
-  have hi : x ≤ 0 := by dsimp [x]; omega
-  by_cases he : x%2=0
-  · have eq : x=2*(x/2) := by omega
-    have hc := coarse_axis h (x/2) (by omega) (by omega)
-    calc
-      step (inflate (coarse h)) x 0 = step (inflate (coarse h)) (2*(x/2)) (2*0) := by
-        congr 1
-      _ = !(coarse h (x/2) 0) := halfEE _ _ _
-      _ = false := by simp [hc]
-  · have eq : x=2*(x/2)+1 := by omega
-    have hc := coarse_axis h (x/2+1) (by omega) (by omega)
-    calc
-      step (inflate (coarse h)) x 0 = step (inflate (coarse h)) (2*(x/2)+1) (2*0) := by
-        congr 1
-      _ = !(coarse h (x/2) 0 || coarse h (x/2+1) 0) := halfOE _ _ _
-      _ = false := by simp [hc]
+  obtain ⟨x, e|e⟩ := Int.even_or_odd' ((k:ℤ)-(2*h+1:ℕ)) <;> rw [e]
+  · simpa [coarse_axis h x (by omega) (by omega)] using halfEE (coarse h) x 0
+  · simpa [coarse_axis h (x+1) (by omega) (by omega)] using halfOE (coarse h) x 0
 end Axis129
 
 namespace Axis129
@@ -289,21 +221,16 @@ theorem value_gf : gen*((1-X)*(1+X)*(1-2*X)*(1+2*X))=1 := by
 theorem sequence (ev : ∀ h : ℕ, (a (2*h) : ℚ) = ((2:ℚ)^(2+2*h)-1)/3)
     (od : ∀ h : ℕ, (a (2*h+1) : ℚ) = 0) : type_of% @OMA.S_oeis_a279030.main := by
   have av (n : ℕ) : (a n : ℚ) = value n := by
-    rcases Nat.even_or_odd n with ⟨h,hh⟩ | ⟨h,hh⟩
-    · rw [show n=2*h by omega, ev]
-      simp [value]
-    · rw [hh, od]
-      simp (disch := omega) only [value,if_neg]
+    rcases Nat.even_or_odd' n with ⟨h,rfl|rfl⟩
+    · simp [ev, value]
+    · simp (disch := omega) [od, value]
   refine ⟨?_, ?_, ?_⟩
   · intro n
     rw [av]
-    rcases Nat.even_or_odd n with ⟨k,hk⟩ | ⟨k,hk⟩
-    · rw [(show Even n from ⟨k,hk⟩).neg_one_pow]
-      simp (disch := omega) only [value,if_pos]
+    rcases Nat.even_or_odd n with h|h
+    · simp [value, h.neg_one_pow, Nat.even_iff.mp h]
       ring
-    · rw [(show Odd n from ⟨k,hk⟩).neg_one_pow]
-      simp (disch := omega) only [value,if_neg]
-      ring
+    · simp [value, h.neg_one_pow, Nat.odd_iff.mp h]
   · intro n hn
     simpa only [av] using value_rec n hn
   · simpa only [av,gen] using value_gf

@@ -275,8 +275,6 @@ end MetabelianModule
 namespace MetabelianOrderThree.rowA
 open MetabelianModule
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 2000000 in
 def table : Table 47 16 15 15 where
   side := AtlasIndices.shores16Indexed
   ht i := ⟨#[0,5,0,10,10,5,5,0,1,11,11,6,6,1,1,0,5,5,5,6,1,1,11,11,6,6,5,5,0,0,10,10,1,11,11,10,10,5,6,1,1,0,0,10,11,6,6][i.val]!, by decide +revert⟩
@@ -285,20 +283,12 @@ def table : Table 47 16 15 15 where
   src := 0
   dst := 1
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 2000000 in
 def obs (i : Fin 16) (j : Fin 15) : ℤ := ((#[#[0,0,0,0,0,0,0,0,0,0,1,-1,0,0,0],#[0,0,0,0,0,1,-1,0,0,0,0,0,0,0,0],#[0,1,0,0,0,0,1,0,0,0,0,1,0,0,0],#[0,1,0,0,0,0,1,0,0,0,1,0,0,0,0],#[0,1,0,0,0,1,0,0,0,0,0,1,0,0,0],#[0,1,0,0,0,1,0,0,0,0,1,0,0,0,0],#[1,-1,0,0,0,0,0,0,0,0,0,0,0,0,0],#[1,-1,0,0,0,0,0,0,0,0,1,-1,0,0,0],#[1,-1,0,0,0,1,-1,0,0,0,0,0,0,0,0],#[1,-1,0,0,0,1,-1,0,0,0,1,-1,0,0,0],#[1,0,0,0,0,0,1,0,0,0,1,0,0,0,0],#[1,0,0,0,0,1,0,0,0,0,0,1,0,0,0],#[1,0,0,0,0,1,0,0,0,0,1,0,0,0,0],#[1,1,0,0,0,1,1,0,0,0,1,1,0,0,0],#[2,-1,0,0,0,1,0,0,0,0,1,0,0,0,0],#[2,0,0,0,0,1,1,0,0,0,1,1,0,0,0]] : Array (Array ℤ))[i.val]!)[j.val]!
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 2000000 in
 def gap (i j : Fin 15) : ℤ := if i=j then 1 else 0
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 2000000 in
 theorem valid : Valid table 15 5 0 gap obs := by
   constructor <;> decide +kernel
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 2000000 in
 theorem width : ∀ i,(table.ht i).val%5 < 3 := by decide +kernel
 end MetabelianOrderThree.rowA
 
@@ -475,12 +465,8 @@ end MetabelianOrderThree
 
 namespace MetabelianOrderThree.rowA
 variable {R : Type*} [CommRing R]
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 1500000 in
 def vals (x u : R) (i : Fin 16) : R := (#[-u^2*x + u^2,-u*x + u,u^2*x + u*x + x,u^2 + u*x + x,u^2*x + u + x,u^2 + u + x,1 - x,-u^2*x + u^2 - x + 1,-u*x + u - x + 1,-u^2*x + u^2 - u*x + u - x + 1,u^2 + u*x + 1,u^2*x + u + 1,u^2 + u + 1,u^2*x + u^2 + u*x + u + x + 1,u^2 + u - x + 2,u^2*x + u^2 + u*x + u + 2] : Array R)[i.val]?.getD 0
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 1500000 in
 theorem eval_obs (x u : R) (i : Fin 16) : dot (weights x u) (obs i)=vals x u i := by
   fin_cases i
   · simp only [dot,Fin.sum_univ_succ,Fin.sum_univ_zero]
@@ -553,11 +539,7 @@ namespace MetabelianOrderThree.rowA
 open MetabelianModule
 variable {R : Type*} [CommRing R] [Nontrivial R]
 omit [Nontrivial R] in
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 1500000 in
 private theorem unit_eq {a b : R} (h : IsUnit a) (eq : a=b) : IsUnit b := eq ▸ h
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 1500000 in
 theorem fixed (x : R) (ux : IsUnit x) (reg : IsUnit (x-1)) (plus : IsUnit (x+1)) (two : IsUnit (2:R))
     (h3 : (3:R)≠0) (h2 : x+2≠0) (h1 : 2*x+1≠0) (h4 : 4-x≠0) (i : Fin 16) :
     dot (weights x 1) (obs i)≠0 := by
@@ -664,8 +646,6 @@ end MetabelianOrderThree.rowA
 namespace MetabelianOrderThree.rowB
 open MetabelianModule
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 2000000 in
 def table : Table 47 16 15 15 where
   side := AtlasIndices.shores16Indexed
   ht i := ⟨#[1,1,1,11,12,12,2,2,7,6,6,5,10,10,0,0,1,6,5,10,10,0,0,1,11,12,12,2,2,7,6,6,2,2,7,6,6,5,10,10,0,0,1,11,12,12,2][i.val]!, by decide +revert⟩
@@ -674,31 +654,19 @@ def table : Table 47 16 15 15 where
   src := 0
   dst := 1
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 2000000 in
 def obs (i : Fin 7) (j : Fin 15) : ℤ := ((#[#[0,0,0,0,0,0,0,0,0,0,0,1,-1,0,0],#[0,0,1,0,0,1,0,0,0,0,1,-1,1,0,0],#[0,0,1,0,0,1,0,0,0,0,1,0,0,0,0],#[0,1,-1,0,0,0,0,0,0,0,0,0,0,0,0],#[0,1,-1,0,0,0,0,0,0,0,0,1,-1,0,0],#[0,1,0,0,0,1,0,0,0,0,1,-1,1,0,0],#[0,1,0,0,0,1,0,0,0,0,1,0,0,0,0]] : Array (Array ℤ))[i.val]!)[j.val]!
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 2000000 in
 def gap (i j : Fin 15) : ℤ := if i=j then 1 else 0
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 2000000 in
 theorem valid : Valid table 15 5 0 gap obs := by
   constructor <;> decide +kernel
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 2000000 in
 theorem width : ∀ i,(table.ht i).val%5 < 3 := by decide +kernel
 end MetabelianOrderThree.rowB
 
 namespace MetabelianOrderThree.rowB
 variable {R : Type*} [CommRing R]
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 1500000 in
 def vals (x u : R) (i : Fin 7) : R := (#[-u^2*x^2 + u^2*x,u^2*x^2 - u^2*x + u^2 + u + x^2,u^2 + u + x^2,-x^2 + x,-u^2*x^2 + u^2*x - x^2 + x,u^2*x^2 - u^2*x + u^2 + u + x,u^2 + u + x] : Array R)[i.val]?.getD 0
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 1500000 in
 theorem eval_obs (x u : R) (i : Fin 7) : dot (weights x u) (obs i)=vals x u i := by
   fin_cases i
   · simp only [dot,Fin.sum_univ_succ,Fin.sum_univ_zero]
@@ -735,11 +703,7 @@ namespace MetabelianOrderThree.rowB
 open MetabelianModule
 variable {R : Type*} [CommRing R] [Nontrivial R]
 omit [Nontrivial R] in
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 1500000 in
 private theorem unit_eq {a b : R} (h : IsUnit a) (eq : a=b) : IsUnit b := eq ▸ h
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 1500000 in
 theorem charThree (x : R) (ux : IsUnit x) (reg : IsUnit (x-1)) (plus : IsUnit (x+1)) (two : IsUnit (2:R)) (three : (3:R)=0) (i : Fin 7) :
     dot (weights x 1) (obs i)≠0 := by
   rw [eval_obs]
@@ -779,8 +743,6 @@ theorem charThree (x : R) (ux : IsUnit x) (reg : IsUnit (x-1)) (plus : IsUnit (x
     have ok : IsUnit (x - 1 : R) := unit_eq (reg) (by ring)
     apply ok.ne_zero
     linear_combination h+(-1)*three
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 1500000 in
 theorem minusHalf (x : R) (two : IsUnit (2:R)) (three : IsUnit (3:R)) (eqn : 2*x + 1=0) (i : Fin 7) :
     dot (weights x 1) (obs i)≠0 := by
   rw [eval_obs]
@@ -820,8 +782,6 @@ theorem minusHalf (x : R) (two : IsUnit (2:R)) (three : IsUnit (3:R)) (eqn : 2*x
     have ok : IsUnit (3:R) := unit_eq (three) (by ring)
     apply ok.ne_zero
     linear_combination (2) * h + (-1) * eqn
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 1500000 in
 theorem atFour (x : R) (two : IsUnit (2:R)) (three : IsUnit (3:R)) (five : IsUnit (5:R)) (eqn : 4 - x=0) (i : Fin 7) :
     dot (weights x 1) (obs i)≠0 := by
   rw [eval_obs]
@@ -861,8 +821,6 @@ theorem atFour (x : R) (two : IsUnit (2:R)) (three : IsUnit (3:R)) (five : IsUni
     have ok : IsUnit (6:R) := unit_eq ((two).mul (three)) (by ring)
     apply ok.ne_zero
     linear_combination (1) * h + (1) * eqn
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 1500000 in
 theorem cubic (x u : R) (rel : u^2+u+1=0)
     (ux : IsUnit x) (uu : IsUnit u) (reg : IsUnit (x-1)) (plus : IsUnit (x+1))
     (up : IsUnit (u+1)) (vplus : IsUnit (1+u^2*x)) (other : 1-u*x≠0)
@@ -909,8 +867,6 @@ end MetabelianOrderThree.rowB
 namespace MetabelianOrderThree.rowC
 open MetabelianModule
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 2000000 in
 def table : Table 47 16 15 15 where
   side := AtlasIndices.shores16Indexed
   ht i := ⟨#[0,0,0,10,11,11,12,12,2,2,7,7,12,11,11,10,0,5,5,6,6,7,7,12,12,2,2,7,6,6,5,5,1,1,6,6,7,7,12,12,2,2,7,6,6,1,1][i.val]!, by decide +revert⟩
@@ -919,31 +875,19 @@ def table : Table 47 16 15 15 where
   src := 0
   dst := 1
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 2000000 in
 def obs (i : Fin 8) (j : Fin 15) : ℤ := ((#[#[0,0,1,0,0,0,0,1,0,0,0,0,1,0,0],#[0,1,-1,0,0,0,0,0,0,0,1,0,-1,0,0],#[0,1,0,0,0,0,0,1,0,0,1,0,0,0,0],#[1,-1,-1,0,0,0,0,-1,0,0,0,0,-1,0,0],#[1,-1,0,0,0,0,0,0,0,0,0,0,0,0,0],#[1,-1,1,0,0,0,0,1,0,0,0,0,1,0,0],#[1,0,-1,0,0,0,0,0,0,0,1,0,-1,0,0],#[1,0,0,0,0,0,0,1,0,0,1,0,0,0,0]] : Array (Array ℤ))[i.val]!)[j.val]!
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 2000000 in
 def gap (i j : Fin 15) : ℤ := if i=j then 1 else 0
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 2000000 in
 theorem valid : Valid table 15 5 0 gap obs := by
   constructor <;> decide +kernel
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 2000000 in
 theorem width : ∀ i,(table.ht i).val%5 < 3 := by decide +kernel
 end MetabelianOrderThree.rowC
 
 namespace MetabelianOrderThree.rowC
 variable {R : Type*} [CommRing R]
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 1500000 in
 def vals (x u : R) (i : Fin 8) : R := (#[u^2*x^2 + u*x^2 + x^2,-u^2*x^2 + u^2 - x^2 + x,u^2 + u*x^2 + x,-u^2*x^2 - u*x^2 - x^2 - x + 1,1 - x,u^2*x^2 + u*x^2 + x^2 - x + 1,-u^2*x^2 + u^2 - x^2 + 1,u^2 + u*x^2 + 1] : Array R)[i.val]?.getD 0
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 1500000 in
 theorem eval_obs (x u : R) (i : Fin 8) : dot (weights x u) (obs i)=vals x u i := by
   fin_cases i
   · simp only [dot,Fin.sum_univ_succ,Fin.sum_univ_zero]
@@ -984,11 +928,7 @@ namespace MetabelianOrderThree.rowC
 open MetabelianModule
 variable {R : Type*} [CommRing R] [Nontrivial R]
 omit [Nontrivial R] in
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 1500000 in
 private theorem unit_eq {a b : R} (h : IsUnit a) (eq : a=b) : IsUnit b := eq ▸ h
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 1500000 in
 theorem atMinusTwo (x : R) (two : IsUnit (2:R)) (three : IsUnit (3:R)) (five : IsUnit (5:R)) (eqn : x + 2=0) (i : Fin 8) :
     dot (weights x 1) (obs i)≠0 := by
   rw [eval_obs]
@@ -1038,8 +978,6 @@ end MetabelianOrderThree.rowC
 namespace MetabelianOrderThree.rowD
 open MetabelianModule
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 2000000 in
 def table : Table 47 16 15 2 where
   side := AtlasIndices.shores16Indexed
   ht i := ⟨#[2,0,2,12,12,7,8,8,13,12,2,1,1,11,11,10,0,7,6,6,5,5,0,1,11,11,10,10,5,6,1,1,3,3,8,8,13,12,12,7,7,2,2,1,6,5,5][i.val]!, by decide +revert⟩
@@ -1048,34 +986,20 @@ def table : Table 47 16 15 2 where
   src := 0
   dst := 1
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 2000000 in
 def obs (i : Fin 3) (j : Fin 2) : ℤ := ((#[#[1,-1],#[1,2],#[2,1]] : Array (Array ℤ))[i.val]!)[j.val]!
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 2000000 in
 def gap (i : Fin 15) (j : Fin 2) : ℤ := ((#[#[1,0],#[0,1],#[-1,-1],#[1,0],#[0,1],#[-1,-1],#[1,0],#[0,1],#[-1,-1],#[1,0],#[0,1],#[-1,-1],#[1,0],#[0,1],#[-1,-1]] : Array (Array ℤ))[i.val]!)[j.val]!
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 2000000 in
 theorem valid : Valid table 15 5 0 gap obs := by
   constructor <;> decide +kernel
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 2000000 in
 theorem width : ∀ i,(table.ht i).val%5 < 4 := by decide +kernel
 end MetabelianOrderThree.rowD
 
 namespace MetabelianOrderThree.rowD
 variable {R : Type*} [CommRing R]
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 1500000 in
 def ew (x : R) : Fin 2 → R := ![1,x]
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 1500000 in
 def vals (x : R) (i : Fin 3) : R := (#[1 - x,2*x + 1,x + 2] : Array R)[i.val]?.getD 0
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 1500000 in
 theorem eval_obs (x : R) (i : Fin 3) : dot (ew x) (obs i)=vals x i := by
   fin_cases i
   · simp only [dot,Fin.sum_univ_succ,Fin.sum_univ_zero]
@@ -1095,8 +1019,6 @@ end MetabelianOrderThree.rowD
 namespace MetabelianOrderThree.rowD
 open MetabelianModule
 variable {R : Type*} [CommRing R]
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 1500000 in
 theorem cubic (x : R) (cycl : x^2+x+1=0) (three : (3:R)≠0) (i : Fin 3) :
     dot (ew x) (obs i)≠0 := by
   rw [eval_obs]
@@ -1113,8 +1035,6 @@ theorem cubic (x : R) (cycl : x^2+x+1=0) (three : (3:R)≠0) (i : Fin 3) :
     intro h
     apply three
     linear_combination (1 - x)*h+(1)*cycl
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 1500000 in
 theorem gap_value (x : R) (cycl : x^2+x+1=0) (v : Fin 15) :
     dot (ew x) (gap v) = x^(v.val%5)*(x^2)^(v.val/5) := by
   fin_cases v
@@ -1184,8 +1104,6 @@ end MetabelianOrderThree.rowD
 namespace MetabelianProgression.wideA
 open MetabelianModule
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 12000000 in
 def tbl : Table 47 16 7 7 where
   side := AtlasIndices.shores16
   ht := ![3,3,3,2,2,1,1,0,2,2,3,3,5,4,6,5,5,4,4,6,5,5,4,4,2,2,1,1,0,2,2,4,5,4,6,5,5,3,3,2,2,1,1,0,2,2,3]
@@ -1194,23 +1112,15 @@ def tbl : Table 47 16 7 7 where
   src := 0
   dst := 1
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 12000000 in
 def gaps : Fin 7 → Fin 7 → ℤ := ![![1,0,0,0,0,0,0],![0,1,0,0,0,0,0],![0,0,1,0,0,0,0],![0,0,0,1,0,0,0],![0,0,0,0,1,0,0],![0,0,0,0,0,1,0],![0,0,0,0,0,0,1]]
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 12000000 in
 def obstacles : Fin 14 → Fin 7 → ℤ := ![![0,0,0,0,1,0,0],![0,0,0,1,-1,0,0],![0,0,0,1,0,0,0],![0,0,1,0,-1,0,0],![0,0,1,0,0,0,0],![1,0,-1,0,0,0,0],![1,0,-1,0,1,0,0],![1,0,0,0,-1,0,0],![1,0,0,0,0,0,0],![1,0,0,0,1,0,0],![1,0,0,1,-1,0,0],![1,0,0,1,0,0,0],![1,0,1,0,-1,0,0],![1,0,1,0,0,0,0]]
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 12000000 in
 theorem checked : Valid tbl 0 2 0 gaps obstacles := by
   constructor <;> decide +kernel
 
 variable {R : Type*} [CommRing R] [Nontrivial R] {x : R}
 
 omit [Nontrivial R] in
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 12000000 in
 theorem gaps_eval  : ∀ j,evalVec x (gaps j)=x^j.val := by
   intro j
   fin_cases j
@@ -1229,8 +1139,6 @@ theorem gaps_eval  : ∀ j,evalVec x (gaps j)=x^j.val := by
   · change (((0:ℤ):R)+x*(((0:ℤ):R)+x*(((0:ℤ):R)+x*(((0:ℤ):R)+x*(((0:ℤ):R)+x*(((0:ℤ):R)+x*(((1:ℤ):R)+x*(0:R))))))))=x^6
     push_cast; ring
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 12000000 in
 theorem obstacles_ne (m : ℕ) (odd : Odd m) (period : x^m=1) (two : IsUnit (2:R)) (reg : IsUnit (x-1)) (no1 : -x^4+x^2+1≠0) (no2 : -x^4+x^3+1≠0) : ∀ i,evalVec x (obstacles i)≠0 := by
   have ux := unit_period odd period
   have un (k : ℕ) := unit_sum_pow odd period two k
@@ -1338,8 +1246,6 @@ end MetabelianProgression.wideA
 namespace MetabelianProgression.wideB
 open MetabelianModule
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 12000000 in
 def tbl : Table 47 16 7 7 where
   side := AtlasIndices.shores16
   ht := ![2,2,2,1,1,0,2,2,4,3,5,4,6,5,5,3,4,3,1,1,0,2,1,3,3,5,4,6,5,5,3,3,4,3,5,4,6,5,5,3,4,2,2,1,1,0,2]
@@ -1348,23 +1254,15 @@ def tbl : Table 47 16 7 7 where
   src := 0
   dst := 1
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 12000000 in
 def gaps : Fin 7 → Fin 7 → ℤ := ![![1,0,0,0,0,0,0],![0,1,0,0,0,0,0],![0,0,1,0,0,0,0],![0,0,0,1,0,0,0],![0,0,0,0,1,0,0],![0,0,0,0,0,1,0],![0,0,0,0,0,0,1]]
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 12000000 in
 def obstacles : Fin 14 → Fin 7 → ℤ := ![![0,0,0,0,1,0,0],![0,0,1,0,-1,0,0],![0,0,1,0,0,0,0],![0,0,1,0,1,0,0],![0,1,0,0,0,0,0],![0,1,0,0,1,0,0],![1,-1,0,0,-1,0,0],![1,-1,0,0,0,0,0],![1,0,-1,0,-1,0,0],![1,0,-1,0,0,0,0],![1,0,-1,0,1,0,0],![1,0,0,0,-1,0,0],![1,0,0,0,0,0,0],![1,0,0,0,1,0,0]]
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 12000000 in
 theorem checked : Valid tbl 0 2 0 gaps obstacles := by
   constructor <;> decide +kernel
 
 variable {R : Type*} [CommRing R] [Nontrivial R] {x : R}
 
 omit [Nontrivial R] in
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 12000000 in
 theorem gaps_eval  : ∀ j,evalVec x (gaps j)=x^j.val := by
   intro j
   fin_cases j
@@ -1383,8 +1281,6 @@ theorem gaps_eval  : ∀ j,evalVec x (gaps j)=x^j.val := by
   · change (((0:ℤ):R)+x*(((0:ℤ):R)+x*(((0:ℤ):R)+x*(((0:ℤ):R)+x*(((0:ℤ):R)+x*(((0:ℤ):R)+x*(((1:ℤ):R)+x*(0:R))))))))=x^6
     push_cast; ring
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 12000000 in
 theorem obstacles_ne (m : ℕ) (odd : Odd m) (period : x^m=1) (two : IsUnit (2:R)) (reg : IsUnit (x-1)) (no1 : -x^4-x+1≠0) (no2 : -x^4-x^2+1≠0) : ∀ i,evalVec x (obstacles i)≠0 := by
   have ux := unit_period odd period
   have un (k : ℕ) := unit_sum_pow odd period two k
@@ -1492,8 +1388,6 @@ end MetabelianProgression.wideB
 namespace MetabelianProgression.three
 open MetabelianModule
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 12000000 in
 def tbl : Table 47 16 3 2 where
   side := AtlasIndices.shores16
   ht := ![0,2,0,2,1,0,2,2,0,1,1,2,0,0,2,1,0,1,1,0,0,2,1,1,2,0,1,1,0,0,1,2,2,1,0,0,2,2,1,0,0,2,1,0,2,1,1]
@@ -1502,23 +1396,15 @@ def tbl : Table 47 16 3 2 where
   src := 0
   dst := 1
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 12000000 in
 def gaps : Fin 3 → Fin 2 → ℤ := ![![1,0],![0,1],![-1,-1]]
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 12000000 in
 def obstacles : Fin 14 → Fin 2 → ℤ := ![![0,1],![0,2],![1,-2],![1,-1],![1,0],![1,1],![1,2],![1,3],![2,-1],![2,0],![2,1],![2,2],![2,3],![3,2]]
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 12000000 in
 theorem checked : Valid tbl 3 2 0 gaps obstacles := by
   constructor <;> decide +kernel
 
 variable {R : Type*} [CommRing R] [Nontrivial R] {x : R}
 
 omit [Nontrivial R] in
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 12000000 in
 theorem gaps_eval (cyclo : x^2+x+1=0) : ∀ j,evalVec x (gaps j)=x^j.val := by
   intro j
   fin_cases j
@@ -1529,8 +1415,6 @@ theorem gaps_eval (cyclo : x^2+x+1=0) : ∀ j,evalVec x (gaps j)=x^j.val := by
   · change (((-1:ℤ):R)+x*(((-1:ℤ):R)+x*(0:R)))=x^2
     push_cast; linear_combination -cyclo
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 12000000 in
 theorem obstacles_ne (cyclo : x^2+x+1=0) (two : IsUnit (2:R)) (reg : IsUnit (x-1)) (no7 : ¬ ((7:R)=0 ∧ (x=2 ∨ x=4))) : ∀ i,evalVec x (obstacles i)≠0 := by
   intro i h
   fin_cases i
@@ -1606,8 +1490,6 @@ end MetabelianProgression.three
 namespace MetabelianProgression.five
 open MetabelianModule
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 12000000 in
 def tbl : Table 47 16 5 4 where
   side := AtlasIndices.shores16
   ht := ![0,1,0,4,4,3,0,0,1,1,3,2,4,4,0,0,2,1,1,3,3,4,4,0,0,2,2,4,3,0,0,1,2,1,1,4,4,2,2,0,1,1,3,2,4,3,3]
@@ -1616,23 +1498,15 @@ def tbl : Table 47 16 5 4 where
   src := 0
   dst := 1
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 12000000 in
 def gaps : Fin 5 → Fin 4 → ℤ := ![![1,0,0,0],![0,1,0,0],![0,0,1,0],![0,0,0,1],![-1,-1,-1,-1]]
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 12000000 in
 def obstacles : Fin 23 → Fin 4 → ℤ := ![![0,0,0,1],![0,0,1,0],![0,0,1,1],![0,1,0,-1],![0,1,0,0],![0,1,0,1],![0,1,1,0],![0,1,1,1],![1,-1,0,0],![1,0,-1,0],![1,0,0,-1],![1,0,0,0],![1,0,0,1],![1,0,1,0],![1,0,1,1],![1,1,0,0],![1,1,0,1],![1,1,1,0],![1,1,1,1],![1,2,1,1],![2,0,0,0],![2,0,1,1],![2,1,1,1]]
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 12000000 in
 theorem checked : Valid tbl 5 2 0 gaps obstacles := by
   constructor <;> decide +kernel
 
 variable {R : Type*} [CommRing R] [Nontrivial R] {x : R}
 
 omit [Nontrivial R] in
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 12000000 in
 theorem gaps_eval (cyclo : x^4+x^3+x^2+x+1=0) : ∀ j,evalVec x (gaps j)=x^j.val := by
   intro j
   fin_cases j
@@ -1647,8 +1521,6 @@ theorem gaps_eval (cyclo : x^4+x^3+x^2+x+1=0) : ∀ j,evalVec x (gaps j)=x^j.val
   · change (((-1:ℤ):R)+x*(((-1:ℤ):R)+x*(((-1:ℤ):R)+x*(((-1:ℤ):R)+x*(0:R)))))=x^4
     push_cast; linear_combination -cyclo
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 12000000 in
 theorem obstacles_ne (cyclo : x^4+x^3+x^2+x+1=0) (two : IsUnit (2:R)) (reg : IsUnit (x-1)) : ∀ i,evalVec x (obstacles i)≠0 := by
   intro i h
   fin_cases i
@@ -1750,8 +1622,6 @@ end MetabelianProgression.five
 namespace MetabelianProgression.sevenT2
 open MetabelianModule
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 12000000 in
 def tbl : Table 23 8 3 1 where
   side := AtlasIndices.shores8
   ht := ![0,1,0,1,2,2,1,0,2,1,1,2,0,0,2,1,2,2,0,1,2,0,0]
@@ -1760,23 +1630,15 @@ def tbl : Table 23 8 3 1 where
   src := 0
   dst := 1
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 12000000 in
 def gaps : Fin 3 → Fin 1 → ℤ := ![![1],![2],![4]]
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 12000000 in
 def obstacles : Fin 6 → Fin 1 → ℤ := ![![1],![2],![3],![4],![5],![6]]
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 12000000 in
 theorem checked : Valid tbl 3 2 7 gaps obstacles := by
   constructor <;> decide +kernel
 
 variable {R : Type*} [CommRing R] [Nontrivial R] {x : R}
 
 omit [Nontrivial R] in
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 12000000 in
 theorem gaps_eval (hx : x=2) (seven : (7:R)=0) : ∀ j,evalVec x (gaps j)=x^j.val := by
   intro j
   fin_cases j
@@ -1790,8 +1652,6 @@ theorem gaps_eval (hx : x=2) (seven : (7:R)=0) : ∀ j,evalVec x (gaps j)=x^j.va
     rw [hx]
     push_cast; linear_combination (0:R) * seven
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 12000000 in
 theorem obstacles_ne (_hx : x=2) (seven : (7:R)=0) : ∀ i,evalVec x (obstacles i)≠0 := by
   intro i h
   fin_cases i
@@ -1825,8 +1685,6 @@ end MetabelianProgression.sevenT2
 namespace MetabelianProgression.sevenT4
 open MetabelianModule
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 12000000 in
 def tbl : Table 23 8 3 1 where
   side := AtlasIndices.shores8
   ht := ![0,1,0,1,1,0,0,2,1,1,1,2,2,1,0,0,2,2,0,1,1,0,2]
@@ -1835,23 +1693,15 @@ def tbl : Table 23 8 3 1 where
   src := 0
   dst := 1
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 12000000 in
 def gaps : Fin 3 → Fin 1 → ℤ := ![![1],![4],![2]]
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 12000000 in
 def obstacles : Fin 5 → Fin 1 → ℤ := ![![1],![2],![3],![4],![5]]
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 12000000 in
 theorem checked : Valid tbl 3 2 7 gaps obstacles := by
   constructor <;> decide +kernel
 
 variable {R : Type*} [CommRing R] [Nontrivial R] {x : R}
 
 omit [Nontrivial R] in
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 12000000 in
 theorem gaps_eval (hx : x=4) (seven : (7:R)=0) : ∀ j,evalVec x (gaps j)=x^j.val := by
   intro j
   fin_cases j
@@ -1865,8 +1715,6 @@ theorem gaps_eval (hx : x=4) (seven : (7:R)=0) : ∀ j,evalVec x (gaps j)=x^j.va
     rw [hx]
     push_cast; linear_combination (-2:R) * seven
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 12000000 in
 theorem obstacles_ne (_hx : x=4) (seven : (7:R)=0) : ∀ i,evalVec x (obstacles i)≠0 := by
   intro i h
   fin_cases i
@@ -2565,8 +2413,6 @@ def covers (A B C : ℕ) (ch : Choice) : Prop :=
     (∀ z ∈ (atlas i).distinct, SmallHNF.project A B C z≠(0,0))
 instance (A B C : ℕ) (ch : Choice) : Decidable (covers A B C ch) := by
   cases ch <;> unfold covers <;> infer_instance
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 6000000 in
 theorem small_table : ∀ a b c : Fin 26, a.val%2=1 → c.val%2=1 → b.val<a.val →
     a.val*c.val≤25 → covers a.val b.val c.val (smallPlan a.val b.val c.val) := by
   intro a
@@ -2604,8 +2450,6 @@ instance (w : V2) : Decidable (immediate w) := by unfold immediate; infer_instan
 def escapes (w z : V2) : Prop :=
   z∈keys ∨ (w-z)∈keys ∨ (det w z ≠ 0 ∧ (det w z).natAbs≤25)
 instance (w z : V2) : Decidable (escapes w z) := by unfold escapes; infer_instance
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 6000000 in
 theorem wide_table : ∀ w∈p0.distinct, immediate w ∨
     ((∀ z∈(atlas (alternate w)).equal,z=multipleCoeff w z • w) ∧
       ∀ z∈(atlas (alternate w)).distinct,escapes w z) := by decide +kernel
@@ -3022,8 +2866,6 @@ end OddCyclicShort
 namespace NecklaceTheta.three
 open MetabelianModule
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 12000000 in
 def tbl : Table 47 16 3 2 where
   side := AtlasIndices.shores16
   ht := ![0,2,0,0,1,1,1,0,0,2,2,2,0,0,0,2,2,0,0,1,1,1,0,0,2,2,2,0,0,0,2,2,1,1,2,2,2,1,1,1,2,2,2,1,1,0,0]
@@ -3032,23 +2874,15 @@ def tbl : Table 47 16 3 2 where
   src := 0
   dst := 1
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 12000000 in
 def gaps : Fin 3 → Fin 2 → ℤ := ![![1,0],![0,1],![-1,-1]]
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 12000000 in
 def obs : Fin 17 → Fin 2 → ℤ := ![![0,1],![0,2],![1,-2],![1,-1],![1,0],![1,1],![1,2],![1,3],![2,-1],![2,0],![2,1],![2,2],![2,3],![3,0],![3,1],![3,2],![4,2]]
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 12000000 in
 theorem table_ok : Valid tbl 3 0 0 gaps obs := by
   constructor <;> decide +kernel
 
 variable {R : Type*} [CommRing R] [Nontrivial R] {x : R}
 
 omit [Nontrivial R] in
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 12000000 in
 theorem gaps_eval (cyclo : x^2+x+1=0) : ∀ i,evalVec x (gaps i)=x^i.val := by
   intro i
   fin_cases i
@@ -3059,8 +2893,6 @@ theorem gaps_eval (cyclo : x^2+x+1=0) : ∀ i,evalVec x (gaps i)=x^i.val := by
   · change (((-1:ℤ):R)+x*(((-1:ℤ):R)+x*(0:R)))=x^2
     push_cast; linear_combination -cyclo
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 12000000 in
 theorem separated (cyclo : x^2+x+1=0) (two : IsUnit (2:R)) (reg : IsUnit (x-1))
     (no7 : ¬ ((7:R)=0 ∧ (x=2 ∨ x=4))) : ∀ i,evalVec x (obs i)≠0 := by
   have three : IsUnit (3:R) := isUnit_of_dvd_unit (show (3:R)∣(x-1)^2 from
@@ -3153,8 +2985,6 @@ end NecklaceTheta.three
 namespace NecklaceTheta.two
 open MetabelianModule
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 12000000 in
 def tbl : Table 23 8 3 1 where
   side := AtlasIndices.shores8
   ht := ![0,0,0,0,0,2,2,2,0,0,2,2,1,1,1,1,1,1,1,1,1,0,0]
@@ -3163,23 +2993,15 @@ def tbl : Table 23 8 3 1 where
   src := 0
   dst := 1
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 12000000 in
 def gaps : Fin 3 → Fin 1 → ℤ := ![![1],![2],![4]]
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 12000000 in
 def obs : Fin 6 → Fin 1 → ℤ := ![![1],![2],![3],![4],![5],![6]]
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 12000000 in
 theorem table_ok : Valid tbl 3 0 7 gaps obs := by
   constructor <;> decide +kernel
 
 variable {R : Type*} [CommRing R] [Nontrivial R] {x : R}
 
 omit [Nontrivial R] in
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 12000000 in
 theorem gaps_eval (hx : x=2) (seven : (7:R)=0) : ∀ i,evalVec x (gaps i)=x^i.val := by
   intro i
   fin_cases i
@@ -3193,8 +3015,6 @@ theorem gaps_eval (hx : x=2) (seven : (7:R)=0) : ∀ i,evalVec x (gaps i)=x^i.va
     rw [hx]
     push_cast; linear_combination (0:R)*seven
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 12000000 in
 theorem separated (seven : (7:R)=0) : ∀ i,evalVec x (obs i)≠0 := by
   intro i h
   fin_cases i
@@ -3228,8 +3048,6 @@ end NecklaceTheta.two
 namespace NecklaceTheta.four
 open MetabelianModule
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 12000000 in
 def tbl : Table 23 8 3 1 where
   side := AtlasIndices.shores8
   ht := ![0,0,0,0,0,0,0,0,0,0,2,2,2,2,1,1,1,1,2,2,2,2,0]
@@ -3238,23 +3056,15 @@ def tbl : Table 23 8 3 1 where
   src := 0
   dst := 1
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 12000000 in
 def gaps : Fin 3 → Fin 1 → ℤ := ![![1],![4],![2]]
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 12000000 in
 def obs : Fin 6 → Fin 1 → ℤ := ![![1],![2],![3],![4],![5],![6]]
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 12000000 in
 theorem table_ok : Valid tbl 3 0 7 gaps obs := by
   constructor <;> decide +kernel
 
 variable {R : Type*} [CommRing R] [Nontrivial R] {x : R}
 
 omit [Nontrivial R] in
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 12000000 in
 theorem gaps_eval (hx : x=4) (seven : (7:R)=0) : ∀ i,evalVec x (gaps i)=x^i.val := by
   intro i
   fin_cases i
@@ -3268,8 +3078,6 @@ theorem gaps_eval (hx : x=4) (seven : (7:R)=0) : ∀ i,evalVec x (gaps i)=x^i.va
     rw [hx]
     push_cast; linear_combination (-2:R)*seven
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 12000000 in
 theorem separated (seven : (7:R)=0) : ∀ i,evalVec x (obs i)≠0 := by
   intro i h
   fin_cases i
@@ -3330,8 +3138,6 @@ end NecklaceTheta
 namespace NecklaceTheta.wideA
 open MetabelianModule
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 12000000 in
 def tbl : Table 47 16 4 4 where
   side := AtlasIndices.shores16
   ht := ![2,2,2,1,1,0,0,0,1,1,1,0,0,0,1,1,2,2,1,1,1,2,2,3,3,3,2,2,2,3,3,3,3,3,3,2,2,2,3,3,3,2,2,1,1,1,2]
@@ -3340,22 +3146,14 @@ def tbl : Table 47 16 4 4 where
   src := 0
   dst := 1
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 12000000 in
 def gaps : Fin 4 → Fin 4 → ℤ := ![![1,0,0,0],![0,1,0,0],![0,0,1,0],![0,0,0,1]]
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 12000000 in
 def obs : Fin 23 → Fin 4 → ℤ := ![![0,0,0,1],![0,0,1,-1],![0,0,1,0],![0,0,1,1],![0,0,2,0],![0,1,-2,0],![0,1,-1,-1],![0,1,-1,0],![0,1,-1,1],![0,1,0,-1],![0,1,0,0],![0,1,0,1],![0,1,1,-1],![0,1,1,0],![0,1,1,1],![0,1,2,0],![1,-1,0,0],![1,0,-1,0],![1,0,0,0],![1,0,1,0],![1,1,-1,0],![1,1,0,0],![1,1,1,0]]
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 12000000 in
 theorem table_ok : Valid tbl 0 0 0 gaps obs := by
   constructor <;> decide +kernel
 
 variable {R : Type*} [CommRing R] {x : R}
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 12000000 in
 theorem gaps_eval  : ∀ i,evalVec x (gaps i)=x^i.val := by
   intro i
   fin_cases i
@@ -3370,8 +3168,6 @@ theorem gaps_eval  : ∀ i,evalVec x (gaps i)=x^i.val := by
 
 variable [Nontrivial R]
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 12000000 in
 theorem separated {m : ℕ} (odd : Odd m) (period : x^m=1) (two : IsUnit (2:R))
     (reg : IsUnit (x-1)) (good : ∀ i,badA x i≠0) : ∀ i,evalVec x (obs i)≠0 := by
   have ux := unit_period odd period
@@ -3532,8 +3328,6 @@ theorem separated {m : ℕ} (odd : Odd m) (period : x^m=1) (two : IsUnit (2:R))
     apply (ux.pow 0).mul_right_eq_zero.mp
     linear_combination h
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 12000000 in
 theorem theta {m : ℕ} (hm : 5 ≤ m) (odd : Odd m) (period : x^m=1)
     (two : IsUnit (2:R)) (reg : IsUnit (x-1)) (good : ∀ i,badA x i≠0)
     {V : Type*} {B : SimpleGraph V} (C : Chart B m 0 x) : Nonempty (EqualArms.Theta B 16) :=
@@ -3545,8 +3339,6 @@ end NecklaceTheta.wideA
 namespace NecklaceTheta.wideB
 open MetabelianModule
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 12000000 in
 def tbl : Table 47 16 3 3 where
   side := AtlasIndices.shores16
   ht := ![0,0,0,0,0,0,1,1,2,2,2,1,1,0,0,0,0,0,0,0,0,1,1,2,2,2,1,1,0,0,0,0,1,1,1,1,1,1,2,2,2,1,1,1,1,1,1]
@@ -3555,22 +3347,14 @@ def tbl : Table 47 16 3 3 where
   src := 0
   dst := 1
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 12000000 in
 def gaps : Fin 3 → Fin 3 → ℤ := ![![1,0,0],![0,1,0],![0,0,1]]
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 12000000 in
 def obs : Fin 31 → Fin 3 → ℤ := ![![0,0,1],![0,1,-1],![0,1,0],![0,1,1],![0,2,-1],![0,2,0],![0,2,1],![1,0,-1],![1,0,0],![1,0,1],![2,-2,-1],![2,-2,0],![2,-2,1],![2,-1,-1],![2,-1,0],![2,-1,1],![2,0,-1],![2,0,0],![2,0,1],![2,1,-1],![2,1,0],![2,1,1],![2,2,-1],![2,2,0],![2,2,1],![3,0,-1],![3,0,0],![3,0,1],![4,0,-1],![4,0,0],![4,0,1]]
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 12000000 in
 theorem table_ok : Valid tbl 0 0 0 gaps obs := by
   constructor <;> decide +kernel
 
 variable {R : Type*} [CommRing R] {x : R}
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 12000000 in
 theorem gaps_eval  : ∀ i,evalVec x (gaps i)=x^i.val := by
   intro i
   fin_cases i
@@ -3583,8 +3367,6 @@ theorem gaps_eval  : ∀ i,evalVec x (gaps i)=x^i.val := by
 
 variable [Nontrivial R]
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 12000000 in
 theorem separated {m : ℕ} (odd : Odd m) (period : x^m=1) (two : IsUnit (2:R))
     (reg : IsUnit (x-1)) (good : ∀ i,badB x i≠0) : ∀ i,evalVec x (obs i)≠0 := by
   have ux := unit_period odd period
@@ -3790,8 +3572,6 @@ theorem separated {m : ℕ} (odd : Odd m) (period : x^m=1) (two : IsUnit (2:R))
     apply (ux.pow 0).mul_right_eq_zero.mp
     linear_combination h
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 12000000 in
 theorem theta {m : ℕ} (hm : 5 ≤ m) (odd : Odd m) (period : x^m=1)
     (two : IsUnit (2:R)) (reg : IsUnit (x-1)) (good : ∀ i,badB x i≠0)
     {V : Type*} {B : SimpleGraph V} (C : Chart B m 0 x) : Nonempty (EqualArms.Theta B 16) :=
@@ -3803,8 +3583,6 @@ end NecklaceTheta.wideB
 namespace NecklaceTheta.case7_2
 open MetabelianModule
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 12000000 in
 def tbl : Table 23 8 4 1 where
   side := AtlasIndices.shores8
   ht := ![1,1,1,1,1,0,0,0,1,1,0,0,0,1,1,1,2,2,3,3,3,2,2]
@@ -3813,22 +3591,14 @@ def tbl : Table 23 8 4 1 where
   src := 0
   dst := 1
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 12000000 in
 def gaps : Fin 4 → Fin 1 → ℤ := ![![1],![2],![4],![1]]
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 12000000 in
 def obs : Fin 6 → Fin 1 → ℤ := ![![1],![2],![3],![4],![5],![6]]
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 12000000 in
 theorem table_ok : Valid tbl 0 0 7 gaps obs := by
   constructor <;> decide +kernel
 
 variable {R : Type*} [CommRing R] {x : R}
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 12000000 in
 theorem gaps_eval (hx : x=2) (char : (7:R)=0) : ∀ i,evalVec x (gaps i)=x^i.val := by
   intro i
   fin_cases i
@@ -3847,8 +3617,6 @@ theorem gaps_eval (hx : x=2) (char : (7:R)=0) : ∀ i,evalVec x (gaps i)=x^i.val
 
 variable [Nontrivial R]
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 12000000 in
 theorem separated (char : (7:R)=0) : ∀ i,evalVec x (obs i)≠0 := by
   intro i h
   fin_cases i
@@ -3877,8 +3645,6 @@ theorem separated (char : (7:R)=0) : ∀ i,evalVec x (obs i)≠0 := by
     apply (one_ne_zero (α := R))
     linear_combination (6:R)*h+(-5:R)*char
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 12000000 in
 theorem theta {m : ℕ} (hm : 5 ≤ m) {V : Type*} {B : SimpleGraph V}
     (C : Chart B m 0 x) (char : (7:R)=0) (hx : x=2) : Nonempty (EqualArms.Theta B 8) :=
   tableTheta C tbl gaps obs table_ok (by omega) (.inl rfl)
@@ -3889,8 +3655,6 @@ end NecklaceTheta.case7_2
 namespace NecklaceTheta.case7_4
 open MetabelianModule
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 12000000 in
 def tbl : Table 23 8 4 1 where
   side := AtlasIndices.shores8
   ht := ![2,1,2,1,1,0,0,0,1,2,1,1,0,0,0,1,3,3,3,2,2,2,2]
@@ -3899,22 +3663,14 @@ def tbl : Table 23 8 4 1 where
   src := 0
   dst := 1
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 12000000 in
 def gaps : Fin 4 → Fin 1 → ℤ := ![![1],![4],![2],![1]]
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 12000000 in
 def obs : Fin 6 → Fin 1 → ℤ := ![![1],![2],![3],![4],![5],![6]]
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 12000000 in
 theorem table_ok : Valid tbl 0 0 7 gaps obs := by
   constructor <;> decide +kernel
 
 variable {R : Type*} [CommRing R] {x : R}
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 12000000 in
 theorem gaps_eval (hx : x=4) (char : (7:R)=0) : ∀ i,evalVec x (gaps i)=x^i.val := by
   intro i
   fin_cases i
@@ -3933,8 +3689,6 @@ theorem gaps_eval (hx : x=4) (char : (7:R)=0) : ∀ i,evalVec x (gaps i)=x^i.val
 
 variable [Nontrivial R]
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 12000000 in
 theorem separated (char : (7:R)=0) : ∀ i,evalVec x (obs i)≠0 := by
   intro i h
   fin_cases i
@@ -3963,8 +3717,6 @@ theorem separated (char : (7:R)=0) : ∀ i,evalVec x (obs i)≠0 := by
     apply (one_ne_zero (α := R))
     linear_combination (6:R)*h+(-5:R)*char
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 12000000 in
 theorem theta {m : ℕ} (hm : 5 ≤ m) {V : Type*} {B : SimpleGraph V}
     (C : Chart B m 0 x) (char : (7:R)=0) (hx : x=4) : Nonempty (EqualArms.Theta B 8) :=
   tableTheta C tbl gaps obs table_ok (by omega) (.inl rfl)
@@ -3975,8 +3727,6 @@ end NecklaceTheta.case7_4
 namespace NecklaceTheta.case11_3
 open MetabelianModule
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 12000000 in
 def tbl : Table 23 8 2 1 where
   side := AtlasIndices.shores8
   ht := ![0,0,0,0,0,0,0,0,0,0,0,1,1,1,1,1,1,1,1,1,1,0,0]
@@ -3985,22 +3735,14 @@ def tbl : Table 23 8 2 1 where
   src := 0
   dst := 1
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 12000000 in
 def gaps : Fin 2 → Fin 1 → ℤ := ![![1],![3]]
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 12000000 in
 def obs : Fin 10 → Fin 1 → ℤ := ![![1],![2],![3],![4],![5],![6],![7],![8],![9],![10]]
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 12000000 in
 theorem table_ok : Valid tbl 0 0 11 gaps obs := by
   constructor <;> decide +kernel
 
 variable {R : Type*} [CommRing R] {x : R}
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 12000000 in
 theorem gaps_eval (hx : x=3) (char : (11:R)=0) : ∀ i,evalVec x (gaps i)=x^i.val := by
   intro i
   fin_cases i
@@ -4013,8 +3755,6 @@ theorem gaps_eval (hx : x=3) (char : (11:R)=0) : ∀ i,evalVec x (gaps i)=x^i.va
 
 variable [Nontrivial R]
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 12000000 in
 theorem separated (char : (11:R)=0) : ∀ i,evalVec x (obs i)≠0 := by
   intro i h
   fin_cases i
@@ -4059,8 +3799,6 @@ theorem separated (char : (11:R)=0) : ∀ i,evalVec x (obs i)≠0 := by
     apply (one_ne_zero (α := R))
     linear_combination (10:R)*h+(-9:R)*char
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 12000000 in
 theorem theta {m : ℕ} (hm : 5 ≤ m) {V : Type*} {B : SimpleGraph V}
     (C : Chart B m 0 x) (char : (11:R)=0) (hx : x=3) : Nonempty (EqualArms.Theta B 8) :=
   tableTheta C tbl gaps obs table_ok (by omega) (.inl rfl)
@@ -4071,8 +3809,6 @@ end NecklaceTheta.case11_3
 namespace NecklaceTheta.case11_4
 open MetabelianModule
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 12000000 in
 def tbl : Table 23 8 3 1 where
   side := AtlasIndices.shores8
   ht := ![1,1,1,1,2,2,2,2,2,1,0,0,0,0,0,1,2,2,2,2,2,1,1]
@@ -4081,22 +3817,14 @@ def tbl : Table 23 8 3 1 where
   src := 0
   dst := 1
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 12000000 in
 def gaps : Fin 3 → Fin 1 → ℤ := ![![1],![4],![5]]
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 12000000 in
 def obs : Fin 9 → Fin 1 → ℤ := ![![1],![2],![3],![4],![5],![6],![7],![9],![10]]
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 12000000 in
 theorem table_ok : Valid tbl 0 0 11 gaps obs := by
   constructor <;> decide +kernel
 
 variable {R : Type*} [CommRing R] {x : R}
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 12000000 in
 theorem gaps_eval (hx : x=4) (char : (11:R)=0) : ∀ i,evalVec x (gaps i)=x^i.val := by
   intro i
   fin_cases i
@@ -4112,8 +3840,6 @@ theorem gaps_eval (hx : x=4) (char : (11:R)=0) : ∀ i,evalVec x (gaps i)=x^i.va
 
 variable [Nontrivial R]
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 12000000 in
 theorem separated (char : (11:R)=0) : ∀ i,evalVec x (obs i)≠0 := by
   intro i h
   fin_cases i
@@ -4154,8 +3880,6 @@ theorem separated (char : (11:R)=0) : ∀ i,evalVec x (obs i)≠0 := by
     apply (one_ne_zero (α := R))
     linear_combination (10:R)*h+(-9:R)*char
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 12000000 in
 theorem theta {m : ℕ} (hm : 5 ≤ m) {V : Type*} {B : SimpleGraph V}
     (C : Chart B m 0 x) (char : (11:R)=0) (hx : x=4) : Nonempty (EqualArms.Theta B 8) :=
   tableTheta C tbl gaps obs table_ok (by omega) (.inl rfl)
@@ -4166,8 +3890,6 @@ end NecklaceTheta.case11_4
 namespace NecklaceTheta.case11_5
 open MetabelianModule
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 12000000 in
 def tbl : Table 23 8 2 1 where
   side := AtlasIndices.shores8
   ht := ![0,0,0,0,0,0,0,0,0,0,0,0,0,1,1,1,1,1,1,0,0,0,0]
@@ -4176,22 +3898,14 @@ def tbl : Table 23 8 2 1 where
   src := 0
   dst := 1
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 12000000 in
 def gaps : Fin 2 → Fin 1 → ℤ := ![![1],![5]]
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 12000000 in
 def obs : Fin 10 → Fin 1 → ℤ := ![![1],![2],![3],![4],![5],![6],![7],![8],![9],![10]]
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 12000000 in
 theorem table_ok : Valid tbl 0 0 11 gaps obs := by
   constructor <;> decide +kernel
 
 variable {R : Type*} [CommRing R] {x : R}
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 12000000 in
 theorem gaps_eval (hx : x=5) (char : (11:R)=0) : ∀ i,evalVec x (gaps i)=x^i.val := by
   intro i
   fin_cases i
@@ -4204,8 +3918,6 @@ theorem gaps_eval (hx : x=5) (char : (11:R)=0) : ∀ i,evalVec x (gaps i)=x^i.va
 
 variable [Nontrivial R]
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 12000000 in
 theorem separated (char : (11:R)=0) : ∀ i,evalVec x (obs i)≠0 := by
   intro i h
   fin_cases i
@@ -4250,8 +3962,6 @@ theorem separated (char : (11:R)=0) : ∀ i,evalVec x (obs i)≠0 := by
     apply (one_ne_zero (α := R))
     linear_combination (10:R)*h+(-9:R)*char
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 12000000 in
 theorem theta {m : ℕ} (hm : 5 ≤ m) {V : Type*} {B : SimpleGraph V}
     (C : Chart B m 0 x) (char : (11:R)=0) (hx : x=5) : Nonempty (EqualArms.Theta B 8) :=
   tableTheta C tbl gaps obs table_ok (by omega) (.inl rfl)
@@ -4262,8 +3972,6 @@ end NecklaceTheta.case11_5
 namespace NecklaceTheta.case11_9
 open MetabelianModule
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 12000000 in
 def tbl : Table 23 8 4 1 where
   side := AtlasIndices.shores8
   ht := ![1,1,1,1,1,1,1,1,1,1,1,1,0,0,0,1,2,2,3,3,3,2,2]
@@ -4272,22 +3980,14 @@ def tbl : Table 23 8 4 1 where
   src := 0
   dst := 1
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 12000000 in
 def gaps : Fin 4 → Fin 1 → ℤ := ![![1],![9],![4],![3]]
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 12000000 in
 def obs : Fin 9 → Fin 1 → ℤ := ![![1],![2],![3],![4],![5],![6],![7],![8],![9]]
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 12000000 in
 theorem table_ok : Valid tbl 0 0 11 gaps obs := by
   constructor <;> decide +kernel
 
 variable {R : Type*} [CommRing R] {x : R}
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 12000000 in
 theorem gaps_eval (hx : x=9) (char : (11:R)=0) : ∀ i,evalVec x (gaps i)=x^i.val := by
   intro i
   fin_cases i
@@ -4306,8 +4006,6 @@ theorem gaps_eval (hx : x=9) (char : (11:R)=0) : ∀ i,evalVec x (gaps i)=x^i.va
 
 variable [Nontrivial R]
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 12000000 in
 theorem separated (char : (11:R)=0) : ∀ i,evalVec x (obs i)≠0 := by
   intro i h
   fin_cases i
@@ -4348,8 +4046,6 @@ theorem separated (char : (11:R)=0) : ∀ i,evalVec x (obs i)≠0 := by
     apply (one_ne_zero (α := R))
     linear_combination (5:R)*h+(-4:R)*char
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 12000000 in
 theorem theta {m : ℕ} (hm : 5 ≤ m) {V : Type*} {B : SimpleGraph V}
     (C : Chart B m 0 x) (char : (11:R)=0) (hx : x=9) : Nonempty (EqualArms.Theta B 8) :=
   tableTheta C tbl gaps obs table_ok (by omega) (.inl rfl)
@@ -4360,8 +4056,6 @@ end NecklaceTheta.case11_9
 namespace NecklaceTheta.case13_3
 open MetabelianModule
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 12000000 in
 def tbl : Table 23 8 3 1 where
   side := AtlasIndices.shores8
   ht := ![1,1,1,1,1,1,1,1,1,1,0,0,0,0,0,1,2,2,2,2,2,2,2]
@@ -4370,22 +4064,14 @@ def tbl : Table 23 8 3 1 where
   src := 0
   dst := 1
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 12000000 in
 def gaps : Fin 3 → Fin 1 → ℤ := ![![1],![3],![9]]
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 12000000 in
 def obs : Fin 10 → Fin 1 → ℤ := ![![1],![2],![3],![4],![5],![6],![7],![8],![9],![10]]
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 12000000 in
 theorem table_ok : Valid tbl 0 0 13 gaps obs := by
   constructor <;> decide +kernel
 
 variable {R : Type*} [CommRing R] {x : R}
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 12000000 in
 theorem gaps_eval (hx : x=3) (char : (13:R)=0) : ∀ i,evalVec x (gaps i)=x^i.val := by
   intro i
   fin_cases i
@@ -4401,8 +4087,6 @@ theorem gaps_eval (hx : x=3) (char : (13:R)=0) : ∀ i,evalVec x (gaps i)=x^i.va
 
 variable [Nontrivial R]
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 12000000 in
 theorem separated (char : (13:R)=0) : ∀ i,evalVec x (obs i)≠0 := by
   intro i h
   fin_cases i
@@ -4447,8 +4131,6 @@ theorem separated (char : (13:R)=0) : ∀ i,evalVec x (obs i)≠0 := by
     apply (one_ne_zero (α := R))
     linear_combination (4:R)*h+(-3:R)*char
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 12000000 in
 theorem theta {m : ℕ} (hm : 5 ≤ m) {V : Type*} {B : SimpleGraph V}
     (C : Chart B m 0 x) (char : (13:R)=0) (hx : x=3) : Nonempty (EqualArms.Theta B 8) :=
   tableTheta C tbl gaps obs table_ok (by omega) (.inl rfl)
@@ -4459,8 +4141,6 @@ end NecklaceTheta.case13_3
 namespace NecklaceTheta.case13_9
 open MetabelianModule
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 12000000 in
 def tbl : Table 23 8 2 1 where
   side := AtlasIndices.shores8
   ht := ![0,0,0,0,0,0,0,0,0,0,0,1,1,1,1,1,1,1,1,1,1,0,0]
@@ -4469,22 +4149,14 @@ def tbl : Table 23 8 2 1 where
   src := 0
   dst := 1
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 12000000 in
 def gaps : Fin 2 → Fin 1 → ℤ := ![![1],![9]]
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 12000000 in
 def obs : Fin 11 → Fin 1 → ℤ := ![![1],![2],![3],![4],![5],![7],![8],![9],![10],![11],![12]]
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 12000000 in
 theorem table_ok : Valid tbl 0 0 13 gaps obs := by
   constructor <;> decide +kernel
 
 variable {R : Type*} [CommRing R] {x : R}
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 12000000 in
 theorem gaps_eval (hx : x=9) (char : (13:R)=0) : ∀ i,evalVec x (gaps i)=x^i.val := by
   intro i
   fin_cases i
@@ -4497,8 +4169,6 @@ theorem gaps_eval (hx : x=9) (char : (13:R)=0) : ∀ i,evalVec x (gaps i)=x^i.va
 
 variable [Nontrivial R]
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 12000000 in
 theorem separated (char : (13:R)=0) : ∀ i,evalVec x (obs i)≠0 := by
   intro i h
   fin_cases i
@@ -4547,8 +4217,6 @@ theorem separated (char : (13:R)=0) : ∀ i,evalVec x (obs i)≠0 := by
     apply (one_ne_zero (α := R))
     linear_combination (12:R)*h+(-11:R)*char
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 12000000 in
 theorem theta {m : ℕ} (hm : 5 ≤ m) {V : Type*} {B : SimpleGraph V}
     (C : Chart B m 0 x) (char : (13:R)=0) (hx : x=9) : Nonempty (EqualArms.Theta B 8) :=
   tableTheta C tbl gaps obs table_ok (by omega) (.inl rfl)
@@ -4559,8 +4227,6 @@ end NecklaceTheta.case13_9
 namespace NecklaceTheta.case19_4
 open MetabelianModule
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 12000000 in
 def tbl : Table 23 8 3 1 where
   side := AtlasIndices.shores8
   ht := ![1,0,1,1,1,1,1,0,0,1,1,1,0,0,0,0,2,2,2,2,2,1,1]
@@ -4569,22 +4235,14 @@ def tbl : Table 23 8 3 1 where
   src := 0
   dst := 1
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 12000000 in
 def gaps : Fin 3 → Fin 1 → ℤ := ![![1],![4],![16]]
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 12000000 in
 def obs : Fin 12 → Fin 1 → ℤ := ![![1],![2],![3],![4],![5],![6],![7],![8],![9],![10],![11],![15]]
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 12000000 in
 theorem table_ok : Valid tbl 0 0 19 gaps obs := by
   constructor <;> decide +kernel
 
 variable {R : Type*} [CommRing R] {x : R}
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 12000000 in
 theorem gaps_eval (hx : x=4) (char : (19:R)=0) : ∀ i,evalVec x (gaps i)=x^i.val := by
   intro i
   fin_cases i
@@ -4600,8 +4258,6 @@ theorem gaps_eval (hx : x=4) (char : (19:R)=0) : ∀ i,evalVec x (gaps i)=x^i.va
 
 variable [Nontrivial R]
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 12000000 in
 theorem separated (char : (19:R)=0) : ∀ i,evalVec x (obs i)≠0 := by
   intro i h
   fin_cases i
@@ -4654,8 +4310,6 @@ theorem separated (char : (19:R)=0) : ∀ i,evalVec x (obs i)≠0 := by
     apply (one_ne_zero (α := R))
     linear_combination (14:R)*h+(-11:R)*char
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 12000000 in
 theorem theta {m : ℕ} (hm : 5 ≤ m) {V : Type*} {B : SimpleGraph V}
     (C : Chart B m 0 x) (char : (19:R)=0) (hx : x=4) : Nonempty (EqualArms.Theta B 8) :=
   tableTheta C tbl gaps obs table_ok (by omega) (.inl rfl)
@@ -4666,8 +4320,6 @@ end NecklaceTheta.case19_4
 namespace NecklaceTheta.case19_5
 open MetabelianModule
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 12000000 in
 def tbl : Table 23 8 3 1 where
   side := AtlasIndices.shores8
   ht := ![0,1,0,0,0,0,0,0,1,0,0,1,1,1,1,1,1,1,1,1,2,2,2]
@@ -4676,22 +4328,14 @@ def tbl : Table 23 8 3 1 where
   src := 0
   dst := 1
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 12000000 in
 def gaps : Fin 3 → Fin 1 → ℤ := ![![1],![5],![6]]
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 12000000 in
 def obs : Fin 11 → Fin 1 → ℤ := ![![1],![2],![4],![5],![6],![10],![11],![15],![16],![17],![18]]
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 12000000 in
 theorem table_ok : Valid tbl 0 0 19 gaps obs := by
   constructor <;> decide +kernel
 
 variable {R : Type*} [CommRing R] {x : R}
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 12000000 in
 theorem gaps_eval (hx : x=5) (char : (19:R)=0) : ∀ i,evalVec x (gaps i)=x^i.val := by
   intro i
   fin_cases i
@@ -4707,8 +4351,6 @@ theorem gaps_eval (hx : x=5) (char : (19:R)=0) : ∀ i,evalVec x (gaps i)=x^i.va
 
 variable [Nontrivial R]
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 12000000 in
 theorem separated (char : (19:R)=0) : ∀ i,evalVec x (obs i)≠0 := by
   intro i h
   fin_cases i
@@ -4757,8 +4399,6 @@ theorem separated (char : (19:R)=0) : ∀ i,evalVec x (obs i)≠0 := by
     apply (one_ne_zero (α := R))
     linear_combination (18:R)*h+(-17:R)*char
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 12000000 in
 theorem theta {m : ℕ} (hm : 5 ≤ m) {V : Type*} {B : SimpleGraph V}
     (C : Chart B m 0 x) (char : (19:R)=0) (hx : x=5) : Nonempty (EqualArms.Theta B 8) :=
   tableTheta C tbl gaps obs table_ok (by omega) (.inl rfl)
@@ -4769,8 +4409,6 @@ end NecklaceTheta.case19_5
 namespace NecklaceTheta.case19_6
 open MetabelianModule
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 12000000 in
 def tbl : Table 23 8 2 1 where
   side := AtlasIndices.shores8
   ht := ![0,0,0,0,0,0,0,0,0,0,0,0,0,1,1,1,1,1,1,0,0,0,0]
@@ -4779,22 +4417,14 @@ def tbl : Table 23 8 2 1 where
   src := 0
   dst := 1
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 12000000 in
 def gaps : Fin 2 → Fin 1 → ℤ := ![![1],![6]]
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 12000000 in
 def obs : Fin 13 → Fin 1 → ℤ := ![![1],![2],![3],![4],![5],![11],![12],![13],![14],![15],![16],![17],![18]]
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 12000000 in
 theorem table_ok : Valid tbl 0 0 19 gaps obs := by
   constructor <;> decide +kernel
 
 variable {R : Type*} [CommRing R] {x : R}
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 12000000 in
 theorem gaps_eval (hx : x=6) (char : (19:R)=0) : ∀ i,evalVec x (gaps i)=x^i.val := by
   intro i
   fin_cases i
@@ -4807,8 +4437,6 @@ theorem gaps_eval (hx : x=6) (char : (19:R)=0) : ∀ i,evalVec x (gaps i)=x^i.va
 
 variable [Nontrivial R]
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 12000000 in
 theorem separated (char : (19:R)=0) : ∀ i,evalVec x (obs i)≠0 := by
   intro i h
   fin_cases i
@@ -4865,8 +4493,6 @@ theorem separated (char : (19:R)=0) : ∀ i,evalVec x (obs i)≠0 := by
     apply (one_ne_zero (α := R))
     linear_combination (18:R)*h+(-17:R)*char
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 12000000 in
 theorem theta {m : ℕ} (hm : 5 ≤ m) {V : Type*} {B : SimpleGraph V}
     (C : Chart B m 0 x) (char : (19:R)=0) (hx : x=6) : Nonempty (EqualArms.Theta B 8) :=
   tableTheta C tbl gaps obs table_ok (by omega) (.inl rfl)
@@ -4877,8 +4503,6 @@ end NecklaceTheta.case19_6
 namespace NecklaceTheta.case19_7
 open MetabelianModule
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 12000000 in
 def tbl : Table 23 8 2 1 where
   side := AtlasIndices.shores8
   ht := ![0,0,0,0,0,0,0,0,0,0,0,1,1,1,1,1,1,1,1,1,1,0,0]
@@ -4887,22 +4511,14 @@ def tbl : Table 23 8 2 1 where
   src := 0
   dst := 1
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 12000000 in
 def gaps : Fin 2 → Fin 1 → ℤ := ![![1],![7]]
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 12000000 in
 def obs : Fin 13 → Fin 1 → ℤ := ![![1],![2],![3],![4],![6],![7],![8],![13],![14],![15],![16],![17],![18]]
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 12000000 in
 theorem table_ok : Valid tbl 0 0 19 gaps obs := by
   constructor <;> decide +kernel
 
 variable {R : Type*} [CommRing R] {x : R}
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 12000000 in
 theorem gaps_eval (hx : x=7) (char : (19:R)=0) : ∀ i,evalVec x (gaps i)=x^i.val := by
   intro i
   fin_cases i
@@ -4915,8 +4531,6 @@ theorem gaps_eval (hx : x=7) (char : (19:R)=0) : ∀ i,evalVec x (gaps i)=x^i.va
 
 variable [Nontrivial R]
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 12000000 in
 theorem separated (char : (19:R)=0) : ∀ i,evalVec x (obs i)≠0 := by
   intro i h
   fin_cases i
@@ -4973,8 +4587,6 @@ theorem separated (char : (19:R)=0) : ∀ i,evalVec x (obs i)≠0 := by
     apply (one_ne_zero (α := R))
     linear_combination (18:R)*h+(-17:R)*char
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 12000000 in
 theorem theta {m : ℕ} (hm : 5 ≤ m) {V : Type*} {B : SimpleGraph V}
     (C : Chart B m 0 x) (char : (19:R)=0) (hx : x=7) : Nonempty (EqualArms.Theta B 8) :=
   tableTheta C tbl gaps obs table_ok (by omega) (.inl rfl)
@@ -4985,8 +4597,6 @@ end NecklaceTheta.case19_7
 namespace NecklaceTheta.case19_9
 open MetabelianModule
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 12000000 in
 def tbl : Table 23 8 4 1 where
   side := AtlasIndices.shores8
   ht := ![1,1,1,0,0,0,0,0,1,1,0,0,0,0,0,1,2,2,3,3,3,2,2]
@@ -4995,22 +4605,14 @@ def tbl : Table 23 8 4 1 where
   src := 0
   dst := 1
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 12000000 in
 def gaps : Fin 4 → Fin 1 → ℤ := ![![1],![9],![5],![7]]
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 12000000 in
 def obs : Fin 8 → Fin 1 → ℤ := ![![1],![2],![7],![8],![9],![10],![11],![12]]
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 12000000 in
 theorem table_ok : Valid tbl 0 0 19 gaps obs := by
   constructor <;> decide +kernel
 
 variable {R : Type*} [CommRing R] {x : R}
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 12000000 in
 theorem gaps_eval (hx : x=9) (char : (19:R)=0) : ∀ i,evalVec x (gaps i)=x^i.val := by
   intro i
   fin_cases i
@@ -5029,8 +4631,6 @@ theorem gaps_eval (hx : x=9) (char : (19:R)=0) : ∀ i,evalVec x (gaps i)=x^i.va
 
 variable [Nontrivial R]
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 12000000 in
 theorem separated (char : (19:R)=0) : ∀ i,evalVec x (obs i)≠0 := by
   intro i h
   fin_cases i
@@ -5067,8 +4667,6 @@ theorem separated (char : (19:R)=0) : ∀ i,evalVec x (obs i)≠0 := by
     apply (one_ne_zero (α := R))
     linear_combination (8:R)*h+(-5:R)*char
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 12000000 in
 theorem theta {m : ℕ} (hm : 5 ≤ m) {V : Type*} {B : SimpleGraph V}
     (C : Chart B m 0 x) (char : (19:R)=0) (hx : x=9) : Nonempty (EqualArms.Theta B 8) :=
   tableTheta C tbl gaps obs table_ok (by omega) (.inl rfl)
@@ -5079,8 +4677,6 @@ end NecklaceTheta.case19_9
 namespace NecklaceTheta.case19_11
 open MetabelianModule
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 12000000 in
 def tbl : Table 23 8 4 1 where
   side := AtlasIndices.shores8
   ht := ![1,1,1,1,1,1,1,1,1,1,0,0,0,0,0,1,2,2,3,3,3,2,2]
@@ -5089,22 +4685,14 @@ def tbl : Table 23 8 4 1 where
   src := 0
   dst := 1
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 12000000 in
 def gaps : Fin 4 → Fin 1 → ℤ := ![![1],![11],![7],![1]]
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 12000000 in
 def obs : Fin 9 → Fin 1 → ℤ := ![![1],![2],![3],![5],![6],![8],![11],![13],![16]]
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 12000000 in
 theorem table_ok : Valid tbl 0 0 19 gaps obs := by
   constructor <;> decide +kernel
 
 variable {R : Type*} [CommRing R] {x : R}
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 12000000 in
 theorem gaps_eval (hx : x=11) (char : (19:R)=0) : ∀ i,evalVec x (gaps i)=x^i.val := by
   intro i
   fin_cases i
@@ -5123,8 +4711,6 @@ theorem gaps_eval (hx : x=11) (char : (19:R)=0) : ∀ i,evalVec x (gaps i)=x^i.v
 
 variable [Nontrivial R]
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 12000000 in
 theorem separated (char : (19:R)=0) : ∀ i,evalVec x (obs i)≠0 := by
   intro i h
   fin_cases i
@@ -5165,8 +4751,6 @@ theorem separated (char : (19:R)=0) : ∀ i,evalVec x (obs i)≠0 := by
     apply (one_ne_zero (α := R))
     linear_combination (6:R)*h+(-5:R)*char
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 12000000 in
 theorem theta {m : ℕ} (hm : 5 ≤ m) {V : Type*} {B : SimpleGraph V}
     (C : Chart B m 0 x) (char : (19:R)=0) (hx : x=11) : Nonempty (EqualArms.Theta B 8) :=
   tableTheta C tbl gaps obs table_ok (by omega) (.inl rfl)
@@ -5177,8 +4761,6 @@ end NecklaceTheta.case19_11
 namespace NecklaceTheta.case19_16
 open MetabelianModule
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 12000000 in
 def tbl : Table 23 8 4 1 where
   side := AtlasIndices.shores8
   ht := ![1,2,1,1,1,1,1,1,2,1,0,0,0,1,1,2,2,2,2,2,3,3,3]
@@ -5187,22 +4769,14 @@ def tbl : Table 23 8 4 1 where
   src := 0
   dst := 1
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 12000000 in
 def gaps : Fin 4 → Fin 1 → ℤ := ![![1],![16],![9],![11]]
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 12000000 in
 def obs : Fin 11 → Fin 1 → ℤ := ![![1],![3],![6],![8],![9],![10],![12],![13],![15],![16],![18]]
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 12000000 in
 theorem table_ok : Valid tbl 0 0 19 gaps obs := by
   constructor <;> decide +kernel
 
 variable {R : Type*} [CommRing R] {x : R}
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 12000000 in
 theorem gaps_eval (hx : x=16) (char : (19:R)=0) : ∀ i,evalVec x (gaps i)=x^i.val := by
   intro i
   fin_cases i
@@ -5221,8 +4795,6 @@ theorem gaps_eval (hx : x=16) (char : (19:R)=0) : ∀ i,evalVec x (gaps i)=x^i.v
 
 variable [Nontrivial R]
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 12000000 in
 theorem separated (char : (19:R)=0) : ∀ i,evalVec x (obs i)≠0 := by
   intro i h
   fin_cases i
@@ -5271,8 +4843,6 @@ theorem separated (char : (19:R)=0) : ∀ i,evalVec x (obs i)≠0 := by
     apply (one_ne_zero (α := R))
     linear_combination (18:R)*h+(-17:R)*char
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 12000000 in
 theorem theta {m : ℕ} (hm : 5 ≤ m) {V : Type*} {B : SimpleGraph V}
     (C : Chart B m 0 x) (char : (19:R)=0) (hx : x=16) : Nonempty (EqualArms.Theta B 8) :=
   tableTheta C tbl gaps obs table_ok (by omega) (.inl rfl)
@@ -5283,8 +4853,6 @@ end NecklaceTheta.case19_16
 namespace NecklaceTheta.case19_17
 open MetabelianModule
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 12000000 in
 def tbl : Table 23 8 4 1 where
   side := AtlasIndices.shores8
   ht := ![1,2,1,0,0,0,1,1,2,1,0,0,0,1,1,2,2,2,3,3,3,3,3]
@@ -5293,22 +4861,14 @@ def tbl : Table 23 8 4 1 where
   src := 0
   dst := 1
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 12000000 in
 def gaps : Fin 4 → Fin 1 → ℤ := ![![1],![17],![4],![11]]
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 12000000 in
 def obs : Fin 8 → Fin 1 → ℤ := ![![1],![3],![8],![11],![15],![16],![17],![18]]
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 12000000 in
 theorem table_ok : Valid tbl 0 0 19 gaps obs := by
   constructor <;> decide +kernel
 
 variable {R : Type*} [CommRing R] {x : R}
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 12000000 in
 theorem gaps_eval (hx : x=17) (char : (19:R)=0) : ∀ i,evalVec x (gaps i)=x^i.val := by
   intro i
   fin_cases i
@@ -5327,8 +4887,6 @@ theorem gaps_eval (hx : x=17) (char : (19:R)=0) : ∀ i,evalVec x (gaps i)=x^i.v
 
 variable [Nontrivial R]
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 12000000 in
 theorem separated (char : (19:R)=0) : ∀ i,evalVec x (obs i)≠0 := by
   intro i h
   fin_cases i
@@ -5365,8 +4923,6 @@ theorem separated (char : (19:R)=0) : ∀ i,evalVec x (obs i)≠0 := by
     apply (one_ne_zero (α := R))
     linear_combination (18:R)*h+(-17:R)*char
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 12000000 in
 theorem theta {m : ℕ} (hm : 5 ≤ m) {V : Type*} {B : SimpleGraph V}
     (C : Chart B m 0 x) (char : (19:R)=0) (hx : x=17) : Nonempty (EqualArms.Theta B 8) :=
   tableTheta C tbl gaps obs table_ok (by omega) (.inl rfl)
@@ -5377,8 +4933,6 @@ end NecklaceTheta.case19_17
 namespace NecklaceTheta.case29_7
 open MetabelianModule
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 12000000 in
 def tbl : Table 23 8 3 1 where
   side := AtlasIndices.shores8
   ht := ![1,1,1,0,0,0,0,0,1,1,0,0,0,0,0,1,2,2,2,2,2,2,2]
@@ -5387,22 +4941,14 @@ def tbl : Table 23 8 3 1 where
   src := 0
   dst := 1
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 12000000 in
 def gaps : Fin 3 → Fin 1 → ℤ := ![![1],![7],![20]]
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 12000000 in
 def obs : Fin 13 → Fin 1 → ℤ := ![![1],![2],![5],![6],![7],![9],![18],![20],![21],![22],![23],![27],![28]]
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 12000000 in
 theorem table_ok : Valid tbl 0 0 29 gaps obs := by
   constructor <;> decide +kernel
 
 variable {R : Type*} [CommRing R] {x : R}
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 12000000 in
 theorem gaps_eval (hx : x=7) (char : (29:R)=0) : ∀ i,evalVec x (gaps i)=x^i.val := by
   intro i
   fin_cases i
@@ -5418,8 +4964,6 @@ theorem gaps_eval (hx : x=7) (char : (29:R)=0) : ∀ i,evalVec x (gaps i)=x^i.va
 
 variable [Nontrivial R]
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 12000000 in
 theorem separated (char : (29:R)=0) : ∀ i,evalVec x (obs i)≠0 := by
   intro i h
   fin_cases i
@@ -5476,8 +5020,6 @@ theorem separated (char : (29:R)=0) : ∀ i,evalVec x (obs i)≠0 := by
     apply (one_ne_zero (α := R))
     linear_combination (28:R)*h+(-27:R)*char
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 12000000 in
 theorem theta {m : ℕ} (hm : 5 ≤ m) {V : Type*} {B : SimpleGraph V}
     (C : Chart B m 0 x) (char : (29:R)=0) (hx : x=7) : Nonempty (EqualArms.Theta B 8) :=
   tableTheta C tbl gaps obs table_ok (by omega) (.inl rfl)
@@ -5488,8 +5030,6 @@ end NecklaceTheta.case29_7
 namespace NecklaceTheta.case29_16
 open MetabelianModule
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 12000000 in
 def tbl : Table 23 8 4 1 where
   side := AtlasIndices.shores8
   ht := ![1,2,1,1,1,1,1,1,2,1,0,0,0,1,1,2,2,2,3,3,3,3,3]
@@ -5498,22 +5038,14 @@ def tbl : Table 23 8 4 1 where
   src := 0
   dst := 1
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 12000000 in
 def gaps : Fin 4 → Fin 1 → ℤ := ![![1],![16],![24],![7]]
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 12000000 in
 def obs : Fin 12 → Fin 1 → ℤ := ![![1],![2],![3],![5],![7],![10],![11],![13],![15],![16],![22],![26]]
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 12000000 in
 theorem table_ok : Valid tbl 0 0 29 gaps obs := by
   constructor <;> decide +kernel
 
 variable {R : Type*} [CommRing R] {x : R}
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 12000000 in
 theorem gaps_eval (hx : x=16) (char : (29:R)=0) : ∀ i,evalVec x (gaps i)=x^i.val := by
   intro i
   fin_cases i
@@ -5532,8 +5064,6 @@ theorem gaps_eval (hx : x=16) (char : (29:R)=0) : ∀ i,evalVec x (gaps i)=x^i.v
 
 variable [Nontrivial R]
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 12000000 in
 theorem separated (char : (29:R)=0) : ∀ i,evalVec x (obs i)≠0 := by
   intro i h
   fin_cases i
@@ -5586,8 +5116,6 @@ theorem separated (char : (29:R)=0) : ∀ i,evalVec x (obs i)≠0 := by
     apply (one_ne_zero (α := R))
     linear_combination (19:R)*h+(-17:R)*char
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 12000000 in
 theorem theta {m : ℕ} (hm : 5 ≤ m) {V : Type*} {B : SimpleGraph V}
     (C : Chart B m 0 x) (char : (29:R)=0) (hx : x=16) : Nonempty (EqualArms.Theta B 8) :=
   tableTheta C tbl gaps obs table_ok (by omega) (.inl rfl)
@@ -5598,8 +5126,6 @@ end NecklaceTheta.case29_16
 namespace NecklaceTheta.case29_20
 open MetabelianModule
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 12000000 in
 def tbl : Table 23 8 4 1 where
   side := AtlasIndices.shores8
   ht := ![1,2,1,1,1,1,1,1,2,1,0,0,0,1,1,2,2,2,2,2,3,3,3]
@@ -5608,22 +5134,14 @@ def tbl : Table 23 8 4 1 where
   src := 0
   dst := 1
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 12000000 in
 def gaps : Fin 4 → Fin 1 → ℤ := ![![1],![20],![23],![25]]
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 12000000 in
 def obs : Fin 13 → Fin 1 → ℤ := ![![1],![2],![3],![4],![6],![9],![11],![12],![18],![20],![21],![23],![27]]
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 12000000 in
 theorem table_ok : Valid tbl 0 0 29 gaps obs := by
   constructor <;> decide +kernel
 
 variable {R : Type*} [CommRing R] {x : R}
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 12000000 in
 theorem gaps_eval (hx : x=20) (char : (29:R)=0) : ∀ i,evalVec x (gaps i)=x^i.val := by
   intro i
   fin_cases i
@@ -5642,8 +5160,6 @@ theorem gaps_eval (hx : x=20) (char : (29:R)=0) : ∀ i,evalVec x (gaps i)=x^i.v
 
 variable [Nontrivial R]
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 12000000 in
 theorem separated (char : (29:R)=0) : ∀ i,evalVec x (obs i)≠0 := by
   intro i h
   fin_cases i
@@ -5700,8 +5216,6 @@ theorem separated (char : (29:R)=0) : ∀ i,evalVec x (obs i)≠0 := by
     apply (one_ne_zero (α := R))
     linear_combination (14:R)*h+(-13:R)*char
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 12000000 in
 theorem theta {m : ℕ} (hm : 5 ≤ m) {V : Type*} {B : SimpleGraph V}
     (C : Chart B m 0 x) (char : (29:R)=0) (hx : x=20) : Nonempty (EqualArms.Theta B 8) :=
   tableTheta C tbl gaps obs table_ok (by omega) (.inl rfl)
@@ -5712,8 +5226,6 @@ end NecklaceTheta.case29_20
 namespace NecklaceTheta.case29_23
 open MetabelianModule
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 12000000 in
 def tbl : Table 23 8 2 1 where
   side := AtlasIndices.shores8
   ht := ![0,0,0,0,0,0,0,0,0,0,0,0,0,1,1,1,1,1,1,0,0,0,0]
@@ -5722,22 +5234,14 @@ def tbl : Table 23 8 2 1 where
   src := 0
   dst := 1
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 12000000 in
 def gaps : Fin 2 → Fin 1 → ℤ := ![![1],![23]]
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 12000000 in
 def obs : Fin 13 → Fin 1 → ℤ := ![![1],![2],![3],![4],![5],![21],![22],![23],![24],![25],![26],![27],![28]]
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 12000000 in
 theorem table_ok : Valid tbl 0 0 29 gaps obs := by
   constructor <;> decide +kernel
 
 variable {R : Type*} [CommRing R] {x : R}
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 12000000 in
 theorem gaps_eval (hx : x=23) (char : (29:R)=0) : ∀ i,evalVec x (gaps i)=x^i.val := by
   intro i
   fin_cases i
@@ -5750,8 +5254,6 @@ theorem gaps_eval (hx : x=23) (char : (29:R)=0) : ∀ i,evalVec x (gaps i)=x^i.v
 
 variable [Nontrivial R]
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 12000000 in
 theorem separated (char : (29:R)=0) : ∀ i,evalVec x (obs i)≠0 := by
   intro i h
   fin_cases i
@@ -5808,8 +5310,6 @@ theorem separated (char : (29:R)=0) : ∀ i,evalVec x (obs i)≠0 := by
     apply (one_ne_zero (α := R))
     linear_combination (28:R)*h+(-27:R)*char
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 12000000 in
 theorem theta {m : ℕ} (hm : 5 ≤ m) {V : Type*} {B : SimpleGraph V}
     (C : Chart B m 0 x) (char : (29:R)=0) (hx : x=23) : Nonempty (EqualArms.Theta B 8) :=
   tableTheta C tbl gaps obs table_ok (by omega) (.inl rfl)
@@ -5820,8 +5320,6 @@ end NecklaceTheta.case29_23
 namespace NecklaceTheta.case29_24
 open MetabelianModule
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 12000000 in
 def tbl : Table 23 8 4 1 where
   side := AtlasIndices.shores8
   ht := ![1,1,1,1,1,1,1,1,1,1,1,1,0,0,0,1,2,2,3,3,3,2,2]
@@ -5830,22 +5328,14 @@ def tbl : Table 23 8 4 1 where
   src := 0
   dst := 1
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 12000000 in
 def gaps : Fin 4 → Fin 1 → ℤ := ![![1],![24],![25],![20]]
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 12000000 in
 def obs : Fin 10 → Fin 1 → ℤ := ![![1],![4],![5],![9],![10],![14],![15],![19],![20],![24]]
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 12000000 in
 theorem table_ok : Valid tbl 0 0 29 gaps obs := by
   constructor <;> decide +kernel
 
 variable {R : Type*} [CommRing R] {x : R}
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 12000000 in
 theorem gaps_eval (hx : x=24) (char : (29:R)=0) : ∀ i,evalVec x (gaps i)=x^i.val := by
   intro i
   fin_cases i
@@ -5864,8 +5354,6 @@ theorem gaps_eval (hx : x=24) (char : (29:R)=0) : ∀ i,evalVec x (gaps i)=x^i.v
 
 variable [Nontrivial R]
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 12000000 in
 theorem separated (char : (29:R)=0) : ∀ i,evalVec x (obs i)≠0 := by
   intro i h
   fin_cases i
@@ -5910,8 +5398,6 @@ theorem separated (char : (29:R)=0) : ∀ i,evalVec x (obs i)≠0 := by
     apply (one_ne_zero (α := R))
     linear_combination (23:R)*h+(-19:R)*char
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 12000000 in
 theorem theta {m : ℕ} (hm : 5 ≤ m) {V : Type*} {B : SimpleGraph V}
     (C : Chart B m 0 x) (char : (29:R)=0) (hx : x=24) : Nonempty (EqualArms.Theta B 8) :=
   tableTheta C tbl gaps obs table_ok (by omega) (.inl rfl)
@@ -5922,8 +5408,6 @@ end NecklaceTheta.case29_24
 namespace NecklaceTheta.case29_25
 open MetabelianModule
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 12000000 in
 def tbl : Table 23 8 4 1 where
   side := AtlasIndices.shores8
   ht := ![1,2,1,1,1,1,1,1,2,1,0,0,0,1,1,2,2,2,3,3,3,3,3]
@@ -5932,22 +5416,14 @@ def tbl : Table 23 8 4 1 where
   src := 0
   dst := 1
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 12000000 in
 def gaps : Fin 4 → Fin 1 → ℤ := ![![1],![25],![16],![23]]
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 12000000 in
 def obs : Fin 12 → Fin 1 → ℤ := ![![1],![4],![6],![8],![12],![16],![17],![20],![21],![24],![25],![28]]
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 12000000 in
 theorem table_ok : Valid tbl 0 0 29 gaps obs := by
   constructor <;> decide +kernel
 
 variable {R : Type*} [CommRing R] {x : R}
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 12000000 in
 theorem gaps_eval (hx : x=25) (char : (29:R)=0) : ∀ i,evalVec x (gaps i)=x^i.val := by
   intro i
   fin_cases i
@@ -5966,8 +5442,6 @@ theorem gaps_eval (hx : x=25) (char : (29:R)=0) : ∀ i,evalVec x (gaps i)=x^i.v
 
 variable [Nontrivial R]
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 12000000 in
 theorem separated (char : (29:R)=0) : ∀ i,evalVec x (obs i)≠0 := by
   intro i h
   fin_cases i
@@ -6020,8 +5494,6 @@ theorem separated (char : (29:R)=0) : ∀ i,evalVec x (obs i)≠0 := by
     apply (one_ne_zero (α := R))
     linear_combination (28:R)*h+(-27:R)*char
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 12000000 in
 theorem theta {m : ℕ} (hm : 5 ≤ m) {V : Type*} {B : SimpleGraph V}
     (C : Chart B m 0 x) (char : (29:R)=0) (hx : x=25) : Nonempty (EqualArms.Theta B 8) :=
   tableTheta C tbl gaps obs table_ok (by omega) (.inl rfl)
@@ -6032,7 +5504,6 @@ end NecklaceTheta.case29_25
 namespace NecklaceTheta
 open MetabelianModule
 
-set_option maxHeartbeats 1000000 in
 theorem ringrow0 {R : Type*} [CommRing R] [Nontrivial R] {x : R} {m : ℕ}
     (odd : Odd m) (period : x^m=1) (two : IsUnit (2:R)) (_reg : IsUnit (x-1))
     (hf : badA x 0=0) (j : Fin 17) (hg : badB x j=0) :
@@ -6156,7 +5627,6 @@ end NecklaceTheta
 namespace NecklaceTheta
 open MetabelianModule
 
-set_option maxHeartbeats 1000000 in
 theorem ringrow1 {R : Type*} [CommRing R] [Nontrivial R] {x : R} {m : ℕ}
     (odd : Odd m) (period : x^m=1) (two : IsUnit (2:R)) (_reg : IsUnit (x-1))
     (hf : badA x 1=0) (j : Fin 17) (hg : badB x j=0) :
@@ -6261,7 +5731,6 @@ end NecklaceTheta
 namespace NecklaceTheta
 open MetabelianModule
 
-set_option maxHeartbeats 1000000 in
 theorem ringrow2 {R : Type*} [CommRing R] [Nontrivial R] {x : R} {m : ℕ}
     (odd : Odd m) (period : x^m=1) (two : IsUnit (2:R)) (_reg : IsUnit (x-1))
     (hf : badA x 2=0) (j : Fin 17) (hg : badB x j=0) :
@@ -6374,7 +5843,6 @@ end NecklaceTheta
 namespace NecklaceTheta
 open MetabelianModule
 
-set_option maxHeartbeats 1000000 in
 theorem ringrow3 {R : Type*} [CommRing R] [Nontrivial R] {x : R} {m : ℕ}
     (odd : Odd m) (period : x^m=1) (two : IsUnit (2:R)) (_reg : IsUnit (x-1))
     (hf : badA x 3=0) (j : Fin 17) (hg : badB x j=0) :
@@ -6478,7 +5946,6 @@ end NecklaceTheta
 namespace NecklaceTheta
 open MetabelianModule
 
-set_option maxHeartbeats 1000000 in
 theorem ringrow4 {R : Type*} [CommRing R] [Nontrivial R] {x : R} {m : ℕ}
     (odd : Odd m) (period : x^m=1) (two : IsUnit (2:R)) (reg : IsUnit (x-1))
     (hf : badA x 4=0) (j : Fin 17) (hg : badB x j=0) :
@@ -6585,7 +6052,6 @@ end NecklaceTheta
 namespace NecklaceTheta
 open MetabelianModule
 
-set_option maxHeartbeats 1000000 in
 theorem ringrow5 {R : Type*} [CommRing R] [Nontrivial R] {x : R} {m : ℕ}
     (odd : Odd m) (period : x^m=1) (two : IsUnit (2:R)) (reg : IsUnit (x-1))
     (hf : badA x 5=0) (j : Fin 17) (hg : badB x j=0) :
@@ -7021,8 +6487,6 @@ end MetabelianProgression
 namespace SemanticThreeStep.rowA
 open MetabelianModule
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 1000000 in
 def table : Table 47 16 9 9 where
   side := AtlasIndices.shores16Indexed
   ht i := ⟨#[4,1,4,1,1,0,3,3,4,4,5,5,6,3,3,0,1,5,2,3,3,4,1,2,2,5,5,6,3,3,2,2,7,7,8,5,6,3,4,4,5,5,8,7,7,4,4][i.val]!, by decide +revert⟩
@@ -7031,15 +6495,9 @@ def table : Table 47 16 9 9 where
   src := 0
   dst := 1
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 1000000 in
 def obs (i : Fin 18) (j : Fin 9) : ℤ := ((#[#[0,0,0,0,1,-1,0,0,0],#[0,0,0,1,-1,1,0,0,0],#[0,0,0,1,0,0,0,0,0],#[0,0,1,-1,0,0,0,0,0],#[0,0,1,-1,1,-1,0,0,0],#[0,0,1,0,0,0,0,0,0],#[0,1,-1,1,0,0,0,0,0],#[0,1,0,-1,1,-1,0,0,0],#[0,1,0,0,0,0,0,0,0],#[0,1,0,0,1,-1,0,0,0],#[1,-1,0,0,-1,1,0,0,0],#[1,-1,0,0,0,0,0,0,0],#[1,-1,0,1,-1,1,0,0,0],#[1,-1,0,1,0,0,0,0,0],#[1,-1,1,-1,0,0,0,0,0],#[1,-1,1,0,0,0,0,0,0],#[1,0,0,0,0,0,0,0,0],#[1,0,0,1,0,0,0,0,0]] : Array (Array ℤ))[i.val]!)[j.val]!
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 1000000 in
 def gap (i : Fin 9) (j : Fin 9) : ℤ := ((#[#[1,0,0,0,0,0,0,0,0],#[0,1,0,0,0,0,0,0,0],#[0,0,1,0,0,0,0,0,0],#[0,0,0,1,0,0,0,0,0],#[0,0,0,0,1,0,0,0,0],#[0,0,0,0,0,1,0,0,0],#[0,0,0,0,0,0,1,0,0],#[0,0,0,0,0,0,0,1,0],#[0,0,0,0,0,0,0,0,1]] : Array (Array ℤ))[i.val]!)[j.val]!
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 1000000 in
 theorem valid : Valid table 0 3 0 gap obs := by
   constructor <;> decide +kernel
 end SemanticThreeStep.rowA
@@ -7101,8 +6559,6 @@ namespace SemanticThreeStep.rowA
 open MetabelianModule
 variable {R : Type*} [CommRing R]
 
-set_option maxHeartbeats 2000000 in
-set_option maxRecDepth 20000 in
 theorem gap_ok (x : R)  (j : Fin 9) : evalVec x (gap j)=x^j.val := by
   fin_cases j
   · change (((1 : ℤ) : R) + x * (((0 : ℤ) : R) + x * (((0 : ℤ) : R) + x * (((0 : ℤ) : R) + x * (((0 : ℤ) : R) + x * (((0 : ℤ) : R) + x * (((0 : ℤ) : R) + x * (((0 : ℤ) : R) + x * (((0 : ℤ) : R) + x * 0))))))))) = x^0
@@ -7124,8 +6580,6 @@ theorem gap_ok (x : R)  (j : Fin 9) : evalVec x (gap j)=x^j.val := by
   · change (((0 : ℤ) : R) + x * (((0 : ℤ) : R) + x * (((0 : ℤ) : R) + x * (((0 : ℤ) : R) + x * (((0 : ℤ) : R) + x * (((0 : ℤ) : R) + x * (((0 : ℤ) : R) + x * (((0 : ℤ) : R) + x * (((1 : ℤ) : R) + x * 0))))))))) = x^8
     push_cast; ring
 
-set_option maxHeartbeats 2000000 in
-set_option maxRecDepth 20000 in
 theorem obs_ok (x : R) (hu : IsUnit (guardPoly x)) (hp : prodA x≠0) (j : Fin 18) : evalVec x (obs j)≠0 := by
   intro hj
   apply hp
@@ -7191,8 +6645,6 @@ end SemanticThreeStep.rowA
 namespace SemanticThreeStep.rowB
 open MetabelianModule
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 1000000 in
 def table : Table 47 16 9 9 where
   side := AtlasIndices.shores16Indexed
   ht i := ⟨#[4,3,4,3,6,5,5,2,3,0,1,1,4,4,7,6,6,5,2,3,0,1,1,4,4,7,6,6,5,5,4,4,7,6,6,3,3,0,1,1,4,3,6,5,5,2,3][i.val]!, by decide +revert⟩
@@ -7201,15 +6653,9 @@ def table : Table 47 16 9 9 where
   src := 0
   dst := 1
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 1000000 in
 def obs (i : Fin 14) (j : Fin 9) : ℤ := ((#[#[0,0,0,0,1,0,0,0,0],#[0,0,0,1,-1,0,0,0,0],#[0,0,0,1,0,0,0,0,0],#[0,0,1,-2,1,0,0,0,0],#[0,0,1,-1,0,0,0,0,0],#[0,0,1,-1,1,0,0,0,0],#[0,0,1,0,0,0,0,0,0],#[1,-1,0,0,-1,0,0,0,0],#[1,-1,0,0,0,0,0,0,0],#[1,-1,0,1,-1,0,0,0,0],#[1,-1,1,-1,0,0,0,0,0],#[1,-1,1,0,-1,0,0,0,0],#[1,-1,1,0,0,0,0,0,0],#[1,-1,1,1,-1,0,0,0,0]] : Array (Array ℤ))[i.val]!)[j.val]!
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 1000000 in
 def gap (i : Fin 9) (j : Fin 9) : ℤ := ((#[#[1,0,0,0,0,0,0,0,0],#[0,1,0,0,0,0,0,0,0],#[0,0,1,0,0,0,0,0,0],#[0,0,0,1,0,0,0,0,0],#[0,0,0,0,1,0,0,0,0],#[0,0,0,0,0,1,0,0,0],#[0,0,0,0,0,0,1,0,0],#[0,0,0,0,0,0,0,1,0],#[0,0,0,0,0,0,0,0,1]] : Array (Array ℤ))[i.val]!)[j.val]!
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 1000000 in
 theorem valid : Valid table 0 3 0 gap obs := by
   constructor <;> decide +kernel
 end SemanticThreeStep.rowB
@@ -7218,8 +6664,6 @@ namespace SemanticThreeStep.rowB
 open MetabelianModule
 variable {R : Type*} [CommRing R]
 
-set_option maxHeartbeats 2000000 in
-set_option maxRecDepth 20000 in
 theorem gap_ok (x : R)  (j : Fin 9) : evalVec x (gap j)=x^j.val := by
   fin_cases j
   · change (((1 : ℤ) : R) + x * (((0 : ℤ) : R) + x * (((0 : ℤ) : R) + x * (((0 : ℤ) : R) + x * (((0 : ℤ) : R) + x * (((0 : ℤ) : R) + x * (((0 : ℤ) : R) + x * (((0 : ℤ) : R) + x * (((0 : ℤ) : R) + x * 0))))))))) = x^0
@@ -7241,8 +6685,6 @@ theorem gap_ok (x : R)  (j : Fin 9) : evalVec x (gap j)=x^j.val := by
   · change (((0 : ℤ) : R) + x * (((0 : ℤ) : R) + x * (((0 : ℤ) : R) + x * (((0 : ℤ) : R) + x * (((0 : ℤ) : R) + x * (((0 : ℤ) : R) + x * (((0 : ℤ) : R) + x * (((0 : ℤ) : R) + x * (((1 : ℤ) : R) + x * 0))))))))) = x^8
     push_cast; ring
 
-set_option maxHeartbeats 2000000 in
-set_option maxRecDepth 20000 in
 theorem obs_ok (x : R) (hu : IsUnit (guardPoly x)) (hp : prodB x≠0) (j : Fin 14) : evalVec x (obs j)≠0 := by
   intro hj
   apply hp
@@ -7296,8 +6738,6 @@ end SemanticThreeStep.rowB
 namespace SemanticThreeStep.rowC
 open MetabelianModule
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 1000000 in
 def table : Table 47 16 9 9 where
   side := AtlasIndices.shores16Indexed
   ht i := ⟨#[4,4,4,3,6,6,7,7,8,5,5,2,3,0,1,1,4,5,2,3,0,1,1,4,3,6,6,7,7,8,5,5,7,7,8,5,5,2,3,0,1,1,4,3,6,6,7][i.val]!, by decide +revert⟩
@@ -7306,15 +6746,9 @@ def table : Table 47 16 9 9 where
   src := 0
   dst := 1
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 1000000 in
 def obs (i : Fin 7) (j : Fin 9) : ℤ := ((#[#[0,0,0,0,1,-1,0,0,0],#[0,0,0,1,-1,0,0,0,0],#[0,0,0,1,0,-1,0,0,0],#[1,-1,1,-1,0,1,0,0,0],#[1,-1,1,-1,1,0,0,0,0],#[1,-1,1,0,-1,1,0,0,0],#[1,-1,1,0,0,0,0,0,0]] : Array (Array ℤ))[i.val]!)[j.val]!
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 1000000 in
 def gap (i : Fin 9) (j : Fin 9) : ℤ := ((#[#[1,0,0,0,0,0,0,0,0],#[0,1,0,0,0,0,0,0,0],#[0,0,1,0,0,0,0,0,0],#[0,0,0,1,0,0,0,0,0],#[0,0,0,0,1,0,0,0,0],#[0,0,0,0,0,1,0,0,0],#[0,0,0,0,0,0,1,0,0],#[0,0,0,0,0,0,0,1,0],#[0,0,0,0,0,0,0,0,1]] : Array (Array ℤ))[i.val]!)[j.val]!
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 1000000 in
 theorem valid : Valid table 0 3 0 gap obs := by
   constructor <;> decide +kernel
 end SemanticThreeStep.rowC
@@ -7323,8 +6757,6 @@ namespace SemanticThreeStep.rowC
 open MetabelianModule
 variable {R : Type*} [CommRing R]
 
-set_option maxHeartbeats 2000000 in
-set_option maxRecDepth 20000 in
 theorem gap_ok (x : R)  (j : Fin 9) : evalVec x (gap j)=x^j.val := by
   fin_cases j
   · change (((1 : ℤ) : R) + x * (((0 : ℤ) : R) + x * (((0 : ℤ) : R) + x * (((0 : ℤ) : R) + x * (((0 : ℤ) : R) + x * (((0 : ℤ) : R) + x * (((0 : ℤ) : R) + x * (((0 : ℤ) : R) + x * (((0 : ℤ) : R) + x * 0))))))))) = x^0
@@ -7346,8 +6778,6 @@ theorem gap_ok (x : R)  (j : Fin 9) : evalVec x (gap j)=x^j.val := by
   · change (((0 : ℤ) : R) + x * (((0 : ℤ) : R) + x * (((0 : ℤ) : R) + x * (((0 : ℤ) : R) + x * (((0 : ℤ) : R) + x * (((0 : ℤ) : R) + x * (((0 : ℤ) : R) + x * (((0 : ℤ) : R) + x * (((1 : ℤ) : R) + x * 0))))))))) = x^8
     push_cast; ring
 
-set_option maxHeartbeats 2000000 in
-set_option maxRecDepth 20000 in
 theorem obs_ok (x : R) (hu : IsUnit (guardPoly x)) (hp : prodC x≠0) (j : Fin 7) : evalVec x (obs j)≠0 := by
   intro hj
   apply hp
@@ -7380,8 +6810,6 @@ end SemanticThreeStep.rowC
 namespace SemanticThreeStep.row5
 open MetabelianModule
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 1000000 in
 def table : Table 47 16 5 4 where
   side := AtlasIndices.shores16Indexed
   ht i := ⟨#[0,0,0,4,4,1,1,3,4,4,0,0,1,1,4,4,0,1,1,2,2,0,0,1,3,4,4,0,2,2,1,1,3,2,2,1,1,3,4,4,0,0,1,1,2,2,3][i.val]!, by decide +revert⟩
@@ -7390,15 +6818,9 @@ def table : Table 47 16 5 4 where
   src := 0
   dst := 1
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 1000000 in
 def obs (i : Fin 17) (j : Fin 4) : ℤ := ((#[#[0,0,0,1],#[0,0,1,-1],#[0,0,1,0],#[0,0,1,1],#[0,1,0,-1],#[0,1,0,0],#[0,1,0,1],#[0,1,1,0],#[0,1,1,1],#[1,0,-1,-1],#[1,0,-1,0],#[1,0,0,-1],#[1,0,0,0],#[1,0,0,1],#[1,1,0,-1],#[1,1,0,0],#[1,1,0,1]] : Array (Array ℤ))[i.val]!)[j.val]!
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 1000000 in
 def gap (i : Fin 5) (j : Fin 4) : ℤ := ((#[#[1,0,0,0],#[0,1,0,0],#[0,0,1,0],#[0,0,0,1],#[-1,-1,-1,-1]] : Array (Array ℤ))[i.val]!)[j.val]!
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 1000000 in
 theorem valid : Valid table 5 3 0 gap obs := by
   constructor <;> decide +kernel
 end SemanticThreeStep.row5
@@ -7407,8 +6829,6 @@ namespace SemanticThreeStep.row5
 open MetabelianModule
 variable {R : Type*} [CommRing R]
 
-set_option maxHeartbeats 2000000 in
-set_option maxRecDepth 20000 in
 theorem gap_ok (x : R) (hp : phi5 x=0) (j : Fin 5) : evalVec x (gap j)=x^j.val := by
   unfold phi5 at hp
   fin_cases j
@@ -7423,8 +6843,6 @@ theorem gap_ok (x : R) (hp : phi5 x=0) (j : Fin 5) : evalVec x (gap j)=x^j.val :
   · change (((-1 : ℤ) : R) + x * (((-1 : ℤ) : R) + x * (((-1 : ℤ) : R) + x * (((-1 : ℤ) : R) + x * 0)))) = x^4
     linear_combination (-1) * hp
 
-set_option maxHeartbeats 2000000 in
-set_option maxRecDepth 20000 in
 theorem obs_ok (x : R) (hphi : phi5 x=0) (hn : (5:R)≠0) (j : Fin 17) : evalVec x (obs j)≠0 := by
   intro hj
   apply hn
@@ -7486,8 +6904,6 @@ end SemanticThreeStep.row5
 namespace SemanticThreeStep.row7
 open MetabelianModule
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 1000000 in
 def table : Table 47 16 7 6 where
   side := AtlasIndices.shores16Indexed
   ht i := ⟨#[0,4,0,6,2,2,5,4,0,0,1,5,5,2,2,6,0,1,1,2,2,3,3,6,6,0,0,1,5,6,3,4,3,3,6,5,5,4,0,6,2,1,4,3,3,2,5][i.val]!, by decide +revert⟩
@@ -7496,15 +6912,9 @@ def table : Table 47 16 7 6 where
   src := 0
   dst := 1
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 1000000 in
 def obs (i : Fin 20) (j : Fin 6) : ℤ := ((#[#[0,0,0,0,0,1],#[0,0,0,0,1,-1],#[0,0,0,1,-1,1],#[0,0,0,1,0,0],#[0,0,1,0,0,0],#[0,0,1,0,0,1],#[0,1,1,0,0,1],#[1,0,0,0,0,0],#[1,0,0,0,0,1],#[1,0,0,0,1,0],#[1,0,0,1,0,1],#[1,0,0,1,1,0],#[1,0,1,0,0,1],#[1,1,0,1,0,1],#[1,1,0,1,1,0],#[1,1,0,2,0,1],#[1,1,1,1,0,2],#[1,1,1,1,1,1],#[2,1,0,2,0,2],#[2,1,0,2,1,1]] : Array (Array ℤ))[i.val]!)[j.val]!
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 1000000 in
 def gap (i : Fin 7) (j : Fin 6) : ℤ := ((#[#[1,0,0,0,0,0],#[0,1,0,0,0,0],#[0,0,1,0,0,0],#[0,0,0,1,0,0],#[0,0,0,0,1,0],#[0,0,0,0,0,1],#[-1,-1,-1,-1,-1,-1]] : Array (Array ℤ))[i.val]!)[j.val]!
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 1000000 in
 theorem valid : Valid table 7 3 0 gap obs := by
   constructor <;> decide +kernel
 end SemanticThreeStep.row7
@@ -7513,8 +6923,6 @@ namespace SemanticThreeStep.row7
 open MetabelianModule
 variable {R : Type*} [CommRing R]
 
-set_option maxHeartbeats 2000000 in
-set_option maxRecDepth 20000 in
 theorem gap_ok (x : R) (hp : phi7 x=0) (j : Fin 7) : evalVec x (gap j)=x^j.val := by
   unfold phi7 at hp
   fin_cases j
@@ -7533,8 +6941,6 @@ theorem gap_ok (x : R) (hp : phi7 x=0) (j : Fin 7) : evalVec x (gap j)=x^j.val :
   · change (((-1 : ℤ) : R) + x * (((-1 : ℤ) : R) + x * (((-1 : ℤ) : R) + x * (((-1 : ℤ) : R) + x * (((-1 : ℤ) : R) + x * (((-1 : ℤ) : R) + x * 0)))))) = x^6
     linear_combination (-1) * hp
 
-set_option maxHeartbeats 2000000 in
-set_option maxRecDepth 20000 in
 theorem obs_ok (x : R) (hphi : phi7 x=0) (hn : (56:R)≠0) (j : Fin 20) : evalVec x (obs j)≠0 := by
   intro hj
   apply hn

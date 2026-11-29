@@ -259,25 +259,6 @@ theorem tendsto_log_one_div_sub_one_atTop :
         linarith)
   simpa only [one_div] using! h1.inv_tendsto_nhdsGT_zero
 
-theorem tendsto_ratio_one_of_div_atTop_pm_bounded
-    {l : Filter ℝ} {g f : ℝ → ℝ} (hg : Tendsto g l atTop)
-    (h_le : ∃ C : ℝ, ∀ᶠ s in l, f s ≤ g s + C)
-    (h_lower : ∃ C : ℝ, ∀ᶠ s in l, g s - C ≤ f s) :
-    Tendsto (fun s : ℝ ↦ f s / g s) l (𝓝 1) := by
-  obtain ⟨C₁, hle⟩ := h_le
-  obtain ⟨C₂, hlower⟩ := h_lower
-  have h0 : Tendsto (fun s ↦ (f s - g s) / g s) l (𝓝 0) :=
-    tendsto_bdd_div_atTop_nhds_zero (b := -C₂) (B := C₁)
-      (hlower.mono fun s h ↦ by linarith) (hle.mono fun s h ↦ by linarith) hg
-  refine (add_zero (1 : ℝ) ▸ h0.const_add 1).congr' ?_
-  filter_upwards [hg.eventually_gt_atTop 0] with s h
-  rw [add_div_eq_mul_add_div _ _ h.ne', one_mul, add_sub_cancel]
-
-theorem tendsto_ratio_one_of_log_pm_bounded (f : ℝ → ℝ)
-    (h_le : ∃ C : ℝ, ∀ᶠ s in 𝓝[>] (1 : ℝ), f s ≤ Real.log (1 / (s - 1)) + C)
-    (h_lower : ∃ C : ℝ, ∀ᶠ s in 𝓝[>] (1 : ℝ), Real.log (1 / (s - 1)) - C ≤ f s) :
-    Tendsto (fun s : ℝ ↦ f s / Real.log (1 / (s - 1))) (𝓝[>] 1) (𝓝 1) :=
-  tendsto_ratio_one_of_div_atTop_pm_bounded tendsto_log_one_div_sub_one_atTop h_le h_lower
 end
 noncomputable section
 
@@ -299,14 +280,6 @@ lemma idealNormMultiplicity_zero : idealNormMultiplicity L 0 = 0 := by
   unfold idealNormMultiplicity
   rw [Nat.card_eq_zero]
   exact Or.inl ⟨fun ⟨⟨I, hI⟩, hnorm⟩ ↦ hI (Ideal.absNorm_eq_zero_iff.mp hnorm)⟩
-
-lemma idealNormMultiplicity_one : idealNormMultiplicity L 1 = 1 := by
-  unfold idealNormMultiplicity
-  have : Unique {I : NonzeroIdeal L // Ideal.absNorm I.1 = 1} :=
-    { default := ⟨⟨⊤, by simp⟩, Ideal.absNorm_top⟩
-      uniq := fun ⟨⟨I, hI⟩, hnorm⟩ ↦
-        Subtype.ext (Subtype.ext (Ideal.absNorm_eq_one_iff.mp hnorm)) }
-  exact Nat.card_unique
 
 lemma dedekindZeta_eq_tsum_idealNormMultiplicity {s : ℂ} (hs : 1 < s.re) :
     NumberField.dedekindZeta L s =
@@ -490,27 +463,6 @@ lemma norm_absNorm_cpow_neg_lt_one {s : ℂ} (hs : 1 < s.re)
   have h2 : 2 ≤ Ideal.absNorm 𝔭.1 := by lia
   rw [Complex.norm_natCast_cpow_of_pos (by lia), Complex.neg_re]
   exact Real.rpow_lt_one_of_one_lt_of_neg (by exact_mod_cast h2.trans_lt' one_lt_two) (by linarith)
-
-theorem prod_eulerFactor_eq_tsum_exponentVector {s : ℂ} (hs : 1 < s.re)
-    (S : Finset {𝔭 : Ideal (𝓞 L) // 𝔭.IsPrime ∧ 𝔭 ≠ ⊥}) :
-    (∏ 𝔭 ∈ S, (1 - (Ideal.absNorm 𝔭.1 : ℂ) ^ (-s))⁻¹) =
-      ∑' e : S →₀ ℕ, ∏ 𝔭 ∈ S.attach, (Ideal.absNorm 𝔭.1.1 : ℂ) ^ (-(e 𝔭 : ℂ) * s) := by
-  classical
-  have hg : ∀ 𝔭 : {𝔭 : Ideal (𝓞 L) // 𝔭.IsPrime ∧ 𝔭 ≠ ⊥},
-      ‖(Ideal.absNorm 𝔭.1 : ℂ) ^ (-s)‖ < 1 := norm_absNorm_cpow_neg_lt_one L hs
-  have hHS := (finsetGeometricProd_summable_and_hasSum
-    (fun 𝔭 : {𝔭 : Ideal (𝓞 L) // 𝔭.IsPrime ∧ 𝔭 ≠ ⊥} ↦ (Ideal.absNorm 𝔭.1 : ℂ) ^ (-s)) hg S).2
-  have hrw : ∀ e : S → ℕ,
-      (∏ 𝔭 ∈ S.attach, ((Ideal.absNorm 𝔭.1.1 : ℂ) ^ (-s)) ^ e 𝔭) =
-        ∏ 𝔭 ∈ S.attach, (Ideal.absNorm 𝔭.1.1 : ℂ) ^ (-(e 𝔭 : ℂ) * s) := fun e ↦
-    Finset.prod_congr rfl fun 𝔭 _ ↦ by
-      rw [← Complex.cpow_nat_mul]
-      ring_nf
-  rw [← hHS.tsum_eq, ← (Finsupp.equivFunOnFinite (α := S) (M := ℕ)).tsum_eq
-    (fun e : S → ℕ ↦ ∏ 𝔭 ∈ S.attach, ((Ideal.absNorm 𝔭.1.1 : ℂ) ^ (-s)) ^ e 𝔭)]
-  refine tsum_congr fun e ↦ ?_
-  simp only [Finsupp.equivFunOnFinite_apply]
-  rw [hrw]
 
 theorem absNorm_prod_pow_of_primeIdeal
     (S : Finset {𝔭 : Ideal (𝓞 L) // 𝔭.IsPrime ∧ 𝔭 ≠ ⊥}) (e : S → ℕ) :
@@ -826,34 +778,6 @@ theorem dedekindZeta_eq_tprod_primeIdeal {s : ℂ} (hs : 1 < s.re) :
   simp only [one_mul] at hw
   exact (hw.trans (hasSum_nonzeroIdeal_absNorm_cpow L hs).tsum_eq).symm
 
-theorem dedekindZeta_re_pos_of_one_lt (s : ℝ) (hs : 1 < s) :
-    0 < (NumberField.dedekindZeta L (s : ℂ)).re := by
-  have hs' : (1 : ℝ) < ((s : ℂ)).re := by simpa using hs
-  set g : ℕ → ℝ := fun n ↦ (idealNormMultiplicity L n : ℝ) * (n : ℝ) ^ (-s) with hg
-  have key : ∀ n : ℕ,
-      (idealNormMultiplicity L n : ℂ) * (n : ℂ) ^ (-(s : ℂ)) = ((g n : ℝ) : ℂ) := by
-    intro n
-    have hcast : ((n : ℝ) ^ (-s) : ℝ) = ((n : ℂ) ^ (-(s : ℂ))) := by
-      rw [Complex.ofReal_cpow (Nat.cast_nonneg n) (-s)]
-      norm_cast
-    rw [hg]
-    push_cast [hcast]
-    ring
-  have hsumC : Summable
-      fun n : ℕ ↦ (idealNormMultiplicity L n : ℂ) * (n : ℂ) ^ (-(s : ℂ)) :=
-    (summable_idealNormMultiplicity_mul_cpow_neg L hs').of_norm
-  have hsumR : Summable g := Complex.summable_ofReal.mp (by simpa only [key] using hsumC)
-  have hre : (NumberField.dedekindZeta L (s : ℂ)).re = ∑' n : ℕ, g n := by
-    rw [dedekindZeta_eq_tsum_idealNormMultiplicity L hs']
-    simp_rw [key]
-    rw [Complex.re_tsum (by simpa only [key] using hsumC)]
-    simp
-  rw [hre]
-  refine hsumR.tsum_pos (fun n ↦ ?_) 1 ?_
-  · exact mul_nonneg (Nat.cast_nonneg _) (Real.rpow_nonneg (Nat.cast_nonneg _) _)
-  · rw [hg]
-    simp [idealNormMultiplicity_one]
-
 end NumberFieldEulerProduct
 
 end Chebotarev
@@ -891,28 +815,6 @@ theorem summable_prime_absNorm_rpow (S : Set (Ideal (𝓞 K))) {s : ℝ} (hs : 1
     fun a b hab ↦ Subtype.ext (Subtype.mk_eq_mk.mp hab)
   exact ((summable_nonzeroIdeal_absNorm_rpow hs).comp_injective hi).congr fun _ ↦ rfl
 
-private theorem primeIdealZetaSum_nonneg (S : Set (Ideal (𝓞 K))) (s : ℝ) :
-    0 ≤ primeIdealZetaSum S s :=
-  tsum_nonneg fun _ ↦ by positivity
-
-private theorem primeIdealZetaSum_le_univ {s : ℝ} (hs : 1 < s) :
-    primeIdealZetaSum S s ≤ primeIdealZetaSum (univ : Set (Ideal (𝓞 K))) s := by
-  rw [primeIdealZetaSum_def, primeIdealZetaSum_def]
-  refine (summable_prime_absNorm_rpow S hs).tsum_le_tsum_of_inj
-    (fun 𝔭 ↦ ⟨𝔭.1, ⟨mem_univ _, 𝔭.2.2.1, 𝔭.2.2.2⟩⟩)
-    (fun a b hab ↦ Subtype.ext (Subtype.mk_eq_mk.mp hab))
-    (fun c _ ↦ Real.rpow_nonneg (Nat.cast_nonneg _) _)
-    (fun 𝔭 ↦ le_of_eq rfl) (summable_prime_absNorm_rpow (univ : Set (Ideal (𝓞 K))) hs)
-
-theorem primeIdealZetaSum_le_of_subset {T : Set (Ideal (𝓞 K))} (hST : S ⊆ T) {s : ℝ} (hs : 1 < s) :
-    primeIdealZetaSum S s ≤ primeIdealZetaSum T s := by
-  rw [primeIdealZetaSum_def, primeIdealZetaSum_def]
-  refine (summable_prime_absNorm_rpow S hs).tsum_le_tsum_of_inj
-    (fun 𝔭 ↦ ⟨𝔭.1, hST 𝔭.2.1, 𝔭.2.2.1, 𝔭.2.2.2⟩)
-    (fun a b hab ↦ Subtype.ext (Subtype.mk_eq_mk.mp hab))
-    (fun c _ ↦ Real.rpow_nonneg (Nat.cast_nonneg _) _)
-    (fun _ ↦ le_rfl) (summable_prime_absNorm_rpow T hs)
-
 theorem primeIdealZetaSum_union_of_disjoint {T : Set (Ideal (𝓞 K))} (hDisj : Disjoint S T) {s : ℝ}
     (hs : 1 < s) :
     primeIdealZetaSum (S ∪ T) s = primeIdealZetaSum S s + primeIdealZetaSum T s := by
@@ -934,36 +836,6 @@ theorem primeIdealZetaSum_union_of_disjoint {T : Set (Ideal (𝓞 K))} (hDisj : 
       {x | (x.1 : Ideal (𝓞 K)) ∈ S},
     ← eS.tsum_eq (fun x ↦ (Ideal.absNorm (x.1 : Ideal (𝓞 K)) : ℝ) ^ (-s)),
     ← eT.tsum_eq (fun x ↦ (Ideal.absNorm (x.1 : Ideal (𝓞 K)) : ℝ) ^ (-s))]
-  rfl
-
-theorem primeIdealZetaSum_empty (s : ℝ) : primeIdealZetaSum (∅ : Set (Ideal (𝓞 K))) s = 0 := by
-  have : IsEmpty {𝔭 : Ideal (𝓞 K) // 𝔭 ∈ (∅ : Set (Ideal (𝓞 K))) ∧ 𝔭.IsPrime ∧ 𝔭 ≠ ⊥} :=
-    ⟨fun x ↦ x.2.1⟩
-  rw [primeIdealZetaSum_def, tsum_empty]
-
-theorem primeIdealZetaSum_biUnion_of_pairwiseDisjoint {ι : Type*} (t : Finset ι)
-    (g : ι → Set (Ideal (𝓞 K))) (hg : (t : Set ι).PairwiseDisjoint g) {s : ℝ} (hs : 1 < s) :
-    primeIdealZetaSum (⋃ i ∈ t, g i) s = ∑ i ∈ t, primeIdealZetaSum (g i) s := by
-  classical
-  induction t using Finset.induction with
-  | empty => simp [primeIdealZetaSum_empty]
-  | insert a t ha ih =>
-      have hdisj : Disjoint (g a) (⋃ i ∈ t, g i) :=
-        disjoint_iUnion₂_right.2 fun i hi ↦
-          hg (Finset.mem_insert_self a t) (Finset.mem_insert_of_mem hi)
-            (fun h ↦ ha (h ▸ hi))
-      rw [Finset.set_biUnion_insert, primeIdealZetaSum_union_of_disjoint hdisj hs,
-        Finset.sum_insert ha, ih (hg.subset (Finset.coe_subset.mpr (Finset.subset_insert a t)))]
-
-theorem primeIdealZetaSum_eq_univ_of_forall_prime_mem
-    (hS : ∀ 𝔭 : Ideal (𝓞 K), 𝔭.IsPrime → 𝔭 ≠ ⊥ → 𝔭 ∈ S) (s : ℝ) :
-    primeIdealZetaSum S s = primeIdealZetaSum (univ : Set (Ideal (𝓞 K))) s := by
-  let e : {𝔭 : Ideal (𝓞 K) // 𝔭 ∈ S ∧ 𝔭.IsPrime ∧ 𝔭 ≠ ⊥} ≃
-      {𝔭 : Ideal (𝓞 K) // 𝔭 ∈ (univ : Set (Ideal (𝓞 K))) ∧ 𝔭.IsPrime ∧ 𝔭 ≠ ⊥} :=
-    Equiv.subtypeEquivRight fun 𝔭 ↦
-      ⟨fun h ↦ ⟨mem_univ _, h.2⟩, fun h ↦ ⟨hS 𝔭 h.2.1 h.2.2, h.2⟩⟩
-  rw [primeIdealZetaSum_def, primeIdealZetaSum_def,
-    ← e.tsum_eq (fun 𝔭 ↦ (Ideal.absNorm (𝔭.1 : Ideal (𝓞 K)) : ℝ) ^ (-s))]
   rfl
 
 variable (K)
@@ -1179,26 +1051,6 @@ theorem primeIdealZetaSum_le_log_plus_bounded :
   refine ⟨C₁ + C₂, ?_⟩
   filter_upwards [h₁, h₂] with s hs₁ hs₂
   linarith [abs_le.mp hs₁, abs_le.mp hs₂]
-
-theorem primeIdealZetaSum_univ_tendsto_log :
-    Tendsto
-      (fun s : ℝ ↦ primeIdealZetaSum (univ : Set (Ideal (𝓞 K))) s
-        / Real.log (1 / (s - 1)))
-      (𝓝[>] 1) (𝓝 1) :=
-  tendsto_ratio_one_of_log_pm_bounded
-    (primeIdealZetaSum (univ : Set (Ideal (𝓞 K))))
-    (primeIdealZetaSum_le_log_plus_bounded K)
-    (log_minus_bounded_le_primeIdealZetaSum K)
-
-theorem primeIdealZetaSum_univ_tendsto_atTop :
-    Tendsto (primeIdealZetaSum (univ : Set (Ideal (𝓞 K)))) (𝓝[>] 1) atTop := by
-  have hL := tendsto_log_one_div_sub_one_atTop
-  have hhalf : Tendsto (fun s : ℝ ↦ (1 / 2 : ℝ) * Real.log (1 / (s - 1))) (𝓝[>] 1) atTop :=
-    hL.const_mul_atTop (by norm_num)
-  refine tendsto_atTop_mono' _ ?_ hhalf
-  filter_upwards [(primeIdealZetaSum_univ_tendsto_log K).eventually
-      (Ioi_mem_nhds (show (1 / 2 : ℝ) < 1 by norm_num)), hL.eventually_gt_atTop 0] with s hs hpos
-  exact ((lt_div_iff₀ hpos).mp (mem_Ioi.mp hs)).le
 
 end Chebotarev
 end
@@ -1752,7 +1604,6 @@ lemma square_descends {F : Type} [Field F] [CharZero F] [FiniteDimensional ℚ F
 
 end QuadraticPrescribe436
 
-
 namespace Sextic436
 open QuadraticPrescribe436 Polynomial
 lemma prescribe {I F E : Type} [Fintype I] [Field F] [CharZero F] [FiniteDimensional ℚ F]
@@ -1809,7 +1660,6 @@ lemma prescribe {I F E : Type} [Fintype I] [Field F] [CharZero F] [FiniteDimensi
     rw [←mul_pow,←mul_pow,←pow_add,←pow_add,show 2+2+3=6+1 by decide,pow_add,hu.pow_eq_one,one_mul,pow_one]
   linear_combination (r i)*eq
 end Sextic436
-
 
 open Polynomial NumberField
 open scoped IntermediateField
@@ -1884,7 +1734,6 @@ lemma lift_roots {I : Type} [Fintype I] (p : I → ℕ) (hp : ∀ i, (p i).Prime
 
 end Sextic436
 
-
 open NumberField Filter Set Chebotarev
 open scoped Topology
 namespace WeakDensity436
@@ -1948,7 +1797,6 @@ theorem triple (E K L : Type) [Field E] [NumberField E] [Field K] [NumberField K
   linarith [tail s hs,trimmed_le_univ K B s hs,trimmed_le_univ L B s hs]
 end
 end WeakDensity436
-
 
 open NumberField
 open NumberField
@@ -2090,7 +1938,6 @@ lemma choose_prime (L:Type) [Field L] [NumberField L] (σ:(𝓞 L)≃+*(𝓞 L))
       (by rw [map_pow]; exact pow_ne_zero _ nz) (good 2 3 (by decide) rfl (ha₃ p (by omega) F φ))
 end CombinedOrder436
 
-
 open NumberField
 lemma iterate_radical {R : Type} [CommRing R] (σ : R ≃+* R) (u : R) (hu : σ u=u)
     (r : R) (k : ℕ) (hr : σ r=r*u^k) (t : ℕ) :
@@ -2170,7 +2017,6 @@ theorem prescribe_sextic (v : ℕ → ℕ) (M B : ℕ) :
   simp only [map_pow,map_natCast,hz,← ec,← pow_mul,Nat.mul_div_cancel' pd,ep]
   all_goals simp [w,show q≠Q by omega]
 
-
 lemma criterion (p k : ℕ) (hp : p.Prime) (hk : k ∣ p-1) (hk0 : 0<k)
     (a : ZMod p) (ha : a ≠ 0) : (∃ x : ZMod p, x^k=a) ↔ a^((p-1)/k)=1 := by
   letI : Fact p.Prime := ⟨hp⟩
@@ -2201,7 +2047,6 @@ lemma criterion (p k : ℕ) (hp : p.Prime) (hk : k ∣ p-1) (hk0 : 0<k)
     rw [← pow_mul,Nat.mul_comm,← hj]
     exact congrArg (fun x : (ZMod p)ˣ => (x : ZMod p)) he
 
-
 lemma eval_list {p : ℕ} (w : ℕ → ℕ) (u : ZMod p) (e : ℕ) (l : List ℕ)
     (h : ∀ q ∈ l, (q : ZMod p)^e = u^(w q)) :
     (l.prod : ZMod p)^e = u^(l.map w).sum := by
@@ -2210,7 +2055,6 @@ lemma eval_list {p : ℕ} (w : ℕ → ℕ) (u : ZMod p) (e : ℕ) (l : List ℕ
   | cons q l ih =>
     simp only [List.prod_cons,Nat.cast_mul,mul_pow,List.map_cons,List.sum_cons,pow_add]
     rw [h q (by simp),ih (fun x hx => h x (by simp [hx]))]
-
 
 theorem solve : OMA.R_Erdos436_erdos_436_variants_six_two_R1_H2_R1.H2 := by
   intro B

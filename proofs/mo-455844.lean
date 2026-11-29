@@ -1,5 +1,7 @@
 import OMAStatements.S_mo_455844
 
+open OMA.S_mo_455844
+
 section Helpers
 
 open OMA.S_mo_455844
@@ -201,62 +203,62 @@ end Helpers
 theorem OMA.solution : type_of% @OMA.S_mo_455844.main := by
   intro n hn
   refine ⟨part_one hn, ?_⟩
-  set f := OMA.S_mo_455844.leadingPower n
+  set f := leadingPower n
   obtain ⟨hf2, hle, hlt2, _⟩ := leadingPower_bounds hn
   have hnf_lt : n - f < f := by omega
-  have hbnf_lt : OMA.S_mo_455844.blue (n - f) < f := blue_lt_two_pow n.log2 (n - f) hnf_lt
-  set u := OMA.S_mo_455844.blue (n - f) + f
+  have hbnf_lt : blue (n - f) < f := blue_lt_two_pow n.log2 (n - f) hnf_lt
+  set u := blue (n - f) + f
   have hu1 : 1 < u := by omega
-  have huf_ge : 2 ^ n.log2 ≤ u := by simp [u, f, OMA.S_mo_455844.leadingPower]
+  have huf_ge : 2 ^ n.log2 ≤ u := by simp [u, f, leadingPower]
   have huf_lt : u < 2 ^ (n.log2 + 1) := by
     rw [Nat.pow_succ, Nat.mul_comm]
     change u < 2 * f
     omega
-  have hlu : OMA.S_mo_455844.leadingPower u = f := leadingPower_eq_of_bounds huf_ge huf_lt
-  have hp1_u : OMA.S_mo_455844.blue u =
-      OMA.S_mo_455844.blue (OMA.S_mo_455844.g u - f) + f := by
+  have hlu : leadingPower u = f := leadingPower_eq_of_bounds huf_ge huf_lt
+  have hp1_u : blue u =
+      blue (g u - f) + f := by
     simpa [hlu] using part_one hu1
-  have hgu_sub_lt : OMA.S_mo_455844.g u - f < f := by
+  have hgu_sub_lt : g u - f < f := by
     simpa [hlu] using g_sub_lt hu1
-  have hbgu_sub_lt : OMA.S_mo_455844.blue (OMA.S_mo_455844.g u - f) < f :=
+  have hbgu_sub_lt : blue (g u - f) < f :=
     blue_lt_two_pow n.log2 _ hgu_sub_lt
-  have hbu_xor : OMA.S_mo_455844.blue u = f ^^^ OMA.S_mo_455844.blue (OMA.S_mo_455844.g u - f) := by
+  have hbu_xor : blue u = f ^^^ blue (g u - f) := by
     rw [hp1_u, Nat.add_comm]
-    change 2 ^ n.log2 + OMA.S_mo_455844.blue (OMA.S_mo_455844.g u - f) =
-      2 ^ n.log2 ^^^ OMA.S_mo_455844.blue (OMA.S_mo_455844.g u - f)
+    change 2 ^ n.log2 + blue (g u - f) =
+      2 ^ n.log2 ^^^ blue (g u - f)
     exact (two_pow_xor_eq_add n.log2 _ hbgu_sub_lt).symm
-  have hbgu_sub_eq : OMA.S_mo_455844.blue (OMA.S_mo_455844.g u - f) =
-      f ^^^ OMA.S_mo_455844.blue u := by
+  have hbgu_sub_eq : blue (g u - f) =
+      f ^^^ blue u := by
     rw [hbu_xor, ← Nat.xor_assoc, Nat.xor_self, Nat.zero_xor]
-  have hgu_ge : f ≤ OMA.S_mo_455844.g u := by
-    change f ≤ 2 * (OMA.S_mo_455844.blue (OMA.S_mo_455844.leadingPower u - 1) ^^^ (u / 2)) + 1 - u % 2 + OMA.S_mo_455844.leadingPower u
+  have hgu_ge : f ≤ g u := by
+    change f ≤ 2 * (blue (leadingPower u - 1) ^^^ (u / 2)) + 1 - u % 2 + leadingPower u
     rw [hlu]
     omega
-  have hgu_eq : OMA.S_mo_455844.g u = f ^^^ (OMA.S_mo_455844.g u - f) := by
-    change OMA.S_mo_455844.g u = 2 ^ n.log2 ^^^ (OMA.S_mo_455844.g u - f)
+  have hgu_eq : g u = f ^^^ (g u - f) := by
+    change g u = 2 ^ n.log2 ^^^ (g u - f)
     rw [two_pow_xor_eq_add n.log2 _ hgu_sub_lt]
-    change OMA.S_mo_455844.g u = f + (OMA.S_mo_455844.g u - f)
+    change g u = f + (g u - f)
     omega
-  have hu_eq : u = f ^^^ OMA.S_mo_455844.blue (n - f) := by
-    change u = 2 ^ n.log2 ^^^ OMA.S_mo_455844.blue (n - f)
+  have hu_eq : u = f ^^^ blue (n - f) := by
+    change u = 2 ^ n.log2 ^^^ blue (n - f)
     rw [two_pow_xor_eq_add n.log2 _ hbnf_lt]
-    simp [u, f, OMA.S_mo_455844.leadingPower, Nat.add_comm]
+    simp [u, f, leadingPower, Nat.add_comm]
   have hn_eq : n = f ^^^ (n - f) := by
     change n = 2 ^ n.log2 ^^^ (n - f)
     rw [two_pow_xor_eq_add n.log2 _ hnf_lt]
     change n = f + (n - f)
     omega
-  have hbu_eq2 : OMA.S_mo_455844.blue u = OMA.S_mo_455844.blue f ^^^ (n - f) := by
+  have hbu_eq2 : blue u = blue f ^^^ (n - f) := by
     rw [hu_eq, blue_xor, blue_blue]
   have hnf_xor : n - f = f ^^^ n := by
     conv_rhs => rw [hn_eq]
     rw [← Nat.xor_assoc, Nat.xor_self, Nat.zero_xor]
-  have hbgu : OMA.S_mo_455844.blue (OMA.S_mo_455844.g u) = n := by
+  have hbgu : blue (g u) = n := by
     rw [hgu_eq, blue_xor, hbgu_sub_eq, hbu_eq2, hnf_xor]
     simp only [← Nat.xor_assoc]
-    rw [Nat.xor_assoc (OMA.S_mo_455844.blue f), Nat.xor_comm f (OMA.S_mo_455844.blue f),
-      ← Nat.xor_assoc (OMA.S_mo_455844.blue f), Nat.xor_self, Nat.zero_xor,
+    rw [Nat.xor_assoc (blue f), Nat.xor_comm f (blue f),
+      ← Nat.xor_assoc (blue f), Nat.xor_self, Nat.zero_xor,
       Nat.xor_self, Nat.zero_xor]
-  calc OMA.S_mo_455844.blue n
-      = OMA.S_mo_455844.blue (OMA.S_mo_455844.blue (OMA.S_mo_455844.g u)) := by rw [hbgu]
-    _ = OMA.S_mo_455844.g u := blue_blue _
+  calc blue n
+      = blue (blue (g u)) := by rw [hbgu]
+    _ = g u := blue_blue _

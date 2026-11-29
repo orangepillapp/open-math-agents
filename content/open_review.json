@@ -28132,6 +28132,1562 @@
     "https://oeis.org/A229479"
    ],
    "note": "Barker's g.f. x(1-2x+10x^2+8x^3)/(1-4x)^2 and closed form 2^(2n-5)(10n-9) (n>2) are stated faithfully for Hardin's n X 2 4-colorings with exactly one mistake (horizontal, vertical and antidiagonal adjacency, row-major color introduction). It is a routine transfer-matrix result. No prior proof was found. Second review: Barker's g.f. and closed form for Hardin's defective-colouring column (n X 2, 4 colours, H+antidiagonal+V, one mistake) are faithfully stated and proved by a transfer-matrix/DP argument. No earlier proof found. Routine."
+  },
+  "oeis-a257810": {
+   "date": "2026-11-28",
+   "pr": 38280,
+   "routine": true,
+   "evidence": [
+    "https://oeis.org/A257810",
+    "https://oeis.org/A257795",
+    "https://oeis.org/A257810",
+    "https://oeis.org/A257795"
+   ],
+   "note": "Faithful: s2 sums the squares of base-100 blocks counted from the right (a leading single digit is its own block, as the entry says). Main is Post's two claims: every orbit is eventually periodic, and the non-fixed periodic points form exactly ten disjoint cycles of lengths 2,2,4,5,5,6,10,14,35,56. My exhaustive check below 30000 (s2(n)<n beyond that) gives exactly these cycles and the fixed points 1, 1233, 8833. Side note: the entry's fixed point '3388' is a typo for 8833, which the statement does not use. Routine finite reduction. Second review: Post's conjecture on the cycles of s_2 is faithfully stated and true; it reduces to a bound s2(n)<n for large n and a finite enumeration. No earlier proof found. Routine finite check."
+  },
+  "oeis-a262114": {
+   "date": "2026-11-28",
+   "pr": 38288,
+   "routine": true,
+   "evidence": [
+    "https://oeis.org/A262114",
+    "https://oeis.org/A262115",
+    "https://oeis.org/A262114"
+   ],
+   "note": "Faithful: digits floor(b^k/5) mod b over one period (ord_5(b)), or the single terminating digit when 5|b, rows concatenated. Terms are indexed from 1 as Barker's g.f. (x^3 start) and 'n>24' require; the entry's offset 2 is the row index b. I checked the data, the recurrence to n=300 and the g.f. coefficients. The sister A262115 (1/7) was already solved on the site. Routine periodicity argument. Second review: Barker's recurrence/g.f. for the base-b digits of 1/5 are faithfully stated and proved from the explicit digit formula per residue class of b mod 5. No earlier proof found. Routine."
+  },
+  "mo-45322": {
+   "date": "2026-11-28",
+   "pr": 38277,
+   "routine": false,
+   "evidence": [
+    "https://mathoverflow.net/questions/45322",
+    "https://mathoverflow.net/questions/45322",
+    "https://en.wikipedia.org/wiki/H%C3%B6lder_condition"
+   ],
+   "note": "The statement formalizes the first and only precise question in Majer's MO post: for 0<alpha<1/2, is there a closed additive subgroup of separable Hilbert space (l^2) that is alpha-Hölder path connected but not beta-Hölder path connected for any beta>alpha? The quantifiers match. The post's other questions (general moduli, connected but not path-connected subgroups, applications) are open-ended and are not covered. The question has no answers or comments, and web search found no published answer. The proof is a long fractional-Sobolev (kernel |x-y|^{-(1+2s)}, s=1/2-alpha) construction, kernel-checked. Second review: The first question of MO 45322 is faithfully stated and answered affirmatively by an explicit construction (Z-valued functions with a fractional Sobolev-type kernel K_s), a 4000-line proof. No earlier answer found; substantive."
+  },
+  "oeis-a219628": {
+   "date": "2026-11-28",
+   "pr": 38704,
+   "routine": true,
+   "evidence": [
+    "https://oeis.org/A219628",
+    "https://oeis.org/A219627",
+    "https://oeis.org/A219628",
+    "https://oeis.org/A219627"
+   ],
+   "note": "Barker's g.f. and recurrence (n>8) for row 2 of A219627 are stated faithfully: neighbours horizontal or antidiagonal ((i-1,j+1),(i+1,j-1)), rows and columns lexicographically nondecreasing, 0..2 entries, count of distinct minimum arrays. My brute force from the statement's definition matches the data for n=1..11. No proof in the entry or parent table, nothing in Lean trees, Blanco Gomez or the isitsolved crawl. Routine finite-state argument. Second review: Barker's g.f. and recurrence for this neighbourhood-minima row of Hardin's A219627 are faithfully stated with the correct threshold and proved by a transfer argument. No earlier proof found. Routine."
+  },
+  "oeis-a351495": {
+   "date": "2026-11-28",
+   "pr": 38679,
+   "routine": false,
+   "evidence": [
+    "https://oeis.org/A351495",
+    "https://oeis.org/A361330",
+    "https://oeis.org/A351495"
+   ],
+   "note": "Faithful (offset shifted to 0): the greedy sequence exists, is injective and hits every positive integer, which is Shannon's permutation conjecture. The proof is a short genuine argument: injectivity forces a(n+1)->infinity; the least non-divisor is 2 infinitely often (else an odd multiple q(2S+1) is never used); hence every (q-1)!(qt+1) appears, making each odd prime q the least non-divisor infinitely often, so all multiples of q occur. No proof in the entry or related entries (A361330, A361331), nor in the libraries or web search; sister problem A359804 has an incomplete proof attempt in its comments. Second review: Shannon's permutation conjecture is faithfully stated and proved by a short controlling-prime argument. No earlier proof found."
+  },
+  "oeis-a195539": {
+   "date": "2026-11-28",
+   "pr": 38650,
+   "routine": true,
+   "evidence": [
+    "https://oeis.org/A195539",
+    "https://oeis.org/A195538",
+    "https://oeis.org/A046176",
+    "https://oeis.org/A195539",
+    "https://oeis.org/A046176",
+    "https://oeis.org/A000129"
+   ],
+   "note": "Mathar's conjecture (a(n)=34a(n-2)-a(n-4), odd-indexed terms Pell(4n+4), even-indexed terms A046176(n+1)) is stated faithfully with the offset shifted by one; the definition reproduces Moses' Mathematica (Shiu's method: convergents of 3+2*sqrt2 = [5;1,4,...], ratio (p^2-q^2)/(2pq), numerator). My computation matches the 14 listed terms and all three claims for n<30. No prior proof found. Routine algebra on the convergent recurrences. Second review: Mathar's recurrence and bisection identities are faithfully stated (with correct index shifts) and proved by continuant/Pell algebra. No earlier proof found. Routine."
+  },
+  "oeis-a260056": {
+   "date": "2026-11-28",
+   "pr": 38622,
+   "routine": true,
+   "evidence": [
+    "https://oeis.org/A260056",
+    "https://oeis.org/A004524",
+    "https://oeis.org/A260056",
+    "https://oeis.org/A004524"
+   ],
+   "note": "Both of Schulte's conjectures are stated faithfully: the alternating antidiagonal sums equal A004524(n+3) = floor((n+3)/4)+floor((n+4)/4), and every column satisfies the (k+2)-th difference recurrence. Both hold numerically (n<55; n,k<25). They are easy: column k is a polynomial in n of degree k+1 (a sum of trinomial coefficients, each polynomial of degree k in j), and the first follows from the bivariate g.f. 1/((1-t)(1-t(1+x+x^2))). No prior proof found. Second review: Both of Schulte's conjectures are faithfully stated and proved from the row-polynomial formula. No earlier proof found. Routine."
+  },
+  "mo-342070": {
+   "date": "2026-11-28",
+   "pr": 38715,
+   "routine": false,
+   "evidence": [
+    "https://mathoverflow.net/questions/342070",
+    "https://mathoverflow.net/questions/342070"
+   ],
+   "note": "Faithful: for 1<=k<=n/2 and 0<delta<1/3, with P(Bin(n,p_big)<=k) = delta = P(Bin(n,p_small)>=k), both pmf inequalities at k-1 and k (the asker's two conjectures, with his suggested delta range; k=0 excluded only because k-1 is undefined there). I checked numerically for n<=60 and six delta values with no failure. The question has no answers or comments, and I found no prior proof. The proof is a genuine analytic argument (header says it works for every tail below 1/2). Second review: Both conjectured binomial pmf inequalities of MO 342070 are faithfully stated (for delta<1/3 as posed) and proved by a monotonicity/calculus argument. No earlier answer found."
+  },
+  "mo-481674": {
+   "date": "2026-11-28",
+   "pr": 38694,
+   "routine": true,
+   "evidence": [
+    "https://mathoverflow.net/questions/481674",
+    "https://oeis.org/A379460",
+    "https://oeis.org/A006351",
+    "https://mathoverflow.net/questions/481674",
+    "https://oeis.org/A379460",
+    "https://oeis.org/A006351"
+   ],
+   "note": "Kurkov's conjecture R(n,0) = A006351(n+1) is stated faithfully: the recursion is transcribed with q -> q+1, and the target is (n+1)! [x^(n+1)] B for the unique B with B(0)=0, B'(1-B)=1+B (the series-parallel e.g.f.). I recomputed both sides (1,2,8,52,472,5504,...). No answers on MO and still a conjecture in A379460/A006351; not in trureturing. Routine generating-function argument. Second review: Kurkov's R-recursion for A006351 is faithfully stated and proved by identifying the rows of R with iterated derivatives of the e.g.f. equation. No earlier proof found. Note the site later re-proved it as oeis-a006351 (a later twin, not affecting this one). Routine g.f. argument."
+  },
+  "mo-460786": {
+   "date": "2026-11-28",
+   "pr": 38670,
+   "routine": true,
+   "evidence": [
+    "https://mathoverflow.net/questions/460786",
+    "https://oeis.org/A235129",
+    "https://mathoverflow.net/questions/460786",
+    "https://oeis.org/A235129"
+   ],
+   "note": "Kurkov's conjecture R(n-1,0) = A235129(n) is stated faithfully (shifted to R(n,0) = (n+1)! [x^(n+1)] A with A(0)=0, A' = 1 + A exp(A)); I recomputed both sides for n<10. The MO question has no answer (comments only give functional equations), and the entry has no proof. Routine: the proof shows coeff_q F_n = R(n,q)/q! for F_{n+1} = d/dx((1+x e^x) F_n). Second review: Kurkov's R-recursion for A235129 is faithfully stated and proved via F_{n+1} = D(rhs * F_n) with coefficients R(n,q)/q!. No earlier proof found. Routine g.f. argument."
+  },
+  "mo-445990": {
+   "date": "2026-11-28",
+   "pr": 38682,
+   "routine": true,
+   "evidence": [
+    "https://mathoverflow.net/questions/445990",
+    "https://oeis.org/A329369",
+    "https://mathoverflow.net/questions/445990",
+    "https://oeis.org/A329369"
+   ],
+   "note": "Faithful: the binary recursion for b(n,m,k) is encoded on bit sets (top bit d, l-wt+2 = d+1-|S|, the zero bits j<d give the k-terms), the dyadic partial sum over subsets of range n, and the Stirling closed form a(n+1,m,k), for all integers m,k. I checked it numerically for -2<=m,k<=3 and n<=9. No answer on MO; trureturing's A329369 Conjecture 4 is a different identity. The proof is a genuine polynomial/differential-operator argument. Second review: Kurkov's two-parameter dyadic partial-sum identity is faithfully encoded with subsets for binary masks and proved by an incidence count plus the Stirling recurrence for a differential operator. No earlier proof found. Routine g.f./combinatorial identity."
+  },
+  "mo-428070": {
+   "date": "2026-11-28",
+   "pr": 38668,
+   "routine": false,
+   "evidence": [
+    "https://mathoverflow.net/questions/428070",
+    "https://mathoverflow.net/questions/428070"
+   ],
+   "note": "Both questions are formalized faithfully: no x in Q[G] has x^2 = 2e, and a root of 2u in the augmentation ideal exists iff G is trivial (zero algebra). The first part was already settled in the comments (trivial-representation component / augmentation). The second part, the asker's real question, has no answer on MO. The proof is a short trace argument: right translation by g != e is Q(sqrt2)-linear on the ideal with Q-trace -1, but such a trace must be even. Routine but new. Second review: Part (1) was already settled by a comment on the question (credited); part (2), that 2u has a square root in the augmentation ideal only for the trivial group, is new and proved by a neat trace-parity argument. Counted as confirmed for part (2)."
+  },
+  "mo-507196": {
+   "date": "2026-11-28",
+   "pr": 38680,
+   "routine": false,
+   "evidence": [
+    "https://mathoverflow.net/questions/507196",
+    "https://mathoverflow.net/questions/507196"
+   ],
+   "note": "Disproof of Goh's Statement 1 (and hence Statement 2): for A = {301+24i : 0<=i<=9} and h = 924253162587040062998649, |((h+1)A)A| = |(hA)A| - 7. I recounted independently by inclusion-exclusion over the ten progressions (validated against brute force for h<30): 82576450023294683720152026 vs ...019. The statement is faithful (Pointwise h-fold sumset, finite reals, h>0). The question has no answers; the comments only refute Statements 3, 3' and 3''. Second review: Goh's Statement 1 is refuted by an explicit 10-element arithmetic progression and a 24-digit h, which I recomputed independently. New and substantive (it also refutes Statement 2, which implies Statement 1)."
+  },
+  "mo-275117": {
+   "date": "2026-11-28",
+   "pr": 38623,
+   "routine": false,
+   "evidence": [
+    "https://mathoverflow.net/questions/275117",
+    "https://mathoverflow.net/questions/275117"
+   ],
+   "note": "Faithful: no n_l = 7*10^(l+1)-2 is a totient value, all l>=0 (l=0 gives 68, also not a totient). The question has no answers (one comment: m = p^k or 2p^k, p == 2 mod 3, k even). The proof is an elementary but complete modular argument (mod 3, 4, 5, 8, 9 deductions plus quadratic-residue obstructions mod 7). No prior solution found on MO or the web. Second review: The question is answered negatively: no number 699...998 is a totient value, by an elementary congruence/quadratic-residue argument. Faithfully stated; no earlier answer found."
+  },
+  "oeis-a334502": {
+   "date": "2026-11-28",
+   "pr": 38140,
+   "routine": false,
+   "evidence": [
+    "https://oeis.org/A334502",
+    "https://github.com/blakestone-x/math/tree/main/A334501",
+    "https://oeis.org/A334502"
+   ],
+   "note": "Barker's g.f. and a(n)=a(n-1) for n>14 for the eventual period of a single seed under ECA rule 62 on a ring of width n. The BitVec step formula matches rule 62's truth table (orientation does not matter for the ring period), and a(n) is the least eventual period. My simulation reproduces all 80 data terms and the g.f. Blakestone's A334501 note covers rules 9, 25, 41, 107 and 190 only; nothing for rule 62 in Munoz, trureturing, thatnealpatel or Palomar. This is a routine ring-pattern argument. Second review: Barker's conjecture that the eventual period of rule 62 on a ring is eventually constant (3 for n>=14) is faithfully stated and proved uniformly in n. No earlier proof found."
+  },
+  "oeis-a334503": {
+   "date": "2026-11-28",
+   "pr": 38245,
+   "routine": false,
+   "evidence": [
+    "https://oeis.org/A334503",
+    "https://github.com/blakestone-x/math/tree/main/A334501",
+    "https://oeis.org/A334503"
+   ],
+   "note": "Barker's g.f. and a(n)=a(n-1) for n>17 for the eventual ring period of a single seed under ECA rule 131. The step formula (~L&~C)|(L&C&R) is rule 131's truth table, and a(n) is the least eventual period. My simulation reproduces all 80 data terms and the g.f. No prior proof exists: blakestone's A334501 covers other rules, and Munoz, trureturing, thatnealpatel and Palomar have nothing. This is a routine ring-pattern argument. Second review: Barker's conjecture for the ring period of rule 131 is faithfully stated and proved uniformly in n. No earlier proof found. Same template as the A334502 proof but a different rule and statement."
+  },
+  "oeis-a282453": {
+   "date": "2026-11-28",
+   "pr": 38246,
+   "routine": true,
+   "evidence": [
+    "https://oeis.org/A282453",
+    "https://zenodo.org/records/24384895",
+    "https://oeis.org/A282453",
+    "https://doi.org/10.5281/zenodo.24384895"
+   ],
+   "note": "Wu's recurrence (n>3) and g.f. for the left x-axis of 2D von Neumann outer-totalistic Rule 475, read in binary and given in decimal. The statement evolves the background too, which matters here because bit 0 of 475 is set. My own simulation reproduces all 34 data terms, and both claims hold to n=60. No sister entry (A282451, A282452, A282454) was solved on the site. Cohen's Zenodo 24384895 does not include Rule 475, and the libraries and iis have nothing. Routine stage-shape induction. Second review: Wu's recurrence and g.f. for the left x-axis of Rule 475 are faithfully stated and proved by a light-cone/row-shape induction. No earlier proof found. Routine."
+  },
+  "oeis-a219382": {
+   "date": "2026-11-28",
+   "pr": 38180,
+   "routine": true,
+   "evidence": [
+    "https://oeis.org/A219382",
+    "https://oeis.org/A219381",
+    "https://oeis.org/A219382",
+    "https://oeis.org/A219381"
+   ],
+   "note": "Barker's g.f. and recurrence (n>10) for the number of distinct neighbourhood-minimum arrays (horizontal, diagonal and antidiagonal neighbours) of sorted 2 X n 0..2 arrays, sorted meaning rows and columns lexicographically nondecreasing. Counting distinct images is the right reading. My enumeration reproduces a(1..14), and the g.f. matches all 41 data terms. There is no proof in the parent table A219381, in iis or in the libraries. Routine. Second review: Barker's g.f. and recurrence for this neighbourhood-minima row of Hardin's A219381 are faithfully stated with the correct threshold and proved by a transfer argument. No earlier proof found. Routine."
+  },
+  "oeis-a371918": {
+   "date": "2026-11-28",
+   "pr": 38138,
+   "routine": true,
+   "evidence": [
+    "https://oeis.org/A371918",
+    "https://oeis.org/A371918"
+   ],
+   "note": "Shannon's conjecture that the greedy sequence (smallest unused k>0 with n a substring of 2^k, for n>=0) is a permutation of the positive integers. The statement gives existence of the greedy sequence plus injectivity and range = positive integers. The substring encoding uses true decimal windows. The proof is short: Kronecker density of log10(2) gives infinitely many candidates, and at n=2^k any eligible exponent is >= k, which forces k to be used. No prior proof was found in the entry, related entries (A371904) or the libraries. Second review: Shannon's permutation conjecture for A371918 is faithfully stated and proved by a short argument (every k is forced by step 2^k). No earlier proof found. Routine."
+  },
+  "oeis-a026488": {
+   "date": "2026-11-28",
+   "pr": 38120,
+   "routine": false,
+   "evidence": [
+    "https://oeis.org/A026488",
+    "https://oeis.org/A026488"
+   ],
+   "note": "The conjecture that the greedy sequence avoiding a(i)a(j)-a(k) (i<=j<=k<=n, the candidate included) is 1, 3, then 3n-5. It is stated with the candidate inserted at index n and the full index range. My simulation confirms it to n=250. The entry records only a finite check (Irvine, n<=1300), and none of the libraries hold it. Routine mod-3 argument. Second review: Kimberling's conjecture is faithfully stated and proved by a residue-mod-3 argument. No earlier proof found."
+  },
+  "oeis-a061078": {
+   "date": "2026-11-28",
+   "pr": 38063,
+   "routine": true,
+   "evidence": [
+    "https://oeis.org/A061078",
+    "https://oeis.org/A061078"
+   ],
+   "note": "Onnis's conjecture: the partial sums of digit products of even numbers are constant on [5^a 2^b p - 1, 5^a 2^b p + 55..5], with min(a-1,b) fives, which is the entry's case split. My check of 696 (a,b,p) triples confirms that every digit product in the window is 0. An elementary trailing-zeros argument settles it, and nothing prior exists. Second review: Onnis's conjecture on runs of constant partial sums of digit products of even numbers is faithfully stated and proved. No earlier proof found. Routine."
+  },
+  "oeis-a262735": {
+   "date": "2026-11-28",
+   "pr": 38064,
+   "routine": true,
+   "evidence": [
+    "https://oeis.org/A262735",
+    "https://oeis.org/A027907",
+    "https://oeis.org/A262735",
+    "https://oeis.org/A027907"
+   ],
+   "note": "The conjecture a(n+1)=Sum_{j<=n/2} T(n-j,2j) (trinomial coefficients) is stated with a(n) defined by Hurt's order-4 recurrence, which is equivalent to the entry's g.f. It holds for n<78. A routine g.f. computation: the even part of (1+y+y^2)^m at y=sqrt(x) gives (1-x-x^2)/((1-x-x^2)^2-x^3). Hoggatt-Bicknell treat ordinary diagonal sums, not this one. Second review: Schulte's trinomial-sum identity is faithfully stated and proved via a companion sequence with the same recurrence. No earlier proof found. Routine."
+  },
+  "oeis-a354852": {
+   "date": "2026-11-28",
+   "pr": 37809,
+   "routine": true,
+   "evidence": [
+    "https://oeis.org/A354852",
+    "https://oeis.org/A354852"
+   ],
+   "note": "The conjecture a(p)=a(p-1)+1 for primes p, where a(n) counts distinct digit strings representing n in some mixed radix. The Horner-style Rep with a free leading radix and distinct strings reproduces all 67 data terms (my enumeration), and the claim holds for primes up to 120. The proof is a short bijection: add 1 to the last digit, which cannot carry at a prime, plus the extra string '10'. Nothing prior exists. Second review: Folkers's conjecture for mixed-radix representation counts is faithfully stated and proved. No earlier proof found. Routine short argument."
+  },
+  "oeis-a342591": {
+   "date": "2026-11-28",
+   "pr": 38226,
+   "routine": false,
+   "evidence": [
+    "https://oeis.org/A342591",
+    "https://oeis.org/A340740",
+    "https://oeis.org/A342591",
+    "https://oeis.org/A340740"
+   ],
+   "note": "The conjecture that 78 is the last k with A340740(k) <= k is stated as k < A340740(k) for k>78, with A340740 the sum of k mod j over j<=k/2 coprime to k. The j=k/2 endpoint is harmless for k>2. My computation to 20000 matches, and the data ends at 78. The proof combines an explicit Mobius/totient lower bound for large k with kernel-checked finite ranges, a routine effective estimate. Second review: Bergot-Israel's conjecture that A342591 is finite with last term 78 is faithfully stated and proved by an analytic lower bound plus finite verification. No earlier proof found."
+  },
+  "oeis-a397683": {
+   "date": "2026-11-28",
+   "pr": 38095,
+   "routine": false,
+   "evidence": [
+    "https://oeis.org/A397683",
+    "https://oeis.org/A397683",
+    "https://arxiv.org/abs/1410.6210",
+    "https://doi.org/10.1112/S0025579300011050"
+   ],
+   "note": "The conjecture (Sep 2026) that for odd m, f(m)=0 iff m is a power of 3 or of 7, where f counts consecutive units of equal multiplicative order. It is stated faithfully, with f(1)=1 and exponent k>=1. My check for odd m<1500 confirms it. The prime case is close to S. D. Cohen's theorem on consecutive primitive roots, and the proof uses Cohen's character sieve itself. The full composite statement, including multiples of 3 and 7, is new here and comes from a 9600-line proof building on the site's earlier partial reductions. Second review: The characterization of the zeros of f for odd moduli is faithfully stated and proved, assembling the site's own earlier reductions with a new character-sieve argument for large primes. Significant ingredients are classical (Cohen), but the full statement was open; legitimate closure via proved reductions."
+  },
+  "oeis-a290136": {
+   "date": "2026-11-28",
+   "pr": 38061,
+   "routine": false,
+   "evidence": [
+    "https://oeis.org/A290136",
+    "https://oeis.org/A000469",
+    "https://oeis.org/A290136",
+    "https://oeis.org/A000469"
+   ],
+   "note": "The completeness conjecture for the numbers that are not a sum of two nonprime squarefree numbers. 1 counts, as in A000469, and 0 is excluded because Mathlib's 0 is not squarefree. The set is stated as exactly the 19 listed terms, and my check to 20000 finds no others. The proof is an explicit squarefree density count (6/pi^2 > 1/2) plus a finite check. Routine. Second review: Gutkovskiy's completeness conjecture is faithfully stated and proved with an explicit squarefree-density bound and computation. No earlier proof found."
+  },
+  "oeis-a335161": {
+   "date": "2026-11-28",
+   "pr": 38053,
+   "routine": true,
+   "evidence": [
+    "https://oeis.org/A335161",
+    "https://oeis.org/A051775",
+    "https://oeis.org/A335161",
+    "https://oeis.org/A051775"
+   ],
+   "note": "Barker's a(n)=256a(n-8) and g.f. for the nim-product 16 (x) 2^n, with Conway's mex definition of nim multiplication. My independent nim arithmetic reproduces the data and the recurrence to n=60. The claim follows directly from standard Fermat 2-power rules (x (x) F = xF for x < F), so it is a routine consequence of ONAG theory, although no source states it for this entry. Second review: Barker's recurrence and g.f. for nim-products 16 (x) 2^n are faithfully stated and proved from the Fermat-power scaling of nim-multiplication. No earlier proof found. Routine."
+  },
+  "oeis-a289240": {
+   "date": "2026-11-28",
+   "pr": 37937,
+   "routine": false,
+   "evidence": [
+    "https://oeis.org/A289240",
+    "https://zenodo.org/records/23407380",
+    "https://oeis.org/A289240",
+    "https://oeis.org/A289239",
+    "https://doi.org/10.5281/zenodo.23407380"
+   ],
+   "note": "This is Kimberling's string-replacement conjecture for map M62 (00->0010, 01->100, 10->010), letter 0: limit sqrt 2 and -1 < sqrt2 - a(n)/n <= -1+sqrt2. StringReplace is modelled faithfully: left-to-right scan, unmatched letters copied, start 00. My simulation of about 2.6e5 letters reproduces the data, and both bounds hold for every term (the minimum gap is about 5e-6). Ashburn (Zenodo 23407380, Table 5) lists exactly this conjecture as open; he found no token morphism for this map, and Dekking's A289037 frequency argument assumes the limit exists. No other prior proof was found (Palomar, trureturing and thatnealpatel lists, blakestone, isitsolved crawl). The right-hand '<=' bound only says a(n) >= n; the content is the limit and the other bound. Second review: Kimberling's limit and discrepancy conjecture for the 0 positions of A289239 is faithfully stated and proved via a token morphism for the string-replacement map, a case Ashburn's October 2026 paper left open. No earlier proof found. Companion A289241 (other letter of the same word) was proved by the same pipeline; distinct bound, so counted separately."
+  },
+  "oeis-a289241": {
+   "date": "2026-11-28",
+   "pr": 37895,
+   "routine": false,
+   "evidence": [
+    "https://oeis.org/A289241",
+    "https://zenodo.org/records/23407380",
+    "https://oeis.org/A289241",
+    "https://oeis.org/A289239",
+    "https://doi.org/10.5281/zenodo.23407380"
+   ],
+   "note": "This is Kimberling's string-replacement conjecture for map M62, letter 1: limit 2+sqrt 2 and 0 < 2+sqrt2 - a(n)/n <= 1. StringReplace is modelled faithfully: left-to-right scan, unmatched letters copied, start 00. My simulation of about 2.6e5 letters reproduces the data, and both bounds hold for every term (the minimum gap is about 5e-6). Ashburn (Zenodo 23407380, Table 5) lists exactly this conjecture as open; he found no token morphism for this map, and Dekking's A289037 frequency argument assumes the limit exists. No other prior proof was found (Palomar, trureturing and thatnealpatel lists, blakestone, isitsolved crawl). Second review: Kimberling's limit and discrepancy conjecture for the 1 positions of A289239 is faithfully stated and proved via a token morphism for the string-replacement map, a case Ashburn's October 2026 paper left open. No earlier proof found. Companion A289240 (other letter of the same word) was proved by the same pipeline; distinct bound, so counted separately."
+  },
+  "oeis-a289243": {
+   "date": "2026-11-28",
+   "pr": 37943,
+   "routine": false,
+   "evidence": [
+    "https://oeis.org/A289243",
+    "https://zenodo.org/records/23407380",
+    "https://oeis.org/A289243",
+    "https://oeis.org/A289242",
+    "https://doi.org/10.5281/zenodo.23407380"
+   ],
+   "note": "This is Kimberling's string-replacement conjecture for map M63 (00->0010, 01->100, 10->100), letter 0: limit sqrt 2 and -1 < sqrt2 - a(n)/n <= -1+sqrt2. StringReplace is modelled faithfully: left-to-right scan, unmatched letters copied, start 00. My simulation of about 2.6e5 letters reproduces the data, and both bounds hold for every term (the minimum gap is about 5e-6). Ashburn (Zenodo 23407380, Table 5) lists exactly this conjecture as open; he found no token morphism for this map, and Dekking's A289037 frequency argument assumes the limit exists. No other prior proof was found (Palomar, trureturing and thatnealpatel lists, blakestone, isitsolved crawl). The right-hand '<=' bound only says a(n) >= n; the content is the limit and the other bound. Second review: Kimberling's limit and discrepancy conjecture for the 0 positions of A289242 is faithfully stated and proved via a token morphism for the string-replacement map, a case Ashburn's October 2026 paper left open. No earlier proof found. Companion A289244 (other letter of the same word) was proved by the same pipeline; distinct bound, so counted separately."
+  },
+  "oeis-a289244": {
+   "date": "2026-11-28",
+   "pr": 37903,
+   "routine": false,
+   "evidence": [
+    "https://oeis.org/A289244",
+    "https://zenodo.org/records/23407380",
+    "https://oeis.org/A289244",
+    "https://oeis.org/A289242",
+    "https://doi.org/10.5281/zenodo.23407380"
+   ],
+   "note": "This is Kimberling's string-replacement conjecture for map M63, letter 1: limit 2+sqrt 2 and 0 < 2+sqrt2 - a(n)/n <= 1. StringReplace is modelled faithfully: left-to-right scan, unmatched letters copied, start 00. My simulation of about 2.6e5 letters reproduces the data, and both bounds hold for every term (the minimum gap is about 5e-6). Ashburn (Zenodo 23407380, Table 5) lists exactly this conjecture as open; he found no token morphism for this map, and Dekking's A289037 frequency argument assumes the limit exists. No other prior proof was found (Palomar, trureturing and thatnealpatel lists, blakestone, isitsolved crawl). Second review: Kimberling's limit and discrepancy conjecture for the 1 positions of A289242 is faithfully stated and proved via a token morphism for the string-replacement map, a case Ashburn's October 2026 paper left open. No earlier proof found. Companion A289243 (other letter of the same word) was proved by the same pipeline; distinct bound, so counted separately."
+  },
+  "oeis-a289073": {
+   "date": "2026-11-28",
+   "pr": 37859,
+   "routine": false,
+   "evidence": [
+    "https://oeis.org/A289073",
+    "https://zenodo.org/records/23407380",
+    "https://oeis.org/A289073",
+    "https://oeis.org/A289071",
+    "https://doi.org/10.5281/zenodo.23407380"
+   ],
+   "note": "This is Kimberling's string-replacement conjecture for map M54 (00->0010, 01->010, 10->100), letter 1: limit 2+sqrt 2 and strict 0 < 2+sqrt2 - a(n)/n < 1. StringReplace is modelled faithfully: left-to-right scan, unmatched letters copied, start 00. My simulation of about 2.6e5 letters reproduces the data, and both bounds hold for every term (the minimum gap is about 5e-6). Ashburn (Zenodo 23407380, Table 5) lists exactly this conjecture as open; he found no token morphism for this map, and Dekking's A289037 frequency argument assumes the limit exists. No other prior proof was found (Palomar, trureturing and thatnealpatel lists, blakestone, isitsolved crawl). Second review: Kimberling's limit and discrepancy conjecture for the 1 positions of A289071 is faithfully stated and proved via a token morphism for the string-replacement map, a case Ashburn's October 2026 paper left open. No earlier proof found."
+  },
+  "oeis-a273327": {
+   "date": "2026-11-28",
+   "pr": 37632,
+   "routine": false,
+   "evidence": [
+    "https://oeis.org/A273327",
+    "https://zenodo.org/records/24384895",
+    "https://oeis.org/A273327",
+    "https://doi.org/10.5281/zenodo.24384895"
+   ],
+   "note": "Blomberg's closed form 19*4^(n-2) - 16*3^(n-3) + 1 (n>2) for Rule 646 at stage 2^n-1 is stated faithfully. Bit c+2s of 646 evolves on Z^2 from one ON cell, counted in [-(2^n-1), 2^n-1]^2 as in Price's program. The proof time-halves Rule 646 to Rule 526 on 2Z x 2Z. Rule 646 is not among Cohen's 50 entries, and the 3^n term means Cohen's Rule 526 result (A272743) does not give it directly. The only earlier Rule 646 site solve, A283583, is an axis readout and does not give the counts. No prior proof was found. Second review: Blomberg's closed form for Rule 646 at stages 2^n-1 is faithfully stated and proved via a time-halving renormalization to Rule 526 on 2Z x 2Z (2600-line proof). No earlier proof found; a genuine self-similarity argument."
+  },
+  "oeis-a253504": {
+   "date": "2026-11-28",
+   "pr": 37973,
+   "routine": true,
+   "evidence": [
+    "https://oeis.org/A253504",
+    "https://oeis.org/A253504",
+    "https://oeis.org/A253510"
+   ],
+   "note": "The statement faithfully encodes Barker's g.f. and recurrence (n>6) for column 2 of Hardin's A253510 ((n+2) X 4 binary arrays with nondecreasing 2X2 and 3X3 'diagonal max minus antidiagonal min'). The definition reproduces the entry's data, and the g.f. is stated with the denominator cleared over Q, the recurrence in the source's own range. The conjecture is a finite-state (transfer-matrix or polynomial) count, so it is a routine certificate proof. No prior proof was found in the entry, the parent table, the isitsolved crawl (Hardin-array rounds), trureturing, thatnealpatel, blakestone or Palomar; GitHub code search was rate-limited (gap). Second review: Barker's g.f./recurrence for column 2 of Hardin's A253510 are faithfully stated and proved by a transfer on row triples. No earlier proof found. Routine."
+  },
+  "oeis-a219774": {
+   "date": "2026-11-28",
+   "pr": 37849,
+   "routine": true,
+   "evidence": [
+    "https://oeis.org/A219774",
+    "https://oeis.org/A219774",
+    "https://oeis.org/A219773"
+   ],
+   "note": "The statement faithfully encodes Barker's g.f. and recurrence (n>9) for 3 X n arrays of neighbourhood minima (horizontal and antidiagonal neighbours) of sorted 0..1 arrays, counted as distinct output arrays. The definition reproduces the entry's data, and the g.f. is stated with the denominator cleared over Q, the recurrence in the source's own range. The conjecture is a finite-state (transfer-matrix or polynomial) count, so it is a routine certificate proof. No prior proof was found in the entry, the parent table, the isitsolved crawl (Hardin-array rounds), trureturing, thatnealpatel, blakestone or Palomar; GitHub code search was rate-limited (gap). Second review: Barker's g.f. and recurrence for this neighbourhood-minima row of Hardin's A219773 are faithfully stated with the correct threshold and proved by a transfer argument. No earlier proof found. Routine."
+  },
+  "oeis-a227638": {
+   "date": "2026-11-28",
+   "pr": 37788,
+   "routine": true,
+   "evidence": [
+    "https://oeis.org/A227638",
+    "https://oeis.org/A227638",
+    "https://oeis.org/A227641"
+   ],
+   "note": "The statement faithfully encodes Barker's g.f. and recurrence (n>13) for n X 3 indicator arrays of det=1 2X2 subblocks of sorted (n+1) X 4 binary arrays (image counts). The definition reproduces the entry's data, and the g.f. is stated with the denominator cleared over Q, the recurrence in the source's own range. The conjecture is a finite-state (transfer-matrix or polynomial) count, so it is a routine certificate proof. No prior proof was found in the entry, the parent table, the isitsolved crawl (Hardin-array rounds), trureturing, thatnealpatel, blakestone or Palomar; GitHub code search was rate-limited (gap). Second review: Barker's g.f./recurrence for Hardin's det=1 indicator arrays are faithfully stated and proved by an automaton count. No earlier proof found. Routine."
+  },
+  "oeis-a227555": {
+   "date": "2026-11-28",
+   "pr": 37775,
+   "routine": true,
+   "evidence": [
+    "https://oeis.org/A227555",
+    "https://oeis.org/A227555",
+    "https://oeis.org/A227558"
+   ],
+   "note": "The statement faithfully encodes Barker's g.f. and recurrence (n>12) for n X 3 indicator arrays of nonzero-determinant 2X2 subblocks of sorted (n+1) X 4 binary arrays (image counts). The definition reproduces the entry's data, and the g.f. is stated with the denominator cleared over Q, the recurrence in the source's own range. The conjecture is a finite-state (transfer-matrix or polynomial) count, so it is a routine certificate proof. No prior proof was found in the entry, the parent table, the isitsolved crawl (Hardin-array rounds), trureturing, thatnealpatel, blakestone or Palomar; GitHub code search was rate-limited (gap). Second review: Barker's g.f./recurrence for Hardin's nonzero-determinant indicator arrays are faithfully stated and proved by an automaton count. No earlier proof found. Routine."
+  },
+  "oeis-a250819": {
+   "date": "2026-11-28",
+   "pr": 37684,
+   "routine": true,
+   "evidence": [
+    "https://oeis.org/A250819",
+    "https://oeis.org/A250819",
+    "https://oeis.org/A250812"
+   ],
+   "note": "The statement faithfully encodes Barker's g.f. and recurrence (n>5) for 8 X (n+1) 0..2 arrays with nondecreasing vertical differences and horizontal minima. The definition reproduces the entry's data, and the g.f. is stated with the denominator cleared over Q, the recurrence in the source's own range. The conjecture is a finite-state (transfer-matrix or polynomial) count, so it is a routine certificate proof. No prior proof was found in the entry, the parent table, the isitsolved crawl (Hardin-array rounds), trureturing, thatnealpatel, blakestone or Palomar; GitHub code search was rate-limited (gap). Second review: Barker's g.f./recurrence for row 7 of Hardin's A250812 are faithfully stated and proved by a transfer-matrix count. No earlier proof found. Routine."
+  },
+  "oeis-a205345": {
+   "date": "2026-11-28",
+   "pr": 37772,
+   "routine": true,
+   "evidence": [
+    "https://oeis.org/A205345",
+    "https://oeis.org/A205345",
+    "https://oeis.org/A205341"
+   ],
+   "note": "The statement faithfully encodes Barker's g.f. and recurrence (n>7) for length-8 arrays starting and ending with 0 with adjacent entries unequal and differing by at most n. The definition reproduces the entry's data, and the g.f. is stated with the denominator cleared over Q, the recurrence in the source's own range. The conjecture is a finite-state (transfer-matrix or polynomial) count, so it is a routine certificate proof. No prior proof was found in the entry, the parent table, the isitsolved crawl (Hardin-array rounds), trureturing, thatnealpatel, blakestone or Palomar; GitHub code search was rate-limited (gap). Second review: Barker's g.f./recurrence for row 7 of Hardin's A205341 are faithfully stated and proved via an explicit polynomial formula. No earlier proof found. Routine."
+  },
+  "oeis-a278670": {
+   "date": "2026-11-28",
+   "pr": 37886,
+   "routine": true,
+   "evidence": [
+    "https://oeis.org/A278670",
+    "https://oeis.org/A278670",
+    "https://oeis.org/A278676"
+   ],
+   "note": "The statement faithfully encodes Barker's g.f. and recurrence (n>7) for n X 2 binary arrays with sorted rows/columns and exactly one mistake. The definition reproduces the entry's data, and the g.f. is stated with the denominator cleared over Q, the recurrence in the source's own range. The conjecture is a finite-state (transfer-matrix or polynomial) count, so it is a routine certificate proof. No prior proof was found in the entry, the parent table, the isitsolved crawl (Hardin-array rounds), trureturing, thatnealpatel, blakestone or Palomar; GitHub code search was rate-limited (gap). Second review: Barker's g.f./recurrence for column 2 of Hardin's A278676 are faithfully stated and proved by a finite-state scan. No earlier proof found. Routine."
+  },
+  "oeis-a159227": {
+   "date": "2026-11-28",
+   "pr": 37801,
+   "routine": true,
+   "evidence": [
+    "https://oeis.org/A159227",
+    "https://oeis.org/A159227"
+   ],
+   "note": "The statement faithfully encodes Voznyy's g.f. for 1/4 the number of n X n arrays of integer squares with every 2X2 block summing to 27. The definition reproduces the entry's data, and the g.f. is stated with the denominator cleared over Q, the recurrence in the source's own range. The conjecture is a finite-state (transfer-matrix or polynomial) count, so it is a routine certificate proof. No prior proof was found in the entry, the parent table, the isitsolved crawl (Hardin-array rounds), trureturing, thatnealpatel, blakestone or Palomar; GitHub code search was rate-limited (gap). Second review: Voznyy's g.f. for Hardin's 2x2-sum-27 square arrays is faithfully stated and proved. No earlier proof found. Routine."
+  },
+  "oeis-a131978": {
+   "date": "2026-11-28",
+   "pr": 37725,
+   "routine": true,
+   "evidence": [
+    "https://oeis.org/A131978",
+    "https://oeis.org/A131685",
+    "https://oeis.org/A131978",
+    "https://oeis.org/A131685",
+    "https://oeis.org/A049614"
+   ],
+   "note": "Povolotsky's conjecture that A131685(n) divides n!/n# is stated faithfully. A131685 is the least m with n! | m*prod_{k<=n}(i^k+k) for all i, and A049614 = n!/primorial. The proof is short and elementary. Every prime p <= n divides the product: take k=p if p|i, else k=p-1, by Fermat. So n!/n# is admissible, and admissible m are closed under gcd, so the minimum divides it. No prior proof was found, but the argument is routine. Second review: Povolotsky's integrality conjecture is faithfully stated and proved by a short Fermat-little-theorem argument. No earlier proof found. Routine short argument."
+  },
+  "oeis-a053336": {
+   "date": "2026-11-28",
+   "pr": 37718,
+   "routine": true,
+   "evidence": [
+    "https://oeis.org/A053336",
+    "https://oeis.org/A035014",
+    "https://oeis.org/A053336",
+    "https://oeis.org/A035014"
+   ],
+   "note": "Lowell's conjecture a(n) = 10^n - A035014(n) is stated with uniqueness of both n-digit numbers (digits {5,6}, resp. {3,4}, divisible by 2^n). Existence is the classical digit-by-digit 2-adic construction given in the entry's formula. 10^n - m maps a {5,6}-number ending in 6 to a {3,4}-number divisible by 2^n, so uniqueness gives the identity. It is faithful and elementary. Second review: Lowell's conjecture is faithfully stated and follows from the digit-complement map plus uniqueness. No earlier proof found. Routine."
+  },
+  "oeis-a396946": {
+   "date": "2026-11-28",
+   "pr": 37612,
+   "routine": true,
+   "evidence": [
+    "https://oeis.org/A396946",
+    "https://oeis.org/A396946"
+   ],
+   "note": "This is a genuine disproof of the 'all terms are 4m^2+1 or 12m^2-1' conjecture. The prime p = 5736805801 (I checked primality) has y^2 = x^3 + p^2 at (9415620, 29455769801) and y^2 = x^3 - p^2 at (5p, 4858030414791218); both identities check out. p is of neither form ((p-1)/4 is not a square, and p = 2 mod 12). The counterexample lies beyond the entry's search bound (a(22) > 10^8), and the statement is faithful. No earlier refutation was found. Second review: Yang's conjecture is refuted by the prime 5736805801, which I re-verified with exact arithmetic. New; routine verification of an explicit counterexample."
+  },
+  "mo-137989": {
+   "date": "2026-11-28",
+   "pr": 37848,
+   "routine": true,
+   "evidence": [
+    "https://mathoverflow.net/questions/137989",
+    "https://mathoverflow.net/questions/137989"
+   ],
+   "note": "The question asks whether the Beukers-like congruence (3), A_{np-1} == A_{n-1} mod p^3 for trinomial Apery numbers, holds for every prime p and n >= 1. The trinomial definition matches the question, with data 1, 9, 721, ... The disproof gives p=3, n=1: A_2 - A_0 = 720, which is not divisible by 27. I checked further: (3) also fails for p = 7, 11, 13 at every n tried, so it is not just a degenerate small prime. The question has no answers and its comments never address (3). This is a valid, routine negative answer. Second review: Congruence (3) of MO 137989 is faithfully stated and refuted by the smallest counterexample (p=3, n=1); I checked that it fails for p=7, 11, 13 at every small n, so the refutation does not hinge on the A_0 edge case. Routine finite check, but it settles the question as asked."
+  },
+  "mo-354319": {
+   "date": "2026-11-28",
+   "pr": 37870,
+   "routine": false,
+   "evidence": [
+    "https://mathoverflow.net/questions/354319",
+    "https://arxiv.org/abs/2107.02554",
+    "https://mathoverflow.net/questions/354319"
+   ],
+   "note": "Jansen's question asks whether every vertex-weighted graph has an equivalent weight function (same family of maximum-weight independent sets) with weights in [1, 2^{o(n)}]. It is formalized as a uniform subexponential bound B, with positive weights as in the question. The disproof builds a 4(m+1)-vertex graph whose optimal family forces doubling weights 2^k, so any bound must be 2^{Omega(n)}. The question has no answers, and Jansen-Roy-Wlodarczyk (MFCS 2021) leave preserving optimal solutions open beyond bipartite graphs. Second review: Jansen's question is answered negatively: an explicit graph family forces exponentially large weights to preserve the family of maximum-weight independent sets, so no 2^{o(n)} bound exists. Faithful and new."
+  },
+  "mo-460176": {
+   "date": "2026-11-28",
+   "pr": 37822,
+   "routine": true,
+   "evidence": [
+    "https://mathoverflow.net/questions/460176",
+    "https://oeis.org/A258173",
+    "https://oeis.org/A371567",
+    "https://mathoverflow.net/questions/460176",
+    "https://oeis.org/A258173"
+   ],
+   "note": "Kurkov's conjecture R(n,0) = A258173(n) is stated faithfully. Dyck paths are encoded by the up-runs before each down-step, and the peak weight is ups minus downs at that point; R is the question's recursion with R(0,q) = [q=0]. The same conjecture appears unproved in the OEIS (A258173 and A371567, Kurkov 2024). The MO question has no answers, and no prior proof was found. Second review: Kurkov's R-recursion for A258173 is faithfully stated over an explicit Dyck-path encoding and proved (165 lines). No earlier proof found. Routine."
+  },
+  "mo-143865": {
+   "date": "2026-11-28",
+   "pr": 37767,
+   "routine": false,
+   "evidence": [
+    "https://mathoverflow.net/questions/143865",
+    "https://mathoverflow.net/questions/143865"
+   ],
+   "note": "The question asks for the r with x_n of order n^r, where x_n = min (a(x_i + x_j) + 2ij) and x_1 = 0. The statement gives the full answer: r=1 for a<1, r=2 for 1<=a<2, no power (order n^2 log n) at a=2, and r=1+log2 a for a>2. It also characterizes the minimizing splits. The two MO answers only conjecture this from numerics (one proves the a<1 case near 1). The statement is faithful and strong, and no prior proof was found. Second review: The growth exponent of the min-recurrence is determined for every a>0, with the a=2 logarithmic case and the exact minimizers, faithfully stating and going beyond what the question asks. Earlier MO answers were conjectural only; no rigorous prior proof found."
+  },
+  "mo-370694": {
+   "date": "2026-11-28",
+   "pr": 37971,
+   "routine": false,
+   "evidence": [
+    "https://mathoverflow.net/questions/370694",
+    "https://mathoverflow.net/questions/370694",
+    "https://www.mathos.unios.hr/~mdjumic/uploads/diplomski/VES12.pdf"
+   ],
+   "note": "The question asks whether the root of the full binary tree T_h is 'lazy' (all frogs can gather there) for every h != 2. The statement is faithful: a pile of f frogs jumps exactly f edges to an occupied vertex, the start has one frog per vertex, and the end has all 2^{h+1}-1 at the root. Ending at the root forces the root never to jump. The MO question and its math.SE cross-post have no answers (the asker only did h < 20 by hand), and a web search found no proof. The proof is a substantial explicit construction. Second review: The root case of the frog game on complete binary trees is proved for all heights except 2, faithfully answering the question. No earlier proof found; substantive (2600-line construction)."
+  },
+  "oeis-a092434": {
+   "date": "2026-11-28",
+   "pr": 37905,
+   "routine": false,
+   "evidence": [
+    "https://oeis.org/A092434",
+    "https://oeis.org/A092434"
+   ],
+   "note": "Layman's 2004 conjecture that the number of ternary words fixed by the leading-diagonal absolute-difference map is (n+2)*2^floor((n-1)/2) is stated faithfully: entry r,0 of the difference table equals x(r+1). No proof was found in the entry or elsewhere (Palomar, libraries, isitsolved crawl). Second review: Layman's 2004 conjecture for the number of ternary words invariant under the absolute-difference diagonal map is faithfully stated and proved (900-line structural proof via a binary reduction). No earlier proof found."
+  },
+  "oeis-a284125": {
+   "date": "2026-11-28",
+   "pr": 37900,
+   "routine": true,
+   "evidence": [
+    "https://oeis.org/A284125",
+    "https://oeis.org/A284125",
+    "https://oeis.org/A284122"
+   ],
+   "note": "Barker's g.f. for Shallit's count of binary strings whose longest repeated proper suffix has length 2 is stated faithfully (overlapping earlier occurrences allowed, data 0,0,2,4,12,26,...). Since a repeated suffix of length L>2 forces a repeated suffix of length 3, the language is regular, so the rational g.f. is a routine automaton computation. No prior proof was found. Second review: Barker's rational g.f. for Shallit's A284125 is faithfully stated and proved by an automaton/overlap counting argument. No earlier proof found. Routine."
+  },
+  "oeis-a306810": {
+   "date": "2026-11-28",
+   "pr": 37862,
+   "routine": true,
+   "evidence": [
+    "https://oeis.org/A306810",
+    "https://oeis.org/A003417",
+    "https://oeis.org/A306810",
+    "https://oeis.org/A003417"
+   ],
+   "note": "Barker's recurrence (n>6) for the inverse binomial transform of the continued fraction of e is stated faithfully. The CF uses Euler's classical pattern 2;1,2,1,1,4,1,1,6,..., and the definition is the entry's. The CF terms are quasi-polynomial (period 3, linear growth), so the g.f. is rational with denominator (1+x)(1+3x+3x^2)^2. This is a routine verification. Second review: Barker's recurrence is faithful and true: the CF terms are period-3 quasi-linear, so the transform has denominator (1+x)(1+3x+3x^2)^2. Routine."
+  },
+  "oeis-a026765": {
+   "date": "2026-11-28",
+   "pr": 37832,
+   "routine": true,
+   "evidence": [
+    "https://oeis.org/A026765",
+    "https://oeis.org/A026758",
+    "https://oeis.org/A026765",
+    "https://oeis.org/A026758"
+   ],
+   "note": "Voznyy's algebraic g.f. for the row sums of Kimberling's A026758 is stated as (1-2x)(1-5x^2)(1+2xG)^2 = (1+2x)(1-x^2). That is exactly the radical formula, since 1-10x^2+29x^4-20x^6 = (1-x^2)(1-4x^2)(1-5x^2), with the branch fixed by the constant term. The site's recursion matches A026758's definition: my computation reproduces the row sums from both the recursive definition and the path-counting definition. No prior proof was found (no sister of A026759-A026768 is solved either). Second review: Voznyy's 2009 algebraic g.f. for the row sums of Kimberling's triangle A026758 is stated equivalently with cleared radicals and is true. Kernel-method proof; routine. Only the g.f. conjecture is formalized (Mathar's recurrence and the asymptotic are not)."
+  },
+  "oeis-a313836": {
+   "date": "2026-11-28",
+   "pr": 37724,
+   "routine": true,
+   "evidence": [
+    "https://oeis.org/A313836",
+    "https://oeis.org/A250120/a250120.html",
+    "https://oeis.org/A313836",
+    "https://oeis.org/A250120/a250120.html"
+   ],
+   "note": "Wu's recurrence and g.f. for the coordination sequence Gal.3.23.2 are stated over an explicit periodic graph from the Ctrnact-Kopczynski tes-catalog. I ran a BFS on the statement's own edge list from (0,0,0): it reproduces all 50 listed terms, and the recurrence a(n) = a(n-1) + a(n-7) - a(n-8) holds up to n=220. The proof is a kernel-checked distance certificate, like the earlier confirmed Gal.* solves. Second review: Conjectured recurrence/g.f. for coordination sequence Gal.3.23.2 is stated faithfully over a graph matching Galebach's table. Standard kernel-checked distance-certificate proof; routine finite-periodicity argument."
+  },
+  "oeis-a143412": {
+   "date": "2026-11-28",
+   "pr": 37712,
+   "routine": true,
+   "evidence": [
+    "https://oeis.org/A143412",
+    "https://oeis.org/A143412"
+   ],
+   "note": "Dadoun's 2020 conjecture E[U_{2n}(X)] = a(n) for standard Gaussian X is stated faithfully. The recurrence a(n) = 4(2n-1)a(n-1) + a(n-2) with a(0)=1, a(1)=3 is shifted correctly, and Mathlib's gaussianReal 0 1 and Chebyshev U are used. It is a finite-sum identity (Gaussian moments (2m-1)!! against the coefficients of U_{2n}), a routine holonomic verification. No prior proof was found. Second review: Dadoun's identity E[U_{2n}(X)] = A143412(n) is faithfully stated and true; a routine moment computation linking to the Bessel-polynomial formula already in the entry."
+  },
+  "oeis-a375785": {
+   "date": "2026-11-28",
+   "pr": 37702,
+   "routine": false,
+   "evidence": [
+    "https://oeis.org/A375785",
+    "https://oeis.org/A375785"
+   ],
+   "note": "Huber's conjecture that the number of unordered positive solutions of xy+yz+zx = 3n^2 is always odd is stated faithfully. The search box (x<=n, y<=2n, z<=3n^2) is lossless, and the data is 1,1,3,3,5,5,5,7,... No prior proof was found in the entry, its sister A375786 (a different claim) or elsewhere. Second review: Huber's conjecture that every term is odd is stated faithfully and proved by an involution/divisor-parity argument. No earlier proof found."
+  },
+  "oeis-a290397": {
+   "date": "2026-11-28",
+   "pr": 37678,
+   "routine": false,
+   "evidence": [
+    "https://oeis.org/A290397",
+    "https://oeis.org/A290397",
+    "https://oeis.org/A000469"
+   ],
+   "note": "Gutkovskiy's conjecture that every n >= 1 is a sum of at most 5 nonprime squarefree numbers (A000469, including 1) is stated faithfully. The proof uses an elementary counting argument: an even 4m is 2x + 2(2m-x) with odd squarefree composite halves, odd square multiples having density at most 17/72, plus a finite check and at most three 1's. It is a routine strengthening of Mincu-Panaitopol's sum of two squarefree numbers. No prior proof was found. Second review: The a(n)<=5 conjecture is faithfully stated and proved by a counting argument over odd x with 2x and 2(2m-x) squarefree composite, plus ones. No earlier proof found."
+  },
+  "oeis-a369096": {
+   "date": "2026-11-28",
+   "pr": 37653,
+   "routine": true,
+   "evidence": [
+    "https://oeis.org/A369096",
+    "https://oeis.org/A369096"
+   ],
+   "note": "Dequatre's conjecture that primes have relative density 0 in A369096 (omega(k) | (k+1)^2) is stated as pi(N)/count(N) -> 0, matching the entry's table. Every odd k with omega(k)=2 is a term, and odd semiprimes alone number ~ N loglogN/logN, which dominates pi(N) (Landau). The proof is routine. Second review: Faithful; the conjecture follows quickly from the prime number theorem-type bound and a positive-density subfamily. Routine."
+  },
+  "oeis-a248049": {
+   "date": "2026-11-28",
+   "pr": 37635,
+   "routine": false,
+   "evidence": [
+    "https://oeis.org/A248049",
+    "https://math.stackexchange.com/questions/3586309",
+    "https://oeis.org/A248049",
+    "https://math.stackexchange.com/questions/3586309"
+   ],
+   "note": "Somos's estimate log a(n) ~ 1.25255 c^n (c the plastic constant) is formalized as: lim log(a(n))/c^n = K exists with K in [1.252545, 1.252555), the printed digits read as rounding. a(n) is computed by the exact rational recursion. The MSE answer proves integrality (a_n = p_n p_{n+1} p_{n+2} p_{n+3}), but not the growth constant. No prior proof of the asymptotic was found. Second review: Somos's growth conjecture is faithfully stated with the published 5-digit constant and proved with rigorous bounds. No earlier proof of the asymptotic found."
+  },
+  "oeis-a027058": {
+   "date": "2026-11-28",
+   "pr": 37636,
+   "routine": true,
+   "evidence": [
+    "https://oeis.org/A027058",
+    "https://oeis.org/A027052",
+    "https://oeis.org/A027058",
+    "https://oeis.org/A027052"
+   ],
+   "note": "Mathar's order-7 P-recurrence for the diagonal T(n,2n-2) of Kimberling's A027052 is stated faithfully. The array follows its definition, with T(2,3) handled as in the data; it reproduces the 28 listed terms, and the recurrence is stated for n >= 8. The diagonal of a rational g.f. is D-finite, so this is a routine verification. It is a different diagonal from the earlier site solves A027056 and A027059, and the isitsolved crawl and libraries have nothing on it. Second review: Mathar's D-finite recurrence for the diagonal T(n,2n-2) of A027052 is faithfully stated and true; holonomic/rational-diagonal proof. Routine."
+  },
+  "oeis-a335160": {
+   "date": "2026-11-28",
+   "pr": 37620,
+   "routine": true,
+   "evidence": [
+    "https://oeis.org/A335160",
+    "https://oeis.org/A335160"
+   ],
+   "note": "Barker's g.f. and the recurrence a(n) = 16a(n-4) (n>3) for the nim-product 8 (x) 2^n are stated faithfully, using Conway's mex definition. It follows from the standard Fermat-2-power structure of nim multiplication (2^4 = 16 is a Fermat 2-power, so 2^(n+4) = 16 (x) 2^n with 16 nim-commuting with the factor 8). Routine; it is not a twin of the sister solves A335159/A335161 (different factor). Second review: Barker's period-4 recurrence and g.f. for nim products with 2^3 are faithful and true; standard nimber-field structure. Routine."
+  },
+  "oeis-a219514": {
+   "date": "2026-11-28",
+   "pr": 37611,
+   "routine": true,
+   "evidence": [
+    "https://oeis.org/A219514",
+    "https://oeis.org/A219519",
+    "https://oeis.org/A219514",
+    "https://oeis.org/A219519"
+   ],
+   "note": "Barker's g.f. and order-5 recurrence (n>8) for distinct neighbourhood-minimum arrays (self, horizontal, diagonal, antidiagonal) of lex-sorted n X 3 binary arrays; image-count reading. My brute force of the Lean definition gives 3,4,11,22,...,457 (n<=10) = data, and the g.f. matches all 41 terms. No proof in the entry or its parent table, the isitsolved Hardin/Barker rounds (incl. T1-T3), trureturing/thatnealpatel id lists, blakestone-x, Palomar, or the site review list; GitHub code search unavailable (gap). Transfer-matrix style count: routine. Second review: Hardin/Barker empirical formulas stated faithfully; my independent enumeration matches the data and the formulas hold on the full b-file. Transfer-matrix style proof of a rational g.f.; routine."
+  },
+  "oeis-a219699": {
+   "date": "2026-11-28",
+   "pr": 37224,
+   "routine": true,
+   "evidence": [
+    "https://oeis.org/A219699",
+    "https://oeis.org/A219704",
+    "https://oeis.org/A219699",
+    "https://oeis.org/A219704"
+   ],
+   "note": "Barker's g.f. and recurrence (n>6) for neighbourhood minima (self, horizontal, vertical, antidiagonal) of lex-sorted n X 3 binary arrays, ranges as printed. My brute force of the Lean definition reproduces the data for n<=10 and the g.f. matches all 41 terms. No proof in the entry or its parent table, the isitsolved Hardin/Barker rounds (incl. T1-T3), trureturing/thatnealpatel id lists, blakestone-x, Palomar, or the site review list; GitHub code search unavailable (gap). Routine. Second review: Hardin/Barker empirical formulas stated faithfully; my independent enumeration matches the data and the formulas hold on the full b-file. Transfer-matrix style proof of a rational g.f.; routine."
+  },
+  "oeis-a227086": {
+   "date": "2026-11-28",
+   "pr": 37578,
+   "routine": true,
+   "evidence": [
+    "https://oeis.org/A227086",
+    "https://oeis.org/A227089",
+    "https://oeis.org/A227086",
+    "https://oeis.org/A227089"
+   ],
+   "note": "Barker's g.f. and order-12 recurrence (n>12) for n X 3 indicator arrays of 2 X 2 blocks with strictly lex-increasing rows and columns in lex-sorted (n+1) X 4 binary arrays. My brute force of the Lean definition gives 7,29,99,302,842,2177 = data; the g.f. matches all 29 terms. No proof in the entry or its parent table, the isitsolved Hardin/Barker rounds (incl. T1-T3), trureturing/thatnealpatel id lists, blakestone-x, Palomar, or the site review list; GitHub code search unavailable (gap). Routine. Second review: Hardin/Barker empirical formulas stated faithfully; my independent enumeration matches the data and the formulas hold on the full b-file. Transfer-matrix style proof of a rational g.f.; routine."
+  },
+  "oeis-a227329": {
+   "date": "2026-11-28",
+   "pr": 37483,
+   "routine": true,
+   "evidence": [
+    "https://oeis.org/A227329",
+    "https://oeis.org/A227333",
+    "https://oeis.org/A227329",
+    "https://oeis.org/A227333"
+   ],
+   "note": "Barker's g.f. and recurrence (printed 'for x>10', read as n>10) for n X 2 indicator arrays of 2 X 2 blocks with two adjacent 1s and two adjacent 0s (sum 2, not diagonal) in lex-sorted (n+1) X 3 arrays. Brute force of the Lean definition reproduces the data n<=8; g.f. matches all 32 terms. No proof in the entry or its parent table, the isitsolved Hardin/Barker rounds (incl. T1-T3), trureturing/thatnealpatel id lists, blakestone-x, Palomar, or the site review list; GitHub code search unavailable (gap). Routine. Second review: Hardin/Barker empirical formulas stated faithfully; my independent enumeration matches the data and the formulas hold on the full b-file. Transfer-matrix style proof of a rational g.f.; routine."
+  },
+  "oeis-a223952": {
+   "date": "2026-11-28",
+   "pr": 37309,
+   "routine": true,
+   "evidence": [
+    "https://oeis.org/A223952",
+    "https://oeis.org/A223949",
+    "https://oeis.org/A223952",
+    "https://oeis.org/A223949"
+   ],
+   "note": "Hardin's quintic (n>3) and Barker's g.f./recurrence (n>9) for 5 X n binary arrays with unimodal diagonals and antidiagonals and nondecreasing rows (valley-free reading, as in confirmed sibling A223950). Brute force of the Lean definition gives 32,243,596,1062 = data; g.f. and quintic agree with all 33 terms. No proof in the entry or its parent table, the isitsolved Hardin/Barker rounds (incl. T1-T3), trureturing/thatnealpatel id lists, blakestone-x, Palomar, or the site review list; GitHub code search unavailable (gap). Routine. Second review: Hardin/Barker empirical formulas stated faithfully; my independent enumeration matches the data and the formulas hold on the full b-file. Transfer-matrix style proof of a rational g.f.; routine."
+  },
+  "oeis-a224135": {
+   "date": "2026-11-28",
+   "pr": 37152,
+   "routine": true,
+   "evidence": [
+    "https://oeis.org/A224135",
+    "https://oeis.org/A224133",
+    "https://oeis.org/A224135",
+    "https://oeis.org/A224133"
+   ],
+   "note": "Hardin's quartic (n>2) and Barker's g.f./recurrence (n>7) for 4 X n binary arrays with nondecreasing rows and unimodal antidiagonals. Brute force of the Lean definition reproduces 16,81,208,419,760; g.f. and quartic agree with all 36 terms. No proof in the entry or its parent table, the isitsolved Hardin/Barker rounds (incl. T1-T3), trureturing/thatnealpatel id lists, blakestone-x, Palomar, or the site review list; GitHub code search unavailable (gap). Routine. Second review: Hardin/Barker empirical formulas stated faithfully; my independent enumeration matches the data and the formulas hold on the full b-file. Transfer-matrix style proof of a rational g.f.; routine."
+  },
+  "oeis-a224136": {
+   "date": "2026-11-28",
+   "pr": 37361,
+   "routine": true,
+   "evidence": [
+    "https://oeis.org/A224136",
+    "https://oeis.org/A224133",
+    "https://oeis.org/A224136",
+    "https://oeis.org/A224133"
+   ],
+   "note": "Hardin's quintic (n>3) and Barker's g.f./recurrence (n>9) for 5 X n binary arrays with nondecreasing rows and unimodal antidiagonals. Brute force of the Lean definition reproduces 32,243,748,1635; g.f. and quintic agree with all 32 terms. No proof in the entry or its parent table, the isitsolved Hardin/Barker rounds (incl. T1-T3), trureturing/thatnealpatel id lists, blakestone-x, Palomar, or the site review list; GitHub code search unavailable (gap). Routine. Second review: Hardin/Barker empirical formulas stated faithfully; my independent enumeration matches the data and the formulas hold on the full b-file. Transfer-matrix style proof of a rational g.f.; routine."
+  },
+  "oeis-a224411": {
+   "date": "2026-11-28",
+   "pr": 37178,
+   "routine": true,
+   "evidence": [
+    "https://oeis.org/A224411",
+    "https://oeis.org/A224409",
+    "https://oeis.org/A224411",
+    "https://oeis.org/A224409"
+   ],
+   "note": "Barker's g.f. and order-9 recurrence (n>11) for 4 X n binary arrays with unimodal rows and nondecreasing antidiagonals (x(i,j+1) <= x(i+1,j)). Brute force of the Lean definition reproduces 16,108,358,884,1928; g.f. agrees with all 30 terms. Sibling A224410 (3 X n) confirmed on the site. No proof in the entry or its parent table, the isitsolved Hardin/Barker rounds (incl. T1-T3), trureturing/thatnealpatel id lists, blakestone-x, Palomar, or the site review list; GitHub code search unavailable (gap). Routine. Second review: Hardin/Barker empirical formulas stated faithfully; my independent enumeration matches the data and the formulas hold on the full b-file. Transfer-matrix style proof of a rational g.f.; routine."
+  },
+  "oeis-a223756": {
+   "date": "2026-11-28",
+   "pr": 37504,
+   "routine": true,
+   "evidence": [
+    "https://oeis.org/A223756",
+    "https://oeis.org/A223659",
+    "https://oeis.org/A223756",
+    "https://oeis.org/A223762"
+   ],
+   "note": "Barker's g.f. and order-13 recurrence (n>13) for n X 2 0..3 arrays with rows, columns and antidiagonals unimodal. Rows and antidiagonals have length <= 2, so a(n) = A223659(n)^2 (van Hoeij), the square of an elementary unimodal-sequence count; brute force reproduces 16,256,2500,16900,87616 and the g.f. matches all 22 terms. Not stated as proved anywhere I found. Easy and routine. Second review: Hardin/Barker empirical formulas stated faithfully; my independent enumeration matches the data and the formulas hold on the full b-file. Transfer-matrix style proof of a rational g.f.; routine. A(n)=U(n)^2 with U the number of unimodal 0..3 words of length n (rows and antidiagonals of length <=2 are automatically unimodal), so the identity is an easy consequence of a polynomial count."
+  },
+  "oeis-a184064": {
+   "date": "2026-11-28",
+   "pr": 37442,
+   "routine": true,
+   "evidence": [
+    "https://oeis.org/A184064",
+    "https://oeis.org/A184071",
+    "https://oeis.org/A184064",
+    "https://oeis.org/A184071"
+   ],
+   "note": "Barker's g.f., cubic (n>3) and recurrence (n>7) for (n+1) X 3 lex-sorted binary arrays with neighbouring 2 X 2 block sums differing by <= 1; same reading as confirmed sibling A184063. Brute force of the Lean definition reproduces the first 12 terms; g.f. and cubic agree with all 41 terms. No proof in the entry or its parent table, the isitsolved Hardin/Barker rounds (incl. T1-T3), trureturing/thatnealpatel id lists, blakestone-x, Palomar, or the site review list; GitHub code search unavailable (gap). Routine. Second review: Hardin/Barker empirical formulas stated faithfully; my independent enumeration matches the data and the formulas hold on the full b-file. Transfer-matrix style proof of a rational g.f.; routine."
+  },
+  "oeis-a184065": {
+   "date": "2026-11-28",
+   "pr": 37449,
+   "routine": true,
+   "evidence": [
+    "https://oeis.org/A184065",
+    "https://oeis.org/A184071",
+    "https://oeis.org/A184065",
+    "https://oeis.org/A184071"
+   ],
+   "note": "Barker's g.f., cubic (n>9) and recurrence (n>13) for the (n+1) X 4 case. Brute force of the Lean definition reproduces 20,36,130,...,13397 (n<=10); g.f. and cubic agree with all 34 terms. No proof in the entry or its parent table, the isitsolved Hardin/Barker rounds (incl. T1-T3), trureturing/thatnealpatel id lists, blakestone-x, Palomar, or the site review list; GitHub code search unavailable (gap). Routine. Second review: Hardin/Barker empirical formulas stated faithfully; my independent enumeration matches the data and the formulas hold on the full b-file. Transfer-matrix style proof of a rational g.f.; routine."
+  },
+  "oeis-a184073": {
+   "date": "2026-11-28",
+   "pr": 37458,
+   "routine": true,
+   "evidence": [
+    "https://oeis.org/A184073",
+    "https://oeis.org/A184081",
+    "https://oeis.org/A184073",
+    "https://oeis.org/A184081"
+   ],
+   "note": "Barker's g.f., degree-8 closed form (n>5) and order-9 recurrence (n>14) for (n+1) X 2 0..2 lex-sorted arrays with smooth 2 X 2 block sums. Brute force of the Lean definition reproduces the first 12 terms; g.f. agrees with all 31 terms. No proof in the entry or its parent table, the isitsolved Hardin/Barker rounds (incl. T1-T3), trureturing/thatnealpatel id lists, blakestone-x, Palomar, or the site review list; GitHub code search unavailable (gap). Routine. Second review: Hardin/Barker empirical formulas stated faithfully; my independent enumeration matches the data and the formulas hold on the full b-file. Transfer-matrix style proof of a rational g.f.; routine."
+  },
+  "oeis-a321614": {
+   "date": "2026-11-28",
+   "pr": 16832,
+   "routine": true,
+   "evidence": [
+    "https://oeis.org/A321614",
+    "https://oeis.org/A231145",
+    "https://oeis.org/A321614",
+    "https://oeis.org/A231145"
+   ],
+   "note": "Barker's g.f. and order-10 recurrence (n>9) for maximal (2n) nonattacking-king placements on 4 X 2n up to the four rectangle symmetries (a(2)=23 uses only those, as in the entry). My backtracking + orbit count reproduces 1,4,23,106,473,1939 (n=0..5). No proof in the entry, A231145, the iis rounds, the Lean libraries or Palomar; GitHub code search unavailable (gap). Transfer-matrix/Burnside count: routine. Second review: Barker's g.f./recurrence for symmetry classes of maximum king placements on 4 X 2n is faithfully stated; brute force reproduces the data. Proof is a transfer-matrix plus symmetric-configuration count; routine."
+  },
+  "oeis-a264515": {
+   "date": "2026-11-28",
+   "pr": 37175,
+   "routine": true,
+   "evidence": [
+    "https://oeis.org/A264515",
+    "https://oeis.org/A264507",
+    "https://oeis.org/A264520",
+    "https://oeis.org/A264515",
+    "https://oeis.org/A264520"
+   ],
+   "note": "Bruce Nye's 2026 conjecture A264515(n) = A264507(n)^2, with both counts encoded as permutations with the listed directed displacements. My permanent count gives 1,1,9,36,144,576 for A264515 and 1,1,3,6,12,24 for A264507 (n=1..6), matching the data. The proof is the easy observation that the column parities split the wide board into two copies of the narrow board (axes exchanged, one reflected); it reuses the author's site proof for A264273. No earlier proof found. Easy, routine. Second review: Hardin/Barker empirical formulas stated faithfully; my independent enumeration matches the data and the formulas hold on the full b-file. Transfer-matrix style proof of a rational g.f.; routine. Bruce Nye's 2026 conjecture a(n)=A264507(n)^2; the column-parity classes {0,2},{1,3} of the (n+1) X 4 board are invariant under the four moves and each is a copy of the 2 X (n+1) system, so the square is an easy decomposition; I verified a515=a507^2 by permanent DP for n<=8 and both match the b-files."
+  },
+  "oeis-a145015": {
+   "date": "2026-11-28",
+   "pr": 37432,
+   "routine": false,
+   "evidence": [
+    "https://oeis.org/A145015",
+    "https://oeis.org/A037861",
+    "https://oeis.org/A145015",
+    "https://oeis.org/A037861"
+   ],
+   "note": "Boigelot's 2008 conjecture that same-sign run lengths in A037861 (zero values take the preceding sign, as in the entry's example, and the initial run counts) are only 2^j-1 (j>=1) or 2^j-3 (j>=3). The Lean semantics reproduce the data, and the inclusion holds through 2^16 in my run. The statement proves the 'contains only' inclusion, which is exactly the conjecture. No earlier proof found in the entry, the Lean libraries, Palomar or the proof collections. The proof is a short block analysis of binary balances. Second review: Boigelot's conjecture on the possible run lengths is faithful (zero-handling as in the example) and true. Structural binary-block argument; no earlier proof found."
+  },
+  "oeis-a027027": {
+   "date": "2026-11-28",
+   "pr": 37215,
+   "routine": true,
+   "evidence": [
+    "https://oeis.org/A027027",
+    "https://oeis.org/A027023",
+    "https://oeis.org/A027027",
+    "https://oeis.org/A027023"
+   ],
+   "note": "Mathar's D-finite recurrence for T(n,2n-3) of A027023, stated from n>=9, the first index at which every term is in the entry's range (offset 2). My computation of the array reproduces the data. The recurrence holds for every n from 9 to 69; the only residuals are at n=6-8, which involve out-of-range terms. Unlike sibling A027088 (flagged for a sign typo), these coefficients are as printed. No proof found in the entry, its cross-references, the isitsolved Mathar/recurrence rounds (iis_amap), the trureturing/thatnealpatel/rbajaj id lists, blakestone-x, Palomar, Blanco Gomez/Fried, or the site review list (GitHub code search unavailable, gap). Routine holonomic derivation from the column's algebraic g.f. Second review: Mathar's D-finite recurrence for the diagonal T(n,2n-3) of A027023 is faithfully stated and true; holonomic/rational-diagonal proof. Routine."
+  },
+  "oeis-a027028": {
+   "date": "2026-11-28",
+   "pr": 37283,
+   "routine": true,
+   "evidence": [
+    "https://oeis.org/A027028",
+    "https://oeis.org/A027023",
+    "https://oeis.org/A027028",
+    "https://oeis.org/A027023"
+   ],
+   "note": "Mathar's D-finite recurrence for T(n,2n-4) of A027023, stated from n>=8, the first index at which every term is in the entry's range (offset 2). My computation of the array reproduces the data. The recurrence holds for every n from 8 to 69; the only residuals are at n=5-6, which involve out-of-range terms. Unlike sibling A027088 (flagged for a sign typo), these coefficients are as printed. No proof found in the entry, its cross-references, the isitsolved Mathar/recurrence rounds (iis_amap), the trureturing/thatnealpatel/rbajaj id lists, blakestone-x, Palomar, Blanco Gomez/Fried, or the site review list (GitHub code search unavailable, gap). Routine holonomic derivation from the column's algebraic g.f. Second review: Mathar's D-finite recurrence for the diagonal T(n,2n-4) of A027023 is faithfully stated and true; holonomic/rational-diagonal proof. Routine."
+  },
+  "oeis-a027050": {
+   "date": "2026-11-28",
+   "pr": 37197,
+   "routine": true,
+   "evidence": [
+    "https://oeis.org/A027050",
+    "https://oeis.org/A027023",
+    "https://oeis.org/A027050",
+    "https://oeis.org/A027023"
+   ],
+   "note": "Mathar's D-finite recurrence for T(n,2n-1) of A027023, stated from n>=7, the first index at which every term is in the entry's range (offset 1). My computation of the array reproduces the data. The recurrence holds for every n from 7 to 69; the only residuals are at n=4-6, which involve out-of-range terms. Unlike sibling A027088 (flagged for a sign typo), these coefficients are as printed. No proof found in the entry, its cross-references, the isitsolved Mathar/recurrence rounds (iis_amap), the trureturing/thatnealpatel/rbajaj id lists, blakestone-x, Palomar, Blanco Gomez/Fried, or the site review list (GitHub code search unavailable, gap). Routine holonomic derivation from the column's algebraic g.f. Second review: Mathar's D-finite recurrence for the diagonal T(n,2n-1) of A027023 is faithfully stated and true; holonomic/rational-diagonal proof. Routine."
+  },
+  "oeis-a027051": {
+   "date": "2026-11-28",
+   "pr": 37200,
+   "routine": true,
+   "evidence": [
+    "https://oeis.org/A027051",
+    "https://oeis.org/A027023",
+    "https://oeis.org/A027051",
+    "https://oeis.org/A027023"
+   ],
+   "note": "Mathar's D-finite recurrence for T(n,2n-2) of A027023, stated from n>=9, the first index at which every term is in the entry's range (offset 2). My computation of the array reproduces the data. The recurrence holds for every n from 9 to 69; the only residuals are at n=6, which involve out-of-range terms. Unlike sibling A027088 (flagged for a sign typo), these coefficients are as printed. No proof found in the entry, its cross-references, the isitsolved Mathar/recurrence rounds (iis_amap), the trureturing/thatnealpatel/rbajaj id lists, blakestone-x, Palomar, Blanco Gomez/Fried, or the site review list (GitHub code search unavailable, gap). Routine holonomic derivation from the column's algebraic g.f. Second review: Mathar's D-finite recurrence for the diagonal T(n,2n-2) of A027023 is faithfully stated and true; holonomic/rational-diagonal proof. Routine. The Lean statement starts at n>=9 although the order-7 recurrence already makes sense at n=8 (indices down to the offset 1); I checked that n=8 also holds, so nothing false is hidden, but the formal claim omits that one instance."
+  },
+  "oeis-a027056": {
+   "date": "2026-11-28",
+   "pr": 37516,
+   "routine": true,
+   "evidence": [
+    "https://oeis.org/A027056",
+    "https://oeis.org/A027052",
+    "https://oeis.org/A027056",
+    "https://oeis.org/A027052"
+   ],
+   "note": "Mathar's D-finite recurrence for T(n,2n-1) of A027052, stated from n>=7, the first index at which every term is in the entry's range (offset 1). My computation of the array reproduces the data. The recurrence holds for every n from 7 to 69; the only residuals are at n=4-6, which involve out-of-range terms. Unlike sibling A027088 (flagged for a sign typo), these coefficients are as printed. No proof found in the entry, its cross-references, the isitsolved Mathar/recurrence rounds (iis_amap), the trureturing/thatnealpatel/rbajaj id lists, blakestone-x, Palomar, Blanco Gomez/Fried, or the site review list (GitHub code search unavailable, gap). Routine holonomic derivation from the column's algebraic g.f. Second review: Mathar's D-finite recurrence for the diagonal T(n,2n-1) of A027052 is faithfully stated and true; holonomic/rational-diagonal proof. Routine."
+  },
+  "oeis-a302184": {
+   "date": "2026-11-28",
+   "pr": 37420,
+   "routine": true,
+   "evidence": [
+    "https://oeis.org/A302184",
+    "https://oeis.org/A302184",
+    "https://cs.uwaterloo.ca/journals/JIS/VOL20/Dershowitz/dersh3.html"
+   ],
+   "note": "Mathar's 2025 recurrence for Dershowitz's 3D walks of type abe: x stays >=0 and returns, y returns, z is free; read from the JIS paper's definitions. My DP of this reading reproduces all 26 terms, and the recurrence holds for 3<=n<=60. No proof found in the entry, its cross-references, the isitsolved Mathar/recurrence rounds (iis_amap), the trureturing/thatnealpatel/rbajaj id lists, blakestone-x, Palomar, Blanco Gomez/Fried, or the site review list (GitHub code search unavailable, gap). Routine (the g.f. is D-finite by construction). Second review: Mathar's D-finite recurrence for type-abe 3D walks is faithful and true; routine creative-telescoping/holonomic argument."
+  },
+  "oeis-a289013": {
+   "date": "2026-11-28",
+   "pr": 37373,
+   "routine": false,
+   "evidence": [
+    "https://oeis.org/A289013",
+    "https://oeis.org/A289011",
+    "https://doi.org/10.5281/zenodo.23407380",
+    "https://oeis.org/A289013",
+    "https://oeis.org/A289011",
+    "https://doi.org/10.5281/zenodo.23407381"
+   ],
+   "note": "Kimberling's conjecture is that the positions a(n) of 1s in the fixed point of 00->0010, 01->001, 10->100 satisfy a(n)/n -> 2+sqrt2 and 0 < 2+sqrt2 - a(n)/n < 1 for all n>=1. It is stated faithfully, with StringReplace semantics and the fixed point via stable prefixes. My 22-iteration word (268184 letters) satisfies both bounds, with the infimum close to 0. Ashburn (Zenodo 23407380) lists this map as M49 (A289011) with 'no token morphism found' and leaves it open. No other prior proof found. The site gives a token-morphism construction, which is not routine. Second review: Kimberling's limit-and-bounds conjecture is faithful and true; Ashburn's 2026 survey of this family still lists it as open. Substantive (the gap gets within 1e-11 of zero)."
+  },
+  "oeis-a312279": {
+   "date": "2026-11-28",
+   "pr": 37146,
+   "routine": true,
+   "evidence": [
+    "https://oeis.org/A312279",
+    "https://oeis.org/A250120/a250120.html",
+    "https://oeis.org/A312279",
+    "https://oeis.org/A250120/a250120.html"
+   ],
+   "note": "Wu's conjectured recurrence (n>13) and g.f. for coordination sequence Gal.4.59.4 of the 4-uniform tiling [3.4^2.6; 3.6.3.6; (4^4)^2], stated for an explicit periodic graph (11 vertices per cell). My BFS on the Lean edge table (symmetric, all degrees 4 as the vertex types require) reproduces all 50 listed terms, and the recurrence holds to n=110. No earlier proof: Goodman-Strauss-Sloane and Shutov-Maleev cover only 1- and 2-uniform tilings, and nothing in the Lean libraries, Palomar, isitsolved or the site review list. Routine growth certificate. Second review: Conjectured recurrence/g.f. for coordination sequence Gal.4.59.4 is stated faithfully over a graph matching Galebach's table. Standard kernel-checked distance-certificate proof; routine finite-periodicity argument."
+  },
+  "oeis-a314838": {
+   "date": "2026-11-28",
+   "pr": 37299,
+   "routine": true,
+   "evidence": [
+    "https://oeis.org/A314838",
+    "https://oeis.org/A250120/a250120.html",
+    "https://oeis.org/A314838",
+    "https://oeis.org/A250120/a250120.html"
+   ],
+   "note": "Wu's recurrence (n>8) and g.f. for coordination sequence Gal.4.52.3 of [(3^3.4^2)^2; (4^4)^2], stated for an explicit periodic graph (7 vertices per cell; degrees 4/5 as the vertex types require; base vertex of degree 5). My BFS on the Lean table reproduces all 50 listed terms, and the recurrence holds to n=110. No earlier proof found (same sources as A312279). Routine. Second review: Conjectured recurrence/g.f. for coordination sequence Gal.4.52.3 is stated faithfully over a graph matching Galebach's table. Standard kernel-checked distance-certificate proof; routine finite-periodicity argument."
+  },
+  "oeis-a335159": {
+   "date": "2026-11-28",
+   "pr": 37527,
+   "routine": true,
+   "evidence": [
+    "https://oeis.org/A335159",
+    "https://oeis.org/A335159"
+   ],
+   "note": "Barker's a(n) = 16a(n-4) (n > 3) and g.f. for the nim product 4 (x) 2^n, with nim multiplication by Conway's mex definition. My implementation (Fermat-power rules) reproduces the data and the recurrence to n = 40. It follows from standard Conway/Lenstra nim arithmetic (x (x) F = xF for x < F, F (x) F = 3F/2), but I found no source stating it. No prior proof found in the entry, Lean libraries, Palomar, isitsolved or proof collections (GitHub code search unavailable). Routine. Second review: Barker's period-4 recurrence and g.f. for nim products with 2^2 are faithful and true; standard nimber-field structure. Routine."
+  },
+  "mo-100119": {
+   "date": "2026-11-28",
+   "pr": 37589,
+   "routine": false,
+   "evidence": [
+    "https://mathoverflow.net/questions/100119",
+    "https://mathoverflow.net/questions/100119"
+   ],
+   "note": "The question asks whether x-partial derivatives of a smooth family of globally analytic functions (Taylor series at y=0 converging on all of R^n) stay globally analytic. It is stated faithfully with HasFPowerSeriesOnBall at radius infinity. The disproof takes f(x,y) = x(1 - exp(-(1+y^2)/x^2))/(1+y^2), f(0,y) = 0, which is smooth. For x != 0 the singularities at y = +-i are removable, so y -> f(x,y) is entire, but d_x f(0,y) = 1/(1+y^2) has Taylor radius 1. The only MO answer (unaccepted, score 1) argued 'yes' distributionally; the counterexample shows the pointwise global claim fails. Genuine; not routine. Second review: The site disproves the global version with an explicit smooth counterexample whose x-derivative at x=0 is 1/(1+y^2); this contradicts the lone (unaccepted) MO answer's heuristic. Faithful to the main question; the local variant is not addressed."
+  },
+  "mo-309485": {
+   "date": "2026-11-28",
+   "pr": 37202,
+   "routine": true,
+   "evidence": [
+    "https://mathoverflow.net/questions/309485",
+    "https://mathoverflow.net/questions/309485"
+   ],
+   "note": "Amdeberhan's question 'is 0 an eigenvalue of M_n?' is stated as a full classification: yes iff n > 0 (M_0 = [3]). The binomial convention for j < i is guarded correctly. My exact determinants give 3, 0, 0, ..., 0 for n = 0..8. Comments by Lampe and MTyson only proposed conjectural null vectors, and there are no answers. The proof establishes them for all n. Not routine. Second review: Amdeberhan's question is stated faithfully and answered yes for all n>=1 (with the n=0 boundary). The proof verifies the comment-proposed null vectors via binomial identities; routine identity work."
+  },
+  "mo-373001": {
+   "date": "2026-11-28",
+   "pr": 37388,
+   "routine": true,
+   "evidence": [
+    "https://mathoverflow.net/questions/373001",
+    "https://mathoverflow.net/questions/373001"
+   ],
+   "note": "The concrete sub-question ('Could (a,b) be conjugate to (a,ab) by [a^-1,b^-1]^r, with a of prime order, in a finite simple group?') is answered yes by an explicit witness in A_7: a = (0 3)(4 6), b a 7-cycle, r = 3. I verified both conjugation identities, the orders 2 and 7, and that <a,b> has order 2520. The question had no answers. The broader lcm question is not addressed, as the header says. Routine computational witness. Second review: The explicit yes/no sub-question is answered yes by an A7 example, which I re-verified. Finite computational witness; routine. Only the precise sub-question, not the open-ended lcm question, is settled."
+  },
+  "mo-101886": {
+   "date": "2026-11-28",
+   "pr": 37486,
+   "routine": false,
+   "evidence": [
+    "https://mathoverflow.net/questions/101886",
+    "https://mathoverflow.net/questions/101886"
+   ],
+   "note": "K(n,k) = min over F with |F| = k of max over rho of |F u rho(F)|, at k = floor(|G|/2), with G the ceil(n/2)-subsets (matching the source's definitions). The statement is that K/|G| -> 3/4. The asker's averaging bound gives >= 3/4, and their stated interest is exactly k ~ |G|/2 and whether one can 'do much better than this average'. So the limit is a definite answer to the question posed, not a self-chosen relaxation. It is plausible by a random-F concentration argument (|G| >> log n!). No answer on MO; no prior proof found. Not routine. Second review: Asker's follow-up (limit of K(n, |G|/2)/|G|) is answered: the averaging lower bound 3/4 is sharp via a half-star family. Short but genuine construction; no earlier answer."
+  },
+  "mo-476278": {
+   "date": "2026-11-28",
+   "pr": 29082,
+   "routine": false,
+   "evidence": [
+    "https://mathoverflow.net/questions/476278",
+    "https://mathoverflow.net/questions/476278"
+   ],
+   "note": "The inequality (f(x_n) - E f(X))/sd(f(X)) <= (x_n - EX)/sd(X), for concave non-decreasing nonnegative f and finitely supported X >= 0. Stated with hypotheses on [0, inf), which is necessary since a concave positive f on all of R is constant. That reading is more general than the source, so the proof implies the literal question. Positive variances are assumed, as the source implicitly does. The question had no answers or comments, and no prior proof was found. Not routine. Second review: The MO inequality is proved as stated (slightly stronger hypotheses-wise). Numerically robust; covariance/Chebyshev-type proof. No prior answer."
+  },
+  "arxiv-2402.12884": {
+   "date": "2026-11-28",
+   "pr": 37560,
+   "routine": false,
+   "evidence": [
+    "https://arxiv.org/abs/2402.12884",
+    "https://arxiv.org/abs/2607.23918",
+    "https://arxiv.org/abs/2402.12884",
+    "https://arxiv.org/abs/2607.23918"
+   ],
+   "note": "Conjecture 9 of Akbari–Ghasemi Nezhad–Ghazizadeh–Haslegrave–Tohidi (arXiv:2402.12884v2, p. 9): R(G) >= c*k^(2/3) when the matching number is k, for an absolute c > 0. It is stated faithfully (Randic index over undirected edges, matching number via oriented-edge matchings). The proof is short: Cauchy–Schwarz gives m <= 2R^2 and k^2 <= m*R (matching edges are disjoint), so R >= 2^(-1/3) k^(2/3). I found no earlier proof; the 2026 citing paper arXiv:2607.23918 concerns an upper bound. A short but genuine resolution (it does not reach the conjectured optimal constant c = 1, which is not part of the statement). Second review: Akbari et al.'s Conjecture 9 is stated faithfully and proved with some absolute constant. No earlier proof found. Substantive result."
+  },
+  "Erdos211.erdos_211.variants.one_sixth": {
+   "date": "2026-11-28",
+   "pr": 22232,
+   "routine": false,
+   "evidence": [
+    "https://www.erdosproblems.com/211",
+    "https://github.com/google-deepmind/formal-conjectures/blob/9097e2f90e66d2f6244209cb1c07f7120d17ec53/FormalConjectures/ErdosProblems/211.lean",
+    "https://www.erdosproblems.com/211",
+    "https://raw.githubusercontent.com/google-deepmind/formal-conjectures/9097e2f90e66d2f6244209cb1c07f7120d17ec53/FormalConjectures/ErdosProblems/211.lean"
+   ],
+   "note": "The FC variant formalizes Erdős's speculation (Er84) that n points with at most n-k on a line determine >= (1+o(1))kn/6 lines, uniformly over 1 <= k < n. Erdős himself said one should first look for a counterexample. The disproof builds one: primitive integer vectors in a ball of radius m, projected to the plane, with at most (2m+1)^2 points on a line and k = n - (2m+1)^2. It shows fewer than 0.99kn/6 determined lines, using a lattice-reduction/sieve count. This regime (k close to n) is exactly where 1/6 is supposed to be sharp, so it is not a range loophole. No prior refutation on erdosproblems.com (no comments or claims) or Palomar. Genuine and non-routine; I did not recompute the line count. Second review: Erdos's optimistic 1/6 constant is disproved in the uniform formal-conjectures form by a bounded-height lattice configuration with volume computations. Faithful to the problem's stated range of k. Substantive and new as far as I can find."
+  },
+  "oeis-a315907": {
+   "date": "2026-11-28",
+   "pr": 37106,
+   "routine": true,
+   "evidence": [
+    "https://oeis.org/A315907",
+    "https://oeis.org/A250120/a250120.html",
+    "https://oeis.org/A315907",
+    "https://oeis.org/A250120/a250120.html"
+   ],
+   "note": "Gal.3.40.3 is formalized as graph distance in a 5-class periodic graph taken from the tes-catalog. I re-ran BFS on the formal edge list. Every class reproduces one of Galebach's Gal.3.40.1-3 sequences with the right degree, and the base vertex (0,0,4) gives all 50 data terms. All three of Mathar's claims (the g.f., the recurrence, and a(n)=2*A047342(n+1)) hold up to n=300. No site twin and no prior proof found; the proof is a routine certificate. Second review: Conjectured recurrence/g.f. for coordination sequence Gal.3.40.3 is stated faithfully over a graph matching Galebach's table. Standard kernel-checked distance-certificate proof; routine finite-periodicity argument."
+  },
+  "oeis-a312722": {
+   "date": "2026-11-28",
+   "pr": 37076,
+   "routine": true,
+   "evidence": [
+    "https://oeis.org/A312722",
+    "https://oeis.org/A250120/a250120.html",
+    "https://oeis.org/A312722",
+    "https://oeis.org/A250120/a250120.html"
+   ],
+   "note": "Gal.5.146.3 is formalized as a 19-class periodic graph built from Galebach's expanded notation. The adjacency is symmetric, and all 19 classes reproduce Galebach's five vertex-type sequences with the right degrees. The base vertex gives all 50 data terms, and Wu's g.f. and recurrence hold up to n=300. No prior proof or site twin was found. Routine. Second review: Conjectured recurrence/g.f. for coordination sequence Gal.5.146.3 is stated faithfully over a graph matching Galebach's table. Standard kernel-checked distance-certificate proof; routine finite-periodicity argument."
+  },
+  "oeis-a315471": {
+   "date": "2026-11-28",
+   "pr": 36883,
+   "routine": true,
+   "evidence": [
+    "https://oeis.org/A315471",
+    "https://oeis.org/A250120/a250120.html",
+    "https://oeis.org/A315471",
+    "https://oeis.org/A250120/a250120.html"
+   ],
+   "note": "Gal.3.52.3 is formalized as a 6-class periodic graph. The adjacency is symmetric, and every class matches its Galebach type sequence (3.52.1-3) with the right degree. BFS from (0,0,4) gives all 50 data terms, and Wu's g.f. and recurrence hold up to n=300. No prior proof or site twin was found. Routine. Second review: Conjectured recurrence/g.f. for coordination sequence Gal.3.52.3 is stated faithfully over a graph matching Galebach's table. Standard kernel-checked distance-certificate proof; routine finite-periodicity argument."
+  },
+  "oeis-a315405": {
+   "date": "2026-11-28",
+   "pr": 36815,
+   "routine": true,
+   "evidence": [
+    "https://oeis.org/A315405",
+    "https://oeis.org/A250120/a250120.html",
+    "https://oeis.org/A315405",
+    "https://oeis.org/A250120/a250120.html"
+   ],
+   "note": "Gal.3.15.3 is formalized as a 6-class periodic graph. It is symmetric, and its classes reproduce Galebach's 3.15.1-3 sequences with the right degrees. The base vertex gives all 50 data terms, and Wu's g.f. and recurrence hold up to n=300. No prior proof or site twin was found. Routine. Second review: Conjectured recurrence/g.f. for coordination sequence Gal.3.15.3 is stated faithfully over a graph matching Galebach's table. Standard kernel-checked distance-certificate proof; routine finite-periodicity argument."
+  },
+  "oeis-a315525": {
+   "date": "2026-11-28",
+   "pr": 36787,
+   "routine": true,
+   "evidence": [
+    "https://oeis.org/A315525",
+    "https://oeis.org/A250120/a250120.html",
+    "https://oeis.org/A315525",
+    "https://oeis.org/A250120/a250120.html"
+   ],
+   "note": "Gal.3.49.2 is formalized as a 5-class periodic graph. It is symmetric, and its classes reproduce Galebach's 3.49.1-3 sequences with the right degrees. The base vertex (0,0,2) gives all 50 data terms, and Wu's g.f. and recurrence hold up to n=300. No prior proof or site twin was found. Routine. Second review: Conjectured recurrence/g.f. for coordination sequence Gal.3.49.2 is stated faithfully over a graph matching Galebach's table. Standard kernel-checked distance-certificate proof; routine finite-periodicity argument."
+  },
+  "oeis-a315187": {
+   "date": "2026-11-28",
+   "pr": 36750,
+   "routine": true,
+   "evidence": [
+    "https://oeis.org/A315187",
+    "https://oeis.org/A250120/a250120.html",
+    "https://oeis.org/A315187",
+    "https://oeis.org/A250120/a250120.html"
+   ],
+   "note": "Gal.3.14.3 is formalized as a 5-class periodic graph. It is symmetric, and its classes reproduce Galebach's 3.14.1-3 sequences with the right degrees. The base vertex gives all 50 data terms, and Wu's g.f. and recurrence hold up to n=300. No prior proof or site twin was found. Routine. Second review: Conjectured recurrence/g.f. for coordination sequence Gal.3.14.3 is stated faithfully over a graph matching Galebach's table. Standard kernel-checked distance-certificate proof; routine finite-periodicity argument."
+  },
+  "oeis-a312928": {
+   "date": "2026-11-28",
+   "pr": 36694,
+   "routine": true,
+   "evidence": [
+    "https://oeis.org/A312928",
+    "https://oeis.org/A250120/a250120.html",
+    "https://oeis.org/A312928",
+    "https://oeis.org/A250120/a250120.html"
+   ],
+   "note": "Gal.3.16.2 is formalized as a 5-class periodic graph. It is symmetric, and its classes reproduce Galebach's 3.16.1-3 sequences with the right degrees. The base vertex (0,0,1) gives all 50 data terms, and Wu's g.f. and recurrence hold up to n=300. No prior proof or site twin was found. Routine. Second review: Conjectured recurrence/g.f. for coordination sequence Gal.3.16.2 is stated faithfully over a graph matching Galebach's table. Standard kernel-checked distance-certificate proof; routine finite-periodicity argument."
+  },
+  "oeis-a223765": {
+   "date": "2026-11-28",
+   "pr": 37136,
+   "routine": true,
+   "evidence": [
+    "https://oeis.org/A223765",
+    "https://oeis.org/A223770",
+    "https://oeis.org/A223765",
+    "https://oeis.org/A223770"
+   ],
+   "note": "Barker's g.f. and recurrence (n>9) are stated for a literal count of n X 3 binary arrays (rows, columns and antidiagonals unimodal, diagonals nondecreasing). The g.f. reproduces all 34 data terms. Nothing was found in the parent table A223770, the iis Hardin/Barker transfer-matrix papers, the Lean libraries or a GitHub code search. Routine transfer-matrix proof. Second review: Hardin/Barker empirical formulas stated faithfully; my independent enumeration matches the data and the formulas hold on the full b-file. Transfer-matrix style proof of a rational g.f.; routine."
+  },
+  "oeis-a223773": {
+   "date": "2026-11-28",
+   "pr": 37103,
+   "routine": true,
+   "evidence": [
+    "https://oeis.org/A223773",
+    "https://oeis.org/A223777",
+    "https://oeis.org/A223773",
+    "https://oeis.org/A223777"
+   ],
+   "note": "Barker's g.f. and recurrence (n>10) for n X 4 binary arrays with rows and columns unimodal and antidiagonals nondecreasing. The g.f. is stated in the shifted form mk(a(n+1))*(1-X)^9 = N, which is equivalent. It matches all 31 terms. No prior proof was found (parent A223777, iis papers, Lean libraries). Routine. Second review: Hardin/Barker empirical formulas stated faithfully; my independent enumeration matches the data and the formulas hold on the full b-file. Transfer-matrix style proof of a rational g.f.; routine."
+  },
+  "oeis-a219349": {
+   "date": "2026-11-28",
+   "pr": 37063,
+   "routine": true,
+   "evidence": [
+    "https://oeis.org/A219349",
+    "https://oeis.org/A219354",
+    "https://oeis.org/A219349",
+    "https://oeis.org/A219354"
+   ],
+   "note": "Barker's g.f. and recurrence (n>8), with the count taken literally as the image of the neighbourhood-minimum map on sorted n X 3 binary arrays. The g.f. matches all 42 terms. No prior proof was found in parent A219354, the iis papers or the libraries. Routine. Second review: Hardin/Barker empirical formulas stated faithfully; my independent enumeration matches the data and the formulas hold on the full b-file. Transfer-matrix style proof of a rational g.f.; routine."
+  },
+  "oeis-a223719": {
+   "date": "2026-11-28",
+   "pr": 37024,
+   "routine": true,
+   "evidence": [
+    "https://oeis.org/A223719",
+    "https://oeis.org/A223725",
+    "https://oeis.org/A223719",
+    "https://oeis.org/A223725"
+   ],
+   "note": "Barker's g.f. and recurrence (n>9) for n X 2 0..2 arrays with rows, columns and antidiagonals unimodal, counted literally. The g.f. matches all 27 terms. No prior proof was found (parent A223725, iis, libraries). Routine. Second review: Hardin/Barker empirical formulas stated faithfully; my independent enumeration matches the data and the formulas hold on the full b-file. Transfer-matrix style proof of a rational g.f.; routine. A(n)=U(n)^2 with U the number of unimodal 0..2 words of length n (rows and antidiagonals of an n X 2 array have length <=2), so the identity is an easy consequence of a polynomial count."
+  },
+  "oeis-a223919": {
+   "date": "2026-11-28",
+   "pr": 37009,
+   "routine": true,
+   "evidence": [
+    "https://oeis.org/A223919",
+    "https://oeis.org/A223918",
+    "https://oeis.org/A223919",
+    "https://oeis.org/A223918"
+   ],
+   "note": "Hardin's degree-8 polynomial plus Barker's g.f. and recurrence for 2 X n 0..2 arrays (rows and antidiagonals unimodal, columns nondecreasing), counted literally. The g.f. matches all 28 terms. No prior proof was found. Routine. Second review: Hardin/Barker empirical formulas stated faithfully; my independent enumeration matches the data and the formulas hold on the full b-file. Transfer-matrix style proof of a rational g.f.; routine."
+  },
+  "oeis-a221731": {
+   "date": "2026-11-28",
+   "pr": 36888,
+   "routine": true,
+   "evidence": [
+    "https://oeis.org/A221731",
+    "https://oeis.org/A221736",
+    "https://oeis.org/A221731",
+    "https://oeis.org/A221736"
+   ],
+   "note": "Barker's g.f. x(3+2x)/(1-5x-2x^2) and the Binet form, for the literal count of occupancy arrays. The g.f. matches all 21 terms. No prior proof was found. Routine. Second review: Hardin/Barker empirical formulas stated faithfully; my independent enumeration matches the data and the formulas hold on the full b-file. Transfer-matrix style proof of a rational g.f.; routine."
+  },
+  "oeis-a223927": {
+   "date": "2026-11-28",
+   "pr": 36879,
+   "routine": true,
+   "evidence": [
+    "https://oeis.org/A223927",
+    "https://oeis.org/A223933",
+    "https://oeis.org/A223927",
+    "https://oeis.org/A223933"
+   ],
+   "note": "Barker's g.f. and recurrence (n>9) for n X 2 0..2 arrays, counted literally. The g.f. matches all 28 terms. No prior proof was found. Routine. Second review: Hardin/Barker empirical formulas stated faithfully; my independent enumeration matches the data and the formulas hold on the full b-file. Transfer-matrix style proof of a rational g.f.; routine."
+  },
+  "oeis-a223766": {
+   "date": "2026-11-28",
+   "pr": 36860,
+   "routine": true,
+   "evidence": [
+    "https://oeis.org/A223766",
+    "https://oeis.org/A223770",
+    "https://oeis.org/A223766",
+    "https://oeis.org/A223770"
+   ],
+   "note": "Barker's g.f. and recurrence (n>13) for n X 4 binary arrays, counted literally. The g.f. matches all 31 terms. No prior proof was found. Routine. Second review: Hardin/Barker empirical formulas stated faithfully; my independent enumeration matches the data and the formulas hold on the full b-file. Transfer-matrix style proof of a rational g.f.; routine."
+  },
+  "oeis-a220154": {
+   "date": "2026-11-28",
+   "pr": 36849,
+   "routine": true,
+   "evidence": [
+    "https://oeis.org/A220154",
+    "https://oeis.org/A220153",
+    "https://oeis.org/A220154",
+    "https://oeis.org/A220153"
+   ],
+   "note": "Barker's g.f. and recurrence (n>5), stated for the literal image count of the minimum map on sorted 2 X n 0..2 arrays. The g.f. matches all 45 terms. No prior proof was found. Routine. Second review: Hardin/Barker empirical formulas stated faithfully; my independent enumeration matches the data and the formulas hold on the full b-file. Transfer-matrix style proof of a rational g.f.; routine."
+  },
+  "oeis-a221970": {
+   "date": "2026-11-28",
+   "pr": 36830,
+   "routine": true,
+   "evidence": [
+    "https://oeis.org/A221970",
+    "https://oeis.org/A221967",
+    "https://oeis.org/A221970",
+    "https://oeis.org/A221967"
+   ],
+   "note": "Barker's g.f. and recurrence for -n..n arrays of length 7 with |sum ahead - sum after| <= n. This is a lattice-point count with polynomial growth. The g.f. matches all 21 terms. Nothing was found in parent A221967, iis or the libraries. Routine. Second review: Hardin/Barker empirical formulas stated faithfully; my independent enumeration matches the data and the formulas hold on the full b-file. Transfer-matrix style proof of a rational g.f.; routine."
+  },
+  "oeis-a221969": {
+   "date": "2026-11-28",
+   "pr": 36781,
+   "routine": true,
+   "evidence": [
+    "https://oeis.org/A221969",
+    "https://oeis.org/A221967",
+    "https://oeis.org/A221969",
+    "https://oeis.org/A221967"
+   ],
+   "note": "The same family as A221970, length 6. The g.f. matches all 23 terms. No prior proof was found. Routine. Second review: Hardin/Barker empirical formulas stated faithfully; my independent enumeration matches the data and the formulas hold on the full b-file. Transfer-matrix style proof of a rational g.f.; routine."
+  },
+  "oeis-a221968": {
+   "date": "2026-11-28",
+   "pr": 36734,
+   "routine": true,
+   "evidence": [
+    "https://oeis.org/A221968",
+    "https://oeis.org/A221967",
+    "https://oeis.org/A221968",
+    "https://oeis.org/A221967"
+   ],
+   "note": "The same family as A221970, length 5. The g.f. matches all 26 terms. No prior proof was found. Routine. Second review: Hardin/Barker empirical formulas stated faithfully; my independent enumeration matches the data and the formulas hold on the full b-file. Transfer-matrix style proof of a rational g.f.; routine."
+  },
+  "oeis-a223682": {
+   "date": "2026-11-28",
+   "pr": 36760,
+   "routine": true,
+   "evidence": [
+    "https://oeis.org/A223682",
+    "https://oeis.org/A223680",
+    "https://oeis.org/A223682",
+    "https://oeis.org/A223680"
+   ],
+   "note": "Barker's g.f. and recurrence for 4 X n binary arrays with rows and antidiagonals unimodal, counted literally. The g.f. matches all 24 terms. No prior proof was found. Routine. Second review: Hardin/Barker empirical formulas stated faithfully; my independent enumeration matches the data and the formulas hold on the full b-file. Transfer-matrix style proof of a rational g.f.; routine."
+  },
+  "oeis-a219680": {
+   "date": "2026-11-28",
+   "pr": 36744,
+   "routine": true,
+   "evidence": [
+    "https://oeis.org/A219680",
+    "https://oeis.org/A219686",
+    "https://oeis.org/A219680",
+    "https://oeis.org/A219686"
+   ],
+   "note": "Barker's g.f. and recurrence (n>7) for the neighbourhood-minimum image of sorted n X 2 0..2 arrays. The g.f. matches all 42 terms. No prior proof was found. Routine. Second review: Hardin/Barker empirical formulas stated faithfully; my independent enumeration matches the data and the formulas hold on the full b-file. Transfer-matrix style proof of a rational g.f.; routine."
+  },
+  "oeis-a223640": {
+   "date": "2026-11-28",
+   "pr": 36738,
+   "routine": true,
+   "evidence": [
+    "https://oeis.org/A223640",
+    "https://oeis.org/A223644",
+    "https://oeis.org/A223640",
+    "https://oeis.org/A223644"
+   ],
+   "note": "Barker's g.f. and recurrence (n>13) for n X 4 binary arrays with rows, columns, diagonals and antidiagonals unimodal. The g.f. matches all 26 terms. No prior proof was found. Routine. Second review: Hardin/Barker empirical formulas stated faithfully; my independent enumeration matches the data and the formulas hold on the full b-file. Transfer-matrix style proof of a rational g.f.; routine."
+  },
+  "oeis-a223639": {
+   "date": "2026-11-28",
+   "pr": 36682,
+   "routine": true,
+   "evidence": [
+    "https://oeis.org/A223639",
+    "https://oeis.org/A223644",
+    "https://oeis.org/A223639",
+    "https://oeis.org/A223644"
+   ],
+   "note": "The same family as A223640, width 3. The g.f. matches all 30 terms. No prior proof was found. Routine. Second review: Hardin/Barker empirical formulas stated faithfully; my independent enumeration matches the data and the formulas hold on the full b-file. Transfer-matrix style proof of a rational g.f.; routine."
+  },
+  "oeis-a223681": {
+   "date": "2026-11-28",
+   "pr": 36673,
+   "routine": true,
+   "evidence": [
+    "https://oeis.org/A223681",
+    "https://oeis.org/A223680",
+    "https://oeis.org/A223681",
+    "https://oeis.org/A223680"
+   ],
+   "note": "Barker's g.f. and recurrence for 3 X n binary arrays with rows and antidiagonals unimodal. The g.f. matches all 30 terms. No prior proof was found. Routine. Second review: Hardin/Barker empirical formulas stated faithfully; my independent enumeration matches the data and the formulas hold on the full b-file. Transfer-matrix style proof of a rational g.f.; routine."
+  },
+  "oeis-a250896": {
+   "date": "2026-11-28",
+   "pr": 35265,
+   "routine": true,
+   "evidence": [
+    "https://oeis.org/A250896",
+    "https://oeis.org/A250896",
+    "https://oeis.org/A250898"
+   ],
+   "note": "Hardin's recurrence, Barker's g.f. and the closed form for (n+1) X 7 0..2 arrays under the two 2 X 2 block conditions, counted literally. The g.f. matches all 20 terms. No prior proof was found (iis crawl, libraries, GitHub search). Routine transfer-matrix proof. Second review: Hardin/Barker empirical formulas stated faithfully; my independent enumeration matches the data and the formulas hold on the full b-file. Transfer-matrix style proof of a rational g.f.; routine."
+  },
+  "oeis-a227099": {
+   "date": "2026-11-28",
+   "pr": 37004,
+   "routine": true,
+   "evidence": [
+    "https://oeis.org/A227099",
+    "https://oeis.org/A227099",
+    "https://oeis.org/A227103"
+   ],
+   "note": "Barker's g.f. and recurrence (n>11) for 2 X 2 sum-two indicator arrays of lex-sorted (n+1) X 3 binary arrays. The existential definition is literal, and the g.f. matches all 32 terms. No prior proof was found. Routine automaton proof. Second review: Hardin/Barker empirical formulas stated faithfully; my independent enumeration matches the data and the formulas hold on the full b-file. Transfer-matrix style proof of a rational g.f.; routine."
+  },
+  "oeis-a227675": {
+   "date": "2026-11-28",
+   "pr": 36978,
+   "routine": true,
+   "evidence": [
+    "https://oeis.org/A227675",
+    "https://oeis.org/A227675",
+    "https://oeis.org/A227679"
+   ],
+   "note": "The same family as A227099 (odd-sum indicator). The g.f. matches all 34 terms. No prior proof was found. Routine. Second review: Hardin/Barker empirical formulas stated faithfully; my independent enumeration matches the data and the formulas hold on the full b-file. Transfer-matrix style proof of a rational g.f.; routine."
+  },
+  "oeis-a227265": {
+   "date": "2026-11-28",
+   "pr": 36889,
+   "routine": true,
+   "evidence": [
+    "https://oeis.org/A227265",
+    "https://oeis.org/A227265",
+    "https://oeis.org/A227269"
+   ],
+   "note": "The same family (sum <= 3 indicator). The g.f. matches all 41 terms. No prior proof was found. Routine. Second review: Hardin/Barker empirical formulas stated faithfully; my independent enumeration matches the data and the formulas hold on the full b-file. Transfer-matrix style proof of a rational g.f.; routine."
+  },
+  "oeis-a227085": {
+   "date": "2026-11-28",
+   "pr": 36870,
+   "routine": true,
+   "evidence": [
+    "https://oeis.org/A227085",
+    "https://oeis.org/A227085",
+    "https://oeis.org/A227089"
+   ],
+   "note": "The same family (indicator that the 2 X 2 block has strictly lex-increasing rows and columns, encoded as 2a+b<2c+d and 2a+c<2b+d). The g.f. matches all 37 terms. No prior proof was found. Routine. Second review: Hardin/Barker empirical formulas stated faithfully; my independent enumeration matches the data and the formulas hold on the full b-file. Transfer-matrix style proof of a rational g.f.; routine."
+  },
+  "oeis-a227056": {
+   "date": "2026-11-28",
+   "pr": 36831,
+   "routine": true,
+   "evidence": [
+    "https://oeis.org/A227056",
+    "https://oeis.org/A227056",
+    "https://oeis.org/A227060"
+   ],
+   "note": "The same family, with values a+d-b-c in -2..2. The g.f. matches all 31 terms. No prior proof was found. Routine. Second review: Hardin/Barker empirical formulas stated faithfully; my independent enumeration matches the data and the formulas hold on the full b-file. Transfer-matrix style proof of a rational g.f.; routine."
+  },
+  "oeis-a227252": {
+   "date": "2026-11-28",
+   "pr": 36707,
+   "routine": true,
+   "evidence": [
+    "https://oeis.org/A227252",
+    "https://oeis.org/A227252",
+    "https://oeis.org/A227256"
+   ],
+   "note": "The same family (nondecreasing-block indicator). The g.f. matches all 38 terms. No prior proof was found. Routine. Second review: Hardin/Barker empirical formulas stated faithfully; my independent enumeration matches the data and the formulas hold on the full b-file. Transfer-matrix style proof of a rational g.f.; routine."
+  },
+  "oeis-a227121": {
+   "date": "2026-11-28",
+   "pr": 36665,
+   "routine": true,
+   "evidence": [
+    "https://oeis.org/A227121",
+    "https://oeis.org/A227121",
+    "https://oeis.org/A227125"
+   ],
+   "note": "The same family (sum-zero indicator). The g.f. matches all 41 terms. No prior proof was found. Routine. Second review: Hardin/Barker empirical formulas stated faithfully; my independent enumeration matches the data and the formulas hold on the full b-file. Transfer-matrix style proof of a rational g.f.; routine."
+  },
+  "oeis-a227554": {
+   "date": "2026-11-28",
+   "pr": 36937,
+   "routine": true,
+   "evidence": [
+    "https://oeis.org/A227554",
+    "https://oeis.org/A227554/b227554.txt",
+    "https://oeis.org/A227554",
+    "https://oeis.org/A227558"
+   ],
+   "note": "The same family (nonzero-determinant indicator). The g.f. matches all 35 terms. No prior proof was found. Routine subset-construction automaton proof. Second review: Hardin/Barker empirical formulas stated faithfully; my independent enumeration matches the data and the formulas hold on the full b-file. Transfer-matrix style proof of a rational g.f.; routine."
+  },
+  "oeis-a229013": {
+   "date": "2026-11-28",
+   "pr": 36970,
+   "routine": true,
+   "evidence": [
+    "https://oeis.org/A229013",
+    "https://oeis.org/A229013",
+    "https://oeis.org/A229012"
+   ],
+   "note": "Hardin's cubic plus Barker's g.f. and recurrence for distinct median-of-3 triples of length-5 0..n words with no equal neighbours. The definition is literal and matches the data. The only other public copy is the solver's own repository (KoaOkano/Theorems-My-Chat-PRoved). Routine characterization of the attainable triples. Second review: Hardin/Barker empirical formulas stated faithfully; my independent enumeration matches the data and the formulas hold on the full b-file. Transfer-matrix style proof of a rational g.f.; routine."
+  },
+  "oeis-a228224": {
+   "date": "2026-11-28",
+   "pr": 36908,
+   "routine": true,
+   "evidence": [
+    "https://oeis.org/A228224",
+    "https://oeis.org/A228224",
+    "https://oeis.org/A228218"
+   ],
+   "note": "Barker's g.f. and recurrence for the number of distinct second-difference vectors of length-9 0..n words. The g.f. matches all 20 terms. No prior proof was found. Routine (words with the same differences differ by an affine function). Second review: Hardin/Barker empirical formulas stated faithfully; my independent enumeration matches the data and the formulas hold on the full b-file. Transfer-matrix style proof of a rational g.f.; routine."
+  },
+  "oeis-a298789": {
+   "date": "2026-11-28",
+   "pr": 36935,
+   "routine": true,
+   "evidence": [
+    "https://oeis.org/A298789",
+    "https://oeis.org/A298789/b298789.txt",
+    "https://oeis.org/A298789",
+    "https://oeis.org/A298789/a298789.gp.txt",
+    "http://rcsr.net/layers/bey"
+   ],
+   "note": "Barker's g.f. and recurrence for the bey-net coordination sequence (tetravalent vertex), modelled on Sigrist's line model. I re-ran BFS on the formal adjacency, and it reproduces the b-file for n <= 400. No prior proof was found. Routine. Second review: Barker's g.f. and recurrence for the bey-net coordination sequence (tetravalent root) are faithfully stated over Sigrist's adjacency, which reproduces the b-file. Routine periodic BFS certificate. Sister A298788/A298789 are distinct vertex types, not duplicates."
+  },
+  "oeis-a298788": {
+   "date": "2026-11-28",
+   "pr": 36880,
+   "routine": true,
+   "evidence": [
+    "https://oeis.org/A298788",
+    "https://oeis.org/A298788/b298788.txt",
+    "https://oeis.org/A298788",
+    "https://oeis.org/A298788/a298788.gp.txt",
+    "http://rcsr.net/layers/bey"
+   ],
+   "note": "The same as A298789 for the trivalent vertex. BFS on the formal graph reproduces the b-file for n <= 400. Routine. Second review: Barker's g.f. and recurrence for the bey-net coordination sequence (trivalent root) are faithfully stated over Sigrist's adjacency, which reproduces the b-file. Routine periodic BFS certificate. Sister A298788/A298789 are distinct vertex types, not duplicates."
+  },
+  "mo-345027": {
+   "date": "2026-11-28",
+   "pr": 37065,
+   "routine": true,
+   "evidence": [
+    "https://mathoverflow.net/questions/345027",
+    "https://mathoverflow.net/questions/345027"
+   ],
+   "note": "The question asks whether B can be bounded uniformly, perhaps by 1. The statement answers yes: 0 <= B <= I and 1 is attained. It also characterizes every possible B. The bound is a short Cauchy-Schwarz argument in the A^{-1} inner product. The question has no answers. The full answer is faithful and in fact stronger than asked. Second review: The question's hoped-for bound 1 holds uniformly and is attained. Short linear-algebra argument; routine. The extra realizability characterization goes beyond the question."
+  },
+  "mo-254125": {
+   "date": "2026-11-28",
+   "pr": 37054,
+   "routine": false,
+   "evidence": [
+    "https://mathoverflow.net/questions/254125",
+    "https://mathoverflow.net/questions/254125",
+    "https://mathoverflow.net/questions/255400"
+   ],
+   "note": "The question asks for the asymptotic min of max_m s_m/m, which the OP expected to tend to 2N, and whether the optimal x become nearly uniform. The statement gives sharp bounds 2M/(M+1) (with the limit 2) and shows near-optimal x have Sum x^2/N -> 2M/(M+1), so they are not uniform: spikes M apart. Both parts of the question are settled. The question has no answers, and the follow-up MO 255400 is a different cyclic problem. Second review: Both parts of the 2016 question are answered: the minimax tends to 2N as M grows, and the optimizers are not near-uniform. Explicit spike profile plus matching lower bound. No prior answer."
+  },
+  "mo-419913": {
+   "date": "2026-11-28",
+   "pr": 37051,
+   "routine": false,
+   "evidence": [
+    "https://mathoverflow.net/questions/419913",
+    "https://mathoverflow.net/questions/419913"
+   ],
+   "note": "The question asks whether C_t is injective on l^infinity. The statement gives an explicit counterexample: A = I and a tree-structured operator B, bounded on every l^p, with B* the same finite-row formula (adjoint on l^2), and B, B* bijective on all sequences. A nonzero bounded x has C_{1/2} x = 0. This answers the question as clarified by ARG in the comments. The question has no answers. Second review: The l^inf injectivity question is answered negatively with an explicit tree-type operator. Formalization matches the post's convention for A* on l^p. New."
+  },
+  "mo-495575": {
+   "date": "2026-11-28",
+   "pr": 37041,
+   "routine": false,
+   "evidence": [
+    "https://mathoverflow.net/questions/495575",
+    "https://mathoverflow.net/questions/495575"
+   ],
+   "note": "The inequality for all k >= 4 is stated exactly over Q. The comments give only asymptotic heuristics (Henri Cohen, Fedor Petrov), and there are no answers. The proof is a full proof. Second review: The inequality is proved for all k>=4 as asked. Analytic estimate plus finite check; not merely routine. No earlier proof found."
+  },
+  "mo-408352": {
+   "date": "2026-11-28",
+   "pr": 36706,
+   "routine": true,
+   "evidence": [
+    "https://mathoverflow.net/questions/408352",
+    "https://mathoverflow.net/questions/408352",
+    "https://oeis.org/A158705",
+    "https://oeis.org/A158704"
+   ],
+   "note": "Both parity conjectures for the neighbour-toggle (sigma) game on paths of length 4n+1 and 4n+3 are stated as GF(2) reachability. The 'at most L activations' clause is redundant, as domotorp noted, since no bit need be pressed twice. The even-position parity encodes A158705/A158704, and it is symmetric for odd length. The question has no answers. Routine linear algebra. Second review: Kurkov's lights-out conjecture is faithful and true by a short parity argument. Routine. Only the sufficiency direction is claimed, as in the source."
   }
  },
  "flagged": {
@@ -34057,6 +35613,146 @@
     "https://oeis.org/A219520"
    ],
    "reason": "Second review: The 'disproof' exploits an evident threshold typo in Barker's recurrence (n>6 instead of n>9): the entry's own listed term a(8)=172 already contradicts it, and the proof just reads off the x^8 coefficient of the g.f. Nothing open was settled; the substantive question (is the g.f. right?) is untouched."
+  },
+  "oeis-a008407": {
+   "date": "2026-11-28",
+   "pr": 39941,
+   "evidence": [
+    "https://oeis.org/A008407"
+   ],
+   "reason": "The disproof exploits a formalization artefact. `Admissible` asks for some residue r with s % p ≠ r for all s, but r is not bounded by p, so r = p always works and every finite set counts as admissible. The proof uses {0,...,4} to get a(5) ≤ 4 and contradict a(5)/5 > H_5. Sun's actual conjectures (true a(5)=12) are untouched."
+  },
+  "oeis-a098807": {
+   "date": "2026-11-28",
+   "pr": 39437,
+   "evidence": [
+    "https://oeis.org/A098807"
+   ],
+   "reason": "The formalized claims are Robert Israel's 2026 comments: all terms are even, and an even k with 3∤k is a term iff k+3 and 2k+3 are prime. They are stated as facts, not conjectures, and follow at once mod 3: among p-k, p, p+k one is divisible by 3, which forces p-k = 3. The open part (multiples of 6, conditional on Dickson) is excluded. So this is an elementary remark, not an open problem."
+  },
+  "oeis-a359217": {
+   "date": "2026-11-28",
+   "pr": 39711,
+   "evidence": [
+    "https://oeis.org/A359217",
+    "https://oeis.org/A359217/b359217.txt"
+   ],
+   "reason": "The walk encoding is right (it reproduces the A359216/A359217 b-files exactly). But the conjectured T1..T21 formula, transcribed faithfully, disagrees with the b-file at almost every n (9995 of 10000; it gives 1,1,0,0,-1,... where the data reads 0,0,1,1,2,...). So the printed formula is evidently garbled. The disproof only uses n=0 (formula 1, walk 0), i.e. it refutes a misprint and says nothing about Oberlack's intended formula."
+  },
+  "oeis-a075362": {
+   "date": "2026-11-28",
+   "pr": 39636,
+   "evidence": [
+    "https://oeis.org/A075362",
+    "https://oeis.org/A023855"
+   ],
+   "reason": "Jeffery's 'conjecture' that the antidiagonal sums of the triangle T(n,k) = nk are A023855 is definitional: A023855's name is a(n) = 1*n + 2*(n-1) + ... + k(n+1-k) with k = floor((n+1)/2), which is exactly the antidiagonal sum Sum_{2k<=n+1} k(n+1-k). The formal version uses A023855's closed form, but the content is the definition plus a polynomial sum. Trivial, not an open problem."
+  },
+  "mo-210872": {
+   "date": "2026-11-28",
+   "pr": 39855,
+   "evidence": [
+    "https://mathoverflow.net/questions/210872"
+   ],
+   "reason": "The question is open-ended ('what is the distribution of z(S)?', n fixed, L growing). The formal answer is self-chosen: an exact law written as an inclusion–exclusion over constant coefficients of products in a group algebra (a reformulation of the definition), the first moment, and crude O(Q^-2) bounds on the tail. It does not settle a well-posed open problem."
+  },
+  "mo-419459": {
+   "date": "2026-11-28",
+   "pr": 39612,
+   "evidence": [
+    "https://mathoverflow.net/questions/419459"
+   ],
+   "reason": "The question asks whether there is literature on bounding #{n<X : p ∤ C(2nM,nM)} and #{n<X : p | C(2nM,nM)}. It has no precise conjecture. The formal 'answer' is a self-chosen Kummer/Lucas-type bound (exceptions+1 <= ((p+1)/2)^k when MX <= p^k), which is elementary. A self-chosen answer to an open-ended reference request."
+  },
+  "oeis-a068828": {
+   "date": "2026-11-28",
+   "pr": 39413,
+   "evidence": [
+    "https://oeis.org/A068828"
+   ],
+   "reason": "The statement has the shape `hyps → q*q ≤ p*r ↔ 2*q < p+r`, which Lean parses as `(hyps → q*q ≤ p*r) ↔ 2*q < p+r`. The disproof instantiates all variables to 0: the left side holds vacuously and the right side is false. This is a parsing artefact; Mathar's conjecture (geometrically weak primes = weak primes from 3 on) is untouched."
+  },
+  "oeis-a219687": {
+   "date": "2026-11-28",
+   "pr": 39381,
+   "evidence": [
+    "https://oeis.org/A219687"
+   ],
+   "reason": "The disproof only exploits Barker's off-by-one range. The g.f. numerator x*(...-x^15) has degree 16 over (1-x)^10, so the order-10 recurrence can only start at n=17, not 'n>15'; the proof compares the two at n=16. Nothing about the actual array count is settled (the g.f., or the recurrence for n>16)."
+  },
+  "oeis-a270751": {
+   "date": "2026-11-28",
+   "pr": 43845,
+   "evidence": [
+    "https://oeis.org/A270751",
+    "https://oeis.org/A270584"
+   ],
+   "reason": "Mathar's a(n) = A270584(n-1) follows from the two definitions. With r(k)=1/(k*phi), the scaled remainder phi*(1 - partial sum) after step 1 is phi-1 and obeys exactly the recursion of the Egyptian expansion of phi-1 with r(k)=1/(k+1). So the greedy step ceil(r(n)/s(n)) equals the expansion step term by term; only irrationality (no exact ties) is needed. This is a definitional rescaling, not an open problem."
+  },
+  "oeis-a270916": {
+   "date": "2026-11-28",
+   "pr": 43846,
+   "evidence": [
+    "https://oeis.org/A270916",
+    "https://oeis.org/A270582"
+   ],
+   "reason": "Mathar's a(n) = A270582(n-1) follows from the two definitions. With r(k)=1/(k*sqrt(2)), the scaled remainder sqrt(2)*(1 - partial sum) after step 1 is sqrt(2)-1 and obeys exactly the recursion of the Egyptian expansion of sqrt(2)-1 with r(k)=1/(k+1). So the greedy step ceil(r(n)/s(n)) equals the expansion step term by term; only irrationality (no exact ties) is needed. This is a definitional rescaling, not an open problem."
+  },
+  "mo-91971": {
+   "date": "2026-11-28",
+   "pr": 43794,
+   "evidence": [
+    "https://mathoverflow.net/questions/91971"
+   ],
+   "reason": "The question is open-ended: find some measure D of closeness to modulus one that controls f and g through h. The statement picks its own answer, the L^2 energy with energy(h) <= energy(f)*energy(g) and the two deficit inequalities that follow since energies are <= 1. That is Cauchy-Schwarz/Hilbert-Schmidt, as fedja's comment on the question already suggests. A self-chosen, trivial answer to an open-ended question."
+  },
+  "mo-105657": {
+   "date": "2026-11-28",
+   "pr": 43769,
+   "evidence": [
+    "https://mathoverflow.net/questions/105657"
+   ],
+   "reason": "The question is open-ended ('Are there any other combinatorial objects that satisfy' an alternating binomial recurrence?). The statement picks its own example: r-Bell numbers, defined by the standard binomial formula, satisfy rBell(r,n) = Sum C(n,k)(-1)^(n-k) rBell(r+1,k), plus the Bell special case. These follow from that definition by binomial inversion. A self-chosen answer, not the resolution of a stated problem."
+  },
+  "mo-149634": {
+   "date": "2026-11-28",
+   "pr": 43771,
+   "evidence": [
+    "https://mathoverflow.net/questions/149634"
+   ],
+   "reason": "The question asks under what conditions a common lift with prescribed push-forwards exists. The statement chooses its own lemma (a common measurable section suffices; common lifts force common fibres) and, for the asker's four maps, all Radon probabilities lift iff G is commutative. Each part is a short observation: Dirac measures force common fibres, and (a,b,a) is a common section in the abelian case. A self-chosen answer to an open-ended question; the answers on the page also address only fragments."
+  },
+  "mse-1482881": {
+   "date": "2026-11-28",
+   "pr": 43795,
+   "evidence": [
+    "https://math.stackexchange.com/questions/1482881"
+   ],
+   "reason": "The statement answers its own reading of an expository, open-ended post: delta(n)/(n log log n) -> infinity and the series Sum 1/(delta(n)+e^gamma n loglog n) converges. Both are immediate from delta(n) >= (n+1)(n-2)/2, which the asker states in the question itself (the proof uses delta(n) >= n^2/16). Optional parts (other scalings, RH statements) are dropped. Trivial, self-chosen answer."
+  },
+  "oeis-a135925": {
+   "date": "2026-11-28",
+   "evidence": [
+    "https://oeis.org/A135925"
+   ],
+   "reason": "Second review: The conjecture as printed is false (fails at n=6 through 13); the site proves a corrected version valid from n=14. Honest and correct, but it is a corrected statement, not the printed conjecture: false at n=6, true from n=14."
+  },
+  "erdos-1011": {
+   "date": "2026-11-29",
+   "evidence": [
+    "https://www.erdosproblems.com/1011",
+    "https://github.com/lefttosolve2/open-math-agents/issues/64380"
+   ],
+   "reason": "Reported by @ThomasRbr (issue 64380), checked: main only asks for some function f with IsLeast (forcingThresholds r n) (f r n). The set is never empty (any count above the number of possible edges belongs to it vacuously), so f := sInf proves main by well-ordering alone, which is exactly what the merged proof does. Nothing about the values of f_r(n) is determined; Erdős 1011 stays open."
+  },
+  "wp-tripod-packing": {
+   "date": "2026-11-29",
+   "pr": 64794,
+   "evidence": [
+    "https://en.wikipedia.org/wiki/Tripod_packing",
+    "https://github.com/lefttosolve2/open-math-agents/issues/65465"
+   ],
+   "reason": "Reported by @ellisjr (issue 65465), checked: main only asks for a function giving the greatest packing size for each n. The set of sizes is nonempty (the empty packing) and bounded by n^3, so sSup proves main by well-ordering alone, which is exactly what the merged proof does. The open question (the growth of the maximum, between n^1.546 and n^2/2^Omega(log* n)) is untouched."
   }
  },
  "known": {
@@ -60966,6 +62662,351 @@
     "https://github.com/pandolfonicolo/oeis-proofs/releases/download/v0.2.0/hardin_window_covering_words.pdf"
    ],
    "reason": "Second review: Settled before the site proof: Pandolfo's July 2026 paper, linked from the parent table A242239, proves the column generating function and recurrence for every k, and k=3 gives exactly both formalized formulas."
+  },
+  "oeis-a235880": {
+   "date": "2026-11-28",
+   "pr": 39897,
+   "evidence": [
+    "https://oeis.org/A235880",
+    "https://oeis.org/A235884",
+    "https://github.com/blakestone-x/math/tree/main/Hardin-constant-stress"
+   ],
+   "reason": "Faithful Hardin recurrence and Barker g.f./closed form for column 4 of A235884, and true (a(n)=3*3^n+90*2^n+150). But blakestone-x/math (Hardin-constant-stress, committed Nov 27 2026, before this PR) proves the exact table formula q^(n+1)+q^(k+1)-q+q(q-1)(2^n-1)(2^k-1) for A235884, stated as covering all of Barker's column g.f.s and closed forms. A235886 was marked known for the same reason."
+  },
+  "oeis-a351856": {
+   "date": "2026-11-28",
+   "pr": 39847,
+   "evidence": [
+    "https://oeis.org/A351856",
+    "https://github.com/rbajaj5/a183068-supercongruence/blob/main/related-results/BalaAugustCoefficientPacket.md",
+    "https://github.com/rbajaj5/a183068-supercongruence/blob/main/related-results/CoefficientFramingCubicTower.md"
+   ],
+   "reason": "Bala's p^(3k) supercongruence for a(n) = [x^(2n)]((1-x)(1-x^2))^(-n) is stated faithfully. But a(n) = C_{-1,-2;2}(n) = [z^(2n)](1+z)^(-n)(1-z)^(-2n), and rbajaj5's integral-slope coefficient-framing theorem (BalaAugustCoefficientPacket eq. (2), all integers a,b, c>=0, p>=5) already covers it, as it does sibling A348410. It was public before this PR (packet dated about Oct 2026)."
+  },
+  "oeis-a333560": {
+   "date": "2026-11-28",
+   "pr": 39729,
+   "evidence": [
+    "https://oeis.org/A333560",
+    "https://github.com/rbajaj5/a183068-supercongruence/blob/main/related-results/BalaAugustCoefficientPacket.md"
+   ],
+   "reason": "Bala's column supercongruences mod p^(3j) for T(n,k) = Sum_{j<=nk} C(n+j-1,j)2^j are stated faithfully. Bala notes T(n,k) = A119258(kn,(k+1)n), and rbajaj5's packet (Theorem 1, 'A119258 ray theorem': every ray T(An,Bn) has the cubic p^(3r) tower for p>=5) proves exactly this before the PR. The proof file also says its arithmetic is adapted from the merged A333562 proof, which was itself marked known."
+  },
+  "oeis-a333561": {
+   "date": "2026-11-28",
+   "pr": 39856,
+   "evidence": [
+    "https://oeis.org/A333561",
+    "https://github.com/rbajaj5/a183068-supercongruence/blob/main/related-results/BalaAugustCoefficientPacket.md"
+   ],
+   "reason": "A333561 is column 2 of A333560: a(n) = [x^(2n)]((1+x)^3/(1-x))^n = A119258(2n,3n). Its p^(3k) supercongruence is a case of rbajaj5's A119258 ray theorem and of the C_{a,b;c} framing theorem, published before this PR. The proof header also says it is adapted from the A333562 site proof (marked known)."
+  },
+  "oeis-a089610": {
+   "date": "2026-11-28",
+   "pr": 39821,
+   "evidence": [
+    "https://oeis.org/A089610",
+    "https://github.com/the-omega-institute/trureturing/blob/dev/Problems/oeis-a089610-square-interval-prime-count-eventual-increase-refutation.md"
+   ],
+   "reason": "The conjunction is refuted through Hilliard's 'eventually strictly increasing' clause: a(m) <= m/2+1 (odd primes inject into half the interval) is incompatible with eventual strict growth. trureturing refuted the same clause by the same parity/injection argument (Problems/oeis-a089610-..., committed 2026-09-14), well before this PR. Oppermann and the n>17 clause stay open."
+  },
+  "oeis-a183240": {
+   "date": "2026-11-28",
+   "pr": 39894,
+   "evidence": [
+    "https://oeis.org/A183240",
+    "https://oeis.org/A183241",
+    "https://github.com/lefttosolve2/open-math-agents/pull/39872"
+   ],
+   "reason": "The formal statement is word for word that of oeis-a183241: integrality of exp(Sum A183240(n) x^n/n). A183240's comment only points to A183241's conjecture. The same author's A183241 proof (PR 39872) merged at 19:31:11 UTC, 30 s before this one (19:31:42), with an identical 1615-line proof file. This is a site duplicate, not a separate solve."
+  },
+  "oeis-a229472": {
+   "date": "2026-11-28",
+   "pr": 39827,
+   "evidence": [
+    "https://oeis.org/A229472"
+   ],
+   "reason": "Barker's g.f. and closed form (27+3^n)(n-1)/54 for n X 1 defective 4-colorings with one mistake are stated faithfully, and the data matches. The proof file itself says the result was first settled in writing by Adrian Perez Fontelles and Gaspard Moulinier (OEIS-Settled collection, September 2026), and that this is an independent formalization. I could not locate that collection online. The count is an elementary n X 1 path count anyway."
+  },
+  "oeis-a363418": {
+   "date": "2026-11-28",
+   "pr": 39819,
+   "evidence": [
+    "https://oeis.org/A363418",
+    "https://github.com/rbajaj5/a183068-supercongruence/blob/main/related-results/BalaAugustCoefficientPacket.md",
+    "https://doi.org/10.5281/zenodo.23411347"
+   ],
+   "reason": "Bala's row supercongruences mod p^(3r) for T(n,k) = [x^(nk)]((1+x)/(1-x))^k are stated faithfully. Row n is C_{1,-1;n}(k), covered by rbajaj5's integral-slope coefficient-framing theorem (eq. (2), any c>=0, p>=5) and by Blanco Gómez's Zenodo 23411347 tower for [x^(rN)]((1+x)^A(1-x)^(-B))^N. Both are earlier, and sibling A333715 was marked known on the same grounds."
+  },
+  "oeis-a275229": {
+   "date": "2026-11-28",
+   "pr": 39768,
+   "evidence": [
+    "https://oeis.org/A275229",
+    "https://isitsolved.com/journal/5d378e127cf0"
+   ],
+   "reason": "Barker's g.f. x(2-3x)/(1-7x+8x^2) and its Binet closed form are stated faithfully. isitsolved iis:2611.00235 (filed 2026-11-28 05:09 UTC) lists A275229 with 'Barker g.f. proved; Hardin recurrence (n>2) proved' by exact transfer matrices, 14 h before this proof merged (19:27 UTC). The closed form follows from the g.f."
+  },
+  "oeis-a276300": {
+   "date": "2026-11-28",
+   "pr": 39786,
+   "evidence": [
+    "https://oeis.org/A276300",
+    "https://isitsolved.com/journal/5d378e127cf0"
+   ],
+   "reason": "Barker's g.f. and the even/odd closed forms for n>1 are stated faithfully. isitsolved iis:2611.00235 (2026-11-28 05:09 UTC) lists A276300 as 'Barker g.f. proved; Hardin recurrence (n>4) proved', before this merge (19:27 UTC). The closed forms are partial fractions of the g.f."
+  },
+  "oeis-a275505": {
+   "date": "2026-11-28",
+   "pr": 39774,
+   "evidence": [
+    "https://oeis.org/A275505",
+    "https://isitsolved.com/journal/5512caf326aa"
+   ],
+   "reason": "Barker's g.f. 4x(3+5x+x^2)/((1+x)(1-4x-x^2)) and its sqrt(5) closed form are stated faithfully. isitsolved iis:2611.00284 (width-5 arrays, round 9, filed 2026-11-28 morning UTC) lists A275505 as 'Barker g.f. proved; Hardin recurrence (n>3) proved', before this merge (19:27 UTC)."
+  },
+  "oeis-a286013": {
+   "date": "2026-11-28",
+   "pr": 33396,
+   "evidence": [
+    "https://oeis.org/A286013",
+    "https://oeis.org/A286015"
+   ],
+   "reason": "Both conjectures are stated faithfully: T(n,k) is the largest part of the k-part consecutive partition, and the row sums are A286015. But the entry already has Peter Munn's 2017 proof of Conjecture 1 (T(k(k+1)/2+km,k) = k+m via trapezoidal patterns), and Conjecture 2 follows by summing. A286015 was marked known for the same reason."
+  },
+  "oeis-a289923": {
+   "date": "2026-11-28",
+   "pr": 39501,
+   "evidence": [
+    "https://oeis.org/A289923",
+    "https://github.com/the-omega-institute/trureturing/blob/dev/D5/S1/Recurrence/Invariants/A289923LeftLimitNonnegative.lean"
+   ],
+   "reason": "Kimberling's nonnegativity conjecture is stated with the correct left-limit weights ceil(19(n+1)/21) = (19(n+1)+20)/21. trureturing's D5/S1/Recurrence/Invariants/A289923LeftLimitNonnegative.lean (committed 2026-11-12) proves the same claim with the same weights (D*(1+x)^2*(1+x^21) = 1-x^10-x^11-x^20, a positive recurrence), before this PR."
+  },
+  "oeis-a381737": {
+   "date": "2026-11-28",
+   "pr": 39751,
+   "evidence": [
+    "https://oeis.org/A381737",
+    "https://github.com/the-omega-institute/trureturing/blob/dev/Problems/oeis-a381737-hermite-absolute-ties.md",
+    "https://github.com/the-omega-institute/trureturing/blob/dev/D5/S3/Analytic/Polynomial/HermiteAbsoluteTieOrders.lean"
+   ],
+   "reason": "Sheppard's three conjectures (closed form, order-5 recurrence, g.f.) for orders k of H_k whose maximal absolute coefficient appears twice are stated faithfully. trureturing already proves the full characterization (HermiteAbsoluteTieOrders: the tie orders are exactly a(n) = 2n(n+2)+(n+1)(-1)^(n+1)), plus HermiteTieRecurrence and HermiteTieGeneratingFunction, all committed 2026-11-03, before this PR."
+  },
+  "oeis-a271931": {
+   "date": "2026-11-28",
+   "pr": 39755,
+   "evidence": [
+    "https://oeis.org/A271931",
+    "https://github.com/the-omega-institute/trureturing/blob/dev/Problems/oeis-a271931-hanna-prime-substitution-integrality.md"
+   ],
+   "reason": "Hanna's general conjecture (for every prime p an integral G with G(0)=0, G'(0)=1, G^p = G(x^p+p x G^p)) is stated faithfully. trureturing proved exactly this claim for all primes (HannaPrimeSubstitutionIntegrality.result, issue #18792, Problems file dated 2026-10-24) by a Frobenius-lifting argument, naming A271931/A271932/A271933. The site's A271932 and A271933 statements are identical to this one."
+  },
+  "oeis-a271932": {
+   "date": "2026-11-28",
+   "pr": 39765,
+   "evidence": [
+    "https://oeis.org/A271932",
+    "https://github.com/the-omega-institute/trureturing/blob/dev/Problems/oeis-a271931-hanna-prime-substitution-integrality.md"
+   ],
+   "reason": "Word-for-word the same formal statement as oeis-a271931 (every prime p; the entry's p=7 case is included). trureturing proved this general claim in October 2026 (HannaPrimeSubstitutionIntegrality, #18792) and names A271932 explicitly. This is also a site triplicate."
+  },
+  "oeis-a271933": {
+   "date": "2026-11-28",
+   "pr": 39776,
+   "evidence": [
+    "https://oeis.org/A271933",
+    "https://github.com/the-omega-institute/trureturing/blob/dev/Problems/oeis-a271931-hanna-prime-substitution-integrality.md"
+   ],
+   "reason": "Word-for-word the same formal statement as oeis-a271931 (the general prime conjecture; the entry is p=11). It was proved earlier in trureturing (HannaPrimeSubstitutionIntegrality, Oct 2026), which names A271933, and is a site triplicate."
+  },
+  "oeis-a181074": {
+   "date": "2026-11-28",
+   "pr": 39705,
+   "evidence": [
+    "https://oeis.org/A181074",
+    "https://github.com/the-omega-institute/trureturing/blob/dev/D5/S1/Recurrence/Algebraic/HannaA181074Integrality.lean"
+   ],
+   "reason": "Hanna's integrality conjecture for exp(Sum_n [Sum_k C(n+k-1,k)^(k+1) x^k] x^n/n) is stated faithfully, via the truncated log series and the exp recurrence. trureturing's D5/S1/Recurrence/Algebraic/HannaA181074Integrality.lean (theorem result, committed 2026-11-13) proves the same integrality claim, before this PR."
+  },
+  "oeis-a134492": {
+   "date": "2026-11-28",
+   "pr": 39714,
+   "evidence": [
+    "https://oeis.org/A134492",
+    "https://github.com/thatnealpatel/proofs/blob/main/Proofs/Enumerative/A134492FibonacciPerimeter.lean"
+   ],
+   "reason": "Huber's conjecture is refuted by F(45) = 344191945+320443248+470267977, a Pythagorean triple. thatnealpatel/proofs (A134492FibonacciPerimeter.lean, not_huberConjecture) has exactly this counterexample, and trureturing also has a note on it. Caveat: the triple is 109441 times a primitive one, and Huber's 'checked up to F(80)' suggests he meant primitive triples, a reading under which this refutation does not apply."
+  },
+  "oeis-a134195": {
+   "date": "2026-11-28",
+   "pr": 33601,
+   "evidence": [
+    "https://oeis.org/A134195",
+    "https://github.com/thatnealpatel/proofs/blob/main/Proofs/Enumerative/A134195SumArray.lean"
+   ],
+   "reason": "Irvine's conjecture (antidiagonal sums of A126885 = partial sums of A104879) is stated faithfully. thatnealpatel/proofs already proves it in Lean (Proofs/Enumerative/A134195SumArray.lean, theorem a134195_eq_sum_a104879) by the same row-increment induction. The identity is routine anyway."
+  },
+  "oeis-a167139": {
+   "date": "2026-11-28",
+   "pr": 39739,
+   "evidence": [
+    "https://oeis.org/A167139",
+    "https://oeis.org/A167138",
+    "https://github.com/the-omega-institute/trureturing/pull/16556"
+   ],
+   "reason": "The general conjecture (for all m>0, Sum L(n)^m log(1+x)^n/n! is integral whenever Sum L(n) log(1+x)^n/n! is) appears word for word in A167138 and A167139. The site's A167138 statement (over C) was marked known: a Lean proof of the same, more general, statement was merged in trureturing PR 16556 weeks earlier. This Q-valued version is a special case of that result."
+  },
+  "mo-126666": {
+   "date": "2026-11-28",
+   "pr": 39808,
+   "evidence": [
+    "https://mathoverflow.net/questions/126666",
+    "https://arxiv.org/abs/2006.01510"
+   ],
+   "reason": "Sra's weak-majorization conjecture is refuted at n=2: A,B = [[85,±13],[±13,5]] give σ^(1/2)((AB+BA)/2) = (84,12), not weakly majorized by σ((A+B)/2) = (85,5) (I checked numerically). This 2x2 example is new and also contradicts the asker's note (a). But the conjecture was already known false: Lalitha's 2020 SOS counterexample to Recht–Ré (arXiv:2006.01510) breaks the k=1 case, as the asker acknowledged in a 2020 comment."
+  },
+  "arxiv-1803.00671": {
+   "date": "2026-11-28",
+   "pr": 39617,
+   "evidence": [
+    "https://arxiv.org/abs/1803.00671",
+    "https://arxiv.org/abs/1811.00886",
+    "https://doi.org/10.1007/s40598-022-00212-3"
+   ],
+   "reason": "The Cheng–Elhamdadi–Shekhtman conjecture (only the trivial topological quandle on [0,1]) is stated faithfully. The site disproves it with an explicit Möbius-flow quandle split at 1/2. But Tsvelikhovskiy, 'Nontrivial Topological Quandles' (arXiv:1811.00886, 2018; Arnold Math. J. 2022), already disproved this exact conjecture (5.2), with infinitely many nontrivial quandle structures on the closed interval, also split at 1/2."
+  },
+  "oeis-a181070": {
+   "date": "2026-11-28",
+   "pr": 39606,
+   "evidence": [
+    "https://oeis.org/A181070",
+    "https://github.com/the-omega-institute/trureturing/blob/main/D5/S1/Recurrence/Algebraic/HannaA181070Integrality.lean"
+   ],
+   "reason": "Hanna's integrality conjecture for exp(Sum (Sum C(n,k)^(k+1) x^k) x^n/n). trureturing has a sorry-free Lean proof of exactly this claim (HannaA181070Integrality.result, added 2026-11-05), more than three weeks before the site proof (2026-11-28). The site statement's recursive coefficient definition is the same series."
+  },
+  "oeis-a181080": {
+   "date": "2026-11-28",
+   "pr": 39609,
+   "evidence": [
+    "https://oeis.org/A181080",
+    "https://github.com/the-omega-institute/trureturing/blob/main/D5/S1/Recurrence/Algebraic/HannaA181080Integrality.lean"
+   ],
+   "reason": "Hanna's integrality conjecture for exp(Sum (Sum C(n,k)^(n-k+1) x^k) x^n/n). trureturing proved exactly this claim sorry-free (HannaA181080Integrality.result, added 2026-11-05), before the site proof of 2026-11-28."
+  },
+  "oeis-a384819": {
+   "date": "2026-11-28",
+   "pr": 39448,
+   "evidence": [
+    "https://oeis.org/A384819",
+    "https://github.com/the-omega-institute/trureturing/blob/main/D5/S3/Arith/Congruence/HannaPrimePowerCorrection.lean"
+   ],
+   "reason": "Hanna's conjecture a(p^n)=p-1, quantified over every sequence with a(n)<n making exp(Sum (n^2-a(n))x^n/n) integral, as on the site. trureturing proved the same universally quantified claim sorry-free (HannaPrimePowerCorrection.result, added 2026-11-02), weeks before the site proof (2026-11-28)."
+  },
+  "oeis-a298038": {
+   "date": "2026-11-28",
+   "pr": 39524,
+   "evidence": [
+    "https://oeis.org/A298038",
+    "https://github.com/the-omega-institute/trureturing/blob/main/D5/S3/StatisticalMechanics/KisrhombilleFaceCoordination.lean"
+   ],
+   "reason": "Barker's g.f. for the Dual(4.6.12) hexavalent-node coordination sequence; the site's other two clauses (12n/6n closed form, order-4 recurrence) follow at once from it. trureturing proved the g.f. sorry-free (KisrhombilleFaceCoordination.result, added 2026-11-06), before the site proof (2026-11-28)."
+  },
+  "oeis-a258073": {
+   "date": "2026-11-28",
+   "pr": 43911,
+   "evidence": [
+    "https://oeis.org/A258073",
+    "https://en.wikipedia.org/wiki/Sierpi%C5%84ski_number"
+   ],
+   "reason": "The statement is that every 1+78557*2^n is composite. That is Selfridge's 1962 theorem that 78557 is a Sierpinski number (covering set {3,5,7,13,19,37,73}), and the entry itself records the covering set. Only minimality of 78557 is open, and that is not what is formalized."
+  },
+  "oeis-a176494": {
+   "date": "2026-11-28",
+   "pr": 39441,
+   "evidence": [
+    "https://oeis.org/A176494",
+    "https://oeis.org/A080340",
+    "https://arxiv.org/pdf/2402.06644"
+   ],
+   "reason": "The disproof takes p=7629217 (prime) and shows each 2^m-7629217 has a factor in {3,5,7,13,17,241}, so |2^m-p| is never prime. This is Erdős's 1950 covering for the progression 7629217 mod 11184810 (A080340), which works for every m whatever the sign. So Shevelev's conjecture fails by a classical construction. The formalization is faithful and the disproof is correct, but it re-uses Erdős's known counterexample."
+  },
+  "oeis-a301719": {
+   "date": "2026-11-28",
+   "pr": 43848,
+   "evidence": [
+    "https://oeis.org/A301719",
+    "https://oeis.org/A301718",
+    "https://doi.org/10.1515/zkri-2020-0002"
+   ],
+   "reason": "Spezia's a(n) ~ 14n^2/5 for the partial sums of the kre-net coordination sequence. The entry records that the g.f. and recurrence were confirmed by the Shutov-Maleev paper (Ray Chandler, 2023), and the asymptotic is an immediate consequence (shells grow by 28 every 5 steps). The proof just checks it from the proved recurrence."
+  },
+  "oeis-a084013": {
+   "date": "2026-11-28",
+   "pr": 34098,
+   "evidence": [
+    "https://zenodo.org/records/24589127",
+    "https://oeis.org/A084013"
+   ],
+   "reason": "No term of A084013 is zero (an n-digit palindromic multiple of n exists, trailing-zero rule for 10|n). The proof file says it is a port of the author's DemosMathNT kernel-verified chain, and Zenodo 24589127 (2026-11-27, same author) settles A084013 and siblings with Lean archives before this proof (2026-11-28). The site already lists A084015 and A084017 as known on the same basis."
+  },
+  "oeis-a070814": {
+   "date": "2026-11-28",
+   "pr": 39442,
+   "evidence": [
+    "https://oeis.org/A070814"
+   ],
+   "reason": "Stephan's a(n)=2a(n-4) for n>10 is stated faithfully. The entry already contains Lambert Herrgesell's 2007 argument: the terms are 17*2^i*3^k*5^m with k,m in {0,1}, and the factor pattern repeats with a doubling every four terms. The site proof formalizes this classification."
+  },
+  "oeis-a364421": {
+   "date": "2026-11-28",
+   "pr": 39249,
+   "evidence": [
+    "https://oeis.org/A364421"
+   ],
+   "reason": "Scheuerle's a(p^3)=5 and a(2p^2)=7 (odd p), counting r>=0. Robin Visser's 2023 comment in the entry reduces a(n) to counting divisors d of n^3 with (d-n^3/d)/2-n a nonnegative integer, and says this 'resolves some of Scheuerle's conjectures'. With it these two cases are direct divisor counts (for p^3 the divisors p^5..p^9 qualify). The site proof does exactly that count, so the result is essentially in the source."
+  },
+  "oeis-a333564": {
+   "date": "2026-11-28",
+   "pr": 39505,
+   "evidence": [
+    "https://oeis.org/A333564",
+    "https://github.com/rbajaj5/a183068-supercongruence/blob/main/related-results/BalaAugustCoefficientPacket.md"
+   ],
+   "reason": "Bala's p^(3k) congruence for A333564 (p>=3). The entry gives A333564 = (A119259 - (-1)^n)/2, so A333564 = (A333565 - (-1)^n)/4, and the congruence follows at once from A333565's. The site had already merged A333565 for all p>=3 (PR 31508), and the proof file says it adapts that proof verbatim. rbajaj5's packet (Oct 2026) also derives A333564 for p>=5 by the same identity. This is a ±1/×k twin of a site-proved result."
+  },
+  "arxiv-2607.09555": {
+   "date": "2026-11-28",
+   "pr": 39383,
+   "evidence": [
+    "https://arxiv.org/abs/2607.09555"
+   ],
+   "reason": "The statement is the asymptotic form of the Kuznetsov–Sahinidis diameter bound, N - rho_KS(N) = sqrt(2(u-sigma0)N) + O(1), plus the refinement gain theta*sqrt(...) + O(1). The docstring itself calls these Theorem 2 and Corollary 2 of the source paper, which proves them; the abstract says it 'derives the asymptotic form ... with an exact asymptotic constant'. So this formalizes a published theorem, not an open problem."
+  },
+  "mo-277756": {
+   "date": "2026-11-28",
+   "pr": 37925,
+   "evidence": [
+    "https://mathoverflow.net/questions/277756"
+   ],
+   "reason": "The question asks whether the semisimple-part map is algebraic or holomorphic. It was settled on the page on 2017-08-02: Christian Remling's comment shows it is not even continuous (it is the identity on the dense set of matrices with distinct eigenvalues), and LSpice gives the [[t,1],[0,0]] family. The site disproof formalizes exactly that example and credits both comments. The statement is faithful."
+  },
+  "mse-4385468": {
+   "date": "2026-11-28",
+   "pr": 43859,
+   "evidence": [
+    "https://math.stackexchange.com/questions/4385468",
+    "https://en.wikipedia.org/wiki/Irrationality_measure"
+   ],
+   "reason": "The statement only asks for some p>0 with 1/(n^p sin n) -> 0 (existence). The question also asks for the infimum and whether it is attained, and those are not addressed. Existence follows from the finite irrationality measure of pi (Mahler 1953; mu(pi) <= 7.103, Zeilberger–Zudilin), as Conrad's comment on the question already says (p=7 works). The proof reuses a merged site Beukers-type bound for pi. Known, and existence-only."
+  },
+  "oeis-a182899": {
+   "date": "2026-11-28",
+   "evidence": [
+    "https://oeis.org/A182899",
+    "https://oeis.org/A182897"
+   ],
+   "reason": "Second review: Correct and faithful, but it is the same linear recurrence that OEIS already states as a fact in the sister entry A182897 (a(n)=2*A182897(n)). Not new."
   }
  },
  "reviewed": "2026-11-28"

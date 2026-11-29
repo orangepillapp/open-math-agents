@@ -109,7 +109,7 @@ lemma step_big (t : ℕ) (ht : 9 ≤ t) (i : ℤ) :
     rw [L4 t (T-1) h3 (by omega) (by omega), iff_false_intro (L5 t h3),
       iff_true_intro (L6 t (T+1) h3 (by omega)),
       L4 (t+1) T h3' (by omega) (by omega), e]
-    simp only [and_false, false_and, or_false, and_true, and_self, not_false_eq_true]
+    simp only [and_false, or_false, and_true, not_false_eq_true]
     omega
   rcases eq_or_lt_of_le (show T + 1 ≤ i by omega) with hl | hl
   · subst hl
@@ -178,9 +178,9 @@ lemma on_step_big (t : ℕ) (ht : 3 ≤ t) : on' (t + 3) = on' t + δ (t % 4) :=
   rw [show 2 * (t + 3) + 1 = (3 + (2 * t - 2)) + 6 by omega, sum_range_add, sum_range_add,
     show 2 * t + 1 = (2 * t - 2) + 3 by omega, sum_range_add]
   have hA : ∑ x ∈ range 3, g (t + 3) (((x : ℕ) : ℤ) - ((t + 3 : ℕ) : ℤ)) = 1 := by
-    have a0 : P (t + 3) (((0:ℕ) : ℤ) - ((t + 3 : ℕ) : ℤ)) := by unfold P; push_cast; (try simp only [true_and, false_and, false_or, or_false, and_false]); omega
-    have a1 : ¬ P (t + 3) (((1:ℕ) : ℤ) - ((t + 3 : ℕ) : ℤ)) := by unfold P; push_cast; (try simp only [true_and, false_and, false_or, or_false, and_false]); omega
-    have a2 : ¬ P (t + 3) (((2:ℕ) : ℤ) - ((t + 3 : ℕ) : ℤ)) := by unfold P; push_cast; (try simp only [true_and, false_and, false_or, or_false, and_false]); omega
+    have a0 : P (t + 3) (((0:ℕ) : ℤ) - ((t + 3 : ℕ) : ℤ)) := by unfold P; push_cast; (try simp only [true_and, false_and, false_or]); omega
+    have a1 : ¬ P (t + 3) (((1:ℕ) : ℤ) - ((t + 3 : ℕ) : ℤ)) := by unfold P; push_cast; (try simp only [true_and, false_and, false_or]); omega
+    have a2 : ¬ P (t + 3) (((2:ℕ) : ℤ) - ((t + 3 : ℕ) : ℤ)) := by unfold P; push_cast; (try simp only [true_and, false_and, false_or]); omega
     simp only [sum_range_succ, sum_range_zero, zero_add, g, a0, a1, a2]
     simp
   have hM : ∑ r ∈ range (2 * t - 2), g (t + 3) (((3 + r : ℕ) : ℤ) - ((t + 3 : ℕ) : ℤ))
@@ -205,15 +205,15 @@ lemma on_step_big (t : ℕ) (ht : 3 ≤ t) : on' (t + 3) = on' t + δ (t % 4) :=
       intro s; push_cast [show 2 * t - 2 + 2 = 2 * t by omega]; omega
     simp only [e]
     simp only [sum_range_succ, sum_range_zero, zero_add, g]
-    have b0 : P (t+3) ((t:ℤ) - 2) ↔ (t % 4 = 0 ∨ t % 4 = 2) := by unfold P; push_cast; (try simp only [true_and, false_and, false_or, or_false, and_false]); omega
-    have b1 : P (t+3) ((t:ℤ) - 2 + 1) ↔ t % 4 = 2 := by unfold P; push_cast; (try simp only [true_and, false_and, false_or, or_false, and_false]); omega
-    have b2 : P (t+3) (t:ℤ) ↔ (t % 4 = 3 ∨ t % 4 = 0) := by unfold P; push_cast; (try simp only [true_and, false_and, false_or, or_false, and_false]); omega
-    have b2' : P (t+3) ((t:ℤ) - 2 + 2) ↔ (t % 4 = 3 ∨ t % 4 = 0) := by unfold P; push_cast; (try simp only [true_and, false_and, false_or, or_false, and_false]); omega
-    have b3 : P (t+3) ((t:ℤ) - 2 + 3) ↔ t % 2 = 1 := by unfold P; push_cast; (try simp only [true_and, false_and, false_or, or_false, and_false]); omega
-    have b4 : P (t+3) ((t:ℤ) - 2 + 4) ↔ t % 2 = 1 := by unfold P; push_cast; (try simp only [true_and, false_and, false_or, or_false, and_false]); omega
-    have b5 : ¬ P (t+3) ((t:ℤ) - 2 + 5) := by unfold P; push_cast; (try simp only [true_and, false_and, false_or, or_false, and_false]); omega
+    have b0 : P (t+3) ((t:ℤ) - 2) ↔ (t % 4 = 0 ∨ t % 4 = 2) := by unfold P; push_cast; (try simp only [true_and, false_and, false_or]); omega
+    have b1 : P (t+3) ((t:ℤ) - 2 + 1) ↔ t % 4 = 2 := by unfold P; push_cast; (try simp only [true_and, false_and, false_or]); omega
+    have b2 : P (t+3) (t:ℤ) ↔ (t % 4 = 3 ∨ t % 4 = 0) := by unfold P; push_cast; (try simp only [true_and, false_and, false_or]); omega
+    have b2' : P (t+3) ((t:ℤ) - 2 + 2) ↔ (t % 4 = 3 ∨ t % 4 = 0) := by unfold P; push_cast; (try simp only [true_and, false_and, false_or]); omega
+    have b3 : P (t+3) ((t:ℤ) - 2 + 3) ↔ t % 2 = 1 := by unfold P; push_cast; (try simp only [true_and, false_and, false_or]); omega
+    have b4 : P (t+3) ((t:ℤ) - 2 + 4) ↔ t % 2 = 1 := by unfold P; push_cast; (try simp only [true_and, false_and, false_or]); omega
+    have b5 : ¬ P (t+3) ((t:ℤ) - 2 + 5) := by unfold P; push_cast; (try simp only [true_and, false_and, false_or]); omega
     simp only [Nat.cast_zero, Nat.cast_one, Nat.cast_ofNat, add_zero] at *
-    simp only [b0, b1, b2, b2', b3, b4, b5]
+    simp only [b0, b1, b2', b3, b4, b5]
     have h4 : t % 4 = 0 ∨ t % 4 = 1 ∨ t % 4 = 2 ∨ t % 4 = 3 := by omega
     have h2 : t % 2 = (t % 4) % 2 := by omega
     rcases h4 with h | h | h | h <;> rw [h] at h2 <;> simp [h, h2]
@@ -223,12 +223,12 @@ lemma on_step_big (t : ℕ) (ht : 3 ≤ t) : on' (t + 3) = on' t + δ (t % 4) :=
       intro s; push_cast [show 2 * t - 2 + 2 = 2 * t by omega]; omega
     simp only [e]
     simp only [sum_range_succ, sum_range_zero, zero_add, g]
-    have c0 : P t ((t:ℤ) - 2) ↔ t % 2 = 0 := by unfold P; push_cast; (try simp only [true_and, false_and, false_or, or_false, and_false]); omega
-    have c1 : P t ((t:ℤ) - 2 + 1) ↔ t % 2 = 0 := by unfold P; push_cast; (try simp only [true_and, false_and, false_or, or_false, and_false]); omega
-    have c2 : ¬ P t (t:ℤ) := by unfold P; push_cast; (try simp only [true_and, false_and, false_or, or_false, and_false]); omega
-    have c2' : ¬ P t ((t:ℤ) - 2 + 2) := by unfold P; push_cast; (try simp only [true_and, false_and, false_or, or_false, and_false]); omega
+    have c0 : P t ((t:ℤ) - 2) ↔ t % 2 = 0 := by unfold P; omega
+    have c1 : P t ((t:ℤ) - 2 + 1) ↔ t % 2 = 0 := by unfold P; omega
+    have c2 : ¬ P t (t:ℤ) := by unfold P; omega
+    have c2' : ¬ P t ((t:ℤ) - 2 + 2) := by unfold P; omega
     simp only [Nat.cast_zero, Nat.cast_one, Nat.cast_ofNat, add_zero] at *
-    simp only [c0, c1, c2, c2']
+    simp only [c0, c1, c2']
     rcases Nat.mod_two_eq_zero_or_one t with h | h <;> simp [h]
   rw [hA, hM, hB, hC]
   unfold δ
@@ -269,8 +269,7 @@ lemma rec_int (m : ℕ) :
   have e : (m + 5) % 4 = (m + 1) % 4 := by omega
   rw [e] at d5
   simp only [show m + 7 + 1 = m + 8 by ring, show m + 4 + 1 = m + 5 by ring,
-    show m + 3 + 1 = m + 4 by ring, show m + 5 + 3 = m + 8 by ring,
-    show m + 1 + 3 = m + 4 by ring] at *
+    show m + 3 + 1 = m + 4 by ring] at *
   linarith
 
 lemma a_init : a 0 = 0 ∧ a 1 = 2 ∧ a 2 = 5 ∧ a 3 = 10 ∧ a 4 = 15 ∧ a 5 = 23 ∧
@@ -304,7 +303,7 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a267454.main := by
       simp only [map_ofNat, map_one]; ring
     rw [hL, hR]
     ext n
-    simp only [map_sub, map_add, coeff_mul_X_pow', coeff_C_mul_X_pow, hF, coeff_mk]
+    simp only [map_sub, map_add, coeff_mul_X_pow', hF, coeff_mk]
     rcases Nat.lt_or_ge n 8 with hn | hn
     · interval_cases n <;> simp [h0, h1, h2, h3, h4, h5, h6, h7] <;> norm_num
     obtain ⟨m, rfl⟩ : ∃ m, n = m + 8 := ⟨n - 8, by omega⟩
@@ -313,9 +312,6 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a267454.main := by
     simp only [show m + 8 - 1 = m + 7 by omega, show m + 8 - 3 = m + 5 by omega,
       show m + 8 - 5 = m + 3 by omega, show m + 8 - 7 = m + 1 by omega,
       show m + 8 - 8 = m by omega, show 1 ≤ m + 8 by omega, show 3 ≤ m + 8 by omega,
-      show 5 ≤ m + 8 by omega, show 7 ≤ m + 8 by omega, show 8 ≤ m + 8 by omega, if_true,
-      show ¬ (m + 8 = 1) by omega, show ¬ (m + 8 = 2) by omega,
-      show ¬ (m + 8 = 3) by omega, show ¬ (m + 8 = 4) by omega, show ¬ (m + 8 = 5) by omega,
-      show ¬ (m + 8 = 6) by omega, if_false]
-    simp [coeff_C]
+      show 5 ≤ m + 8 by omega, show 7 ≤ m + 8 by omega, show 8 ≤ m + 8 by omega, if_true]
+    simp
     linarith

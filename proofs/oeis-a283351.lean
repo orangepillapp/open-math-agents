@@ -14,25 +14,13 @@ private theorem step (t : ℕ) (x y : ℤ) : p (t + 1) x y =
     Nat.testBit 619 ((p t x y).toNat + 2 * ((p t (x + 1) y).toNat +
       (p t (x - 1) y).toNat + (p t x (y + 1)).toNat + (p t x (y - 1)).toNat)) := rfl
 
-private theorem x_symm (t : ℕ) (x y : ℤ) : p t (-x) y = p t x y := by
+private theorem symm (t : ℕ) (x y : ℤ) : p t (-x) y = p t x y ∧ p t x (-y) = p t x y := by
   induction t generalizing x y with
   | zero => simp [p, cell]
   | succ t ih =>
-    rw [step, step]
-    rw [show -x + 1 = -(x - 1) by omega, show -x - 1 = -(x + 1) by omega]
-    simp only [ih]
-    congr 2
-    omega
-
-private theorem y_symm (t : ℕ) (x y : ℤ) : p t x (-y) = p t x y := by
-  induction t generalizing x y with
-  | zero => simp [p, cell]
-  | succ t ih =>
-    rw [step, step]
-    rw [show -y + 1 = -(y - 1) by omega, show -y - 1 = -(y + 1) by omega]
-    simp only [ih]
-    congr 2
-    omega
+    simp only [step, show -x + 1 = -(x - 1) by omega, show -x - 1 = -(x + 1) by omega,
+      show -y + 1 = -(y - 1) by omega, show -y - 1 = -(y + 1) by omega, ih]
+    constructor <;> congr 2 <;> omega
 
 private theorem abs_step (x : ℤ) (e : ℤ) (he : |e| ≤ 1) : |x| ≤ |x + e| + 1 := by
   have h := abs_sub_le (x + e) 0 e
@@ -44,6 +32,10 @@ private theorem exterior (t : ℕ) (ht : 1 ≤ t) (x y : ℤ)
   induction t generalizing x y with
   | zero => omega
   | succ t ih =>
+    have hx₁ : |x| ≤ |x + 1| + 1 := abs_step x 1 (by decide)
+    have hx₂ : |x| ≤ |x - 1| + 1 := abs_step x (-1) (by decide)
+    have hy₁ : |y| ≤ |y + 1| + 1 := abs_step y 1 (by decide)
+    have hy₂ : |y| ≤ |y - 1| + 1 := abs_step y (-1) (by decide)
     by_cases ht0 : t = 0
     · subst t
       have miss (u v : ℤ) (hu : |x| ≤ |u| + 1) (hv : |y| ≤ |v| + 1)
@@ -55,31 +47,16 @@ private theorem exterior (t : ℕ) (ht : 1 ≤ t) (x y : ℤ)
           omega
         · simp [← hy] at h
           omega
-      have hx₁ : |x| ≤ |x + 1| + 1 := abs_step x 1 (by decide)
-      have hx₂ : |x| ≤ |x - 1| + 1 := abs_step x (-1) (by decide)
-      have hy₁ : |y| ≤ |y + 1| + 1 := abs_step y 1 (by decide)
-      have hy₂ : |y| ≤ |y - 1| + 1 := abs_step y (-1) (by decide)
       simp [p, cell, miss x y (by omega) (by omega) (Or.inl rfl),
         miss (x + 1) y hx₁ (by omega) (Or.inr rfl),
         miss (x - 1) y hx₂ (by omega) (Or.inr rfl),
         miss x (y + 1) (by omega) hy₁ (Or.inl rfl),
         miss x (y - 1) (by omega) hy₂ (Or.inl rfl)]
     · have ht' : 1 ≤ t := by omega
-      have hx₁ : |x| ≤ |x + 1| + 1 := abs_step x 1 (by decide)
-      have hx₂ : |x| ≤ |x - 1| + 1 := abs_step x (-1) (by decide)
-      have hy₁ : |y| ≤ |y + 1| + 1 := abs_step y 1 (by decide)
-      have hy₂ : |y| ≤ |y - 1| + 1 := abs_step y (-1) (by decide)
       rw [step]
       rw [ih ht' x y (by omega), ih ht' (x + 1) y (by omega),
         ih ht' (x - 1) y (by omega), ih ht' x (y + 1) (by omega), ih ht' x (y - 1) (by omega)]
       decide
-
-private theorem update_axis (t : ℕ) (x : ℤ) : p (t + 1) x 0 =
-    Nat.testBit 619 ((p t x 0).toNat + 2 * ((p t (x + 1) 0).toNat +
-      (p t (x - 1) 0).toNat + (p t x 1).toNat + (p t x 1).toNat)) := by
-  rw [step]
-  simp only [zero_add, zero_sub]
-  rw [y_symm t x 1]
 
 private def axis (t : ℕ) (x : ℤ) : Bool :=
   decide (x ≠ (t : ℤ) ∧ (t % 2 = 1 ∨ x ≠ (t : ℤ) - 1))
@@ -111,12 +88,12 @@ private theorem pattern (t : ℕ) (ht : 2 ≤ t) :
         by_cases outside : (t : ℤ) + 1 < x
         · rw [exterior (t+1) (by omega) x 0 (by simp [abs_of_nonneg hx]; omega)]
           simp [axis, show x ≠ (t : ℤ) + 1 by omega, show x ≠ (t : ℤ) by omega]
-        rw [update_axis, main _ hx, main _ (by omega)]
+        rw [step, zero_add, zero_sub, (symm t x 1).2, main _ hx, main _ (by omega)]
         have left : p t (x - 1) 0 = axis t |x - 1| := by
           by_cases h : 1 ≤ x
           · rw [abs_of_nonneg (by omega), main _ (by omega)]
           · have hzero : x = 0 := by omega
-            simpa [hzero] using (x_symm t 1 0).trans (main 1 (by omega))
+            simpa [hzero] using (symm t 1 0).1.trans (main 1 (by omega))
         rw [left]
         have hcases : x = (t : ℤ) + 1 ∨ x = (t : ℤ) ∨ x = (t : ℤ) - 1 ∨ x = (t : ℤ) - 2 ∨ x < (t : ℤ) - 2 := by omega
         rcases hcases with h | h | h | h | h
@@ -143,15 +120,8 @@ private theorem pattern (t : ℕ) (ht : 2 ≤ t) :
                 show (t : ℤ) - 2 + 1 = (t : ℤ) - 1 by omega,
                 show (t : ℤ) - 2 - 1 ≠ (t : ℤ) - 1 by omega, show (t : ℤ) - 2 - 1 ≠ t by omega,
                 show (t : ℤ) - 2 ≠ (t : ℤ) + 1 by omega] <;> decide
-        · have l₁ : |x - 1| ≠ (t : ℤ) := by
-            by_cases h' : 1 ≤ x
-            · rw [abs_of_nonneg (by omega)]; omega
-            · rw [abs_of_nonpos (by omega)]; omega
-          have l₂ : |x - 1| ≠ (t : ℤ) - 1 := by
-            by_cases h' : 1 ≤ x
-            · rw [abs_of_nonneg (by omega)]; omega
-            · rw [abs_of_nonpos (by omega)]; omega
-          cases p t x 1 <;> simp [axis, l₁, l₂,
+        · have l : |x - 1| < t - 1 := abs_lt.2 ⟨by omega, by omega⟩
+          cases p t x 1 <;> simp [axis, l.ne, show |x - 1| ≠ t by omega,
             show x ≠ (t : ℤ) by omega, show x ≠ (t : ℤ) - 1 by omega,
             show x + 1 ≠ (t : ℤ) by omega, show x + 1 ≠ (t : ℤ) - 1 by omega,
             show x ≠ (t : ℤ) + 1 by omega] <;> decide
@@ -182,7 +152,7 @@ private theorem repunit (n : ℕ) (hn : 2 ≤ n) :
         have eq : ((n - k : ℕ) : ℤ) - (n : ℤ) = -(k : ℤ) := by omega
         have sub : n - (n - k) = k := by omega
         dsimp [F]
-        rw [eq, sub, show cell 619 n (-(k : ℤ)) 0 = p n k 0 from x_symm _ _ _, (pattern n hn).1 _ (by omega)]
+        rw [eq, sub, show cell 619 n (-(k : ℤ)) 0 = p n k 0 from (symm _ _ _).1, (pattern n hn).1 _ (by omega)]
         have eqcond : ((k : ℤ) ≠ (n : ℤ) ∧ (n % 2 = 1 ∨ (k : ℤ) ≠ (n : ℤ) - 1)) ↔ k < m := by
           dsimp [m]
           split <;> omega
@@ -202,8 +172,7 @@ private theorem closed (n : ℕ) (hn : 1 ≤ n) :
     (a n : ℚ) = (-20 - 9 * (-10 : ℚ) ^ n + 11 * (10 : ℚ) ^ n) / 180 := by
   by_cases small : n = 1
   · subst n
-    have ha : a 1 = 1 := by decide
-    norm_num [ha]
+    norm_num [show a 1 = 1 by decide]
   · rw [repunit n (by omega)]
     by_cases even : n % 2 = 0
     · have e : Even n := ⟨n / 2, by omega⟩
@@ -218,16 +187,9 @@ private theorem closed (n : ℕ) (hn : 1 ≤ n) :
 
 private theorem recurrence (n : ℕ) (hn : 4 ≤ n) :
     (a n : ℚ) = a (n - 1) + 100 * a (n - 2) - 100 * a (n - 3) := by
-  rw [closed n (by omega), closed (n-1) (by omega), closed (n-2) (by omega), closed (n-3) (by omega)]
-  have h₀ : n = (n - 3) + 3 := by omega
-  have h₁ : n - 1 = (n - 3) + 2 := by omega
-  have h₂ : n - 2 = (n - 3) + 1 := by omega
-  have power (x : ℚ) : x ^ n = x ^ (n - 3) * x ^ 3 ∧
-      x ^ (n - 1) = x ^ (n - 3) * x ^ 2 ∧ x ^ (n - 2) = x ^ (n - 3) * x :=
-    ⟨by rw [← pow_add, ← h₀], by rw [← pow_add, ← h₁], by rw [← pow_succ, ← h₂]⟩
-  obtain ⟨p₀,p₁,p₂⟩ := power 10
-  obtain ⟨m₀,m₁,m₂⟩ := power (-10)
-  rw [p₀,p₁,p₂,m₀,m₁,m₂]
+  obtain ⟨k, rfl⟩ : ∃ k, n = k + 4 := ⟨n - 4, by omega⟩
+  simp (disch := omega) only [closed, show k + 4 - 1 = k + 3 by omega, show k + 4 - 2 = k + 2 by omega,
+    show k + 4 - 3 = k + 1 by omega]
   ring
 
 private theorem series :
@@ -236,7 +198,7 @@ private theorem series :
       1 - 100 * PowerSeries.X ^ 2 + 110 * PowerSeries.X ^ 3 := by
   let A : PowerSeries ℚ := mk (fun n => (a n : ℚ))
   change A * _ = _
-  have expand : A * ((1-X)*(1-10*X)*(1+10*X)) = A - A*X - 100*(A*X^2) + 100*(A*X^3) := by ring
+  have expand : A * ((1-X)*(1-10*X)*(1+10*X)) = A - A*X^1 - 100*(A*X^2) + 100*(A*X^3) := by ring
   rw [expand]
   ext n
   have mulC (c : ℚ) (P : PowerSeries ℚ) : coeff n (C c * P) = c * coeff n P := coeff_C_mul _ _ _
@@ -245,17 +207,13 @@ private theorem series :
   have shift (d : ℕ) : coeff n (A * X ^ d) = if d ≤ n then (a (n - d) : ℚ) else 0 := by
     rw [coeff_mul_X_pow']
     split <;> simp [A]
-  have ax : coeff n (A * X) = if 1 ≤ n then (a (n - 1) : ℚ) else 0 := by simpa using shift 1
-  simp only [map_add, map_sub, c100, c110, mulC, ax, shift, coeff_X_pow, coeff_one, A, coeff_mk]
+  simp only [map_add, map_sub, c100, c110, mulC, shift, coeff_X_pow, coeff_one, A, coeff_mk]
   by_cases h : 4 ≤ n
   · simp [show n ≠ 0 by omega, show n ≠ 2 by omega, show n ≠ 3 by omega,
       show 1 ≤ n by omega, show 2 ≤ n by omega, show 3 ≤ n by omega]
     linarith [recurrence n h]
-  · have h0 : a 0 = 1 := by decide
-    have h1 : a 1 = 1 := by decide
-    have h2 : a 2 = 1 := by decide
-    have h3 : a 3 = 111 := by decide
-    interval_cases n <;> norm_num [h0,h1,h2,h3]
+  · interval_cases n <;> norm_num [show a 0 = 1 by decide, show a 1 = 1 by decide,
+      show a 2 = 1 by decide, show a 3 = 111 by decide]
 
 end OMA.A283351
 

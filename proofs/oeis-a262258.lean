@@ -5,43 +5,13 @@ open PowerSeries
 namespace OMA.S_oeis_a262258
 
 lemma ev (k : ℕ) : a (2*k+4) = 2^k * (k+4) := by
-  unfold a
-  have h1 : 2*k+4 ≠ 1 := by omega
-  have h2 : 2*k+4 ≠ 2 := by omega
-  simp only [h1,h2,if_false]
-  have e1 : (2*k+4-1)/2=k+1 := by omega
-  have e2 : (2*k+4)/2=k+2 := by omega
-  have e3 : (2*k+4-3)/2=k := by omega
-  rw [e1,e2,e3,pow_succ]
-  push_cast
-  ring
+  simp [a, show ∀ k j, (2*k+j)/2 = k+j/2 by omega, show 2*k+4 ≠ 1 by omega, show 2*k+4 ≠ 2 by omega, pow_succ]; ring
 lemma od (k : ℕ) : a (2*k+3) = 2^k * (k+2) := by
-  unfold a
-  have h1 : 2*k+3 ≠ 1 := by omega
-  have h2 : 2*k+3 ≠ 2 := by omega
-  simp only [h1,h2,if_false]
-  have e1 : (2*k+3-1)/2=k+1 := by omega
-  have e2 : (2*k+3)/2=k+1 := by omega
-  have e3 : (2*k+3-3)/2=k := by omega
-  rw [e1,e2,e3,pow_succ]
-  push_cast
-  ring
+  simp [a, show ∀ k j, (2*k+j)/2 = k+j/2 by omega, show 2*k+3 ≠ 1 by omega, show 2*k+3 ≠ 2 by omega, pow_succ]; ring
 lemma rec (k : ℕ) : a (k+7) = 4*a (k+5)-4*a (k+3) := by
-  rcases Nat.even_or_odd k with ⟨j,rfl⟩ | ⟨j,rfl⟩
-  · have e7 : j+j+7=2*(j+2)+3 := by omega
-    have e5 : j+j+5=2*(j+1)+3 := by omega
-    have e3 : j+j+3=2*j+3 := by omega
-    rw [e7,e5,e3,od,od,od]
-    simp only [pow_add, pow_one]
-    push_cast
-    ring
-  · have e7 : 2*j+1+7=2*(j+2)+4 := by omega
-    have e5 : 2*j+1+5=2*(j+1)+4 := by omega
-    have e3 : 2*j+1+3=2*j+4 := by omega
-    rw [e7,e5,e3,ev,ev,ev]
-    simp only [pow_add, pow_one]
-    push_cast
-    ring
+  obtain ⟨j, rfl | rfl⟩ : ∃ j, k = 2*j ∨ k = 2*j+1 := ⟨k/2, by omega⟩
+  · rw [show 2*j+7 = 2*(j+2)+3 by ring, show 2*j+5 = 2*(j+1)+3 by ring, od, od, od]; push_cast; ring
+  · rw [show 2*j+1+7 = 2*(j+2)+4 by ring, show 2*j+1+5 = 2*(j+1)+4 by ring, show 2*j+1+3 = 2*j+4 by ring, ev, ev, ev]; push_cast; ring
 lemma evR (k : ℕ) : ((a (2*k+4) : ℚ) : ℝ) =
     (2 : ℝ)^(((2*k+4 : ℕ) : ℝ)/2-3)*(((2*k+4 : ℕ) : ℝ)+4) := by
   rw [ev]
@@ -72,19 +42,6 @@ lemma gf : F * (1 - 2 * X ^ 2) ^ 2 = X * (1+2*X-2*X^2-4*X^3+2*X^4+2*X^5) := by
   rcases n with _ | _ | _ | _ | _ | _ | _ | n
   all_goals try (solve | norm_num [a])
   have h := rec n
-  simp only [show n+1+1+1+1+1+1+1-2=n+5 by omega,
-    show n+1+1+1+1+1+1+1-4=n+3 by omega,
-    show ¬ (n+1+1+1+1+1+1+1<2) by omega,
-    show ¬ (n+1+1+1+1+1+1+1<4) by omega]
-  simp only [show n+1+1+1+1+1+1+1 ≠ 0 by omega,
-    show n+5 ≠ 0 by omega, show n+3 ≠ 0 by omega, if_false,
-    show n+1+1+1+1+1+1+1 ≠ 1 by omega,
-    show n+1+1+1+1+1+1+1 ≠ 2 by omega,
-    show n+1+1+1+1+1+1+1 ≠ 3 by omega,
-    show n+1+1+1+1+1+1+1 ≠ 4 by omega,
-    show n+1+1+1+1+1+1+1 ≠ 5 by omega,
-    show n+1+1+1+1+1+1+1 ≠ 6 by omega]
-  simp only [PowerSeries.coeff_C]
   simp
   linarith
 theorem allParts :
@@ -95,19 +52,13 @@ theorem allParts :
       X * (1 + 2 * X - 2 * X ^ 2 - 4 * X ^ 3 + 2 * X ^ 4 + 2 * X ^ 5) := by
   refine ⟨?_, ?_, ?_, gf⟩
   · intro n hn ⟨j,hj⟩
-    have h : ∃ k, n = 2*k+4 := by
-      use j-2
-      omega
-    obtain ⟨k,rfl⟩ := h
+    obtain ⟨k,rfl⟩ : ∃ k, n = 2*k+4 := ⟨j-2, by omega⟩
     exact evR k
   · intro n hn ⟨j,hj⟩
-    have h : ∃ k, n = 2*k+3 := by
-      use j-1
-      omega
-    obtain ⟨k,rfl⟩ := h
+    obtain ⟨k,rfl⟩ : ∃ k, n = 2*k+3 := ⟨j-1, by omega⟩
     exact odR k
   · intro n hn
-    obtain ⟨k,rfl⟩ : ∃ k, n=k+7 := by use n-7; omega
+    obtain ⟨k,rfl⟩ : ∃ k, n=k+7 := ⟨n-7, by omega⟩
     simpa using rec k
 end OMA.S_oeis_a262258
 

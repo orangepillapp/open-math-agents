@@ -1,145 +1,100 @@
 import OMAReductions.R_Erdos142_erdos_142_variants_lower_R3_H2_R1_H2_R1_H1_R1_H2_R1_H1_R1_H2_R1_H2_R1_H2_R1_H2_R1_H2_R1
 import Mathlib
 
-/-! Dense and low-mean cases for a scored positive-rank interval patch. The prime-block argument and underlying progression mathematics are due to OpenAI. Thomas Fredrickson with Codex supplied the port and registry specialization. -/
-open Real MvPolynomial Set
-open scoped NNReal BigOperators
-namespace R1DomainWeighted
-open MvPolynomial
-open scoped Pointwise BigOperators
-variable {σ R : Type*} [CommRing R]
-noncomputable def weightedSupportLE (w : σ → ℕ) (d : ℕ) : Submodule R (MvPolynomial σ R) :=
-  MvPolynomial.restrictSupport R {α | Finsupp.weight w α ≤ d}
+open Finset
 
-theorem weightedSupportLE_monomial (w : σ → ℕ) (α : σ →₀ ℕ) (r : R) :
-    monomial α r ∈ weightedSupportLE w (Finsupp.weight w α) := by
-  apply (monomial_mem_restrictSupport R).mpr
-  left
-  change Finsupp.weight w α ≤ Finsupp.weight w α
-  exact le_rfl
-
-theorem weightedSupportLE_mul {w : σ → ℕ} {d e : ℕ} {p q : MvPolynomial σ R}
-    (hp : p ∈ weightedSupportLE w d) (hq : q ∈ weightedSupportLE w e) :
-    p * q ∈ weightedSupportLE w (d + e) := by
-  classical
-  intro α hα
-  obtain ⟨β, hβ, γ, hγ, rfl⟩ := Finset.mem_add.mp (MvPolynomial.support_mul p q hα)
-  exact (map_add (Finsupp.weight w) β γ).trans_le (Nat.add_le_add (hp hβ) (hq hγ))
-
-end R1DomainWeighted
-
-namespace R1DomainWeighted
+namespace A
 
 open MvPolynomial
-open scoped BigOperators
 
-variable {σ τ R : Type*} [CommRing R]
+variable {σ : Type*} (wt : σ → ℕ)
 
-theorem weightedSupportLE_mono {w : σ → ℕ} {d e : ℕ} {p : MvPolynomial σ R}
-    (hde : d ≤ e) (hp : p ∈ weightedSupportLE w d) : p ∈ weightedSupportLE w e :=
-  fun _ h => (hp h).trans hde
+theorem za (n : ℕ) (p : MvPolynomial σ ℝ) :
+    p ∈ restrictSupport ℝ {d | Finsupp.weight wt d ≤ n} ↔
+      ∀ d ∈ p.support, Finsupp.weight wt d ≤ n := by
+  rw [mem_restrictSupport_iff]
+  exact ⟨fun h d hd => h hd, fun h d hd => h d hd⟩
 
-theorem weightedSupportLE_C (w : σ → ℕ) (d : ℕ) (r : R) :
-    C r ∈ weightedSupportLE w d := by
-  exact (monomial_mem_restrictSupport R).mpr (Or.inl (by simp))
+variable [DecidableEq σ]
 
-theorem weightedSupportLE_X (w : σ → ℕ) (i : σ) :
-    (X i : MvPolynomial σ R) ∈ weightedSupportLE w (w i) := by
-  simpa only [X, Finsupp.weight_single, one_smul] using
-    weightedSupportLE_monomial w (Finsupp.single i 1) (1 : R)
+theorem zb {a b : ℕ} (h : a ≤ b) {p : MvPolynomial σ ℝ}
+    (hp : p ∈ restrictSupport ℝ {d | Finsupp.weight wt d ≤ a}) :
+    p ∈ restrictSupport ℝ {d | Finsupp.weight wt d ≤ b} := by
+  rw [za] at hp ⊢
+  exact fun d hd => (hp d hd).trans h
 
-theorem weightedSupportLE_pow {w : σ → ℕ} {d : ℕ} {p : MvPolynomial σ R}
-    (hp : p ∈ weightedSupportLE w d) (n : ℕ) :
-    p ^ n ∈ weightedSupportLE w (n * d) := by
-  induction n with
-  | zero => simpa using weightedSupportLE_C w 0 (1 : R)
-  | succ n ih =>
-    simpa only [pow_succ, Nat.succ_mul] using weightedSupportLE_mul ih hp
+theorem zd {a b : ℕ} {p q : MvPolynomial σ ℝ}
+    (hp : p ∈ restrictSupport ℝ {d | Finsupp.weight wt d ≤ a})
+    (hq : q ∈ restrictSupport ℝ {d | Finsupp.weight wt d ≤ b}) :
+    p * q ∈ restrictSupport ℝ {d | Finsupp.weight wt d ≤ a + b} := by
+  rw [za] at hp hq ⊢
+  intro d hd
+  obtain ⟨d1, h1, d2, h2, rfl⟩ := mem_add.1 (MvPolynomial.support_mul p q hd)
+  rw [map_add]
+  exact add_le_add (hp d1 h1) (hq d2 h2)
 
-theorem weightedSupportLE_prod {ι : Type*} (s : Finset ι) (w : σ → ℕ)
-    (f : ι → MvPolynomial σ R) (d : ι → ℕ)
-    (hf : ∀ i ∈ s, f i ∈ weightedSupportLE w (d i)) :
-    (∏ i ∈ s, f i) ∈ weightedSupportLE w (∑ i ∈ s, d i) := by
-  classical
+theorem zf (c : ℝ) : (C c : MvPolynomial σ ℝ) ∈ restrictSupport ℝ {d | Finsupp.weight wt d ≤ 0} := by
+  rw [za]
+  intro d hd
+  simp only [MvPolynomial.mem_support_iff, coeff_C] at hd
+  have : d = 0 := by
+    by_contra h
+    exact hd (if_neg (Ne.symm h))
+  simp [this]
+
+theorem zg (v : σ) : (X v : MvPolynomial σ ℝ) ∈ restrictSupport ℝ {d | Finsupp.weight wt d ≤ wt v} := by
+  rw [za]
+  intro d hd
+  rw [MvPolynomial.support_X] at hd
+  simp at hd
+  simp [hd, Finsupp.weight_apply]
+
+theorem ze {a : ℕ} {p : MvPolynomial σ ℝ}
+    (hp : p ∈ restrictSupport ℝ {d | Finsupp.weight wt d ≤ a}) (e : ℕ) :
+    p ^ e ∈ restrictSupport ℝ {d | Finsupp.weight wt d ≤ e * a} := by
+  induction e with
+  | zero => simpa using zf wt 1
+  | succ e ih =>
+    rw [pow_succ, Nat.succ_mul]
+    exact zd wt ih hp
+
+theorem zc (f : σ → MvPolynomial σ ℝ)
+    (hf : ∀ v, f v ∈ restrictSupport ℝ {d | Finsupp.weight wt d ≤ wt v}) (n : ℕ)
+    (p : MvPolynomial σ ℝ) (hp : p ∈ restrictSupport ℝ {d | Finsupp.weight wt d ≤ n}) :
+    bind₁ f p ∈ restrictSupport ℝ {d | Finsupp.weight wt d ≤ n} := by
+  show aeval f p ∈ _
+  rw [aeval_def, eval₂_eq]
+  refine Submodule.sum_mem _ fun d hd => ?_
+  have hd' := (za wt n p).1 hp d hd
+  rw [MvPolynomial.algebraMap_eq, C_mul']
+  refine Submodule.smul_mem _ _ (zb wt hd' ?_)
+  rw [Finsupp.weight_apply, Finsupp.sum]
+  generalize d.support = s
   induction s using Finset.induction_on with
-  | empty => simpa using weightedSupportLE_C w 0 (1 : R)
-  | @insert i s hi ih =>
-    rw [Finset.prod_insert hi, Finset.sum_insert hi]
-    exact weightedSupportLE_mul (hf i (Finset.mem_insert_self _ _))
-      (ih (fun j hj => hf j (Finset.mem_insert_of_mem hj)))
+  | empty => simpa using zf wt 1
+  | insert v s hv ih =>
+    rw [prod_insert hv, sum_insert hv]
+    exact zd wt (by simpa using ze wt (hf v) (d v)) ih
 
-theorem weightedSupportLE_aeval_monomial (w : σ → ℕ) (v : τ → ℕ)
-    (f : σ → MvPolynomial τ R) (hf : ∀ i, f i ∈ weightedSupportLE v (w i))
-    (α : σ →₀ ℕ) (r : R) :
-    aeval (R := R) f (monomial α r) ∈ weightedSupportLE v (Finsupp.weight w α) := by
-  classical
-  rw [aeval_monomial]
-  have hprod := weightedSupportLE_prod α.support v (fun i => f i ^ α i)
-    (fun i => α i * w i) (fun i _ => weightedSupportLE_pow (hf i) (α i))
-  have hweight : (∑ i ∈ α.support, α i * w i) = Finsupp.weight w α := by
-    simp only [Finsupp.weight_apply, Finsupp.sum, nsmul_eq_mul, Nat.cast_id]
-  rw [hweight] at hprod
-  simpa only [zero_add, MvPolynomial.algebraMap_eq, Finsupp.prod] using
-    weightedSupportLE_mul (weightedSupportLE_C v 0 r) hprod
+end A
 
-theorem weightedSupportLE_aeval (w : σ → ℕ) (v : τ → ℕ)
-    (f : σ → MvPolynomial τ R) (hf : ∀ i, f i ∈ weightedSupportLE v (w i))
-    {p : MvPolynomial σ R} {d : ℕ} (hp : p ∈ weightedSupportLE w d) :
-    aeval (R := R) f p ∈ weightedSupportLE v d := by
-  classical
-  rw [← p.support_sum_monomial_coeff, map_sum]
-  apply (weightedSupportLE v d).sum_mem
-  intro α hα
-  exact weightedSupportLE_mono (hp hα) (weightedSupportLE_aeval_monomial w v f hf α _)
-end R1DomainWeighted
-
-open R1DomainWeighted
-namespace R1Translate
-
-def Patch (k d : ℕ) (U : ℝ) (g : ℕ → ℝ) : Prop :=
-∃ (w : Fin d → ℕ) (P : (i : Fin d) → MvPolynomial (Unit ⊕ Fin i.val) ℝ)
-      (φ : (Fin d → ℝ) → ℝ) (L : ℝ≥0), Monotone w ∧ (∀ i, 1 ≤ w i ∧ w i ≤ k-2) ∧
-      (∀ i, P i ∈ restrictSupport ℝ {m | Finsupp.weight
-        (Sum.elim (fun _ => 1) (fun j : Fin i.val => w (j.castLE i.isLt.le))) m ≤ w i}) ∧
-      (∀ x, 0 ≤ φ x ∧ φ x ≤ 1) ∧ (∀ x, φ x ≠ 0 → ∀ i, |x i| ≤ 1/4) ∧
-      LipschitzWith L φ ∧ (L : ℝ)+1 ≤ exp U ∧ ∀ t, g t = ∑' z : Fin d → ℤ,
-        φ (fun i => (z i : ℝ) - aeval
-          (Sum.elim (fun _ => (t : ℝ)) (fun j : Fin i.val => (z (j.castLE i.isLt.le) : ℝ))) (P i))
-
-theorem offset {k d : ℕ} {U : ℝ} {g : ℕ → ℝ} (h : Patch k d U g) (b : ℕ) :
-    Patch k d U (fun i => g (b+i)) := by
-  classical
-  obtain ⟨w,P,φ,L,hm,hw,hP,hφ,hz,hL,hU,hg⟩ := h
-  let W (i : Fin d) := Sum.elim (fun _ : Unit => 1) (fun t : Fin i.val => w (t.castLE i.isLt.le))
-  let S (i : Fin d) : Unit ⊕ Fin i.val → MvPolynomial (Unit ⊕ Fin i.val) ℝ :=
-    Sum.elim (fun j => C (b:ℝ) + X (Sum.inl j)) (fun t => X (Sum.inr t))
-  let Q (i : Fin d) := aeval (S i) (P i)
-  have hS (i : Fin d) (u : Unit ⊕ Fin i.val) :
-      S i u ∈ weightedSupportLE (W i) (W i u) := by
-    cases u with
-    | inl j => exact (weightedSupportLE _ _).add_mem (weightedSupportLE_C _ _ _) (weightedSupportLE_X _ _)
-    | inr j => exact weightedSupportLE_X _ _
-  refine ⟨w,Q,φ,L,hm,hw,(fun i => weightedSupportLE_aeval (W i) (W i) (S i) (hS i) (hP i)),hφ,hz,hL,hU,?_⟩
-  intro t
-  change g (b+t) = _
-  rw [hg]
-  congr 1
-  funext z
-  congr 1
-  funext i
-  congr 1
-  dsimp only [Q]
-  rw [MvPolynomial.comp_aeval_apply]
-  apply congrArg (fun h => aeval h (P i))
-  funext u
-  cases u <;> simp [S,Nat.cast_add]
-
-theorem cost_mono {k d : ℕ} {U V : ℝ} {g : ℕ → ℝ} (h : Patch k d U g) (hUV : U ≤ V) : Patch k d V g := by
-  obtain ⟨w,P,φ,L,hm,hw,hP,hφ,hz,hL,hU,hg⟩ := h
-  exact ⟨w,P,φ,L,hm,hw,hP,hφ,hz,hL,hU.trans (exp_le_exp.mpr hUV),hg⟩
-
-end R1Translate
-
+open MvPolynomial A in
 theorem OMA.solution : OMA.R_Erdos142_erdos_142_variants_lower_R3_H2_R1_H2_R1_H1_R1_H2_R1_H1_R1_H2_R1_H2_R1_H2_R1_H2_R1_H2_R1.H1 := by
-  intro k hk patch r U V g hUV hg m
-  exact R1Translate.cost_mono (R1Translate.offset (k:=k) hg m) hUV
+  intro k hk patch r U V g hUV hp m
+  obtain ⟨w, P, φ, L, hw, hw2, hP, hφ1, hφ2, zh, hL, hg⟩ := hp
+  refine ⟨w, fun i => bind₁ (Sum.elim (fun _ => X (Sum.inl ()) + C (m : ℝ)) (fun j => X (Sum.inr j)))
+    (P i), φ, L, hw, hw2, fun i => ?_, hφ1, hφ2, zh, hL.trans (Real.exp_le_exp.2 hUV),
+    fun t => ?_⟩
+  · refine zc _ _ ?_ _ _ (hP i)
+    rintro (u | j)
+    · exact Submodule.add_mem _ (zg _ _) (zb _ (by simp) (zf _ _))
+    · exact zg _ _
+  · show g (m + t) = _
+    rw [hg]
+    refine tsum_congr fun z => congrArg φ (funext fun i => ?_)
+    rw [aeval_bind₁]
+    congr 3
+    funext v
+    rcases v with u | j
+    · simp [add_comm]
+    · simp

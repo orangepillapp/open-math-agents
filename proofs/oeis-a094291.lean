@@ -26,8 +26,7 @@ lemma value_eq_W (n j k : ℕ) (h : j + k ≤ n) :
   have hk : k ≤ n := by omega
   simp only [value, W, Nat.sub_sub_self hk]
 
-lemma W_symm (n j k : ℕ) : W n j k = W n k j := by
-  exact mul_comm _ _
+lemma W_symm (n j k : ℕ) : W n j k = W n k j := mul_comm _ _
 
 lemma W_le_a (n j k : ℕ) (h : j + k ≤ n) : W n j k ≤ a n := by
   rw [← value_eq_W n j k h]
@@ -39,8 +38,7 @@ lemma W_le_a (n j k : ℕ) (h : j + k ≤ n) : W n j k ≤ a n := by
 -- The binomial recurrences give the balancing ratio without division.
 lemma choose_step (n k : ℕ) :
     (k + 1) * (n + 1).choose (k + 1) = (n + 1) * n.choose k := by
-  rw [mul_comm]
-  exact (Nat.add_one_mul_choose_eq n k).symm
+  linarith [Nat.add_one_mul_choose_eq n k]
 
 lemma balance_identity (n j k : ℕ) (hk : 1 ≤ k) (h : j + k ≤ n) :
     (j + 1) * (n - j) * W n (j + 1) (k - 1) =
@@ -53,14 +51,7 @@ lemma balance_identity (n j k : ℕ) (hk : 1 ≤ k) (h : j + k ≤ n) :
   simp only [hn₂, hk₁] at h₂
   unfold W
   rw [hn₁]
-  calc
-    (j + 1) * (n - j) *
-        ((n - k + 1).choose (j + 1) * (n - (j + 1)).choose (k - 1)) =
-        ((j + 1) * (n - k + 1).choose (j + 1)) *
-          ((n - j) * (n - (j + 1)).choose (k - 1)) := by ring
-    _ = ((n - k + 1) * (n - k).choose j) *
-          (k * (n - j).choose k) := by rw [h₁, ← h₂]
-    _ = k * (n - k + 1) * ((n - k).choose j * (n - j).choose k) := by ring
+  linarith [congrArg₂ (· * ·) h₁ h₂.symm]
 
 lemma balance_step (n j k : ℕ) (hgap : j + 2 ≤ k) (h : j + k ≤ n) :
     W n j k ≤ W n (j + 1) (k - 1) := by
@@ -73,11 +64,9 @@ lemma balance_step (n j k : ℕ) (hgap : j + 2 ≤ k) (h : j + k ≤ n) :
     rw [hjsub, hksub]
     nlinarith
   have hpos : 0 < (j + 1) * (n - j) := Nat.mul_pos (by omega) (by omega)
-  apply Nat.le_of_mul_le_mul_left _ hpos
-  calc
-    (j + 1) * (n - j) * W n j k ≤ k * (n - k + 1) * W n j k :=
-      Nat.mul_le_mul_right _ hfactor
-    _ = (j + 1) * (n - j) * W n (j + 1) (k - 1) := hid.symm
+  refine Nat.le_of_mul_le_mul_left ?_ hpos
+  rw [hid]
+  exact Nat.mul_le_mul_right _ hfactor
 
 -- Each move decreases the larger coordinate, so strong induction terminates.
 lemma balanced_above (n j k : ℕ) (horder : j ≤ k) (h : j + k ≤ n) :

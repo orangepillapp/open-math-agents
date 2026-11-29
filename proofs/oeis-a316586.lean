@@ -10,7 +10,7 @@ namespace OMA.P_oeis_a316586
 open OMA.S_oeis_a316586
 open scoped Classical
 
-private lemma char_p_one_add_pow {p : ℕ} [Fact p.Prime]
+lemma char_p_one_add_pow {p : ℕ} [Fact p.Prime]
     (N : Matrix (Fin 2) (Fin 2) (ZMod p)) :
     (1 + N) ^ p = 1 + N ^ p := by
   have hp : p.Prime := Fact.out
@@ -38,17 +38,17 @@ private lemma char_p_one_add_pow {p : ℕ} [Fact p.Prime]
     rw [hmid, add_zero]
   rw [hsplit, add_comm]
 
-private lemma mat2_cayley_hamilton {R : Type*} [CommRing R] (N : Matrix (Fin 2) (Fin 2) R) :
+lemma mat2_cayley_hamilton {R : Type*} [CommRing R] (N : Matrix (Fin 2) (Fin 2) R) :
     N ^ 2 = (N 0 0 + N 1 1) • N - (N 0 0 * N 1 1 - N 0 1 * N 1 0) • (1 : Matrix (Fin 2) (Fin 2) R) := by
   ext i j
   fin_cases i <;> fin_cases j <;>
     simp [sq, Matrix.mul_apply, Fin.sum_univ_two] <;> ring
 
-private lemma mat2_det_eq {R : Type*} [CommRing R] (N : Matrix (Fin 2) (Fin 2) R) :
+lemma mat2_det_eq {R : Type*} [CommRing R] (N : Matrix (Fin 2) (Fin 2) R) :
     N.det = N 0 0 * N 1 1 - N 0 1 * N 1 0 := by
   simp [Matrix.det_fin_two]
 
-private lemma nilpotent_iff_sq_zero {p : ℕ} [Fact p.Prime]
+lemma nilpotent_iff_sq_zero {p : ℕ} [Fact p.Prime]
     (N : Matrix (Fin 2) (Fin 2) (ZMod p)) :
     N ^ p = 0 ↔ N ^ 2 = 0 := by
   have hp : p.Prime := Fact.out
@@ -72,22 +72,16 @@ private lemma nilpotent_iff_sq_zero {p : ℕ} [Fact p.Prime]
         · rw [pow_succ, ih hkpos, smul_mul_assoc, ← sq, hN2, smul_smul, ← pow_succ,
             show k - 1 + 1 = k by omega]
           simp
-    have h0 : t ^ (p - 1) • N = 0 := by
-      rw [← hNk p (by omega), hNp]
+    have h0 : t ^ (p - 1) • N = 0 := by grind
     by_cases ht : t = 0
     · rw [hN2, ht, zero_smul]
-    · have htp : t ^ (p - 1) ≠ 0 := pow_ne_zero _ ht
-      have hN0 : N = 0 := by
-        have := congr_arg ((t ^ (p - 1))⁻¹ • ·) h0
-        simp [smul_smul, inv_mul_cancel₀ htp] at this
-        exact this
-      rw [hN0, zero_pow (by norm_num)]
+    · aesop
   · intro hN2
     calc N ^ p = N ^ (2 + (p - 2)) := by congr 1; omega
       _ = N ^ 2 * N ^ (p - 2) := pow_add N 2 (p - 2)
       _ = 0 := by rw [hN2, zero_mul]
 
-private lemma sq_zero_iff_entries {p : ℕ} [Fact p.Prime]
+lemma sq_zero_iff_entries {p : ℕ} [Fact p.Prime]
     (N : Matrix (Fin 2) (Fin 2) (ZMod p)) :
     N ^ 2 = 0 ↔ N 1 1 = -N 0 0 ∧ N 0 0 ^ 2 + N 0 1 * N 1 0 = 0 := by
   constructor
@@ -100,13 +94,7 @@ private lemma sq_zero_iff_entries {p : ℕ} [Fact p.Prime]
       have hch := mat2_cayley_hamilton N
       rw [hN2, hdet, zero_smul, sub_zero] at hch
       exact hch.symm
-    have htr : N 0 0 + N 1 1 = 0 := by
-      by_cases hN0 : N = 0
-      · simp [hN0]
-      · by_contra ht
-        have := congr_arg ((N 0 0 + N 1 1)⁻¹ • ·) htN
-        simp [smul_smul, inv_mul_cancel₀ ht] at this
-        exact hN0 this
+    have htr : N 0 0 + N 1 1 = 0 := by aesop
     have hd : N 1 1 = -N 0 0 := eq_neg_of_add_eq_zero_right htr
     refine ⟨hd, ?_⟩
     rw [hd] at hdet
@@ -120,14 +108,14 @@ private lemma sq_zero_iff_entries {p : ℕ} [Fact p.Prime]
     · ring
     · linear_combination hq
 
-private lemma det_one_add_of_sq_zero {p : ℕ} [Fact p.Prime]
+lemma det_one_add_of_sq_zero {p : ℕ} [Fact p.Prime]
     (N : Matrix (Fin 2) (Fin 2) (ZMod p)) (hN2 : N ^ 2 = 0) :
     (1 + N).det = 1 := by
   obtain ⟨hd, hq⟩ := (sq_zero_iff_entries N).mp hN2
   simp [Matrix.det_fin_two, hd]
   linear_combination -hq
 
-private lemma prove_a316586 (p : ℕ) (hp : p.Prime) :
+lemma prove_a316586 (p : ℕ) (hp : p.Prime) :
     Nat.card {x : Matrix.SpecialLinearGroup (Fin 2) (ZMod p) // x ^ p = 1} = p ^ 2 := by
   have : Fact p.Prime := ⟨hp⟩
   let toN : {x : Matrix.SpecialLinearGroup (Fin 2) (ZMod p) // x ^ p = 1} →
@@ -137,8 +125,7 @@ private lemma prove_a316586 (p : ℕ) (hp : p.Prime) :
     rw [← nilpotent_iff_sq_zero]
     have hxp : (x : Matrix (Fin 2) (Fin 2) (ZMod p)) ^ p = 1 := by
       exact_mod_cast congr_arg Subtype.val hx
-    have h1 : (1 + toN ⟨x, hx⟩) ^ p = 1 := by
-      dsimp [toN]; rwa [add_sub_cancel]
+    have h1 : (1 + toN ⟨x, hx⟩) ^ p = 1 := by aesop
     rw [char_p_one_add_pow] at h1
     exact add_left_cancel (h1.trans (add_zero 1).symm)
   let mkX : ∀ N : Matrix (Fin 2) (Fin 2) (ZMod p), N ^ 2 = 0 →

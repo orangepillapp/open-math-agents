@@ -191,18 +191,6 @@ theorem disjoint (i j : ℕ) : A i ≠ B j := by
     have h' := (A_next_spec (i - 2)).2 j hj
     simpa only [← hi] using h'
 
-theorem B_strictMono : StrictMono B := by
-  intro i j hij
-  have h0 := A_strictMono hij
-  have h1 := A_strictMono (show i + 1 < j + 1 by omega)
-  unfold B
-  omega
-
-theorem B_pos (i : ℕ) : 0 < B i := by
-  have h := A_pos i
-  unfold B
-  omega
-
 theorem complement (x : ℕ) (hx : 0 < x) :
     (∃ i : ℕ, A i = x) ∨ (∃ i : ℕ, B i = x) := by
   classical
@@ -384,25 +372,6 @@ theorem index_lower (a : ℕ → ℕ) (hmono : StrictMono a) (ha0 : a 0=1) (i : 
     have h : a i < a (i+1) := hmono (by omega)
     simpa only [Nat.succ_eq_add_one] using (show i+1+1 ≤ a (i+1) by omega)
 
-theorem later_negative (a : ℕ → ℕ) (hmono : StrictMono a) (ha0 : a 0=1)
-    (hrank : ∀ i x, excluded a i < x → x < excluded a (i+1) → a (x-i-2)=x)
-    {i : ℕ} (hs : state a i) :
-    ∃ j : ℕ, i < j ∧ 3*(a j : ℤ)-4*(j+1)=-(3*(a i : ℤ)-4*(i+1))-4 := by
-  have hia := index_lower a hmono ha0 i
-  obtain ⟨h1,h2⟩ := hs
-  have eb0 : excluded a i=3*a i+2 := by simp only [excluded,h1]; omega
-  have eb1 : excluded a (i+1)=3*a i+7 := by
-    simp only [excluded,show i+1+1=i+2 by omega,h1,h2]; omega
-  have h := hrank i (3*a i+4) (by omega) (by omega)
-  have he : 3*a i+4-i-2=3*a i+2-i := by omega
-  rw [he] at h
-  refine ⟨3*a i+2-i,by omega,?_⟩
-  rw [h]
-  have hj : 3*a i+2-i+i=3*a i+2 := by omega
-  have hj' := congrArg (fun x : ℕ => (x : ℤ)) hj
-  push_cast at hj' ⊢
-  omega
-
 theorem growth_witness (a : ℕ → ℕ) (hmono : StrictMono a) (ha0 : a 0=1)
     (hrank : ∀ i x, excluded a i < x → x < excluded a (i+1) → a (x-i-2)=x)
     (ha2 : a 2=3) (ha3 : a 3=4) (ha4 : a 4=6) (m : ℕ) :
@@ -475,60 +444,6 @@ end
 section
 namespace A325597Zeros
 
-/-- An integer sequence whose downward steps have size at most one must cross
-zero between a nonnegative value and a later negative value. -/
-theorem zero_after (d : ℕ → ℤ)
-    (hstep : ∀ k, d k - 1 ≤ d (k + 1)) {i : ℕ}
-    (hi : 0 ≤ d i) (hneg : ∃ j, i ≤ j ∧ d j < 0) :
-    ∃ k, i ≤ k ∧ d k = 0 := by
-  classical
-  let j := Nat.find hneg
-  have hj : i ≤ j ∧ d j < 0 := Nat.find_spec hneg
-  have hij : i < j := by
-    by_contra h
-    have he : j = i := by omega
-    rw [he] at hj
-    omega
-  have hip : i ≤ j - 1 := by omega
-  have hmin : ¬ (i ≤ j - 1 ∧ d (j - 1) < 0) :=
-    Nat.find_min hneg (show j - 1 < j by omega)
-  have hd : 0 ≤ d (j - 1) := by omega
-  have hs : d (j - 1) - 1 ≤ d j := by
-    simpa only [Nat.sub_add_cancel (show 1 ≤ j by omega)] using hstep (j - 1)
-  exact ⟨j - 1, hip, by omega⟩
-
-/-- Arbitrarily late nonnegative-to-negative passages force infinitely many
-zeros when every downward step has size at most one. -/
-theorem infinite_zeros (d : ℕ → ℤ)
-    (hstep : ∀ k, d k - 1 ≤ d (k + 1))
-    (hpassage : ∀ N : ℕ, ∃ i, N ≤ i ∧ 0 ≤ d i ∧ ∃ j, i ≤ j ∧ d j < 0) :
-    {n : ℕ | d n = 0}.Infinite := by
-  apply Set.infinite_of_forall_exists_gt
-  intro N
-  obtain ⟨i, hi, hd, hj⟩ := hpassage (N + 1)
-  obtain ⟨k, hk, hz⟩ := zero_after d hstep hd hj
-  exact ⟨k, hz, by omega⟩
-
-theorem infinite_zeros_of_rank (a : ℕ → ℕ)
-    (hmono : StrictMono a) (ha0 : a 0 = 1)
-    (hrank : ∀ i x, A325597Growth.excluded a i < x →
-      x < A325597Growth.excluded a (i + 1) → a (x - i - 2) = x)
-    (ha2 : a 2 = 3) (ha3 : a 3 = 4) (ha4 : a 4 = 6) :
-    {i : ℕ | 3 * (a i : ℤ) - 4 * (i + 1) = 0}.Infinite := by
-  apply infinite_zeros (fun i => 3 * (a i : ℤ) - 4 * (i + 1))
-  · intro k
-    have hm := hmono (show k < k + 1 by omega)
-    have hmz : (a k : ℤ) < (a (k + 1) : ℤ) := Int.ofNat_lt.mpr hm
-    push_cast
-    omega
-  · intro N
-    obtain ⟨i, hmi, hs, hd⟩ :=
-      A325597Growth.growth_witness a hmono ha0 hrank ha2 ha3 ha4 (N + 3)
-    obtain ⟨j, hij, hj⟩ := A325597Growth.later_negative a hmono ha0 hrank hs
-    simp only [Nat.cast_add, Nat.cast_ofNat] at hd
-    refine ⟨i, by omega, by omega, j, by omega, ?_⟩
-    omega
-
 end A325597Zeros
 end
 
@@ -536,16 +451,6 @@ end
 section
 namespace A325597Complete
 open A325597 OMA.S_oeis_a325597
-
-/-- The second conjecture is true, despite the first conjecture being false. -/
-theorem canonical_infinite_zeros : {n : ℕ | 1 ≤ n ∧ d n = 0}.Infinite := by
-  have hz := A325597Zeros.infinite_zeros_of_rank A A_strictMono A_zero
-    A325597Final.growth_rank A_two A_three A_four
-  apply Set.infinite_of_forall_exists_gt
-  intro N
-  obtain ⟨i, hi, hNi⟩ := hz.exists_gt N
-  refine ⟨i + 1, ⟨by omega, ?_⟩, by omega⟩
-  simpa only [Set.mem_ofPred_eq, d, A, Nat.cast_add, Nat.cast_one] using hi
 
 theorem disproof : ¬ ((∃ C : ℤ, ∀ n : ℕ, 1 ≤ n → |d n| ≤ C) ∧
     {n : ℕ | 1 ≤ n ∧ d n = 0}.Infinite) := A325597Final.disproof

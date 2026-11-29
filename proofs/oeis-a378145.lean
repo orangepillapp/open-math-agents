@@ -68,63 +68,54 @@ theorem l_sumid (a : ℕ → ℤ) (ha0 : a 0 = 1) (ha2 : ∀ N : ℕ, a N + a (N
     push_cast
     linear_combination c (N + 1) * ha2 N
 
-theorem l_Vz (V : PowerSeries ℤ → ℕ → ℕ → ℕ → ℤ)
+section VW
+
+variable (V W : PowerSeries ℤ → ℕ → ℕ → ℕ → ℤ)
     (hV : ∀ g m n k, V g m n k = PowerSeries.coeff n (g * (PowerSeries.X * Cx) ^ k * Cx ^ m))
-    (g : PowerSeries ℤ) (m n k : ℕ) (hnk : n < k) : V g m n k = 0 := by
+    (hW : ∀ g m n k,
+      W g m n k = ∑ i ∈ Finset.range (n - k + 1), ((i + m).choose i : ℤ) * V g 0 n (i + k))
+
+include hV
+
+theorem l_Vz (g : PowerSeries ℤ) (m n k : ℕ) (hnk : n < k) : V g m n k = 0 := by
   rw [hV, show g * (PowerSeries.X * Cx) ^ k * Cx ^ m =
       PowerSeries.X ^ k * (g * Cx ^ k * Cx ^ m) by ring,
     PowerSeries.coeff_X_pow_mul', if_neg (show ¬ (k ≤ n) by omega)]
 
-theorem l_Vrec (V : PowerSeries ℤ → ℕ → ℕ → ℕ → ℤ)
-    (hV : ∀ g m n k, V g m n k = PowerSeries.coeff n (g * (PowerSeries.X * Cx) ^ k * Cx ^ m))
-    (g : PowerSeries ℤ) (m n k : ℕ) : V g (m + 1) n k = V g m n k + V g (m + 1) n (k + 1) := by
+theorem l_Vrec (g : PowerSeries ℤ) (m n k : ℕ) : V g (m + 1) n k = V g m n k + V g (m + 1) n (k + 1) := by
   have e : g * (PowerSeries.X * Cx) ^ k * Cx ^ (m + 1) =
       g * (PowerSeries.X * Cx) ^ k * Cx ^ m +
         g * (PowerSeries.X * Cx) ^ (k + 1) * Cx ^ (m + 1) := by
     linear_combination (g * (PowerSeries.X * Cx) ^ k * Cx ^ m) * l_hC
   rw [hV, hV, hV, e, map_add]
 
-theorem l_V0T (V : PowerSeries ℤ → ℕ → ℕ → ℕ → ℤ)
-    (hV : ∀ g m n k, V g m n k = PowerSeries.coeff n (g * (PowerSeries.X * Cx) ^ k * Cx ^ m))
-    (n k : ℕ) : V (1 + PowerSeries.X * Cx) 0 n k = T n k := by
+theorem l_V0T (n k : ℕ) : V (1 + PowerSeries.X * Cx) 0 n k = T n k := by
   unfold T
   rw [hV, pow_zero, mul_one]
 
-theorem l_VT (V : PowerSeries ℤ → ℕ → ℕ → ℕ → ℤ)
-    (hV : ∀ g m n k, V g m n k = PowerSeries.coeff n (g * (PowerSeries.X * Cx) ^ k * Cx ^ m))
-    (m n k : ℕ) : V (1 + PowerSeries.X * Cx) m n k = T (n + m) (m + k) := by
+theorem l_VT (m n k : ℕ) : V (1 + PowerSeries.X * Cx) m n k = T (n + m) (m + k) := by
   unfold T
   rw [hV, show (1 + PowerSeries.X * Cx) * (PowerSeries.X * Cx) ^ (m + k) =
       PowerSeries.X ^ m * ((1 + PowerSeries.X * Cx) * (PowerSeries.X * Cx) ^ k * Cx ^ m) by ring,
     PowerSeries.coeff_X_pow_mul]
 
-theorem l_Tc (V : PowerSeries ℤ → ℕ → ℕ → ℕ → ℤ)
-    (hV : ∀ g m n k, V g m n k = PowerSeries.coeff n (g * (PowerSeries.X * Cx) ^ k * Cx ^ m))
-    (n k : ℕ) : T n k = V 1 0 n k + V 1 0 n (k + 1) := by
+theorem l_Tc (n k : ℕ) : T n k = V 1 0 n k + V 1 0 n (k + 1) := by
   have e : (1 + PowerSeries.X * Cx) * (PowerSeries.X * Cx) ^ k =
       1 * (PowerSeries.X * Cx) ^ k * Cx ^ 0 + 1 * (PowerSeries.X * Cx) ^ (k + 1) * Cx ^ 0 := by
     ring
   unfold T
   rw [e, map_add, hV, hV]
 
-theorem l_cat (V : PowerSeries ℤ → ℕ → ℕ → ℕ → ℤ)
-    (hV : ∀ g m n k, V g m n k = PowerSeries.coeff n (g * (PowerSeries.X * Cx) ^ k * Cx ^ m))
-    (n : ℕ) : V 1 2 n 0 = (catalan (n + 1) : ℤ) := by
+theorem l_cat (n : ℕ) : V 1 2 n 0 = (catalan (n + 1) : ℤ) := by
   rw [hV, pow_zero, mul_one, one_mul, ← l_h2 n, l_h1 n]
 
-theorem l_Wz (V W : PowerSeries ℤ → ℕ → ℕ → ℕ → ℤ)
-    (hV : ∀ g m n k, V g m n k = PowerSeries.coeff n (g * (PowerSeries.X * Cx) ^ k * Cx ^ m))
-    (hW : ∀ g m n k,
-      W g m n k = ∑ i ∈ Finset.range (n - k + 1), ((i + m).choose i : ℤ) * V g 0 n (i + k))
-    (g : PowerSeries ℤ) (m n : ℕ) : W g m n (n + 1) = 0 := by
+include hW
+
+theorem l_Wz (g : PowerSeries ℤ) (m n : ℕ) : W g m n (n + 1) = 0 := by
   rw [hW, show n - (n + 1) + 1 = 0 + 1 by omega, Finset.sum_range_succ, Finset.sum_range_zero,
     l_Vz V hV g 0 n (0 + (n + 1)) (by omega), mul_zero, zero_add]
 
-theorem l_Wrec (V W : PowerSeries ℤ → ℕ → ℕ → ℕ → ℤ)
-    (hV : ∀ g m n k, V g m n k = PowerSeries.coeff n (g * (PowerSeries.X * Cx) ^ k * Cx ^ m))
-    (hW : ∀ g m n k,
-      W g m n k = ∑ i ∈ Finset.range (n - k + 1), ((i + m).choose i : ℤ) * V g 0 n (i + k))
-    (g : PowerSeries ℤ) (m n k : ℕ) (hk : k ≤ n) :
+theorem l_Wrec (g : PowerSeries ℤ) (m n k : ℕ) (hk : k ≤ n) :
     W g (m + 1) n k = W g m n k + W g (m + 1) n (k + 1) := by
   rcases Nat.lt_or_ge k n with hlt | hge
   swap
@@ -149,10 +140,7 @@ theorem l_Wrec (V W : PowerSeries ℤ → ℕ → ℕ → ℕ → ℤ)
   simp only [Nat.choose_zero_right, Nat.cast_one]
   ring
 
-theorem l_Q (V W : PowerSeries ℤ → ℕ → ℕ → ℕ → ℤ)
-    (hV : ∀ g m n k, V g m n k = PowerSeries.coeff n (g * (PowerSeries.X * Cx) ^ k * Cx ^ m))
-    (hW : ∀ g m n k,
-      W g m n k = ∑ i ∈ Finset.range (n - k + 1), ((i + m).choose i : ℤ) * V g 0 n (i + k)) :
+theorem l_Q :
     ∀ m g n k, k ≤ n → V g (m + 1) n k = W g m n k := by
   intro m
   induction m with
@@ -173,6 +161,8 @@ theorem l_Q (V W : PowerSeries ℤ → ℕ → ℕ → ℕ → ℤ)
     intro i hi
     have hi' := Finset.mem_range.mp hi
     exact ih g n (i + k) (by omega)
+
+end VW
 
 end G12A378145
 

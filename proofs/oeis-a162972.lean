@@ -16,9 +16,7 @@ noncomputable def q (n : ℕ) : ℚ := (n.factorial : ℚ) * Q n
 
 theorem geom_eq : geom = 1 + X * geom := by
   ext n
-  cases n with
-  | zero => simp [geom]
-  | succ n => simp [geom, coeff_succ_X_mul]
+  cases n <;> simp [geom, coeff_succ_X_mul]
 
 theorem d_eq (n : ℕ) : d n = (-1) ^ n := by
   unfold d E expNeg
@@ -94,17 +92,13 @@ theorem rd (j : ℕ) : d (j + 1) = -d j := by
 theorem rl (j : ℕ) : l (j + 2) = ((j : ℚ) + 1) * l (j + 1) := by
   unfold l
   rw [L_succ, L_succ, Nat.factorial_succ (j + 1)]
-  have h1 : ((j : ℚ) + 1) ≠ 0 := by positivity
-  have h2 : ((j + 1 : ℕ) : ℚ) + 1 ≠ 0 := by positivity
   push_cast
   field_simp
 
 theorem sol : type_of% @main := by
   intro n hn
   obtain ⟨m, rfl⟩ : ∃ m, n = m + 7 := ⟨n - 7, by omega⟩
-  simp only [show m + 7 - 1 = m + 6 from rfl, show m + 7 - 2 = m + 5 from rfl,
-    show m + 7 - 3 = m + 4 from rfl, show m + 7 - 4 = m + 3 from rfl,
-    show m + 7 - 5 = m + 2 from rfl, show m + 7 - 6 = m + 1 from rfl, show m + 7 - 7 = m from rfl]
+  simp only [Nat.reduceSubDiff]
   have a1 := ra m; have a2 := ra (m + 1); have a3 := ra (m + 2); have a4 := ra (m + 3)
   have a5 := ra (m + 4); have a6 := ra (m + 5); have a7 := ra (m + 6)
   have p2 := rp (m + 1); have p3 := rp (m + 2); have p4 := rp (m + 3); have p5 := rp (m + 4)
