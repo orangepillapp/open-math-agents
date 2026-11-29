@@ -56,22 +56,11 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a076218.main := by
       · have e2 : 2 * b * (1 + (2 * e + 1)) + (1 + (2 * e + 1)) ^ 2 =
             4 * b + 4 * (b * e) + 4 + 8 * e + 4 * e ^ 2 := by ring
         omega
-  have sqinj : ∀ u v : ℕ, u ^ 2 = v ^ 2 → u = v := by
-    intro u v h
-    rcases lt_trichotomy u v with h1 | h1 | h1
-    · have h3 := Nat.pow_lt_pow_left h1 (show 2 ≠ 0 by norm_num)
-      omega
-    · exact h1
-    · have h3 := Nat.pow_lt_pow_left h1 (show 2 ≠ 0 by norm_num)
-      omega
+  have sqinj : ∀ u v : ℕ, u ^ 2 = v ^ 2 → u = v := fun u v h => Nat.pow_left_injective (by norm_num) h
   have oinj : ∀ u v : ℕ, 2 * u ^ 2 + 2 * u + 1 = 2 * v ^ 2 + 2 * v + 1 → u = v := by
     intro u v h
-    rcases lt_trichotomy u v with h1 | h1 | h1
-    · have h3 := Nat.pow_lt_pow_left h1 (show 2 ≠ 0 by norm_num)
-      omega
-    · exact h1
-    · have h3 := Nat.pow_lt_pow_left h1 (show 2 ≠ 0 by norm_num)
-      omega
+    by_contra hne
+    rcases lt_or_gt_of_ne hne with h1 | h1 <;> nlinarith
   intro x hx
   have key : ∀ k j : ℕ, x = k ^ 2 + 1 → x = 2 * j ^ 2 + 2 * j + 1 → IsTerm x := by
     intro k j hk hj
@@ -82,16 +71,8 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a076218.main := by
   constructor
   · intro h2
     obtain ⟨t1, t2, hne, hS⟩ := Set.ncard_eq_two.mp h2
-    have m1 : 3 ≤ t1 ∧ A055524 t1 = x := by
-      have h3 : t1 ∈ {t : ℕ | 3 ≤ t ∧ A055524 t = x} := by
-        rw [hS]
-        exact Set.mem_insert t1 {t2}
-      exact h3
-    have m2 : 3 ≤ t2 ∧ A055524 t2 = x := by
-      have h3 : t2 ∈ {t : ℕ | 3 ≤ t ∧ A055524 t = x} := by
-        rw [hS]
-        exact Set.mem_insert_of_mem t1 (Set.mem_singleton t2)
-      exact h3
+    have m1 : 3 ≤ t1 ∧ A055524 t1 = x := (Set.ext_iff.mp hS t1).mpr (by simp)
+    have m2 : 3 ≤ t2 ∧ A055524 t2 = x := (Set.ext_iff.mp hS t2).mpr (by simp)
     obtain ⟨m1a, m1b⟩ := m1
     obtain ⟨m2a, m2b⟩ := m2
     rcases Nat.even_or_odd' t1 with ⟨u1, rfl | rfl⟩

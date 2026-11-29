@@ -1,8 +1,5 @@
 import OMAReductions.R_OeisA245212_conjecture_R2_H2_R1
 
-
-
-
 /-! Uniform divisor-count height at large rank or dyadic order. -/
 
 section
@@ -59,41 +56,15 @@ structure Band where
   hi : Option ℕ
   deriving DecidableEq
 
-def Band.Contains (b : Band) (e : ℕ) := b.lo≤e ∧ ∀ h, b.hi=some h → e≤h
-
-private theorem mono_range {p e : ℕ} (hp : 1<p) {b : Band} (h : b.Contains e) :
-    Y p b.hi ≤ Y p (some e) ∧ Y p (some e) ≤ Y p (some b.lo) ∧
-    X p (some b.lo) ≤ X p (some e) ∧ X p (some e) ≤ X p b.hi := by
-  have le' : Y p b.hi ≤ Y p (some e) := by
-    cases hh : b.hi with
-    | none => exact y_nonneg hp _
-    | some t => exact y_anti hp (h.2 t hh)
-  have ge' := y_anti hp h.1
-  have pr : (1:ℚ)<p := by exact_mod_cast hp
-  exact ⟨le',ge',by unfold X; gcongr,by unfold X; gcongr⟩
-
 abbrev I := Fin 4
 abbrev Box := I → Band
 def prime (i : I) : ℕ := ![2,3,5,7] i
-theorem prime_lt (i : I) : 1 < prime i := by fin_cases i <;> decide
-
 def score (e : I → ℕ) : ℚ :=
   (∏ i, X (prime i) (some (e i))) + ∏ i, Y (prime i) (some (e i))
 def lower (b : Box) : ℚ :=
   (∏ i, X (prime i) (some (b i).lo)) + ∏ i, Y (prime i) (b i).hi
 def upper (b : Box) : ℚ :=
   (∏ i, X (prime i) (b i).hi) + ∏ i, Y (prime i) (some (b i).lo)
-
-theorem enclosure {b : Box} {e : I → ℕ} (h : ∀ i,(b i).Contains (e i)) :
-    lower b ≤ score e ∧ score e ≤ upper b := by
-  have v (i : I) := mono_range (prime_lt i) (h i)
-  constructor
-  · exact add_le_add
-      (prod_le_prod (fun i _ => x_nonneg (prime_lt i) _) (fun i _ => (v i).2.2.1))
-      (prod_le_prod (fun i _ => y_nonneg (prime_lt i) _) (fun i _ => (v i).1))
-  · exact add_le_add
-      (prod_le_prod (fun i _ => x_nonneg (prime_lt i) _) (fun i _ => (v i).2.2.2))
-      (prod_le_prod (fun i _ => y_nonneg (prime_lt i) _) (fun i _ => (v i).2.1))
 
 inductive Tree
 | leaf
@@ -104,25 +75,6 @@ def right (b : Box) (i : I) (cut : ℕ) : Box := Function.update b i ⟨cut+1, (
 def Tree.check : Tree → Box → Bool
 | .leaf,b => decide (2 < lower b ∨ upper b < 2)
 | .split i cut l r,b => l.check (left b i cut) && r.check (right b i cut)
-
-theorem Tree.sound (tree : Tree) {b : Box} (cert : tree.check b = true)
-    {e : I → ℕ} (h : ∀ i,(b i).Contains (e i)) : score e ≠ 2 := by
-  induction tree generalizing b with
-  | leaf =>
-    obtain pos|neg := of_decide_eq_true cert
-    · exact ((enclosure h).1.trans_lt' pos).ne'
-    · exact ((enclosure h).2.trans_lt neg).ne
-  | split i cut l r il ir =>
-    obtain ⟨cl,cr⟩ := Bool.and_eq_true_iff.mp cert
-    by_cases ec : e i≤cut
-    · apply il cl
-      intro j; by_cases ji : j=i
-      · subst j; simpa [left,Band.Contains] using And.intro (h i).1 ec
-      · simpa [left,ji] using h j
-    · apply ir cr
-      intro j; by_cases ji : j=i
-      · subst j; simpa [right,Band.Contains] using And.intro (by omega : cut+1≤e i) (h i).2
-      · simpa [right,ji] using h j
 
 end OMA.Smooth245212
 
@@ -183,7 +135,6 @@ theorem x_factor {p : ℕ} (hp : Nat.Prime p) (e : ℕ) :
   field_simp [sub_ne_zero.mpr pp.ne']
   linear_combination -h - y
 
-theorem prime_prime (i : I) : Nat.Prime (prime i) := by fin_cases i <;> decide
 theorem different : Function.Injective prime := by decide
 def number (e : I → ℕ) := ∏ i, prime i^(e i)
 
@@ -243,10 +194,6 @@ theorem normalized_of_eq (hp : ∀ i, Nat.Prime (p i)) (hinj : Function.Injectiv
   linarith only [balanced]
 
 end General
-
-theorem score_of_eq (e : I → ℕ)
-    (heq : OeisA245212.a (number e)=(σ 1 (number e) : ℤ)) : score e=2 :=
-  normalized_of_eq prime prime_prime different e heq
 
 end OMA.Smooth245212
 
@@ -389,21 +336,6 @@ theorem eq_of_balance {n : ℕ} (hn : n≠0) (bal : W n+σ 1 n=2*n*(σ 0 n)) :
   zify at total bal
   linarith
 
-theorem affine_of_eq {p m e : ℕ} (hm : m≠0) (hp : Nat.Prime p) (cop : ¬p∣m)
-    (eq : OeisA245212.a (m*p^e)=(σ 1 (m*p^e):ℤ)) :
-    (W m:ℚ)*X p (some e)+(σ 1 m:ℚ)*Y p (some e)=2*m*(σ 0 m:ℚ) := by
-  have cb := ((hp.coprime_iff_not_dvd.mpr cop).pow_left e).symm
-  have bal := balance (mul_ne_zero hm (pow_ne_zero _ hp.ne_zero)) eq
-  rw [w_mult.map_mul_of_coprime cb,isMultiplicative_sigma.map_mul_of_coprime cb,
-    isMultiplicative_sigma.map_mul_of_coprime cb,sigma_zero_apply_prime_pow hp] at bal
-  have cast : (W m:ℚ)*(W (p^e):ℚ)+(σ 1 m:ℚ)*(σ 1 (p^e):ℚ)=
-      2*(m*(p:ℚ)^e)*((σ 0 m:ℚ)*((e:ℚ)+1)) := by exact_mod_cast bal
-  have z : ((e:ℚ)+1)*(p:ℚ)^e ≠ 0 := mul_ne_zero (by positivity)
-    (pow_ne_zero _ (by exact_mod_cast hp.ne_zero))
-  apply mul_right_cancel₀ z
-  rw [add_mul,mul_assoc,mul_assoc (σ 1 m:ℚ),x_factor hp e,y_factor hp e]
-  linarith only [cast]
-
 theorem y_strict {p : ℕ} (hp : 1<p) : StrictAnti (fun e : ℕ => Y p (some e)) := by
   have pp : (1:ℚ)<p := by exact_mod_cast hp
   have pos : 0<(p:ℚ)⁻¹ := by positivity
@@ -417,29 +349,6 @@ theorem y_strict {p : ℕ} (hp : 1<p) : StrictAnti (fun e : ℕ => Y p (some e))
       pow_right_strictAnti₀ pos lt (mem_range.mp hi))
   simp only [sum_const,card_range,nsmul_eq_mul,Nat.cast_add,Nat.cast_one] at small
   linarith only [small]
-
-theorem unique_exponent {p m e f : ℕ} (hm : m≠0) (hp : Nat.Prime p) (cop : ¬p∣m)
-    (he : OeisA245212.a (m*p^e)=(σ 1 (m*p^e):ℤ))
-    (hf : OeisA245212.a (m*p^f)=(σ 1 (m*p^f):ℤ)) :
-    e=f ∨ p=2 ∧ m=1 := by
-  by_cases ef : e=f
-  · exact Or.inl ef
-  refine Or.inr ?_
-  have ee := affine_of_eq hm hp cop he
-  have ff := affine_of_eq hm hp cop hf
-  have ne := (y_strict hp.one_lt).injective.ne ef
-  have pp : (p:ℚ) ≠ 1 := by exact_mod_cast hp.ne_one
-  unfold X at ee ff
-  field_simp [sub_ne_zero.mpr pp] at ee ff
-  have coeff : ((σ 1 m:ℚ)*((p:ℚ)-1)-(W m:ℚ)) *
-      (Y p (some e)-Y p (some f))=0 := by linear_combination ee-ff
-  have w := (mul_eq_zero.mp coeff).resolve_right (sub_ne_zero.mpr ne)
-  have res : (p:ℚ)*(σ 1 m:ℚ)=2*m*(σ 0 m:ℚ) := by
-    apply mul_right_cancel₀ (sub_ne_zero.mpr pp)
-    linear_combination ee+w*((p:ℚ)-Y p (some e))
-  apply no_resonance hm hp cop _ (by exact_mod_cast res)
-  apply eq_of_balance hm
-  exact_mod_cast (show (W m:ℚ)+(σ 1 m:ℚ)=2*m*(σ 0 m:ℚ) by linarith only [w,res])
 
 end OMA.Abundance245212
 
@@ -738,72 +647,6 @@ theorem physical {p q : ℕ} (hp : p.Prime) (hq : q.Prime) (op : p≠2)
   rw [pow_succ (2:ℤ) k] at b ⊢
   linear_combination b
 
-/-- The ordinary OEIS equality directly implies both nonzero integer
-defects used in the unrestricted rank-two finiteness proof. -/
-theorem original_separations {p q : ℕ} (hp : p.Prime) (hq : q.Prime) (op : 3≤p)
-    (pq : p<q) {a d k : ℕ} (ha : 1≤a) (hd : 15≤d) (hk : 2≤k) (small : p≤5*(k+1))
-    (eqn : OeisA245212.a (2^k*p^a*q^d)=(σ 1 (2^k*p^a*q^d):ℤ)) :
-    OMA.TwoOddGlobalGap245212.defect k 1 p q (a+1) (d+1)≠0 ∧
-    OMA.TwoOddGlobalGap245212.defect (1+k*(2:ℤ)^(k+1)) ((2:ℤ)^(k+1)-1) p q (a+1) (d+1)≠0 := by
-  have bal := physical hp hq (by omega) (by omega) pq.ne a d k eqn
-  let P : ℤ := (p:ℤ)^a
-  let Q : ℤ := (q:ℤ)^d
-  let W : ℤ := OMA.Smooth245212.W (p^a)
-  let V : ℤ := OMA.Smooth245212.W (q^d)
-  let S : ℤ := σ 1 (p^a)
-  let T : ℤ := σ 1 (q^d)
-  let B : ℤ := (a:ℤ)+1
-  let C : ℤ := (d:ℤ)+1
-  let G : ℤ := (2:ℤ)^(k+1)-1
-  let F : ℤ := 1+k*(2:ℤ)^(k+1)
-  have hfg : F+G=(2:ℤ)^(k+1)*(k+1) := by dsimp [F,G];ring
-  change F*W*V+G*S*T=(2:ℤ)^(k+1)*(k+1)*B*C*P*Q at bal
-  rw [←hfg] at bal
-  have w₁ : B*P ≤ W := by dsimp [B,P,W]; exact_mod_cast (bounds hp op a).2.2.1
-  have w₂ : C*Q ≤ V := by dsimp [C,Q,V]; exact_mod_cast (bounds hq (by omega) d).2.2.1
-  have ww : B*C*P*Q ≤ W*V := by
-    have := mul_le_mul w₁ w₂ (by dsimp [C,Q];positivity) (by dsimp [W];positivity)
-    nlinarith only [this]
-  have gp : 0<G := by
-    dsimp [G]; have := one_lt_pow₀ (a:=(2:ℤ)) (by norm_num) (show k+1≠0 by omega); omega
-  have fg : F=(k:ℤ)*G+(k+1) := by dsimp [F,G];ring
-  have low : (k:ℤ)*W*V+S*T≤((k:ℤ)+1)*B*C*P*Q := by
-    have m : G*((k:ℤ)*W*V+S*T-((k:ℤ)+1)*B*C*P*Q)=
-        -((k:ℤ)+1)*(W*V-B*C*P*Q) := by
-      rw [fg] at bal
-      linear_combination bal
-    have hh : G*((k:ℤ)*W*V+S*T-((k:ℤ)+1)*B*C*P*Q) ≤ 0 :=
-      m ▸ (mul_nonpos_of_nonpos_of_nonneg (by omega) (sub_nonneg.mpr ww))
-    exact sub_nonpos.mp (nonpos_of_mul_nonpos_right hh gp)
-  have apply_for (f g l : ℕ) (gpos : 0<g) (fg' : k*g≤f) (sum : f+g=(k+1)*l)
-      (unit : ¬q∣l) (w : (f:ℤ)*W*V+g*S*T≤(f+g)*B*C*P*Q) :
-      OMA.TwoOddGlobalGap245212.defect f g p q B C ≠ 0 := by
-    have hi := OMA.TwoOddGlobalGap245212.expansion f g p q B C P Q W V S T
-      (moments hp a).2 (moments hq d).2 (moments hp a).1 (moments hq d).1
-    have v0 := mul_nonpos_of_nonneg_of_nonpos
-      (mul_nonneg (sq_nonneg ((p:ℤ)-1)) (sq_nonneg ((q:ℤ)-1))) (sub_nonpos.mpr w)
-    rw [hi] at v0
-    apply OMA.TwoOddGlobalGap245212.nonzero (B:=a+1) (C:=d+1) hq op pq (by omega) (by omega)
-      hk small gpos fg' sum unit
-    simp only [Nat.cast_add,Nat.cast_one,Nat.add_sub_cancel] 
-    dsimp only [B,C,P,Q] at v0
-    linarith only [v0]
-  refine ⟨apply_for k 1 1 (by decide) (by simp) (by simp)
-    (by simpa using hq.not_dvd_one) (by simpa using low),?_⟩
-  let z := 2^(k+1)
-  have zp : 0<z := by dsimp [z];positivity
-  have zcast : (z:ℤ)=(2:ℤ)^(k+1) := by push_cast [z];rfl
-  have dvz : ¬q∣z := fun bad => Nat.not_dvd_of_pos_of_lt (by decide : 0<2) (by omega)
-    (hq.dvd_of_dvd_pow bad)
-  have app := apply_for (1+k*z) (z-1) z (by
-    dsimp [z];have := Nat.one_lt_pow (by omega : k+1≠0) (by decide : 1<2);omega)
-    (by nlinarith only [Nat.mul_le_mul_left k (Nat.sub_le z 1)])
-    (by have h := Nat.sub_add_cancel (by omega : 1≤z); nlinarith only [h])
-    dvz (by
-      push_cast [Nat.cast_sub zp,zcast]
-      exact bal.le)
-  simpa [Nat.cast_sub zp,zcast,F,G] using app
-
 end OMA.ComplementaryLocal245212
 
 end
@@ -834,91 +677,7 @@ theorem y_short {q : ℕ} (hq : Nat.Prime q) (e : ℕ) :
   · linarith only [h,l]
   · positivity
 
-private theorem x_one {q : ℕ} (hq : 1<q) (e : ℕ) : 1≤X q (some e) := by
-  have q1 : (1:ℚ)<q := by exact_mod_cast hq
-  exact le_add_of_nonneg_right (div_nonneg (sub_nonneg.mpr (y_one hq _)) (by linarith))
-
 variable {ι : Type*} [Fintype ι] [DecidableEq ι]
-
-def otherFactors (f : ι → ℚ) (i : ι) : ℚ := ∏ j∈univ.erase i,f j
-private theorem update_value (p e : ι → ℕ) (i : ι) (t : ℕ) :
-    normalized p (Function.update e i t) =
-      otherFactors (fun j => X (p j) (some (e j))) i*X (p i) (some t) +
-      otherFactors (fun j => Y (p j) (some (e j))) i*Y (p i) (some t) := by
-  have prod_update (F : ι → ℕ → ℚ) :
-      (∏ j,F j (Function.update e i t j))=otherFactors (fun j => F j (e j)) i * F i t := by
-    rw [←prod_erase_mul _ _ (mem_univ i),Function.update_self]
-    congr 1
-    exact prod_congr rfl fun j hj => by rw [Function.update_of_ne (mem_erase.mp hj).1]
-  exact congrArg₂ (·+·) (prod_update (fun j v => X (p j) (some v)))
-    (prod_update (fun j v => Y (p j) (some v)))
-
-theorem upward (p : ι → ℕ) (hp : ∀ i,Nat.Prime (p i)) (e : ι → ℕ)
-    {i j : ι} (ij : j≠i) (high : 2*p i≤e j) {t : ℕ} (lt : e i<t) :
-    normalized p e<normalized p (Function.update e i t) := by
-  let xx := otherFactors (fun j => X (p j) (some (e j))) i
-  let yy := otherFactors (fun j => Y (p j) (some (e j))) i
-  have hj : j∈(univ:Finset ι).erase i := mem_erase.mpr ⟨ij,mem_univ j⟩
-  have yl : yy≤Y (p j) (some (e j)) := by
-    dsimp [yy,otherFactors]
-    rw [←prod_erase_mul _ _ hj]
-    exact mul_le_of_le_one_left (y_nonneg (hp j).one_lt _)
-      (prod_le_one (fun h _ => y_nonneg (hp h).one_lt _) (fun h _ => y_one (hp h).one_lt _))
-  have xl : 1≤xx := one_le_prod (fun h _ => x_one (hp h).one_lt _)
-  have yr := y_short (hp j) (e j)
-  have yp := y_nonneg (hp j).one_lt (some (e j))
-  have pp : (1:ℚ)<p i := by exact_mod_cast (hp i).one_lt
-  have ht : (2:ℚ)*p i≤e j := by exact_mod_cast high
-  have cap : yy*((p i:ℚ)-1)<xx := by
-    have bound := mul_le_mul_of_nonneg_right yl (show 0≤(p i:ℚ)-1 by linarith)
-    have dual := mul_nonneg yp (show 0≤(e j:ℚ)+1-2*((p i:ℚ)-1) by linarith only [ht])
-    linarith only [yr,bound,dual,xl]
-  have dec := y_strict (hp i).one_lt lt
-  have old : normalized p e=xx*X (p i) (some (e i))+yy*Y (p i) (some (e i)) := by
-    simpa [xx,yy] using update_value p e i (e i)
-  rw [old,update_value]
-  change xx*X _ _+yy*Y _ _ < xx*X _ _+yy*Y _ _
-  unfold X
-  have positive := mul_pos (sub_pos.mpr cap) (sub_pos.mpr dec)
-  apply sub_pos.mp
-  have difference (a b : ℚ) :
-      (xx*(1+(1-b)/((p i:ℚ)-1))+yy*b) - (xx*(1+(1-a)/((p i:ℚ)-1))+yy*a) =
-      ((xx-yy*((p i:ℚ)-1))*(a-b))/((p i:ℚ)-1) := by
-    field_simp [sub_ne_zero.mpr pp.ne']; ring
-  rw [difference]
-  exact div_pos positive (by linarith)
-
-theorem nondecrease (p : ι → ℕ) (hp : ∀ i,Nat.Prime (p i)) {e f : ι → ℕ}
-    (ef : e≤f) (witness : ∀ i,e i<f i → ∃ j,j≠i ∧ 2*p i≤e j) :
-    normalized p e≤normalized p f := by
-  let mix (s : Finset ι) (i : ι) := if i∈s then f i else e i
-  have h (s : Finset ι) : normalized p e≤normalized p (mix s) := by
-    induction s using Finset.induction_on with
-    | empty => simp [mix]
-    | @insert i s his ih =>
-      have update : mix (insert i s)=Function.update (mix s) i (f i) := by
-        funext j
-        by_cases ji : j=i <;> simp [mix,ji]
-      rw [update]
-      have old : mix s i=e i := by simp [mix,his]
-      rcases (ef i).eq_or_lt with same|lt
-      · simpa [←same,←old] using ih
-      · obtain ⟨j,ij,high⟩ := witness i lt
-        have hj : e j ≤ mix s j := by by_cases js : j∈s <;> simp [mix,js,ef _]
-        exact ih.trans (upward p hp (mix s) ij (high.trans hj) (old ▸ lt)).le
-  simpa [mix] using h univ
-
-theorem strict_of_changes (p : ι → ℕ) (hp : ∀ i,Nat.Prime (p i)) {e f : ι → ℕ}
-    (ef : e≤f) {i : ι} (lt : e i<f i) (witness : ∀ i,e i<f i → ∃ j,j≠i ∧ 2*p i≤e j) :
-    normalized p e<normalized p f := by
-  let g := Function.update e i (f i)
-  have eg (j : ι) : e j≤g j := by by_cases ji : j=i <;> simp [g,ji,ef _]
-  have gf : g≤f := by intro j; by_cases ji : j=i <;> simp [g,ji,ef _]
-  obtain ⟨j,ij,high⟩ := witness i lt
-  refine (upward p hp e ij high lt).trans_le (nondecrease p hp (e:=g) gf ?_)
-  intro l hl
-  obtain ⟨r,rl,hr⟩ := witness l ((eg l).trans_lt hl)
-  exact ⟨r,rl,hr.trans (eg r)⟩
 
 end OMA.CapOrder245212
 
@@ -1260,7 +1019,6 @@ theorem clear (c : Family r) (b : Fin r→Option Bool) (f g : ℕ) :
   dsimp [score];push_cast
   linear_combination (f:ℚ)*w+(g:ℚ)*s
 
-
 private theorem largest {c : Family r} {b : Fin r→Option Bool} {f g l : ℕ} (frac : f+g=(c.k+1)*l)
     (unit : ∀i,¬c.p i∣l) (hit : (f+g)*dust c b=f*NX c b+g*NY c b) :
     ∀i,b i=some true → c.p i≤ max (c.k+1) c.L := by
@@ -1309,7 +1067,6 @@ private theorem largest {c : Family r} {b : Fin r→Option Bool} {f g l : ℕ} (
         · exact absent bad
         · exact Nat.not_dvd_of_pos_of_lt (by have:=(c.prime i').two_le;omega : 0<c.p i'-1)
             (by omega) (pr.dvd_of_dvd_pow bad)
-
 
 theorem retained {c : Family r} {b : Fin r→Option Bool} {f g l : ℕ} (frac : f+g=(c.k+1)*l)
     (unit : ∀i,¬c.p i∣l) (hit : (f+g)*dust c b=f*NX c b+g*NY c b) :
@@ -1360,7 +1117,6 @@ theorem clear (c : Family) (b : Fin 3→Option Bool) (f g : ℕ) :
   dsimp [score];push_cast
   linear_combination (f:ℚ)*w+(g:ℚ)*s
 
-
 private theorem largest {c : Family} {b : Fin 3→Option Bool} {f g l : ℕ} (frac : f+g=(c.k+1)*l)
     (unit : ∀i,¬c.p i∣l) (hit : (f+g)*dust c b=f*NX c b+g*NY c b) :
     ∀i,b i=some true → c.p i≤ max (c.k+1) c.L := by
@@ -1409,7 +1165,6 @@ private theorem largest {c : Family} {b : Fin 3→Option Bool} {f g l : ℕ} (fr
         · exact absent bad
         · exact Nat.not_dvd_of_pos_of_lt (by have:=(c.prime i').two_le;omega : 0<c.p i'-1)
             (by omega) (pr.dvd_of_dvd_pow bad)
-
 
 theorem retained {c : Family} {b : Fin 3→Option Bool} {f g l : ℕ} (frac : f+g=(c.k+1)*l)
     (unit : ∀i,¬c.p i∣l) (hit : (f+g)*dust c b=f*NX c b+g*NY c b) :
@@ -1792,38 +1547,6 @@ theorem separated (A H K : ℕ) (s : Finset ℕ) (card : s.card≤K)
       have nonzero := gap_pos (apart s (Subset.rfl))
       exact modest.trans ((le_max_right _ _).trans (Nat.le_mul_of_pos_right _ nonzero))
 
-
-theorem miss_odd {A H : ℕ} {s : Finset ℕ} (oa : Odd A) (eh : Even H)
-    (pr : ∀p∈s,Odd p) : miss A H s := by
-  intro t ht eqn
-  have all (u : Finset ℕ) (ho : ∀p∈u,Odd p) : Odd (num u) := by
-    induction u using Finset.induction_on with
-    | empty=>simp [num]
-    | @insert p u fresh ih=>
-      rw [num,prod_insert fresh]
-      exact (ho p (mem_insert_self ..)).mul (ih (fun q hq=>ho q (mem_insert_of_mem hq)))
-  have left:=oa.mul (all t (fun p hp=>pr p (ht hp)))
-  rw [eqn] at left
-  exact (Nat.not_even_iff_odd.mpr left) (eh.mul_right _)
-
-theorem miss_avoids {A H : ℕ} {s : Finset ℕ} (different : A≠H)
-    (pr : ∀p∈s,p.Prime) (avoid : ∀p∈s,¬p∣H) : miss A H s := by
-  intro t ht eqn
-  by_cases empty : t=∅
-  · exact different (by simpa [empty,num,den] using eqn)
-  have nonempty:=nonempty_iff_ne_empty.mpr empty
-  let q:=t.max' nonempty
-  have mq : q∈t:=t.max'_mem _
-  have pq:=pr q (ht mq)
-  have dvd : q∣H*den t := eqn ▸ dvd_mul_of_dvd_right (dvd_prod_of_mem (fun p=>p) mq) A
-  rcases pq.dvd_mul.mp dvd with bad|denom
-  · exact avoid q (ht mq) bad
-  obtain ⟨p,mp,dv⟩:=(pq.prime.dvd_finsetProd_iff (fun j=>j-1)).mp denom
-  have upper : p≤q:=t.le_max' _ mp
-  have lower:=(pr p (ht mp)).one_lt
-  have:=Nat.le_of_dvd (show 0<p-1 by omega) dv
-  omega
-
 /-- A computable absolute gap, uniform over all allowed support sets. -/
 theorem rational_gap {A H K : ℕ} {s : Finset ℕ} (card : s.card≤K)
     (positive : ∀p∈s,2≤p) (apart : miss A H s) :
@@ -2101,133 +1824,12 @@ namespace OMA.DyadicPower245212
 open Finset Nat ArithmeticFunction OMA.Smooth245212 OMA.Abundance245212 OMA.DyadicBlocks245212
 open scoped ArithmeticFunction.sigma ArithmeticFunction.Omega
 
-private theorem odd_block (u h : ℕ) (odd : Odd u) :
-    let N := 2^(h+1)
-    let v := u^N
-    v ≡ 1 [MOD N] ∧ σ 0 v ≡ 1 [MOD N] ∧ σ 1 v ≡ 1 [MOD N] ∧
-      W v ≡ σ 0 (u^(2^h)) [MOD N] := by
-  let N := 2^(h+1)
-  induction u using Nat.recOnPrimeCoprime with
-  | zero => simp at odd
-  | prime_pow p e hp =>
-    by_cases zero : e=0
-    · subst e; simp [W,Nat.ModEq]
-    have op : Odd p := (Nat.prime_two.coprime_iff_not_dvd.mp
-      (Nat.coprime_two_left.mpr odd)) |> fun h => Nat.odd_iff.mpr (by
-        by_contra! hh
-        have d : 2∣p := by omega
-        exact h (d.trans (dvd_pow_self _ zero)))
-    have hh := prime_block p h e hp op
-    simpa only [←pow_mul,sigma_zero_apply_prime_pow hp,add_comm 1] using hh
-  | coprime a b ha hb hab ia ib =>
-    obtain ⟨oa,ob⟩ := Nat.odd_mul.mp odd
-    obtain ⟨a0,a1,a2,a3⟩ := ia oa
-    obtain ⟨b0,b1,b2,b3⟩ := ib ob
-    have c := (hab.pow_left (2^(h+1))).pow_right (2^(h+1))
-    have d := (hab.pow_left (2^h)).pow_right (2^h)
-    dsimp only
-    simp only [mul_pow,isMultiplicative_sigma.map_mul_of_coprime c,
-      isMultiplicative_sigma.map_mul_of_coprime d,w_mult.map_mul_of_coprime c]
-    exact ⟨by simpa using a0.mul b0,by simpa using a1.mul b1,by simpa using a2.mul b2,a3.mul b3⟩
-
-private theorem dyadic_balance (k : ℕ) :
-    W (2^k)+σ 1 (2^k)=2*2^k*(σ 0 (2^k)) := by
-  rw [w_pow Nat.prime_two,sigma_zero_apply_prime_pow Nat.prime_two,
-    sigma_one_apply_prime_pow Nat.prime_two]
-  induction k with
-  | zero => simp
-  | succ k ih =>
-    rw [sum_range_succ _ (k+1),sum_range_succ _ (k+1),pow_succ]
-    linarith only [ih]
-
 theorem dyadic_odd (k : ℕ) : Odd (W (2^k)) := by
   rw [w_pow Nat.prime_two,Nat.odd_iff,sum_range_succ']
   have h : 2∣∑ i∈range k, 2^(i+1)*(i+1+1) :=
     Finset.dvd_sum (fun i _ => dvd_mul_of_dvd_left (dvd_pow_self 2 (by omega)) _)
   simp only [pow_zero,zero_add,one_mul]
   omega
-
-theorem tau_root {k h u : ℕ} (ou : Odd u)
-    (eq : OeisA245212.a (2^k*u^(2^(h+1)))=(σ 1 (2^k*u^(2^(h+1))):ℤ)) :
-    σ 0 (u^(2^h)) ≡ 1 [MOD 2^(h+1)] := by
-  let d := 2^k
-  let N := 2^(h+1)
-  let v := u^N
-  have cop : d.Coprime v := ((Nat.coprime_two_left.mpr ou).pow_left k).pow_right N
-  have nz : d*v ≠ 0 := mul_ne_zero (by dsimp [d]; positivity) (pow_ne_zero _ ou.pos.ne')
-  have bal := balance nz eq
-  rw [w_mult.map_mul_of_coprime cop,isMultiplicative_sigma.map_mul_of_coprime cop,
-    isMultiplicative_sigma.map_mul_of_coprime cop] at bal
-  obtain ⟨v0,t,s,w⟩ := odd_block u h ou
-  have red : W d*(σ 0 (u^(2^h)))+σ 1 d ≡ 2*d*(σ 0 d) [MOD N] := by
-    have left := (w.mul_left (W d)).add (s.mul_left (σ 1 d))
-    have right := ((v0.mul_left d).mul_left 2).mul (t.mul_left (σ 0 d))
-    apply (show W d*(σ 0 (u^(2^h)))+σ 1 d ≡ W d*W v+σ 1 d*(σ 1 v) [MOD N] by
-      simpa only [mul_one] using left.symm).trans
-    rw [bal]
-    simpa only [mul_one] using right
-  have known := dyadic_balance k
-  change W d+σ 1 d=2*d*(σ 0 d) at known
-  rw [←known] at red
-  have coeff : N.Coprime (W d) := (Nat.coprime_two_left.mpr (dyadic_odd k)).pow_left _
-  exact (red.add_right_cancel' _ |>.trans (show W d ≡ W d*1 [MOD N] by rw [mul_one])).cancel_left_of_coprime coeff
-
-private theorem square_of_odd_tau {u : ℕ} (odd : Odd (σ 0 u)) : IsSquare u := by
-  induction u using Nat.recOnPrimeCoprime with
-  | zero => simp at odd
-  | prime_pow p a hp =>
-    rw [sigma_zero_apply_prime_pow hp,Nat.odd_iff] at odd
-    have even : Even a := Nat.even_iff.mpr (by omega)
-    obtain ⟨b,rfl⟩ := even
-    exact ⟨p^b,pow_add _ _ _⟩
-  | coprime a b _ _ cop ia ib =>
-    rw [isMultiplicative_sigma.map_mul_of_coprime cop,Nat.odd_mul] at odd
-    exact (ia odd.1).mul (ib odd.2)
-
-/-- If the odd part of a solution is a square, it is a fourth power. -/
-theorem square_root_is_square {k u : ℕ} (ou : Odd u)
-    (eq : OeisA245212.a (2^k*u^2)=(σ 1 (2^k*u^2):ℤ)) : IsSquare u := by
-  have v := tau_root (h:=0) ou eq
-  apply square_of_odd_tau
-  simpa [Nat.odd_iff,Nat.ModEq] using v
-
-private theorem merge (a b H : ℕ) (even : Even H) :
-    (1+a*H)*(1+b*H) ≡ 1+(a+b)*H [MOD 2*H] := by
-  obtain ⟨c,hc⟩ := even
-  rw [show (1+a*H)*(1+b*H)=(2*H)*(a*b*c)+(1+(a+b)*H) by rw [hc]; ring]
-  exact Nat.ModEq.modulus_mul_add
-
-private theorem tau_linear (u H : ℕ) (even : Even H) (nz : u≠0) :
-    σ 0 (u^H) ≡ 1+Ω u*H [MOD 2*H] := by
-  induction u using Nat.recOnPrimeCoprime with
-  | zero => contradiction
-  | prime_pow p a hp =>
-    simp only [←pow_mul,sigma_zero_apply_prime_pow hp,cardFactors_apply_prime_pow hp,add_comm 1]
-    rfl
-  | coprime a b ha hb hab ia ib =>
-    have a0 : a≠0 := by omega
-    have b0 : b≠0 := by omega
-    rw [mul_pow,isMultiplicative_sigma.map_mul_of_coprime ((hab.pow_left H).pow_right H),
-      cardFactors_mul a0 b0]
-    exact ((ia a0).mul (ib b0)).trans (merge _ _ H even)
-
-/-- A perfect-power odd part must have a root with even total prime multiplicity. -/
-theorem even_multiplicity {k h u : ℕ} (ou : Odd u)
-    (eq : OeisA245212.a (2^k*u^(2^(h+1)))=(σ 1 (2^k*u^(2^(h+1))):ℤ)) :
-    Even (Ω u) := by
-  cases h with
-  | zero =>
-    obtain ⟨v,eqv⟩ := square_root_is_square ou eq
-    rw [eqv,←sq,cardFactors_pow]; exact even_two_mul _
-  | succ h =>
-    let H : ℕ := 2^(h+1)
-    have hh : Even H := even_iff_two_dvd.mpr (dvd_pow_self _ (by omega))
-    have root := tau_root ou eq
-    rw [pow_succ' (2:ℕ) (h+1)] at root
-    have lin := tau_linear u H hh ou.pos.ne'
-    have m : 1+Ω u*H ≡ 1+0 [MOD 2*H] := lin.symm.trans root
-    have z : Ω u*H ≡ 0*H [MOD 2*H] := by simpa only [zero_mul] using m.add_left_cancel' 1
-    exact even_iff_two_dvd.mpr (Nat.modEq_zero_iff_dvd.mp (z.mul_right_cancel' (by dsimp [H]; positivity)))
 
 end OMA.DyadicPower245212
 
@@ -2360,62 +1962,6 @@ theorem configs (K : ℕ) (c d : ℚ) (hc : OddNum c) (d0 : 0<d) (d1 : d≤1) :
     subst f
     exact ⟨q,⟨hf.1,hf.2.2.2.2⟩,rfl⟩
 
-private theorem square_rank (k K : ℕ) :
-    {u : ℕ | Odd u ∧ IsSquare u ∧ u.primeFactors.card=K ∧
-      OeisA245212.a (2^k*u)=(σ 1 (2^k*u):ℤ)}.Finite := by
-  let c := X 2 (some k)
-  let d := Y 2 (some k)
-  have hc : OddNum c := quotient Nat.prime_two (OMA.DyadicPower245212.dyadic_odd k)
-  have d0 : 0<d := by
-    dsimp [d]; rw [y_avg (by decide : 1<2)]
-    exact div_pos (sum_pos' (fun i _ => by positivity) ⟨0,by simp,by simp⟩) (by positivity)
-  apply ((configs K c d hc d0 (y_one (by decide) _)).image (fun v => total v.1 v.2)).subset
-  rintro u ⟨odd,sq,card,eq⟩
-  let S := u.primeFactors
-  let p := S.orderEmbOfFin card
-  let e (i : Fin K) := u.factorization (p i)
-  have mem (i) : p i∈u.primeFactors := orderEmbOfFin_mem S card i
-  have hp (i) := Nat.prime_of_mem_primeFactors (mem i)
-  have op (i) : Odd (p i) := Nat.coprime_two_left.mp ((Nat.coprime_two_left.mpr odd).of_dvd_right
-    (Nat.dvd_of_mem_primeFactors (mem i)))
-  have ep (i) : 0<e i := (hp i).factorization_pos_of_dvd odd.pos.ne' (Nat.dvd_of_mem_primeFactors (mem i))
-  have fourth : ∃ t,u=t^4 := by
-    obtain ⟨w,hw⟩ := sq
-    have wo : Odd w := (Nat.odd_mul.mp (hw ▸ odd)).1
-    have eq' : OeisA245212.a (2^k*w^2)=(σ 1 (2^k*w^2):ℤ) := by simpa only [sq,hw] using eq
-    obtain ⟨t,ht⟩ := OMA.DyadicPower245212.square_root_is_square wo eq'
-    exact ⟨t,by rw [hw,ht]; ring⟩
-  have ed (i) : 4∣e i := by
-    obtain ⟨t,ht⟩ := fourth
-    change 4∣u.factorization (p i)
-    have f (q : ℕ) : 4∣u.factorization q := by
-      rw [ht,Nat.factorization_pow]; simp
-    apply f
-  have repr : total p e=u := by
-    exact (Fintype.prod_equiv (S.orderIsoOfFin card).toEquiv _
-      (fun j : S => j.val^(u.factorization j.val)) (fun _ => rfl)).trans
-      (Nat.prod_primeFactors_coe_pow_factorization odd.pos.ne').symm
-  let P : Fin (K+1) → ℕ := Fin.cons 2 (p : Fin K → ℕ)
-  let E : Fin (K+1) → ℕ := Fin.cons k e
-  have prime : ∀ i,Nat.Prime (P i) := Fin.cases Nat.prime_two hp
-  have inj : P.Injective := Fin.cons_injective_of_injective (by
-    rintro ⟨i,hi⟩; have h := op i; rw [hi] at h; norm_num [Nat.odd_iff] at h) p.injective
-  have entire : total P E=2^k*u := by
-    rw [total,Fin.prod_univ_succ]; simp only [P,E,Fin.cons_zero,Fin.cons_succ]
-    exact congrArg (2^k*·) repr
-  have norm := normalized_of_eq P prime inj E (by rw [entire]; exact eq)
-  unfold normalized at norm
-  rw [Fin.prod_univ_succ (fun i => X (P i) (some (E i))),
-    Fin.prod_univ_succ (fun i => Y (P i) (some (E i)))] at norm
-  exact ⟨(p,e),⟨hp,op,ed,ep,by simpa only [P,E,c,d,Fin.cons_zero,Fin.cons_succ] using norm⟩,repr⟩
-
-theorem square_finite (k K : ℕ) :
-    {u : ℕ | Odd u ∧ IsSquare u ∧ u.primeFactors.card≤K ∧
-      OeisA245212.a (2^k*u)=(σ 1 (2^k*u):ℤ)}.Finite := by
-  apply ((Set.finite_Iic K).biUnion (fun j _ => square_rank k j)).subset
-  rintro u ⟨ho,hs,hc,he⟩
-  exact Set.mem_iUnion.mpr ⟨u.primeFactors.card,Set.mem_iUnion.mpr ⟨hc,ho,hs,rfl,he⟩⟩
-
 end OMA.SquareFinite245212
 
 end
@@ -2511,13 +2057,6 @@ theorem weight_local {p : ℕ} (hp : p.Prime) (odd : Odd p) (e : ℕ) :
       simpa only [weight,add_zero] using (Nat.ModEq.refl (weight p (e+1))).add off
     rw [identify (weight_pos (by omega)) (next.symm.trans ww),val_odd od,vv,zero_add]
 
-theorem sigma_local {p : ℕ} (hp : p.Prime) (odd : Odd p) (e : ℕ) :
-    2^val (e+1)∣ArithmeticFunction.sigma 1 (p^e) := by
-  rcases Nat.even_or_odd (e+1) with ev|od
-  · obtain ⟨_,vv,_,sg⟩ := even_weight (p:=p) odd (by omega) ev
-    rw [ArithmeticFunction.sigma_one_apply_prime_pow hp,vv]; exact sg
-  · simp [val_odd od]
-
 end OMA.WeightVal245212
 
 end
@@ -2529,85 +2068,6 @@ namespace OMA.ExponentParity245212
 open Finset Nat ArithmeticFunction OMA.Smooth245212 OMA.Abundance245212
   OMA.WeightVal245212
 open scoped ArithmeticFunction.sigma Function
-
-/-- In an equality with r distinct odd prime factors, the product of their
-exponents plus two is divisible by 2^r. The power of two in n is unrestricted. -/
-theorem exponent_product {ι : Type*} [Fintype ι] (p e : ι → ℕ)
-    (hp : ∀ i, (p i).Prime) (odd : ∀ i, Odd (p i)) (inj : Function.Injective p)
-    (a : ℕ) (eq : OeisA245212.a (2^a*total p e) = (σ 1 (2^a*total p e) : ℤ)) :
-    2^Fintype.card ι ∣ ∏ i, (e i+2) := by
-  classical
-  let z (i : ι) := p i^e i
-  have cop : (↑(univ : Finset ι) : Set ι).Pairwise (Coprime on z) := by
-    intro i _ j _ ne
-    exact (((Nat.coprime_primes (hp i) (hp j)).mpr (fun h => ne (inj h))).pow_left _).pow_right _
-  have co : (2^a).Coprime (total p e) := (Coprime.prod_right (fun i _ =>
-    (Nat.coprime_two_left.mpr (odd i)).pow_right (e i))).pow_left _
-  have zn : total p e ≠ 0 := prod_ne_zero_iff.mpr (fun i _ => pow_ne_zero _ (hp i).ne_zero)
-  have b := balance (mul_ne_zero (by positivity) zn) eq
-  rw [w_mult.map_mul_of_coprime co,isMultiplicative_sigma.map_mul_of_coprime co,
-    isMultiplicative_sigma.map_mul_of_coprime co] at b
-  let T := ∑ i, WeightVal245212.val (e i+1)
-  have sd : 2^T ∣ σ 1 (total p e) := by
-    rw [show σ 1 (total p e) = ∏ i, σ 1 (z i) from
-      IsMultiplicative.map_prod z (isMultiplicative_sigma (k:=1)) univ cop]
-    dsimp only [T]
-    rw [←prod_pow_eq_pow_sum]
-    exact prod_dvd_prod_of_dvd _ _ (fun i _ => sigma_local (hp i) (odd i) (e i))
-  have td : 2^T ∣ σ 0 (total p e) := by
-    rw [show σ 0 (total p e) = ∏ i, σ 0 (z i) from
-      IsMultiplicative.map_prod z (isMultiplicative_sigma (k:=0)) univ cop]
-    dsimp only [T,z]
-    simp only [sigma_zero_apply_prime_pow (hp _)]
-    rw [←prod_pow_eq_pow_sum]
-    exact prod_dvd_prod_of_dvd _ _ fun i _ =>
-      (Nat.prime_two.pow_dvd_iff_le_factorization (by omega : e i+1≠0)).mpr le_rfl
-  have wb : 2^T ∣ W (2^a)*W (total p e) := by
-    apply (Nat.dvd_add_iff_left (dvd_mul_of_dvd_right sd (σ 1 (2^a)))).mpr
-    rw [b]
-    exact dvd_mul_of_dvd_right (dvd_mul_of_dvd_right td _) _
-  have wd := ((Nat.coprime_two_left.mpr (OMA.DyadicPower245212.dyadic_odd a)).pow_left T).dvd_of_dvd_mul_left wb
-  have wm := IsMultiplicative.map_prod z w_mult univ cop
-  change W (total p e) = _ at wm
-  rw [wm] at wd
-  have wpos (i : ι) : W (z i) ≠ 0 := by
-    rw [show z i=p i^e i from rfl,w_pow (hp i)]
-    exact (sum_pos' (fun _ _ => Nat.zero_le _) ⟨0,mem_range.mpr (by omega),by simp⟩).ne'
-  have lower := (Nat.prime_two.pow_dvd_iff_le_factorization
-    (prod_ne_zero_iff.mpr (fun i _ => wpos i))).mp wd
-  rw [Nat.factorization_prod_apply (fun i _ => wpos i)] at lower
-  have allv := Finset.sum_congr (s₁:=univ) rfl (fun i _ => weight_local (hp i) (odd i) (e i))
-  simp only [sum_add_distrib,sum_const,smul_eq_mul,mul_one] at allv
-  change (∑ i, WeightVal245212.val (W (p i^e i))) + Fintype.card ι =
-    (∑ i, WeightVal245212.val (e i+1)) + ∑ i, WeightVal245212.val (e i+2) at allv
-  apply (Nat.prime_two.pow_dvd_iff_le_factorization
-    (prod_ne_zero_iff.mpr (fun i _ => by omega : ∀ i ∈ univ, e i+2≠0))).mpr
-  rw [Nat.factorization_prod_apply (fun i _ => by omega : ∀ i ∈ univ, e i+2≠0)]
-  change (∑ i, WeightVal245212.val (e i+1)) ≤ ∑ i, WeightVal245212.val (W (p i^e i)) at lower
-  change Fintype.card ι ≤ ∑ i, WeightVal245212.val (e i+2)
-  omega
-
-/-- A solution whose odd part is not square has an exponent equal to 2 mod 4. -/
-theorem two_mod_four {ι : Type*} [Fintype ι] (p e : ι → ℕ)
-    (hp : ∀ i, (p i).Prime) (odd : ∀ i, Odd (p i)) (inj : Function.Injective p)
-    (a : ℕ) (eq : OeisA245212.a (2^a*total p e) = (σ 1 (2^a*total p e) : ℤ))
-    (nonsquare : ∃ i, Odd (e i)) : ∃ i, e i % 4 = 2 := by
-  classical
-  by_contra! no
-  have lower := (Nat.prime_two.pow_dvd_iff_le_factorization
-    (prod_ne_zero_iff.mpr (fun i _ => by omega : ∀ i ∈ univ, e i+2≠0))).mp
-      (exponent_product p e hp odd inj a eq)
-  rw [Nat.factorization_prod_apply (fun i _ => by omega : ∀ i ∈ univ, e i+2≠0)] at lower
-  have upper (i : ι) : (e i+2).factorization 2 ≤ 1 := by
-    have d : ¬ 2^2 ∣ e i+2 := by have := no i; norm_num; omega
-    have := mt (Nat.prime_two.pow_dvd_iff_le_factorization (by omega : e i+2≠0)).mpr d
-    omega
-  obtain ⟨j,hj⟩ := nonsquare
-  have zero : WeightVal245212.val (e j+2)=0 := val_odd (by
-    rw [Nat.odd_iff] at hj ⊢; omega)
-  have lt := Finset.sum_lt_sum (s:=univ) (fun i _ => upper i)
-    ⟨j,mem_univ j,show (e j+2).factorization 2 < 1 by rw [show (e j+2).factorization 2=0 from zero]; decide⟩
-  simpa using (not_lt_of_ge lower (by simpa using lt))
 
 end OMA.ExponentParity245212
 
@@ -2621,129 +2081,6 @@ namespace OMA.BoundedAtom245212
 open Finset Filter Topology Nat OMA.Smooth245212 OMA.SquareCompact245212
 open OMA.WeightVal245212 (weight_local)
 open scoped ArithmeticFunction.sigma
-
-/-- Away from exponents 2 mod 4 the factors of two in the numerator
-can all be cancelled against the local divisor count. -/
-theorem good_factor {p e : ℕ} (pr : Nat.Prime p) (op : Odd p) (good : e%4≠2) :
-    OddNum (X p (some e)) := by
-  let N := W (p^e)
-  have np : 0<N := by
-    dsimp [N]; rw [w_pow pr]
-    exact sum_pos' (fun i _ => Nat.zero_le _) ⟨0,mem_range.mpr (Nat.succ_pos _),by simp⟩
-  have small : OMA.WeightVal245212.val (e+2)<2 := by
-    by_contra! hi
-    have x := (Nat.prime_two.pow_dvd_iff_le_factorization (by omega : e+2≠0)).mpr hi
-    change 4 ∣ e+2 at x
-    omega
-  have vals := weight_local pr op e
-  change OMA.WeightVal245212.val N+1=OMA.WeightVal245212.val (e+1)+OMA.WeightVal245212.val (e+2) at vals
-  obtain ⟨B,hB⟩ := (Nat.prime_two.pow_dvd_iff_le_factorization (Nat.succ_ne_zero e)).mpr
-    (show OMA.WeightVal245212.val N≤OMA.WeightVal245212.val (e+1) by omega)
-  let A := ordCompl[2] N
-  have rep : 2^(OMA.WeightVal245212.val N)*A=N := Nat.ordProj_mul_ordCompl_eq_self N 2
-  have oa : Odd A := Nat.not_even_iff_odd.mp (fun h => Nat.not_dvd_ordCompl Nat.prime_two np.ne'
-    (even_iff_two_dvd.mp h))
-  have bp : 0<B := by
-    by_contra! z
-    have z' : B=0 := by omega
-    simp [z'] at hB
-  have raw := x_factor pr e
-  change X p (some e)*(((e:ℚ)+1)*p^e)=(N:ℚ) at raw
-  have br := congrArg (Nat.cast : ℕ → ℚ) hB
-  have nr := congrArg (Nat.cast : ℕ → ℚ) rep
-  push_cast at br nr
-  refine ⟨A,B*p^e,oa,Nat.mul_pos bp (Nat.pow_pos pr.pos),?_⟩
-  apply (eq_div_iff (by exact_mod_cast (Nat.mul_pos bp (Nat.pow_pos pr.pos)).ne')).mpr
-  push_cast
-  apply (mul_left_cancel₀ (by positivity : (2:ℚ)^(OMA.WeightVal245212.val N)≠0))
-  linear_combination raw - nr - (X p (some e)*(p:ℚ)^e)*br
-
-private theorem product_odd {K : ℕ} (x : Fin K → ℚ) (ox : ∀ i,OddNum (x i)) :
-    OddNum (∏ i,x i) := by
-  have aux (s : Finset (Fin K)) : OddNum (∏ i∈s,x i) := by
-    induction s using Finset.induction_on with
-    | empty => simpa using OMA.SquareCompact245212.one
-    | @insert i s hi ih => simpa only [prod_insert hi] using OMA.SquareCompact245212.mul (ox i) ih
-  exact aux univ
-
-/-- If some exponent grows past every bound, a prime and an exponent
-2 mod 4 must both stay bounded in at least one coordinate. -/
-theorem bounded_or_atom (K : ℕ) (c d : ℚ) (hc : OddNum c) (d0 : 0≤d) (d1 : d≤1) :
-    ∃ B : ℕ, ∀ p e : Fin K → ℕ, (∀ i,Nat.Prime (p i)) → (∀ i,Odd (p i)) →
-      c*(∏ i,X (p i) (some (e i)))+d*(∏ i,Y (p i) (some (e i)))=2 →
-      (∀ i,e i≤B) ∨ ∃ i,e i%4=2 ∧ p i≤B ∧ e i≤B := by
-  by_contra! bad
-  choose p e hp ho eq large avoid using bad
-  let seq (n : ℕ) := (p n,e n)
-  obtain ⟨g,sorted⟩ := wellQuasiOrdered_le.exists_monotone_subseq seq
-  have points (i : Fin K) : ∃ x : ℚ,OddNum x ∧
-      Tendsto (fun n => X (p (g n) i) (some (e (g n) i))) atTop (𝓝 x) := by
-    apply factor_limit_of_stable _ _ (fun _ _ le => (sorted _ _ le).1 i)
-      (fun _ _ le => (sorted _ _ le).2 i) (fun n => hp (g n) i) (fun n => ho (g n) i)
-    intro P E pP eE
-    have eventuallyLarge := g.strictMono.tendsto_atTop.eventually (eventually_ge_atTop (max P E))
-    obtain ⟨n,pn,en,gn⟩ := (pP.and (eE.and eventuallyLarge)).exists
-    change p (g n) i=P at pn
-    change e (g n) i=E at en
-    apply good_factor (pn ▸ hp (g n) i) (pn ▸ ho (g n) i)
-    intro badE
-    have stop := avoid (g n) i
-    rw [pn,en] at stop
-    exact (not_lt_of_ge ((le_max_right P E).trans gn)) (stop badE ((le_max_left P E).trans gn))
-  choose x ox conv using points
-  have limit := (tendsto_finsetProd univ (fun i _ => conv i)).const_mul c
-  have notTwo := ne_two (OMA.SquareCompact245212.mul hc (product_odd x ox))
-  apply notTwo
-  apply tendsto_nhds_unique limit
-  suffices total : Tendsto (fun n => c*∏ i,X (p n i) (some (e n i))) atTop (𝓝 2) from
-    total.comp g.strictMono.tendsto_atTop
-  have error (n : ℕ) : 0 ≤ d*∏ i,Y (p n i) (some (e n i)) ∧
-      d*(∏ i,Y (p n i) (some (e n i))) ≤ 2/((n:ℚ)+1) := by
-    have y0 (j) := y_nonneg (hp n j).one_lt (some (e n j))
-    have pos := prod_nonneg (s:=univ) (fun j _ => y0 j)
-    refine ⟨mul_nonneg d0 pos,?_⟩
-    obtain ⟨i,gi⟩ := large n
-    calc
-      _ ≤ ∏ j,Y (p n j) (some (e n j)) := mul_le_of_le_one_left pos d1
-      _ ≤ Y (p n i) (some (e n i)) := by
-        rw [←prod_erase_mul _ _ (mem_univ i)]
-        exact mul_le_of_le_one_left (y0 i) (prod_le_one (fun j _ => y0 j) (fun j _ => y_one (hp n j).one_lt _))
-      _ ≤ 2/((e n i:ℚ)+1) := ((lt_div_iff₀ (by positivity)).mpr (OMA.CapOrder245212.y_short (hp n i) _)).le
-      _ ≤ _ := by gcongr
-  have zero : Tendsto (fun n : ℕ => 2/((n:ℚ)+1)) atTop (𝓝 0) := by
-    simpa [div_eq_mul_inv] using (tendsto_one_div_add_atTop_nhds_zero_nat (𝕜:=ℚ)).const_mul 2
-  have err := tendsto_of_tendsto_of_tendsto_of_le_of_le tendsto_const_nhds zero
-    (fun n => (error n).1) (fun n => (error n).2)
-  apply (show Tendsto (fun n => 2-d*∏ i,Y (p n i) (some (e n i))) atTop (𝓝 2) by
-    simpa using (tendsto_const_nhds (x:=(2:ℚ))).sub err).congr
-  intro n; linarith only [eq n]
-
-private theorem atom_in_box (K : ℕ) (c d : ℚ) (hc : OddNum c) (d0 : 0<d) (d1 : d≤1) :
-    ∃ B : ℕ, ∀ p e : Fin K → ℕ, (∀ i,Nat.Prime (p i)) → (∀ i,Odd (p i)) →
-      (∀ i,0<e i) → (∃ i,e i%4=2) →
-      c*(∏ i,X (p i) (some (e i)))+d*(∏ i,Y (p i) (some (e i)))=2 →
-      ∃ i,e i%4=2 ∧ p i≤B ∧ e i≤B := by
-  classical
-  obtain ⟨L,alt⟩ := bounded_or_atom K c d hc d0.le d1
-  let F : Set (Fin K → ℕ) := {e | ∀ i,0<e i ∧ e i≤L}
-  let bases (e : Fin K → ℕ) : Set (Fin K → ℕ) := {p | (∀ i,Nat.Prime (p i)) ∧
-    c*(∏ i,X (p i) (some (e i)))+d*(∏ i,Y (p i) (some (e i)))=2}
-  have cf : F.Finite := (Set.Finite.pi' (fun _ : Fin K => Set.finite_Iic L)).subset
-    (fun _ h i => (h i).2)
-  have c0 : 0≤c := by obtain ⟨A,B,_,_,rfl⟩ := hc; positivity
-  have bf := cf.biUnion (fun e he => (show (bases e).Finite from
-    OMA.FixedExponents245212.finite_bases e (fun i => (he i).1) c d 2 c0 d0))
-  have vals := bf.biUnion (fun p _ => Set.finite_range p)
-  obtain ⟨M,cap⟩ := vals.bddAbove
-  refine ⟨max L M,?_⟩
-  intro p e hp ho ep has eq
-  rcases alt p e hp ho eq with low | ⟨i,good,pi,ei⟩
-  · obtain ⟨i,good⟩ := has
-    have ef : e∈F := fun j => ⟨ep j,low j⟩
-    have member : p∈⋃ t∈F,bases t := Set.mem_iUnion₂.mpr ⟨e,ef,hp,eq⟩
-    have pm := cap (Set.mem_iUnion₂.mpr ⟨p,member,i,rfl⟩)
-    exact ⟨i,good,pm.trans (le_max_right _ _),(low i).trans (le_max_left _ _)⟩
-  · exact ⟨i,good,pi.trans (le_max_left _ _),ei.trans (le_max_left _ _)⟩
 
 /-- Include the dyadic prime in the normalized equality and then separate
 it back out; p and e describe only the odd factors. -/
@@ -2764,59 +2101,6 @@ theorem normalized_dyadic {K : ℕ} (k : ℕ) (p e : Fin K → ℕ) (hp : ∀ i,
   rw [Fin.prod_univ_succ (fun i => X (P i) (some (E i))),
     Fin.prod_univ_succ (fun i => Y (P i) (some (E i)))] at norm
   exact norm
-
-private theorem exact_rank (k K : ℕ) :
-    ∃ L : ℕ, ∀ m : ℕ, Odd m → ¬IsSquare m → m.primeFactors.card=K →
-    OeisA245212.a (2^k*m)=(σ 1 (2^k*m):ℤ) →
-    ∃ q∈m.primeFactors,m.factorization q%4=2 ∧ q≤L ∧ m.factorization q≤L := by
-  classical
-  let c := X 2 (some k)
-  let d := Y 2 (some k)
-  have hc : OddNum c := quotient Nat.prime_two (OMA.DyadicPower245212.dyadic_odd k)
-  have dp : 0<d := by
-    dsimp [d]; rw [y_avg (by decide : 1<2)]
-    exact div_pos (sum_pos' (fun i _ => by positivity) ⟨0,by simp,by simp⟩) (by positivity)
-  obtain ⟨L,cap⟩ := atom_in_box K c d hc dp (y_one (by decide) _)
-  refine ⟨L,?_⟩
-  intro m odd nonsq card eq
-  let S := m.primeFactors
-  let p := S.orderEmbOfFin card
-  let e (i : Fin K) := m.factorization (p i)
-  have mem (i) : p i∈m.primeFactors := orderEmbOfFin_mem S card i
-  have hp (i) := Nat.prime_of_mem_primeFactors (mem i)
-  have op (i) := Nat.coprime_two_left.mp ((Nat.coprime_two_left.mpr odd).of_dvd_right
-    (Nat.dvd_of_mem_primeFactors (mem i)))
-  have ep (i) : 0<e i := (hp i).factorization_pos_of_dvd odd.pos.ne' (Nat.dvd_of_mem_primeFactors (mem i))
-  have repr : total p e=m := by
-    exact (Fintype.prod_equiv (S.orderIsoOfFin card).toEquiv _
-      (fun j : S => j.val^(m.factorization j.val)) (fun _ => rfl)).trans
-      (Nat.prod_primeFactors_coe_pow_factorization odd.pos.ne').symm
-  have ex : ∃ i,Odd (e i) := by
-    by_contra! no
-    have even (i) := Nat.not_odd_iff_even.mp (no i)
-    choose f hf using even
-    apply nonsq
-    refine ⟨∏ i,p i^f i,?_⟩
-    rw [←repr,total,←prod_mul_distrib]
-    exact prod_congr rfl fun i _ => by rw [hf i,pow_add]
-  have has := OMA.ExponentParity245212.two_mod_four p e hp op p.injective k (by rw [repr];exact eq) ex
-  have norm := normalized_dyadic k p e hp op p.injective (by rw [repr]; exact eq)
-  obtain ⟨i,bad,pi,ei⟩ := cap p e hp op ep has norm
-  exact ⟨p i,mem i,bad,pi,ei⟩
-
-/-- Fixing the power of two and the number of distinct odd primes, every
-nonsquare odd core at equality is divisible exactly by one of a finite list
-of prime powers whose exponents are 2 mod 4. Other exponents are unrestricted. -/
-theorem bounded_atom (k K : ℕ) :
-    ∃ B : ℕ, ∀ m : ℕ, Odd m → ¬IsSquare m → m.primeFactors.card≤K →
-    OeisA245212.a (2^k*m)=(σ 1 (2^k*m):ℤ) →
-    ∃ q∈m.primeFactors,m.factorization q%4=2 ∧ q≤B ∧ m.factorization q≤B := by
-  choose L hL using exact_rank k
-  refine ⟨∑ j∈range (K+1),L j,?_⟩
-  intro m om ns hc eq
-  obtain ⟨q,hq,pq,ql,el⟩ := hL m.primeFactors.card m om ns rfl eq
-  have bound := single_le_sum (f:=L) (fun j _ => Nat.zero_le (L j)) (mem_range.mpr (Nat.lt_succ_of_le hc))
-  exact ⟨q,hq,pq,ql.trans bound,el.trans bound⟩
 
 end OMA.BoundedAtom245212
 
@@ -2846,10 +2130,6 @@ private theorem odd_fraction {N D : ℕ} (nz : 0<N) (dz : 0<D) (dv : 2^(OMA.Weig
   refine ⟨A,B,oa,bp,?_⟩
   rw [←na,db]
   push_cast; field_simp
-
-private theorem scale_down {x : ℚ} (ox : OddNum x) (w : ℕ) : OddNum (x/(2:ℚ)^w) := by
-  obtain ⟨A,B,odd,bp,rfl⟩ := ox
-  exact ⟨A,B*2^w,odd,Nat.mul_pos bp (Nat.two_pow_pos _),by push_cast; ring⟩
 
 /-- Each odd prime contributes at most this many factors of two to the
 reduced numerator of the local weighted ratio. -/
@@ -3000,73 +2280,6 @@ private theorem configs (K k : ℕ) (d : ℚ) (d0 : 0<d) (d1 : d≤1) :
     have same : f=v := hv
     subst f
     exact ⟨q,⟨hf.1,hf.2.2.2.2⟩,rfl⟩
-
-private theorem rank_finite (k K : ℕ) :
-    ∃ B : ℕ,{m : ℕ | Odd m ∧ m.primeFactors.card=K ∧
-      (∑ q∈m.primeFactors,visible B q (m.factorization q))≤k+OMA.WeightVal245212.val (k+1) ∧
-      OeisA245212.a (2^k*m)=(σ 1 (2^k*m):ℤ)}.Finite := by
-  classical
-  let c := X 2 (some k)
-  let d := Y 2 (some k)
-  have dp : 0<d := by
-    dsimp [d]; rw [y_avg (by decide : 1<2)]
-    exact div_pos (sum_pos' (fun i _ => by positivity) ⟨0,by simp,by simp⟩) (by positivity)
-  obtain ⟨B,fin⟩ := configs K k d dp (y_one (by decide) _)
-  refine ⟨B,?_⟩
-  apply (fin.image (fun v => total v.1 v.2)).subset
-  rintro m ⟨om,card,budget,eq⟩
-  let S := m.primeFactors
-  let p := S.orderEmbOfFin card
-  let e (i : Fin K) := m.factorization (p i)
-  have mem (i) : p i∈m.primeFactors := orderEmbOfFin_mem S card i
-  have hp (i) := Nat.prime_of_mem_primeFactors (mem i)
-  have op (i) := Nat.coprime_two_left.mp ((Nat.coprime_two_left.mpr om).of_dvd_right
-    (Nat.dvd_of_mem_primeFactors (mem i)))
-  have ep (i) := (hp i).factorization_pos_of_dvd om.pos.ne' (Nat.dvd_of_mem_primeFactors (mem i))
-  have repr : total p e=m := by
-    exact (Fintype.prod_equiv (S.orderIsoOfFin card).toEquiv _
-      (fun j : S => j.val^(m.factorization j.val)) (fun _ => rfl)).trans
-      (Nat.prod_primeFactors_coe_pow_factorization om.pos.ne').symm
-  let w (i : Fin K) := visible B (p i) (e i)
-  have wsum : ∑ i,w i = ∑ q∈m.primeFactors,visible B q (m.factorization q) := by
-    exact (Fintype.sum_equiv (S.orderIsoOfFin card).toEquiv _
-      (fun j : S => visible B j.val (m.factorization j.val)) (fun _ => rfl)).trans
-      (Finset.sum_coe_sort S (fun q => visible B q (m.factorization q)))
-  have norm := OMA.BoundedAtom245212.normalized_dyadic k p e hp op p.injective (by rw [repr];exact eq)
-  exact ⟨(p,e),⟨hp,op,ep,wsum.le.trans budget,norm⟩,repr⟩
-
-/-- Apart from finitely many solutions, bounded exceptional prime powers
-must together supply enough powers of two for the fixed dyadic coefficient.
-Large primes and large exponents do not count towards the required sum. -/
-theorem finite_visible_budget (k K : ℕ) :
-    ∃ B : ℕ,{m : ℕ | Odd m ∧ m.primeFactors.card≤K ∧
-      (∑ q∈m.primeFactors,visible B q (m.factorization q))≤k+OMA.WeightVal245212.val (k+1) ∧
-      OeisA245212.a (2^k*m)=(σ 1 (2^k*m):ℤ)}.Finite := by
-  choose L fin using rank_finite k
-  let B := ∑ j∈range (K+1),L j
-  refine ⟨B,((Set.finite_Iic K).biUnion (fun j _ => fin j)).subset ?_⟩
-  rintro m ⟨om,card,v,eq⟩
-  refine Set.mem_iUnion₂.mpr ⟨m.primeFactors.card,card,om,rfl,?_,eq⟩
-  have less : L m.primeFactors.card≤B := single_le_sum (fun j _ => Nat.zero_le (L j))
-    (mem_range.mpr (Nat.lt_succ_of_le card))
-  apply (sum_le_sum (s:=m.primeFactors) (f:=fun q => visible (L m.primeFactors.card) q (m.factorization q))
-    (g:=fun q => visible B q (m.factorization q)) ?_).trans v
-  intro q hq
-  unfold visible
-  split_ifs <;> omega
-
-/-- No upper bound on any prime or any individual exponent: only finitely
-many positive odd parts with bounded rank and bounded total dyadic excess
-can satisfy the original equality, for each fixed power of two. -/
-theorem finite_budget (k K : ℕ) :
-    {m : ℕ | Odd m ∧ m.primeFactors.card≤K ∧
-      (∑ q∈m.primeFactors,excess (m.factorization q))≤k+OMA.WeightVal245212.val (k+1) ∧
-      OeisA245212.a (2^k*m)=(σ 1 (2^k*m):ℤ)}.Finite := by
-  obtain ⟨B,fin⟩ := finite_visible_budget k K
-  apply fin.subset
-  rintro m ⟨om,card,v,eq⟩
-  exact ⟨om,card,(sum_le_sum (fun q _ => show visible B q (m.factorization q)≤_ by
-    unfold visible; split_ifs <;> omega)).trans v,eq⟩
 
 end OMA.ParityBudget245212
 
@@ -3222,7 +2435,6 @@ theorem alternative (K r : ℕ) (c d : ℚ) (d0 : 0≤d) (d1 : d≤1)
   have two := (at_two c d d0 d1 p e hp large eqn).comp g.strictMono.tendsto_atTop
   exact miss U V unit vpos (prod ▸ tendsto_nhds_unique limit two)
 
-
 /-- Positive exponents on a nonempty support turn the alternative into a
 bounded pair: for bounded exponent vectors, only finitely many bases work. -/
 theorem atom {K : ℕ} (pos : 0<K) (r : ℕ) (c d : ℚ) (c0 : 0≤c) (d0 : 0<d) (d1 : d≤1)
@@ -3249,28 +2461,6 @@ theorem atom {K : ℕ} (pos : 0<K) (r : ℕ) (c d : ℚ) (c0 : 0≤c) (d0 : 0<d)
     have pm := cap (Set.mem_iUnion₂.mpr ⟨p,member,i,rfl⟩)
     exact ⟨i,pm.trans (le_max_right _ _),(low i).trans (le_max_left _ _)⟩
   · exact ⟨i,pi.trans (le_max_left _ _),ei.trans (le_max_left _ _)⟩
-
-theorem miss_core {k r a : ℕ} (pr : r.Prime) (odd : r≠2) (large : W (2^k)<r^a)
-    (U V : ℕ) (unit : r.Coprime U) (vpos : 0<V) :
-    (X 2 (some k)*X r (some a))*((U:ℚ)/V)≠2 := by
-  intro eq
-  let d2 := (k+1)*2^k
-  let dr := (a+1)*r^a
-  have fx : X 2 (some k)*(d2:ℚ)=W (2^k) := by simpa [d2] using x_factor Nat.prime_two k
-  have fy : X r (some a)*(dr:ℚ)=W (r^a) := by simpa [dr] using x_factor pr a
-  have diff := OMA.RankThreeAnchor245212.no_resonance pr odd unit large (V:=V)
-  apply diff
-  have cp := ((Nat.coprime_primes Nat.prime_two pr).mpr odd.symm).pow_left k
-  rw [w_mult.map_mul_of_coprime (cp.pow_right a),ArithmeticFunction.isMultiplicative_sigma.map_mul_of_coprime
-      (cp.pow_right a),ArithmeticFunction.sigma_zero_apply_prime_pow Nat.prime_two,
-      ArithmeticFunction.sigma_zero_apply_prime_pow pr]
-  have rhs : 2*(2^k*r^a)*((k+1)*(a+1))*V=2*d2*dr*V := by unfold d2 dr; ring
-  rw [rhs]
-  have eq' : (X 2 (some k)*X r (some a))*U=2*V := by
-    rw [←mul_div_assoc] at eq
-    exact (div_eq_iff (by exact_mod_cast vpos.ne')).mp eq
-  exact_mod_cast (show (W (2^k):ℚ)*W (r^a)*U=2*d2*dr*V by
-    rw [←fx,←fy]; linear_combination ((d2:ℚ)*dr)*eq')
 
 end OMA.CohortAtom245212
 
@@ -3878,14 +3068,6 @@ theorem last_dvd {m p d : ℕ} (hm : 0 < m) (hp : Nat.Prime p) (cop : m.Coprime 
   simp [zero_pow hd.ne',pow_succ] at b'
   exact b'
 
-theorem last_le {m p d : ℕ} (hm : 0 < m) (hp : Nat.Prime p) (cop : m.Coprime p)
-    (hd : 0<d) (eq : OeisA245212.a (m*p^d)=(σ 1 (m*p^d):ℤ)) : p≤W m+σ 1 m := by
-  apply Nat.le_of_dvd _ (last_dvd hm hp cop hd eq)
-  have pos : 0<σ 1 m := by
-    rw [ArithmeticFunction.sigma_one_apply]
-    exact sum_pos' (fun _ _ => Nat.zero_le _) ⟨1,Nat.one_mem_divisors.mpr hm.ne',by decide⟩
-  omega
-
 end OMA.OddCofactor245212
 
 end
@@ -3946,21 +3128,6 @@ private theorem extend {k m r : ℕ} (om : Odd m) (hr : r∈m.primeFactors)
       exact (congrArg (2^k*·) repr).trans (mul_assoc _ _ _).symm
     rw [target] at eq
     exact repr.trans_le (Nat.mul_le_mul_left _ (last_power_le pos qp nottwo cb ep eq))
-
-/-- Both odd primes and their exponents are free; only the power of two is fixed. -/
-theorem finite_two (k : ℕ) : {m : ℕ | Odd m ∧ m.primeFactors.card≤2 ∧
-    OeisA245212.a (2^k*m)=(σ 1 (2^k*m):ℤ)}.Finite := by
-  obtain ⟨B,atom⟩ := OMA.BoundedAtom245212.bounded_atom k 2
-  let F := ⋃ r∈Set.Iic B, ⋃ e∈Set.Iic B, Set.Iic (r^e*lastBound (2^k*r^e))
-  have fin : F.Finite := (Set.finite_Iic B).biUnion fun r _ =>
-    (Set.finite_Iic B).biUnion fun e _ => Set.finite_Iic _
-  apply ((OMA.SquareFinite245212.square_finite k 2).union fin).subset
-  rintro m ⟨om,rank,eq⟩
-  by_cases sq : IsSquare m
-  · exact Or.inl ⟨om,sq,rank,eq⟩
-  · obtain ⟨r,hr,_,rb,eb⟩ := atom m om sq rank eq
-    exact Or.inr (Set.mem_iUnion₂.mpr ⟨r,rb,Set.mem_iUnion₂.mpr
-      ⟨m.factorization r,eb,extend om hr rank eq⟩⟩)
 
 end OMA.TwoOddFinite245212
 
@@ -4066,14 +3233,6 @@ theorem exponent_lt_twice_prime {k m q : ℕ} (om : Odd m) (hq : q∈m.primeFact
   by_contra! high
   have excess := mul_le_mul_of_nonneg_right (show (2:ℚ)*q≤k by exact_mod_cast high) (le_trans (by norm_num : (0:ℚ)≤1) he)
   nlinarith only [ratio,excess,mul_nonneg qp.le (sub_nonneg.mpr he)]
-
-/-- Now the dyadic exponent can vary as well: only one of the odd primes is fixed. -/
-theorem finite_with_prime (q : ℕ) : {n : ℕ | ∃ k m : ℕ, n=2^k*m ∧ Odd m ∧
-    q∈m.primeFactors ∧ m.primeFactors.card≤2 ∧ OeisA245212.a n=(σ 1 n:ℤ)}.Finite := by
-  apply ((Set.finite_Iio (2*q)).biUnion (fun k _ =>
-    (OMA.TwoOddFinite245212.finite_two k).image (fun m => 2^k*m))).subset
-  rintro n ⟨k,m,rfl,om,hq,rank,eq⟩
-  exact Set.mem_iUnion₂.mpr ⟨k,exponent_lt_twice_prime om hq eq,⟨m,⟨om,rank,eq⟩,rfl⟩⟩
 
 end OMA.DyadicLeast245212
 
@@ -4959,8 +4118,6 @@ theorem witness (c : Family) (f g x : ℕ) (big : 128≤x) (cf : f+g≤x) (cl : 
   have natural : Q^11≤N:=next ▸ Nat.pow_le_pow_right (by omega) (by decide)
   omega
 
-
-
 end OMA.MiddleWitness245212
 
 end
@@ -4982,7 +4139,6 @@ private theorem identities (k : ℕ) : 0<G k ∧ F k+G k=(k+1)*2^(k+1) ∧ F k=k
   have sub:=Nat.sub_add_cancel (show 1≤2^k*2 by omega)
   exact ⟨by omega,by nlinarith only [sub],by nlinarith only [congrArg (k*·) sub]⟩
 
-
 theorem physical (c : Family) (k : ℕ) (op : ∀i,Odd (c.p i)) (inj : c.p.Injective)
     (eqn : OeisA245212.a (2^k*total c.p c.e)=(σ 1 (2^k*total c.p c.e):ℤ)) :
     score (F k) (G k) (exactX c) (exactY c)=(F k+G k:ℕ) := by
@@ -5001,7 +4157,6 @@ theorem physical (c : Family) (k : ℕ) (op : ∀i,Odd (c.p i)) (inj : c.p.Injec
     dsimp [t];rw [sigma_zero_apply_prime_pow Nat.prime_two,(identities k).2.1,pow_succ];ring
   rw [gold,fold] at norm
   dsimp [score];rw [←ht];push_cast;linarith only [norm]
-
 
 theorem coarse (c : Family) (op : ∀i,Odd (c.p i))
     (eqn : OeisA245212.a (2^c.k*total c.p c.e)=(σ 1 (2^c.k*total c.p c.e):ℤ)) :
@@ -5154,58 +4309,6 @@ theorem localY {p e : ℕ} (hp : p.Prime) (he : 0<e) (big : 33≤p) (mode : Opti
       simp [yy,OMA.ThreeMovingLocal245212.yn,den]
       rw [←one_div];apply (div_le_iff₀ B).mpr;linarith only [ep]
     · exact yb
-
-private theorem localX {z p e : ℕ} (zp : 33≤z) (le : z≤p) (hp : p.Prime) (ep : 0<e) :
-    1≤X p (some e) ∧ X p (some e)≤33/32 ∧ ((z:ℚ)-1)*(X p (some e)-1)≤1 := by
-  have low : 1≤X p (some e):=(ranges hp ep none).1
-  have zlow : (32:ℚ)≤(z:ℚ)-1:=by
-    have h : (33:ℚ)≤z:=by exact_mod_cast zp
-    linarith
-  have v : (z:ℚ)≤p:=by exact_mod_cast le
-  have den : (0:ℚ)<(p:ℚ)-1:=by linarith
-  have eq : ((p:ℚ)-1)*(X p (some e)-1) = 1-Y p (some e) := by
-    dsimp [X];field_simp;ring
-  have Y0:=y_nonneg hp.one_lt (some e)
-  have h : ((z:ℚ)-1)*(X p (some e)-1)≤1 := by
-    nlinarith only [eq,Y0,mul_nonneg (sub_nonneg.mpr v) (sub_nonneg.mpr low)]
-  refine ⟨low,?_,h⟩
-  nlinarith only [h,mul_nonneg (sub_nonneg.mpr zlow) (sub_nonneg.mpr low)]
-
-theorem margin (c : Family) {f g : ℕ} {v : Fin 3} (long : c.e v+1=c.L)
-    (least : ∀i,c.p v≤c.p i) (large : 33≤c.p v) (tall : 32≤c.L) (gp : 0<g)
-    (actual : score f g (exactX c) (exactY c)=(f+g:ℕ)) :
-    (g:ℚ)*((c.p v:ℚ)-1)*(33/64)^2 < f := by
-  let P:=∏i,exactX c i
-  let S:=∏i,exactY c i
-  let u:ℚ:=(c.p v:ℚ)-1
-  have loc i := localX large (least i) (c.prime i) (c.positive i)
-  change ∀i, 1≤exactX c i ∧ exactX c i≤33/32 ∧ u*(exactX c i-1)≤1 at loc
-  have p0 i := (zero_le_one.trans (loc i).1)
-  have Xprod : u*(P-1) ≤ 13/4 := by
-    let x:=exactX c
-    have a:=mul_le_mul_of_nonneg_right (loc 0).2.2 (mul_nonneg (p0 1) (p0 2))
-    have b:=mul_le_mul_of_nonneg_right (loc 1).2.2 (p0 2)
-    have d:=mul_le_mul (loc 1).2.1 (loc 2).2.1 (p0 2) (by norm_num : (0:ℚ)≤33/32)
-    dsimp only [P];rw [Fin.prod_univ_three]
-    nlinarith only [a,b,d,(loc 2).2.2,(loc 2).2.1]
-  have nonY i : 0≤exactY c i := (ranges (c.prime i) (c.positive i) none).2.2.1
-  have bound i : exactY c i≤1 := (localY (c.prime i) (c.positive i) (large.trans (least i)) none).trans (by norm_num)
-  have s := (ranges (c.prime v) (c.positive v) none).2.2.2
-  change exactY c v≤2/((c.e v:ℚ)+1) at s
-  have T : (32:ℚ)≤(c.e v:ℚ)+1:=by exact_mod_cast (long ▸ tall : 32≤c.e v+1)
-  have lowS : S≤1/16 := by
-    calc
-      _ = (∏ i∈univ.erase v,exactY c i)*exactY c v := (prod_erase_mul _ _ (mem_univ v)).symm
-      _ ≤ exactY c v := mul_le_of_le_one_left (nonY v) (prod_le_one (fun j _=>nonY j) (fun j _=>bound j))
-      _ ≤ _ := s.trans ((div_le_iff₀ (by positivity)).mpr (by linarith only [T]))
-  change (f:ℚ)*P+(g:ℚ)*S=(f+g:ℕ) at actual
-  push_cast at actual
-  have m : 0≤P-1:=sub_nonneg.mpr (one_le_prod (fun i _=>(loc i).1))
-  have g0 : (0:ℚ)<g:=by exact_mod_cast gp
-  by_contra! neg
-  change (f:ℚ)≤(g:ℚ)*u*(33/64)^2 at neg
-  nlinarith only [actual,mul_le_mul_of_nonneg_right neg m,mul_le_mul_of_nonneg_left Xprod g0.le,
-    mul_le_mul_of_nonneg_left lowS g0.le,g0]
 
 end OMA.LeastTallFactor245212
 
@@ -5626,7 +4729,6 @@ theorem lower (c : Family r) (link : deficit c*(G c.k:ℕ)=((c.k:ℚ)+1)*((∏i,
   nlinarith only [localBound,mul_le_mul_of_nonneg_left xi cc,mul_nonneg cc more,
     congrArg (fun z:ℚ=>2*(c.p i:ℚ)*z) link]
 
-
 set_option maxHeartbeats 1200000 in
 /-- All coordinates apart from one longest coordinate have nonnegative
 restoration, regardless of how many other coordinates there are. -/
@@ -5761,7 +4863,6 @@ theorem identities (k : ℕ) : 0<G k ∧ F k+G k=(k+1)*2^(k+1) ∧ F k=k*G k+(k+
   have sub:=Nat.sub_add_cancel (show 1≤2^k*2 by omega)
   exact ⟨by omega,by nlinarith only [sub],by nlinarith only [congrArg (k*·) sub]⟩
 
-
 theorem physical (c : Family r) (k : ℕ) (op : ∀i,Odd (c.p i)) (inj : c.p.Injective)
     (eqn : OeisA245212.a (2^k*total c.p c.e)=(σ 1 (2^k*total c.p c.e):ℤ)) :
     score (F k) (G k) (exactX c) (exactY c)=(F k+G k:ℕ) := by
@@ -5780,7 +4881,6 @@ theorem physical (c : Family r) (k : ℕ) (op : ∀i,Odd (c.p i)) (inj : c.p.Inj
     dsimp [t];rw [sigma_zero_apply_prime_pow Nat.prime_two,(identities k).2.1,pow_succ];ring
   rw [gold,fold] at norm
   dsimp [score];rw [←ht];push_cast;linarith only [norm]
-
 
 theorem coarse (c : Family r) (op : ∀i,Odd (c.p i))
     (eqn : OeisA245212.a (2^c.k*total c.p c.e)=(σ 1 (2^c.k*total c.p c.e):ℤ)) :
@@ -5833,7 +4933,6 @@ theorem coarse (c : Family r) (op : ∀i,Odd (c.p i))
   have link : OMA.FixedRankProxy245212.deficit c*(G c.k:ℕ)=((c.k:ℚ)+1)*((∏i,exactX c i)-1) := by
     simpa only [OMA.FixedRankProxy245212.deficit,mul_comm] using id
   simpa only [one_mul] using OMA.FixedRankProxy245212.separated c b link
-
 
 /-- The explicit polynomial degree depends only on the number of odd primes. -/
 def exponent (r : ℕ) := (r+2)*degree r+r
@@ -6658,11 +5757,6 @@ theorem evaluate_fixed (r x : ℕ) : (fixed r).eval x=OMA.WeightedUniformGap2452
   | succ r ih => simp [fixed,evaluate_local,ih,OMA.WeightedUniformGap245212.constant,
       OMA.WeightedUniformGap245212.cutoff,boundedCost]
 
-theorem monotone_eval (P : Polynomial ℕ) : Monotone P.eval := by
-  intro a b le
-  simp only [eval_eq_sum,Polynomial.sum]
-  exact sum_le_sum (fun i _=>Nat.mul_le_mul_left _ (Nat.pow_le_pow_left le i))
-
 theorem eval_height (P : Polynomial ℕ) (x : ℕ) :
     P.eval x≤P.eval 1*(x+1)^P.natDegree := by
   rw [eval_eq_sum,eval_eq_sum]
@@ -7031,7 +6125,6 @@ theorem side {r : ℕ} (k : ℕ) (c : Family r) (odd : ∀i,Odd (c.p i)) {b : Fi
     have ez:=congrArg (fun x:ℕ=>(x:ℤ)) eq
     push_cast [Nat.cast_sub (c.prime v).pos] at ez
     exact sub_eq_zero.mpr ez
-
 
 end OMA.FixedModeAnySign245212
 

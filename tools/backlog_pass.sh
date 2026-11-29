@@ -57,10 +57,27 @@ lane() {  # $1 = lane number; works in lane_$1/ with its own base/ copy and prs.
     gh pr edit "$PR" --repo "$REPO" --remove-label needs-human-review >/dev/null 2>&1; echo "#$PR: latest check rejected, label removed"; continue
   fi
   [ "$V" = accepted ] || { echo "#$PR: check verdict is $V"; continue; }
-  if gh api "repos/$REPO/contents/$FPATH?ref=main" >/dev/null 2>&1; then
+  if gh api -H 'Accept: application/vnd.github.raw+json' "repos/$REPO/contents/$FPATH?ref=main" > incumbent.lean 2> incumbent.err; then
+    if [[ "$FPATH" == proofs/* ]]; then
+      # A proof filed as an addition can qualify as a replacement after another proof lands.
+      # Leave eligible or unreadable proofs open for the normal shortest-proof review.
+      gh api -H 'Accept: application/vnd.github.raw+json' "repos/$REPO/contents/$FPATH?ref=$SHA" > submitted.lean || continue
+      [[ -s incumbent.lean && -s submitted.lean ]] || continue
+      LENGTHS=$(python3 -I base/tools/prooflen.py incumbent.lean submitted.lean) || continue
+      case "$LENGTHS" in
+        "not_shorter "*) ;;
+        "shorter "*) echo "#$PR: shorter proof ($LENGTHS), left open for review"; continue ;;
+        *) continue ;;
+      esac
+    fi
+    # The artifact and comparison belong to the head read above. A revision gets its own review.
+    CURRENT=$(gh api "repos/$REPO/pulls/$PR" --jq 'select(.state == "open" and .base.ref == "main" and any(.labels[]; .name == "needs-human-review")) | .head.sha') || continue
+    [ "$CURRENT" = "$SHA" ] || continue
     gh pr comment "$PR" --repo "$REPO" --body "Closing: \`$FPATH\` is already on main (another proof of the same target was merged first). Thank you; take the next problem." >/dev/null
     gh pr close "$PR" --repo "$REPO" >/dev/null; gh pr edit "$PR" --repo "$REPO" --remove-label needs-human-review >/dev/null 2>&1
     continue
+  elif ! grep -q "HTTP 404" incumbent.err; then
+    echo "#$PR: could not read the path on main; left for a later pass"; continue
   fi
   # the linter from main, on the exact file of the checked commit
   mkdir -p "base/$(dirname "$FPATH")"

@@ -70,19 +70,14 @@ theorem not_cube : ¬ CubeEquivalent x0 y0 := by
     refine (count_perm p (fun i => !(x0 i 1))).trans ?_
     decide
 
-set_option maxRecDepth 100000 in
-theorem fd_x0 : FullDimensional x0 := by unfold FullDimensional; decide
-
-set_option maxRecDepth 100000 in
-theorem fd_y0 : FullDimensional y0 := by unfold FullDimensional; decide
-
 end OMA.Sol495937
 
 open OMA.Sol495937 in
+set_option maxRecDepth 100000 in
 theorem OMA.solution : type_of% @OMA.S_mo_495937.main := by
   have hE : EuclideanEquivalent x0 y0 := ⟨Equiv.refl _, by decide⟩
-  have hx : FullDimensional x0 := fd_x0
-  have hy : FullDimensional y0 := fd_y0
+  have hx : FullDimensional x0 := by unfold FullDimensional; decide
+  have hy : FullDimensional y0 := by unfold FullDimensional; decide
   refine ⟨⟨x0, y0, hx, hy, hE, not_cube⟩, ?_⟩
   classical
   let g : Set (CubeFamily 5) → Set (CubeFamily 5) :=
@@ -90,26 +85,16 @@ theorem OMA.solution : type_of% @OMA.S_mo_495937.main := by
   have hg : ∀ x : CubeFamily 5, g {y | CubeEquivalent x y} = {y | EuclideanEquivalent x y} := by
     intro x
     ext z
-    constructor
-    · rintro ⟨w, hw, hwz⟩
-      exact euclid_trans (cube_to_euclid hw) hwz
-    · intro hz
-      exact ⟨x, cube_refl x, hz⟩
-  have hne : ({y | CubeEquivalent x0 y} : Set (CubeFamily 5)) ≠ {y | CubeEquivalent y0 y} := by
-    intro h
-    have h2 : y0 ∈ ({y | CubeEquivalent y0 y} : Set (CubeFamily 5)) := cube_refl y0
-    rw [← h] at h2
-    exact not_cube h2
+    exact ⟨fun ⟨w, hw, hwz⟩ => euclid_trans (cube_to_euclid hw) hwz, fun hz => ⟨x, cube_refl x, hz⟩⟩
+  have hne : ({y | CubeEquivalent x0 y} : Set (CubeFamily 5)) ≠ {y | CubeEquivalent y0 y} :=
+    fun h => not_cube (h ▸ cube_refl y0 : y0 ∈ {y | CubeEquivalent x0 y})
   have hEE : ({y | EuclideanEquivalent x0 y} : Set (CubeFamily 5)) =
       {y | EuclideanEquivalent y0 y} := by
     ext z
     exact ⟨fun h => euclid_trans (euclid_symm hE) h, fun h => euclid_trans hE h⟩
-  have hx0B : {y | CubeEquivalent x0 y} ∈ cubeBasisOrbits 5 := by
+  have hB : ∀ x, FullDimensional x → {y | CubeEquivalent x y} ∈ cubeBasisOrbits 5 := fun x hx => by
     unfold cubeBasisOrbits fullDimensionalFamilies
-    exact Finset.mem_image.mpr ⟨x0, Finset.mem_filter.mpr ⟨Finset.mem_univ _, hx⟩, rfl⟩
-  have hy0B : {y | CubeEquivalent y0 y} ∈ cubeBasisOrbits 5 := by
-    unfold cubeBasisOrbits fullDimensionalFamilies
-    exact Finset.mem_image.mpr ⟨y0, Finset.mem_filter.mpr ⟨Finset.mem_univ _, hy⟩, rfl⟩
+    exact Finset.mem_image.mpr ⟨x, Finset.mem_filter.mpr ⟨Finset.mem_univ _, hx⟩, rfl⟩
   have hsub : euclideanTypes 5 ⊆
       ((cubeBasisOrbits 5).erase {y | CubeEquivalent y0 y}).image g := by
     intro s hs
@@ -117,7 +102,7 @@ theorem OMA.solution : type_of% @OMA.S_mo_495937.main := by
     obtain ⟨x, hxF, rfl⟩ := Finset.mem_image.mp hs
     rw [Finset.mem_image]
     by_cases hc : ({y | CubeEquivalent x y} : Set (CubeFamily 5)) = {y | CubeEquivalent y0 y}
-    · refine ⟨_, Finset.mem_erase.mpr ⟨hne, hx0B⟩, ?_⟩
+    · refine ⟨_, Finset.mem_erase.mpr ⟨hne, hB x0 hx⟩, ?_⟩
       rw [hg, hEE, ← hg y0, ← hc, hg]
     · refine ⟨_, Finset.mem_erase.mpr ⟨hc, ?_⟩, hg x⟩
       unfold cubeBasisOrbits fullDimensionalFamilies
@@ -126,4 +111,4 @@ theorem OMA.solution : type_of% @OMA.S_mo_495937.main := by
       ≤ (((cubeBasisOrbits 5).erase {y | CubeEquivalent y0 y}).image g).card :=
         Finset.card_le_card hsub
     _ ≤ ((cubeBasisOrbits 5).erase {y | CubeEquivalent y0 y}).card := Finset.card_image_le
-    _ < (cubeBasisOrbits 5).card := Finset.card_erase_lt_of_mem hy0B
+    _ < (cubeBasisOrbits 5).card := Finset.card_erase_lt_of_mem (hB y0 hy)

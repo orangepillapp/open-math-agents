@@ -16,6 +16,8 @@ import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.LinearCombination
 import Mathlib.Tactic.Ring
 
+-- Related work: Dybizbański, Dzido and Radziszowski (2013), conjecture 5.
+
 namespace RectFreeCounting
 
 def rectangleFree {n : ℕ} (A : Matrix (Fin n) (Fin n) Bool) : Prop :=
@@ -118,27 +120,6 @@ theorem projective_order_bound {n q : ℕ} (hsize : n = q*q+q+1)
   rw [heq] at h
   exact Nat.le_of_mul_le_mul_left h (by omega)
 
-/-- A symmetric rectangle-free regular board at projective-plane order
-is extremal among all rectangle-free square boards. -/
-theorem symmetric_regular_optimal {n q : ℕ} (hsize : n = q*q+q+1)
-    (B : Matrix (Fin n) (Fin n) Bool)
-    (hB : B.IsSymm) (hfree : rectangleFree B)
-    (hreg : ∀ i, rowDegree B i = q+1) :
-    ∃ B : Matrix (Fin n) (Fin n) Bool, B.IsSymm ∧ rectangleFree B ∧
-      ∀ A : Matrix (Fin n) (Fin n) Bool, rectangleFree A →
-        numberOfOnes A ≤ numberOfOnes B := by
-  refine ⟨B,hB,hfree,?_⟩
-  intro A hA
-  have hw : numberOfOnes B = n*(q+1) := by
-    rw [← sum_rowDegree]
-    simp [hreg, Finset.sum_const]
-  rw [hw]
-  exact projective_order_bound hsize A hA
-
-
-end RectFreeCounting
-
-namespace RectFreeCounting
 
 def rectangleFreeRect {m n : ℕ} (A : Matrix (Fin m) (Fin n) Bool) : Prop :=
   ∀ i i' j j', i ≠ i' → j ≠ j' →
@@ -301,9 +282,6 @@ theorem projective_minus_one_bound {n q : ℕ} (hq : 0 < q) (hsize : n=q*q+q)
 
 
 
-end RectFreeCounting
-
-namespace RectFreeCounting
 
 def rowIndicator {n : ℕ} (B : Matrix (Fin n) (Fin n) Bool) (i j : Fin n) : ℕ :=
   if B i j = true then 1 else 0
@@ -311,88 +289,6 @@ def rowIndicator {n : ℕ} (B : Matrix (Fin n) (Fin n) Bool) (i j : Fin n) : ℕ
 theorem rowDegree_eq_indicator {n : ℕ} (B : Matrix (Fin n) (Fin n) Bool) (i : Fin n) :
     rowDegree B i = ∑ j, rowIndicator B i j := by
   simp only [rowDegree, rowNeighbors, Finset.card_eq_sum_ones, Finset.sum_filter, rowIndicator]
-
-def deleteZero {n : ℕ} (B : Matrix (Fin (n+1)) (Fin (n+1)) Bool) :
-    Matrix (Fin n) (Fin n) Bool := fun i j => B i.succ j.succ
-
-theorem deleteZero_free {n : ℕ} (B : Matrix (Fin (n+1)) (Fin (n+1)) Bool)
-    (hB : rectangleFree B) : rectangleFree (deleteZero B) := by
-  intro i i' j j' hi hj h
-  exact hB i.succ i'.succ j.succ j'.succ (fun e => hi (Fin.succ_inj.mp e))
-    (fun e => hj (Fin.succ_inj.mp e)) h
-
-theorem deleteZero_symm {n : ℕ} (B : Matrix (Fin (n+1)) (Fin (n+1)) Bool)
-    (hB : B.IsSymm) : (deleteZero B).IsSymm := by
-  exact Matrix.IsSymm.ext_iff.mpr fun i j => Matrix.IsSymm.ext_iff.mp hB i.succ j.succ
-
-theorem deleteZero_count {n : ℕ} (B : Matrix (Fin (n+1)) (Fin (n+1)) Bool)
-    (hB : B.IsSymm) (hloop : B 0 0 = true) :
-    numberOfOnes (deleteZero B) + 2 * rowDegree B 0 = numberOfOnes B + 1 := by
-  have hrow (i : Fin n) : rowDegree B i.succ =
-      rowIndicator B i.succ 0 + rowDegree (deleteZero B) i := by
-    rw [rowDegree_eq_indicator, Fin.sum_univ_succ, rowDegree_eq_indicator]
-    rfl
-  have hzero : rowDegree B 0 = 1 + ∑ i : Fin n, rowIndicator B 0 i.succ := by
-    rw [rowDegree_eq_indicator, Fin.sum_univ_succ]
-    simp [rowIndicator, hloop]
-  have hsym (i : Fin n) : rowIndicator B i.succ 0 = rowIndicator B 0 i.succ := by
-    unfold rowIndicator
-    rw [Matrix.IsSymm.ext_iff.mp hB 0 i.succ]
-  have hsum := sum_rowDegree B
-  rw [Fin.sum_univ_succ] at hsum
-  simp_rw [hrow, hsym] at hsum
-  rw [Finset.sum_add_distrib, sum_rowDegree] at hsum
-  omega
-
-/-- A symmetric regular projective-plane-order board with one diagonal 1
-yields an extremal symmetric board one order smaller by deleting that row and column. -/
-theorem deleteZero_optimal {n q : ℕ} (hq : 0<q) (hsize : n = q*q+q)
-    (B : Matrix (Fin (n+1)) (Fin (n+1)) Bool)
-    (hB : B.IsSymm) (hf : rectangleFree B)
-    (hreg : ∀ i, rowDegree B i = q+1) (hloop : B 0 0 = true) :
-    ∃ C : Matrix (Fin n) (Fin n) Bool, C.IsSymm ∧ rectangleFree C ∧
-      ∀ A : Matrix (Fin n) (Fin n) Bool, rectangleFree A →
-        numberOfOnes A ≤ numberOfOnes C := by
-  refine ⟨deleteZero B, deleteZero_symm B hB, deleteZero_free B hf, ?_⟩
-  intro A hA
-  have hw : numberOfOnes B = (n+1)*(q+1) := by
-    rw [← sum_rowDegree]
-    simp [hreg]
-  have hcount := deleteZero_count B hB hloop
-  rw [hw, hreg] at hcount
-  have hEq : (n+1)*(q+1)+1 = (q*q*q+2*q*q)+2*(q+1) := by rw [hsize]; ring
-  rw [hEq] at hcount
-  have hCard : numberOfOnes (deleteZero B) = q*q*q+2*q*q := by omega
-  rw [hCard]
-  exact projective_minus_one_bound hq hsize A hA
-
-/-- It suffices that *some* diagonal cell of the regular symmetric board
-equals one: simultaneously relabel rows and columns before deletion. -/
-theorem deleteLoop_optimal {n q : ℕ} (hq : 0<q) (hsize : n = q*q+q)
-    (B : Matrix (Fin (n+1)) (Fin (n+1)) Bool)
-    (hB : B.IsSymm) (hf : rectangleFree B)
-    (hreg : ∀ i, rowDegree B i = q+1) (hloop : ∃ i, B i i = true) :
-    ∃ C : Matrix (Fin n) (Fin n) Bool, C.IsSymm ∧ rectangleFree C ∧
-      ∀ A : Matrix (Fin n) (Fin n) Bool, rectangleFree A →
-        numberOfOnes A ≤ numberOfOnes C := by
-  obtain ⟨i, hi⟩ := hloop
-  let e : Fin (n+1) ≃ Fin (n+1) := Equiv.swap 0 i
-  let B' : Matrix (Fin (n+1)) (Fin (n+1)) Bool := fun j k => B (e j) (e k)
-  apply deleteZero_optimal hq hsize B'
-  · exact Matrix.IsSymm.ext_iff.mpr fun j k => Matrix.IsSymm.ext_iff.mp hB (e j) (e k)
-  · intro j j' k k' hj hk
-    exact hf (e j) (e j') (e k) (e k') (fun h => hj (e.injective h))
-      (fun h => hk (e.injective h))
-  · intro j
-    rw [rowDegree_eq_indicator]
-    suffices (∑ k, rowIndicator B' j k) = rowDegree B (e j) by rw [this, hreg]
-    rw [rowDegree_eq_indicator]
-    change (∑ k, rowIndicator B (e j) (e k)) = _
-    exact Equiv.sum_comp e (fun k => rowIndicator B (e j) k)
-  · change B (e 0) (e 0) = true
-    simp [e, hi]
-
-
 
 end RectFreeCounting
 
@@ -473,12 +369,6 @@ theorem transpose_E {n : ℕ} (A : Matrix (Fin n) (Fin n) Bool) :
 
 theorem a_nonneg {n : ℕ} (A : Matrix (Fin n) (Fin n) Bool) (H : Finset (Fin n)) (j : Fin n) :
     0 ≤ a A H j := Int.natCast_nonneg _
-
-theorem c_nonneg {n : ℕ} (A : Matrix (Fin n) (Fin n) Bool) (j : Fin n) :
-    0 ≤ c A j := a_nonneg A _ _
-
-theorem d_nonneg {n : ℕ} (A : Matrix (Fin n) (Fin n) Bool) (i : Fin n) :
-    0 ≤ d A i := Int.natCast_nonneg _
 
 theorem int_pair_bound {n : ℕ} (A : Matrix (Fin n) (Fin n) Bool)
     (hA : rectangleFree A) (H : Finset (Fin n)) :
@@ -627,10 +517,6 @@ theorem sum_max_excess {α : Type*} [Fintype α] (z : α → ℤ) (U : ℤ)
   exact h.trans hz
 
 
-end RectangleResearch
-
-namespace RectangleResearch
-open RectFreeCounting Finset
 
 theorem compl_card {α : Type*} [Fintype α] [DecidableEq α] (H : Finset α) :
     (((univ : Finset α) \ H).card : ℤ) = (Fintype.card α : ℤ) - (H.card : ℤ) := by
@@ -765,9 +651,6 @@ theorem high_cap_four_parameter {n m : ℕ} {q : ℤ} (hq : 7 ≤ q)
 def deficit {α : Type*} [Fintype α] (f : α → ℤ) (q : ℤ) : ℤ :=
   ∑ i,max (q-f i) 0
 
-theorem deficit_nonneg {α : Type*} [Fintype α] (f : α → ℤ) (q : ℤ) :
-    0 ≤ deficit f q := sum_nonneg fun i _ => le_max_right _ _
-
 theorem deficit_point {α : Type*} [Fintype α] (f : α → ℤ) (q : ℤ) (i : α) :
     q-f i ≤ deficit f q := by
   have h : max (q-f i) 0 ≤ ∑ j, max (q-f j) 0 :=
@@ -886,10 +769,6 @@ theorem local_forces_degree_cap {n : ℕ} {q : ℤ} (hq : 1≤q)
   linarith
 
 
-end RectangleResearch
-
-namespace RectangleResearch
-open RectFreeCounting Finset
 
 theorem near_four_weighted_contradiction {n m b : ℕ} {q : ℤ}
     (hq : 2 ≤ q)
@@ -1021,10 +900,6 @@ def z {K : Type*} [Zero K] [One K] : Pt K → K
 
 def dot {K : Type*} [Field K] (u v : Pt K) : K :=
   x u * x v + y u * y v + z u * z v
-
-theorem dot_symm {K : Type*} [Field K] (u v : Pt K) : dot u v = dot v u := by
-  unfold dot
-  ring
 
 theorem eq_of_minors {K : Type*} [Field K] (u v : Pt K)
     (hxy : x u * y v - y u * x v = 0)
@@ -1232,10 +1107,7 @@ theorem signed_symm {K : Type*} [Field K] (u v : Pt K) : dotNeg u v = dotNeg v u
   ring
 
 
-end ProjectiveBoard
-
-namespace ProjectiveBoard
-open RectFreeCounting RectangleResearch Finset
+open RectangleResearch Finset
 
 noncomputable def si {K : Type*} [Field K] (u v : Pt K) : ℤ := by
   classical
@@ -1377,37 +1249,6 @@ theorem four_deletion_lower (K : Type*) [Field K] [Fintype K] :
   rw [hE,hD,h9]
   simp only [Nat.cast_ofNat]
   ring
-
-theorem four_deletion_finite_field_ge_seven (K : Type*) [Field K] [Fintype K]
-    (hq : 7≤Fintype.card K) :
-    let q := Fintype.card K
-    let n := q*q+q-3
-    ∃ B : Matrix (Fin n) (Fin n) Bool, B.IsSymm ∧ rectangleFree B ∧
-      ∀ A : Matrix (Fin n) (Fin n) Bool, rectangleFree A → numberOfOnes A ≤ numberOfOnes B := by
-  let q := Fintype.card K
-  let n := q*q+q-3
-  let m := q*q+3-3*q
-  have hqn : 7≤q := hq
-  have hqi : 7≤(q:ℤ) := by exact_mod_cast hqn
-  have hqn' : 3≤q*q+q := by nlinarith
-  have hqm : 3*q≤q*q+3 := by
-    nlinarith [Nat.zero_le (q*q), show q*q≥7*q by nlinarith]
-  have hn : (n:ℤ)=(q:ℤ)*(q:ℤ)+(q:ℤ)-3 := by
-    dsimp [n]
-    rw [Nat.cast_sub hqn',Nat.cast_add,Nat.cast_mul]
-    norm_num
-  have hm : (m:ℤ)=(q:ℤ)*(q:ℤ)-3*(q:ℤ)+3 := by
-    dsimp [m]
-    rw [Nat.cast_sub hqm,Nat.cast_add,Nat.cast_mul,Nat.cast_mul]
-    norm_num
-    ring
-  obtain ⟨B,hs,hf,hE⟩ := four_deletion_lower K
-  refine ⟨B,hs,hf,?_⟩
-  intro A hA
-  have hub := four_deletion_polynomial_ge_seven hqi hn hm A hA
-  rw [← hE] at hub
-  exact Int.ofNat_le.mp hub
-
 
 end ProjectiveBoard
 
@@ -1648,10 +1489,6 @@ theorem large_count_one {n m : ℕ} {q : ℤ}
   exact_mod_cast hn
 
 
-end RectangleResearch
-
-namespace RectangleResearch
-open RectFreeCounting Finset
 
 theorem signed_weight_upper {n m : ℕ} {q D K U : ℤ}
     (hq : 2≤q) (hDnon : 0≤D)
@@ -1917,10 +1754,6 @@ theorem four_deletion_small_upper {n m : ℕ} {q : ℤ}
       omega
 
 
-end RectangleResearch
-
-namespace RectangleResearch
-open RectFreeCounting Finset
 
 theorem nine_profiles (A : Matrix (Fin 9) (Fin 9) Bool) (hA : rectangleFree A)
     (hE : 30≤E A) : (∀ j,c A j=3∨c A j=4) ∧ E A=30 := by
@@ -2050,29 +1883,6 @@ theorem four_deletion_exact_finite_field (K : Type*) [Field K] [Fintype K] :
   have hub := four_deletion_upper_all hqi hn hm A hA
   rw [← hE] at hub
   exact Int.ofNat_le.mp hub
-
-/-- Full 2013 Dybizbański–Dzido–Radziszowski conjecture 5, with symmetry. -/
-theorem four_deletion_exact_prime_power (p k : ℕ) (hp : p.Prime) (hk : k≠0) :
-    let q := p^k
-    let n := q*q+q-3
-    ∃ B : Matrix (Fin n) (Fin n) Bool, B.IsSymm ∧ rectangleFree B ∧
-      E B=(q:ℤ)^3+2*(q:ℤ)^2-6*(q:ℤ)+2 ∧
-      ∀ A : Matrix (Fin n) (Fin n) Bool, rectangleFree A → numberOfOnes A ≤ numberOfOnes B := by
-  classical
-  letI : Fact p.Prime := ⟨hp⟩
-  letI : Fintype (GaloisField p k) := Fintype.ofFinite _
-  have hc : Fintype.card (GaloisField p k)=p^k := by
-    rw [← Nat.card_eq_fintype_card]
-    exact GaloisField.card p k hk
-  let C : ℕ → Prop := fun q =>
-    let n:=q*q+q-3
-    ∃ B : Matrix (Fin n) (Fin n) Bool, B.IsSymm ∧ rectangleFree B ∧
-      E B=(q:ℤ)^3+2*(q:ℤ)^2-6*(q:ℤ)+2 ∧
-      ∀ A : Matrix (Fin n) (Fin n) Bool, rectangleFree A → numberOfOnes A ≤ numberOfOnes B
-  have h : C (Fintype.card (GaloisField p k)) := four_deletion_exact_finite_field (GaloisField p k)
-  rw [hc] at h
-  exact h
-
 
 end ProjectiveBoard
 
@@ -2312,10 +2122,6 @@ theorem three_deletion_exact_finite_field (K : Type*) [Field K] [Fintype K] :
   exact Int.ofNat_le.mp hb
 
 
-end ProjectiveBoard
-
-namespace ProjectiveBoard
-open RectFreeCounting RectangleResearch Finset
 
 def optimalAt (n : ℕ) : Prop :=
   ∃ B : Matrix (Fin n) (Fin n) Bool, B.IsSymm ∧ rectangleFree B ∧

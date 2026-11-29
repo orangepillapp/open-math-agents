@@ -39,13 +39,13 @@ theorem OMA.disproof : ¬ (type_of% @OMA.S_mo_335895.main) := by
   have hAD := hne (1, 0) (1, 2) (Or.inl rfl) (by decide)
   have hCD := hne (1, 1) (1, 2) (Or.inl rfl) (by decide)
   have hBD := hne (2, 0) (2, 1) (Or.inl rfl) (by decide)
-  have e1 : color (1, 0) = color (0, 1) := h1 1 0
+  have e1 := h1 1 0
   have e2 : color (1, 1) = color (0, 0) := by
     apply h2
     show MO335895.cl (1, 1) = MO335895.cl (0, 0)
     decide
-  have e3 : color (2, 0) = color (0, 2) := h1 2 0
-  have e4 : color (2, 1) = color (1, 2) := h1 2 1
+  have e3 := h1 2 0
+  have e4 := h1 2 1
   rw [e1] at hAD
   rw [e2] at hCD
   rw [e3, e4] at hBD

@@ -476,140 +476,94 @@ private def verifyRow (t : ℕ) : Bool :=
     (List.range' lo (hi + 1 - lo)).all (verifyCandidate t z)
 
 -- Partition the candidate rows so each kernel calculation has a small working set.
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 10000000 in
 private theorem certificateRows1 :
     (List.range' 1 16).all verifyRow = true := by
   decide +kernel
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 10000000 in
 private theorem certificateRows17 :
     (List.range' 17 8).all verifyRow = true := by
   decide +kernel
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 10000000 in
 private theorem certificateRows25 :
     (List.range' 25 8).all verifyRow = true := by
   decide +kernel
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 10000000 in
 private theorem certificateRows33 :
     (List.range' 33 8).all verifyRow = true := by
   decide +kernel
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 10000000 in
 private theorem certificateRows41 :
     (List.range' 41 8).all verifyRow = true := by
   decide +kernel
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 10000000 in
 private theorem certificateRows49 :
     (List.range' 49 8).all verifyRow = true := by
   decide +kernel
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 10000000 in
 private theorem certificateRows57 :
     (List.range' 57 8).all verifyRow = true := by
   decide +kernel
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 10000000 in
 private theorem certificateRows65 :
     (List.range' 65 8).all verifyRow = true := by
   decide +kernel
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 10000000 in
 private theorem certificateRows73 :
     (List.range' 73 8).all verifyRow = true := by
   decide +kernel
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 10000000 in
 private theorem certificateRows81 :
     (List.range' 81 8).all verifyRow = true := by
   decide +kernel
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 10000000 in
 private theorem certificateRows89 :
     (List.range' 89 8).all verifyRow = true := by
   decide +kernel
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 10000000 in
 private theorem certificateRows97 :
     (List.range' 97 8).all verifyRow = true := by
   decide +kernel
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 10000000 in
 private theorem certificateRows105 :
     (List.range' 105 8).all verifyRow = true := by
   decide +kernel
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 10000000 in
 private theorem certificateRows113 :
     (List.range' 113 8).all verifyRow = true := by
   decide +kernel
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 10000000 in
 private theorem certificateRows121 :
     (List.range' 121 8).all verifyRow = true := by
   decide +kernel
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 10000000 in
 private theorem certificateRows129 :
     (List.range' 129 8).all verifyRow = true := by
   decide +kernel
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 10000000 in
 private theorem certificateRows137 :
     (List.range' 137 8).all verifyRow = true := by
   decide +kernel
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 10000000 in
 private theorem certificateRows145 :
     (List.range' 145 16).all verifyRow = true := by
   decide +kernel
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 10000000 in
 private theorem certificateRows161 :
     (List.range' 161 16).all verifyRow = true := by
   decide +kernel
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 10000000 in
 private theorem certificateRows177 :
     (List.range' 177 16).all verifyRow = true := by
   decide +kernel
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 10000000 in
 private theorem certificateRows193 :
     (List.range' 193 24).all verifyRow = true := by
   decide +kernel
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 10000000 in
 private theorem certificateRows217 :
     (List.range' 217 40).all verifyRow = true := by
   decide +kernel
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 10000000 in
 private theorem certificateRows257 :
     (List.range' 257 280).all verifyRow = true := by
   decide +kernel
@@ -621,7 +575,6 @@ private theorem appendCertificate {start count count' : ℕ}
   rw [← List.range'_append, List.all_append, Nat.one_mul, first, next]
   rfl
 
-set_option maxRecDepth 4096 in
 private theorem fixedPointCertificate : (List.range' 1 536).all verifyRow = true := by
   have upTo16 := certificateRows1
   have upTo24 := appendCertificate upTo16 certificateRows17
@@ -648,7 +601,6 @@ private theorem fixedPointCertificate : (List.range' 1 536).all verifyRow = true
   have upTo536 := appendCertificate upTo256 certificateRows257
   exact upTo536
 
-set_option maxRecDepth 4096 in
 theorem fixedPointOfCertificate {t u : ℕ}
     (ht : 1 ≤ t) (ht' : t ≤ 536) (hu : 1 ≤ u)
     (hlow : t ^ 3 ≤ 44 * (u * fastSigma t))

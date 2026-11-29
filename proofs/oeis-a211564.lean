@@ -224,8 +224,8 @@ theorem gf :
   by_cases hn : n < 10
   · interval_cases n <;> norm_num
   · obtain ⟨n, rfl⟩ : ∃ m, n = m + 10 := ⟨n - 10, by omega⟩
-    simp only [show n + 10 - 1 = n + 9 by omega, show n + 10 - 2 = n + 8 by omega, show n + 10 - 3 = n + 7 by omega, show n + 10 - 4 = n + 6 by omega, show n + 10 - 5 = n + 5 by omega, show n + 10 - 6 = n + 4 by omega, show n + 10 - 7 = n + 3 by omega, show n + 10 - 8 = n + 2 by omega, show n + 10 - 9 = n + 1 by omega, show 1 ≤ n + 10 by omega, show 2 ≤ n + 10 by omega, show 3 ≤ n + 10 by omega, show 4 ≤ n + 10 by omega, show 5 ≤ n + 10 by omega, show 6 ≤ n + 10 by omega, show 7 ≤ n + 10 by omega, show 8 ≤ n + 10 by omega, show 9 ≤ n + 10 by omega, if_true,
-      Nat.add_eq_zero_iff, OfNat.ofNat_ne_zero, one_ne_zero, and_false, if_false, coeff_C]
+    simp only [if_true,
+      Nat.add_eq_zero_iff, OfNat.ofNat_ne_zero, one_ne_zero, and_false, if_false, coeff_C, Nat.reduceSubDiff, Nat.reduceLeDiff]
     push_cast
     ring
 
@@ -239,5 +239,5 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a211564.main := by
     rw [OMA.P_oeis_a211564.poly (m + 10) (by omega), OMA.P_oeis_a211564.poly (m + 9) (by omega), OMA.P_oeis_a211564.poly (m + 8) (by omega), OMA.P_oeis_a211564.poly (m + 7) (by omega), OMA.P_oeis_a211564.poly (m + 6) (by omega), OMA.P_oeis_a211564.poly (m + 5) (by omega), OMA.P_oeis_a211564.poly (m + 4) (by omega), OMA.P_oeis_a211564.poly (m + 3) (by omega), OMA.P_oeis_a211564.poly (m + 2) (by omega), OMA.P_oeis_a211564.poly (m + 1) (by omega)]
     push_cast
     ring
-  simp only [show m + 10 - 1 = m + 9 by omega, show m + 10 - 2 = m + 8 by omega, show m + 10 - 3 = m + 7 by omega, show m + 10 - 4 = m + 6 by omega, show m + 10 - 5 = m + 5 by omega, show m + 10 - 6 = m + 4 by omega, show m + 10 - 7 = m + 3 by omega, show m + 10 - 8 = m + 2 by omega, show m + 10 - 9 = m + 1 by omega]
+  simp only [Nat.reduceSubDiff]
   exact_mod_cast h

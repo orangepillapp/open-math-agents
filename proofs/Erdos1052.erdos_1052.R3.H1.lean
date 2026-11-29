@@ -1,6 +1,15 @@
 import OMAReductions.R_Erdos1052_erdos_1052_R3
 import Mathlib
 
+/-!
+# Unitary perfect numbers of bounded two-adic valuation
+
+Keep the unitary-divisor product formula and valuation count from the original proof.
+In the remaining product, a positive integer gap bounds the smallest prime-power
+component. Removing this component at most squares a scaled numerator. Iteration
+gives an explicit bound on the number itself.
+-/
+
 namespace OMA.Helpers
 
 theorem upn1052_sum_all (n : ℕ) (hn : 0 < n) :
@@ -145,134 +154,102 @@ theorem upn1052_card (n : ℕ) (hn : 0 < n)
   have := Finset.pred_card_le_card_erase (s := n.primeFactors) (a := 2)
   omega
 
-theorem upn1052_pow_bound (x : ℚ) (h0 : 0 ≤ x) (h1 : x ≤ 1) (k : ℕ) :
-    (1 + x) ^ k ≤ 1 + (2 ^ k - 1) * x := by
-  induction k with
-  | zero => simp
-  | succ k ih =>
-    have h2k : (1 : ℚ) ≤ 2 ^ k := one_le_pow₀ (by norm_num)
-    calc (1 + x) ^ (k + 1) = (1 + x) ^ k * (1 + x) := pow_succ _ _
-      _ ≤ (1 + (2 ^ k - 1) * x) * (1 + x) := mul_le_mul_of_nonneg_right ih (by linarith)
-      _ ≤ 1 + (2 ^ (k + 1) - 1) * x := by
-          rw [pow_succ]
-          nlinarith [mul_nonneg (mul_nonneg (sub_nonneg.2 h2k) h0) (sub_nonneg.2 h1)]
+/-- If each factor is at least m + 1, the product of the successors differs
+from the product of the factors by a controlled multiplicative amount. -/
+private theorem tail_product (T : Finset ℕ) (x : ℕ → ℕ) (m : ℕ)
+    (least : ∀ i ∈ T, m + 1 ≤ x i) :
+    (m + 1) * (∏ i ∈ T, (x i + 1)) ≤ (m + 2 ^ T.card) * (∏ i ∈ T, x i) := by
+  induction T using Finset.induction_on with
+  | empty => simp
+  | @insert i T hi ih =>
+    have h := ih fun j hj => least j (Finset.mem_insert_of_mem hj)
+    have hm := Nat.le_mul_of_pos_right m (by positivity : 0 < 2 ^ T.card)
+    have hx := Nat.mul_le_mul_left (2 ^ T.card) (least i (Finset.mem_insert_self ..))
+    have step : (m + 2 ^ T.card) * (x i + 1) ≤ (m + 2 ^ (T.card + 1)) * x i := by
+      rw [pow_succ]
+      nlinarith only [hm, hx]
+    rw [Finset.prod_insert hi, Finset.prod_insert hi, Finset.card_insert_of_notMem hi]
+    calc
+      _ = ((m + 1) * ∏ j ∈ T, (x j + 1)) * (x i + 1) := by ring
+      _ ≤ ((m + 2 ^ T.card) * ∏ j ∈ T, x j) * (x i + 1) := Nat.mul_le_mul_right _ h
+      _ = ((m + 2 ^ T.card) * (x i + 1)) * ∏ j ∈ T, x j := by ring
+      _ ≤ _ := by simpa only [Nat.mul_assoc] using Nat.mul_le_mul_right (∏ j ∈ T, x j) step
 
-theorem upn1052_finite (r : ℕ) : ∀ ρ : ℚ,
-    {s : Finset ℕ | s.card = r ∧ (∀ q ∈ s, 2 ≤ q) ∧ ∏ q ∈ s, (1 + 1 / (q : ℚ)) = ρ}.Finite := by
-  induction r with
-  | zero =>
-    intro ρ
-    apply (Set.finite_singleton (∅ : Finset ℕ)).subset
-    rintro s ⟨hs, -, -⟩
-    rw [Set.mem_singleton_iff]
-    exact Finset.card_eq_zero.1 hs
-  | succ r ih =>
-    intro ρ
-    apply (Set.Finite.biUnion (Set.finite_le_nat ⌈(2 : ℚ) ^ (r + 1) / (ρ - 1)⌉₊)
-      (fun m _ => (ih (ρ / (1 + 1 / (m : ℚ)))).image (insert m))).subset
-    rintro s ⟨hs, h2, hprod⟩
-    have hne : s.Nonempty := Finset.card_pos.1 (by omega)
-    have hms : s.min' hne ∈ s := Finset.min'_mem s hne
-    have hmin : ∀ q ∈ s, s.min' hne ≤ q := fun q hq => Finset.min'_le s q hq
-    have hm2 : 2 ≤ s.min' hne := h2 _ hms
-    have hmq : (0 : ℚ) < (s.min' hne : ℕ) := by exact_mod_cast (by omega : 0 < s.min' hne)
-    have hf : (0 : ℚ) < 1 + 1 / ((s.min' hne : ℕ) : ℚ) := by positivity
-    have hsplit : ∏ q ∈ s, (1 + 1 / (q : ℚ))
-        = (1 + 1 / ((s.min' hne : ℕ) : ℚ)) * ∏ q ∈ s.erase (s.min' hne), (1 + 1 / (q : ℚ)) :=
-      (Finset.mul_prod_erase s _ hms).symm
-    have hrest1 : (1 : ℚ) ≤ ∏ q ∈ s.erase (s.min' hne), (1 + 1 / (q : ℚ)) := by
-      have := Finset.prod_le_prod (s := s.erase (s.min' hne)) (f := fun _ : ℕ => (1 : ℚ))
-        (g := fun q : ℕ => 1 + 1 / (q : ℚ)) (fun _ _ => zero_le_one)
-        (fun q _ => by simp only [le_add_iff_nonneg_right]; positivity)
-      simpa using this
-    have hupper : ρ ≤ (1 + 1 / ((s.min' hne : ℕ) : ℚ)) ^ (r + 1) := by
-      rw [← hprod, ← hs, ← Finset.prod_const]
-      apply Finset.prod_le_prod (fun q _ => by positivity) (fun q hq => ?_)
-      have hle : ((s.min' hne : ℕ) : ℚ) ≤ q := by exact_mod_cast hmin q hq
-      have hq0 : (0 : ℚ) < q := lt_of_lt_of_le hmq hle
-      have : 1 / (q : ℚ) ≤ 1 / ((s.min' hne : ℕ) : ℚ) := one_div_le_one_div_of_le hmq hle
-      linarith
-    have hx0 : (0 : ℚ) < 1 / ((s.min' hne : ℕ) : ℚ) := by positivity
-    have hx1 : 1 / ((s.min' hne : ℕ) : ℚ) ≤ 1 := by
-      rw [div_le_one hmq]; exact_mod_cast (by omega : 1 ≤ s.min' hne)
-    have hbern := upn1052_pow_bound _ hx0.le hx1 (r + 1)
-    have hρ1 : 1 < ρ := by
-      rw [← hprod, hsplit]; nlinarith
-    have hmB : s.min' hne ≤ ⌈(2 : ℚ) ^ (r + 1) / (ρ - 1)⌉₊ := by
-      have key : ρ - 1 ≤ 2 ^ (r + 1) * (1 / ((s.min' hne : ℕ) : ℚ)) := by nlinarith
-      rw [mul_one_div, le_div_iff₀ hmq] at key
-      have : ((s.min' hne : ℕ) : ℚ) ≤ 2 ^ (r + 1) / (ρ - 1) := by
-        rw [le_div_iff₀ (by linarith)]; linarith
-      exact_mod_cast this.trans (Nat.le_ceil _)
-    simp only [Set.mem_iUnion, Set.mem_image, Set.mem_ofPred_eq]
-    refine ⟨s.min' hne, hmB, s.erase (s.min' hne), ⟨?_, ?_, ?_⟩, Finset.insert_erase hms⟩
-    · rw [Finset.card_erase_of_mem hms, hs]; rfl
-    · intro q hq; exact h2 q (Finset.mem_of_mem_erase hq)
-    · rw [eq_div_iff hf.ne', mul_comm, ← hsplit, hprod]
+/-- After removing a smallest component q, the new numerator is a * (q + 1).
+Scaling both numerators by C makes the new one at most the square of the old one. -/
+private theorem product_bound (T : Finset ℕ) (x : ℕ → ℕ) (a b C : ℕ)
+    (ha : 0 < a) (hc : 2 ^ T.card ≤ C) (pos : ∀ i ∈ T, 0 < x i)
+    (balance : a * (∏ i ∈ T, (x i + 1)) = b * (∏ i ∈ T, x i)) :
+    b * (∏ i ∈ T, x i) * C ≤ (a * C) ^ (2 ^ T.card) := by
+  induction T using Finset.strongInductionOn generalizing a b with
+  | _ T ih =>
+    rcases T.eq_empty_or_nonempty with rfl | hT
+    · simp_all
+    obtain ⟨s, hs, least⟩ := T.exists_min_image x hT
+    obtain ⟨m, hm⟩ := Nat.exists_eq_succ_of_ne_zero (pos s hs).ne'
+    let P := ∏ i ∈ T, x i
+    let Q := ∏ i ∈ T, (x i + 1)
+    change a * Q = b * P at balance
+    have gap : a < b := by
+      have h := Nat.mul_lt_mul_of_pos_left
+        (Finset.prod_lt_prod_of_nonempty pos (fun i _ => Nat.lt_succ_self (x i)) hT) ha
+      change a * P < a * Q at h
+      rw [balance] at h
+      exact lt_of_not_ge fun hba => (not_lt_of_ge (Nat.mul_le_mul_right P hba)) h
+    have tail : (m + 1) * Q ≤ (m + 2 ^ T.card) * P :=
+      tail_product T x m fun i hi => by simpa only [hm] using least i hi
+    have ratio : (m + 1) * b ≤ a * (m + 2 ^ T.card) :=
+      (Nat.mul_le_mul_right_iff (Finset.prod_pos pos)).mp (calc
+        ((m + 1) * b) * P = (m + 1) * (b * P) := by ring
+        _ = a * ((m + 1) * Q) := by rw [← balance]; ring
+        _ ≤ a * ((m + 2 ^ T.card) * P) := Nat.mul_le_mul_left _ tail
+        _ = _ := by ring)
+    have small : x s + 1 ≤ a * C := by
+      have h := Nat.mul_le_mul_left (m + 1) (show a + 1 ≤ b from gap)
+      rw [hm]
+      exact (show m + 1 + 1 ≤ a * 2 ^ T.card by nlinarith only [ratio, h, ha]).trans
+        (Nat.mul_le_mul_left _ hc)
+    have split : (a * (x s + 1)) * (∏ j ∈ T.erase s, (x j + 1)) =
+        (b * x s) * (∏ j ∈ T.erase s, x j) := by
+      rw [Nat.mul_assoc, Nat.mul_assoc, Finset.mul_prod_erase T (fun j => x j + 1) hs,
+        Finset.mul_prod_erase T x hs]
+      exact balance
+    have rem := ih (T.erase s) (Finset.erase_ssubset hs) (a * (x s + 1)) (b * x s)
+      (by positivity) ((Nat.pow_le_pow_right (by decide) (Finset.card_le_card (Finset.erase_subset s T))).trans hc)
+      (fun j hj => pos j (Finset.mem_of_mem_erase hj)) split
+    have square : a * (x s + 1) * C ≤ (a * C) ^ 2 := by
+      simpa only [pow_two, Nat.mul_assoc, Nat.mul_left_comm, Nat.mul_comm] using
+        Nat.mul_le_mul_left (a * C) small
+    calc
+      _ = (b * x s) * (∏ j ∈ T.erase s, x j) * C := by
+        rw [Nat.mul_assoc b (x s), Finset.mul_prod_erase T x hs]
+      _ ≤ _ := rem
+      _ ≤ ((a * C) ^ 2) ^ (2 ^ (T.erase s).card) := Nat.pow_le_pow_left square _
+      _ = _ := by rw [← pow_mul, ← Finset.card_erase_add_one hs, pow_succ' 2]
 
-theorem upn1052_injOn (n : ℕ) :
-    Set.InjOn (fun p => p ^ n.factorization p) n.primeFactors := by
-  intro p hp q hq hpq
-  have hp' := Nat.mem_primeFactors.1 hp
-  have hq' := Nat.mem_primeFactors.1 hq
-  have : p ∣ q ^ n.factorization q := by
-    have h0 : p ∣ p ^ n.factorization p := dvd_pow_self p (upn1052_fact_ne n p hp)
-    simp only at hpq
-    rwa [hpq] at h0
-  exact (Nat.prime_dvd_prime_iff_eq hp'.1 hq'.1).1 (hp'.1.dvd_of_dvd_pow this)
-
-theorem upn1052_ratio (n : ℕ) (hn : 0 < n)
-    (h : ∏ p ∈ n.primeFactors, (1 + p ^ n.factorization p) = 2 * n) :
-    ∏ p ∈ n.primeFactors, (1 + 1 / (((p ^ n.factorization p : ℕ)) : ℚ)) = 2 := by
-  have h1 : ∏ p ∈ n.primeFactors, (((1 + p ^ n.factorization p : ℕ)) : ℚ) = 2 * n := by
-    rw [← Nat.cast_prod, h]; push_cast; ring
-  have h2 : ∏ p ∈ n.primeFactors, (((p ^ n.factorization p : ℕ)) : ℚ) = n := by
-    rw [← Nat.cast_prod, ← Nat.prod_primeFactors_pow_factorization hn.ne']
-  have hn0 : (n : ℚ) ≠ 0 := by exact_mod_cast hn.ne'
-  calc ∏ p ∈ n.primeFactors, (1 + 1 / (((p ^ n.factorization p : ℕ)) : ℚ))
-      = ∏ p ∈ n.primeFactors, ((((1 + p ^ n.factorization p : ℕ)) : ℚ)
-          / (((p ^ n.factorization p : ℕ)) : ℚ)) := by
-        apply Finset.prod_congr rfl
-        intro p hp
-        have hx : (((p ^ n.factorization p : ℕ)) : ℚ) ≠ 0 := by
-          exact_mod_cast pow_ne_zero _ (Nat.mem_primeFactors.1 hp).1.ne_zero
-        rw [Nat.cast_add (1 : ℕ), Nat.cast_one, add_div, div_self hx]
-        ring
-    _ = (∏ p ∈ n.primeFactors, (((1 + p ^ n.factorization p : ℕ)) : ℚ))
-          / ∏ p ∈ n.primeFactors, (((p ^ n.factorization p : ℕ)) : ℚ) :=
-        Finset.prod_div_distrib _ _
-    _ = 2 := by rw [h1, h2, mul_div_assoc, div_self hn0, mul_one]
-
-theorem upn1052_main : OMA.R_Erdos1052_erdos_1052_R3.H1 := by
-  intro A
-  have hprodQ : ∀ n : ℕ, n ≠ 0 →
-      ∏ q ∈ n.primeFactors.image (fun p => p ^ n.factorization p), q = n := by
-    intro n hn
-    rw [Finset.prod_image (upn1052_injOn n)]
-    exact (Nat.prod_primeFactors_pow_factorization hn).symm
-  apply Set.Finite.of_finite_image
-    (f := fun n : ℕ => n.primeFactors.image (fun p => p ^ n.factorization p))
-  · apply (Set.Finite.biUnion (Set.finite_le_nat (A + 2))
-      (fun r _ => upn1052_finite r 2)).subset
-    rintro _ ⟨n, ⟨hup, hA⟩, rfl⟩
-    have hn := hup.2
-    have hform := upn1052_formula n hup
-    simp only [Set.mem_iUnion, Set.mem_ofPred_eq]
-    refine ⟨(n.primeFactors.image (fun p => p ^ n.factorization p)).card, ?_, rfl, ?_, ?_⟩
-    · rw [Finset.card_image_of_injOn (upn1052_injOn n)]
-      have := upn1052_card n hn hform
-      omega
-    · intro q hq
-      obtain ⟨p, hp, rfl⟩ := Finset.mem_image.1 hq
-      have hpp := (Nat.mem_primeFactors.1 hp).1
-      exact hpp.two_le.trans (Nat.le_self_pow (upn1052_fact_ne n p hp) p)
-    · rw [Finset.prod_image (upn1052_injOn n)]
-      exact upn1052_ratio n hn hform
-  · intro n hn m hm hnm
-    simp only at hnm
-    rw [← hprodQ n hn.1.2.ne', ← hprodQ m hm.1.2.ne', hnm]
+/-- With K = V + 2, every unitary perfect number of two-adic valuation at most V
+is bounded by 2^(K * 2^K) / 2^(K + 1). -/
+theorem unitaryPerfect_le (V : ℕ) {n : ℕ} (h : Erdos1052.IsUnitaryPerfect n)
+    (hv : padicValNat 2 n ≤ V) : n ≤ 2 ^ ((V + 2) * 2 ^ (V + 2)) / 2 ^ (V + 3) := by
+  let x (p : ℕ) := p ^ n.factorization p
+  have pos (p : ℕ) (hp : p ∈ n.primeFactors) : 0 < x p :=
+    pow_pos (Nat.prime_of_mem_primeFactors hp).pos _
+  have form := upn1052_formula n h
+  have card : n.primeFactors.card ≤ V + 2 := (upn1052_card n h.2 form).trans (by omega)
+  have hc := Nat.pow_le_pow_right (by decide : 0 < 2) card
+  have eqn : 1 * (∏ p ∈ n.primeFactors, (x p + 1)) = 2 * (∏ p ∈ n.primeFactors, x p) := by
+    simpa only [one_mul, x, Nat.add_comm _ 1, ← Nat.prod_primeFactors_pow_factorization h.2.ne'] using form
+  have bound := product_bound n.primeFactors x 1 2 (2 ^ (V + 2)) (by decide) hc pos eqn
+  rw [one_mul, ← Nat.prod_primeFactors_pow_factorization h.2.ne'] at bound
+  apply (Nat.le_div_iff_mul_le (by positivity)).2
+  calc
+    n * 2 ^ (V + 3) = 2 * n * 2 ^ (V + 2) := by rw [pow_succ]; ring
+    _ ≤ _ := bound
+    _ ≤ (2 ^ (V + 2)) ^ (2 ^ (V + 2)) := Nat.pow_le_pow_right (by positivity) hc
+    _ = _ := (pow_mul 2 _ _).symm
 
 end OMA.Helpers
 
-theorem OMA.solution : OMA.R_Erdos1052_erdos_1052_R3.H1 := OMA.Helpers.upn1052_main
--- Re-run after the statement or reduction merged upstream.
+theorem OMA.solution : OMA.R_Erdos1052_erdos_1052_R3.H1 := by
+  intro V
+  exact (Set.finite_Iic _).subset fun n hn => OMA.Helpers.unitaryPerfect_le V hn.1 hn.2

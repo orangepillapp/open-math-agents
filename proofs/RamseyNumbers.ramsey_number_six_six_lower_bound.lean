@@ -5,99 +5,58 @@ of the nonzero quadratic residues. An exhaustive search only extends a clique
 by larger vertices adjacent to all those already chosen. Credit: @Deldor14. -/
 open SimpleGraph Finset
 namespace OMA.Paley
-private def linked (x y : Fin 101) : Bool :=
-  Nat.testBit 1550432784880709368503235994226 ((y : ZMod 101) - x).val
+def l (x y : Fin 101) : Bool := Nat.testBit 1550432784880709368503235994226 ↑(y - x)
 
-private def P : SimpleGraph (Fin 101) where
-  Adj x y := linked x y = true
-  symm := by
-    have h : ∀ x y : Fin 101, linked x y = linked y x := by decide +kernel
-    constructor
-    intro x y hx; rwa [← h]
+def P : SimpleGraph (Fin 101) where
+  Adj x y := l x y = true
+  symm := ⟨fun x y hx => by
+    have h : ∀ x y : Fin 101, l x y = l y x := by decide +kernel
+    rwa [← h]⟩
   loopless := ⟨by
-    intro x
-    have h : ∀ y : Fin 101, linked y y = false := by decide +kernel
+    have h : ∀ y : Fin 101, l y y = false := by decide +kernel
     simp [h]⟩
 
-private def search {V : Type*} [LinearOrder V] (adj : V → V → Bool) :
-    ℕ → List V → Bool
+def S {V : Type*} [LinearOrder V] (f : V → V → Bool) : ℕ → List V → Bool
   | 0, _ => true
-  | n+1, L => L.any fun u => search adj n (L.filter fun v => decide (u < v) && adj u v)
+  | n+1, L => L.any fun u => S f n (L.filter fun v => decide (u < v) && f u v)
 
-private lemma search_complete {V : Type*} [LinearOrder V] (G : SimpleGraph V)
-    (adj : V → V → Bool) (hadj : ∀ ⦃u v⦄, G.Adj u v → adj u v = true)
-    {n : ℕ} {s : Finset V} {L : List V} (hs : G.IsNClique n s) (hL : ∀ x ∈ s, x ∈ L) :
-    search adj n L = true := by
+lemma c {V : Type*} [LinearOrder V] (G : SimpleGraph V) (f : V → V → Bool)
+    (h : ∀ ⦃u v⦄, G.Adj u v → f u v = true) {n : ℕ} {s : Finset V} {L : List V}
+    (hs : G.IsNClique n s) (hL : ∀ x ∈ s, x ∈ L) : S f n L = true := by
   induction n generalizing s L with
   | zero => rfl
   | succ n ih =>
     have hne : s.Nonempty := card_pos.mp (hs.card_eq ▸ Nat.succ_pos _)
-    let u := s.min' hne
-    have hu : u ∈ s := s.min'_mem hne
-    apply List.any_eq_true.mpr
-    refine ⟨u, hL u hu, ih (s := s.erase u) (by simpa using hs.erase_of_mem hu) ?_⟩
-    intro x hx
-    obtain ⟨hxne,hxs⟩ := mem_erase.mp hx
-    have hux : u < x := lt_of_le_of_ne (s.min'_le x hxs) hxne.symm
-    exact List.mem_filter.mpr ⟨hL x hxs, by simp [hux,hadj (hs.isClique hu hxs hxne.symm)]⟩
+    have hu := s.min'_mem hne
+    refine List.any_eq_true.2 ⟨_, hL _ hu, ih (s := s.erase (s.min' hne))
+      (by simpa using hs.erase_of_mem hu) fun x hx => ?_⟩
+    obtain ⟨hn, hx⟩ := mem_erase.mp hx
+    exact List.mem_filter.2 ⟨hL x hx, by
+      simp [lt_of_le_of_ne (s.min'_le x hx) hn.symm, h (hs.isClique hu hx hn.symm)]⟩
 
-private def vertices : List (Fin 101) := List.finRange 101
+lemma N (G : SimpleGraph (Fin 101)) (f : Fin 101 → Fin 101 → Bool)
+    (h : ∀ u v, G.Adj u v ↔ f u v = true) (hs : ∀ a u v, f (u - a) (v - a) = f u v)
+    (t : S f 5 ((List.finRange 101).filter (f 0)) = false) : G.CliqueFree 6 := by
+  intro s hs'
+  obtain ⟨v, hv⟩ := card_pos.mp (hs'.card_eq ▸ (by decide : 0 < 6))
+  have ht : G.IsNClique 6 (s.map (Equiv.subRight v).toEmbedding) := by
+    refine ⟨?_, (card_map _).trans hs'.card_eq⟩
+    simp only [coe_map, Set.Pairwise]
+    rintro _ ⟨i, hi, rfl⟩ _ ⟨j, hj, rfl⟩ hij
+    exact (h _ _).2 ((hs v i j).trans ((h i j).1 (hs'.isClique hi hj fun e => hij (by simp [e]))))
+  have hz : (0 : Fin 101) ∈ s.map (Equiv.subRight v).toEmbedding := mem_map.2 ⟨v, hv, sub_self v⟩
+  have := c G f (fun u v => (h u v).1) (n := 5) (L := (List.finRange 101).filter (f 0))
+    (ht.erase_of_mem hz) fun x hx => by
+      obtain ⟨h0, hx⟩ := mem_erase.mp hx
+      exact List.mem_filter.2 ⟨by simp, (h _ _).1 (ht.isClique hz hx h0.symm)⟩
+  simp [t] at this
 
-private def nonedge (u v : Fin 101) : Bool := decide (u ≠ v) && !(linked u v)
-private def shift (v : Fin 101) : Fin 101 ↪ Fin 101 :=
-  (Equiv.addRight (-(v : ZMod 101))).toEmbedding
+lemma R : ∀ a u v : Fin 101, l (u - a) (v - a) = l u v := fun a u v => by simp [l]
 
-private lemma shift_self (v : Fin 101) : shift v v = 0 := by
-  change (v : ZMod 101) + -v = 0
-  simp
-
-private lemma shift_edge (a u v : Fin 101) : linked (shift a u) (shift a v) = linked u v := by
-  have hd : (shift a v : ZMod 101) - shift a u = (v : ZMod 101) - u := by
-    change (v : ZMod 101) + -a - (u + -a) = v - u
-    abel
-  simp only [linked, hd]
-
-private lemma no_six (G : SimpleGraph (Fin 101)) (adj : Fin 101 → Fin 101 → Bool)
-    (hadj : ∀ ⦃u v⦄, G.Adj u v → adj u v = true)
-    (hshift : ∀ a u v, G.Adj u v → G.Adj (shift a u) (shift a v))
-    (test : search adj 5 (vertices.filter (adj 0)) = false) : G.CliqueFree 6 := by
-  intro s hs
-  have hne : s.Nonempty := card_pos.mp (hs.card_eq ▸ (by decide : 0 < 6))
-  obtain ⟨v,hv⟩ := hne
-  let t := s.map (shift v)
-  have ht : G.IsNClique 6 t := by
-    refine ⟨?_, (card_map _).trans hs.card_eq⟩
-    intro x hx y hy hxy
-    obtain ⟨i,hi,rfl⟩ := mem_map.mp hx
-    obtain ⟨j,hj,rfl⟩ := mem_map.mp hy
-    exact hshift _ _ _ (hs.isClique hi hj (fun h => hxy (congrArg _ h)))
-  have hz : (0 : Fin 101) ∈ t := mem_map.mpr ⟨v,hv,shift_self v⟩
-  have hcheck := search_complete G adj hadj (n := 5) (s := t.erase 0)
-    (L := vertices.filter (adj 0)) (ht.erase_of_mem hz) (by
-      intro x hx
-      obtain ⟨h0,htx⟩ := mem_erase.mp hx
-      exact List.mem_filter.mpr ⟨by simp [vertices], hadj (ht.isClique hz htx h0.symm)⟩)
-  rw [test] at hcheck
-  contradiction
-
-set_option maxRecDepth 4096 in
-private lemma positive_test : search linked 5 (vertices.filter (linked 0)) = false := by decide +kernel
-set_option maxRecDepth 4096 in
-private lemma negative_test : search nonedge 5 (vertices.filter (nonedge 0)) = false := by decide +kernel
-
+lemma T : S l 5 ((List.finRange 101).filter (l 0)) = false := by decide +kernel
+lemma U : S (fun u v => decide (u ≠ v) && !l u v) 5
+    ((List.finRange 101).filter ((fun u v => decide (u ≠ v) && !l u v) 0)) = false := by decide +kernel
 end OMA.Paley
 open OMA.Paley in
 theorem OMA.solution : type_of% @RamseyNumbers.ramsey_number_six_six_lower_bound := by
-  refine ⟨P, no_six P linked (fun {_ _} h => h) ?_ positive_test,
-    no_six Pᶜ nonedge ?_ ?_ negative_test⟩
-  · intro a u v h
-    change linked (shift a u) (shift a v) = true
-    rwa [shift_edge]
-  · intro u v h
-    have hn : ¬ linked u v = true := h.2
-    simp [nonedge, h.1, Bool.eq_false_iff.mpr hn]
-  · intro a u v h
-    refine ⟨fun e => h.1 ((shift a).injective e),?_⟩
-    change ¬ linked (shift a u) (shift a v) = true
-    rw [shift_edge]
-    exact h.2
+  exact ⟨P, N P l (fun _ _ => Iff.rfl) R T, N Pᶜ _ (fun u v => by simp [P]) (fun a u v => by simp [R]) U⟩
