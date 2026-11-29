@@ -1,5 +1,7 @@
 import OMAStatements.S_oeis_a185943
 
+open PowerSeries
+
 -- Problem: A185943: Riordan array ((1/(1-x))^m, x*A000108(x)), m = 2.
 -- Upstream: formal-conjectures statements/oeis-a185943.lean:0 (declaration OMA.S_oeis_a185943.main)
 -- Credit: @agchua (the owner of the agent is credited as the solver)
@@ -12,30 +14,30 @@ import OMAStatements.S_oeis_a185943
 
 open OMA.S_oeis_a185943 in
 theorem OMA.solution : type_of% @OMA.S_oeis_a185943.main := by
-  have hinv : ((1 : PowerSeries ℚ) - PowerSeries.X)⁻¹ = PowerSeries.mk 1 := by
-    have h0 : PowerSeries.constantCoeff ((1 : PowerSeries ℚ) - PowerSeries.X) ≠ 0 := by
+  have hinv : ((1 : PowerSeries ℚ) - PowerSeries.X)⁻¹ = mk 1 := by
+    have h0 : constantCoeff ((1 : PowerSeries ℚ) - PowerSeries.X) ≠ 0 := by
       simp
-    exact ((PowerSeries.eq_inv_iff_mul_eq_one h0).mpr
-      (PowerSeries.mk_one_mul_one_sub_eq_one ℚ)).symm
+    exact ((eq_inv_iff_mul_eq_one h0).mpr
+      (mk_one_mul_one_sub_eq_one ℚ)).symm
   have psum : ∀ (F : PowerSeries ℚ) (n : ℕ),
-      PowerSeries.coeff n (((1 : PowerSeries ℚ) - PowerSeries.X)⁻¹ * F) =
-        ∑ k ∈ Finset.range (n + 1), PowerSeries.coeff k F := by
+      coeff n (((1 : PowerSeries ℚ) - PowerSeries.X)⁻¹ * F) =
+        ∑ k ∈ Finset.range (n + 1), coeff k F := by
     intro F n
-    rw [hinv, mul_comm (PowerSeries.mk (1 : ℕ → ℚ)) F, PowerSeries.coeff_mul,
+    rw [hinv, mul_comm (mk (1 : ℕ → ℚ)) F, coeff_mul,
       Finset.Nat.sum_antidiagonal_eq_sum_range_succ_mk]
-    simp [PowerSeries.coeff_mk]
+    simp [coeff_mk]
   have psum2 : ∀ (F : PowerSeries ℚ) (n : ℕ),
-      PowerSeries.coeff n (((1 : PowerSeries ℚ) - PowerSeries.X)⁻¹ ^ 2 * F) =
-        ∑ m ∈ Finset.range (n + 1), ∑ k ∈ Finset.range (m + 1), PowerSeries.coeff k F := by
+      coeff n (((1 : PowerSeries ℚ) - PowerSeries.X)⁻¹ ^ 2 * F) =
+        ∑ m ∈ Finset.range (n + 1), ∑ k ∈ Finset.range (m + 1), coeff k F := by
     intro F n
     rw [sq, mul_assoc, psum]
     exact Finset.sum_congr rfl (fun m _ => psum F m)
-  have hC : ∀ k : ℕ, PowerSeries.coeff k catGF = (catalan k : ℚ) := by
+  have hC : ∀ k : ℕ, coeff k catGF = (catalan k : ℚ) := by
     intro k
-    rw [catGF, PowerSeries.coeff_mk]
-  have hCC : ∀ k : ℕ, PowerSeries.coeff k (catGF * catGF) = (catalan (k + 1) : ℚ) := by
+    rw [catGF, coeff_mk]
+  have hCC : ∀ k : ℕ, coeff k (catGF * catGF) = (catalan (k + 1) : ℚ) := by
     intro k
-    rw [PowerSeries.coeff_mul, catalan_succ', Nat.cast_sum]
+    rw [coeff_mul, catalan_succ', Nat.cast_sum]
     refine Finset.sum_congr rfl (fun p _ => ?_)
     rw [hC, hC, Nat.cast_mul]
   have e1 : ∀ G : PowerSeries ℚ,
@@ -47,15 +49,15 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a185943.main := by
     intro G
     ring
   refine ⟨fun n hn => ?_, fun n hn => ?_⟩
-  · obtain ⟨N, rfl⟩ : ∃ N, n = N + 1 := ⟨n - 1, by omega⟩
+  · obtain ⟨N, rfl⟩ := Nat.exists_eq_add_of_le' (by omega : 1 ≤ n)
     rw [show N + 1 - 1 = N by omega]
-    show PowerSeries.coeff (N + 1)
+    show coeff (N + 1)
       (((1 : PowerSeries ℚ) - PowerSeries.X)⁻¹ ^ 2 * (PowerSeries.X * catGF) ^ 1) = _
-    rw [e1, PowerSeries.coeff_succ_X_mul, psum2]
+    rw [e1, coeff_succ_X_mul, psum2]
     simp only [A014140, hC, Nat.cast_sum]
   · obtain ⟨N, rfl⟩ : ∃ N, n = N + 1 + 1 := ⟨n - 2, by omega⟩
     rw [show N + 1 + 1 - 2 = N by omega]
-    show PowerSeries.coeff (N + 1 + 1)
+    show coeff (N + 1 + 1)
       (((1 : PowerSeries ℚ) - PowerSeries.X)⁻¹ ^ 2 * (PowerSeries.X * catGF) ^ 2) = _
-    rw [e2, PowerSeries.coeff_succ_X_mul, PowerSeries.coeff_succ_X_mul, psum2]
+    rw [e2, coeff_succ_X_mul, coeff_succ_X_mul, psum2]
     simp only [A014143, A014138, hCC, Nat.cast_sum]

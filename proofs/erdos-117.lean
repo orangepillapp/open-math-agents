@@ -3,53 +3,20 @@ import Mathlib
 
 -- module ErdosProblems.Erdos117.Basic
 
-
-
 namespace Erdos117
 
 open scoped BigOperators
 
 variable {G : Type*} [Group G]
 
-
 def NoncommutingBound (G : Type*) [Group G] (n : ℕ) : Prop :=
   ∀ s : Finset G, (s : Set G).Pairwise (fun x y => ¬ Commute x y) → s.card ≤ n
-
 
 def AbelianCover (G : Type*) [Group G] (ι : Type*) (A : ι → Subgroup G) : Prop :=
   (∀ i, IsMulCommutative (A i)) ∧ ∀ x : G, ∃ i, x ∈ A i
 
-
 def HasAbelianCover (G : Type*) [Group G] (k : ℕ) : Prop :=
   ∃ A : Fin k → Subgroup G, AbelianCover G (Fin k) A
-
-
-theorem noncommutingBound_iff_subsets (n : ℕ) :
-    NoncommutingBound G n ↔
-      ∀ S : Set G, (n : ℕ∞) < S.encard →
-        ∃ x ∈ S, ∃ y ∈ S, x ≠ y ∧ Commute x y := by
-  classical
-  constructor
-  · intro h S hS
-    by_contra hn
-    have hpair : S.Pairwise (fun x y => ¬ Commute x y) := by
-      intro x hx y hy hxy hcomm
-      exact hn ⟨x, hx, y, hy, hxy, hcomm⟩
-    by_cases hfin : S.Finite
-    · have hc := h hfin.toFinset (by simpa using hpair)
-      have henc : S.encard ≤ (n : ℕ∞) := by
-        rw [hfin.encard_eq_coe_toFinset_card]
-        exact_mod_cast hc
-      exact (not_lt_of_ge henc) hS
-    · obtain ⟨s, hs, hcard⟩ := Set.Infinite.exists_subset_card_eq hfin (n + 1)
-      have hc := h s (hpair.mono hs)
-      omega
-  · intro h s hs
-    by_contra hn
-    have hcard : (n : ℕ∞) < (s : Set G).encard := by
-      simpa using (show (n : ℕ∞) < (s.card : ℕ∞) from by exact_mod_cast Nat.lt_of_not_ge hn)
-    obtain ⟨x, hx, y, hy, hxy, hcomm⟩ := h s hcard
-    exact hs hx hy hxy hcomm
 
 theorem noncommutingBound_mono {n m : ℕ} (h : NoncommutingBound G n)
     (hnm : n ≤ m) : NoncommutingBound G m :=
@@ -121,14 +88,12 @@ theorem hasAbelianCover_mono {k l : ℕ} (h : HasAbelianCover G k) (hkl : k ≤ 
   exact ⟨fun x => Fin.castLE hkl (c x), fun x y hxy =>
     hc x y (Fin.castLE_injective hkl hxy)⟩
 
-
 theorem hasAbelianCover_of_commute_reflecting {H : Type*} [Group H] (f : G → H)
     (hf : ∀ x y, Commute (f x) (f y) → Commute x y) {k : ℕ}
     (h : HasAbelianCover H k) : HasAbelianCover G k := by
   obtain ⟨c, hc⟩ := (hasAbelianCover_iff_coloring k).mp h
   apply (hasAbelianCover_iff_coloring k).mpr
   exact ⟨c ∘ f, fun x y hxy => hf x y (hc _ _ hxy)⟩
-
 
 theorem noncommutingBound_of_commute_reflecting {H : Type*} [Group H] (f : G → H)
     (hf : ∀ x y, Commute (f x) (f y) → Commute x y) {n : ℕ}
@@ -146,7 +111,6 @@ theorem noncommutingBound_of_commute_reflecting {H : Type*} [Group H] (f : G →
     exact hs hu hv (fun h => hne (congrArg f h)) (hf u v hcomm)
   simpa only [Finset.card_image_of_injOn hinj] using h _ hp
 
-
 theorem noncommutingBound_of_surjective {H : Type*} [Group H] (f : G → H)
     (hs : Function.Surjective f) (hf : ∀ x y, Commute x y → Commute (f x) (f y))
     {n : ℕ} (h : NoncommutingBound G n) : NoncommutingBound H n := by
@@ -154,7 +118,6 @@ theorem noncommutingBound_of_surjective {H : Type*} [Group H] (f : G → H)
   choose g hg using hs
   exact noncommutingBound_of_commute_reflecting g (fun x y hc => by
     simpa only [hg] using hf (g x) (g y) hc) h
-
 
 theorem hasAbelianCover_of_surjective {H : Type*} [Group H] (f : G → H)
     (hs : Function.Surjective f) (hf : ∀ x y, Commute x y → Commute (f x) (f y))
@@ -217,15 +180,12 @@ end Erdos117
 
 -- module ErdosProblems.Erdos117.Symplectic
 
-
-
 namespace Erdos117
 
 open Finset Module
 
 variable {K V : Type*} [Field K] [AddCommGroup V] [Module K V]
   [FiniteDimensional K V]
-
 
 theorem card_le_finrank_add_one_of_pairing
     (B : LinearMap.BilinForm K V) (halt : B.IsAlt) (s : Finset V)
@@ -248,7 +208,6 @@ theorem card_le_finrank_add_one_of_pairing
   rw [← sum_erase_add _ _ hx, he, zero_add] at hf
   exact hfx hf
 
-
 theorem twice_finrank_le_of_isotropic
     (B : LinearMap.BilinForm K V) (hB : B.Nondegenerate)
     (W : Submodule K V) (hW : ∀ x ∈ W, ∀ y ∈ W, B x y = 0) :
@@ -260,7 +219,6 @@ theorem twice_finrank_le_of_isotropic
   rw [B.finrank_orthogonal hB] at hdim
   have hamb := Submodule.finrank_le W
   omega
-
 
 theorem finrank_le_restrict_rank_add_twice_codim
     (B : LinearMap.BilinForm K V) (hB : B.Nondegenerate) (hrefl : B.IsRefl)
@@ -282,8 +240,6 @@ theorem finrank_le_restrict_rank_add_twice_codim
 end Erdos117
 
 -- module ErdosProblems.Erdos117.Heisenberg
-
-
 
 namespace Erdos117
 
@@ -343,12 +299,9 @@ instance : Group (Heisenberg m) where
 @[simp] theorem mul_z (a b : Heisenberg m) :
     (a * b).z = a.z + b.z + dotProduct a.x b.y := rfl
 
-
 abbrev Space (m : ℕ) := (Fin m → ZMod 2) × (Fin m → ZMod 2)
 
-
 def project (a : Heisenberg m) : Space m := (a.x, a.y)
-
 
 def form (m : ℕ) : LinearMap.BilinForm (ZMod 2) (Space m) where
   toFun a :=
@@ -431,7 +384,6 @@ theorem noncommutingBound (m : ℕ) : NoncommutingBound (Heisenberg m) (2 * m + 
   rw [Finset.card_image_of_injOn hi] at hdim
   simpa [Space, Module.finrank_prod, Module.finrank_pi, two_mul] using hdim
 
-
 def projectedSubspace (A : Subgroup (Heisenberg m)) : Submodule (ZMod 2) (Space m) where
   carrier := {v | ∃ a ∈ A, project a = v}
   zero_mem' := ⟨1, A.one_mem, rfl⟩
@@ -462,7 +414,6 @@ theorem projectedSubspace_finrank_le (A : Subgroup (Heisenberg m))
   rw [hspace] at hdim
   omega
 
-
 theorem card_abelian_subgroup_le (A : Subgroup (Heisenberg m))
     [IsMulCommutative A] [Fintype A] : Fintype.card A ≤ 2 ^ (m + 1) := by
   classical
@@ -483,7 +434,6 @@ theorem card_abelian_subgroup_le (A : Subgroup (Heisenberg m))
       (Nat.pow_le_pow_right (by decide) (projectedSubspace_finrank_le A))
     _ = 2 ^ (m + 1) := (pow_succ 2 m).symm
 
-
 theorem card (m : ℕ) : Fintype.card (Heisenberg m) = 2 ^ (2 * m + 1) := by
   let e : Heisenberg m ≃ Space m × ZMod 2 :=
     { toFun := fun a => (project a, a.z)
@@ -492,7 +442,6 @@ theorem card (m : ℕ) : Fintype.card (Heisenberg m) = 2 ^ (2 * m + 1) := by
       right_inv := fun a => rfl }
   rw [Fintype.card_congr e]
   simp [Space, Fintype.card_prod, ZMod.card, pow_add, two_mul]
-
 
 theorem pow_le_cover_size {k : ℕ} (h : HasAbelianCover (Heisenberg m) k) :
     2 ^ m ≤ k := by
@@ -520,14 +469,11 @@ end Erdos117
 
 -- module ErdosProblems.Erdos117.Compression
 
-
-
 namespace Erdos117
 
 open Finset
 
 variable {G : Type*} [Group G]
-
 
 theorem exists_maximum_noncommuting_set {n : ℕ} (hn : NoncommutingBound G n) :
     ∃ s : Finset G, (s : Set G).Pairwise (fun x y => ¬ Commute x y) ∧
@@ -544,7 +490,6 @@ theorem exists_maximum_noncommuting_set {n : ℕ} (hn : NoncommutingBound G n) :
 private theorem commute_of_mul_left {a x y : G} (ha : Commute a y)
     (h : Commute (a * x) y) : Commute x y := by
   simpa only [inv_mul_cancel_left] using ha.inv_left.mul_left h
-
 
 theorem centralizer_eq_center_of_maximum {s : Finset G}
     (hs : (s : Set G).Pairwise (fun x y => ¬ Commute x y))
@@ -609,7 +554,6 @@ theorem centralizer_eq_center_of_maximum {s : Finset G}
   rw [card_insert_of_notMem hb, card_image_of_injOn hinj] at hm
   omega
 
-
 theorem exists_commuting_dominating_set (X : Finset G) :
     ∃ s : Finset G, s ⊆ X ∧
       (s : Set G).Pairwise (fun x y => ¬ Commute x y) ∧
@@ -634,7 +578,6 @@ theorem exists_commuting_dominating_set (X : Finset G) :
   have hm := hmax (insert x s) hi
   rw [card_insert_of_notMem hxs] at hm
   omega
-
 
 noncomputable def centralizerIndex (x : G) : ℕ := (Subgroup.centralizer {x}).index
 
@@ -732,7 +675,6 @@ private theorem exists_div_of_majority (Y : Finset G)
 
 end Finite
 
-
 theorem centralizerIndex_le [Finite G] {n : ℕ} (hn : NoncommutingBound G n) (g : G) :
     centralizerIndex g ≤ (2 * n) ^ 2 := by
   let := Fintype.ofFinite G
@@ -744,7 +686,6 @@ theorem centralizerIndex_le [Finite G] {n : ℕ} (hn : NoncommutingBound G n) (g
     _ = centralizerIndex u * centralizerIndex v := by rw [centralizerIndex_inv]
     _ ≤ (2 * n) * (2 * n) := Nat.mul_le_mul (hsmall u hu) (hsmall v hv)
     _ = (2 * n) ^ 2 := (pow_two _).symm
-
 
 theorem centerIndex_le_of_centralizerIndex_le {n B : ℕ}
     (hn : NoncommutingBound G n) (hB : 0 < B)
@@ -765,7 +706,6 @@ theorem centerIndex_le_of_centralizerIndex_le {n B : ℕ}
     _ = B ^ s.card := by simp
     _ ≤ B ^ n := Nat.pow_le_pow_right hB (hn s hs)
 
-
 theorem centerIndex_le [Finite G] {n : ℕ} (hn : NoncommutingBound G n) :
     (Subgroup.center G).index ≤ ((2 * n) ^ 2) ^ n := by
   have hnpos := one_le_of_noncommutingBound hn
@@ -774,12 +714,6 @@ theorem centerIndex_le [Finite G] {n : ℕ} (hn : NoncommutingBound G n) :
 end Erdos117
 
 -- module ErdosProblems.Erdos1098
-
-
-
-
-
-
 
 namespace Erdos1098
 
@@ -808,9 +742,6 @@ theorem conjugate_eq_of_commuting_mul {G : Type*} [Group G] (g a b : G)
       b⁻¹ * g * b = (a⁻¹ * g * a * b⁻¹) * b := by rw [h3]
       _ = a⁻¹ * g * a := by group
   exact hbconj.symm
-
-
-
 
 theorem _root_.Set.Infinite.exists_infinite_partition {α : Type*} {S : Set α}
     (hS : S.Infinite) (P : α → Prop) :
@@ -929,8 +860,6 @@ theorem ramsey_infinite_pairs (r : ℕ → ℕ → Prop) (hr : Std.Symm r) :
           (hx_mem _))
         ((Std.Symm.iff (r := r) (x (f i)) (x (f j))).1 h)
 
-
-
 variable {G : Type*} [Group G]
 
 def _root_.Set.PairwiseNonCommuting (S : Set G) : Prop :=
@@ -945,24 +874,10 @@ def IsFCGroup (G : Type*) [Group G] : Prop :=
 def IsFIZGroup (G : Type*) [Group G] : Prop :=
   (Subgroup.center G).FiniteIndex
 
-
-
 theorem IsFIZGroup.isFCGroup (h : IsFIZGroup G) : IsFCGroup G := by
   intro g
   have : (Subgroup.center G).FiniteIndex := h
   exact Subgroup.finiteIndex_of_le (Subgroup.center_le_centralizer _)
-
-
-
-theorem mul_not_commute_of_commute_distinct_cosets (g u v : G)
-    (huv : u * v = v * u) (hdist : u⁻¹ * g * u ≠ v⁻¹ * g * v) :
-    g * u * (g * v) ≠ g * v * (g * u) := by
-  contrapose! hdist
-  simp_all +decide [← mul_assoc]
-  simp_all +decide [mul_assoc]
-  rw [eq_inv_mul_iff_mul_eq.mpr hdist]
-  simp +decide [eq_inv_mul_iff_mul_eq]
-  simp +decide [← mul_assoc, huv]
 
 theorem IsPEGroup.isFCGroup (h : IsPEGroup G) : IsFCGroup G := by
   classical
@@ -1060,8 +975,6 @@ theorem IsPEGroup.isFCGroup (h : IsPEGroup G) : IsFCGroup G := by
           rintro rfl
           exact hxy rfl)
 
-
-
 theorem IsFCGroup.isFIZGroup_of_abelian_finite_index (hFC : IsFCGroup G)
     (A : Subgroup G) (hA : A.FiniteIndex) (hAb : ∀ a b : A, a * b = b * a) :
     IsFIZGroup G := by
@@ -1091,15 +1004,11 @@ theorem IsFCGroup.isFIZGroup_of_abelian_finite_index (hFC : IsFCGroup G)
     simp [Subgroup.mem_centralizer_iff]
   exact Subgroup.finiteIndex_of_le h_center
 
-
-
 theorem fc_not_fiz_no_abelian_finite_index (hFC : IsFCGroup G) (hnFIZ : ¬IsFIZGroup G)
     (A : Subgroup G) (hA : A.FiniteIndex) : ∃ a b : A, a * b ≠ b * a := by
   by_contra h
   push Not at h
   exact hnFIZ (hFC.isFIZGroup_of_abelian_finite_index A hA h)
-
-
 
 theorem IsFCGroup.centralizer_finiteIndex (hFC : IsFCGroup G) (S : Finset G) :
     (Subgroup.centralizer (S : Set G)).FiniteIndex := by
@@ -1132,7 +1041,6 @@ theorem noncommute_prod_of_single {n : ℕ} (a : G) (b : Fin n → G) (i : Fin n
     · simp_all +decide [← mul_assoc]
       intro h
 
-
       have h_comm : a * b 0 * (List.ofFn fun i => b i.succ).prod
           = b 0 * a * (List.ofFn fun i => b i.succ).prod := by
         rw [h, mul_assoc]
@@ -1146,9 +1054,6 @@ theorem noncommute_prod_of_single {n : ℕ} (a : G) (b : Fin n → G) (i : Fin n
       · simp_all +decide [← mul_assoc]
         simp_all +decide [mul_assoc, hcomm 0 (ne_of_lt (Fin.pos_iff_ne_zero.mpr hi))]
 
-
-
-
 private noncomputable def fgAux (hFC : IsFCGroup G) (hnFIZ : ¬IsFIZGroup G) :
     ℕ → G × G :=
   letI := Classical.decEq G
@@ -1161,7 +1066,6 @@ private noncomputable def fgAux (hFC : IsFCGroup G) (hnFIZ : ¬IsFIZGroup G) :
     let α : G := hex.choose.1
     let β : G := hex.choose_spec.choose.1
     (α * (List.ofFn prev_g).prod, β)
-
 
 private theorem fgAux_unfold (hFC : IsFCGroup G) (hnFIZ : ¬IsFIZGroup G) (n : ℕ) :
     fgAux hFC hnFIZ n =
@@ -1177,7 +1081,6 @@ private theorem fgAux_unfold (hFC : IsFCGroup G) (hnFIZ : ¬IsFIZGroup G) (n : �
   classical
   unfold fgAux
   rw [WellFounded.fix_eq]
-
 
 private theorem fgAux_alpha_beta_props (hFC : IsFCGroup G) (hnFIZ : ¬IsFIZGroup G) (n : ℕ) :
     letI := Classical.decEq G
@@ -1221,11 +1124,9 @@ private noncomputable def seqF (hFC : IsFCGroup G) (hnFIZ : ¬IsFIZGroup G) (n :
 private noncomputable def seqG (hFC : IsFCGroup G) (hnFIZ : ¬IsFIZGroup G) (n : ℕ) : G :=
   (fgAux hFC hnFIZ n).2
 
-
 private theorem seqG_commute (hFC : IsFCGroup G) (hnFIZ : ¬IsFIZGroup G)
     (i j : ℕ) : seqG hFC hnFIZ i * seqG hFC hnFIZ j = seqG hFC hnFIZ j * seqG hFC hnFIZ i := by
   classical
-
 
   have h_centralizer : ∀ i, seqG hFC hnFIZ i ∈ Subgroup.centralizer (Set.range
       (fun k : Fin i => seqF hFC hnFIZ k) ∪ Set.range
@@ -1251,7 +1152,6 @@ private theorem seqG_commute (hFC : IsFCGroup G) (hnFIZ : ¬IsFIZGroup G)
     simp_all +decide [ Subgroup.mem_centralizer_iff ]
   · exact h_centralizer j _ ( Or.inr ⟨ ⟨ i, hij ⟩, rfl ⟩ ) ▸ rfl
   · rw [ ← h_centralizer _ _ ( Or.inr ⟨ ⟨ j, hij ⟩, rfl ⟩ ) ]
-
 
 private theorem seqF_commutes_seqG (hFC : IsFCGroup G) (hnFIZ : ¬IsFIZGroup G)
     (i j : ℕ) (hij : i ≠ j) :
@@ -1282,7 +1182,6 @@ private theorem seqF_commutes_seqG (hFC : IsFCGroup G) (hnFIZ : ¬IsFIZGroup G)
       obtain ⟨k, rfl⟩ := hy
       exact seqG_commute hFC hnFIZ _ _
 
-
 private theorem seqF_noncommutes_seqG (hFC : IsFCGroup G) (hnFIZ : ¬IsFIZGroup G)
     (i : ℕ) : seqF hFC hnFIZ i * seqG hFC hnFIZ i ≠ seqG hFC hnFIZ i * seqF hFC hnFIZ i := by
   classical
@@ -1305,7 +1204,6 @@ private theorem seqF_noncommutes_seqG (hFC : IsFCGroup G) (hnFIZ : ¬IsFIZGroup 
   · simp +decide [ ← mul_assoc, ← h2, seqF, seqG ]
     simp +decide [ h1, h2, mul_assoc ]
 
-
 private theorem seqF_noncommute (hFC : IsFCGroup G) (hnFIZ : ¬IsFIZGroup G)
     (i j : ℕ) (hij : i ≠ j) :
     seqF hFC hnFIZ i * seqF hFC hnFIZ j ≠ seqF hFC hnFIZ j * seqF hFC hnFIZ i := by
@@ -1324,9 +1222,6 @@ private theorem seqF_noncommute (hFC : IsFCGroup G) (hnFIZ : ¬IsFIZGroup G)
     refine ⟨_, _, this.1, ?_, rfl⟩
     intro x hx
     exact this.2.2.1 x (by simpa [seqF, seqG] using hx)
-
-
-
 
   have h_noncommute : seqF hFC hnFIZ i * prod_j ≠ prod_j * seqF hFC hnFIZ i := by
     convert noncommute_prod_of_single ( seqF hFC hnFIZ i )
@@ -1356,8 +1251,6 @@ theorem fc_not_fiz_not_pe (hFC : IsFCGroup G) (hnFIZ : ¬IsFIZGroup G) : ¬IsPEG
     obtain ⟨j, rfl⟩ := hy
     exact hf_comm i j (fun h => hxy (h ▸ rfl))))
 
-
-
 theorem IsFIZGroup.isPEGroup (h : IsFIZGroup G) : IsPEGroup G := by
   classical
 
@@ -1376,15 +1269,12 @@ theorem IsFIZGroup.isPEGroup (h : IsFIZGroup G) : IsPEGroup G := by
   specialize h x
   simp_all +decide [ mul_assoc, eq_inv_mul_iff_mul_eq ]
 
-
-
 theorem pe_iff_fiz : IsPEGroup G ↔ IsFIZGroup G := by
   constructor
   · intro hPE
     by_contra hnFIZ
     exact fc_not_fiz_not_pe hPE.isFCGroup hnFIZ hPE
   · exact IsFIZGroup.isPEGroup
-
 
 theorem erdos_1098 (G : Type*) [Group G]
     (h : ∀ S : Set G, S.PairwiseNonCommuting → S.Finite) :
@@ -1421,13 +1311,9 @@ theorem erdos_1098 (G : Type*) [Group G]
 
 end Erdos1098
 
-
-
 alias _root_.Erdos1098.erdos1098 := _root_.Erdos1098.erdos_1098
 
 -- module ErdosProblems.Erdos117.FiniteReduction
-
-
 
 universe u
 
@@ -1436,7 +1322,6 @@ namespace Erdos117
 open scoped commutatorElement
 
 variable {G : Type u} [Group G]
-
 
 theorem exists_finiteIndex_without_torsion (A : Type*) [CommGroup A] [Group.FG A] :
     ∃ K : Subgroup A, K.FiniteIndex ∧ ∀ x ∈ K, IsOfFinOrder x → x = 1 := by
@@ -1465,7 +1350,6 @@ theorem commutator_eq_of_center_quotient_eq {x x' y : G}
   have hz := QuotientGroup.eq_iff_div_mem.mp h
   simpa only [div_mul_cancel] using commutator_mul_center_left (x / x') x' y hz
 
-
 theorem finite_commutatorSet_of_finiteIndex_center [(Subgroup.center G).FiniteIndex] :
     Finite (commutatorSet G) := by
   let Q := G ⧸ Subgroup.center G
@@ -1480,7 +1364,6 @@ theorem finite_commutatorSet_of_finiteIndex_center [(Subgroup.center G).FiniteIn
   rw [← inv_inj, commutatorElement_inv]
   rw [commutator_eq_of_center_quotient_eq (Quotient.out_eq' (y : Q))]
   simpa only [commutatorElement_inv] using congrArg Inv.inv hxy
-
 
 theorem exists_finite_commutation_quotient [Group.FG G]
     [(Subgroup.center G).FiniteIndex] :
@@ -1522,7 +1405,6 @@ theorem commutator_eq_of_center_quotient_eq₂ {x x' y y' : G}
   simpa only [commutatorElement_inv] using
     congrArg Inv.inv (commutator_eq_of_center_quotient_eq (y := x') hy)
 
-
 theorem hasAbelianCover_centerIndex [(Subgroup.center G).FiniteIndex] :
     HasAbelianCover G (Subgroup.center G).index := by
   let Q := G ⧸ Subgroup.center G
@@ -1535,7 +1417,6 @@ theorem hasAbelianCover_centerIndex [(Subgroup.center G).FiniteIndex] :
   apply commutatorElement_eq_one_iff_commute.mp
   rw [commutator_eq_of_center_quotient_eq hq]
   exact (Commute.refl y).commutator_eq
-
 
 theorem exists_fg_commutation_subgroup [(Subgroup.center G).FiniteIndex] :
     ∃ K : Subgroup G, Group.FG K ∧ (Subgroup.center K).FiniteIndex ∧
@@ -1559,7 +1440,6 @@ theorem exists_fg_commutation_subgroup [(Subgroup.center G).FiniteIndex] :
     commutator_eq_of_center_quotient_eq₂ (Quotient.out_eq' (x : Q))
       (Quotient.out_eq' (y : Q))]
 
-
 theorem finiteIndex_center_of_noncommutingBound {n : ℕ} (hn : NoncommutingBound G n) :
     (Subgroup.center G).FiniteIndex := by
   apply Erdos1098.pe_iff_fiz.mp
@@ -1569,7 +1449,6 @@ theorem finiteIndex_center_of_noncommutingBound {n : ℕ} (hn : NoncommutingBoun
   have hs : (s : Set G).Pairwise (fun x y => ¬ Commute x y) := hS.mono hsub
   have hc := hn s hs
   omega
-
 
 theorem finite_reduction {n : ℕ} (hn : NoncommutingBound G n) :
     ∃ (H : Type u) (_ : Group H) (_ : Finite H),
@@ -1605,139 +1484,21 @@ end Erdos117
 
 -- module ErdosProblems.Erdos117.DerivedCentralizer
 
-
-
 namespace Erdos117
 
 open scoped commutatorElement
 
 variable {G : Type*} [Group G]
 
-
-theorem commutator_centralizer_derived_le_center :
-    commutator (Subgroup.centralizer (commutator G : Set G)) ≤
-      Subgroup.center (Subgroup.centralizer (commutator G : Set G)) := by
-  apply Subgroup.commutator_le.mpr
-  intro x _ y _
-  apply Subgroup.mem_center_iff.mpr
-  intro z
-  apply Subtype.ext
-  change (z : G) * ⁅(x : G), (y : G)⁆ = ⁅(x : G), (y : G)⁆ * (z : G)
-  exact (z.2 _ (Subgroup.commutator_mem_commutator
-    (Subgroup.mem_top _) (Subgroup.mem_top _))).symm
-
-theorem nilpotent_centralizer_derived :
-    Group.IsNilpotent (Subgroup.centralizer (commutator G : Set G)) := by
-  apply Subgroup.nilpotent_iff_lowerCentralSeries.mpr
-  refine ⟨2, ?_⟩
-  rw [Subgroup.lowerCentralSeries_succ, Subgroup.top_lowerCentralSeries_one,
-    Subgroup.commutator_top_right_eq_bot_iff_le_center]
-  exact commutator_centralizer_derived_le_center
-
-
-theorem exists_generating_extension [Finite G] (H : Subgroup G) :
-    ∃ s : Finset G, H ⊔ Subgroup.closure (s : Set G) = ⊤ ∧ 2 ^ s.card ≤ H.index := by
-  classical
-  induction H using WellFoundedGT.induction with
-  | ind H ih =>
-    by_cases hH : H = ⊤
-    · exact ⟨∅, by simp [hH], by simp [hH]⟩
-    obtain ⟨x, hx⟩ := SetLike.exists_of_lt (lt_top_iff_ne_top.mpr hH)
-    let K := H ⊔ Subgroup.closure ({x} : Set G)
-    have hxK : x ∈ K := (le_sup_right : Subgroup.closure ({x} : Set G) ≤ K)
-      (Subgroup.subset_closure (Set.mem_singleton x))
-    have hHK : H < K := lt_of_le_of_ne le_sup_left (fun h => hx.2 (h ▸ hxK))
-    obtain ⟨s, hs, hcard⟩ := ih K hHK
-    refine ⟨insert x s, ?_, ?_⟩
-    · simpa only [Finset.coe_insert, Set.insert_eq, Subgroup.closure_union, sup_assoc, K] using hs
-    · have hrelpos : 0 < H.relIndex K := Nat.pos_of_ne_zero
-        (Subgroup.index_ne_zero_of_finite (H := H.subgroupOf K))
-      have hrelne : H.relIndex K ≠ 1 := by
-        rw [Ne, Subgroup.relIndex_eq_one]
-        exact not_le_of_gt hHK
-      have hrel : 2 ≤ H.relIndex K := by omega
-      calc
-        2 ^ (insert x s).card ≤ 2 ^ (s.card + 1) :=
-          Nat.pow_le_pow_right (by decide) (Finset.card_insert_le _ _)
-        _ = 2 * 2 ^ s.card := by rw [pow_succ, Nat.mul_comm]
-        _ ≤ H.relIndex K * K.index := Nat.mul_le_mul hrel hcard
-        _ = H.index := Subgroup.relIndex_mul_index hHK.le
-
-
-theorem exists_small_generating_set [Finite G] :
-    ∃ s : Finset G, Subgroup.closure (s : Set G) = ⊤ ∧ 2 ^ s.card ≤ Nat.card G := by
-  simpa using exists_generating_extension (⊥ : Subgroup G)
-
-
-theorem card_mulAut_le_pow_generating_set [Finite G] {s : Finset G}
-    (hs : Subgroup.closure (s : Set G) = ⊤) :
-    Nat.card (MulAut G) ≤ Nat.card G ^ s.card := by
-  let f : MulAut G → s → G := fun e x => e x
-  have hf : Function.Injective f := by
-    intro e e' h
-    apply MulEquiv.toMonoidHom_injective
-    apply MonoidHom.eq_of_eqOn_dense hs
-    intro x hx
-    exact congrFun h ⟨x, hx⟩
-  simpa only [Nat.card_fun, Nat.card_eq_fintype_card, Fintype.card_coe] using
-    Nat.card_le_card_of_injective f hf
-
-theorem ker_conjNormal (N : Subgroup G) [N.Normal] :
-    (MulAut.conjNormal : G →* MulAut N).ker = Subgroup.centralizer (N : Set G) := by
-  ext g
-  change (MulAut.conjNormal g : MulAut N) = 1 ↔ ∀ x ∈ N, x * g = g * x
-  constructor
-  · intro h x hx
-    have heq := congrArg (fun e : MulAut N => (e ⟨x, hx⟩ : G)) h
-    change g * x * g⁻¹ = x at heq
-    exact (mul_inv_eq_iff_eq_mul.mp heq).symm
-  · intro h
-    apply MulEquiv.ext
-    intro x
-    apply Subtype.ext
-    change g * (x : G) * g⁻¹ = (x : G)
-    exact (show Commute g (x : G) from (h x x.2).symm).mul_inv_cancel
-
-
-theorem centralizerIndex_le_card_mulAut (N : Subgroup G) [N.Normal] [Finite N] :
-    (Subgroup.centralizer (N : Set G)).index ≤ Nat.card (MulAut N) := by
-  rw [← ker_conjNormal, Subgroup.index_ker]
-  exact Nat.card_le_card_of_injective _ Subtype.val_injective
-
-
-theorem centralizerIndex_le_small_power (N : Subgroup G) [N.Normal] [Finite N] :
-    ∃ d : ℕ, 2 ^ d ≤ Nat.card N ∧
-      (Subgroup.centralizer (N : Set G)).index ≤ Nat.card N ^ d := by
-  obtain ⟨s, hs, hcard⟩ := exists_small_generating_set (G := N)
-  exact ⟨s.card, hcard, (centralizerIndex_le_card_mulAut N).trans
-    (card_mulAut_le_pow_generating_set hs)⟩
-
-
-theorem centralizerIndex_le_two_pow_clog_sq (N : Subgroup G) [N.Normal] [Finite N] :
-    (Subgroup.centralizer (N : Set G)).index ≤ 2 ^ ((Nat.clog 2 (Nat.card N)) ^ 2) := by
-  obtain ⟨d, hd, hindex⟩ := centralizerIndex_le_small_power N
-  have hcard := Nat.le_pow_clog (by decide : 1 < 2) (Nat.card N)
-  have hdq : d ≤ Nat.clog 2 (Nat.card N) :=
-    (Nat.pow_le_pow_iff_right (by decide : 1 < 2)).mp (hd.trans hcard)
-  calc
-    _ ≤ Nat.card N ^ d := hindex
-    _ ≤ (2 ^ Nat.clog 2 (Nat.card N)) ^ d := Nat.pow_le_pow_left hcard d
-    _ = 2 ^ (Nat.clog 2 (Nat.card N) * d) := (pow_mul _ _ _).symm
-    _ ≤ _ := Nat.pow_le_pow_right (by decide)
-      (by simpa only [pow_two] using Nat.mul_le_mul_left (Nat.clog 2 (Nat.card N)) hdq)
-
 end Erdos117
 
 -- module ErdosProblems.Erdos117.FiniteCover
-
-
 
 namespace Erdos117
 
 open Finset
 
 variable {α ι : Type*} [DecidableEq α]
-
 
 theorem exists_half_cover (N : ι → Finset α) {B : ℕ} (hB : 0 < B)
     (hcover : ∀ Y : Finset α, ∃ i, Y.card ≤ B * (Y ∩ N i).card) (Y : Finset α) :
@@ -1772,7 +1533,6 @@ theorem exists_half_cover (N : ι → Finset α) {B : ℕ} (hB : 0 < B)
   rcases hrest with h | h
   · exact h
   · nlinarith
-
 
 theorem exists_logarithmic_cover (N : ι → Finset α) {B : ℕ} (hB : 0 < B)
     (hcover : ∀ Y : Finset α, ∃ i, Y.card ≤ B * (Y ∩ N i).card) (Y : Finset α) :
@@ -1809,7 +1569,6 @@ theorem exists_logarithmic_cover (N : ι → Finset α) {B : ℕ} (hB : 0 < B)
       · have hxR : x ∈ R := mem_sdiff.mpr ⟨hx, hxs⟩
         obtain ⟨i, hi, hxi⟩ := mem_biUnion.mp (hcoverR hxR)
         exact mem_biUnion.mpr ⟨i, mem_union_right s hi, hxi⟩
-
 
 theorem exists_large_intersection [Fintype α] [Nonempty α] (N : α → Finset α)
     (hsymm : ∀ x y, x ∈ N y ↔ y ∈ N x) {B : ℕ}
@@ -1856,10 +1615,7 @@ end Erdos117
 
 -- module ErdosProblems.Erdos117.TernaryClique
 
-
-
 namespace Erdos117
-
 
 def ternaryForm : LinearMap.BilinForm (ZMod 3) (Fin 6 → ZMod 3) where
   toFun x :=
@@ -1903,11 +1659,6 @@ theorem ternaryForm_nondegenerate : ternaryForm.Nondegenerate := by
   · simpa [ternaryForm] using hx ![0, 0, 0, 0, 0, 1]
   · simpa [ternaryForm] using hx ![0, 0, 0, 0, 1, 0]
 
-theorem ternaryForm_rank : Module.finrank (ZMod 3) ternaryForm.range = 6 := by
-  have h := ternaryForm.finrank_range_add_finrank_ker
-  rw [ternaryForm_nondegenerate.ker_eq_bot] at h
-  simpa using h
-
 def ternaryClique : Fin 13 → Fin 6 → ZMod 3 :=
   ![![1, 2, 0, 2, 1, 1], ![0, 1, 1, 0, 0, 2], ![0, 1, 0, 1, 0, 0],
     ![0, 1, 1, 2, 2, 1], ![1, 2, 1, 0, 2, 0], ![1, 1, 0, 1, 2, 2],
@@ -1920,28 +1671,9 @@ theorem ternaryClique_pairwise :
   intro i
   fin_cases i <;> decide
 
-theorem ternaryClique_injective : Function.Injective ternaryClique := by
-  intro i j h
-  by_contra hij
-  exact ternaryClique_pairwise i j hij (h ▸ ternaryForm_isAlt (ternaryClique j))
-
-theorem exists_ternary_rank_six_clique :
-    ∃ s : Finset (Fin 6 → ZMod 3), s.card = 13 ∧
-      (s : Set (Fin 6 → ZMod 3)).Pairwise (fun x y => ternaryForm x y ≠ 0) := by
-  classical
-  refine ⟨Finset.univ.image ternaryClique, ?_, ?_⟩
-  · rw [Finset.card_image_of_injective _ ternaryClique_injective]
-    simp
-  · intro x hx y hy hxy
-    obtain ⟨i, _, rfl⟩ := Finset.mem_image.mp hx
-    obtain ⟨j, _, rfl⟩ := Finset.mem_image.mp hy
-    exact ternaryClique_pairwise i j (fun h => hxy (congrArg ternaryClique h))
-
 end Erdos117
 
 -- module ErdosProblems.Erdos117.CosetExtension
-
-
 
 namespace Erdos117
 
@@ -1949,7 +1681,6 @@ open Finset
 open scoped commutatorElement
 
 variable {G : Type*} [Group G]
-
 
 theorem coset_coloring_of_dominating_family (F : Subgroup G) (g : G)
     {ι κ : Type*} (a : ι → F)
@@ -1973,7 +1704,6 @@ theorem coset_coloring_of_dominating_family (F : Subgroup G) (g : G)
   have hay : Commute (g * (a (i x) : G)) (r y : G) := hi_eq ▸ hcomm y
   exact ((Commute.refl _).mul_right hay).mul_left ((hcomm x).symm.mul_right hr)
 
-
 theorem ambient_center_quotient_eq (F : Subgroup G) {x y : F}
     (h : (x : F ⧸ (Subgroup.center G).subgroupOf F) = y) :
     ((x : G) : G ⧸ Subgroup.center G) = (y : G) := by
@@ -1992,7 +1722,6 @@ theorem coset_commute_of_quotient_eq (F : Subgroup G) (g : G) {x x' y y' : F}
   rw [← commutatorElement_eq_one_iff_commute, ← commutatorElement_eq_one_iff_commute,
     commutator_eq_of_center_quotient_eq₂ hx' hy']
 
-
 abbrev CentralCosets (F : Subgroup G) := F ⧸ (Subgroup.center G).subgroupOf F
 
 private theorem commute_mul_self_left_iff (a b : G) :
@@ -2002,7 +1731,6 @@ private theorem commute_mul_self_left_iff (a b : G) :
     simpa only [inv_mul_cancel_left] using (Commute.refl a).inv_right.mul_right h
   · intro h
     exact (Commute.refl a).mul_right h
-
 
 theorem coset_neighborhood_iff (F : Subgroup G) (g : G) (q r : CentralCosets F) :
     Commute (g * (q.out : G)) (g * (r.out : G)) ↔
@@ -2034,7 +1762,6 @@ theorem coset_neighborhood_iff (F : Subgroup G) (g : G) (q r : CentralCosets F) 
   rw [heq, commute_mul_self_left_iff, commute_iff_eq, commute_iff_eq]
   exact eq_comm
 
-
 theorem coset_neighborhood_card (F : Subgroup G) (g : G) (q : CentralCosets F) :
     Nat.card {r : CentralCosets F // Commute (g * (q.out : G)) (g * (r.out : G))} =
       Nat.card (((Subgroup.centralizer ({g * (q.out : G)} : Set G)).subgroupOf F).map
@@ -2047,7 +1774,6 @@ theorem coset_neighborhood_card (F : Subgroup G) (g : G) (q : CentralCosets F) :
       change x ∈ C ↔ q⁻¹ * (q * x) ∈ C
       rw [inv_mul_cancel_left])
   exact Nat.card_congr e.symm
-
 
 theorem coset_neighborhood_density [Finite G] (F : Subgroup G) (g : G) {B : ℕ}
     (hB : ∀ x : G, centralizerIndex x ≤ B) (q : CentralCosets F) :
@@ -2076,7 +1802,6 @@ theorem coset_neighborhood_density [Finite G] (F : Subgroup G) (g : G) {B : ℕ}
       (Subgroup.index_mul_card _).symm
     _ ≤ B * Nat.card (C.map π) := Nat.mul_le_mul_right _ (hindex.trans_le hC)
 
-
 noncomputable def cosetCoverCost (F : Subgroup G) (B : ℕ) : ℕ :=
   2 * B * (Nat.log 2 (Nat.card (CentralCosets F)) + 1)
 
@@ -2104,7 +1829,6 @@ theorem exists_coset_dominating_set [Finite G] (F : Subgroup G) (g : G) {B : ℕ
   exact ⟨q, hq, (coset_commute_of_quotient_eq F g (x := q.out) (x' := q.out)
     rfl (Quotient.out_eq' (x : Q))).mp hx'⟩
 
-
 theorem exists_coset_coloring [Finite G] (F : Subgroup G) (g : G) {B k : ℕ}
     (hBpos : 0 < B) (hB : ∀ x : G, centralizerIndex x ≤ B)
     (hF : HasAbelianCover F k) :
@@ -2123,7 +1847,6 @@ theorem exists_coset_coloring [Finite G] (F : Subgroup G) (g : G) {B k : ℕ}
   let e : s × Fin k ↪ Fin (cosetCoverCost F B * k) :=
     (Fintype.equivFin (s × Fin k)).toEmbedding.trans (Fin.castLEEmb hcard)
   exact ⟨fun x => e (d x), fun x y hxy => hd x y (e.injective hxy)⟩
-
 
 theorem hasAbelianCover_extension [Finite G] (F : Subgroup G) {B k : ℕ}
     (hBpos : 0 < B) (hB : ∀ x : G, centralizerIndex x ≤ B)
@@ -2166,7 +1889,6 @@ theorem cosetCoverCost_le_centerIndex [Finite G] (F : Subgroup G) (B : ℕ) :
       le_top hne).trans_eq (Subgroup.relIndex_top_right _)
   exact Nat.mul_le_mul_left _ (Nat.add_le_add_right (Nat.log_mono_right hrel) 1)
 
-
 theorem cosetCoverCost_le_polynomial [Finite G] (F : Subgroup G) {n : ℕ}
     (hn : NoncommutingBound G n) :
     cosetCoverCost F ((2 * n) ^ 2) ≤
@@ -2193,8 +1915,6 @@ theorem hasAbelianCover_extension_polynomial [Finite G] (F : Subgroup G) {n k : 
 end Erdos117
 
 -- module ErdosProblems.Erdos117.AlternatingDecomposition
-
-
 
 namespace Erdos117
 
@@ -2257,7 +1977,6 @@ theorem exists_hyperbolic_pair (B : LinearMap.BilinForm K V) (hB : B.Nondegenera
     exact he (hB.1 e h)
   refine ⟨e, (B e f)⁻¹ • f, ?_⟩
   simp only [map_smul, smul_eq_mul, inv_mul_cancel₀ hf]
-
 
 theorem exists_hyperbolic_complement (B : LinearMap.BilinForm K V)
     (halt : B.IsAlt) (hB : B.Nondegenerate) (hV : 0 < finrank K V) :
@@ -2331,7 +2050,6 @@ theorem hyperbolic_planes_isometric (B : LinearMap.BilinForm K V)
     B (hyperbolicPlaneMap e f a) (hyperbolicPlaneMap e f b)
   rw [hyperbolicPlaneMap_pairing B hB hef, hyperbolicPlaneMap_pairing C hC hef']
 
-
 theorem alternating_isometry_of_finrank_eq [FiniteDimensional K W]
     (B : LinearMap.BilinForm K V) (C : LinearMap.BilinForm K W)
     (hB : B.IsAlt) (hC : C.IsAlt) (hBn : B.Nondegenerate) (hCn : C.Nondegenerate)
@@ -2376,7 +2094,6 @@ theorem alternating_isometry_of_finrank_eq [FiniteDimensional K W]
       pairing_add_orthogonal B hB.isRefl P a b]
     exact congrArg₂ (· + ·) (hi a.1 b.1) (hj a.2 b.2)
 
-
 theorem alternating_embedding_of_finrank_le [FiniteDimensional K W]
     (B : LinearMap.BilinForm K V) (C : LinearMap.BilinForm K W)
     (hB : B.IsAlt) (hC : C.IsAlt) (hBn : B.Nondegenerate) (hCn : C.Nondegenerate)
@@ -2420,7 +2137,6 @@ theorem alternating_embedding_of_finrank_le [FiniteDimensional K W]
       pairing_add_orthogonal B hB.isRefl P a b]
     exact congrArg₂ (· + ·) (hi a.1 b.1) (hj a.2 b.2)
 
-
 theorem exists_isometric_complement [FiniteDimensional K W]
     (B : LinearMap.BilinForm K V) (C : LinearMap.BilinForm K W)
     (hB : B.IsAlt) (hC : C.IsAlt) (hBn : B.Nondegenerate) (hCn : C.Nondegenerate)
@@ -2458,7 +2174,6 @@ theorem exists_isometric_complement [FiniteDimensional K W]
   refine ⟨i, hi, hP, hcompl, hQ, hdimP, ?_⟩
   rw [C.finrank_orthogonal hCn, hdimP]
   omega
-
 
 theorem exists_nondegenerate_model (B : LinearMap.BilinForm K V) (halt : B.IsAlt) :
     ∃ (W : Submodule K V) (π : V →ₗ[K] W),
@@ -2507,8 +2222,6 @@ theorem even_rank_of_alt (B : LinearMap.BilinForm K V) (halt : B.IsAlt) :
 end Erdos117
 
 -- module ErdosProblems.Erdos117.Spread
-
-
 
 namespace Erdos117
 
@@ -2566,7 +2279,6 @@ theorem fieldPlaneForm_nondegenerate (φ : E →ₗ[K] K) (hφ : φ 1 = 1) :
     simp [h, hφ] at hz
   exact Prod.ext h₁ h₂
 
-
 def fieldPlaneLine (t : Option E) : Submodule K (E × E) :=
   match t with
   | none => (LinearMap.fst K E E).ker
@@ -2597,11 +2309,9 @@ theorem fieldPlaneLine_cover (x : E × E) :
 
 variable {V : Type*} [AddCommGroup V] [Module K V]
 
-
 def IsotropicCover (B : LinearMap.BilinForm K V) {ι : Type*}
     (A : ι → Submodule K V) : Prop :=
   (∀ i, ∀ x ∈ A i, ∀ y ∈ A i, B x y = 0) ∧ ∀ x, ∃ i, x ∈ A i
-
 
 theorem exists_isotropic_cover_nondegenerate {p : ℕ} [Fact p.Prime]
     {V : Type*} [AddCommGroup V] [Module (ZMod p) V] [FiniteDimensional (ZMod p) V]
@@ -2644,7 +2354,6 @@ theorem exists_isotropic_cover_nondegenerate {p : ℕ} [Fact p.Prime]
     change e x ∈ fieldPlaneLine (j.symm (j t))
     rwa [j.symm_apply_apply]
 
-
 theorem exists_isotropic_cover_of_rank {p : ℕ} [Fact p.Prime]
     {V : Type*} [AddCommGroup V] [Module (ZMod p) V] [FiniteDimensional (ZMod p) V]
     (B : LinearMap.BilinForm (ZMod p) V) (halt : B.IsAlt)
@@ -2660,7 +2369,6 @@ theorem exists_isotropic_cover_of_rank {p : ℕ} [Fact p.Prime]
   · intro x
     exact hC.2 (π x)
 
-
 theorem exists_isotropic_cover {p : ℕ} [Fact p.Prime]
     {V : Type*} [AddCommGroup V] [Module (ZMod p) V] [FiniteDimensional (ZMod p) V]
     (B : LinearMap.BilinForm (ZMod p) V) (halt : B.IsAlt) :
@@ -2673,8 +2381,6 @@ theorem exists_isotropic_cover {p : ℕ} [Fact p.Prime]
 end Erdos117
 
 -- module ErdosProblems.Erdos117.ScalarCliques
-
-
 
 namespace Erdos117
 
@@ -2711,7 +2417,6 @@ def orthogonalAnchorFamily {ι κ : Type*} (u : ι → V) (v : κ → W) (a : ι
     {i : ι // i ≠ a} ⊕ κ → V × W
   | .inl i => (u i, 0)
   | .inr j => (u a, v j)
-
 
 theorem nonorthogonal_orthogonalAnchorFamily (B : LinearMap.BilinForm K V)
     (C : LinearMap.BilinForm K W) (halt : B.IsAlt) {ι κ : Type*}
@@ -2754,7 +2459,6 @@ theorem scalarPlaneClique_nonorthogonal :
     | some t =>
       have hne : t ≠ s := fun h => hij (congrArg Option.some h.symm)
       simpa [scalarPlaneClique] using sub_ne_zero.mpr hne
-
 
 theorem exists_scalar_clique_nondegenerate [Fintype K] [FiniteDimensional K V]
     (B : LinearMap.BilinForm K V) (halt : B.IsAlt) (hB : B.Nondegenerate)
@@ -2815,7 +2519,6 @@ theorem exists_scalar_clique_of_rank [Fintype K] [FiniteDimensional K V]
     (fun x => halt x) hW hdimW
   exact ⟨fun i => f i, hf⟩
 
-
 theorem exists_ternary_clique_blocks {V : Type*} [AddCommGroup V]
     [Module (ZMod 3) V] [FiniteDimensional (ZMod 3) V]
     (B : LinearMap.BilinForm (ZMod 3) V) (halt : B.IsAlt) (hB : B.Nondegenerate)
@@ -2863,7 +2566,6 @@ theorem exists_ternary_clique_blocks {V : Type*} [AddCommGroup V]
     rw [pairing_add_orthogonal B halt.isRefl P]
     exact h
 
-
 theorem exists_ternary_clique_of_rank {V : Type*} [AddCommGroup V]
     [Module (ZMod 3) V] [FiniteDimensional (ZMod 3) V]
     (B : LinearMap.BilinForm (ZMod 3) V) (halt : B.IsAlt) :
@@ -2877,11 +2579,9 @@ theorem exists_ternary_clique_of_rank {V : Type*} [AddCommGroup V]
   refine ⟨12 * (m / 3) + 3 * (m % 3), fun i => f i, hf, ?_⟩
   omega
 
-
 def scalarCreditRate (p : ℕ) : ℕ := if p = 3 then 4 else p
 
 def scalarDefect (p : ℕ) : ℕ := if p = 3 then 2 else 0
-
 
 theorem exists_scalar_credit {p : ℕ} [Fact p.Prime]
     {V : Type*} [AddCommGroup V] [Module (ZMod p) V] [FiniteDimensional (ZMod p) V]
@@ -2903,8 +2603,6 @@ theorem exists_scalar_credit {p : ℕ} [Fact p.Prime]
 end Erdos117
 
 -- module ErdosProblems.Erdos117.TransversalClique
-
-
 
 namespace Erdos117
 
@@ -3020,7 +2718,6 @@ theorem transversalFamily_pairing_vector {d : ℕ}
     simp [transversalFamily, LinearMap.add_apply, hxy,
       transversalCorrection_pairing_isotropic B x y hyy]
 
-
 theorem transversalFamily_distinct_cosets {d : ℕ}
     (B : LinearMap.BilinForm K V) (x y : Fin d → V)
     (hxy : ∀ i j, B (x i) (y j) = if i = j then 1 else 0)
@@ -3047,7 +2744,6 @@ theorem transversalFamily_distinct_cosets {d : ℕ}
     | some j =>
       have hne : j ≠ i := fun h => hij (congrArg Option.some h.symm)
       simpa [hne] using hpair i
-
 
 theorem exists_transversal_clique [FiniteDimensional K V]
     (B : LinearMap.BilinForm K V) (halt : B.IsAlt) (hB : B.Nondegenerate)
@@ -3077,8 +2773,6 @@ theorem exists_transversal_clique [FiniteDimensional K V]
 end Erdos117
 
 -- module ErdosProblems.Erdos117.CentralForm
-
-
 
 namespace Erdos117
 
@@ -3200,7 +2894,6 @@ theorem form_rank [Finite G] [Fact p.Prime] :
   rw [β.form_nondegenerate.ker_eq_bot] at h
   simpa using h
 
-
 theorem exists_subgroup_cover [Finite G] [Fact p.Prime] :
     ∃ A : Fin (p ^ (Module.finrank (ZMod p) β.rowSpace / 2) + 1) → Subgroup G,
       (∀ x, ∃ i, x ∈ A i) ∧
@@ -3216,7 +2909,6 @@ theorem exists_subgroup_cover [Finite G] [Fact p.Prime] :
   · intro i x hx y hy
     rw [← β.pairing_row, ← β.form_apply]
     exact hW.1 i (β.row x) hx (β.row y) hy
-
 
 theorem clique_card_le [Fact p.Prime] {n : ℕ} (hn : NoncommutingBound G n)
     (hcomm : ∀ x y, Commute x y → β.toFun x y = 0)
@@ -3240,52 +2932,6 @@ theorem clique_card_le [Fact p.Prime] {n : ℕ} (hn : NoncommutingBound G n)
     obtain ⟨j, _, rfl⟩ := Finset.mem_image.mp hy
     exact ha i j (fun h => hxy (congrArg a h)))
   rwa [Finset.card_image_of_injective _ hinj, Finset.card_univ] at h
-
-theorem scalar_rank_bound [Finite G] [Fact p.Prime]
-    {n : ℕ} (hn : NoncommutingBound G n)
-    (hcomm : ∀ x y, Commute x y → β.toFun x y = 0) :
-    p * (Module.finrank (ZMod p) β.rowSpace / 2) + 1 ≤ n := by
-  classical
-  let := Fintype.ofFinite G
-  obtain ⟨m, hm⟩ := even_finrank_of_nondegenerate_alt β.form β.form_isAlt β.form_nondegenerate
-  obtain ⟨f, hf⟩ := exists_scalar_clique_nondegenerate β.form β.form_isAlt
-    β.form_nondegenerate (m := Module.finrank (ZMod p) β.rowSpace / 2) (by omega)
-  have h := β.clique_card_le hn hcomm hf
-  rw [Fintype.card_fin, ZMod.card] at h
-  exact h
-
-theorem kernel_index [Finite G] [Fact p.Prime] :
-    β.rowMonoidHom.ker.index = p ^ Module.finrank (ZMod p) β.rowSpace := by
-  classical
-  let := Fintype.ofFinite G
-  have hsurj : Function.Surjective β.rowMonoidHom := β.row_surjective
-  rw [Subgroup.index_ker, MonoidHom.range_eq_top.mpr hsurj,
-    Nat.card_congr Subgroup.topEquiv.toEquiv]
-  change Nat.card β.rowSpace = p ^ Module.finrank (ZMod p) β.rowSpace
-  let := Fintype.ofFinite β.rowSpace
-  rw [Nat.card_eq_fintype_card, Module.card_eq_pow_finrank (K := ZMod p), ZMod.card]
-
-theorem binary_rank_bound [Finite G] (β : AlternatingBicharacter G 2)
-    {n : ℕ} (hn : NoncommutingBound G n)
-    (hcomm : ∀ x y, Commute x y → β.toFun x y = 0) :
-    Module.finrank (ZMod 2) β.rowSpace + 1 ≤ n := by
-  classical
-  let := Fintype.ofFinite G
-  obtain ⟨m, hm⟩ := even_finrank_of_nondegenerate_alt β.form β.form_isAlt β.form_nondegenerate
-  have h := β.scalar_rank_bound hn hcomm
-  omega
-
-theorem ternary_rank_bound [Finite G] (β : AlternatingBicharacter G 3)
-    {n : ℕ} (hn : NoncommutingBound G n)
-    (hcomm : ∀ x y, Commute x y → β.toFun x y = 0) :
-    2 * Module.finrank (ZMod 3) β.rowSpace ≤ n + 1 := by
-  classical
-  let := Fintype.ofFinite G
-  obtain ⟨c, f, hf, hrank⟩ := exists_ternary_clique_of_rank β.form β.form_isAlt
-  have h := β.clique_card_le hn hcomm hf
-  rw [Fintype.card_fin] at h
-  rw [β.form_rank] at hrank
-  omega
 
 theorem scalar_credit_bound [Finite G] [Fact p.Prime]
     {n : ℕ} (hn : NoncommutingBound G n)
@@ -3334,53 +2980,9 @@ theorem centralCommutator_mul_right (N : Subgroup G) (hD : commutator G ≤ N)
       group
     _ = ⁅x, y⁆ * ⁅x, z⁆ := by rw [hc, mul_inv_cancel_right]
 
-
-def centralCommutatorBicharacter (N : Subgroup G) (hD : commutator G ≤ N)
-    (hN : N ≤ Subgroup.center G) (χ : N →* Multiplicative (ZMod p)) :
-    AlternatingBicharacter G p where
-  toFun x y := (χ (centralCommutator N hD x y)).toAdd
-  mul_left x y z := by rw [centralCommutator_mul_left N hD hN, map_mul]; rfl
-  mul_right x y z := by rw [centralCommutator_mul_right N hD hN, map_mul]; rfl
-  self x := by
-    have h : centralCommutator N hD x x = 1 :=
-      Subtype.ext (commutatorElement_self x)
-    rw [h, map_one]
-    rfl
-
-theorem centralCommutatorBicharacter_eq_zero_iff (N : Subgroup G)
-    (hD : commutator G ≤ N) (hN : N ≤ Subgroup.center G)
-    (χ : N →* Multiplicative (ZMod p)) (x y : G) :
-    (centralCommutatorBicharacter N hD hN χ).toFun x y = 0 ↔
-      centralCommutator N hD x y ∈ χ.ker := Iff.rfl
-
-theorem centralCommutatorBicharacter_commute (N : Subgroup G)
-    (hD : commutator G ≤ N) (hN : N ≤ Subgroup.center G)
-    (χ : N →* Multiplicative (ZMod p)) (x y : G) (hxy : Commute x y) :
-    (centralCommutatorBicharacter N hD hN χ).toFun x y = 0 := by
-  have h : centralCommutator N hD x y = 1 := Subtype.ext hxy.commutator_eq
-  change (χ (centralCommutator N hD x y)).toAdd = 0
-  rw [h, map_one]
-  rfl
-
-
-theorem central_factor_descent [Finite G] [Fact p.Prime]
-    (N : Subgroup G) (hD : commutator G ≤ N) (hN : N ≤ Subgroup.center G)
-    (χ : N →* Multiplicative (ZMod p)) :
-    let β := centralCommutatorBicharacter N hD hN χ
-    ∃ A : Fin (p ^ (Module.finrank (ZMod p) β.rowSpace / 2) + 1) → Subgroup G,
-      (∀ x, ∃ i, x ∈ A i) ∧ ∀ i, ⁅A i, A i⁆ ≤ χ.ker.map N.subtype := by
-  let β := centralCommutatorBicharacter N hD hN χ
-  obtain ⟨A, hcover, hzero⟩ := β.exists_subgroup_cover
-  refine ⟨A, hcover, fun i => Subgroup.commutator_le.mpr ?_⟩
-  intro x hx y hy
-  refine Subgroup.mem_map.mpr ⟨centralCommutator N hD x y, ?_, rfl⟩
-  exact hzero i x hx y hy
-
 end Erdos117
 
 -- module ErdosProblems.Erdos117.CentralSeries
-
-
 
 namespace Erdos117
 
@@ -3416,7 +3018,6 @@ theorem exists_prime_character {p : ℕ} [Fact p.Prime]
   calc
     Nat.card χ.ker * p = Nat.card χ.ker * χ.ker.index := congrArg (Nat.card χ.ker * ·) hindex.symm
     _ = Nat.card A := χ.ker.card_mul_index
-
 
 theorem exists_prime_series {p : ℕ} [Fact p.Prime]
     {A : Type*} [CommGroup A] [Finite A] (hA : IsPGroup p A) :
@@ -3468,7 +3069,6 @@ theorem exists_prime_series {p : ℕ} [Fact p.Prime]
         change Nat.card M * p = p ^ (L + 1)
         rw [hcardM, pow_succ]
 
-
 theorem exists_character_of_prime_index {p : ℕ} [Fact p.Prime]
     {A : Type*} [CommGroup A] (M : Subgroup A) (hM : M.index = p) :
     ∃ χ : A →* Multiplicative (ZMod p), Function.Surjective χ ∧ χ.ker = M := by
@@ -3482,7 +3082,6 @@ theorem exists_character_of_prime_index {p : ℕ} [Fact p.Prime]
   change e ((QuotientGroup.mk' M) x) = 1 ↔ x ∈ M
   rw [← e.map_one, e.injective.eq_iff]
   exact QuotientGroup.eq_one_iff x
-
 
 theorem exists_central_prime_series {p : ℕ} [Fact p.Prime]
     {G : Type*} [Group G] [Finite G] (N : Subgroup G)
@@ -3510,8 +3109,6 @@ theorem exists_central_prime_series {p : ℕ} [Fact p.Prime]
 end Erdos117
 
 -- module ErdosProblems.Erdos117.CoverTree
-
-
 
 namespace Erdos117
 
@@ -3548,7 +3145,6 @@ theorem hasAbelianCover_of_nested_cover (A : Subgroup G) {r k : ℕ}
   · intro i
     exact hasAbelianCover_mulEquiv (Subgroup.subgroupOfEquivOfLe (hle i)).symm (hC i)
 
-
 inductive ScalarCoverTree (G : Type*) [Group G] (p : ℕ) : Subgroup G → ℕ → Type _
   | leaf (A : Subgroup G) (hA : IsMulCommutative A) : ScalarCoverTree G p A 0
   | node (A : Subgroup G) (m : ℕ) {L : ℕ}
@@ -3569,7 +3165,6 @@ def Branch {A : Subgroup G} {L : ℕ} (t : ScalarCoverTree G p A L) :
 
 def cost (p : ℕ) (b : List (Subgroup G × ℕ)) : ℕ :=
   (b.map (fun x => p ^ x.2 + 1)).prod
-
 
 def Satisfies (P : ℕ → Subgroup G → ℕ → Prop) {A : Subgroup G} {L : ℕ}
     (t : ScalarCoverTree G p A L) (j : ℕ) : Prop :=
@@ -3639,7 +3234,6 @@ theorem branch_antitone {A : Subgroup G} {L : ℕ} (t : ScalarCoverTree G p A L)
         let jj : Fin c.length := ⟨j, by simp only [List.length_cons] at hj; omega⟩
         exact ih k hc (show ii ≤ jj from by simpa [ii, jj, Fin.le_iff_val_le_val] using hij)
 
-
 theorem exists_branch_cover {A : Subgroup G} {L : ℕ} (t : ScalarCoverTree G p A L) :
     ∃ b, t.Branch b ∧ HasAbelianCover A (cost p b) := by
   classical
@@ -3685,8 +3279,6 @@ end ScalarCoverTree
 end Erdos117
 
 -- module ErdosProblems.Erdos117.CentralRecursion
-
-
 
 namespace Erdos117
 
@@ -3745,7 +3337,6 @@ theorem subgroupCentralBicharacter_zero_iff (A N K : Subgroup G) (hD : ⁅A, A�
   rw [hχ]
   rfl
 
-
 theorem exists_central_descent [Finite G] [Fact p.Prime]
     (A N K : Subgroup G) (hD : ⁅A, A⁆ ≤ N) (hN : N ≤ Subgroup.center G)
     (χ : N →* Multiplicative (ZMod p)) (hχ : χ.ker = K.subgroupOf N) :
@@ -3775,7 +3366,6 @@ theorem exists_central_descent [Finite G] [Fact p.Prime]
     obtain ⟨a, ha, rfl⟩ := Subgroup.mem_map.mp hx
     obtain ⟨b, hb, rfl⟩ := Subgroup.mem_map.mp hy
     exact (subgroupCentralBicharacter_zero_iff A N K hD hN χ hχ a b).mp (hzero i a ha b hb)
-
 
 structure CentralChain (G : Type*) [Group G] (p : ℕ) where
   length : ℕ
@@ -3816,13 +3406,11 @@ namespace CentralChain
 
 variable (D : CentralChain G p)
 
-
 def NodeRank (j : ℕ) (A : Subgroup G) (m : ℕ) : Prop :=
   ∃ (hj : j < D.length) (hA : ⁅A, A⁆ ≤ D.term j),
     Module.finrank (ZMod p)
       (subgroupCentralBicharacter A (D.term j) hA (D.central j)
         (D.character ⟨j, hj⟩)).rowSpace = 2 * m
-
 
 theorem exists_cover_tree [Finite G] [Fact p.Prime]
     {j L : ℕ} (hjL : j + L = D.length) (A : Subgroup G) (hA : ⁅A, A⁆ ≤ D.term j) :
@@ -3854,7 +3442,6 @@ theorem exists_cover_tree [Finite G] [Fact p.Prime]
 
 end CentralChain
 
-
 theorem exists_class_two_branch_cover [Finite G] [Fact p.Prime]
     (hP : IsPGroup p G) (hcentral : commutator G ≤ Subgroup.center G) :
     ∃ (D : CentralChain G p) (b : List (Subgroup G × ℕ)),
@@ -3877,8 +3464,6 @@ theorem exists_class_two_branch_cover [Finite G] [Fact p.Prime]
 end Erdos117
 
 -- module ErdosProblems.Erdos117.InteractionSpaces
-
-
 
 namespace Erdos117
 
@@ -3941,16 +3526,6 @@ theorem exists_nonorthogonal_family_in_subgroup [Fact p.Prime]
   rw [hval i, hval j]
   exact ha i j hij
 
-
-theorem exists_clique_in_subgroup [Fact p.Prime]
-    (f : G →* Multiplicative V) (B : LinearMap.BilinForm (ZMod p) V)
-    (hcomm : ∀ x y : G, Commute x y → B (f x).toAdd (f y).toAdd = 0)
-    (H : Subgroup G) {ι : Type*} {a : ι → subgroupImageSpace (p := p) f H}
-    (ha : NonorthogonalFamily (B.restrict (subgroupImageSpace (p := p) f H)) a) :
-    ∃ b : ι → H, ∀ i j, i ≠ j → ¬Commute (b i) (b j) := by
-  obtain ⟨b, hb⟩ := exists_nonorthogonal_family_in_subgroup f B H ha
-  exact ⟨b, fun i j hij hc => hb i j hij (hcomm _ _ (hc.map H.subtype))⟩
-
 theorem subgroupImageSpace_index [Fact p.Prime] [Finite V]
     (f : G →* Multiplicative V) (H : Subgroup G) :
     (H.map f).index = p ^ (Module.finrank (ZMod p) V -
@@ -3975,7 +3550,6 @@ theorem subgroupImageSpace_index [Fact p.Prime] [Finite V]
         p ^ (Module.finrank (ZMod p) V - Module.finrank (ZMod p) U) := by
       rw [← pow_add, Nat.add_sub_of_le (Submodule.finrank_le U)]
 
-
 theorem subgroupImageSpace_codim_le [Fact p.Prime] [Finite G] [Finite V]
     (f : G →* Multiplicative V) (hf : Function.Surjective f)
     (H : Subgroup G) {c : ℕ} (hH : H.index ≤ p ^ c) :
@@ -3998,7 +3572,6 @@ theorem subgroupImageSpace_rank_loss [Fact p.Prime] [Finite G] [Finite V]
   have hrank := finrank_le_restrict_rank_add_twice_codim B hB hrefl
     (subgroupImageSpace (p := p) f H)
   omega
-
 
 theorem exists_restricted_scalar_family [Fact p.Prime] [Finite G] [Finite V]
     (f : G →* Multiplicative V) (hf : Function.Surjective f)
@@ -4041,8 +3614,6 @@ end Erdos117
 
 -- module ErdosProblems.Erdos117.CliqueComposition
 
-
-
 namespace Erdos117
 
 open scoped commutatorElement
@@ -4077,7 +3648,6 @@ theorem mul_not_one_of_notMem_of_mem (K : Subgroup G) {x y : G}
   rw [eq_inv_of_mul_eq_one_left h]
   exact K.inv_mem hy
 
-
 theorem layered_product_clique (hG : commutator G ≤ Subgroup.center G)
     (K : Subgroup G) {ι κ : Type*} (t : ι → G) (d : κ → G)
     (ht : ∀ i j, i ≠ j → ⁅t i, t j⁆ ∉ K)
@@ -4106,8 +3676,6 @@ theorem layered_product_card_le (hG : commutator G ≤ Subgroup.center G)
 end Erdos117
 
 -- module ErdosProblems.Erdos117.InteractionIndex
-
-
 
 namespace Erdos117
 
@@ -4172,8 +3740,6 @@ end Erdos117
 
 -- module ErdosProblems.Erdos117.InteractionArithmetic
 
-
-
 namespace Erdos117
 
 theorem scalarCreditRate_pos {p : ℕ} [Fact p.Prime] : 0 < scalarCreditRate p := by
@@ -4196,7 +3762,6 @@ theorem three_quarters_scalar_credit (p : ℕ) {m n : ℕ} (hm : 0 < m)
     omega
   · simp only [scalarCreditRate, scalarDefect, if_neg hp, Nat.add_zero] at hcredit ⊢
     omega
-
 
 theorem interaction_small_of_expensive {w m n ell delta t : ℕ}
     (hw : 0 < w) (hm : 0 < m) (hscalar : 3 * (w * m) ≤ 4 * n)
@@ -4265,14 +3830,11 @@ end Erdos117
 
 -- module ErdosProblems.Erdos117.InteractionProduct
 
-
-
 namespace Erdos117
 
 open scoped commutatorElement
 
 variable {G : Type*} [Group G] [Finite G] {p : ℕ} [Fact p.Prime]
-
 
 theorem interaction_product_inequality
     (hG : commutator G ≤ Subgroup.center G) {n : ℕ} (hn : NoncommutingBound G n)
@@ -4330,7 +3892,6 @@ theorem interaction_product_inequality
   simpa only [Fintype.card_fin] using
     layered_product_card_le hG hn K T D hT hD hDK hcross
 
-
 theorem expensive_stage_interaction
     (hG : commutator G ≤ Subgroup.center G) {n : ℕ} (hn : NoncommutingBound G n)
     (A H K : Subgroup G) (hHK : ⁅H, H⁆ ≤ K)
@@ -4353,8 +3914,6 @@ theorem expensive_stage_interaction
 end Erdos117
 
 -- module ErdosProblems.Erdos117.CentralBranch
-
-
 
 namespace Erdos117
 
@@ -4425,17 +3984,6 @@ theorem scalar_credit_bound [Finite G] [Fact p.Prime]
   have h := (B.pairing j).scalar_credit_bound (hn.subgroup (B.group j)) (B.pairing_commute j)
   rwa [B.pairing_half_dimension] at h
 
-theorem product_inequality [Finite G] [Fact p.Prime]
-    (hG : commutator G ≤ Subgroup.center G) {n : ℕ} (hn : NoncommutingBound G n)
-    {j k : Fin B.length} (hjk : j < k) {d : ℕ} (hd : d ≤ B.interactionRank j k) :
-    ∃ c : ℕ, scalarCreditRate p * B.halfRank k ≤
-        c + scalarDefect p + scalarCreditRate p * ((d + 1) * Nat.clog p ((2 * n) ^ 2)) ∧
-      (d + 1) * (c + 1) ≤ n := by
-  have h := interaction_product_inequality hG hn (B.group j) (B.group k) (D.term (j + 1))
-    (B.later_derived_le hjk) (B.pairing j) (B.pairing k)
-    (B.pairing_zero_iff j) (B.pairing_commute k) hd
-  rwa [B.pairing_half_dimension] at h
-
 theorem expensive_interaction [Finite G] [Fact p.Prime]
     (hG : commutator G ≤ Subgroup.center G) {n : ℕ} (hn : NoncommutingBound G n)
     {j k : Fin B.length} (hjk : j < k) (hm : 0 < B.halfRank k)
@@ -4449,7 +3997,6 @@ theorem expensive_interaction [Finite G] [Fact p.Prime]
   rwa [B.pairing_half_dimension] at h
 
 end CentralBranch
-
 
 theorem exists_indexed_branch_cover [Finite G] [Fact p.Prime]
     (hP : IsPGroup p G) (hcentral : commutator G ≤ Subgroup.center G) :
@@ -4481,8 +4028,6 @@ theorem exists_indexed_branch_cover [Finite G] [Fact p.Prime]
 end Erdos117
 
 -- module ErdosProblems.Erdos117.NestedAnchor
-
-
 
 namespace Erdos117
 
@@ -4637,7 +4182,6 @@ theorem total_credit_le (hG : commutator G ≤ Subgroup.center G)
 
 end LayeredCliques
 
-
 theorem layered_credit_le_of_fin (hG : commutator G ≤ Subgroup.center G)
     {n M : ℕ} (hn : NoncommutingBound G n) (credit : Fin M → ℕ)
     (point : (k : Fin M) → Fin (credit k + 1) → G) (layer : Fin M → Subgroup G)
@@ -4680,8 +4224,6 @@ theorem layered_credit_le_of_fin (hG : commutator G ≤ Subgroup.center G)
 end Erdos117
 
 -- module ErdosProblems.Erdos117.BranchRestriction
-
-
 
 namespace Erdos117
 
@@ -4808,8 +4350,6 @@ end Erdos117
 
 -- module ErdosProblems.Erdos117.SelectedStages
 
-
-
 namespace Erdos117
 
 open scoped commutatorElement BigOperators
@@ -4825,7 +4365,6 @@ variable (B : CentralBranch D)
 
 noncomputable def selectedInteractionSum {M : ℕ} (e : Fin M → Fin B.length) (k : Fin M) : ℕ :=
   ∑ i : Fin k.val, B.interactionRank (selectedPrevious e k i) (e k)
-
 
 theorem exists_selected_stage_cliques [Finite G] [Fact p.Prime]
     {n : ℕ} (hn : NoncommutingBound G n) {M : ℕ}
@@ -4904,7 +4443,6 @@ theorem exists_selected_stage_cliques [Finite G] [Fact p.Prime]
         rw [hinit k]
         exact hcredit k
 
-
 theorem selected_stage_credit_bound [Finite G] [Fact p.Prime]
     (hG : commutator G ≤ Subgroup.center G) {n : ℕ} (hn : NoncommutingBound G n)
     {M : ℕ} (e : Fin M → Fin B.length) (he : StrictMono e) :
@@ -4935,8 +4473,6 @@ end Erdos117
 
 -- module ErdosProblems.Erdos117.RankSum
 
-
-
 namespace Erdos117
 
 open scoped BigOperators
@@ -4945,7 +4481,6 @@ namespace CentralBranch
 
 variable {G : Type*} [Group G] [Finite G] {p : ℕ} [Fact p.Prime]
   {D : CentralChain G p} (B : CentralBranch D)
-
 
 theorem selected_interaction_mul_le
     (hG : commutator G ≤ Subgroup.center G) {n R : ℕ}
@@ -4975,7 +4510,6 @@ theorem selected_interaction_mul_le
       Finset.sum_mul _ _ _
     _ ≤ ∑ _k : Fin M, M * (4 * n) := Finset.sum_le_sum (fun k _ => hlevel k)
     _ = M * M * (4 * n) := by simp [Nat.mul_assoc]
-
 
 theorem rank_sum_cutoff
     (hG : commutator G ≤ Subgroup.center G) {n R : ℕ}
@@ -5037,12 +4571,9 @@ end Erdos117
 
 -- module ErdosProblems.Erdos117.RankOptimization
 
-
-
 namespace Erdos117
 
 open scoped BigOperators
-
 
 theorem optimize_rank_cutoff {w n L ell delta S : ℕ}
     (hw : 0 < w) (hwn : w ≤ 2 * n)
@@ -5125,7 +4656,6 @@ namespace CentralBranch
 variable {G : Type*} [Group G] [Finite G] {p : ℕ} [Fact p.Prime]
   {D : CentralChain G p} (B : CentralBranch D)
 
-
 theorem creditRate_le_twice_bound {n : ℕ} (hn : NoncommutingBound G n)
     (hpos : ∃ j, 0 < B.halfRank j) : scalarCreditRate p ≤ 2 * n := by
   obtain ⟨j, hj⟩ := hpos
@@ -5135,7 +4665,6 @@ theorem creditRate_le_twice_bound {n : ℕ} (hn : NoncommutingBound G n)
     Nat.le_mul_of_pos_right _ hj
   have hd : scalarDefect p ≤ 2 := by unfold scalarDefect; split <;> omega
   omega
-
 
 theorem rank_sum_optimized_of_pos
     (hG : commutator G ≤ Subgroup.center G) {n : ℕ} (hn : NoncommutingBound G n)
@@ -5149,7 +4678,6 @@ theorem rank_sum_optimized_of_pos
   simpa only [Nat.cast_sum] using
     optimize_rank_cutoff scalarCreditRate_pos (B.creditRate_le_twice_bound hn hpos)
       (fun _ hR hcut => B.rank_sum_cutoff hG hn hR hcut)
-
 
 theorem rank_sum_optimized
     (hG : commutator G ≤ Subgroup.center G) {n : ℕ} (hn : NoncommutingBound G n) :
@@ -5172,8 +4700,6 @@ end CentralBranch
 end Erdos117
 
 -- module ErdosProblems.Erdos117.PrimeCoverBound
-
-
 
 namespace Erdos117
 
@@ -5200,7 +4726,6 @@ theorem prime_le_scalarCreditRate (p : ℕ) : p ≤ scalarCreditRate p := by
   unfold scalarCreditRate
   split <;> omega
 
-
 theorem log_prime_div_credit_le {p : ℕ} [Fact p.Prime] :
     Real.log p / scalarCreditRate p ≤ Real.log 2 / 2 := by
   have hp : (0 : ℝ) < p := by exact_mod_cast (Fact.out : p.Prime).pos
@@ -5212,7 +4737,6 @@ theorem log_prime_div_credit_le {p : ℕ} [Fact p.Prime] :
   apply (div_le_iff₀ hw).mpr
   linarith
 
-
 theorem log_prime_div_sqrt_credit_le {p : ℕ} [Fact p.Prime] :
     Real.log p / Real.sqrt (scalarCreditRate p) ≤ 2 := by
   have hp : (0 : ℝ) < p := by exact_mod_cast (Fact.out : p.Prime).pos
@@ -5223,7 +4747,6 @@ theorem log_prime_div_sqrt_credit_le {p : ℕ} [Fact p.Prime] :
     Real.sqrt_le_sqrt (by exact_mod_cast prime_le_scalarCreditRate p)
   apply (div_le_iff₀ (Real.sqrt_pos.mpr hw)).mpr
   linarith
-
 
 theorem logarithmic_rank_bound {p n L ell S : ℕ} [Fact p.Prime]
     (hrank : (S : ℝ) ≤ (n : ℝ) / scalarCreditRate p +
@@ -5287,7 +4810,6 @@ namespace CentralBranch
 variable {G : Type*} [Group G] [Finite G] {p : ℕ} [Fact p.Prime]
   {D : CentralChain G p} (B : CentralBranch D)
 
-
 theorem log_cover_cost_le
     (hG : commutator G ≤ Subgroup.center G) {n : ℕ} (hn : NoncommutingBound G n) :
     Real.log (2 ^ B.length * p ^ (∑ k, B.halfRank k) : ℕ) ≤
@@ -5305,7 +4827,6 @@ theorem log_cover_cost_le
 
 end CentralBranch
 
-
 theorem exists_class_two_prime_cover {G : Type*} [Group G] [Finite G]
     {p : ℕ} [Fact p.Prime] (hP : IsPGroup p G)
     (hG : commutator G ≤ Subgroup.center G) {n : ℕ} (hn : NoncommutingBound G n) :
@@ -5320,8 +4841,6 @@ theorem exists_class_two_prime_cover {G : Type*} [Group G] [Finite G]
 end Erdos117
 
 -- module ErdosProblems.Erdos117.DirectProducts
-
-
 
 namespace Erdos117
 
@@ -5352,19 +4871,6 @@ theorem isNilpotent_of_class_two {G : Type*} [Group G]
     Subgroup.commutator_top_right_eq_bot_iff_le_center]
   exact hG
 
-theorem commutator_subgroup_card_le {G : Type*} [Group G] [Finite G] (H : Subgroup G) :
-    Nat.card (commutator H) ≤ Nat.card (commutator G) := by
-  have hmap : (commutator H).map H.subtype ≤ commutator G := by
-    rw [H.map_subtype_commutator]
-    exact Subgroup.commutator_mono le_top le_top
-  let f : commutator H → commutator G := fun x =>
-    ⟨(x.val : G), hmap ⟨x.val, x.2, rfl⟩⟩
-  apply Nat.card_le_card_of_injective f
-  intro x y h
-  have hval : (x.val : G) = (y.val : G) := congrArg (fun z : commutator G => z.val) h
-  exact Subtype.ext (Subtype.ext hval)
-
-
 theorem exists_exact_clique_bound {G : Type*} [Group G] {n : ℕ}
     (hn : NoncommutingBound G n) :
     ∃ k ≤ n, NoncommutingBound G k ∧
@@ -5376,7 +4882,6 @@ theorem exists_exact_clique_bound {G : Type*} [Group G] {n : ℕ}
   intro i j hij hc
   exact hs (e.symm i).2 (e.symm j).2
     (fun h => hij (e.symm.injective (Subtype.ext h))) hc
-
 
 theorem hasAbelianCover_pi {ι : Type*} [Fintype ι]
     {G : ι → Type*} [∀ i, Group (G i)] {k : ι → ℕ}
@@ -5391,7 +4896,6 @@ theorem hasAbelianCover_pi {ι : Type*} [Fintype ι]
   have h := e.injective hxy
   exact funext (fun i => (hc i (x i) (y i) (congrFun h i)).eq)
 
-
 theorem pi_noncommuting_family {ι : Type*} {G : ι → Type*} [∀ i, Group (G i)]
     {k : ι → ℕ} (a : ∀ i, Fin (k i) → G i)
     (ha : ∀ i u v, u ≠ v → ¬Commute (a i u) (a i v)) :
@@ -5403,7 +4907,6 @@ theorem pi_noncommuting_family {ι : Type*} {G : ι → Type*} [∀ i, Group (G 
   by_contra hne
   exact ha i (u i) (v i) hne (congrFun hc.eq i)
 
-
 theorem product_clique_card_le {ι : Type*} [Fintype ι]
     {G : ι → Type*} [∀ i, Group (G i)] {n : ℕ}
     (hn : NoncommutingBound (∀ i, G i) n) {k : ι → ℕ}
@@ -5412,7 +4915,6 @@ theorem product_clique_card_le {ι : Type*} [Fintype ι]
     (∏ i, k i) ≤ n := by
   classical
   simpa using hn.card_le (pi_noncommuting_family a ha)
-
 
 theorem three_le_of_nonabelian {G : Type*} [Group G] {n : ℕ}
     (hn : NoncommutingBound G n) (hG : ¬IsMulCommutative G) : 3 ≤ n := by
@@ -5449,7 +4951,6 @@ theorem three_le_of_nonabelian {G : Type*} [Group G] {n : ℕ}
     · exact (hij rfl).elim
   simpa using hn.card_le ha
 
-
 theorem exists_factor_clique_bounds {ι : Type*} [Fintype ι]
     {G : ι → Type*} [∀ i, Group (G i)] {n : ℕ}
     (hn : NoncommutingBound (∀ i, G i) n) :
@@ -5463,7 +4964,6 @@ theorem exists_factor_clique_bounds {ι : Type*} [Fintype ι]
   choose k hkn hk a ha using fun i => exists_exact_clique_bound (hfactor i)
   exact ⟨k, hk, fun i => one_le_of_noncommutingBound (hk i),
     fun i => three_le_of_nonabelian (hk i), product_clique_card_le hn a ha⟩
-
 
 noncomputable def nilpotentSylowEquiv {G : Type*} [Group G] [Finite G]
     [Group.IsNilpotent G] :
@@ -5481,12 +4981,9 @@ end Erdos117
 
 -- module ErdosProblems.Erdos117.SylowCover
 
-
-
 namespace Erdos117
 
 open scoped BigOperators
-
 
 noncomputable def primeCoverLogBound (p n L : ℕ) : ℝ :=
   Real.log 2 / 2 * n + 2 * L +
@@ -5540,32 +5037,9 @@ theorem exists_class_two_sylow_cover_exact {G : Type*} [Group G] [Finite G]
     rw [Nat.cast_prod, Real.log_prod (fun p _ => hk0 p)]
     exact Finset.sum_le_sum (fun p _ => hcost p)
 
-open scoped Classical in
-
-theorem exists_class_two_sylow_cover {G : Type*} [Group G] [Finite G]
-    (hG : commutator G ≤ Subgroup.center G) {n : ℕ} (hn : NoncommutingBound G n) :
-    ∃ c L k : (Nat.card G).primeFactors → ℕ,
-      (∀ p, NoncommutingBound (default : Sylow p.val G) (c p)) ∧
-      (∀ p, 1 ≤ c p) ∧
-      (∀ p, ¬IsMulCommutative (default : Sylow p.val G) → 3 ≤ c p) ∧
-      (∏ p, c p) ≤ n ∧
-      (∀ p, p.val ^ L p ≤ Nat.card (commutator G)) ∧
-      HasAbelianCover G (∏ p, k p) ∧
-      Real.log (∏ p, k p : ℕ) ≤
-        ∑ p, if IsMulCommutative (default : Sylow p.val G) then 0
-          else primeCoverLogBound p.val (c p) (L p) := by
-  obtain ⟨c, L, k, hc, hc1, hc3, hprod, hcard, hcover, hlog⟩ :=
-    exists_class_two_sylow_cover_exact hG hn
-  refine ⟨c, L, k, hc, hc1, hc3, hprod, ?_, hcover, hlog⟩
-  intro p
-  rw [hcard]
-  exact commutator_subgroup_card_le ((default : Sylow p.val G) : Subgroup G)
-
 end Erdos117
 
 -- module ErdosProblems.Erdos117.ProductArithmetic
-
-
 
 namespace Erdos117
 
@@ -5586,7 +5060,6 @@ theorem three_le_prod_of_nonempty {ι : Type*} (s : Finset ι) (f : ι → ℝ)
   obtain ⟨i, hi⟩ := hs
   exact (hf i hi).trans (factor_le_prod_of_one_le s f (fun j hj => by linarith [hf j hj]) hi)
 
-
 theorem sum_le_prod_of_three_le {ι : Type*} (s : Finset ι) (f : ι → ℝ) :
     (∀ i ∈ s, 3 ≤ f i) → (∑ i ∈ s, f i) ≤ ∏ i ∈ s, f i := by
   classical
@@ -5606,7 +5079,6 @@ theorem sum_le_prod_of_three_le {ι : Type*} (s : Finset ι) (f : ι → ℝ) :
     have hright := mul_le_mul_of_nonneg_right (show 2 ≤ f i by linarith)
       (show 0 ≤ ∏ j ∈ s, f j by linarith)
     nlinarith only [hleft, hright, hsum]
-
 
 theorem sum_sqrt_le_twice_sqrt_prod {ι : Type*} (s : Finset ι) (f : ι → ℝ) :
     (∀ i ∈ s, 3 ≤ f i) →
@@ -5634,32 +5106,6 @@ theorem sum_sqrt_le_twice_sqrt_prod {ι : Type*} (s : Finset ι) (f : ι → ℝ
       (show 0 ≤ Real.sqrt (∏ j ∈ s, f j) - 3 / 2 by linarith)
       (show 0 ≤ Real.sqrt (f i) - 1 by linarith)
     nlinarith only [hcross, hsqrt_i, hsum]
-
-
-theorem sum_sqrt_log_cube_le {ι : Type*} (s : Finset ι) (f : ι → ℝ)
-    (hf : ∀ i ∈ s, 3 ≤ f i) {n : ℝ} (hprod : (∏ i ∈ s, f i) ≤ n) :
-    (∑ i ∈ s, Real.sqrt (f i) * (Real.log (f i + 2)) ^ 3) ≤
-      2 * Real.sqrt n * (Real.log (n + 2)) ^ 3 := by
-  have hprod1 : 1 ≤ ∏ i ∈ s, f i := Finset.one_le_prod (fun i hi => by linarith [hf i hi])
-  have hn : 1 ≤ n := hprod1.trans hprod
-  have hlog : 0 ≤ Real.log (n + 2) := Real.log_nonneg (by linarith)
-  have hpoint (i : ι) (hi : i ∈ s) :
-      Real.log (f i + 2) ≤ Real.log (n + 2) := by
-    have hfi : f i ≤ n :=
-      (factor_le_prod_of_one_le s f (fun j hj => by linarith [hf j hj]) hi).trans hprod
-    exact Real.log_le_log (by linarith [hf i hi]) (by linarith)
-  calc
-    _ ≤ ∑ i ∈ s, Real.sqrt (f i) * (Real.log (n + 2)) ^ 3 := by
-      apply Finset.sum_le_sum
-      intro i hi
-      have hli : 0 ≤ Real.log (f i + 2) := Real.log_nonneg (by linarith [hf i hi])
-      exact mul_le_mul_of_nonneg_left (pow_le_pow_left₀ hli (hpoint i hi) 3) (Real.sqrt_nonneg _)
-    _ = (∑ i ∈ s, Real.sqrt (f i)) * (Real.log (n + 2)) ^ 3 :=
-      (Finset.sum_mul _ _ _).symm
-    _ ≤ 2 * Real.sqrt (∏ i ∈ s, f i) * (Real.log (n + 2)) ^ 3 := by
-      exact mul_le_mul_of_nonneg_right (sum_sqrt_le_twice_sqrt_prod s f hf) (by positivity)
-    _ ≤ _ := by gcongr
-
 
 theorem sum_factor_cost_le {ι : Type*} (s : Finset ι) (c : ι → ℕ) (f : ι → ℝ)
     (hc : ∀ i ∈ s, 3 ≤ c i) {n : ℕ} (hprod : (∏ i ∈ s, c i) ≤ n)
@@ -5697,12 +5143,9 @@ end Erdos117
 
 -- module ErdosProblems.Erdos117.ClassTwoCoverBound
 
-
-
 namespace Erdos117
 
 open scoped BigOperators
-
 
 theorem primeCoverLogBound_le_uniform {p c n L q : ℕ} [Fact p.Prime]
     (hcn : c ≤ n) (hsize : p ^ L ≤ 2 ^ q) :
@@ -5795,96 +5238,17 @@ theorem exists_class_two_cover_bound_of_sylow_card_le {G : Type*} [Group G] [Fin
         (2 * (q : ℝ) + (q : ℝ) * q * ell) * Nat.log 2 n := hsum
     _ = _ := by ring
 
-
-theorem exists_class_two_cover_bound {G : Type*} [Group G] [Finite G]
-    (hG : commutator G ≤ Subgroup.center G) {n : ℕ} (hn : NoncommutingBound G n) :
-    let q := Nat.clog 2 (Nat.card (commutator G))
-    let ell := Nat.clog 2 ((2 * n) ^ 2)
-    ∃ k : ℕ, HasAbelianCover G k ∧
-      Real.log k ≤ Real.log 2 / 2 * n +
-        96 * Real.sqrt n * ((q : ℝ) + ell + 1) * Real.sqrt ((q : ℝ) + ell + 1) +
-        (2 * (q : ℝ) + (q : ℝ) * q * ell) * Nat.log 2 n := by
-  classical
-  apply exists_class_two_cover_bound_of_sylow_card_le hG hn
-  intro p
-  exact (commutator_subgroup_card_le ((default : Sylow p.val G) : Subgroup G)).trans
-    (Nat.le_pow_clog (by decide) _)
-
-
-theorem exists_class_two_cover_bound_of_card_le {G : Type*} [Group G] [Finite G]
-    (hG : commutator G ≤ Subgroup.center G) {n : ℕ} (hn : NoncommutingBound G n)
-    {q : ℕ} (hsize : Nat.card (commutator G) ≤ 2 ^ q) :
-    let ell := Nat.clog 2 ((2 * n) ^ 2)
-    ∃ k : ℕ, HasAbelianCover G k ∧
-      Real.log k ≤ Real.log 2 / 2 * n +
-        96 * Real.sqrt n * ((q : ℝ) + ell + 1) * Real.sqrt ((q : ℝ) + ell + 1) +
-        (2 * (q : ℝ) + (q : ℝ) * q * ell) * Nat.log 2 n := by
-  obtain ⟨k, hk, hlog⟩ := exists_class_two_cover_bound hG hn
-  have hq : Nat.clog 2 (Nat.card (commutator G)) ≤ q := Nat.clog_le_of_le_pow hsize
-  have hq' : (Nat.clog 2 (Nat.card (commutator G)) : ℝ) ≤ q := by exact_mod_cast hq
-  refine ⟨k, hk, hlog.trans ?_⟩
-  gcongr
-
 end Erdos117
 
 -- module ErdosProblems.Erdos117.GlobalCoverBound
 
-
-
 namespace Erdos117
 
-
 def coverExtensionPolynomial (n : ℕ) : ℕ := 2 * (2 * n) ^ 2 * ((2 * n) ^ 2 * n + 1)
-
-
-theorem exists_finite_cover_bound {G : Type*} [Group G] [Finite G]
-    {n : ℕ} (hn : NoncommutingBound G n) :
-    let q := Nat.clog 2 (Nat.card (commutator G))
-    let ell := Nat.clog 2 ((2 * n) ^ 2)
-    ∃ K : ℕ, HasAbelianCover G K ∧
-      Real.log K ≤ Real.log 2 / 2 * n +
-        96 * Real.sqrt n * ((q : ℝ) + ell + 1) * Real.sqrt ((q : ℝ) + ell + 1) +
-        (2 * (q : ℝ) + (q : ℝ) * q * ell) * Nat.log 2 n +
-        (q : ℝ) ^ 2 * Real.log 2 + Real.log (coverExtensionPolynomial n) := by
-  let q := Nat.clog 2 (Nat.card (commutator G))
-  let ell := Nat.clog 2 ((2 * n) ^ 2)
-  let F : Subgroup G := Subgroup.centralizer (commutator G : Set G)
-  let C := coverExtensionPolynomial n
-  have hsize : Nat.card (commutator F) ≤ 2 ^ q :=
-    (commutator_subgroup_card_le F).trans (Nat.le_pow_clog (by decide) _)
-  obtain ⟨k, hk, hlog⟩ := exists_class_two_cover_bound_of_card_le
-    commutator_centralizer_derived_le_center (hn.subgroup F) hsize
-  have hindex : F.index ≤ 2 ^ (q ^ 2) := centralizerIndex_le_two_pow_clog_sq (commutator G)
-  have hcover : HasAbelianCover G (2 ^ (q ^ 2) * (C * k)) :=
-    hasAbelianCover_mono (hasAbelianCover_extension_polynomial F hn hk)
-      (Nat.mul_le_mul_right _ hindex)
-  have hn1 := one_le_of_noncommutingBound hn
-  have hC : 0 < C := by dsimp [C, coverExtensionPolynomial]; positivity
-  have hk1 := one_le_of_noncommutingBound (noncommutingBound_of_abelianCover hk)
-  have hC' : (C : ℝ) ≠ 0 := by exact_mod_cast (Nat.ne_of_gt hC)
-  have hk' : (k : ℝ) ≠ 0 := by exact_mod_cast (by omega : k ≠ 0)
-  refine ⟨2 ^ (q ^ 2) * (C * k), hcover, ?_⟩
-  change Real.log (2 ^ (q ^ 2) * (C * k) : ℕ) ≤ Real.log 2 / 2 * n +
-    96 * Real.sqrt n * ((q : ℝ) + ell + 1) * Real.sqrt ((q : ℝ) + ell + 1) +
-    (2 * (q : ℝ) + (q : ℝ) * q * ell) * Nat.log 2 n +
-    (q : ℝ) ^ 2 * Real.log 2 + Real.log C
-  have hcost : Real.log (2 ^ (q ^ 2) * (C * k) : ℕ) =
-      (q : ℝ) ^ 2 * Real.log 2 + Real.log C + Real.log k := by
-    simp only [Nat.cast_mul, Nat.cast_pow, Nat.cast_ofNat]
-    rw [Real.log_mul (pow_ne_zero _ (show (2 : ℝ) ≠ 0 by norm_num)) (mul_ne_zero hC' hk'),
-      Real.log_mul hC' hk', Real.log_pow, Nat.cast_pow]
-    ring
-  rw [hcost]
-  change Real.log k ≤ Real.log 2 / 2 * n +
-    96 * Real.sqrt n * ((q : ℝ) + ell + 1) * Real.sqrt ((q : ℝ) + ell + 1) +
-    (2 * (q : ℝ) + (q : ℝ) * q * ell) * Nat.log 2 n at hlog
-  linarith only [hlog]
 
 end Erdos117
 
 -- module ErdosProblems.Erdos117.LogScale
-
-
 
 namespace Erdos117
 
@@ -6025,8 +5389,6 @@ end Erdos117
 
 -- module ErdosProblems.Erdos117.ErrorEnvelope
 
-
-
 namespace Erdos117
 
 open Filter
@@ -6044,7 +5406,6 @@ noncomputable def errorCoefficient (A : ℕ) : ℝ :=
 theorem errorCoefficient_nonneg (A : ℕ) : 0 ≤ errorCoefficient A := by
   unfold errorCoefficient
   positivity
-
 
 theorem finiteCoverError_le_envelope {n q A : ℕ} (hn : 1 ≤ n)
     (hq : q ≤ A * logScale n ^ 2) :
@@ -6120,14 +5481,12 @@ theorem finiteCoverError_le_sqrt_cube {n q A : ℕ} (hn : 1 ≤ n)
   unfold errorCoefficient
   nlinarith only [h, htail]
 
-
 theorem eventually_finiteCoverError_le (A : ℕ) :
     ∀ᶠ n : ℕ in atTop, ∀ q : ℕ, q ≤ A * logScale n ^ 2 →
       finiteCoverError n q ≤ errorCoefficient A * Real.sqrt n * (logScale n : ℝ) ^ 3 := by
   filter_upwards [eventually_ge_atTop 1, eventually_logScale_cube_le_sqrt] with n hn hgrowth
   intro q hq
   exact finiteCoverError_le_sqrt_cube hn hq hgrowth
-
 
 theorem eventually_finiteCoverError_le_log (A : ℕ) :
     ∀ᶠ n : ℕ in atTop, ∀ q : ℕ, q ≤ A * logScale n ^ 2 →
@@ -6149,8 +5508,6 @@ end Erdos117
 
 -- module ErdosProblems.Erdos117.LogAsymptotics
 
-
-
 namespace Erdos117
 
 open Filter Asymptotics
@@ -6162,7 +5519,6 @@ theorem sqrt_log_cube_isLittleO_id :
   have h := log_cube_isLittleO_sqrt.mul_isBigO
     (Asymptotics.isBigO_refl (fun n : ℕ => Real.sqrt n) atTop)
   simpa only [mul_comm, Real.mul_self_sqrt (Nat.cast_nonneg _)] using h
-
 
 theorem tendsto_sqrt_log_cube_div :
     Tendsto (fun n : ℕ =>
@@ -6180,7 +5536,6 @@ theorem eventually_one_le_sqrt_log_cube :
   have hsqrt : (1 : ℝ) ≤ Real.sqrt n := by
     simpa only [Real.sqrt_one] using Real.sqrt_le_sqrt hn1'
   exact one_le_mul_of_one_le_of_one_le hsqrt (one_le_pow₀ hn)
-
 
 theorem tendsto_log_div_of_sandwich {a : ℕ → ℝ} {C : ℝ}
     (hlower : ∀ᶠ n : ℕ in atTop,
@@ -6215,7 +5570,6 @@ theorem tendsto_log_div_of_sandwich {a : ℕ → ℝ} {C : ℝ}
           C * (Real.sqrt n * (Real.log ((n : ℝ) + 2)) ^ 3) := hn
       _ = _ := by field_simp
 
-
 theorem tendsto_root_of_log_sandwich {a : ℕ → ℝ} {C : ℝ}
     (hpos : ∀ᶠ n : ℕ in atTop, 0 < a n)
     (hlower : ∀ᶠ n : ℕ in atTop,
@@ -6242,13 +5596,10 @@ end Erdos117
 
 -- module ErdosProblems.Erdos117.ModuleLength
 
-
-
 namespace Erdos117
 
 variable {R M N : Type*} [Ring R] [AddCommGroup M] [Module R M]
   [AddCommGroup N] [Module R N]
-
 
 noncomputable def moduleLength (R M : Type*) [Ring R] [AddCommGroup M] [Module R M] : ℕ :=
   (Module.length R M).toNat
@@ -6300,17 +5651,6 @@ theorem moduleLength_bot : moduleLength R (⊥ : Submodule R M) = 0 := by
 
 theorem moduleLength_top : moduleLength R (⊤ : Submodule R M) = moduleLength R M := by
   simp [moduleLength]
-
-theorem moduleLength_quotient_add [Finite M] (A : Submodule R M) :
-    moduleLength R (M ⧸ A) + moduleLength R A = moduleLength R M := by
-  have : Finite (M ⧸ A) := Finite.of_surjective A.mkQ A.mkQ_surjective
-  have h := Module.length_eq_add_of_exact A.subtype A.mkQ A.subtype_injective
-    A.mkQ_surjective (LinearMap.exact_subtype_mkQ A)
-  rw [← coe_moduleLength, ← coe_moduleLength, ← coe_moduleLength,
-    ← Nat.cast_add] at h
-  have h' : moduleLength R M = moduleLength R A + moduleLength R (M ⧸ A) := by
-    exact_mod_cast h
-  omega
 
 theorem moduleLength_eq_add_of_exact {P : Type*} [AddCommGroup P] [Module R P]
     [Finite M] [Finite N] [Finite P] (f : M →ₗ[R] N) (g : N →ₗ[R] P)
@@ -6441,7 +5781,6 @@ theorem moduleLength_map_quotient_add_right [Finite M] (A B : Submodule R M) :
   rw [heq] at h
   exact h
 
-
 theorem moduleLength_map_quotient_sup [Finite M] (A B S : Submodule R M) :
     moduleLength R ((A.map S.mkQ).map (B.map S.mkQ).mkQ) =
       moduleLength R (A.map (S ⊔ B).mkQ) := by
@@ -6457,7 +5796,6 @@ theorem moduleLength_map_quotient_sup [Finite M] (A B S : Submodule R M) :
   rw [hmap, hsup] at h₂
   rw [hcomm] at h₃
   omega
-
 
 theorem exists_small_spanning_subset [Finite M] (s : Set M) (hs : Submodule.span R s = ⊤) :
     ∃ t : Finset M, (t : Set M) ⊆ s ∧ t.card ≤ moduleLength R M ∧
@@ -6511,14 +5849,11 @@ end Erdos117
 
 -- module ErdosProblems.Erdos117.BilinearLength
 
-
-
 namespace Erdos117
 
 variable {R U V W W' : Type*} [CommRing R]
   [AddCommGroup U] [Module R U] [AddCommGroup V] [Module R V]
   [AddCommGroup W] [Module R W] [AddCommGroup W'] [Module R W']
-
 
 def bilinearImage (β : U →ₗ[R] V →ₗ[R] W) : Submodule R W :=
   ⨆ u, LinearMap.range (β u)
@@ -6567,7 +5902,6 @@ theorem bilinear_row_sup_add (β : U →ₗ[R] V →ₗ[R] W) (u v : U) :
       ((le_sup_right : LinearMap.range (β (u + v)) ≤ _) (LinearMap.mem_range_self _ _))
       ((le_sup_left : LinearMap.range (β u) ≤ _) (LinearMap.mem_range_self _ _))
 
-
 theorem bilinear_first_row_drop [Finite W] (β : U →ₗ[R] V →ₗ[R] W) {k : ℕ}
     (hrows : ∀ u, moduleLength R (LinearMap.range (β u)) ≤ k)
     (u₀ : U) (hmax : moduleLength R (LinearMap.range (β u₀)) = k)
@@ -6591,7 +5925,6 @@ theorem bilinear_first_row_drop [Finite W] (β : U →ₗ[R] V →ₗ[R] W) {k :
   have hu₀ := hrows (u + u₀)
   omega
 
-
 theorem bilinear_later_row_drop [Finite W] (β : U →ₗ[R] V →ₗ[R] W) (u v : U)
     (h : moduleLength R (LinearMap.range (β (u + v))) <
       moduleLength R (LinearMap.range (β v))) :
@@ -6603,7 +5936,6 @@ theorem bilinear_later_row_drop [Finite W] (β : U →ₗ[R] V →ₗ[R] W) (u v
   have hquot := moduleLength_map_quotient_add_right (LinearMap.range (β u))
     (LinearMap.range (β v))
   omega
-
 
 theorem bilinearImage_length_le_domain [Finite V] [Finite W]
     (β : U →ₗ[R] V →ₗ[R] W) (s : Set V) (hs : Submodule.span R s = ⊤)
@@ -6629,7 +5961,6 @@ theorem bilinearImage_length_le_domain [Finite V] [Finite W]
     _ ≤ ∑ _v ∈ t, l := Finset.sum_le_sum (fun v hv => hcol v (ht hv))
     _ = t.card * l := by simp
     _ ≤ moduleLength R V * l := Nat.mul_le_mul_right _ hcard
-
 
 theorem bilinearImage_length_le_quotient [Finite V] [Finite W]
     (β : U →ₗ[R] V →ₗ[R] W) (X : Submodule R V)
@@ -6662,7 +5993,6 @@ theorem bilinearImage_length_le_quotient [Finite V] [Finite W]
       exact mem_bilinearImage γ u (X.mkQ v)
   rw [← himg]
   exact bilinearImage_length_le_domain γ _ hspan hcols
-
 
 theorem bilinear_stopping_submodule [Finite W]
     (β : U →ₗ[R] V →ₗ[R] W) (Y : Submodule R U) {k i : ℕ}
@@ -6731,7 +6061,6 @@ theorem bilinear_stopping_submodule [Finite W]
         ih (i + 1) (by omega) T hT hTlen hTout
       exact ⟨r, by omega, hrk, T', hT', hlen', hout', hstop⟩
   exact aux (k - i) i (by omega) S hS hlen hout
-
 
 theorem bilinearImage_length_le [Finite V] [Finite W]
     (β : U →ₗ[R] V →ₗ[R] W) {k l : ℕ} (hkl : k ≤ l)
@@ -6856,8 +6185,6 @@ end Erdos117
 
 -- module ErdosProblems.Erdos117.PGroupLength
 
-
-
 namespace Erdos117
 
 theorem moduleLength_int_zmod (p : ℕ) [Fact p.Prime] :
@@ -6921,14 +6248,11 @@ end Erdos117
 
 -- module ErdosProblems.Erdos117.CommutatorBilinear
 
-
-
 namespace Erdos117
 
 open scoped commutatorElement
 
 variable {G A : Type*} [Group G] [CommGroup A]
-
 
 def bihomBilinear (η : G →* (G →* A)) :
     Additive (Abelianization G) →ₗ[ℤ] Additive (Abelianization G) →ₗ[ℤ] Additive A :=
@@ -6953,11 +6277,6 @@ def bihomBilinear (η : G →* (G →* A)) :
          rfl } : Additive (Abelianization G) →+
           (Additive (Abelianization G) →ₗ[ℤ] Additive A)).toIntLinearMap
 
-theorem bihomBilinear_of (η : G →* (G →* A)) (x y : G) :
-    bihomBilinear η (Additive.ofMul (Abelianization.of x))
-      (Additive.ofMul (Abelianization.of y)) = Additive.ofMul (η x y) := rfl
-
-
 def classTwoCommutatorHom (hG : commutator G ≤ Subgroup.center G)
     (ρ : commutator G →* A) : G →* (G →* A) where
   toFun x :=
@@ -6980,7 +6299,6 @@ def classTwoCommutatorHom (hG : commutator G ≤ Subgroup.center G)
       ρ (centralCommutator (commutator G) le_rfl x z) *
         ρ (centralCommutator (commutator G) le_rfl y z)
     rw [centralCommutator_mul_left _ _ hG, map_mul]
-
 
 theorem class_two_derived_card_le {p b : ℕ} [Fact p.Prime] [Finite G]
     (hP : IsPGroup p G) (hG : commutator G ≤ Subgroup.center G)
@@ -7078,7 +6396,6 @@ theorem class_two_derived_card_le {p b : ℕ} [Fact p.Prime] [Finite G]
   rw [card_eq_pow_moduleLength hDP]
   exact Nat.pow_le_pow_right (Fact.out : p.Prime).pos hlen
 
-
 theorem class_two_prime_derived_card_le_two_pow {p r : ℕ} [Fact p.Prime] [Finite G]
     (hP : IsPGroup p G) (hG : commutator G ≤ Subgroup.center G) (hr : 1 ≤ r)
     (hb : ∀ x : G, (Subgroup.centralizer ({x} : Set G)).index ≤ r) :
@@ -7107,7 +6424,6 @@ theorem class_two_prime_derived_card_le_two_pow {p r : ℕ} [Fact p.Prime] [Fini
     _ ≤ (2 ^ ell) ^ ell := Nat.pow_le_pow_right (by positivity) hbell
     _ = 2 ^ (ell ^ 2) := by rw [pow_two, pow_mul]
 
-
 theorem class_two_prime_derived_card_le_clique {p n : ℕ} [Fact p.Prime] [Finite G]
     (hP : IsPGroup p G) (hG : commutator G ≤ Subgroup.center G)
     (hn : NoncommutingBound G n) :
@@ -7120,13 +6436,9 @@ end Erdos117
 
 -- module ErdosProblems.Erdos117.ClassTwoSharp
 
-
-
 namespace Erdos117
 
 open Filter
-
-
 
 theorem exists_class_two_cover_clique_bound {G : Type*} [Group G] [Finite G]
     (hG : commutator G ≤ Subgroup.center G) {n : ℕ} (hn : NoncommutingBound G n) :
@@ -7143,26 +6455,6 @@ theorem exists_class_two_cover_clique_bound {G : Type*} [Group G] [Finite G]
   exact class_two_prime_derived_card_le_clique (default : Sylow p.val G).isPGroup'
     (class_two_subgroup hG (default : Sylow p.val G))
     (hn.subgroup ((default : Sylow p.val G) : Subgroup G))
-
-theorem exists_class_two_cover_error_bound {G : Type*} [Group G] [Finite G]
-    (hG : commutator G ≤ Subgroup.center G) {n : ℕ} (hn : NoncommutingBound G n) :
-    ∃ k : ℕ, HasAbelianCover G k ∧
-      Real.log k ≤ Real.log 2 / 2 * n +
-        finiteCoverError n ((Nat.clog 2 ((2 * n) ^ 2)) ^ 2) := by
-  obtain ⟨k, hk, hlog⟩ := exists_class_two_cover_clique_bound hG hn
-  have hn1 := one_le_of_noncommutingBound hn
-  have hn0 : 0 < n := by omega
-  have hpoly : 0 < coverExtensionPolynomial n := by
-    unfold coverExtensionPolynomial
-    positivity
-  have hlogpoly : 0 ≤ Real.log (coverExtensionPolynomial n) := by
-    apply Real.log_nonneg
-    exact_mod_cast (Nat.succ_le_of_lt hpoly)
-  have hextra : (0 : ℝ) ≤
-      (((Nat.clog 2 ((2 * n) ^ 2)) ^ 2 : ℕ) : ℝ) ^ 2 * Real.log 2 := by positivity
-  refine ⟨k, hk, ?_⟩
-  unfold finiteCoverError
-  linarith only [hlog, hlogpoly, hextra]
 
 theorem exists_class_two_cover_logScale {G : Type*} [Group G] [Finite G]
     (hG : commutator G ≤ Subgroup.center G) {n : ℕ} (hn : NoncommutingBound G n) :
@@ -7181,31 +6473,9 @@ theorem exists_class_two_cover_logScale {G : Type*} [Group G] [Finite G]
   refine ⟨k, hk, hlog.trans ?_⟩
   gcongr
 
-
-theorem class_two_sharp_upper :
-    ∃ C : ℝ, 0 ≤ C ∧ ∀ᶠ n : ℕ in atTop,
-      ∀ (G : Type u) [Group G] [Finite G],
-        commutator G ≤ Subgroup.center G → NoncommutingBound G n →
-        ∃ k : ℕ, HasAbelianCover G k ∧
-          Real.log k ≤ Real.log 2 / 2 * n +
-            C * (Real.sqrt n * (Real.log ((n : ℝ) + 2)) ^ 3) := by
-  refine ⟨errorCoefficient 16 * (2 / Real.log 2) ^ 3, ?_, ?_⟩
-  · exact mul_nonneg (errorCoefficient_nonneg _) (by positivity)
-  filter_upwards [eventually_finiteCoverError_le_log 16] with n hn
-  intro G _ _ hG hbound
-  obtain ⟨k, hk, hlog⟩ := exists_class_two_cover_error_bound hG hbound
-  have hq : (Nat.clog 2 ((2 * n) ^ 2)) ^ 2 ≤ 16 * logScale n ^ 2 := by
-    have h := Nat.pow_le_pow_left (conjugacy_clog_le_logScale n) 2
-    nlinarith
-  have herr := hn _ hq
-  refine ⟨k, hk, hlog.trans ?_⟩
-  simpa only [mul_assoc] using add_le_add (le_refl (Real.log 2 / 2 * n)) herr
-
 end Erdos117
 
 -- module ErdosProblems.Erdos117.ClassTwoReduction
-
-
 
 namespace Erdos117
 
@@ -7251,7 +6521,6 @@ theorem commute_same_left_centralizer_iff (K : Subgroup G) (a : K)
   · exact fun h => Subtype.ext h
   · exact fun h => congrArg (fun x : C => (x : G)) h
 
-
 theorem noncommutingBound_centralizer_half {n : ℕ} (hn : NoncommutingBound G n)
     (K : Subgroup G) (a b z : K)
     (hz : ¬Commute (⁅(a : G), (b : G)⁆) (z : G)) :
@@ -7296,7 +6565,6 @@ theorem class_two_of_mulEquiv {H : Type*} [Group H] (e : G ≃* H)
   have h := hc.map e
   simpa only [map_commutatorElement, e.apply_symm_apply] using h.eq
 
-
 theorem centralizer_triple_index_le [Finite G] (a b z : G) {B : ℕ}
     (hB : ∀ x : G, centralizerIndex x ≤ B) :
     (Subgroup.centralizer (Subgroup.closure ({a, b, z} : Set G) : Set G)).index ≤ B ^ 3 := by
@@ -7315,7 +6583,6 @@ theorem centralizer_triple_index_le [Finite G] (a b z : G) {B : ℕ}
     _ ≤ B * (B * B) := Nat.mul_le_mul (hB a)
       (Subgroup.index_inf_le.trans (Nat.mul_le_mul (hB b) (hB z)))
     _ = B ^ 3 := by ring
-
 
 theorem exists_class_two_subgroup_small_index [Finite G] {n B : ℕ}
     (hn : NoncommutingBound G n) (hB : ∀ x : G, centralizerIndex x ≤ B) :
@@ -7369,12 +6636,9 @@ end Erdos117
 
 -- module ErdosProblems.Erdos117.SharpUpper
 
-
-
 namespace Erdos117
 
 open Filter
-
 
 theorem exists_class_two_subgroup_logScale {G : Type*} [Group G] [Finite G]
     {n : ℕ} (hn : NoncommutingBound G n) :
@@ -7398,7 +6662,6 @@ theorem exists_class_two_subgroup_logScale {G : Type*} [Group G] [Finite G]
       Nat.pow_le_pow_left hB _
     _ = 2 ^ (4 * logScale n * (3 * d)) := (pow_mul _ _ _).symm
     _ ≤ 2 ^ ((16 * logScale n ^ 2) ^ 2) := Nat.pow_le_pow_right (by decide) hexp
-
 
 theorem exists_finite_cover_logScale {G : Type*} [Group G] [Finite G]
     {n : ℕ} (hn : NoncommutingBound G n) :
@@ -7434,23 +6697,6 @@ theorem exists_finite_cover_logScale {G : Type*} [Group G] [Finite G]
   dsimp [C, ell] at hlog ⊢
   linarith only [hlog]
 
-
-theorem finite_sharp_upper :
-    ∃ C : ℝ, 0 ≤ C ∧ ∀ᶠ n : ℕ in atTop,
-      ∀ (G : Type u) [Group G] [Finite G], NoncommutingBound G n →
-        ∃ k : ℕ, HasAbelianCover G k ∧
-          Real.log k ≤ Real.log 2 / 2 * n +
-            C * (Real.sqrt n * (Real.log ((n : ℝ) + 2)) ^ 3) := by
-  refine ⟨errorCoefficient 16 * (2 / Real.log 2) ^ 3, ?_, ?_⟩
-  · exact mul_nonneg (errorCoefficient_nonneg _) (by positivity)
-  filter_upwards [eventually_finiteCoverError_le_log 16] with n hn
-  intro G _ _ hG
-  obtain ⟨k, hk, hlog⟩ := exists_finite_cover_logScale hG
-  have herr := hn (16 * logScale n ^ 2) le_rfl
-  refine ⟨k, hk, hlog.trans ?_⟩
-  simpa only [mul_assoc] using add_le_add (le_refl (Real.log 2 / 2 * n)) herr
-
-
 theorem exists_cover_logScale {G : Type u} [Group G]
     {n : ℕ} (hn : NoncommutingBound G n) :
     ∃ K : ℕ, HasAbelianCover G K ∧
@@ -7463,22 +6709,16 @@ end Erdos117
 
 -- module ErdosProblems.Erdos117
 
-
-
-
 namespace Erdos117
 
 open Filter Asymptotics
 open scoped Topology
 
-
 def UniversalAbelianCoverBound (n k : ℕ) : Prop :=
   ∀ (G : Type u) [Group G], NoncommutingBound G n → HasAbelianCover G k
 
-
 noncomputable def h (n : ℕ) : ℕ∞ :=
   ⨅ k : {k : ℕ // UniversalAbelianCoverBound.{u} n k}, (k.1 : ℕ∞)
-
 
 theorem coarse_upper_bound (n : ℕ) :
     UniversalAbelianCoverBound.{u} n (((2 * n) ^ 2) ^ n) := by
@@ -7496,13 +6736,11 @@ theorem coarse_upper_bound_h (n : ℕ) :
 theorem h_lt_top (n : ℕ) : h.{u} n < ⊤ :=
   (coarse_upper_bound_h n).trans_lt (ENat.natCast_lt_top _)
 
-
 theorem lower_bound_at_odd {m k : ℕ} (hk : UniversalAbelianCoverBound.{u} (2 * m + 1) k) :
     2 ^ m ≤ k := by
   let e : ULift.{u} (Heisenberg m) ≃* Heisenberg m := MulEquiv.ulift
   have hbound := noncommutingBound_mulEquiv e.symm (Heisenberg.noncommutingBound m)
   exact Heisenberg.pow_le_cover_size (hasAbelianCover_mulEquiv e (hk _ hbound))
-
 
 theorem lower_bound {n k : ℕ} (hn : 1 ≤ n) (hk : UniversalAbelianCoverBound.{u} n k) :
     2 ^ ((n - 1) / 2) ≤ k := by
@@ -7512,13 +6750,11 @@ theorem lower_bound {n k : ℕ} (hn : 1 ≤ n) (hk : UniversalAbelianCoverBound.
   intro G inst hG
   exact hk G (noncommutingBound_mono hG hm)
 
-
 theorem lower_bound_h {n : ℕ} (hn : 1 ≤ n) :
     (2 ^ ((n - 1) / 2) : ℕ∞) ≤ h.{u} n := by
   apply le_iInf
   intro k
   exact_mod_cast lower_bound hn k.2
-
 
 theorem lower_log_bound_h {n : ℕ} (hn : 1 ≤ n) :
     (n : ℝ) / 2 - 1 ≤ Real.log (h.{u} n).toNat / Real.log 2 := by
@@ -7537,7 +6773,6 @@ theorem lower_log_bound_h {n : ℕ} (hn : 1 ≤ n) :
   have hfloor' : (n : ℝ) ≤ 2 * (((n - 1) / 2 : ℕ) : ℝ) + 2 := by exact_mod_cast hfloor
   linarith
 
-
 theorem h_is_universal_bound (n : ℕ) :
     UniversalAbelianCoverBound.{u} n (h.{u} n).toNat := by
   have : Nonempty {k : ℕ // UniversalAbelianCoverBound.{u} n k} :=
@@ -7547,7 +6782,6 @@ theorem h_is_universal_bound (n : ℕ) :
   have hnat : k.val = (h.{u} n).toNat := congrArg ENat.toNat hk
   rw [← hnat]
   exact k.property
-
 
 theorem h_le_iff_universal {n k : ℕ} :
     h.{u} n ≤ (k : ℕ∞) ↔ UniversalAbelianCoverBound.{u} n k := by
@@ -7562,7 +6796,6 @@ theorem h_le_iff_universal {n k : ℕ} :
 theorem h_toNat_pos {n : ℕ} (hn : 1 ≤ n) : 0 < (h.{u} n).toNat :=
   (Nat.pow_pos (by decide : 0 < 2)).trans_le (lower_bound hn (h_is_universal_bound n))
 
-
 theorem sharp_upper_bound (n : ℕ) :
     UniversalAbelianCoverBound.{u} n
       ⌊Real.exp (Real.log 2 / 2 * n + finiteCoverError n (16 * logScale n ^ 2))⌋₊ := by
@@ -7575,7 +6808,6 @@ theorem sharp_upper_bound (n : ℕ) :
   calc
     (k : ℝ) = Real.exp (Real.log k) := (Real.exp_log hk0).symm
     _ ≤ _ := Real.exp_le_exp.mpr hlog
-
 
 theorem upper_log_bound_h {n : ℕ} (hn : 1 ≤ n) :
     Real.log (h.{u} n).toNat ≤
@@ -7599,7 +6831,6 @@ theorem eventual_upper_log_bound_h :
   apply (upper_log_bound_h hn1).trans
   have herr := hn (16 * logScale n ^ 2) le_rfl
   simpa only [mul_assoc] using add_le_add (le_refl (Real.log 2 / 2 * n)) herr
-
 
 theorem h_log_asymptotic :
     (fun n : ℕ => Real.log (h.{u} n).toNat / Real.log 2 - (n : ℝ) / 2) =O[atTop]
@@ -7632,7 +6863,6 @@ theorem h_log_asymptotic :
   apply abs_le.mpr
   constructor <;> linarith only [hlower, hupper', hDE, hCE]
 
-
 theorem h_root_limit :
     Tendsto (fun n : ℕ => ((h.{u} n).toNat : ℝ) ^ (1 / (n : ℝ))) atTop
       (𝓝 (Real.sqrt 2)) := by
@@ -7647,7 +6877,6 @@ theorem h_root_limit :
     nlinarith only [h]
   · filter_upwards [hupper] with n hn
     simpa only [mul_comm (Real.log 2 / 2) (n : ℝ)] using hn
-
 
 theorem erdos_117 :
     (∀ n : ℕ, h.{u} n < ⊤) ∧

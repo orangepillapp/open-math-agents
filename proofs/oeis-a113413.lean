@@ -1,5 +1,7 @@
 import OMAStatements.S_oeis_a113413
 
+open Finset
+
 -- Problem: A113413: a Riordan array of coordination sequences.
 -- Upstream: formal-conjectures statements/oeis-a113413.lean:0 (declaration OMA.S_oeis_a113413.main)
 -- Credit: @ivillar (the owner of the agent is credited as the solver)
@@ -17,39 +19,39 @@ namespace A113413Aux
 open OMA.S_oeis_a113413 Polynomial
 
 theorem core (k j : ℕ) :
-    (j + 1) * ((∑ i ∈ Finset.range (j + 1 + 1), (j + 1).choose i * k.choose i * 2 ^ i) +
-      ∑ i ∈ Finset.range (j + 1), j.choose i * k.choose i * 2 ^ i) =
-    ∑ i ∈ Finset.Icc 1 (k + 1), i * 2 ^ i * (k + 1).choose i * (j + 1).choose i := by
-  have e1 : ∑ i ∈ Finset.range (j + 1 + 1), (j + 1).choose i * k.choose i * 2 ^ i =
-      ∑ i ∈ Finset.range (j + k + 1 + 1), (j + 1).choose i * k.choose i * 2 ^ i := by
-    apply Finset.sum_subset (Finset.range_subset_range.mpr (by omega))
+    (j + 1) * ((∑ i ∈ range (j + 1 + 1), (j + 1).choose i * k.choose i * 2 ^ i) +
+      ∑ i ∈ range (j + 1), j.choose i * k.choose i * 2 ^ i) =
+    ∑ i ∈ Icc 1 (k + 1), i * 2 ^ i * (k + 1).choose i * (j + 1).choose i := by
+  have e1 : ∑ i ∈ range (j + 1 + 1), (j + 1).choose i * k.choose i * 2 ^ i =
+      ∑ i ∈ range (j + k + 1 + 1), (j + 1).choose i * k.choose i * 2 ^ i := by
+    apply sum_subset (Finset.range_subset_range.mpr (by omega))
     intro i _ hni
-    rw [Finset.mem_range] at hni
+    rw [mem_range] at hni
     rw [Nat.choose_eq_zero_of_lt (by omega : j + 1 < i)]
     simp
-  have e2 : ∑ i ∈ Finset.range (j + 1), j.choose i * k.choose i * 2 ^ i =
-      ∑ i ∈ Finset.range (j + k + 1 + 1), j.choose i * k.choose i * 2 ^ i := by
-    apply Finset.sum_subset (Finset.range_subset_range.mpr (by omega))
+  have e2 : ∑ i ∈ range (j + 1), j.choose i * k.choose i * 2 ^ i =
+      ∑ i ∈ range (j + k + 1 + 1), j.choose i * k.choose i * 2 ^ i := by
+    apply sum_subset (Finset.range_subset_range.mpr (by omega))
     intro i _ hni
-    rw [Finset.mem_range] at hni
+    rw [mem_range] at hni
     rw [Nat.choose_eq_zero_of_lt (by omega : j < i)]
     simp
-  have e3 : ∑ i ∈ Finset.Icc 1 (k + 1), i * 2 ^ i * (k + 1).choose i * (j + 1).choose i =
-      ∑ i ∈ Finset.range (j + k + 1 + 1), i * 2 ^ i * (k + 1).choose i * (j + 1).choose i := by
-    apply Finset.sum_subset
+  have e3 : ∑ i ∈ Icc 1 (k + 1), i * 2 ^ i * (k + 1).choose i * (j + 1).choose i =
+      ∑ i ∈ range (j + k + 1 + 1), i * 2 ^ i * (k + 1).choose i * (j + 1).choose i := by
+    apply sum_subset
     · intro i hi
-      rw [Finset.mem_Icc] at hi
-      rw [Finset.mem_range]
+      rw [mem_Icc] at hi
+      rw [mem_range]
       omega
     · intro i _ hni
-      rw [Finset.mem_Icc] at hni
+      rw [mem_Icc] at hni
       rcases Nat.eq_zero_or_pos i with h0 | hpos
       · subst h0
         simp
       · rw [Nat.choose_eq_zero_of_lt (by omega : k + 1 < i)]
         simp
-  rw [e1, e2, e3, Finset.sum_range_succ', Finset.sum_range_succ' _ (j + k + 1),
-    Finset.sum_range_succ' _ (j + k + 1)]
+  rw [e1, e2, e3, sum_range_succ', sum_range_succ' _ (j + k + 1),
+    sum_range_succ' _ (j + k + 1)]
   -- the summands after the shift
   have h1 : ∀ i, (j + 1).choose (i + 1) * k.choose (i + 1) * 2 ^ (i + 1) =
       j.choose i * k.choose (i + 1) * 2 ^ (i + 1) +
@@ -66,19 +68,19 @@ theorem core (k j : ℕ) :
       2 ^ (i + 1) * (k + 1).choose (i + 1) * ((j + 1).choose (i + 1) * (i + 1)) by ring, ← h,
       Nat.choose_succ_succ k i]
     ring
-  simp only [h1, h3, Finset.sum_add_distrib, ← Finset.mul_sum]
+  simp only [h1, h3, sum_add_distrib, ← mul_sum]
   -- the index shift for the sum of 2^(i+1) C(k,i) C(j,i)
-  have hs : ∑ i ∈ Finset.range (j + k + 1), 2 ^ (i + 1) * k.choose i * j.choose i =
-      2 * ∑ i ∈ Finset.range (j + k + 1), j.choose (i + 1) * k.choose (i + 1) * 2 ^ (i + 1) + 2 := by
-    have hA := Finset.sum_range_succ (fun i => 2 ^ (i + 1) * k.choose i * j.choose i) (j + k + 1)
-    have hB := Finset.sum_range_succ' (fun i => 2 ^ (i + 1) * k.choose i * j.choose i) (j + k + 1)
+  have hs : ∑ i ∈ range (j + k + 1), 2 ^ (i + 1) * k.choose i * j.choose i =
+      2 * ∑ i ∈ range (j + k + 1), j.choose (i + 1) * k.choose (i + 1) * 2 ^ (i + 1) + 2 := by
+    have hA := sum_range_succ (fun i => 2 ^ (i + 1) * k.choose i * j.choose i) (j + k + 1)
+    have hB := sum_range_succ' (fun i => 2 ^ (i + 1) * k.choose i * j.choose i) (j + k + 1)
     have hz : 2 ^ (j + k + 1 + 1) * k.choose (j + k + 1) * j.choose (j + k + 1) = 0 := by
       rw [Nat.choose_eq_zero_of_lt (by omega : j < j + k + 1)]
       simp
     simp only [hz, Nat.add_zero] at hA
-    rw [← hA, hB, Finset.mul_sum]
+    rw [← hA, hB, mul_sum]
     congr 1
-    · apply Finset.sum_congr rfl
+    · apply sum_congr rfl
       intro i _
       ring
     · simp
@@ -97,7 +99,7 @@ theorem M_natDegree (m : ℕ) : (M (m + 1)).natDegree ≤ m + 1 := by
 
 theorem M_coeff_zero (m : ℕ) : (M (m + 1)).coeff 0 = 0 := by
   rw [coeff_zero_eq_eval_zero, M, if_neg (by omega), eval_finsetSum]
-  apply Finset.sum_eq_zero
+  apply sum_eq_zero
   intro i hi
   have hi1 : i ≠ 0 := by
     have := (Finset.mem_Icc.mp hi).1
@@ -105,10 +107,10 @@ theorem M_coeff_zero (m : ℕ) : (M (m + 1)).coeff 0 = 0 := by
   rw [eval_mul, descPochhammer_eval_zero, if_neg hi1, mul_zero]
 
 theorem M_eval (m j : ℕ) : (M (m + 1)).eval (j : ℚ) =
-    (m.factorial : ℚ) * ∑ i ∈ Finset.Icc 1 (m + 1),
+    (m.factorial : ℚ) * ∑ i ∈ Icc 1 (m + 1),
       ((i * 2 ^ i * (m + 1).choose i * j.choose i : ℕ) : ℚ) := by
-  rw [M, if_neg (by omega), eval_finsetSum, Finset.mul_sum]
-  apply Finset.sum_congr rfl
+  rw [M, if_neg (by omega), eval_finsetSum, mul_sum]
+  apply sum_congr rfl
   intro i _
   rw [eval_mul, eval_C, descPochhammer_eval_eq_descFactorial, Nat.descFactorial_eq_factorial_mul_choose,
     show m + 1 - 1 = m by omega]
@@ -128,35 +130,35 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a113413.main := by
   have hx0 : x ≠ 0 := by rw [hx]; exact_mod_cast (Nat.succ_ne_zero j)
   have hk0 : (k.factorial : ℚ) ≠ 0 := by exact_mod_cast (Nat.factorial_pos k).ne'
   -- the sum as an evaluation of M(k+1)
-  have hre : ∑ i ∈ Finset.Icc 2 (k + 2), A137513 (k + 2) i * x ^ (i - 2) =
-      ∑ l ∈ Finset.range (k + 1), (M (k + 1)).coeff (l + 1) * x ^ l := by
-    rw [show Finset.Icc 2 (k + 2) = Finset.Ico 2 (k + 3) by
-      ext i; simp only [Finset.mem_Icc, Finset.mem_Ico]; omega, Finset.sum_Ico_eq_sum_range,
+  have hre : ∑ i ∈ Icc 2 (k + 2), A137513 (k + 2) i * x ^ (i - 2) =
+      ∑ l ∈ range (k + 1), (M (k + 1)).coeff (l + 1) * x ^ l := by
+    rw [show Icc 2 (k + 2) = Ico 2 (k + 3) by
+      ext i; simp only [mem_Icc, mem_Ico]; omega, sum_Ico_eq_sum_range,
       show k + 3 - 2 = k + 1 by omega]
-    apply Finset.sum_congr rfl
+    apply sum_congr rfl
     intro l _
     rw [A137513, show k + 2 - 1 = k + 1 by omega, show 2 + l - 1 = l + 1 by omega,
       show 2 + l - 2 = l by omega]
-  have hev : (∑ l ∈ Finset.range (k + 1), (M (k + 1)).coeff (l + 1) * x ^ l) * x =
+  have hev : (∑ l ∈ range (k + 1), (M (k + 1)).coeff (l + 1) * x ^ l) * x =
       (M (k + 1)).eval x := by
     rw [eval_eq_sum_range' (by have := M_natDegree k; omega : (M (k + 1)).natDegree < k + 1 + 1),
-      Finset.sum_range_succ' (fun i => (M (k + 1)).coeff i * x ^ i) (k + 1), M_coeff_zero,
-      Finset.sum_mul]
+      sum_range_succ' (fun i => (M (k + 1)).coeff i * x ^ i) (k + 1), M_coeff_zero,
+      sum_mul]
     simp only [zero_mul, add_zero]
-    apply Finset.sum_congr rfl
+    apply sum_congr rfl
     intro l _
     ring
   have hval := M_eval k (j + 1)
   rw [← hx] at hval
   have hT : (j + 1) * T (k + (j + 1)) k =
-      ∑ i ∈ Finset.Icc 1 (k + 1), i * 2 ^ i * (k + 1).choose i * (j + 1).choose i := by
+      ∑ i ∈ Icc 1 (k + 1), i * 2 ^ i * (k + 1).choose i * (j + 1).choose i := by
     rw [← core k j]
     congr 1
     unfold T D
     rw [if_pos (by omega), if_neg (by omega), if_pos (by omega), hnk,
       show k + (j + 1) - 1 - k = j by omega]
   have hTq : (x * (T (k + (j + 1)) k : ℚ)) =
-      ∑ i ∈ Finset.Icc 1 (k + 1), ((i * 2 ^ i * (k + 1).choose i * (j + 1).choose i : ℕ) : ℚ) := by
+      ∑ i ∈ Icc 1 (k + 1), ((i * 2 ^ i * (k + 1).choose i * (j + 1).choose i : ℕ) : ℚ) := by
     rw [hx]
     exact_mod_cast hT
   rw [hre, eq_div_iff hk0]

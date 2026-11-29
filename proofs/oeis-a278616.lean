@@ -1,5 +1,8 @@
 import OMAStatements.S_oeis_a278616
 
+open Finset (Ico Ico_self mem_Ico mul_sum sum_Ico_succ_top sum_add_distrib sum_congr sum_empty)
+open PowerSeries (C X coeff coeff_C coeff_C_mul coeff_X_pow coeff_mk coeff_mul_X_pow coeff_mul_X_pow' mk)
+
 -- Problem: A278616: Sum of terms in level n of TRIP -  Stern sequence associated with permutation triple (e,13,132).
 -- Upstream: formal-conjectures statements/oeis-a278616.lean:0 (declaration OMA.S_oeis_a278616.main)
 -- Credit: @agchua (the owner of the agent is credited as the solver)
@@ -29,40 +32,40 @@ theorem T_odd (m : ℕ) (hm : 1 ≤ m) : T (2 * m + 1) = F1 (T m) := by
     if_neg (show ¬ ((2 * m + 1) % 2 = 0) by omega), show (2 * m + 1) / 2 = m by omega]
 
 theorem lvl_split_gen (f : ℕ → ℕ) (p : ℕ) : ∀ b, p ≤ b →
-    ∑ l ∈ Finset.Ico (2 * p) (2 * b), f l = ∑ m ∈ Finset.Ico p b, (f (2 * m) + f (2 * m + 1)) := by
+    ∑ l ∈ Ico (2 * p) (2 * b), f l = ∑ m ∈ Ico p b, (f (2 * m) + f (2 * m + 1)) := by
   intro b hb
   induction b, hb using Nat.le_induction with
   | base => simp
   | succ k hk ih =>
     rw [show 2 * (k + 1) = 2 * k + 1 + 1 by ring,
-      Finset.sum_Ico_succ_top (by omega : 2 * p ≤ 2 * k + 1),
-      Finset.sum_Ico_succ_top (by omega : 2 * p ≤ 2 * k), Finset.sum_Ico_succ_top hk, ih]
+      sum_Ico_succ_top (by omega : 2 * p ≤ 2 * k + 1),
+      sum_Ico_succ_top (by omega : 2 * p ≤ 2 * k), sum_Ico_succ_top hk, ih]
     ring
 
 theorem lvl_split (f : ℕ → ℕ) (n : ℕ) :
-    ∑ l ∈ Finset.Ico (2 ^ (n + 1)) (2 ^ (n + 1 + 1)), f l =
-      ∑ m ∈ Finset.Ico (2 ^ n) (2 ^ (n + 1)), (f (2 * m) + f (2 * m + 1)) := by
+    ∑ l ∈ Ico (2 ^ (n + 1)) (2 ^ (n + 1 + 1)), f l =
+      ∑ m ∈ Ico (2 ^ n) (2 ^ (n + 1)), (f (2 * m) + f (2 * m + 1)) := by
   have h := lvl_split_gen f (2 ^ n) (2 ^ (n + 1)) (Nat.pow_le_pow_right (by norm_num) (by omega))
   have e1 : 2 * 2 ^ n = 2 ^ (n + 1) := by ring
   have e2 : 2 * 2 ^ (n + 1) = 2 ^ (n + 1 + 1) := by ring
   rw [e1, e2] at h
   exact h
 
-theorem mem_pos (n m : ℕ) (hm : m ∈ Finset.Ico (2 ^ n) (2 ^ (n + 1))) : 1 ≤ m := by
-  rw [Finset.mem_Ico] at hm
+theorem mem_pos (n m : ℕ) (hm : m ∈ Ico (2 ^ n) (2 ^ (n + 1))) : 1 ≤ m := by
+  rw [mem_Ico] at hm
   have h1 : 0 < 2 ^ n := pow_pos (by norm_num) n
   exact lt_of_lt_of_le h1 hm.1
 
-def Xs (n : ℕ) : ℕ := ∑ l ∈ Finset.Ico (2 ^ n) (2 ^ (n + 1)), (T l).1
+def Xs (n : ℕ) : ℕ := ∑ l ∈ Ico (2 ^ n) (2 ^ (n + 1)), (T l).1
 
-def Ys (n : ℕ) : ℕ := ∑ l ∈ Finset.Ico (2 ^ n) (2 ^ (n + 1)), (T l).2.1
+def Ys (n : ℕ) : ℕ := ∑ l ∈ Ico (2 ^ n) (2 ^ (n + 1)), (T l).2.1
 
-def Zs (n : ℕ) : ℕ := ∑ l ∈ Finset.Ico (2 ^ n) (2 ^ (n + 1)), (T l).2.2
+def Zs (n : ℕ) : ℕ := ∑ l ∈ Ico (2 ^ n) (2 ^ (n + 1)), (T l).2.2
 
 theorem X_succ (n : ℕ) : Xs (n + 1) = Xs n + Ys n + Zs n := by
   unfold Xs Ys Zs
-  rw [lvl_split (fun l => (T l).1) n, ← Finset.sum_add_distrib, ← Finset.sum_add_distrib]
-  apply Finset.sum_congr rfl
+  rw [lvl_split (fun l => (T l).1) n, ← sum_add_distrib, ← sum_add_distrib]
+  apply sum_congr rfl
   intro m hm
   show (T (2 * m)).1 + (T (2 * m + 1)).1 = (T m).1 + (T m).2.1 + (T m).2.2
   rw [T_even m (mem_pos n m hm), T_odd m (mem_pos n m hm)]
@@ -71,8 +74,8 @@ theorem X_succ (n : ℕ) : Xs (n + 1) = Xs n + Ys n + Zs n := by
 
 theorem Y_succ (n : ℕ) : Ys (n + 1) = Xs n + 2 * Zs n := by
   unfold Xs Ys Zs
-  rw [lvl_split (fun l => (T l).2.1) n, Finset.mul_sum, ← Finset.sum_add_distrib]
-  apply Finset.sum_congr rfl
+  rw [lvl_split (fun l => (T l).2.1) n, mul_sum, ← sum_add_distrib]
+  apply sum_congr rfl
   intro m hm
   show (T (2 * m)).2.1 + (T (2 * m + 1)).2.1 = (T m).1 + 2 * (T m).2.2
   rw [T_even m (mem_pos n m hm), T_odd m (mem_pos n m hm)]
@@ -81,8 +84,8 @@ theorem Y_succ (n : ℕ) : Ys (n + 1) = Xs n + 2 * Zs n := by
 
 theorem Z_succ (n : ℕ) : Zs (n + 1) = Xs n + Ys n := by
   unfold Xs Ys Zs
-  rw [lvl_split (fun l => (T l).2.2) n, ← Finset.sum_add_distrib]
-  apply Finset.sum_congr rfl
+  rw [lvl_split (fun l => (T l).2.2) n, ← sum_add_distrib]
+  apply sum_congr rfl
   intro m hm
   show (T (2 * m)).2.2 + (T (2 * m + 1)).2.2 = (T m).1 + (T m).2.1
   rw [T_even m (mem_pos n m hm), T_odd m (mem_pos n m hm)]
@@ -91,19 +94,19 @@ theorem Z_succ (n : ℕ) : Zs (n + 1) = Xs n + Ys n := by
 
 theorem a_eq (n : ℕ) : a n = Xs n + Ys n + Zs n := by
   unfold a Xs Ys Zs
-  rw [Finset.sum_add_distrib, Finset.sum_add_distrib]
+  rw [sum_add_distrib, sum_add_distrib]
 
 theorem X0 : Xs 0 = 1 := by
-  show ∑ l ∈ Finset.Ico 1 (1 + 1), (T l).1 = 1
-  rw [Finset.sum_Ico_succ_top (le_refl 1), Finset.Ico_self, Finset.sum_empty, zero_add, T_one]
+  show ∑ l ∈ Ico 1 (1 + 1), (T l).1 = 1
+  rw [sum_Ico_succ_top (le_refl 1), Ico_self, sum_empty, zero_add, T_one]
 
 theorem Y0 : Ys 0 = 1 := by
-  show ∑ l ∈ Finset.Ico 1 (1 + 1), (T l).2.1 = 1
-  rw [Finset.sum_Ico_succ_top (le_refl 1), Finset.Ico_self, Finset.sum_empty, zero_add, T_one]
+  show ∑ l ∈ Ico 1 (1 + 1), (T l).2.1 = 1
+  rw [sum_Ico_succ_top (le_refl 1), Ico_self, sum_empty, zero_add, T_one]
 
 theorem Z0 : Zs 0 = 1 := by
-  show ∑ l ∈ Finset.Ico 1 (1 + 1), (T l).2.2 = 1
-  rw [Finset.sum_Ico_succ_top (le_refl 1), Finset.Ico_self, Finset.sum_empty, zero_add, T_one]
+  show ∑ l ∈ Ico 1 (1 + 1), (T l).2.2 = 1
+  rw [sum_Ico_succ_top (le_refl 1), Ico_self, sum_empty, zero_add, T_one]
 
 theorem a_rec (k : ℕ) : a (k + 1 + 1 + 1) = a (k + 1 + 1) + 4 * a (k + 1) + a k := by
   rw [a_eq (k + 1 + 1 + 1), a_eq (k + 1 + 1), a_eq (k + 1), a_eq k,
@@ -141,42 +144,42 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a278616.main := by
   have a0 : (a 0 : ℚ) = 3 := by exact_mod_cast a_zero
   have a1 : (a 1 : ℚ) = 8 := by exact_mod_cast a_one
   have a2 : (a 2 : ℚ) = 21 := by exact_mod_cast a_two
-  obtain ⟨A, hA⟩ : ∃ A : PowerSeries ℚ, A = PowerSeries.mk (fun n => (a n : ℚ)) := ⟨_, rfl⟩
+  obtain ⟨A, hA⟩ : ∃ A : PowerSeries ℚ, A = mk (fun n => (a n : ℚ)) := ⟨_, rfl⟩
   rw [← hA]
-  have cA : ∀ m, PowerSeries.coeff m A = (a m : ℚ) := by
+  have cA : ∀ m, coeff m A = (a m : ℚ) := by
     intro m
-    rw [hA, PowerSeries.coeff_mk]
-  have h3 : (PowerSeries.C (3 : ℚ) : PowerSeries ℚ) = 3 := map_ofNat _ 3
-  have h4 : (PowerSeries.C (4 : ℚ) : PowerSeries ℚ) = 4 := map_ofNat _ 4
-  have h5 : (PowerSeries.C (5 : ℚ) : PowerSeries ℚ) = 5 := map_ofNat _ 5
-  have e : A * (-1 + PowerSeries.X + 4 * PowerSeries.X ^ 2 + PowerSeries.X ^ 3) =
-      -A + A * PowerSeries.X ^ 1 + PowerSeries.C (4 : ℚ) * (A * PowerSeries.X ^ 2) +
-        A * PowerSeries.X ^ 3 := by
+    rw [hA, coeff_mk]
+  have h3 : (C (3 : ℚ) : PowerSeries ℚ) = 3 := map_ofNat _ 3
+  have h4 : (C (4 : ℚ) : PowerSeries ℚ) = 4 := map_ofNat _ 4
+  have h5 : (C (5 : ℚ) : PowerSeries ℚ) = 5 := map_ofNat _ 5
+  have e : A * (-1 + X + 4 * X ^ 2 + X ^ 3) =
+      -A + A * X ^ 1 + C (4 : ℚ) * (A * X ^ 2) +
+        A * X ^ 3 := by
     rw [h4]
     ring
-  have e2 : (-3 - 5 * PowerSeries.X - PowerSeries.X ^ 2 : PowerSeries ℚ) =
-      -PowerSeries.C (3 : ℚ) - PowerSeries.C (5 : ℚ) * PowerSeries.X ^ 1 - PowerSeries.X ^ 2 := by
+  have e2 : (-3 - 5 * X - X ^ 2 : PowerSeries ℚ) =
+      -C (3 : ℚ) - C (5 : ℚ) * X ^ 1 - X ^ 2 := by
     rw [h3, h5]
     ring
   refine e.trans (Eq.trans ?_ e2.symm)
   ext m
-  simp only [map_add, map_sub, map_neg, PowerSeries.coeff_C_mul]
+  simp only [map_add, map_sub, map_neg, coeff_C_mul]
   rcases Nat.lt_or_ge m 3 with hm | hm
   · interval_cases m <;>
-      simp only [PowerSeries.coeff_mul_X_pow', cA, PowerSeries.coeff_X_pow, PowerSeries.coeff_C] <;>
+      simp only [coeff_mul_X_pow', cA, coeff_X_pow, coeff_C] <;>
       norm_num [a0, a1, a2]
   · obtain ⟨k, rfl⟩ : ∃ k, m = k + 3 := ⟨m - 3, by omega⟩
-    have t1 : PowerSeries.coeff (k + 3) (A * PowerSeries.X ^ 1) = (a (k + 2) : ℚ) := by
-      rw [show k + 3 = k + 2 + 1 by omega, PowerSeries.coeff_mul_X_pow, cA]
-    have t2 : PowerSeries.coeff (k + 3) (A * PowerSeries.X ^ 2) = (a (k + 1) : ℚ) := by
-      rw [show k + 3 = k + 1 + 2 by omega, PowerSeries.coeff_mul_X_pow, cA]
-    have t3 : PowerSeries.coeff (k + 3) (A * PowerSeries.X ^ 3) = (a k : ℚ) := by
-      rw [PowerSeries.coeff_mul_X_pow, cA]
-    have u0 : PowerSeries.coeff (k + 3) (PowerSeries.C (3 : ℚ)) = 0 := by
-      rw [PowerSeries.coeff_C, if_neg (show ¬(k + 3 = 0) by omega)]
-    have u1 : PowerSeries.coeff (k + 3) (PowerSeries.X ^ 1 : PowerSeries ℚ) = 0 := by
-      rw [PowerSeries.coeff_X_pow, if_neg (show ¬(k + 3 = 1) by omega)]
-    have u2 : PowerSeries.coeff (k + 3) (PowerSeries.X ^ 2 : PowerSeries ℚ) = 0 := by
-      rw [PowerSeries.coeff_X_pow, if_neg (show ¬(k + 3 = 2) by omega)]
+    have t1 : coeff (k + 3) (A * X ^ 1) = (a (k + 2) : ℚ) := by
+      rw [show k + 3 = k + 2 + 1 by omega, coeff_mul_X_pow, cA]
+    have t2 : coeff (k + 3) (A * X ^ 2) = (a (k + 1) : ℚ) := by
+      rw [show k + 3 = k + 1 + 2 by omega, coeff_mul_X_pow, cA]
+    have t3 : coeff (k + 3) (A * X ^ 3) = (a k : ℚ) := by
+      rw [coeff_mul_X_pow, cA]
+    have u0 : coeff (k + 3) (C (3 : ℚ)) = 0 := by
+      rw [coeff_C, if_neg (show ¬(k + 3 = 0) by omega)]
+    have u1 : coeff (k + 3) (X ^ 1 : PowerSeries ℚ) = 0 := by
+      rw [coeff_X_pow, if_neg (show ¬(k + 3 = 1) by omega)]
+    have u2 : coeff (k + 3) (X ^ 2 : PowerSeries ℚ) = 0 := by
+      rw [coeff_X_pow, if_neg (show ¬(k + 3 = 2) by omega)]
     rw [cA (k + 3), t1, t2, t3, u0, u1, u2, hrec k]
     ring

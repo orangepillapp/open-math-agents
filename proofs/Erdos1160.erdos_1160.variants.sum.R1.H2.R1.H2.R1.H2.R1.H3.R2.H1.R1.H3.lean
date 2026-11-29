@@ -56,17 +56,6 @@ variable {F : Type*} [Field F] {R M : ℕ}
 /-- `A` is an alternating matrix: zero diagonal and `A j i = - A i j`. -/
 def IsAltMat (A : Matrix (Fin R) (Fin R) F) : Prop :=
   (∀ i, A i i = 0) ∧ ∀ i j, A j i = -A i j
-
-lemma isAltMat_iff_transpose (A : Matrix (Fin R) (Fin R) F) :
-    IsAltMat A ↔ (∀ i, A i i = 0) ∧ A.transpose = -A := by
-  constructor
-  · rintro ⟨h1, h2⟩
-    exact ⟨h1, by ext i j; exact h2 i j⟩
-  · rintro ⟨h1, h2⟩
-    refine ⟨h1, fun i j => ?_⟩
-    have := congrArg (fun B : Matrix (Fin R) (Fin R) F => B i j) h2
-    simpa using this
-
 variable (F R) in
 /-- `Alt(X)`: the subspace of alternating matrices. -/
 def altSub : Submodule F (Matrix (Fin R) (Fin R) F) where
@@ -147,12 +136,6 @@ lemma card_TPairs (R : ℕ) : Fintype.card (TPairs R) = R.choose 2 := by
     Fin.sum_univ_eq_sum_range (fun i => i) R
   rw [h1, Finset.sum_congr rfl (fun j _ => h2 j), h3, Nat.choose_two_right,
     ← Finset.sum_range_id_mul_two, Nat.mul_div_cancel _ (by norm_num)]
-
-variable (F R) in
-/-- D.Alt : `dim Alt(X) = C(R, 2)`. -/
-theorem finrank_altSub : finrank F (altSub F R) = R.choose 2 := by
-  rw [(altEquiv F R).finrank_eq, Module.finrank_fintype_fun_eq_card, card_TPairs]
-
 variable (F R) in
 theorem card_altSub : Nat.card (altSub F R) = Nat.card F ^ R.choose 2 := by
   rw [Nat.card_congr (altEquiv F R).toEquiv, Nat.card_fun, Nat.card_eq_fintype_card (α := TPairs R),
@@ -207,19 +190,8 @@ def Isotropic (A : Matrix (Fin R) (Fin R) F) (U : Submodule F (Fin R → F)) : P
 def FaithfulOn (𝒜 : Submodule F (Matrix (Fin R) (Fin R) F)) (U : Submodule F (Fin R → F)) :
     Prop :=
   ∀ A ∈ 𝒜, Isotropic A U → A = 0
-
-/-- `𝒜` is `d`-faithful: faithful on some `d`-dimensional subspace. -/
-def IsFaithfulDim (𝒜 : Submodule F (Matrix (Fin R) (Fin R) F)) (d : ℕ) : Prop :=
-  ∃ U : Submodule F (Fin R → F), finrank F U = d ∧ FaithfulOn 𝒜 U
-
-/-- `𝒜` is `h`-hollowing: every `h`-space is totally isotropic for some nonzero `A ∈ 𝒜`. -/
 def IsHollowing (𝒜 : Submodule F (Matrix (Fin R) (Fin R) F)) (h : ℕ) : Prop :=
   ∀ H : Submodule F (Fin R → F), finrank F H = h → ∃ A ∈ 𝒜, A ≠ 0 ∧ Isotropic A H
-
-/-- `𝒜` is minimally `h`-hollowing. -/
-def IsMinHollowing (𝒜 : Submodule F (Matrix (Fin R) (Fin R) F)) (h : ℕ) : Prop :=
-  IsHollowing 𝒜 h ∧ ∀ 𝒝 : Submodule F (Matrix (Fin R) (Fin R) F), 𝒝 < 𝒜 → ¬ IsHollowing 𝒝 h
-
 lemma isotropic_top_iff (A : Matrix (Fin R) (Fin R) F) : Isotropic A ⊤ ↔ A = 0 := by
   constructor
   · intro h
@@ -398,10 +370,6 @@ lemma exists_le_finrank_eq (k : ℕ) :
 lemma simsRk_le_of (β : Fin M → Matrix (Fin R) (Fin R) F) {U : Submodule F (Fin R → F)} {d : ℕ}
     (hU : finrank F U = d) (hg : GensOn β U) : simsRk β ≤ d :=
   Nat.sInf_le ⟨U, hU, hg⟩
-
-lemma simsRk_le_R (β : Fin M → Matrix (Fin R) (Fin R) F) (hg : GensOn β ⊤) : simsRk β ≤ R :=
-  simsRk_le_of β (by rw [finrank_top, Module.finrank_fin_fun]) hg
-
 lemma exists_gens_of_simsRk (β : Fin M → Matrix (Fin R) (Fin R) F) (hg : GensOn β ⊤) :
     ∃ U : Submodule F (Fin R → F), finrank F U = simsRk β ∧ GensOn β U :=
   Nat.sInf_mem (s := {d | ∃ U : Submodule F (Fin R → F), finrank F U = d ∧ GensOn β U})
@@ -437,72 +405,6 @@ theorem prop72_ii (β : Fin M → Matrix (Fin R) (Fin R) F) (hβ : LinearIndepen
     exact ⟨A, hA, h2, h1⟩
   · rintro ⟨A, hA, h1, h2⟩
     exact ⟨A, hA, h2, h1⟩
-
-/-- `s(β) ≤ d` iff `A_β` is `d`-faithful (for `d ≤ dim X`). -/
-theorem faithfulDim_iff (β : Fin M → Matrix (Fin R) (Fin R) F) (hβ : LinearIndependent F β)
-    (d : ℕ) (hd : d ≤ R) : IsFaithfulDim (dualSpan β) d ↔ simsRk β ≤ d := by
-  have hg := (gensOn_top_iff β).2 hβ
-  constructor
-  · rintro ⟨U, hU, hf⟩
-    exact simsRk_le_of β hU ((prop72_i β hβ U).2 hf)
-  · intro hle
-    obtain ⟨U, hU, hgU⟩ := exists_gens_of_simsRk β hg
-    obtain ⟨H, hUH, hH⟩ := exists_le_finrank_eq (d - finrank F U) U (by omega)
-    exact ⟨H, by rw [hH]; omega, (prop72_i β hβ H).1 (gensOn_mono β hUH hgU)⟩
-
-/-- Prop 7.2 (iii): for `1 ≤ s ≤ dim X`, `s(β) = s` iff `A_β` is `(s-1)`-hollowing and
-`s`-faithful. -/
-theorem prop72_iii (β : Fin M → Matrix (Fin R) (Fin R) F) (hβ : LinearIndependent F β) (s : ℕ)
-    (hs1 : 1 ≤ s) (hsR : s ≤ R) :
-    simsRk β = s ↔ IsHollowing (dualSpan β) (s - 1) ∧ IsFaithfulDim (dualSpan β) s := by
-  rw [prop72_ii β hβ (s - 1) (by omega), faithfulDim_iff β hβ s hsR]
-  constructor
-  · intro h
-    omega
-  · intro h
-    omega
-
-/-- For an alternating surjective `β` onto a nonzero `W`, `s(β) ≥ 2`. -/
-theorem two_le_simsRk (β : Fin M → Matrix (Fin R) (Fin R) F) (hA : ∀ k, IsAltMat (β k))
-    (hg : GensOn β ⊤) (hM : 1 ≤ M) : 2 ≤ simsRk β := by
-  obtain ⟨U, hU, hgU⟩ := exists_gens_of_simsRk β hg
-  by_contra hlt
-  have h1 : finrank F U ≤ 1 := by omega
-  obtain ⟨v, hv⟩ := finrank_le_one_iff.1 h1
-  have hsub : vals β U ⊆ {0} := by
-    rintro w ⟨x, hx, y, hy, rfl⟩
-    rw [Set.mem_singleton_iff]
-    obtain ⟨a, ha⟩ := hv ⟨x, hx⟩
-    obtain ⟨b, hb⟩ := hv ⟨y, hy⟩
-    have hx' : x = a • (v : Fin R → F) := (congrArg Subtype.val ha).symm
-    have hy' : y = b • (v : Fin R → F) := (congrArg Subtype.val hb).symm
-    funext k
-    rw [hx', hy', bfL_apply, Matrix.mulVec_smul, smul_dotProduct, dotProduct_smul]
-    have := bfL_self_eq_zero (hA k) (v : Fin R → F)
-    rw [bfL_apply] at this
-    simp only [this, smul_zero, Pi.zero_apply]
-  have hle : Submodule.span F (vals β U) ≤ ⊥ :=
-    Submodule.span_le.2 (fun w hw => by
-      rw [Set.mem_singleton_iff.1 (hsub hw)]
-      exact Submodule.zero_mem _)
-  unfold GensOn at hgU
-  rw [hgU] at hle
-  have hmem : (Pi.single (⟨0, hM⟩ : Fin M) (1 : F) : Fin M → F) ∈ (⊥ : Submodule F (Fin M → F)) :=
-    hle Submodule.mem_top
-  rw [Submodule.mem_bot] at hmem
-  have := congrFun hmem ⟨0, hM⟩
-  simp at this
-
-/-- `dim W ≤ dim Alt(X) = C(R, 2)` for a surjective alternating `β`. -/
-theorem card_le_choose (β : Fin M → Matrix (Fin R) (Fin R) F) (hA : ∀ k, IsAltMat (β k))
-    (hβ : LinearIndependent F β) : M ≤ R.choose 2 := by
-  have h1 := finrank_span_eq_card hβ
-  have h2 : Submodule.span F (Set.range β) ≤ altSub F R :=
-    Submodule.span_le.2 (by rintro _ ⟨k, rfl⟩; exact hA k)
-  have h3 := Submodule.finrank_mono h2
-  rw [h1, Fintype.card_fin, finrank_altSub] at h3
-  exact h3
-
 end Duality
 
 section N2
@@ -529,56 +431,11 @@ theorem N2_eq_ncard (r1 r2 s : ℕ) : N2 r1 r2 s =
   congr 1
   ext β
   simp
-
-/-- The paper's `N_2(r1, r2, s)` of (21): `log_2` of the count `N2`. -/
-noncomputable def logN2 (r1 r2 s : ℕ) : ℝ := Real.logb 2 (N2 r1 r2 s)
-
-/-- Support of `N_2`: nonzero only if `s ≤ r1`, `r2 ≤ C(r1, 2)` and (`r2 ≥ 1 → s ≥ 2`). -/
-theorem N2_support {r1 r2 s : ℕ} (h : 0 < N2 r1 r2 s) :
-    s ≤ r1 ∧ r2 ≤ r1.choose 2 ∧ (1 ≤ r2 → 2 ≤ s) := by
-  classical
-  unfold N2 at h
-  obtain ⟨β, hβ⟩ := Finset.card_pos.1 h
-  obtain ⟨-, hA, hg, hs⟩ := Finset.mem_filter.1 hβ
-  refine ⟨?_, ?_, ?_⟩
-  · rw [← hs]
-    exact simsRk_le_R β hg
-  · exact card_le_choose β hA ((gensOn_top_iff β).1 hg)
-  · intro h2
-    rw [← hs]
-    exact two_le_simsRk β hA hg h2
-
-/-- Trivial bound `N_2(r1, r2, s) ≤ |Alt(F_2^r1)|^r2 = 2^(r2 C(r1,2))`. -/
-theorem N2_le (r1 r2 s : ℕ) : N2 r1 r2 s ≤ 2 ^ (r2 * r1.choose 2) := by
-  classical
-  unfold N2
-  rw [← Fintype.card_subtype, ← Nat.card_eq_fintype_card]
-  refine (Nat.card_le_card_of_injective
-    (fun β => fun k => (⟨β.1 k, β.2.1 k⟩ : altSub (ZMod 2) r1)) ?_).trans (le_of_eq ?_)
-  · intro β γ h
-    apply Subtype.ext
-    funext k
-    exact congrArg Subtype.val (congrFun h k)
-  · rw [Nat.card_fun, Nat.card_fin, card_altSub, Nat.card_eq_fintype_card (α := ZMod 2), ZMod.card,
-      ← pow_mul, mul_comm]
-
 end N2
 
 section Lemma27
 
 variable {F : Type*} [Field F]
-
-/-- Lemma 2.7 (iii), first part: `|GL_d(q)| ≤ q^(d^2)`. -/
-theorem card_GL_le [Fintype F] (d : ℕ) :
-    Nat.card (GL (Fin d) F) ≤ Fintype.card F ^ (d ^ 2) := by
-  calc Nat.card (GL (Fin d) F) ≤ Nat.card (Matrix (Fin d) (Fin d) F) :=
-        Nat.card_le_card_of_injective (fun g => (g : Matrix (Fin d) (Fin d) F))
-          (fun g h hgh => Units.ext hgh)
-    _ = Fintype.card F ^ (d ^ 2) := by
-        show Nat.card (Fin d → Fin d → F) = _
-        rw [Nat.card_fun, Nat.card_fun, Nat.card_fin, Nat.card_eq_fintype_card, ← pow_mul, sq]
-
-/-- Every `k`-dimensional subspace of `F^n` is spanned by a `k`-tuple. -/
 lemma grass_subset_range (n k : ℕ) :
     {U : Submodule F (Fin n → F) | finrank F U = k} ⊆
       Set.range (fun v : Fin k → (Fin n → F) => Submodule.span F (Set.range v)) := by
@@ -592,19 +449,6 @@ lemma grass_subset_range (n k : ℕ) :
 lemma grass_finite [Finite F] (n k : ℕ) :
     {U : Submodule F (Fin n → F) | finrank F U = k}.Finite :=
   (Set.finite_range _).subset (grass_subset_range n k)
-
-/-- Crude Lemma 2.7 (i)/(iii): `F^n` has at most `q^(n k)` subspaces of dimension `k`. -/
-theorem ncard_grass_le [Finite F] (n k : ℕ) :
-    {U : Submodule F (Fin n → F) | finrank F U = k}.ncard ≤ Nat.card F ^ (n * k) := by
-  calc {U : Submodule F (Fin n → F) | finrank F U = k}.ncard
-      ≤ (Set.range (fun v : Fin k → (Fin n → F) => Submodule.span F (Set.range v))).ncard :=
-        Set.ncard_le_ncard (grass_subset_range n k) (Set.finite_range _)
-    _ ≤ (Set.univ : Set (Fin k → (Fin n → F))).ncard := by
-        rw [← Set.image_univ]
-        exact Set.ncard_image_le (Set.toFinite _)
-    _ = Nat.card F ^ (n * k) := by
-        rw [Set.ncard_univ, Nat.card_fun, Nat.card_fun, Nat.card_fin, Nat.card_fin, ← pow_mul]
-
 end Lemma27
 
 section Grass
@@ -929,26 +773,6 @@ end Lemma27ii
 section Lemma81
 
 variable {F : Type*} [Field F] {R : ℕ}
-
-/-- Every subspace of the radical is totally isotropic. -/
-theorem isotropic_of_le_rad {A : Matrix (Fin R) (Fin R) F} {U : Submodule F (Fin R → F)}
-    (hU : U ≤ rad A) : Isotropic A U := by
-  intro x hx y _
-  have h := LinearMap.congr_fun (LinearMap.mem_ker.1 (hU hx)) y
-  rw [Matrix.toBilin'_apply', LinearMap.zero_apply] at h
-  exact h
-
-/-- `Z_h(cA) = Z_h(A)` for `c ≠ 0`. -/
-theorem isoLocus_smul (A : Matrix (Fin R) (Fin R) F) {c : F} (hc : c ≠ 0) (h : ℕ) :
-    isoLocus (c • A) h = isoLocus A h := by
-  ext H
-  simp only [isoLocus, Set.mem_setOf_eq]
-  apply and_congr_right
-  intro _
-  unfold Isotropic
-  simp only [map_smul, smul_eq_mul, mul_eq_zero, hc, false_or]
-
-/-- `I_h(A) ≤ |Gr(h, X)|`. -/
 theorem isoCount_le_grass [Finite F] (A : Matrix (Fin R) (Fin R) F) (h : ℕ) :
     isoCount A h ≤ {H : Submodule F (Fin R → F) | finrank F H = h}.ncard :=
   Set.ncard_le_ncard (fun _ hH => hH.1) (grass_finite R h)
@@ -960,36 +784,6 @@ theorem isoLocus_zero (h : ℕ) :
   simp only [isoLocus, Set.mem_setOf_eq, and_iff_left_iff_imp]
   intro _ x _ y _
   exact map_zero _
-
-/-- Dimension bound behind Lemma 8.1: a totally isotropic `H` satisfies
-`2 dim H ≤ dim X + dim rad A`. With `rank A = 2a` (`dim rad A = R - 2a`) this says
-`h ≤ R - a`, i.e. `Z_h(A) = ∅` for `h > r_0 + a`. -/
-theorem two_mul_finrank_le_of_isotropic {A : Matrix (Fin R) (Fin R) F}
-    {H : Submodule F (Fin R → F)} (hiso : Isotropic A H) :
-    2 * finrank F H ≤ R + finrank F (rad A) := by
-  have key : finrank F H + finrank F ((Matrix.toBilin' A).orthogonal H) =
-      R + finrank F (H ⊓ LinearMap.ker (Matrix.toBilin' A) : Submodule F (Fin R → F)) := by
-    have := LinearMap.BilinForm.finrank_add_finrank_orthogonal' (B := Matrix.toBilin' A) H
-    rwa [Module.finrank_fin_fun] at this
-  have h1 : H ≤ (Matrix.toBilin' A).orthogonal H := by
-    intro m hm
-    rw [LinearMap.BilinForm.mem_orthogonal_iff]
-    intro n hn
-    rw [Matrix.toBilin'_apply']
-    exact hiso n hn m hm
-  have h2 := Submodule.finrank_mono h1
-  have h3 : finrank F (H ⊓ LinearMap.ker (Matrix.toBilin' A) : Submodule F (Fin R → F)) ≤
-      finrank F (rad A) := Submodule.finrank_mono inf_le_right
-  omega
-
-theorem isoLocus_eq_empty {A : Matrix (Fin R) (Fin R) F} {h : ℕ}
-    (hh : R + finrank F (rad A) < 2 * h) : isoLocus A h = ∅ := by
-  ext H
-  simp only [isoLocus, Set.mem_setOf_eq, Set.mem_empty_iff_false, iff_false, not_and]
-  intro hH hiso
-  have := two_mul_finrank_le_of_isotropic hiso
-  omega
-
 end Lemma81
 
 section SimsBounds
@@ -1004,77 +798,9 @@ def valL (β : Fin M → Matrix (Fin R) (Fin R) F) :
     (fun c x y => by funext k; simp [bfL_apply, smul_dotProduct])
     (fun x y y' => by funext k; simp [bfL_apply, Matrix.mulVec_add, dotProduct_add])
     (fun c x y => by funext k; simp [bfL_apply, Matrix.mulVec_smul, dotProduct_smul])
-
-lemma valL_apply (β : Fin M → Matrix (Fin R) (Fin R) F) (x y : Fin R → F) :
-    valL β x y = fun k => bfL x y (β k) := rfl
-
 lemma valL_mem_vals (β : Fin M → Matrix (Fin R) (Fin R) F) {U : Submodule F (Fin R → F)}
     {x y : Fin R → F} (hx : x ∈ U) (hy : y ∈ U) : valL β x y ∈ vals β U :=
   ⟨x, hx, y, hy, rfl⟩
-
-lemma valL_self (β : Fin M → Matrix (Fin R) (Fin R) F) (hA : ∀ k, IsAltMat (β k))
-    (x : Fin R → F) : valL β x x = 0 := by
-  funext k
-  exact bfL_self_eq_zero (hA k) x
-
-lemma valL_swap (β : Fin M → Matrix (Fin R) (Fin R) F) (hA : ∀ k, IsAltMat (β k))
-    (x y : Fin R → F) : valL β y x = -valL β x y := by
-  funext k
-  exact bfL_swap (hA k) y x
-
-/-- On `U = span (range v)`, the values of an alternating `β` lie in the span of the
-`β(v_i, v_j)` with `i < j`. -/
-lemma vals_subset_span_pairs (β : Fin M → Matrix (Fin R) (Fin R) F) (hA : ∀ k, IsAltMat (β k))
-    {s : ℕ} (v : Fin s → (Fin R → F)) :
-    vals β (Submodule.span F (Set.range v)) ⊆
-      Submodule.span F (Set.range (fun q : TPairs s => valL β (v q.1.1) (v q.1.2))) := by
-  set S := Submodule.span F (Set.range (fun q : TPairs s => valL β (v q.1.1) (v q.1.2)))
-  have h1 : ∀ i j, valL β (v i) (v j) ∈ S := by
-    intro i j
-    rcases lt_trichotomy i j with h | h | h
-    · exact Submodule.subset_span ⟨⟨(i, j), h⟩, rfl⟩
-    · rw [h, valL_self β hA]
-      exact S.zero_mem
-    · rw [valL_swap β hA]
-      exact S.neg_mem (Submodule.subset_span ⟨⟨(j, i), h⟩, rfl⟩)
-  have h2 : ∀ j, ∀ x ∈ Submodule.span F (Set.range v), valL β x (v j) ∈ S := by
-    intro j x hx
-    have hle : Submodule.span F (Set.range v) ≤ S.comap ((valL β).flip (v j)) := by
-      rw [Submodule.span_le]
-      rintro _ ⟨i, rfl⟩
-      exact h1 i j
-    exact hle hx
-  rintro w ⟨x, hx, y, hy, rfl⟩
-  have hle : Submodule.span F (Set.range v) ≤ S.comap (valL β x) := by
-    rw [Submodule.span_le]
-    rintro _ ⟨j, rfl⟩
-    exact h2 j x hx
-  exact hle hy
-
-/-- Lemma 2.3 / BNV 5.2, upper half: `dim W ≤ C(s(β), 2)` for a surjective alternating `β`. -/
-theorem card_le_choose_simsRk (β : Fin M → Matrix (Fin R) (Fin R) F) (hA : ∀ k, IsAltMat (β k))
-    (hg : GensOn β ⊤) : M ≤ (simsRk β).choose 2 := by
-  obtain ⟨U, hU, hgU⟩ := exists_gens_of_simsRk β hg
-  obtain ⟨v, hv⟩ := grass_subset_range (F := F) R (simsRk β) hU
-  have hv' : Submodule.span F (Set.range v) = U := hv
-  have hsub := vals_subset_span_pairs β hA v
-  rw [hv'] at hsub
-  have htop : Submodule.span F
-      (Set.range (fun q : TPairs (simsRk β) => valL β (v q.1.1) (v q.1.2))) = ⊤ := by
-    apply top_unique
-    unfold GensOn at hgU
-    rw [← hgU]
-    exact Submodule.span_le.2 hsub
-  have h1 : finrank F (Submodule.span F
-      (Set.range (fun q : TPairs (simsRk β) => valL β (v q.1.1) (v q.1.2)))) ≤
-      Fintype.card (TPairs (simsRk β)) :=
-    finrank_range_le_card (fun q : TPairs (simsRk β) => valL β (v q.1.1) (v q.1.2))
-  rw [htop, finrank_top, Module.finrank_fin_fun, card_TPairs] at h1
-  exact h1
-
-/-! Strict flags (BNV Prop 5.2, linear-algebra form of `CoreFlag`). -/
-
-/-- `W_k(u) = span {β(u_a, u_b) : a < b < k}`. -/
 def chainW (β : Fin M → Matrix (Fin R) (Fin R) F) (u : ℕ → (Fin R → F)) (k : ℕ) :
     Submodule F (Fin M → F) :=
   Submodule.span F {w | ∃ a b, a < b ∧ b < k ∧ w = valL β (u a) (u b)}
@@ -1315,22 +1041,6 @@ theorem simsRk_le_succ (β : Fin M → Matrix (Fin R) (Fin R) F) (hg : GensOn β
     have h3 := strict_length_le β hu (by omega)
     rw [Fintype.card_fin] at h2
     omega
-
-/-- The parameter constraints of CNT3 for `N_2` (Lemma 2.3 / 9.1, BNV 5.2):
-`N_2(r1, r2, s) ≠ 0` forces `s - 1 ≤ r2 ≤ C(s, 2)` (and `2 ≤ s ≤ r1` when `r2 ≥ 1`). -/
-theorem N2_support_sims {r1 r2 s : ℕ} (h : 0 < N2 r1 r2 s) :
-    s ≤ r2 + 1 ∧ r2 ≤ s.choose 2 ∧ s ≤ r1 ∧ (1 ≤ r2 → 2 ≤ s) := by
-  classical
-  have hsup := N2_support h
-  unfold N2 at h
-  obtain ⟨β, hβ⟩ := Finset.card_pos.1 h
-  obtain ⟨-, hA, hg, hs⟩ := Finset.mem_filter.1 hβ
-  refine ⟨?_, ?_, hsup.1, hsup.2.2⟩
-  · rw [← hs]
-    exact simsRk_le_succ β hg
-  · rw [← hs]
-    exact card_le_choose_simsRk β hA hg
-
 end SimsBounds
 
 section GrassLower
@@ -1412,119 +1122,6 @@ end GrassLower
 section SubgroupCount
 
 variable {G : Type*} [Group G]
-
-/-- In a group of order `p ^ e`, a proper inclusion of subgroups multiplies the order by `p`. -/
-lemma pmul_card_le [Finite G] {p e : ℕ} (hp : p.Prime) (hG : Nat.card G = p ^ e) {K L : Subgroup G}
-    (hle : K ≤ L) (hne : K ≠ L) : p * Nat.card K ≤ Nat.card L := by
-  have h2 : Nat.card L ∣ p ^ e := by
-    rw [← hG]
-    exact Subgroup.card_subgroup_dvd_card L
-  have h1 : Nat.card K ∣ Nat.card L := Subgroup.card_dvd_of_le hle
-  obtain ⟨b, -, hb⟩ := (Nat.dvd_prime_pow hp).mp h2
-  obtain ⟨a, -, ha⟩ := (Nat.dvd_prime_pow hp).mp (h1.trans h2)
-  have hab : a ≤ b := by
-    rw [ha, hb] at h1
-    exact (Nat.pow_dvd_pow_iff_le_right hp.one_lt).mp h1
-  have hab' : a ≠ b := by
-    rintro rfl
-    exact hne (Subgroup.eq_of_le_of_card_ge hle (by rw [ha, hb]))
-  rw [ha, hb, ← pow_succ']
-  exact Nat.pow_le_pow_right hp.pos (by omega)
-
-/-- A subgroup of order `p ^ b` of a group of order `p ^ e` is generated by `b` elements. -/
-theorem exists_closure_eq_of_card [Finite G] {p e b : ℕ} (hp : p.Prime) (hG : Nat.card G = p ^ e)
-    (K : Subgroup G) (hK : Nat.card K = p ^ b) :
-    ∃ v : Fin b → G, Subgroup.closure (Set.range v) = K := by
-  have step : ∀ j, ∃ v : ℕ → G, (∀ i, v i ∈ K) ∧
-      (Subgroup.closure (v '' Set.Iio j) = K ∨
-        p ^ j ≤ Nat.card (Subgroup.closure (v '' Set.Iio j))) := by
-    intro j
-    induction j with
-    | zero => exact ⟨fun _ => 1, fun _ => K.one_mem, Or.inr (by rw [pow_zero]; exact Nat.card_pos)⟩
-    | succ j ih =>
-      obtain ⟨v, hvK, hor⟩ := ih
-      have hle : ∀ w : ℕ → G, (∀ i, w i ∈ K) → ∀ l,
-          Subgroup.closure (w '' Set.Iio l) ≤ K := by
-        intro w hw l
-        rw [Subgroup.closure_le]
-        rintro _ ⟨i, -, rfl⟩
-        exact hw i
-      have hmono : ∀ w : ℕ → G, ∀ l, Subgroup.closure (w '' Set.Iio l) ≤
-          Subgroup.closure (w '' Set.Iio (l + 1)) := fun w l =>
-        Subgroup.closure_mono (Set.image_mono (Set.Iio_subset_Iio (Nat.le_succ l)))
-      by_cases hc : Subgroup.closure (v '' Set.Iio j) = K
-      · exact ⟨v, hvK, Or.inl (le_antisymm (hle v hvK (j + 1)) (by rw [← hc]; exact hmono v j))⟩
-      · have hlt : Subgroup.closure (v '' Set.Iio j) < K :=
-          lt_of_le_of_ne (hle v hvK j) hc
-        obtain ⟨x, hxK, hx⟩ := SetLike.exists_of_lt hlt
-        set w : ℕ → G := fun i => if i < j then v i else x with hw
-        have hwK : ∀ i, w i ∈ K := fun i => by
-          show (if i < j then v i else x) ∈ K
-          split_ifs
-          · exact hvK i
-          · exact hxK
-        have himg : w '' Set.Iio j = v '' Set.Iio j := by
-          apply Set.image_congr
-          intro i hi
-          exact if_pos (Set.mem_Iio.mp hi)
-        have hle' : Subgroup.closure (v '' Set.Iio j) ≤ Subgroup.closure (w '' Set.Iio (j + 1)) := by
-          rw [← himg]
-          exact hmono w j
-        have hxmem : x ∈ Subgroup.closure (w '' Set.Iio (j + 1)) := by
-          apply Subgroup.subset_closure
-          exact ⟨j, Set.mem_Iio.mpr (show j < j + 1 by omega), if_neg (lt_irrefl j)⟩
-        have hne : Subgroup.closure (v '' Set.Iio j) ≠ Subgroup.closure (w '' Set.Iio (j + 1)) := by
-          intro h
-          rw [← h] at hxmem
-          exact hx hxmem
-        have h1 := pmul_card_le hp hG hle' hne
-        have h0 : p ^ j ≤ Nat.card (Subgroup.closure (v '' Set.Iio j)) := hor.resolve_left hc
-        refine ⟨w, hwK, Or.inr ?_⟩
-        rw [pow_succ']
-        exact (Nat.mul_le_mul le_rfl h0).trans h1
-  obtain ⟨v, hvK, hor⟩ := step b
-  have hle : Subgroup.closure (v '' Set.Iio b) ≤ K := by
-    rw [Subgroup.closure_le]
-    rintro _ ⟨i, -, rfl⟩
-    exact hvK i
-  have heq : Subgroup.closure (v '' Set.Iio b) = K := by
-    rcases hor with h | h
-    · exact h
-    · exact Subgroup.eq_of_le_of_card_ge hle (by rw [hK]; exact h)
-  refine ⟨fun i => v i, ?_⟩
-  rw [← heq]
-  congr 1
-  ext g
-  constructor
-  · rintro ⟨i, rfl⟩
-    exact ⟨i, Set.mem_Iio.mpr i.2, rfl⟩
-  · rintro ⟨i, hi, rfl⟩
-    exact ⟨⟨i, Set.mem_Iio.mp hi⟩, rfl⟩
-
-/-- Lemma 2.7 (iii), crude form (BNV 20.15 up to the exponent): a group of order `p ^ e` has at
-most `p ^ (e b)` subgroups of order `p ^ b`. -/
-theorem ncard_subgroups_le [Finite G] {p e b : ℕ} (hp : p.Prime) (hG : Nat.card G = p ^ e) :
-    {K : Subgroup G | Nat.card K = p ^ b}.ncard ≤ p ^ (e * b) := by
-  have hsub : {K : Subgroup G | Nat.card K = p ^ b} ⊆
-      Set.range (fun v : Fin b → G => Subgroup.closure (Set.range v)) := by
-    intro K hK
-    obtain ⟨v, hv⟩ := exists_closure_eq_of_card hp hG K hK
-    exact ⟨v, hv⟩
-  calc {K : Subgroup G | Nat.card K = p ^ b}.ncard
-      ≤ (Set.range (fun v : Fin b → G => Subgroup.closure (Set.range v))).ncard :=
-        Set.ncard_le_ncard hsub (Set.finite_range _)
-    _ ≤ (Set.univ : Set (Fin b → G)).ncard := by
-        rw [← Set.image_univ]
-        exact Set.ncard_image_le (Set.toFinite _)
-    _ = p ^ (e * b) := by
-        rw [Set.ncard_univ, Nat.card_fun, Nat.card_fin, hG, ← pow_mul]
-
-/-- Every subgroup of order `p ^ c ≤ p ^ b` (with `p ^ b ∣ |G|`) lies in one of order `p ^ b`. -/
-theorem exists_le_card_pow [Finite G] {p b c : ℕ} [Fact p.Prime] (hdvd : p ^ b ∣ Nat.card G)
-    (H : Subgroup G) (hH : Nat.card H = p ^ c) (hcb : c ≤ b) :
-    ∃ K : Subgroup G, Nat.card K = p ^ b ∧ H ≤ K :=
-  Sylow.exists_subgroup_card_pow_prime_le p hdvd H hH hcb
-
 end SubgroupCount
 
 section Transport
@@ -1535,111 +1132,6 @@ Sims rank. -/
 
 variable {F V W : Type*} [Field F] [AddCommGroup V] [Module F V] [AddCommGroup W] [Module F W]
   {r1 r2 : ℕ}
-
-/-- `B(U × U)` spans `W`. -/
-def GensLin (B : V →ₗ[F] V →ₗ[F] W) (U : Submodule F V) : Prop :=
-  Submodule.span F {w | ∃ x ∈ U, ∃ y ∈ U, w = B x y} = ⊤
-
-/-- The Sims rank (91) of a bilinear map: `min {dim U : B(U × U)` spans `W}`. -/
-noncomputable def simsRkLin (B : V →ₗ[F] V →ₗ[F] W) : ℕ :=
-  sInf {d | ∃ U : Submodule F V, finrank F U = d ∧ GensLin B U}
-
-/-- The coordinate tuple of `B` in bases `bV`, `bW`: `(β_k)_{ij} = bW*_k (B(bV_i, bV_j))`. -/
-noncomputable def matTuple (B : V →ₗ[F] V →ₗ[F] W) (bV : Basis (Fin r1) F V) (bW : Basis (Fin r2) F W) :
-    Fin r2 → Matrix (Fin r1) (Fin r1) F :=
-  fun k i j => bW.repr (B (bV i) (bV j)) k
-
-lemma equivFun_symm_single (b : Basis (Fin r1) F V) (i : Fin r1) :
-    b.equivFun.symm (Pi.single i 1) = b i := by
-  rw [Basis.equivFun_symm_apply]
-  simp [Pi.single_apply]
-
-/-- `β(x, y) = bW*(B(x, y))` in coordinates. -/
-theorem valL_matTuple (B : V →ₗ[F] V →ₗ[F] W) (bV : Basis (Fin r1) F V)
-    (bW : Basis (Fin r2) F W) (x y : Fin r1 → F) :
-    valL (matTuple B bV bW) x y =
-      bW.equivFun (B (bV.equivFun.symm x) (bV.equivFun.symm y)) := by
-  have h : valL (matTuple B bV bW) =
-      (B.compl₁₂ bV.equivFun.symm.toLinearMap bV.equivFun.symm.toLinearMap).compr₂
-        bW.equivFun.toLinearMap := by
-    refine LinearMap.ext_basis (Pi.basisFun F (Fin r1)) (Pi.basisFun F (Fin r1)) fun i j => ?_
-    show valL (matTuple B bV bW) (Pi.basisFun F (Fin r1) i) (Pi.basisFun F (Fin r1) j) =
-      bW.equivFun (B (bV.equivFun.symm (Pi.basisFun F (Fin r1) i))
-        (bV.equivFun.symm (Pi.basisFun F (Fin r1) j)))
-    rw [Pi.basisFun_apply, Pi.basisFun_apply, equivFun_symm_single, equivFun_symm_single,
-      valL_apply]
-    funext k
-    rw [bfL_single, Basis.equivFun_apply]
-    rfl
-  rw [h]
-  rfl
-
-/-- For alternating `B` the coordinate matrices are alternating. -/
-theorem matTuple_isAlt (B : V →ₗ[F] V →ₗ[F] W) (hB : ∀ x, B x x = 0) (bV : Basis (Fin r1) F V)
-    (bW : Basis (Fin r2) F W) (k : Fin r2) : IsAltMat (matTuple B bV bW k) := by
-  refine ⟨fun i => ?_, fun i j => ?_⟩
-  · show bW.repr (B (bV i) (bV i)) k = 0
-    rw [hB, map_zero, Finsupp.zero_apply]
-  · have h2 : B (bV j) (bV i) = -B (bV i) (bV j) := by
-      have := hB (bV i + bV j)
-      simp only [map_add, LinearMap.add_apply, hB, zero_add, add_zero] at this
-      rw [eq_neg_iff_add_eq_zero]
-      first
-        | exact this
-        | exact (add_comm _ _).trans this
-    show bW.repr (B (bV j) (bV i)) k = -bW.repr (B (bV i) (bV j)) k
-    rw [h2, map_neg, Finsupp.neg_apply]
-
-lemma map_map_equivFun (bV : Basis (Fin r1) F V) (U : Submodule F V) :
-    (U.map bV.equivFun.toLinearMap).map bV.equivFun.symm.toLinearMap = U := by
-  rw [← Submodule.map_comp]
-  convert Submodule.map_id U
-  ext v
-  simp
-
-/-- `β(∧²U) = W` iff `B(U' × U')` spans `W`, for `U'` the image of `U` in `V`. -/
-theorem gensOn_matTuple_iff (B : V →ₗ[F] V →ₗ[F] W) (bV : Basis (Fin r1) F V)
-    (bW : Basis (Fin r2) F W) (U : Submodule F (Fin r1 → F)) :
-    GensOn (matTuple B bV bW) U ↔ GensLin B (U.map bV.equivFun.symm.toLinearMap) := by
-  set U' := U.map bV.equivFun.symm.toLinearMap with hU'
-  set S : Set W := {w | ∃ x ∈ U', ∃ y ∈ U', w = B x y} with hS
-  have hv : vals (matTuple B bV bW) U = bW.equivFun.toLinearMap '' S := by
-    ext w
-    constructor
-    · rintro ⟨x, hx, y, hy, rfl⟩
-      refine ⟨B (bV.equivFun.symm x) (bV.equivFun.symm y),
-        ⟨_, Submodule.mem_map_of_mem hx, _, Submodule.mem_map_of_mem hy, rfl⟩, ?_⟩
-      exact (valL_matTuple B bV bW x y).symm
-    · rintro ⟨_, ⟨x', hx', y', hy', rfl⟩, rfl⟩
-      obtain ⟨x, hx, rfl⟩ := Submodule.mem_map.1 hx'
-      obtain ⟨y, hy, rfl⟩ := Submodule.mem_map.1 hy'
-      exact ⟨x, hx, y, hy, (valL_matTuple B bV bW x y).symm⟩
-  unfold GensOn GensLin
-  rw [hv, Submodule.span_image]
-  first
-    | exact Submodule.map_eq_top_iff
-    | rw [Submodule.map_eq_top_iff (LinearEquiv.range _), LinearEquiv.ker, sup_bot_eq]
-
-/-- The Sims rank of the coordinate tuple is the Sims rank of `B`. -/
-theorem simsRk_matTuple (B : V →ₗ[F] V →ₗ[F] W) (bV : Basis (Fin r1) F V)
-    (bW : Basis (Fin r2) F W) : simsRk (matTuple B bV bW) = simsRkLin B := by
-  unfold simsRk simsRkLin
-  congr 1
-  ext d
-  constructor
-  · rintro ⟨U, hU, hg⟩
-    exact ⟨U.map bV.equivFun.symm.toLinearMap, by rw [LinearEquiv.finrank_map_eq, hU],
-      (gensOn_matTuple_iff B bV bW U).1 hg⟩
-  · rintro ⟨U', hU', hg⟩
-    refine ⟨U'.map bV.equivFun.toLinearMap, by rw [LinearEquiv.finrank_map_eq, hU'], ?_⟩
-    rw [gensOn_matTuple_iff, map_map_equivFun]
-    exact hg
-
-/-- The coordinate tuple is surjective iff the values of `B` span `W`. -/
-theorem gensOn_top_matTuple_iff (B : V →ₗ[F] V →ₗ[F] W) (bV : Basis (Fin r1) F V)
-    (bW : Basis (Fin r2) F W) : GensOn (matTuple B bV bW) ⊤ ↔ GensLin B ⊤ := by
-  rw [gensOn_matTuple_iff, Submodule.map_top, LinearEquiv.range]
-
 end Transport
 
 end OMA.SimsLite.Alt2
@@ -1759,10 +1251,6 @@ lemma isoS_nonneg (hx0 : 0 ≤ x) (hx1 : x ≤ 1) (a l : ℕ) : 0 ≤ isoS x a l
 
 lemma isoS_le_one (hx0 : 0 ≤ x) (hx1 : x ≤ 1) (a l : ℕ) : isoS x a l ≤ 1 :=
   Finset.prod_le_one (fun _ _ => one_sub_pow_nonneg hx0 hx1 _) (fun _ _ => one_sub_pow_le_one hx0 _)
-
-lemma piQ_nonneg (hx0 : 0 ≤ x) (hx1 : x ≤ 1) (j : ℕ) : 0 ≤ piQ x j :=
-  Finset.prod_nonneg fun _ _ => one_sub_pow_nonneg hx0 hx1 _
-
 lemma isoQ_nonneg (hx0 : 0 ≤ x) (hx1 : x ≤ 1) (R h : ℕ) : 0 ≤ isoQ x R h :=
   Finset.prod_nonneg fun _ _ => one_sub_pow_nonneg hx0 hx1 _
 
@@ -2103,11 +1591,6 @@ def IsoTup (A : Matrix (Fin R) (Fin R) F) (i j : ℕ) (v : Fin i → (Fin R → 
 /-- `N(i, j)`: the number of such tuples. -/
 noncomputable def isoTupCount (A : Matrix (Fin R) (Fin R) F) (i j : ℕ) : ℕ :=
   (univ.filter (fun v : Fin i → (Fin R → F) => IsoTup A i j v)).card
-
-lemma IsoTup_unique {A : Matrix (Fin R) (Fin R) F} {i j j' : ℕ} {u : Fin i → (Fin R → F)}
-    (h1 : IsoTup A i j u) (h2 : IsoTup A i j' u) : j = j' :=
-  h1.2.2.symm.trans h2.2.2
-
 lemma card_filter_mem (P : Submodule F (Fin R → F)) :
     (univ.filter (fun y : Fin R → F => y ∈ P)).card = Fintype.card F ^ finrank F P := by
   rw [← Fintype.card_subtype]
@@ -2661,12 +2144,6 @@ theorem exists_finrank_rad_add_two_mul (hA : IsAltMat A) :
   rw [hEq, inf_eq_right.2 hrH] at hf
   have hm := Submodule.finrank_mono hrH
   exact ⟨finrank F H - finrank F (rad A), by omega⟩
-
-/-- `R - dim rad A` is even for alternating `A`. -/
-theorem even_sub_finrank_rad (hA : IsAltMat A) : Even (R - finrank F (rad A)) := by
-  obtain ⟨a, ha⟩ := exists_finrank_rad_add_two_mul hA
-  exact ⟨a, by omega⟩
-
 end Count
 
 /-! ### Lemma 8.2: the exponent bounds and the final estimates -/
@@ -2762,12 +2239,6 @@ lemma kappaH_one (h : ℕ) : kappaH h 1 = h - 1 := by
     rw [show min 1 (n + 2 - 1) = 1 by omega, show n + 2 - 1 = n + 1 by omega,
       show n + 2 = n + 1 + 1 by omega, choose_two_succ (n + 1)]
     omega
-
-/-- `κ_h(a) ≥ κ_h(1) = h - 1` for `a ≥ 1`. -/
-lemma sub_one_le_kappaH {h a : ℕ} (ha : 1 ≤ a) : h - 1 ≤ kappaH h a := by
-  rw [← kappaH_one]
-  exact kappaH_mono h ha
-
 end Exponents
 
 section Final
@@ -3024,18 +2495,6 @@ theorem isoCount_saturated (hA : IsAltMat A) {a r0 : ℕ} (hr : finrank F (rad A
     have : (isoCount A h : ℝ) ≤ ({H : Submodule F (Fin R → F) | finrank F H = h}.ncard : ℝ) := by
       exact_mod_cast this
     linarith
-
-/-- (96) over `F_2`: `I_h(A) 2^(C(h,2)) ≤ (15/8) |Gr(h, F_2^R)|` for `rank A = 2a ≥ 2h - 2`. -/
-theorem isoCount_saturated_two {A : Matrix (Fin R) (Fin R) (ZMod 2)} (hA : IsAltMat A)
-    {a r0 : ℕ} (hr : finrank (ZMod 2) (rad A) = r0) (hR : r0 + 2 * a = R) {h : ℕ}
-    (hah : h ≤ a + 1) :
-    (isoCount A h : ℝ) * 2 ^ h.choose 2 ≤
-      15 / 8 * ({H : Submodule (ZMod 2) (Fin R → ZMod 2) | finrank (ZMod 2) H = h}.ncard : ℝ) := by
-  have := isoCount_saturated hA hr hR hah
-  rwa [ZMod.card, Nat.cast_ofNat] at this
-
-/-- (95) for an alternating `A` given only a rank lower bound: if `2b ≤ R - dim rad A` then
-`I_h(A) q^(κ_h(b)) ≤ 32 |Gr(h, X)|` (uses evenness of the rank and monotonicity of `κ_h`). -/
 theorem isoCount_uniform_of_le (hA : IsAltMat A) {b : ℕ} (hb : 2 * b ≤ R - finrank F (rad A))
     (h : ℕ) :
     (isoCount A h : ℝ) * (Fintype.card F : ℝ) ^ kappaH h b ≤
@@ -3201,18 +2660,6 @@ lemma n2a_ncard_biUnion_le {ι α : Type*} [DecidableEq ι] (I : Finset ι) (T :
 lemma n2a_finite_submodule [Finite V] : Finite (Submodule F V) :=
   Finite.of_injective (fun p : Submodule F V => fun x : V => x ∈ p)
     (fun _ _ hpq => SetLike.ext fun x => Iff.of_eq (congrFun hpq x))
-
-/-- `n ≤ 2 ^ k` gives `log_2 n ≤ k` in the reals. -/
-theorem n2a_logb_le {n k : ℕ} (h : n ≤ 2 ^ k) : Real.logb 2 (n : ℝ) ≤ k := by
-  rcases Nat.eq_zero_or_pos n with rfl | hn
-  · simp
-  · have h1 : (n : ℝ) ≤ (2 : ℝ) ^ (k : ℝ) := by
-      rw [Real.rpow_natCast]
-      exact_mod_cast h
-    have h2 : Real.logb 2 (n : ℝ) ≤ Real.logb 2 ((2 : ℝ) ^ (k : ℝ)) :=
-      Real.logb_le_logb_of_le (by norm_num) (by exact_mod_cast hn) h1
-    rwa [Real.logb_rpow (by norm_num) (by norm_num)] at h2
-
 end Helpers
 
 /-! ### Lemma 9.1 -/
@@ -3220,15 +2667,6 @@ end Helpers
 section Lemma91
 
 variable {F : Type*} [Field F] {R : ℕ}
-
-lemma n2a_isHollowing_mono {𝒝 𝒜 : Submodule F (Matrix (Fin R) (Fin R) F)} {h : ℕ}
-    (hle : 𝒝 ≤ 𝒜) (hB : IsHollowing 𝒝 h) : IsHollowing 𝒜 h := by
-  intro H hH
-  obtain ⟨A, hA, h0, hi⟩ := hB H hH
-  exact ⟨A, hle hA, h0, hi⟩
-
-/-- **Lemma 9.1** (minimum dimension): if `𝒜 ≤ Alt(X)` is `h`-hollowing with `h ≤ dim X`, then
-`dim 𝒜 ≥ h`. -/
 theorem lemma91 (𝒜 : Submodule F (Matrix (Fin R) (Fin R) F)) {h : ℕ} (hh : h ≤ R)
     (hA : IsHollowing 𝒜 h) : h ≤ finrank F 𝒜 := by
   obtain ⟨M, hM⟩ : ∃ M, finrank F 𝒜 = M := ⟨_, rfl⟩
@@ -3631,39 +3069,6 @@ theorem N2_le_hollow (r1 r2 s : ℕ) (hs : s - 1 ≤ r1) (hs1 : 1 ≤ s) :
   refine (n2a_ncard_le_of_subset_range g3 hsub).trans (le_of_eq ?_)
   rw [Nat.card_prod, Nat.card_coe_set_eq, Nat.card_fun, Nat.card_fun, Nat.card_fin,
     Nat.card_zmod, ← pow_mul]
-
-/-- **Theorem 7.1 (i)** at `p = 2` (explicit constant `41`): for `2 ≤ s ≤ r1` and
-`s - 1 ≤ r2 < C(s-1, 2)`, `N_2(r1, r2, s) ≤ (r2 - s + 1) C(r1, 2) + 41 (r1^2 + r2^2)`. -/
-theorem thm71_i {r1 r2 s : ℕ} (hs : 2 ≤ s) (hsr : s ≤ r1) (hr2 : s - 1 ≤ r2)
-    (hlt : r2 < (s - 1).choose 2) :
-    logN2 r1 r2 s ≤
-      ((r2 : ℝ) - s + 1) * (r1.choose 2 : ℝ) + 41 * ((r1 : ℝ) ^ 2 + (r2 : ℝ) ^ 2) := by
-  have hN := N2_le_hollow r1 r2 s (by omega) (by omega)
-  have h92 := prop92 (R := r1) (M := r2) (h := s - 1) (by omega) (by omega)
-  obtain ⟨t, ht⟩ : ∃ t, r2 - (s - 1) = t := ⟨_, rfl⟩
-  rw [ht] at h92
-  have hN' : N2 r1 r2 s ≤ 2 ^ (t * r1.choose 2 + 40 * (r1 ^ 2 + r2 ^ 2) + r2 * r2) := by
-    calc N2 r1 r2 s ≤ (hollowSet r1 r2 (s - 1)).ncard * 2 ^ (r2 * r2) := hN
-      _ ≤ 2 ^ (t * r1.choose 2 + 40 * (r1 ^ 2 + r2 ^ 2)) * 2 ^ (r2 * r2) :=
-          Nat.mul_le_mul_right _ h92
-      _ = _ := by rw [← pow_add]
-  have htR : (t : ℝ) = (r2 : ℝ) - s + 1 := by
-    have e' : t + s = r2 + 1 := by omega
-    have e'' : (t : ℝ) + s = r2 + 1 := by exact_mod_cast e'
-    linarith
-  have hlog := n2a_logb_le hN'
-  unfold logN2
-  refine hlog.trans ?_
-  push_cast
-  rw [htR]
-  nlinarith [sq_nonneg (r1 : ℝ)]
-
-/-- Thm 7.1 (i) at `p = 2` in the paper's `O(r1^2 + r2^2)` form. -/
-theorem thm71_i_exists : ∃ C : ℝ, ∀ r1 r2 s : ℕ, 2 ≤ s → s ≤ r1 → s - 1 ≤ r2 →
-    r2 < (s - 1).choose 2 →
-      logN2 r1 r2 s ≤ ((r2 : ℝ) - s + 1) * (r1.choose 2 : ℝ) + C * ((r1 : ℝ) ^ 2 + (r2 : ℝ) ^ 2) :=
-  ⟨41, fun _ _ _ hs hsr hr2 hlt => thm71_i hs hsr hr2 hlt⟩
-
 end Thm71
 
 section H3Bridge

@@ -10,16 +10,11 @@ Finally a short index chooses the summand with the nested prime condition.
 namespace OMA.PrimeSplits
 
 private def fac330 : ℕ := 282408462258387108656010655350984421358230615548447917125973819061204087953410675131671734564885871836994857584240516052408604307341165067052618235515335592584915380124888501444241764715270102858062404841105269072530716903612341880567810839552257654493601149492226043075446286770769000253550746729503424973082816170493716827307049254457005433342709751252779561887750731817363130345796960363500671701037989412254276572406991428638655860396457246350737148451362954300400237985662037640867840591473444985051111706915459551705135096581824248890720926775939456276390199877799787488537304338284684150359621520850944000000000000000000000000000000000000000000000000000000000000000000000000000000000
-set_option maxRecDepth 3000 in
-set_option maxRecDepth 5000 in
-set_option maxHeartbeats 4000000 in
 private theorem fac330_value : fac330 = Nat.factorial 330 := by decide +kernel
 
 private def small (p : ℕ) : Bool :=
   if p ≤ 330 then decide p.Prime else decide (p.Coprime fac330)
 
-set_option maxRecDepth 5000 in
-set_option maxHeartbeats 4000000 in
 private theorem small_iff {p : ℕ} (bound : p < 331*331) : small p = true ↔ p.Prime := by
   by_cases hs : p ≤ 330
   · simp [small, hs]
@@ -46,8 +41,6 @@ private def checkInterval (lo : ℕ) (f : ℕ → Bool) : ℕ → Bool
   | n + 1 => f (lo+n) && checkInterval lo f n
 
 private def Span (f : ℕ → Bool) (lo hi : ℕ) := ∀ n, lo ≤ n → n < hi → f n = true
-set_option maxRecDepth 5000 in
-set_option maxHeartbeats 4000000 in
 private theorem of_interval (lo k : ℕ) (f : ℕ → Bool) (h : checkInterval lo f k = true) :
     Span f lo (lo+k) := by
   induction k with
@@ -58,8 +51,6 @@ private theorem of_interval (lo k : ℕ) (f : ℕ → Bool) (h : checkInterval l
     by_cases he : n = lo+k
     · simpa [he] using h.1
     · exact ih h.2 n hn (by omega)
-set_option maxRecDepth 5000 in
-set_option maxHeartbeats 4000000 in
 private theorem join {f : ℕ → Bool} {a b c : ℕ} (ha : Span f a b) (hb : Span f b c) :
     Span f a c := by
   intro n hl hu
@@ -73,8 +64,6 @@ private def link (i : ℕ) :=
   decide (a < b ∧ b ≤ 104729) && small b &&
     (List.range (b-a-1)).all (fun j => !(small (a+j+1)))
 
-set_option maxRecDepth 5000 in
-set_option maxHeartbeats 4000000 in
 private theorem step {i : ℕ} (ok : link i = true)
     (h : Nat.nth Nat.Prime i = primeAt (i+1)) :
     Nat.nth Nat.Prime (i+1) = primeAt (i+2) := by
@@ -100,312 +89,108 @@ private theorem step {i : ℕ} (ok : link i = true)
     rw [ex, (small_iff (p:=x) (by omega)).mpr (Nat.prime_nth_prime _)] at g
     contradiction
 
-set_option maxRecDepth 5000 in
-set_option maxHeartbeats 4000000 in
 private theorem Links_0 : Span link 0 100 := of_interval 0 100 link (by decide +kernel)
-set_option maxRecDepth 5000 in
-set_option maxHeartbeats 4000000 in
 private theorem Links_100 : Span link 100 200 := of_interval 100 100 link (by decide +kernel)
-set_option maxRecDepth 5000 in
-set_option maxHeartbeats 4000000 in
 private theorem Links_200 : Span link 200 300 := of_interval 200 100 link (by decide +kernel)
-set_option maxRecDepth 5000 in
-set_option maxHeartbeats 4000000 in
 private theorem Links_300 : Span link 300 400 := of_interval 300 100 link (by decide +kernel)
-set_option maxRecDepth 5000 in
-set_option maxHeartbeats 4000000 in
 private theorem Links_400 : Span link 400 500 := of_interval 400 100 link (by decide +kernel)
-set_option maxRecDepth 5000 in
-set_option maxHeartbeats 4000000 in
 private theorem Links_500 : Span link 500 600 := of_interval 500 100 link (by decide +kernel)
-set_option maxRecDepth 5000 in
-set_option maxHeartbeats 4000000 in
 private theorem Links_600 : Span link 600 700 := of_interval 600 100 link (by decide +kernel)
-set_option maxRecDepth 5000 in
-set_option maxHeartbeats 4000000 in
 private theorem Links_700 : Span link 700 800 := of_interval 700 100 link (by decide +kernel)
-set_option maxRecDepth 5000 in
-set_option maxHeartbeats 4000000 in
 private theorem Links_800 : Span link 800 900 := of_interval 800 100 link (by decide +kernel)
-set_option maxRecDepth 5000 in
-set_option maxHeartbeats 4000000 in
 private theorem Links_900 : Span link 900 1000 := of_interval 900 100 link (by decide +kernel)
-set_option maxRecDepth 5000 in
-set_option maxHeartbeats 4000000 in
 private theorem Links_1000 : Span link 1000 1100 := of_interval 1000 100 link (by decide +kernel)
-set_option maxRecDepth 5000 in
-set_option maxHeartbeats 4000000 in
 private theorem Links_1100 : Span link 1100 1200 := of_interval 1100 100 link (by decide +kernel)
-set_option maxRecDepth 5000 in
-set_option maxHeartbeats 4000000 in
 private theorem Links_1200 : Span link 1200 1300 := of_interval 1200 100 link (by decide +kernel)
-set_option maxRecDepth 5000 in
-set_option maxHeartbeats 4000000 in
 private theorem Links_1300 : Span link 1300 1400 := of_interval 1300 100 link (by decide +kernel)
-set_option maxRecDepth 5000 in
-set_option maxHeartbeats 4000000 in
 private theorem Links_1400 : Span link 1400 1500 := of_interval 1400 100 link (by decide +kernel)
-set_option maxRecDepth 5000 in
-set_option maxHeartbeats 4000000 in
 private theorem Links_1500 : Span link 1500 1600 := of_interval 1500 100 link (by decide +kernel)
-set_option maxRecDepth 5000 in
-set_option maxHeartbeats 4000000 in
 private theorem Links_1600 : Span link 1600 1700 := of_interval 1600 100 link (by decide +kernel)
-set_option maxRecDepth 5000 in
-set_option maxHeartbeats 4000000 in
 private theorem Links_1700 : Span link 1700 1800 := of_interval 1700 100 link (by decide +kernel)
-set_option maxRecDepth 5000 in
-set_option maxHeartbeats 4000000 in
 private theorem Links_1800 : Span link 1800 1900 := of_interval 1800 100 link (by decide +kernel)
-set_option maxRecDepth 5000 in
-set_option maxHeartbeats 4000000 in
 private theorem Links_1900 : Span link 1900 2000 := of_interval 1900 100 link (by decide +kernel)
-set_option maxRecDepth 5000 in
-set_option maxHeartbeats 4000000 in
 private theorem Links_2000 : Span link 2000 2100 := of_interval 2000 100 link (by decide +kernel)
-set_option maxRecDepth 5000 in
-set_option maxHeartbeats 4000000 in
 private theorem Links_2100 : Span link 2100 2200 := of_interval 2100 100 link (by decide +kernel)
-set_option maxRecDepth 5000 in
-set_option maxHeartbeats 4000000 in
 private theorem Links_2200 : Span link 2200 2300 := of_interval 2200 100 link (by decide +kernel)
-set_option maxRecDepth 5000 in
-set_option maxHeartbeats 4000000 in
 private theorem Links_2300 : Span link 2300 2400 := of_interval 2300 100 link (by decide +kernel)
-set_option maxRecDepth 5000 in
-set_option maxHeartbeats 4000000 in
 private theorem Links_2400 : Span link 2400 2500 := of_interval 2400 100 link (by decide +kernel)
-set_option maxRecDepth 5000 in
-set_option maxHeartbeats 4000000 in
 private theorem Links_2500 : Span link 2500 2600 := of_interval 2500 100 link (by decide +kernel)
-set_option maxRecDepth 5000 in
-set_option maxHeartbeats 4000000 in
 private theorem Links_2600 : Span link 2600 2700 := of_interval 2600 100 link (by decide +kernel)
-set_option maxRecDepth 5000 in
-set_option maxHeartbeats 4000000 in
 private theorem Links_2700 : Span link 2700 2800 := of_interval 2700 100 link (by decide +kernel)
-set_option maxRecDepth 5000 in
-set_option maxHeartbeats 4000000 in
 private theorem Links_2800 : Span link 2800 2900 := of_interval 2800 100 link (by decide +kernel)
-set_option maxRecDepth 5000 in
-set_option maxHeartbeats 4000000 in
 private theorem Links_2900 : Span link 2900 3000 := of_interval 2900 100 link (by decide +kernel)
-set_option maxRecDepth 5000 in
-set_option maxHeartbeats 4000000 in
 private theorem Links_3000 : Span link 3000 3100 := of_interval 3000 100 link (by decide +kernel)
-set_option maxRecDepth 5000 in
-set_option maxHeartbeats 4000000 in
 private theorem Links_3100 : Span link 3100 3200 := of_interval 3100 100 link (by decide +kernel)
-set_option maxRecDepth 5000 in
-set_option maxHeartbeats 4000000 in
 private theorem Links_3200 : Span link 3200 3300 := of_interval 3200 100 link (by decide +kernel)
-set_option maxRecDepth 5000 in
-set_option maxHeartbeats 4000000 in
 private theorem Links_3300 : Span link 3300 3400 := of_interval 3300 100 link (by decide +kernel)
-set_option maxRecDepth 5000 in
-set_option maxHeartbeats 4000000 in
 private theorem Links_3400 : Span link 3400 3500 := of_interval 3400 100 link (by decide +kernel)
-set_option maxRecDepth 5000 in
-set_option maxHeartbeats 4000000 in
 private theorem Links_3500 : Span link 3500 3600 := of_interval 3500 100 link (by decide +kernel)
-set_option maxRecDepth 5000 in
-set_option maxHeartbeats 4000000 in
 private theorem Links_3600 : Span link 3600 3700 := of_interval 3600 100 link (by decide +kernel)
-set_option maxRecDepth 5000 in
-set_option maxHeartbeats 4000000 in
 private theorem Links_3700 : Span link 3700 3800 := of_interval 3700 100 link (by decide +kernel)
-set_option maxRecDepth 5000 in
-set_option maxHeartbeats 4000000 in
 private theorem Links_3800 : Span link 3800 3900 := of_interval 3800 100 link (by decide +kernel)
-set_option maxRecDepth 5000 in
-set_option maxHeartbeats 4000000 in
 private theorem Links_3900 : Span link 3900 4000 := of_interval 3900 100 link (by decide +kernel)
-set_option maxRecDepth 5000 in
-set_option maxHeartbeats 4000000 in
 private theorem Links_4000 : Span link 4000 4100 := of_interval 4000 100 link (by decide +kernel)
-set_option maxRecDepth 5000 in
-set_option maxHeartbeats 4000000 in
 private theorem Links_4100 : Span link 4100 4200 := of_interval 4100 100 link (by decide +kernel)
-set_option maxRecDepth 5000 in
-set_option maxHeartbeats 4000000 in
 private theorem Links_4200 : Span link 4200 4300 := of_interval 4200 100 link (by decide +kernel)
-set_option maxRecDepth 5000 in
-set_option maxHeartbeats 4000000 in
 private theorem Links_4300 : Span link 4300 4400 := of_interval 4300 100 link (by decide +kernel)
-set_option maxRecDepth 5000 in
-set_option maxHeartbeats 4000000 in
 private theorem Links_4400 : Span link 4400 4500 := of_interval 4400 100 link (by decide +kernel)
-set_option maxRecDepth 5000 in
-set_option maxHeartbeats 4000000 in
 private theorem Links_4500 : Span link 4500 4600 := of_interval 4500 100 link (by decide +kernel)
-set_option maxRecDepth 5000 in
-set_option maxHeartbeats 4000000 in
 private theorem Links_4600 : Span link 4600 4700 := of_interval 4600 100 link (by decide +kernel)
-set_option maxRecDepth 5000 in
-set_option maxHeartbeats 4000000 in
 private theorem Links_4700 : Span link 4700 4800 := of_interval 4700 100 link (by decide +kernel)
-set_option maxRecDepth 5000 in
-set_option maxHeartbeats 4000000 in
 private theorem Links_4800 : Span link 4800 4900 := of_interval 4800 100 link (by decide +kernel)
-set_option maxRecDepth 5000 in
-set_option maxHeartbeats 4000000 in
 private theorem Links_4900 : Span link 4900 5000 := of_interval 4900 100 link (by decide +kernel)
-set_option maxRecDepth 5000 in
-set_option maxHeartbeats 4000000 in
 private theorem Links_5000 : Span link 5000 5100 := of_interval 5000 100 link (by decide +kernel)
-set_option maxRecDepth 5000 in
-set_option maxHeartbeats 4000000 in
 private theorem Links_5100 : Span link 5100 5200 := of_interval 5100 100 link (by decide +kernel)
-set_option maxRecDepth 5000 in
-set_option maxHeartbeats 4000000 in
 private theorem Links_5200 : Span link 5200 5300 := of_interval 5200 100 link (by decide +kernel)
-set_option maxRecDepth 5000 in
-set_option maxHeartbeats 4000000 in
 private theorem Links_5300 : Span link 5300 5400 := of_interval 5300 100 link (by decide +kernel)
-set_option maxRecDepth 5000 in
-set_option maxHeartbeats 4000000 in
 private theorem Links_5400 : Span link 5400 5500 := of_interval 5400 100 link (by decide +kernel)
-set_option maxRecDepth 5000 in
-set_option maxHeartbeats 4000000 in
 private theorem Links_5500 : Span link 5500 5600 := of_interval 5500 100 link (by decide +kernel)
-set_option maxRecDepth 5000 in
-set_option maxHeartbeats 4000000 in
 private theorem Links_5600 : Span link 5600 5700 := of_interval 5600 100 link (by decide +kernel)
-set_option maxRecDepth 5000 in
-set_option maxHeartbeats 4000000 in
 private theorem Links_5700 : Span link 5700 5800 := of_interval 5700 100 link (by decide +kernel)
-set_option maxRecDepth 5000 in
-set_option maxHeartbeats 4000000 in
 private theorem Links_5800 : Span link 5800 5900 := of_interval 5800 100 link (by decide +kernel)
-set_option maxRecDepth 5000 in
-set_option maxHeartbeats 4000000 in
 private theorem Links_5900 : Span link 5900 6000 := of_interval 5900 100 link (by decide +kernel)
-set_option maxRecDepth 5000 in
-set_option maxHeartbeats 4000000 in
 private theorem Links_6000 : Span link 6000 6100 := of_interval 6000 100 link (by decide +kernel)
-set_option maxRecDepth 5000 in
-set_option maxHeartbeats 4000000 in
 private theorem Links_6100 : Span link 6100 6200 := of_interval 6100 100 link (by decide +kernel)
-set_option maxRecDepth 5000 in
-set_option maxHeartbeats 4000000 in
 private theorem Links_6200 : Span link 6200 6300 := of_interval 6200 100 link (by decide +kernel)
-set_option maxRecDepth 5000 in
-set_option maxHeartbeats 4000000 in
 private theorem Links_6300 : Span link 6300 6400 := of_interval 6300 100 link (by decide +kernel)
-set_option maxRecDepth 5000 in
-set_option maxHeartbeats 4000000 in
 private theorem Links_6400 : Span link 6400 6500 := of_interval 6400 100 link (by decide +kernel)
-set_option maxRecDepth 5000 in
-set_option maxHeartbeats 4000000 in
 private theorem Links_6500 : Span link 6500 6600 := of_interval 6500 100 link (by decide +kernel)
-set_option maxRecDepth 5000 in
-set_option maxHeartbeats 4000000 in
 private theorem Links_6600 : Span link 6600 6700 := of_interval 6600 100 link (by decide +kernel)
-set_option maxRecDepth 5000 in
-set_option maxHeartbeats 4000000 in
 private theorem Links_6700 : Span link 6700 6800 := of_interval 6700 100 link (by decide +kernel)
-set_option maxRecDepth 5000 in
-set_option maxHeartbeats 4000000 in
 private theorem Links_6800 : Span link 6800 6900 := of_interval 6800 100 link (by decide +kernel)
-set_option maxRecDepth 5000 in
-set_option maxHeartbeats 4000000 in
 private theorem Links_6900 : Span link 6900 7000 := of_interval 6900 100 link (by decide +kernel)
-set_option maxRecDepth 5000 in
-set_option maxHeartbeats 4000000 in
 private theorem Links_7000 : Span link 7000 7100 := of_interval 7000 100 link (by decide +kernel)
-set_option maxRecDepth 5000 in
-set_option maxHeartbeats 4000000 in
 private theorem Links_7100 : Span link 7100 7200 := of_interval 7100 100 link (by decide +kernel)
-set_option maxRecDepth 5000 in
-set_option maxHeartbeats 4000000 in
 private theorem Links_7200 : Span link 7200 7300 := of_interval 7200 100 link (by decide +kernel)
-set_option maxRecDepth 5000 in
-set_option maxHeartbeats 4000000 in
 private theorem Links_7300 : Span link 7300 7400 := of_interval 7300 100 link (by decide +kernel)
-set_option maxRecDepth 5000 in
-set_option maxHeartbeats 4000000 in
 private theorem Links_7400 : Span link 7400 7500 := of_interval 7400 100 link (by decide +kernel)
-set_option maxRecDepth 5000 in
-set_option maxHeartbeats 4000000 in
 private theorem Links_7500 : Span link 7500 7600 := of_interval 7500 100 link (by decide +kernel)
-set_option maxRecDepth 5000 in
-set_option maxHeartbeats 4000000 in
 private theorem Links_7600 : Span link 7600 7700 := of_interval 7600 100 link (by decide +kernel)
-set_option maxRecDepth 5000 in
-set_option maxHeartbeats 4000000 in
 private theorem Links_7700 : Span link 7700 7800 := of_interval 7700 100 link (by decide +kernel)
-set_option maxRecDepth 5000 in
-set_option maxHeartbeats 4000000 in
 private theorem Links_7800 : Span link 7800 7900 := of_interval 7800 100 link (by decide +kernel)
-set_option maxRecDepth 5000 in
-set_option maxHeartbeats 4000000 in
 private theorem Links_7900 : Span link 7900 8000 := of_interval 7900 100 link (by decide +kernel)
-set_option maxRecDepth 5000 in
-set_option maxHeartbeats 4000000 in
 private theorem Links_8000 : Span link 8000 8100 := of_interval 8000 100 link (by decide +kernel)
-set_option maxRecDepth 5000 in
-set_option maxHeartbeats 4000000 in
 private theorem Links_8100 : Span link 8100 8200 := of_interval 8100 100 link (by decide +kernel)
-set_option maxRecDepth 5000 in
-set_option maxHeartbeats 4000000 in
 private theorem Links_8200 : Span link 8200 8300 := of_interval 8200 100 link (by decide +kernel)
-set_option maxRecDepth 5000 in
-set_option maxHeartbeats 4000000 in
 private theorem Links_8300 : Span link 8300 8400 := of_interval 8300 100 link (by decide +kernel)
-set_option maxRecDepth 5000 in
-set_option maxHeartbeats 4000000 in
 private theorem Links_8400 : Span link 8400 8500 := of_interval 8400 100 link (by decide +kernel)
-set_option maxRecDepth 5000 in
-set_option maxHeartbeats 4000000 in
 private theorem Links_8500 : Span link 8500 8600 := of_interval 8500 100 link (by decide +kernel)
-set_option maxRecDepth 5000 in
-set_option maxHeartbeats 4000000 in
 private theorem Links_8600 : Span link 8600 8700 := of_interval 8600 100 link (by decide +kernel)
-set_option maxRecDepth 5000 in
-set_option maxHeartbeats 4000000 in
 private theorem Links_8700 : Span link 8700 8800 := of_interval 8700 100 link (by decide +kernel)
-set_option maxRecDepth 5000 in
-set_option maxHeartbeats 4000000 in
 private theorem Links_8800 : Span link 8800 8900 := of_interval 8800 100 link (by decide +kernel)
-set_option maxRecDepth 5000 in
-set_option maxHeartbeats 4000000 in
 private theorem Links_8900 : Span link 8900 9000 := of_interval 8900 100 link (by decide +kernel)
-set_option maxRecDepth 5000 in
-set_option maxHeartbeats 4000000 in
 private theorem Links_9000 : Span link 9000 9100 := of_interval 9000 100 link (by decide +kernel)
-set_option maxRecDepth 5000 in
-set_option maxHeartbeats 4000000 in
 private theorem Links_9100 : Span link 9100 9200 := of_interval 9100 100 link (by decide +kernel)
-set_option maxRecDepth 5000 in
-set_option maxHeartbeats 4000000 in
 private theorem Links_9200 : Span link 9200 9300 := of_interval 9200 100 link (by decide +kernel)
-set_option maxRecDepth 5000 in
-set_option maxHeartbeats 4000000 in
 private theorem Links_9300 : Span link 9300 9400 := of_interval 9300 100 link (by decide +kernel)
-set_option maxRecDepth 5000 in
-set_option maxHeartbeats 4000000 in
 private theorem Links_9400 : Span link 9400 9500 := of_interval 9400 100 link (by decide +kernel)
-set_option maxRecDepth 5000 in
-set_option maxHeartbeats 4000000 in
 private theorem Links_9500 : Span link 9500 9600 := of_interval 9500 100 link (by decide +kernel)
-set_option maxRecDepth 5000 in
-set_option maxHeartbeats 4000000 in
 private theorem Links_9600 : Span link 9600 9700 := of_interval 9600 100 link (by decide +kernel)
-set_option maxRecDepth 5000 in
-set_option maxHeartbeats 4000000 in
 private theorem Links_9700 : Span link 9700 9800 := of_interval 9700 100 link (by decide +kernel)
-set_option maxRecDepth 5000 in
-set_option maxHeartbeats 4000000 in
 private theorem Links_9800 : Span link 9800 9900 := of_interval 9800 100 link (by decide +kernel)
-set_option maxRecDepth 5000 in
-set_option maxHeartbeats 4000000 in
 private theorem Links_9900 : Span link 9900 9999 := of_interval 9900 99 link (by decide +kernel)
-set_option maxRecDepth 5000 in
-set_option maxHeartbeats 4000000 in
 private theorem allLinks : Span link 0 9999 := (join (join (join (join (join (join Links_0 (join Links_100 Links_200)) (join Links_300 (join Links_400 Links_500))) (join (join Links_600 (join Links_700 Links_800)) (join Links_900 (join Links_1000 Links_1100)))) (join (join (join Links_1200 (join Links_1300 Links_1400)) (join Links_1500 (join Links_1600 Links_1700))) (join (join Links_1800 (join Links_1900 Links_2000)) (join (join Links_2100 Links_2200) (join Links_2300 Links_2400))))) (join (join (join (join Links_2500 (join Links_2600 Links_2700)) (join Links_2800 (join Links_2900 Links_3000))) (join (join Links_3100 (join Links_3200 Links_3300)) (join Links_3400 (join Links_3500 Links_3600)))) (join (join (join Links_3700 (join Links_3800 Links_3900)) (join Links_4000 (join Links_4100 Links_4200))) (join (join Links_4300 (join Links_4400 Links_4500)) (join (join Links_4600 Links_4700) (join Links_4800 Links_4900)))))) (join (join (join (join (join Links_5000 (join Links_5100 Links_5200)) (join Links_5300 (join Links_5400 Links_5500))) (join (join Links_5600 (join Links_5700 Links_5800)) (join Links_5900 (join Links_6000 Links_6100)))) (join (join (join Links_6200 (join Links_6300 Links_6400)) (join Links_6500 (join Links_6600 Links_6700))) (join (join Links_6800 (join Links_6900 Links_7000)) (join (join Links_7100 Links_7200) (join Links_7300 Links_7400))))) (join (join (join (join Links_7500 (join Links_7600 Links_7700)) (join Links_7800 (join Links_7900 Links_8000))) (join (join Links_8100 (join Links_8200 Links_8300)) (join Links_8400 (join Links_8500 Links_8600)))) (join (join (join Links_8700 (join Links_8800 Links_8900)) (join Links_9000 (join Links_9100 Links_9200))) (join (join Links_9300 (join Links_9400 Links_9500)) (join (join Links_9600 Links_9700) (join Links_9800 Links_9900)))))))
 
-set_option maxRecDepth 5000 in
-set_option maxHeartbeats 4000000 in
 private theorem indexed (i : ℕ) (hi : i < 10000) :
     Nat.nth Nat.Prime i = primeAt (i+1) := by
   induction i with
@@ -413,132 +198,48 @@ private theorem indexed (i : ℕ) (hi : i < 10000) :
   | succ i ih => exact step (allLinks i (by omega) (by omega)) (ih (by omega))
 
 private def included (i : ℕ) := bigMod % primeAt i == 0
-set_option maxRecDepth 5000 in
-set_option maxHeartbeats 4000000 in
 private theorem Included_1 : Span included 1 251 := of_interval 1 250 included (by decide +kernel)
-set_option maxRecDepth 5000 in
-set_option maxHeartbeats 4000000 in
 private theorem Included_251 : Span included 251 501 := of_interval 251 250 included (by decide +kernel)
-set_option maxRecDepth 5000 in
-set_option maxHeartbeats 4000000 in
 private theorem Included_501 : Span included 501 751 := of_interval 501 250 included (by decide +kernel)
-set_option maxRecDepth 5000 in
-set_option maxHeartbeats 4000000 in
 private theorem Included_751 : Span included 751 1001 := of_interval 751 250 included (by decide +kernel)
-set_option maxRecDepth 5000 in
-set_option maxHeartbeats 4000000 in
 private theorem Included_1001 : Span included 1001 1251 := of_interval 1001 250 included (by decide +kernel)
-set_option maxRecDepth 5000 in
-set_option maxHeartbeats 4000000 in
 private theorem Included_1251 : Span included 1251 1501 := of_interval 1251 250 included (by decide +kernel)
-set_option maxRecDepth 5000 in
-set_option maxHeartbeats 4000000 in
 private theorem Included_1501 : Span included 1501 1751 := of_interval 1501 250 included (by decide +kernel)
-set_option maxRecDepth 5000 in
-set_option maxHeartbeats 4000000 in
 private theorem Included_1751 : Span included 1751 2001 := of_interval 1751 250 included (by decide +kernel)
-set_option maxRecDepth 5000 in
-set_option maxHeartbeats 4000000 in
 private theorem Included_2001 : Span included 2001 2251 := of_interval 2001 250 included (by decide +kernel)
-set_option maxRecDepth 5000 in
-set_option maxHeartbeats 4000000 in
 private theorem Included_2251 : Span included 2251 2501 := of_interval 2251 250 included (by decide +kernel)
-set_option maxRecDepth 5000 in
-set_option maxHeartbeats 4000000 in
 private theorem Included_2501 : Span included 2501 2751 := of_interval 2501 250 included (by decide +kernel)
-set_option maxRecDepth 5000 in
-set_option maxHeartbeats 4000000 in
 private theorem Included_2751 : Span included 2751 3001 := of_interval 2751 250 included (by decide +kernel)
-set_option maxRecDepth 5000 in
-set_option maxHeartbeats 4000000 in
 private theorem Included_3001 : Span included 3001 3251 := of_interval 3001 250 included (by decide +kernel)
-set_option maxRecDepth 5000 in
-set_option maxHeartbeats 4000000 in
 private theorem Included_3251 : Span included 3251 3501 := of_interval 3251 250 included (by decide +kernel)
-set_option maxRecDepth 5000 in
-set_option maxHeartbeats 4000000 in
 private theorem Included_3501 : Span included 3501 3751 := of_interval 3501 250 included (by decide +kernel)
-set_option maxRecDepth 5000 in
-set_option maxHeartbeats 4000000 in
 private theorem Included_3751 : Span included 3751 4001 := of_interval 3751 250 included (by decide +kernel)
-set_option maxRecDepth 5000 in
-set_option maxHeartbeats 4000000 in
 private theorem Included_4001 : Span included 4001 4251 := of_interval 4001 250 included (by decide +kernel)
-set_option maxRecDepth 5000 in
-set_option maxHeartbeats 4000000 in
 private theorem Included_4251 : Span included 4251 4501 := of_interval 4251 250 included (by decide +kernel)
-set_option maxRecDepth 5000 in
-set_option maxHeartbeats 4000000 in
 private theorem Included_4501 : Span included 4501 4751 := of_interval 4501 250 included (by decide +kernel)
-set_option maxRecDepth 5000 in
-set_option maxHeartbeats 4000000 in
 private theorem Included_4751 : Span included 4751 5001 := of_interval 4751 250 included (by decide +kernel)
-set_option maxRecDepth 5000 in
-set_option maxHeartbeats 4000000 in
 private theorem Included_5001 : Span included 5001 5251 := of_interval 5001 250 included (by decide +kernel)
-set_option maxRecDepth 5000 in
-set_option maxHeartbeats 4000000 in
 private theorem Included_5251 : Span included 5251 5501 := of_interval 5251 250 included (by decide +kernel)
-set_option maxRecDepth 5000 in
-set_option maxHeartbeats 4000000 in
 private theorem Included_5501 : Span included 5501 5751 := of_interval 5501 250 included (by decide +kernel)
-set_option maxRecDepth 5000 in
-set_option maxHeartbeats 4000000 in
 private theorem Included_5751 : Span included 5751 6001 := of_interval 5751 250 included (by decide +kernel)
-set_option maxRecDepth 5000 in
-set_option maxHeartbeats 4000000 in
 private theorem Included_6001 : Span included 6001 6251 := of_interval 6001 250 included (by decide +kernel)
-set_option maxRecDepth 5000 in
-set_option maxHeartbeats 4000000 in
 private theorem Included_6251 : Span included 6251 6501 := of_interval 6251 250 included (by decide +kernel)
-set_option maxRecDepth 5000 in
-set_option maxHeartbeats 4000000 in
 private theorem Included_6501 : Span included 6501 6751 := of_interval 6501 250 included (by decide +kernel)
-set_option maxRecDepth 5000 in
-set_option maxHeartbeats 4000000 in
 private theorem Included_6751 : Span included 6751 7001 := of_interval 6751 250 included (by decide +kernel)
-set_option maxRecDepth 5000 in
-set_option maxHeartbeats 4000000 in
 private theorem Included_7001 : Span included 7001 7251 := of_interval 7001 250 included (by decide +kernel)
-set_option maxRecDepth 5000 in
-set_option maxHeartbeats 4000000 in
 private theorem Included_7251 : Span included 7251 7501 := of_interval 7251 250 included (by decide +kernel)
-set_option maxRecDepth 5000 in
-set_option maxHeartbeats 4000000 in
 private theorem Included_7501 : Span included 7501 7751 := of_interval 7501 250 included (by decide +kernel)
-set_option maxRecDepth 5000 in
-set_option maxHeartbeats 4000000 in
 private theorem Included_7751 : Span included 7751 8001 := of_interval 7751 250 included (by decide +kernel)
-set_option maxRecDepth 5000 in
-set_option maxHeartbeats 4000000 in
 private theorem Included_8001 : Span included 8001 8251 := of_interval 8001 250 included (by decide +kernel)
-set_option maxRecDepth 5000 in
-set_option maxHeartbeats 4000000 in
 private theorem Included_8251 : Span included 8251 8501 := of_interval 8251 250 included (by decide +kernel)
-set_option maxRecDepth 5000 in
-set_option maxHeartbeats 4000000 in
 private theorem Included_8501 : Span included 8501 8751 := of_interval 8501 250 included (by decide +kernel)
-set_option maxRecDepth 5000 in
-set_option maxHeartbeats 4000000 in
 private theorem Included_8751 : Span included 8751 9001 := of_interval 8751 250 included (by decide +kernel)
-set_option maxRecDepth 5000 in
-set_option maxHeartbeats 4000000 in
 private theorem Included_9001 : Span included 9001 9251 := of_interval 9001 250 included (by decide +kernel)
-set_option maxRecDepth 5000 in
-set_option maxHeartbeats 4000000 in
 private theorem Included_9251 : Span included 9251 9501 := of_interval 9251 250 included (by decide +kernel)
-set_option maxRecDepth 5000 in
-set_option maxHeartbeats 4000000 in
 private theorem Included_9501 : Span included 9501 9751 := of_interval 9501 250 included (by decide +kernel)
-set_option maxRecDepth 5000 in
-set_option maxHeartbeats 4000000 in
 private theorem Included_9751 : Span included 9751 10001 := of_interval 9751 250 included (by decide +kernel)
-set_option maxRecDepth 5000 in
-set_option maxHeartbeats 4000000 in
 private theorem allIncluded : Span included 1 10001 := (join (join (join (join (join Included_1 Included_251) (join Included_501 (join Included_751 Included_1001))) (join (join Included_1251 Included_1501) (join Included_1751 (join Included_2001 Included_2251)))) (join (join (join Included_2501 Included_2751) (join Included_3001 (join Included_3251 Included_3501))) (join (join Included_3751 Included_4001) (join Included_4251 (join Included_4501 Included_4751))))) (join (join (join (join Included_5001 Included_5251) (join Included_5501 (join Included_5751 Included_6001))) (join (join Included_6251 Included_6501) (join Included_6751 (join Included_7001 Included_7251)))) (join (join (join Included_7501 Included_7751) (join Included_8001 (join Included_8251 Included_8501))) (join (join Included_8751 Included_9001) (join Included_9251 (join Included_9501 Included_9751))))))
 
-set_option maxRecDepth 5000 in
-set_option maxHeartbeats 4000000 in
 private theorem prime_divides_mod {p : ℕ} (hp : p.Prime) (hle : p ≤ 104729) : p ∣ bigMod := by
   let i := Nat.count Nat.Prime p
   have hx : Nat.nth Nat.Prime i = p := Nat.nth_count hp
@@ -552,8 +253,6 @@ private theorem prime_divides_mod {p : ℕ} (hp : p.Prime) (hle : p ≤ 104729) 
 private def large (p : ℕ) :=
   if p ≤ 104729 then small p else decide (p < 104730*104730 ∧ p.Coprime bigMod)
 
-set_option maxRecDepth 5000 in
-set_option maxHeartbeats 4000000 in
 private theorem large_sound {p : ℕ} (ok : large p = true) : p.Prime := by
   by_cases hs : p ≤ 104729
   · exact (small_iff (p:=p) (by omega)).mp (by simpa [large,hs] using ok)
@@ -568,132 +267,48 @@ private theorem large_sound {p : ℕ} (ok : large p = true) : p.Prime := by
     exact prime.ne_one one
 
 private def goodCheck (i : ℕ) := !(goodBits.testBit i) || large (primeAt i ^ 2 - 2)
-set_option maxRecDepth 5000 in
-set_option maxHeartbeats 4000000 in
 private theorem Good_1 : Span goodCheck 1 251 := of_interval 1 250 goodCheck (by decide +kernel)
-set_option maxRecDepth 5000 in
-set_option maxHeartbeats 4000000 in
 private theorem Good_251 : Span goodCheck 251 501 := of_interval 251 250 goodCheck (by decide +kernel)
-set_option maxRecDepth 5000 in
-set_option maxHeartbeats 4000000 in
 private theorem Good_501 : Span goodCheck 501 751 := of_interval 501 250 goodCheck (by decide +kernel)
-set_option maxRecDepth 5000 in
-set_option maxHeartbeats 4000000 in
 private theorem Good_751 : Span goodCheck 751 1001 := of_interval 751 250 goodCheck (by decide +kernel)
-set_option maxRecDepth 5000 in
-set_option maxHeartbeats 4000000 in
 private theorem Good_1001 : Span goodCheck 1001 1251 := of_interval 1001 250 goodCheck (by decide +kernel)
-set_option maxRecDepth 5000 in
-set_option maxHeartbeats 4000000 in
 private theorem Good_1251 : Span goodCheck 1251 1501 := of_interval 1251 250 goodCheck (by decide +kernel)
-set_option maxRecDepth 5000 in
-set_option maxHeartbeats 4000000 in
 private theorem Good_1501 : Span goodCheck 1501 1751 := of_interval 1501 250 goodCheck (by decide +kernel)
-set_option maxRecDepth 5000 in
-set_option maxHeartbeats 4000000 in
 private theorem Good_1751 : Span goodCheck 1751 2001 := of_interval 1751 250 goodCheck (by decide +kernel)
-set_option maxRecDepth 5000 in
-set_option maxHeartbeats 4000000 in
 private theorem Good_2001 : Span goodCheck 2001 2251 := of_interval 2001 250 goodCheck (by decide +kernel)
-set_option maxRecDepth 5000 in
-set_option maxHeartbeats 4000000 in
 private theorem Good_2251 : Span goodCheck 2251 2501 := of_interval 2251 250 goodCheck (by decide +kernel)
-set_option maxRecDepth 5000 in
-set_option maxHeartbeats 4000000 in
 private theorem Good_2501 : Span goodCheck 2501 2751 := of_interval 2501 250 goodCheck (by decide +kernel)
-set_option maxRecDepth 5000 in
-set_option maxHeartbeats 4000000 in
 private theorem Good_2751 : Span goodCheck 2751 3001 := of_interval 2751 250 goodCheck (by decide +kernel)
-set_option maxRecDepth 5000 in
-set_option maxHeartbeats 4000000 in
 private theorem Good_3001 : Span goodCheck 3001 3251 := of_interval 3001 250 goodCheck (by decide +kernel)
-set_option maxRecDepth 5000 in
-set_option maxHeartbeats 4000000 in
 private theorem Good_3251 : Span goodCheck 3251 3501 := of_interval 3251 250 goodCheck (by decide +kernel)
-set_option maxRecDepth 5000 in
-set_option maxHeartbeats 4000000 in
 private theorem Good_3501 : Span goodCheck 3501 3751 := of_interval 3501 250 goodCheck (by decide +kernel)
-set_option maxRecDepth 5000 in
-set_option maxHeartbeats 4000000 in
 private theorem Good_3751 : Span goodCheck 3751 4001 := of_interval 3751 250 goodCheck (by decide +kernel)
-set_option maxRecDepth 5000 in
-set_option maxHeartbeats 4000000 in
 private theorem Good_4001 : Span goodCheck 4001 4251 := of_interval 4001 250 goodCheck (by decide +kernel)
-set_option maxRecDepth 5000 in
-set_option maxHeartbeats 4000000 in
 private theorem Good_4251 : Span goodCheck 4251 4501 := of_interval 4251 250 goodCheck (by decide +kernel)
-set_option maxRecDepth 5000 in
-set_option maxHeartbeats 4000000 in
 private theorem Good_4501 : Span goodCheck 4501 4751 := of_interval 4501 250 goodCheck (by decide +kernel)
-set_option maxRecDepth 5000 in
-set_option maxHeartbeats 4000000 in
 private theorem Good_4751 : Span goodCheck 4751 5001 := of_interval 4751 250 goodCheck (by decide +kernel)
-set_option maxRecDepth 5000 in
-set_option maxHeartbeats 4000000 in
 private theorem Good_5001 : Span goodCheck 5001 5251 := of_interval 5001 250 goodCheck (by decide +kernel)
-set_option maxRecDepth 5000 in
-set_option maxHeartbeats 4000000 in
 private theorem Good_5251 : Span goodCheck 5251 5501 := of_interval 5251 250 goodCheck (by decide +kernel)
-set_option maxRecDepth 5000 in
-set_option maxHeartbeats 4000000 in
 private theorem Good_5501 : Span goodCheck 5501 5751 := of_interval 5501 250 goodCheck (by decide +kernel)
-set_option maxRecDepth 5000 in
-set_option maxHeartbeats 4000000 in
 private theorem Good_5751 : Span goodCheck 5751 6001 := of_interval 5751 250 goodCheck (by decide +kernel)
-set_option maxRecDepth 5000 in
-set_option maxHeartbeats 4000000 in
 private theorem Good_6001 : Span goodCheck 6001 6251 := of_interval 6001 250 goodCheck (by decide +kernel)
-set_option maxRecDepth 5000 in
-set_option maxHeartbeats 4000000 in
 private theorem Good_6251 : Span goodCheck 6251 6501 := of_interval 6251 250 goodCheck (by decide +kernel)
-set_option maxRecDepth 5000 in
-set_option maxHeartbeats 4000000 in
 private theorem Good_6501 : Span goodCheck 6501 6751 := of_interval 6501 250 goodCheck (by decide +kernel)
-set_option maxRecDepth 5000 in
-set_option maxHeartbeats 4000000 in
 private theorem Good_6751 : Span goodCheck 6751 7001 := of_interval 6751 250 goodCheck (by decide +kernel)
-set_option maxRecDepth 5000 in
-set_option maxHeartbeats 4000000 in
 private theorem Good_7001 : Span goodCheck 7001 7251 := of_interval 7001 250 goodCheck (by decide +kernel)
-set_option maxRecDepth 5000 in
-set_option maxHeartbeats 4000000 in
 private theorem Good_7251 : Span goodCheck 7251 7501 := of_interval 7251 250 goodCheck (by decide +kernel)
-set_option maxRecDepth 5000 in
-set_option maxHeartbeats 4000000 in
 private theorem Good_7501 : Span goodCheck 7501 7751 := of_interval 7501 250 goodCheck (by decide +kernel)
-set_option maxRecDepth 5000 in
-set_option maxHeartbeats 4000000 in
 private theorem Good_7751 : Span goodCheck 7751 8001 := of_interval 7751 250 goodCheck (by decide +kernel)
-set_option maxRecDepth 5000 in
-set_option maxHeartbeats 4000000 in
 private theorem Good_8001 : Span goodCheck 8001 8251 := of_interval 8001 250 goodCheck (by decide +kernel)
-set_option maxRecDepth 5000 in
-set_option maxHeartbeats 4000000 in
 private theorem Good_8251 : Span goodCheck 8251 8501 := of_interval 8251 250 goodCheck (by decide +kernel)
-set_option maxRecDepth 5000 in
-set_option maxHeartbeats 4000000 in
 private theorem Good_8501 : Span goodCheck 8501 8751 := of_interval 8501 250 goodCheck (by decide +kernel)
-set_option maxRecDepth 5000 in
-set_option maxHeartbeats 4000000 in
 private theorem Good_8751 : Span goodCheck 8751 9001 := of_interval 8751 250 goodCheck (by decide +kernel)
-set_option maxRecDepth 5000 in
-set_option maxHeartbeats 4000000 in
 private theorem Good_9001 : Span goodCheck 9001 9251 := of_interval 9001 250 goodCheck (by decide +kernel)
-set_option maxRecDepth 5000 in
-set_option maxHeartbeats 4000000 in
 private theorem Good_9251 : Span goodCheck 9251 9501 := of_interval 9251 250 goodCheck (by decide +kernel)
-set_option maxRecDepth 5000 in
-set_option maxHeartbeats 4000000 in
 private theorem Good_9501 : Span goodCheck 9501 9751 := of_interval 9501 250 goodCheck (by decide +kernel)
-set_option maxRecDepth 5000 in
-set_option maxHeartbeats 4000000 in
 private theorem Good_9751 : Span goodCheck 9751 10001 := of_interval 9751 250 goodCheck (by decide +kernel)
-set_option maxRecDepth 5000 in
-set_option maxHeartbeats 4000000 in
 private theorem allGood : Span goodCheck 1 10001 := (join (join (join (join (join Good_1 Good_251) (join Good_501 (join Good_751 Good_1001))) (join (join Good_1251 Good_1501) (join Good_1751 (join Good_2001 Good_2251)))) (join (join (join Good_2501 Good_2751) (join Good_3001 (join Good_3251 Good_3501))) (join (join Good_3751 Good_4001) (join Good_4251 (join Good_4501 Good_4751))))) (join (join (join (join Good_5001 Good_5251) (join Good_5501 (join Good_5751 Good_6001))) (join (join Good_6251 Good_6501) (join Good_6751 (join Good_7001 Good_7251)))) (join (join (join Good_7501 Good_7751) (join Good_8001 (join Good_8251 Good_8501))) (join (join Good_8751 Good_9001) (join Good_9251 (join Good_9501 Good_9751))))))
 
-set_option maxRecDepth 5000 in
-set_option maxHeartbeats 4000000 in
 private theorem good {i : ℕ} (hi : 0 < i ∧ i ≤ 10000) (hm : goodBits.testBit i = true) :
     (Nat.nth Nat.Prime (i-1) ^ 2 - 2).Prime := by
   have h := allGood i (by omega) (by omega)
@@ -707,164 +322,60 @@ private def splitCheck (n : ℕ) :=
   let j := primeAt m
   decide (0 < m ∧ m < n ∧ 0 < j ∧ j ≤ 10000) &&
     goodBits.testBit m && goodBits.testBit k && goodBits.testBit j
-set_option maxRecDepth 5000 in
-set_option maxHeartbeats 4000000 in
 private theorem Splits_2 : Span splitCheck 2 202 := of_interval 2 200 splitCheck (by decide +kernel)
-set_option maxRecDepth 5000 in
-set_option maxHeartbeats 4000000 in
 private theorem Splits_202 : Span splitCheck 202 402 := of_interval 202 200 splitCheck (by decide +kernel)
-set_option maxRecDepth 5000 in
-set_option maxHeartbeats 4000000 in
 private theorem Splits_402 : Span splitCheck 402 602 := of_interval 402 200 splitCheck (by decide +kernel)
-set_option maxRecDepth 5000 in
-set_option maxHeartbeats 4000000 in
 private theorem Splits_602 : Span splitCheck 602 802 := of_interval 602 200 splitCheck (by decide +kernel)
-set_option maxRecDepth 5000 in
-set_option maxHeartbeats 4000000 in
 private theorem Splits_802 : Span splitCheck 802 1002 := of_interval 802 200 splitCheck (by decide +kernel)
-set_option maxRecDepth 5000 in
-set_option maxHeartbeats 4000000 in
 private theorem Splits_1002 : Span splitCheck 1002 1202 := of_interval 1002 200 splitCheck (by decide +kernel)
-set_option maxRecDepth 5000 in
-set_option maxHeartbeats 4000000 in
 private theorem Splits_1202 : Span splitCheck 1202 1402 := of_interval 1202 200 splitCheck (by decide +kernel)
-set_option maxRecDepth 5000 in
-set_option maxHeartbeats 4000000 in
 private theorem Splits_1402 : Span splitCheck 1402 1602 := of_interval 1402 200 splitCheck (by decide +kernel)
-set_option maxRecDepth 5000 in
-set_option maxHeartbeats 4000000 in
 private theorem Splits_1602 : Span splitCheck 1602 1802 := of_interval 1602 200 splitCheck (by decide +kernel)
-set_option maxRecDepth 5000 in
-set_option maxHeartbeats 4000000 in
 private theorem Splits_1802 : Span splitCheck 1802 2002 := of_interval 1802 200 splitCheck (by decide +kernel)
-set_option maxRecDepth 5000 in
-set_option maxHeartbeats 4000000 in
 private theorem Splits_2002 : Span splitCheck 2002 2202 := of_interval 2002 200 splitCheck (by decide +kernel)
-set_option maxRecDepth 5000 in
-set_option maxHeartbeats 4000000 in
 private theorem Splits_2202 : Span splitCheck 2202 2402 := of_interval 2202 200 splitCheck (by decide +kernel)
-set_option maxRecDepth 5000 in
-set_option maxHeartbeats 4000000 in
 private theorem Splits_2402 : Span splitCheck 2402 2602 := of_interval 2402 200 splitCheck (by decide +kernel)
-set_option maxRecDepth 5000 in
-set_option maxHeartbeats 4000000 in
 private theorem Splits_2602 : Span splitCheck 2602 2802 := of_interval 2602 200 splitCheck (by decide +kernel)
-set_option maxRecDepth 5000 in
-set_option maxHeartbeats 4000000 in
 private theorem Splits_2802 : Span splitCheck 2802 3002 := of_interval 2802 200 splitCheck (by decide +kernel)
-set_option maxRecDepth 5000 in
-set_option maxHeartbeats 4000000 in
 private theorem Splits_3002 : Span splitCheck 3002 3202 := of_interval 3002 200 splitCheck (by decide +kernel)
-set_option maxRecDepth 5000 in
-set_option maxHeartbeats 4000000 in
 private theorem Splits_3202 : Span splitCheck 3202 3402 := of_interval 3202 200 splitCheck (by decide +kernel)
-set_option maxRecDepth 5000 in
-set_option maxHeartbeats 4000000 in
 private theorem Splits_3402 : Span splitCheck 3402 3602 := of_interval 3402 200 splitCheck (by decide +kernel)
-set_option maxRecDepth 5000 in
-set_option maxHeartbeats 4000000 in
 private theorem Splits_3602 : Span splitCheck 3602 3802 := of_interval 3602 200 splitCheck (by decide +kernel)
-set_option maxRecDepth 5000 in
-set_option maxHeartbeats 4000000 in
 private theorem Splits_3802 : Span splitCheck 3802 4002 := of_interval 3802 200 splitCheck (by decide +kernel)
-set_option maxRecDepth 5000 in
-set_option maxHeartbeats 4000000 in
 private theorem Splits_4002 : Span splitCheck 4002 4202 := of_interval 4002 200 splitCheck (by decide +kernel)
-set_option maxRecDepth 5000 in
-set_option maxHeartbeats 4000000 in
 private theorem Splits_4202 : Span splitCheck 4202 4402 := of_interval 4202 200 splitCheck (by decide +kernel)
-set_option maxRecDepth 5000 in
-set_option maxHeartbeats 4000000 in
 private theorem Splits_4402 : Span splitCheck 4402 4602 := of_interval 4402 200 splitCheck (by decide +kernel)
-set_option maxRecDepth 5000 in
-set_option maxHeartbeats 4000000 in
 private theorem Splits_4602 : Span splitCheck 4602 4802 := of_interval 4602 200 splitCheck (by decide +kernel)
-set_option maxRecDepth 5000 in
-set_option maxHeartbeats 4000000 in
 private theorem Splits_4802 : Span splitCheck 4802 5002 := of_interval 4802 200 splitCheck (by decide +kernel)
-set_option maxRecDepth 5000 in
-set_option maxHeartbeats 4000000 in
 private theorem Splits_5002 : Span splitCheck 5002 5202 := of_interval 5002 200 splitCheck (by decide +kernel)
-set_option maxRecDepth 5000 in
-set_option maxHeartbeats 4000000 in
 private theorem Splits_5202 : Span splitCheck 5202 5402 := of_interval 5202 200 splitCheck (by decide +kernel)
-set_option maxRecDepth 5000 in
-set_option maxHeartbeats 4000000 in
 private theorem Splits_5402 : Span splitCheck 5402 5602 := of_interval 5402 200 splitCheck (by decide +kernel)
-set_option maxRecDepth 5000 in
-set_option maxHeartbeats 4000000 in
 private theorem Splits_5602 : Span splitCheck 5602 5802 := of_interval 5602 200 splitCheck (by decide +kernel)
-set_option maxRecDepth 5000 in
-set_option maxHeartbeats 4000000 in
 private theorem Splits_5802 : Span splitCheck 5802 6002 := of_interval 5802 200 splitCheck (by decide +kernel)
-set_option maxRecDepth 5000 in
-set_option maxHeartbeats 4000000 in
 private theorem Splits_6002 : Span splitCheck 6002 6202 := of_interval 6002 200 splitCheck (by decide +kernel)
-set_option maxRecDepth 5000 in
-set_option maxHeartbeats 4000000 in
 private theorem Splits_6202 : Span splitCheck 6202 6402 := of_interval 6202 200 splitCheck (by decide +kernel)
-set_option maxRecDepth 5000 in
-set_option maxHeartbeats 4000000 in
 private theorem Splits_6402 : Span splitCheck 6402 6602 := of_interval 6402 200 splitCheck (by decide +kernel)
-set_option maxRecDepth 5000 in
-set_option maxHeartbeats 4000000 in
 private theorem Splits_6602 : Span splitCheck 6602 6802 := of_interval 6602 200 splitCheck (by decide +kernel)
-set_option maxRecDepth 5000 in
-set_option maxHeartbeats 4000000 in
 private theorem Splits_6802 : Span splitCheck 6802 7002 := of_interval 6802 200 splitCheck (by decide +kernel)
-set_option maxRecDepth 5000 in
-set_option maxHeartbeats 4000000 in
 private theorem Splits_7002 : Span splitCheck 7002 7202 := of_interval 7002 200 splitCheck (by decide +kernel)
-set_option maxRecDepth 5000 in
-set_option maxHeartbeats 4000000 in
 private theorem Splits_7202 : Span splitCheck 7202 7402 := of_interval 7202 200 splitCheck (by decide +kernel)
-set_option maxRecDepth 5000 in
-set_option maxHeartbeats 4000000 in
 private theorem Splits_7402 : Span splitCheck 7402 7602 := of_interval 7402 200 splitCheck (by decide +kernel)
-set_option maxRecDepth 5000 in
-set_option maxHeartbeats 4000000 in
 private theorem Splits_7602 : Span splitCheck 7602 7802 := of_interval 7602 200 splitCheck (by decide +kernel)
-set_option maxRecDepth 5000 in
-set_option maxHeartbeats 4000000 in
 private theorem Splits_7802 : Span splitCheck 7802 8002 := of_interval 7802 200 splitCheck (by decide +kernel)
-set_option maxRecDepth 5000 in
-set_option maxHeartbeats 4000000 in
 private theorem Splits_8002 : Span splitCheck 8002 8202 := of_interval 8002 200 splitCheck (by decide +kernel)
-set_option maxRecDepth 5000 in
-set_option maxHeartbeats 4000000 in
 private theorem Splits_8202 : Span splitCheck 8202 8402 := of_interval 8202 200 splitCheck (by decide +kernel)
-set_option maxRecDepth 5000 in
-set_option maxHeartbeats 4000000 in
 private theorem Splits_8402 : Span splitCheck 8402 8602 := of_interval 8402 200 splitCheck (by decide +kernel)
-set_option maxRecDepth 5000 in
-set_option maxHeartbeats 4000000 in
 private theorem Splits_8602 : Span splitCheck 8602 8802 := of_interval 8602 200 splitCheck (by decide +kernel)
-set_option maxRecDepth 5000 in
-set_option maxHeartbeats 4000000 in
 private theorem Splits_8802 : Span splitCheck 8802 9002 := of_interval 8802 200 splitCheck (by decide +kernel)
-set_option maxRecDepth 5000 in
-set_option maxHeartbeats 4000000 in
 private theorem Splits_9002 : Span splitCheck 9002 9202 := of_interval 9002 200 splitCheck (by decide +kernel)
-set_option maxRecDepth 5000 in
-set_option maxHeartbeats 4000000 in
 private theorem Splits_9202 : Span splitCheck 9202 9402 := of_interval 9202 200 splitCheck (by decide +kernel)
-set_option maxRecDepth 5000 in
-set_option maxHeartbeats 4000000 in
 private theorem Splits_9402 : Span splitCheck 9402 9602 := of_interval 9402 200 splitCheck (by decide +kernel)
-set_option maxRecDepth 5000 in
-set_option maxHeartbeats 4000000 in
 private theorem Splits_9602 : Span splitCheck 9602 9802 := of_interval 9602 200 splitCheck (by decide +kernel)
-set_option maxRecDepth 5000 in
-set_option maxHeartbeats 4000000 in
 private theorem Splits_9802 : Span splitCheck 9802 10001 := of_interval 9802 199 splitCheck (by decide +kernel)
-set_option maxRecDepth 5000 in
-set_option maxHeartbeats 4000000 in
 private theorem allSplits : Span splitCheck 2 10001 := (join (join (join (join (join Splits_2 (join Splits_202 Splits_402)) (join Splits_602 (join Splits_802 Splits_1002))) (join (join Splits_1202 (join Splits_1402 Splits_1602)) (join Splits_1802 (join Splits_2002 Splits_2202)))) (join (join (join Splits_2402 (join Splits_2602 Splits_2802)) (join Splits_3002 (join Splits_3202 Splits_3402))) (join (join Splits_3602 (join Splits_3802 Splits_4002)) (join (join Splits_4202 Splits_4402) (join Splits_4602 Splits_4802))))) (join (join (join (join Splits_5002 (join Splits_5202 Splits_5402)) (join Splits_5602 (join Splits_5802 Splits_6002))) (join (join Splits_6202 (join Splits_6402 Splits_6602)) (join Splits_6802 (join Splits_7002 Splits_7202)))) (join (join (join Splits_7402 (join Splits_7602 Splits_7802)) (join Splits_8002 (join Splits_8202 Splits_8402))) (join (join Splits_8602 (join Splits_8802 Splits_9002)) (join (join Splits_9202 Splits_9402) (join Splits_9602 Splits_9802))))))
 
 end OMA.PrimeSplits
 
-set_option maxRecDepth 5000 in
-set_option maxHeartbeats 4000000 in
 theorem OMA.solution : OMA.R_OeisA237413_conjecture_R1.H1 := by
   intro n hl hu
   let m := OMA.PrimeSplits.hint n

@@ -1,5 +1,4 @@
 import OMAStatements.S_oeis_a188820
-import Mathlib
 
 open OMA.S_oeis_a188820
 
@@ -55,6 +54,13 @@ theorem rec_all : ∀ k, ∀ u < 32, continuations (k + 6) u =
     intro v hv
     exact ih v (mem_allowed hv)
 
+-- Both the closed form and the generating function use this table.
+theorem initial (n : ℕ) (hn : n < 6) :
+    continuations n 31 = ([1, 32, 169, 432, 841, 1360] : List ℤ).getD n 0 := by
+  rw [comp_eq n 31 (by decide)]
+  interval_cases n <;> decide +kernel
+
+
 def g (n : ℕ) : ℤ := 64 * (n : ℤ) ^ 2 - 48 * n + (if n % 2 = 0 then 9 else 0)
 
 theorem cf : ∀ n, 2 ≤ n → continuations n 31 = g n := by
@@ -63,51 +69,38 @@ theorem cf : ∀ n, 2 ≤ n → continuations n 31 = g n := by
   | _ n ih =>
     intro hn
     rcases Nat.lt_or_ge n 6 with h6 | h6
-    · rw [comp_eq n 31 (by norm_num)]
-      interval_cases n <;> decide +kernel
+    · rw [initial n h6]
+      interval_cases n <;> decide
     · obtain ⟨k, rfl⟩ : ∃ k, n = k + 6 := ⟨n - 6, by omega⟩
       rw [rec_all k 31 (by norm_num), ih (k + 5) (by omega) (by omega),
         ih (k + 3) (by omega) (by omega), ih (k + 2) (by omega) (by omega)]
       unfold g
-      rcases Nat.even_or_odd k with ⟨j, rfl⟩ | ⟨j, rfl⟩
-      · rw [show (j + j + 6) % 2 = 0 by omega, show (j + j + 5) % 2 = 1 by omega,
-          show (j + j + 3) % 2 = 1 by omega, show (j + j + 2) % 2 = 0 by omega]
-        push_cast; simp; ring
-      · rw [show (2 * j + 1 + 6) % 2 = 1 by omega, show (2 * j + 1 + 5) % 2 = 0 by omega,
-          show (2 * j + 1 + 3) % 2 = 0 by omega, show (2 * j + 1 + 2) % 2 = 1 by omega]
-        push_cast; simp; ring
+      split_ifs <;> push_cast <;> first | omega | ring
+
+theorem arrays_eq (n : ℕ) (hn : 2 ≤ n) : arrays n = g n := by
+  rw [arrays, if_neg (by omega), cf n hn]
 
 end OMA.P_oeis_a188820
 
 open OMA.P_oeis_a188820 in
-set_option maxHeartbeats 400000000 in
 theorem OMA.solution : type_of% @OMA.S_oeis_a188820.main := by
   refine ⟨?_, ?_, ?_⟩
-  · intro n hn he
-    rcases Nat.lt_or_ge n 2 with h2 | h2
-    · obtain ⟨j, rfl⟩ := he; omega
-    · have := cf n h2
-      unfold g at this
-      rw [if_pos (Nat.even_iff.mp he)] at this
-      unfold arrays
-      rw [if_neg (by omega), this]; ring
-  · intro n hn ho
-    have := cf n (by omega)
-    unfold g at this
-    rw [if_neg (by rw [Nat.odd_iff] at ho; omega)] at this
-    unfold arrays
-    rw [if_neg (by omega), this]; ring
+  · intro n hn even
+    have parity := Nat.even_iff.mp even
+    rw [arrays_eq n (by omega)]
+    simp [g, parity]
+    ring
+  · intro n hn odd
+    have parity := Nat.odd_iff.mp odd
+    rw [arrays_eq n (by omega)]
+    simp [g, parity]
+    ring
   · intro n
     rcases Nat.lt_or_ge n 6 with h6 | h6
-    · unfold arrays delayed numerator
-      interval_cases n <;> simp only [comp_eq _ 31 (by norm_num)] <;> decide +kernel
+    · interval_cases n <;> simp (disch := omega) [arrays, delayed, numerator, initial, List.getD]
+      all_goals decide
     · obtain ⟨k, rfl⟩ : ∃ k, n = k + 6 := ⟨n - 6, by omega⟩
-      have hr := rec_all k 31 (by norm_num)
-      unfold delayed numerator
-      simp only [arrays, show 1 ≤ k + 6 by omega, show 3 ≤ k + 6 by omega, show 4 ≤ k + 6 by omega,
-        if_true, show k + 6 - 1 = k + 5 by omega, show k + 6 - 3 = k + 3 by omega,
-        show k + 6 - 4 = k + 2 by omega, show k + 6 ≠ 0 by omega, show k + 5 ≠ 0 by omega,
-        show k + 3 ≠ 0 by omega, show k + 2 ≠ 0 by omega, if_false,
-        show k + 6 ≠ 1 by omega, show k + 6 ≠ 2 by omega, show k + 6 ≠ 3 by omega,
-        show k + 6 ≠ 4 by omega, show k + 6 ≠ 5 by omega]
-      linarith
+      simp (disch := omega) [arrays, delayed, numerator,
+        show k + 6 - 1 = k + 5 by omega, show k + 6 - 3 = k + 3 by omega,
+        show k + 6 - 4 = k + 2 by omega]
+      linarith [rec_all k 31 (by decide)]

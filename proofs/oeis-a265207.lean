@@ -16,31 +16,6 @@ namespace SquareRings
 open Finset OMA.S_oeis_a265207
 
 /- The local side conditions justify attachment only to exposed new edges. -/
-/-- An old core cell has all its side neighbors in the expanded region.
-Consequently any edge exposed after expansion belongs to a newly attached square. -/
-private theorem core_neighbors (r : Region) {i j : ℤ} (hi : r i j) :
-    expand r (i-1) j ∧ expand r (i+1) j ∧
-    expand r i (j-1) ∧ expand r i (j+1) := by
-  refine ⟨Or.inr (Or.inr (Or.inl ?_)),Or.inr (Or.inl ?_),
-    Or.inr (Or.inr (Or.inr (Or.inr ?_))),Or.inr (Or.inr (Or.inr (Or.inl ?_)))⟩ <;>
-    simpa using hi
-
-/-- If both old diamonds occupy halves of a new cell, all its side neighbors
-meet an old diamond too. A free exterior side therefore borders a cell filled
-by adding a triangle. -/
-private theorem both_halves (r : Region) (i j p q u v : ℤ)
-    (hp : r p q) (hu : r u v) (hd : p ≠ u ∨ q ≠ v)
-    (hp₁ : i=p+q ∨ i=p+q+1) (hp₂ : j=p-q ∨ j=p-q-1)
-    (hu₁ : i=u+v ∨ i=u+v+1) (hu₂ : j=u-v ∨ j=u-v-1)
-    (a b : ℤ) (hn : (a=i-1 ∧ b=j) ∨ (a=i+1 ∧ b=j) ∨
-                    (a=i ∧ b=j-1) ∨ (a=i ∧ b=j+1)) : cover r a b := by
-  have H : ((a=p+q ∨ a=p+q+1) ∧ (b=p-q ∨ b=p-q-1)) ∨
-      ((a=u+v ∨ a=u+v+1) ∧ (b=u-v ∨ b=u-v-1)) := by omega
-  rcases H with h|h
-  · exact ⟨p,q,hp,h⟩
-  · exact ⟨u,v,hu,h⟩
-
-
 /- Rotation and side-neighbor expansion preserve octagonal regions. -/
 private def oct (m h i j : ℤ) : Prop :=
   -m-1 ≤ i ∧ i ≤ m ∧ -m-1 ≤ j ∧ j ≤ m ∧

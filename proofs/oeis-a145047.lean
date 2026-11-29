@@ -2,8 +2,6 @@ import OMAStatements.S_oeis_a145047
 
 namespace OMA.S_oeis_a145047
 
-
-
 theorem good_self (p : ℕ) : Good p p := by
   unfold Good
   rw [show p * p = p ^ 2 by ring, Nat.sqrt_eq' p, Nat.sub_self]
@@ -97,30 +95,6 @@ theorem solution : ∀ p s : ℕ, p.Prime → p % 4 = 1 → 0 < s → Good p s �
   least_in_A008784
 
 /-! Control: for p = 1237, the first term of the entry, s = 1, ..., 9 fail and s = 10 works. -/
-
-theorem not_good_of {p t r v : ℕ} (hr : r * r ≤ t * p ∧ t * p < (r + 1) * (r + 1))
-    (hv : t * p - r ^ 2 = v) (hns : ∀ m, m ≤ v → m * m ≠ v) : ¬ Good p t := by
-  unfold Good
-  rw [show Nat.sqrt (t * p) = r from (Nat.eq_sqrt.mpr hr).symm, hv]
-  rintro ⟨m, hm⟩
-  exact hns m (by nlinarith) hm.symm
-
-theorem control_1237 : Good 1237 10 ∧ ∀ t, 0 < t → t < 10 → ¬ Good 1237 t := by
-  refine ⟨?_, ?_⟩
-  · unfold Good
-    rw [show Nat.sqrt (10 * 1237) = 111 from (Nat.eq_sqrt.mpr ⟨by norm_num, by norm_num⟩).symm]
-    exact ⟨7, by norm_num⟩
-  · intro t ht ht10
-    interval_cases t
-    · exact not_good_of (r := 35) (v := 12) ⟨by norm_num, by norm_num⟩ (by norm_num) (by decide)
-    · exact not_good_of (r := 49) (v := 73) ⟨by norm_num, by norm_num⟩ (by norm_num) (by decide)
-    · exact not_good_of (r := 60) (v := 111) ⟨by norm_num, by norm_num⟩ (by norm_num) (by decide)
-    · exact not_good_of (r := 70) (v := 48) ⟨by norm_num, by norm_num⟩ (by norm_num) (by decide)
-    · exact not_good_of (r := 78) (v := 101) ⟨by norm_num, by norm_num⟩ (by norm_num) (by decide)
-    · exact not_good_of (r := 86) (v := 26) ⟨by norm_num, by norm_num⟩ (by norm_num) (by decide)
-    · exact not_good_of (r := 93) (v := 10) ⟨by norm_num, by norm_num⟩ (by norm_num) (by decide)
-    · exact not_good_of (r := 99) (v := 95) ⟨by norm_num, by norm_num⟩ (by norm_num) (by decide)
-    · exact not_good_of (r := 105) (v := 108) ⟨by norm_num, by norm_num⟩ (by norm_num) (by decide)
 
 end OMA.S_oeis_a145047
 

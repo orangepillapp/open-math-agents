@@ -12,36 +12,10 @@ private def P : SimpleGraph (Fin 13) where
   symm := ⟨by decide +kernel⟩
   loopless := ⟨by decide +kernel⟩
 
-private def find (a : Fin 13 → Fin 13 → Bool) : ℕ → List (Fin 13) → Bool
-  | 0, _ => true
-  | n + 1, L => L.any fun u => find a n (L.filter fun v => decide (u < v) && a u v)
-
-private lemma find_ok (G : SimpleGraph (Fin 13)) (a : Fin 13 → Fin 13 → Bool)
-    (ha : ∀ ⦃u v⦄, G.Adj u v → a u v = true) {n : ℕ} {s : Finset (Fin 13)} {L : List (Fin 13)}
-    (hs : G.IsNClique n s) (hL : ∀ x ∈ s, x ∈ L) : find a n L = true := by
-  induction n generalizing s L with
-  | zero => rfl
-  | succ n ih =>
-    have hne : s.Nonempty := card_pos.mp (hs.card_eq ▸ Nat.succ_pos _)
-    let u := s.min' hne
-    have hu := s.min'_mem hne
-    refine List.any_eq_true.mpr ⟨u, hL u hu, ih (by simpa using hs.erase_of_mem hu) fun x hx => ?_⟩
-    obtain ⟨hne', hxs⟩ := mem_erase.mp hx
-    exact List.mem_filter.mpr ⟨hL x hxs, by
-      simp [u, lt_of_le_of_ne (s.min'_le x hxs) hne'.symm, ha (hs.isClique hu hxs hne'.symm)]⟩
-
-private def na (u v : Fin 13) : Bool := decide (u ≠ v) && !adj u v
+instance : DecidableRel P.Adj := fun _ _ => inferInstanceAs (Decidable (adj _ _ = true))
 
 private lemma lower : ¬ IsGraphRamsey 13 3 5 := fun h => h P
-  ⟨fun _ hs => by
-    have t : find adj 3 (List.finRange 13) = false := by decide +kernel
-    have := find_ok P adj (fun _ _ h => h) hs (fun _ _ => List.mem_finRange _)
-    simp_all,
-   fun _ hs => by
-    have t : find na 5 (List.finRange 13) = false := by decide +kernel
-    have := find_ok Pᶜ na (fun _ _ ⟨h1, h2⟩ => by simp [na, h1, Bool.eq_false_iff.mpr h2]) hs
-      (fun _ _ => List.mem_finRange _)
-    simp_all⟩
+  ⟨cliqueFinset_eq_empty_iff.mp (by decide +kernel), cliqueFinset_eq_empty_iff.mp (by decide +kernel)⟩
 
 private lemma dlt {n k : ℕ} (G : SimpleGraph (Fin n)) [DecidableRel G.Adj]
     (hG : G.CliqueFree 3) (hc : Gᶜ.CliqueFree k) (v : Fin n) : G.degree v < k := by

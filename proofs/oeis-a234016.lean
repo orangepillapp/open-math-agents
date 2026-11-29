@@ -5,6 +5,14 @@ namespace OMA.A234016Proof
 
 open OMA.S_oeis_a234016
 
+private lemma p1 (k : ℕ) : 1 ≤ 2 ^ (k + 1) := Nat.one_le_pow _ 2 (by norm_num)
+private lemma p2 (k : ℕ) : 2 ^ (k + 2) = 2 * 2 ^ (k + 1) := by ring
+private lemma p0 (k : ℕ) : 2 ^ (k + 1) = 2 * 2 ^ k := by ring
+private lemma pge (j : ℕ) : 2 ≤ 2 ^ (j + 1) := by
+  have := Nat.one_le_pow j 2 (by norm_num)
+  have := p0 j
+  omega
+
 private lemma morphWord_succ_eq (k : ℕ) :
     morphWord (k + 1) = morphWord k ++ morphWord k ++ [1] := by
   induction k with
@@ -22,8 +30,8 @@ private lemma morphWord_length (k : ℕ) : (morphWord k).length = 2 ^ (k + 1) - 
   | zero => rfl
   | succ k ih =>
     rw [morphWord_succ_eq, List.length_append, List.length_append, List.length_singleton, ih]
-    have h1 : 1 ≤ 2 ^ (k + 1) := Nat.one_le_pow _ 2 (by norm_num)
-    have h2 : 2 ^ (k + 2) = 2 * 2 ^ (k + 1) := by ring
+    have h1 := p1 k
+    have h2 := p2 k
     omega
 
 private lemma morphWord_prefix_succ (k : ℕ) : morphWord k <+: morphWord (k + 1) := by
@@ -90,13 +98,13 @@ private lemma a005187_pow_two (k : ℕ) : a005187 (2 ^ k) = 2 ^ (k + 1) - 1 := b
   induction k with
   | zero => simpa using a005187_one
   | succ k ih =>
-    have hpos : 1 ≤ 2 ^ (k + 1) := Nat.one_le_pow _ 2 (by norm_num)
+    have hpos := p1 k
     have hdiv : 2 ^ (k + 1) / 2 = 2 ^ k := by
       rw [pow_succ', Nat.mul_div_cancel_left _ (by norm_num : 0 < 2)]
     rw [show 2 ^ (k + 1) = (2 ^ (k + 1) - 1) + 1 by omega, a005187_succ,
       Nat.sub_add_cancel hpos, hdiv, ih]
-    have h1 : 1 ≤ 2 ^ (k + 1) := Nat.one_le_pow _ 2 (by norm_num)
-    have h2 : 2 ^ (k + 2) = 2 * 2 ^ (k + 1) := by ring
+    have h1 := p1 k
+    have h2 := p2 k
     omega
 
 private lemma a005187_pow_two_add (k : ℕ) :
@@ -109,17 +117,17 @@ private lemma a005187_pow_two_add (k : ℕ) :
     simp [a005187_one, a005187_zero]
   | succ k ih =>
     intro r hr
-    have hpos : 1 ≤ 2 ^ (k + 1) := Nat.one_le_pow _ 2 (by norm_num)
+    have hpos := p1 k
     have hdiv : (2 ^ (k + 1) + r) / 2 = 2 ^ k + r / 2 := by
       rw [show 2 ^ (k + 1) + r = 2 * 2 ^ k + r by ring, Nat.mul_add_div (by norm_num : 0 < 2)]
     have hsub : 2 ^ (k + 1) + r = (2 ^ (k + 1) + r - 1) + 1 := by omega
     rw [hsub, a005187_succ, Nat.sub_add_cancel (by omega : 1 ≤ 2 ^ (k + 1) + r), hdiv]
     have hr2 : r / 2 < 2 ^ k := by
-      have : 2 ^ (k + 1) = 2 * 2 ^ k := by ring
+      have := p0 k
       omega
     rw [ih (r / 2) hr2]
-    have h2 : 2 ^ (k + 2) = 2 * 2 ^ (k + 1) := by ring
-    have h1 : 1 ≤ 2 ^ (k + 1) := Nat.one_le_pow _ 2 (by norm_num)
+    have h2 := p2 k
+    have h1 := p1 k
     cases r with
     | zero => simp [a005187]; omega
     | succ r' =>
@@ -136,17 +144,17 @@ private lemma a005187_lt_of_lt_pow_two (k m : ℕ) (hm : m < 2 ^ k) :
     cases m with
     | zero =>
       rw [a005187_zero]
-      have h1 : 1 ≤ 2 ^ (k + 1) := Nat.one_le_pow (k + 1) 2 (by norm_num)
-      have h2 : 2 ^ (k + 2) = 2 * 2 ^ (k + 1) := by ring
+      have h1 := p1 k
+      have h2 := p2 k
       omega
     | succ m' =>
       rw [a005187_succ]
       have hm2 : (m' + 1) / 2 < 2 ^ k := by
-        have : 2 ^ (k + 1) = 2 * 2 ^ k := by ring
+        have := p0 k
         omega
       have hih := ih ((m' + 1) / 2) hm2
-      have h2 : 2 ^ (k + 2) = 2 * 2 ^ (k + 1) := by ring
-      have h1 : 1 ≤ 2 ^ (k + 1) := Nat.one_le_pow _ 2 (by norm_num)
+      have h2 := p2 k
+      have h1 := p1 k
       omega
 
 private lemma a005187_lt_sub_two {k m : ℕ} (hk : 1 ≤ k) (hm : m < 2 ^ k) :
@@ -154,24 +162,18 @@ private lemma a005187_lt_sub_two {k m : ℕ} (hk : 1 ≤ k) (hm : m < 2 ^ k) :
   obtain ⟨j, rfl⟩ : ∃ j, k = j + 1 := ⟨k - 1, by omega⟩
   by_cases hlt : m < 2 ^ j
   · have h1 := a005187_lt_of_lt_pow_two j m hlt
-    have h2 : 2 ^ (j + 2) = 2 * 2 ^ (j + 1) := by ring
-    have h3 : 2 ≤ 2 ^ (j + 1) := by
-      have := Nat.one_le_pow j 2 (by norm_num)
-      have : 2 ^ (j + 1) = 2 * 2 ^ j := by ring
-      omega
+    have h2 := p2 j
+    have h3 := pge j
     omega
   · set r := m - 2 ^ j
     have hr : r < 2 ^ j := by
-      have : 2 ^ (j + 1) = 2 * 2 ^ j := by ring
+      have := p0 j
       omega
     have hm_eq : m = 2 ^ j + r := by omega
     rw [hm_eq, a005187_pow_two_add j r hr]
     have h1 := a005187_lt_of_lt_pow_two j r hr
-    have h2 : 2 ^ (j + 2) = 2 * 2 ^ (j + 1) := by ring
-    have h3 : 2 ≤ 2 ^ (j + 1) := by
-      have := Nat.one_le_pow j 2 (by norm_num)
-      have : 2 ^ (j + 1) = 2 * 2 ^ j := by ring
-      omega
+    have h2 := p2 j
+    have h3 := pge j
     omega
 
 private lemma morphWord_eq_char (k : ℕ) :
@@ -187,8 +189,8 @@ private lemma morphWord_eq_char (k : ℕ) :
   | succ k ih =>
     intro i hi
     have hlen : (morphWord k).length = 2 ^ (k + 1) - 1 := morphWord_length k
-    have h2 : 2 ^ (k + 2) = 2 * 2 ^ (k + 1) := by ring
-    have h1 : 1 ≤ 2 ^ (k + 1) := Nat.one_le_pow _ 2 (by norm_num)
+    have h2 := p2 k
+    have h1 := p1 k
     rw [morphWord_succ_eq]
     by_cases hlt1 : i < 2 ^ (k + 1) - 1
     · rw [List.append_assoc, List.getD_eq_getElem?_getD,
@@ -226,7 +228,7 @@ private lemma morphWord_eq_char (k : ℕ) :
               omega
             refine ⟨m - 2 ^ k, ?_⟩
             have hsub : m - 2 ^ k < 2 ^ k := by
-              have : 2 ^ (k + 1) = 2 * 2 ^ k := by ring
+              have := p0 k
               omega
             have hadd := a005187_pow_two_add k (m - 2 ^ k) hsub
             rw [Nat.add_sub_of_le hm_ge, hm] at hadd

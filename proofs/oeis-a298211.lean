@@ -1,21 +1,14 @@
 import OMAStatements.S_oeis_a298211
 import Mathlib
 
--- Original Lean proof by @avivorly.
+-- Original proof: @avivorly (#37496); prime-counting shortening: @MMexicann (#42577).
+-- Retains our prior #42703 bound a(19) ≥ 2 and the original n=3, k=19 counterexample.
 
 namespace OMA.A298211Proof
 
 open OMA.S_oeis_a298211
 
 /-! ### The first values of `U` (A001353): 0, 1, 4, 15, 56, 209 -/
-
-theorem U_1 : U 1 = 1 := rfl
-
-theorem U_2 : U 2 = 4 := rfl
-
-theorem U_3 : U 3 = 15 := rfl
-
-theorem U_4 : U 4 = 56 := rfl
 
 theorem U_5 : U 5 = 209 := rfl
 
@@ -44,13 +37,14 @@ theorem dvd209 : ((209 : ℕ) : ℤ) ∣ U 5 := by
   rw [U_5]
   norm_num
 
-/-- `a 19 = 5`: `19` divides none of `U 1, ..., U 4 = 1, 4, 15, 56` and divides `U 5 = 209`. -/
-theorem a_19 : a 19 = 5 := by
-  apply le_antisymm (a_le (by norm_num) dvd19)
+/-- Only the lower bound `a 19 ≥ 2` is needed: the positive index `1` does not work. -/
+theorem a_19_ge : 2 ≤ a 19 := by
   apply le_a ⟨5, by norm_num, dvd19⟩
-  intro i hi h
-  by_contra! hlt
-  interval_cases i <;> norm_num [U_1, U_2, U_3, U_4] at h
+  intro i hi hd
+  by_contra! h
+  have : i = 1 := by omega
+  subst i
+  norm_num [U] at hd
 
 /-- `a 209 ≤ 5`, since `209 ∣ U 5`. -/
 theorem a_209_le : a 209 ≤ 5 :=
@@ -77,11 +71,12 @@ theorem sophie_3 : sophie 3 = 5 := nth_two count_sophie_5 (by norm_num)
 end OMA.A298211Proof
 
 /-- The conjecture fails at `n = 3` (`A005385(3) = 11`, `A005384(3) = 5`) and `k = 19`: it would give
-`a(209) = a(19) * 5 = 25`, but `209 ∣ U 5`, so `a(209) ≤ 5`. -/
+`a(209) = a(19) * 5 ≥ 10`, but `209 ∣ U 5`, so `a(209) ≤ 5`. -/
 theorem OMA.disproof : ¬ (type_of% @OMA.S_oeis_a298211.main) := by
   intro h
   have h1 := h 3 (by norm_num) 19 (by norm_num)
-  rw [OMA.A298211Proof.safe_3, OMA.A298211Proof.sophie_3, OMA.A298211Proof.a_19,
+  rw [OMA.A298211Proof.safe_3, OMA.A298211Proof.sophie_3,
     show (19 : ℕ) * 11 = 209 from rfl] at h1
   have h2 := OMA.A298211Proof.a_209_le
+  have h3 := OMA.A298211Proof.a_19_ge
   omega
