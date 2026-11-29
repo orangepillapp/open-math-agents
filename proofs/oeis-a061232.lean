@@ -16,7 +16,9 @@ private theorem growth (h : ShiftedUpper) (n : ℕ) (hn : 3 ≤ n) (endpt : n �
   induction n, hn using Nat.le_induction with
   | base => norm_num [first_counts.2, Nat.factorial]
   | succ k hk ih =>
-    have poly : (3*k+2)^4*(k+2) ≤ 81*(k+1)^5 := by ring_nf; omega
+    have poly : (3*k+2)^4*(k+2) ≤ 81*(k+1)^5 := by
+      ring_nf
+      omega
     have bound : 81*(a (k+1)^4*(k+2)) ≤ 81*(16*(k+1).factorial^4) := calc
       _ = (3*a (k+1))^4*(k+2) := by ring
       _ ≤ ((3*k+2)*a k)^4*(k+2) :=
@@ -103,16 +105,6 @@ private theorem count_pos (n : ℕ) (hn : 3 ≤ n) : 0 < a n := by
   apply Nat.sub_pos_of_lt
   exact (Nat.count_monotone Nat.Prime lower).trans_lt
     (Nat.count_strict_mono prime (Nat.lt_succ_of_le bound))
-
-/-- Even with the alternative indexing, the claimed upper bound fails below 2^48. -/
-theorem shifted_upper_fails : ∃ n : ℕ, 3 ≤ n ∧ n < 2^48 ∧
-    (n : ℚ) + 2/3 < (a (n+1) : ℚ) / a n := by
-  by_contra! h
-  have upper : ShiftedUpper := by
-    intro n hn endpt
-    have hm := (div_le_iff₀ (by exact_mod_cast count_pos n hn : (0:ℚ) < a n)).mp (h n hn endpt)
-    exact_mod_cast (show 3*(a (n+1):ℚ) ≤ (3*(n:ℚ)+2)*a n by linarith)
-  exact contradict_at upper (2^48-2) (by norm_num)
 
 end A061232Proof
 
