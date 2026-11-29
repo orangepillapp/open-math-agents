@@ -2,82 +2,82 @@ import FormalConjectures.Wikipedia.PetersenColoringConjecture
 
 open SimpleGraph Finset PetersenColoringConjecture
 
-private def lbl : Sym2 PetersenVertex → Fin 5 :=
+def L : Sym2 PetersenVertex → Fin 5 :=
   Sym2.lift ⟨fun x y => ((List.finRange 5).find? (fun i => decide (i ∉ x.1 ∧ i ∉ y.1))).getD 0,
     fun _ _ => by simp only [and_comm]⟩
 
-private def edg (x : PetersenVertex) (i : Fin 5) : Sym2 PetersenVertex :=
+def E (x : PetersenVertex) (i : Fin 5) : Sym2 PetersenVertex :=
   let s := (insert i x.1)ᶜ; s(x, if h : s.card = 2 then ⟨s, h⟩ else x)
 
-private lemma hdec : ∀ x : PetersenVertex, ∀ e ∈ petersenGraph.incidenceFinset x, edg x (lbl e) = e := by
+lemma a1 : ∀ x : PetersenVertex, ∀ e ∈ petersenGraph.incidenceFinset x, E x (L e) = e := by
   decide +kernel
 
-private lemma henc : ∀ x : PetersenVertex, ∀ i ∈ x.1ᶜ, lbl (edg x i) = i := by decide +kernel
+lemma a2 : ∀ x : PetersenVertex, ∀ i ∈ x.1ᶜ, L (E x i) = i := by decide +kernel
 
-private lemma hlbl : ∀ x : PetersenVertex, (petersenGraph.incidenceFinset x).image lbl = x.1ᶜ := by
+lemma a3 : ∀ x : PetersenVertex, (petersenGraph.incidenceFinset x).image L = x.1ᶜ := by
   decide +kernel
 
-private lemma himg : ∀ x : PetersenVertex, x.1ᶜ.image (edg x) = petersenGraph.incidenceFinset x := by
+lemma a4 : ∀ x : PetersenVertex, x.1ᶜ.image (E x) = petersenGraph.incidenceFinset x := by
   decide +kernel
 
-private lemma hsz : ∀ x y : PetersenVertex, ∀ e ∈ petersenGraph.incidenceFinset x,
+lemma a5 : ∀ x y : PetersenVertex, ∀ e ∈ petersenGraph.incidenceFinset x,
     e ∈ petersenGraph.incidenceFinset y → (x.1ᶜ ∪ y.1ᶜ).card = 3 ∨ (x.1ᶜ ∪ y.1ᶜ).card = 5 := by
   decide +kernel
 
-private lemma hagr : ∀ x y : PetersenVertex, ∀ i ∈ x.1ᶜ, i ∈ y.1ᶜ →
-    ((x.1ᶜ ∪ y.1ᶜ).card = 3 ∨ (x.1ᶜ ∪ y.1ᶜ).card = 5) → edg x i = edg y i := by
+lemma a6 : ∀ x y : PetersenVertex, ∀ i ∈ x.1ᶜ, i ∈ y.1ᶜ →
+    ((x.1ᶜ ∪ y.1ᶜ).card = 3 ∨ (x.1ᶜ ∪ y.1ᶜ).card = 5) → E x i = E y i := by
   decide +kernel
 
 theorem OMA.solution :
     type_of% @PetersenColoringConjecture.petersen_coloring_conjecture.variants.normal_five_edge_coloring := by
-  intro V _ _ G _ hcub
+  intro V _ _ G _ U
   classical
-  have hinc (u : V) (e : Sym2 V) : e ∈ G.incidenceFinset u ↔ e ∈ G.edgeFinset ∧ u ∈ e := by
+  have I (u : V) (e : Sym2 V) : e ∈ G.incidenceFinset u ↔ e ∈ G.edgeFinset ∧ u ∈ e := by
     rw [incidenceFinset_eq_filter]; exact mem_filter
-  have hboth (u v : V) : (G.edgeFinset.filter fun f => ∃ w, w ∈ s(u, v) ∧ w ∈ f) =
+  have J (u v : V) : (G.edgeFinset.filter fun f => ∃ w, w ∈ s(u, v) ∧ w ∈ f) =
       G.incidenceFinset u ∪ G.incidenceFinset v := by
-    ext f; simp only [mem_filter, Sym2.mem_iff, mem_union, hinc]; grind
+    ext f; simp only [mem_filter, Sym2.mem_iff, mem_union, I]; grind
   constructor
-  · rintro ⟨φ, hφ⟩
-    choose w hw using hφ
-    have hloc (v : V) : (G.incidenceFinset v).image (lbl ∘ φ) = (w v).1ᶜ := by
-      rw [← image_image, (hw v).1, hlbl]
-    have hmap (v : V) (e : Sym2 V) (he : e ∈ G.incidenceFinset v) :=
-      (hw v).1 ▸ mem_image_of_mem φ he
-    refine ⟨lbl ∘ φ, ?_, ?_⟩
+  · rintro ⟨φ, T⟩
+    choose w W using T
+    have K (v : V) : (G.incidenceFinset v).image (L ∘ φ) = (w v).1ᶜ := by
+      rw [← image_image, (W v).1, a3]
+    have M (v : V) (e : Sym2 V) (he : e ∈ G.incidenceFinset v) :=
+      (W v).1 ▸ mem_image_of_mem φ he
+    refine ⟨L ∘ φ, ?_, ?_⟩
     · rintro e he f hf hne ⟨v, hve, hvf⟩ hef
-      have he' := (hinc v e).2 ⟨he, hve⟩; have hf' := (hinc v f).2 ⟨hf, hvf⟩
-      exact hne ((hw v).2 he' hf' ((hdec _ _ (hmap v e he')).symm.trans
-        ((congrArg (edg (w v)) hef).trans (hdec _ _ (hmap v f hf')))))
+      have he' := (I v e).2 ⟨he, hve⟩; have hf' := (I v f).2 ⟨hf, hvf⟩
+      exact hne ((W v).2 he' hf' ((a1 _ _ (M v e he')).symm.trans
+        ((congrArg (E (w v)) hef).trans (a1 _ _ (M v f hf')))))
     · intro e; induction e using Sym2.inductionOn with
       | _ u v =>
-        intro he; rw [hboth, image_union, hloc, hloc]
-        exact hsz _ _ _ (hmap u _ ((hinc ..).2 ⟨he, Sym2.mem_mk_left ..⟩))
-          (hmap v _ ((hinc ..).2 ⟨he, Sym2.mem_mk_right ..⟩))
-  · rintro ⟨c, hprop, hnorm⟩
-    have hinj (v : V) : Set.InjOn c (G.incidenceFinset v : Set (Sym2 V)) :=
+        intro he; rw [J, image_union, K, K]
+        exact a5 _ _ _ (M u _ ((I ..).2 ⟨he, Sym2.mem_mk_left ..⟩))
+          (M v _ ((I ..).2 ⟨he, Sym2.mem_mk_right ..⟩))
+  · rintro ⟨c, S, R⟩
+    have P (v : V) : Set.InjOn c (G.incidenceFinset v : Set (Sym2 V)) :=
       fun e he f hf h => by_contra fun hne =>
-        hprop e ((hinc v e).1 he).1 f ((hinc v f).1 hf).1 hne
-          ⟨v, ((hinc v e).1 he).2, ((hinc v f).1 hf).2⟩ h
+        S e ((I v e).1 he).1 f ((I v f).1 hf).1 hne
+          ⟨v, ((I v e).1 he).2, ((I v f).1 hf).2⟩ h
     let A (v : V) := (G.incidenceFinset v).image c
-    have hcard (v : V) : (A v).card = 3 := by
-      rw [card_image_of_injOn (hinj v), card_incidenceFinset_eq_degree, hcub]
-    let w (v : V) : PetersenVertex := ⟨(A v)ᶜ, by simp [card_compl, hcard]⟩
-    have hw (v : V) : (w v).1ᶜ = A v := compl_compl _
-    let φ (e : Sym2 V) := edg (w e.out.1) (c e)
-    have hφ (v : V) (e : Sym2 V) (he : e ∈ G.incidenceFinset v) : φ e = edg (w v) (c e) := by
+    have Q (v : V) : (A v).card = 3 := by
+      rw [card_image_of_injOn (P v), card_incidenceFinset_eq_degree, U]
+    let w (v : V) : PetersenVertex := ⟨(A v)ᶜ, by simp [card_compl, Q]⟩
+    have W (v : V) : (w v).1ᶜ = A v := compl_compl _
+    let φ (e : Sym2 V) := E (w e.out.1) (c e)
+    have T (v : V) (e : Sym2 V) (he : e ∈ G.incidenceFinset v) : φ e = E (w v) (c e) := by
       let u := e.out.1; have hu : u ∈ e := Sym2.out_fst_mem e
-      obtain ⟨heG, hv⟩ := (hinc v e).1 he
+      obtain ⟨heG, hv⟩ := (I v e).1 he
       by_cases huv : u = v
       · simp [φ, u, huv]
-      refine hagr _ _ _ (hw u ▸ mem_image_of_mem c ((hinc u e).2 ⟨heG, hu⟩))
-        (hw v ▸ mem_image_of_mem c he) ?_
-      rw [hw, hw]; have H := hnorm e heG
-      rwa [(Sym2.mem_and_mem_iff huv).1 ⟨hu, hv⟩, hboth, image_union] at H
-    refine ⟨φ, fun v => ⟨w v, ?_, fun e he f hf h => hinj v he hf ?_⟩⟩
-    · calc _ = (G.incidenceFinset v).image (edg (w v) ∘ c) := image_congr (hφ v)
-        _ = (A v).image (edg (w v)) := (image_image ..).symm
-        _ = _ := hw v ▸ himg (w v)
-    · rw [hφ v e he, hφ v f hf] at h
-      exact (henc _ _ (hw v ▸ mem_image_of_mem c he)).symm.trans
-        ((congrArg lbl h).trans (henc _ _ (hw v ▸ mem_image_of_mem c hf)))
+      refine a6 _ _ _ (W u ▸ mem_image_of_mem c ((I u e).2 ⟨heG, hu⟩))
+        (W v ▸ mem_image_of_mem c he) ?_
+      rw [W, W]; have H := R e heG
+      rwa [(Sym2.mem_and_mem_iff huv).1 ⟨hu, hv⟩, J, image_union] at H
+    refine ⟨φ, fun v => ⟨w v, ?_, fun e he f hf h => P v he hf ?_⟩⟩
+    · calc _ = (G.incidenceFinset v).image (E (w v) ∘ c) := image_congr (T v)
+        _ = (A v).image (E (w v)) := (image_image ..).symm
+        _ = _ := W v ▸ a4 (w v)
+    · rw [T v e he, T v f hf] at h
+      exact (a2 _ _ (W v ▸ mem_image_of_mem c he)).symm.trans
+        ((congrArg L h).trans (a2 _ _ (W v ▸ mem_image_of_mem c hf)))

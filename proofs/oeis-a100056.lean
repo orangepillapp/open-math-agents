@@ -3,7 +3,6 @@ import OMAStatements.S_oeis_a100056
 /-!
 At n = 5, the fractional parts order the entries as 5,2,4,1,3, whose
 adjacent jumps total 10. The permutation 2,5,1,4,3 has jump sum 11.
-The finite enumeration below also certifies that 11 is the true maximum.
 -/
 
 open OMA.S_oeis_a100056 Finset
@@ -51,21 +50,10 @@ private lemma oma_golden_value : a 5 = 10 := by
   rw [eqf]
   decide
 
-/-- The 120 permutations give a maximum of 11 at n=5. -/
-private lemma true_maximum_five :
-    IsGreatest {s : ℕ | ∃ l : List ℕ, l.Perm (List.range' 1 5) ∧ jumpSum l = s} 11 := by
-  constructor
-  · exact ⟨[2,5,1,4,3], by decide, by decide⟩
-  · rintro s ⟨l,hl,rfl⟩
-    have allsmall : ((List.range' 1 5).permutations'.all fun w => decide (jumpSum w ≤ 11)) = true := by decide
-    have h := List.all_eq_true.mp allsmall l (List.mem_permutations'.mpr hl)
-    exact of_decide_eq_true h
-
-private lemma refute_maximum (hfive : a 5 = 10) : ¬ (type_of% @OMA.S_oeis_a100056.main) := by
+theorem OMA.disproof : ¬ (type_of% @OMA.S_oeis_a100056.main) := by
   intro claim
-  have comparison := (claim 5 (by decide)).2 true_maximum_five.1
-  rw [hfive] at comparison
+  have witness : 11 ∈ {s : ℕ | ∃ l : List ℕ, l.Perm (List.range' 1 5) ∧ jumpSum l = s} :=
+    ⟨[2, 5, 1, 4, 3], by decide, by decide⟩
+  have bound := (claim 5 (by decide)).2 witness
+  rw [oma_golden_value] at bound
   omega
-
-theorem OMA.disproof : ¬ (type_of% @OMA.S_oeis_a100056.main) :=
-  refute_maximum oma_golden_value

@@ -63,48 +63,28 @@ lemma pos1 : 0 < goldenRatio - 1 := by linarith [one_lt_goldenRatio]
 
 lemma pos2 : 0 < 2 - goldenRatio := by linarith [goldenRatio_lt_two]
 
-lemma lower_le_iff (k n : ℕ) : lowerW k ≤ n ↔ k ≤ cL n := by
-  have hy : (0 : ℝ) ≤ ((n : ℝ) + 1) * (goldenRatio - 1) := mul_nonneg (by positivity) pos1.le
-  have hne : (k : ℝ) ≠ ((n : ℝ) + 1) * (goldenRatio - 1) := fun h => (irr1 n).ne_nat k h.symm
-  have e : ((n : ℝ) + 1) * (goldenRatio - 1) * goldenRatio = (n : ℝ) + 1 := by
-    rw [mul_assoc, g_inv1, mul_one]
-  unfold lowerW cL
-  rw [← Nat.lt_succ_iff, Nat.floor_lt (by positivity), Nat.le_floor_iff hy]
+lemma gen_le_iff {α β : ℝ} (hα : 0 < α) (hβ : 0 < β) (e : α * β = 1) (n k : ℕ)
+    (hirr : Irrational (((n : ℝ) + 1) * α)) : ⌊(k : ℝ) * β⌋₊ ≤ n ↔ k ≤ ⌊((n : ℝ) + 1) * α⌋₊ := by
+  have e' : ((n : ℝ) + 1) * α * β = (n : ℝ) + 1 := by rw [mul_assoc, e, mul_one]
+  rw [← Nat.lt_succ_iff, Nat.floor_lt (by positivity), Nat.le_floor_iff (by positivity)]
   push_cast
   constructor
   · intro h
     by_contra hc
     rw [not_le] at hc
-    have := mul_lt_mul_of_pos_right hc goldenRatio_pos
-    rw [e] at this
+    have := mul_lt_mul_of_pos_right hc hβ
+    rw [e'] at this
     linarith
   · intro h
-    have hlt := lt_of_le_of_ne h hne
-    have := mul_lt_mul_of_pos_right hlt goldenRatio_pos
-    rw [e] at this
+    have := mul_lt_mul_of_pos_right (lt_of_le_of_ne h fun h => hirr.ne_nat k h.symm) hβ
+    rw [e'] at this
     linarith
 
-lemma upper_le_iff (k n : ℕ) : upperW k ≤ n ↔ k ≤ cU n := by
-  have hy : (0 : ℝ) ≤ ((n : ℝ) + 1) * (2 - goldenRatio) := mul_nonneg (by positivity) pos2.le
-  have hne : (k : ℝ) ≠ ((n : ℝ) + 1) * (2 - goldenRatio) := fun h => (irr2 n).ne_nat k h.symm
-  have e : ((n : ℝ) + 1) * (2 - goldenRatio) * goldenRatio ^ 2 = (n : ℝ) + 1 := by
-    rw [mul_assoc, g_inv2, mul_one]
-  have hg2 : 0 < goldenRatio ^ 2 := by positivity
-  unfold upperW cU
-  rw [← Nat.lt_succ_iff, Nat.floor_lt (by positivity), Nat.le_floor_iff hy]
-  push_cast
-  constructor
-  · intro h
-    by_contra hc
-    rw [not_le] at hc
-    have := mul_lt_mul_of_pos_right hc hg2
-    rw [e] at this
-    linarith
-  · intro h
-    have hlt := lt_of_le_of_ne h hne
-    have := mul_lt_mul_of_pos_right hlt hg2
-    rw [e] at this
-    linarith
+lemma lower_le_iff (k n : ℕ) : lowerW k ≤ n ↔ k ≤ cL n :=
+  gen_le_iff pos1 goldenRatio_pos g_inv1 n k (irr1 n)
+
+lemma upper_le_iff (k n : ℕ) : upperW k ≤ n ↔ k ≤ cU n :=
+  gen_le_iff pos2 (by positivity) g_inv2 n k (irr2 n)
 
 lemma cL_add_cU (n : ℕ) : cL n + cU n = n := by
   unfold cL cU

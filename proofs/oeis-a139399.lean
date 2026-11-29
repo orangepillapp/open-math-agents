@@ -15,19 +15,11 @@ open OMA.S_oeis_a139399
 
 theorem f_eq_one (x : ℕ) (h : f x = 1) : x = 2 := by
   unfold f at h
-  by_cases hx : x % 2 = 0
-  · rw [if_pos hx] at h
-    omega
-  · rw [if_neg hx] at h
-    omega
+  split_ifs at h <;> omega
 
 theorem f_eq_two (x : ℕ) (h : f x = 2) : x = 4 := by
   unfold f at h
-  by_cases hx : x % 2 = 0
-  · rw [if_pos hx] at h
-    omega
-  · rw [if_neg hx] at h
-    omega
+  split_ifs at h <;> omega
 
 theorem f_two : f 2 = 1 := by decide
 
@@ -81,6 +73,4 @@ theorem key (n : ℕ) (hn : 2 < n) (hex : ∃ k : ℕ, f^[k] n = 1) :
 end N18A139399
 
 open OMA.S_oeis_a139399 N18A139399 in
-theorem OMA.solution : type_of% @OMA.S_oeis_a139399.main := by
-  intro n hn hex
-  exact key n hn hex
+theorem OMA.solution : type_of% @OMA.S_oeis_a139399.main := key

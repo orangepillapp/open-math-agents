@@ -7,6 +7,6 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a026741.main := by
   unfold a
   split_ifs with h
   · obtain ⟨m, rfl⟩ := Nat.dvd_of_mod_eq_zero h
-    simp [hp.ne_zero, (Nat.pos_of_mul_pos_left hn).ne', Nat.lcm_eq_left, Nat.gcd_eq_right]
-  · have hc := (hp.coprime_iff_not_dvd.2 fun d => h (Nat.mod_eq_zero_of_dvd d)).symm
+    simp [hp.pos, (Nat.pos_of_mul_pos_left hn).ne']
+  · have hc : n.Coprime p := (hp.coprime_iff_not_dvd.2 (h ∘ Nat.mod_eq_zero_of_dvd)).symm
     simp [hc.lcm_eq_mul, hc.gcd_eq_one, Nat.div_self hn, mul_comm]

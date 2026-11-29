@@ -467,27 +467,6 @@ theorem finish (a : ℕ → ℤ)
   · simp (disch := omega) only [if_pos,if_neg]
     linarith [hq n (by omega)]
 
-theorem closed_form (a : ℕ → ℤ)
-    (h1 : a 1=10) (h2 : a 2=100) (h3 : a 3=378) (h4 : a 4=984) (h5 : a 5=2090)
-    (rec : ∀ n : ℕ, 6≤n → a n = 5*a (n-1)-10*a (n-2)+10*a (n-3)-5*a (n-4)+a (n-5))
-    (n : ℕ) (hn : 1≤n) : 3*a n = 4*(n:ℤ)^4 + 30*(n:ℤ)^3 + 2*(n:ℤ)^2 - 6*(n:ℤ) := by
-  let P (x : ℤ) := 4*x^4+30*x^3+2*x^2-6*x
-  change 3*a n=P n
-  induction n using Nat.strong_induction_on with
-  | h n ih =>
-    by_cases hs : n<6
-    · interval_cases n <;> norm_num [P,h1,h2,h3,h4,h5]
-    have step (d : ℕ) (lo : 1≤d) (hi : d≤5) : 3*a (n-d)=P ((n:ℤ)-d) := by
-      rw [← Nat.cast_sub (by omega : d≤n)]
-      exact ih (n-d) (by omega) (by omega)
-    calc
-      3*a n = 5*(3*a (n-1))-10*(3*a (n-2))+10*(3*a (n-3))-5*(3*a (n-4))+3*a (n-5) := by
-        rw [rec n (by omega)]; ring
-      _ = P n := by
-        rw [step 1 (by decide) (by decide),step 2 (by decide) (by decide),step 3 (by decide) (by decide),
-          step 4 (by decide) (by decide),step 5 (by decide) (by decide)]
-        dsimp [P]; ring
-
 end Rows208
 
 namespace Rows208
@@ -515,11 +494,6 @@ theorem count_recurrence (n : ℕ) (hn : 6≤n) :
   rw [show t+7-1=t+4+2 by omega,show t+7-2=t+3+2 by omega,
     show t+7-3=t+2+2 by omega,show t+7-4=t+1+2 by omega,show t+7-5=t+2 by omega]
   exact tr
-
-theorem row_array_quartic (n : ℕ) (hn : 1≤n) :
-    3*a n=4*(n:ℤ)^4+30*(n:ℤ)^3+2*(n:ℤ)^2-6*(n:ℤ) := by
-  obtain ⟨h1,h2,h3,h4,h5,_⟩ := count_initial
-  exact closed_form a h1 h2 h3 h4 h5 count_recurrence n hn
 
 end Rows208
 

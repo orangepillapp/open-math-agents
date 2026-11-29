@@ -92,14 +92,6 @@ private theorem marker {d : ℕ} (a b : Fin d) (x : ℕ) :
     mark (start d a.val x + b.val) = if b=a then 1 else 0 := by
   simpa only [Fin.val_inj] using mark_start d a.val x b.val a.isLt.le b.isLt.le
 
-/-- The square indicator cannot itself satisfy a nonzero one-variable polynomial recurrence. -/
-theorem square_indicator_nonrecursive (d : ℕ) (p : Fin d → Polynomial ℚ)
-    (h : ∀ x : ℕ, (∑ a : Fin d, (p a).eval (x : ℚ) * (mark (x+a.val) : ℚ))=0)
-    (a : Fin d) : p a=0 := by
-  apply polynomial_eq_zero_of_nat_roots (p a) (start d a.val) (start_mono d a.val a.isLt.le)
-  intro t
-  simpa [marker,mul_ite] using h (start d a.val t)
-
 private noncomputable def val₂ (P : Polynomial (Polynomial ℚ)) (x y : ℕ) : ℚ :=
   (P.eval (x : Polynomial ℚ)).eval (y : ℚ)
 

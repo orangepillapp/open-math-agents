@@ -20,8 +20,8 @@ theorem OMA.solution : OMA.R_Constant7b_c7b_upper_bound_R1.H2 := by
   have hn1 : (1 : ℝ) ≤ n := by exact_mod_cast le_of_max_le_right hn
   have hnpos : (0 : ℝ) < n := by linarith
   have key : C / c < (n : ℝ) ^ (p - (10 : ℝ) ^ 143) := hN n (le_of_max_le_left hn)
-  have hq : 0 < (n : ℝ) ^ ((10 : ℝ) ^ 143) := Real.rpow_pos_of_pos hnpos _
-  have hd : 0 < (n : ℝ) ^ (p - (10 : ℝ) ^ 143) := Real.rpow_pos_of_pos hnpos _
+  have hq : 0 < (n : ℝ) ^ ((10 : ℝ) ^ 143) :=
+    Real.rpow_pos_of_pos hnpos _
   have hp' : (n : ℝ) ^ p = (n : ℝ) ^ ((10 : ℝ) ^ 143) * (n : ℝ) ^ (p - (10 : ℝ) ^ 143) := by
     rw [← Real.rpow_add hnpos]
     congr 1

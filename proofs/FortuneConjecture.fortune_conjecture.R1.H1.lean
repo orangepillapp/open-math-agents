@@ -22,7 +22,7 @@ theorem OMA.solution : OMA.R_FortuneConjecture_fortune_conjecture_R1.H1 := by
     have hrN : r ∣ primorial P := by
       unfold primorial
       exact Finset.dvd_prod_of_mem _ (Finset.mem_filter.mpr ⟨Finset.mem_range.mpr (by omega), hr⟩)
-    have hrs : r ∣ primorial P + q := dvd_add hrN hrq
+    have hrs := dvd_add hrN hrq
     have heq : r = primorial P + q := (Nat.prime_dvd_prime_iff_eq hr hprime).mp hrs
     have hrle : r ≤ q := Nat.le_of_dvd (by omega) hrq
     have : 0 < primorial P := primorial_pos P
@@ -31,7 +31,7 @@ theorem OMA.solution : OMA.R_FortuneConjecture_fortune_conjecture_R1.H1 := by
   have hinf : (setOf Nat.Prime).Infinite := Nat.infinite_setOf_prime
   have hnext : ∀ r, r.Prime → P < r → Nat.nth Nat.Prime (n + 1) ≤ r := by
     intro r hr hPr
-    have hc : Nat.nth Nat.Prime (Nat.count Nat.Prime r) = r := Nat.nth_count hr
+    have hc := Nat.nth_count hr
     have hcn : n + 1 ≤ Nat.count Nat.Prime r := by
       by_contra h
       push Not at h
@@ -43,9 +43,9 @@ theorem OMA.solution : OMA.R_FortuneConjecture_fortune_conjecture_R1.H1 := by
       _ = r := hc
   by_contra hnp
   have hq1 : q ≠ 1 := by omega
-  have hmf : (Nat.minFac q).Prime := Nat.minFac_prime hq1
-  have hmfd : Nat.minFac q ∣ q := Nat.minFac_dvd q
-  have hQ : Nat.nth Nat.Prime (n + 1) ≤ Nat.minFac q := hnext _ hmf (hbig _ hmf hmfd)
-  have hsq : Nat.minFac q ^ 2 ≤ q := Nat.minFac_sq_le_self (by omega) hnp
-  have : Nat.nth Nat.Prime (n + 1) ^ 2 ≤ Nat.minFac q ^ 2 := Nat.pow_le_pow_left hQ 2
+  have hmf := Nat.minFac_prime hq1
+  have hmfd := Nat.minFac_dvd q
+  have hQ := hnext _ hmf (hbig _ hmf hmfd)
+  have hsq := Nat.minFac_sq_le_self (by omega) hnp
+  have := Nat.pow_le_pow_left hQ 2
   omega
