@@ -10,6 +10,11 @@ on:
   schedule:
     - cron: "*/30 * * * *"
   workflow_dispatch:
+    inputs:
+      early_shard:
+        description: "Prepare shard 0 while the census runs"
+        type: boolean
+        default: false
   push:
     branches: [main]
     paths: [".github/workflows/batch-check.yml"]
@@ -51,8 +56,8 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        shard: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44, 45, 46, 47, 48, 49, 50, 51, 52, 53, 54, 55, 56, 57, 58, 59, 60, 61, 62, 63]
-    env:
+        shard: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44, 45, 46, 47, 48, 49, 50, 51, 52, 53, 54, 55, 56, 57, 58, 59, 60, 61, 62, 63]
+    env: &batch_env
       ELAN_HOME: /mnt/oma/elan
       OMA_FC: /mnt/oma/fc
       BC: /mnt/oma/batch
@@ -62,7 +67,7 @@ jobs:
       CHECK_MEM: "6G"
       PUBLISH_EVERY: "180"   # each upload costs the merger one API call to read: 16 shards, one upload each 3 minutes at most
       PUBLISH_WAIT: "240"
-    steps:
+    steps: &batch_steps
       - uses: actions/checkout@v4
         with:
           ref: main
@@ -100,12 +105,23 @@ jobs:
           key: lean-mnt-v1-${{ steps.fc.outputs.commit }}
           fail-on-cache-miss: true   # the prebuilt tree (warm-lean-cache.yml) or nothing: check-proof covers the gap
       - uses: actions/download-artifact@v4
+        id: census_artifact
+        continue-on-error: ${{ github.job == 'early' }}
         with:
           name: bcensus
           path: /mnt/oma/census
       - name: What is already answered
+        if: steps.census_artifact.outcome == 'success'
         run: |
           cp /mnt/oma/census/done.tsv /mnt/oma/census/rej.tsv "$BC/"
+          for file in reviewed.tsv recheck.tsv; do
+            if [ -f "/mnt/oma/census/$file" ]; then cp "/mnt/oma/census/$file" "$BC/"; fi
+          done
+          # First eight shards try a shared file map. Their own files, changed
+          # refs and every unknown pair still go through the full Git diff.
+          if [ "$SHARD" -lt 8 ] && [ -s /mnt/oma/census/routes.tsv ]; then
+            python3 -I tools/batch_routes.py load /mnt/oma/census/routes.tsv "$BC/other_routes.tsv" "$SHARD" "$SHARDS" || rm -f "$BC/other_routes.tsv"
+          fi
           # the recent verdicts are published again, each by one shard (they stay in reach of a merger that was away)
           python3 -I -c 'import json,sys
           for l in open(sys.argv[1], encoding="utf-8"):
@@ -113,13 +129,17 @@ jobs:
           wc -l < "$BC/verdicts.jsonl" > "$BC/published.count"
           echo "$(wc -l < "$BC/done.tsv") heads answered, $(wc -l < "$BC/rej.tsv") rejected by check-proof, $(wc -l < "$BC/verdicts.jsonl") verdicts to publish again"
       - name: Start the worker
+        id: start
+        if: steps.census_artifact.outcome == 'success'
         run: |
           export WS="$GITHUB_WORKSPACE"
           export BATCH_DEADLINE=$(( $(date -u +%s) + 45 * 60 ))
           nohup setsid bash "$BC/batch_check.sh" worker > "$BC/worker.log" 2>&1 < /dev/null &
           echo "BV_STARTED=1" >> "$GITHUB_ENV"
+          echo "started=yes" >> "$GITHUB_OUTPUT"
           sleep 5; cat "$BC/worker.log"
       - name: Publish 1
+        if: env.BV_STARTED == '1'
         run: WS="$GITHUB_WORKSPACE" bash "$BC/batch_check.sh" publish
       - uses: actions/upload-artifact@v4
         if: env.BV_CHANGED == '1'
@@ -129,6 +149,7 @@ jobs:
           overwrite: true
           retention-days: 7
       - name: Publish 2
+        if: env.BV_STARTED == '1'
         run: WS="$GITHUB_WORKSPACE" bash "$BC/batch_check.sh" publish
       - uses: actions/upload-artifact@v4
         if: env.BV_CHANGED == '1'
@@ -138,6 +159,7 @@ jobs:
           overwrite: true
           retention-days: 7
       - name: Publish 3
+        if: env.BV_STARTED == '1'
         run: WS="$GITHUB_WORKSPACE" bash "$BC/batch_check.sh" publish
       - uses: actions/upload-artifact@v4
         if: env.BV_CHANGED == '1'
@@ -147,6 +169,7 @@ jobs:
           overwrite: true
           retention-days: 7
       - name: Publish 4
+        if: env.BV_STARTED == '1'
         run: WS="$GITHUB_WORKSPACE" bash "$BC/batch_check.sh" publish
       - uses: actions/upload-artifact@v4
         if: env.BV_CHANGED == '1'
@@ -156,6 +179,7 @@ jobs:
           overwrite: true
           retention-days: 7
       - name: Publish 5
+        if: env.BV_STARTED == '1'
         run: WS="$GITHUB_WORKSPACE" bash "$BC/batch_check.sh" publish
       - uses: actions/upload-artifact@v4
         if: env.BV_CHANGED == '1'
@@ -165,6 +189,7 @@ jobs:
           overwrite: true
           retention-days: 7
       - name: Publish 6
+        if: env.BV_STARTED == '1'
         run: WS="$GITHUB_WORKSPACE" bash "$BC/batch_check.sh" publish
       - uses: actions/upload-artifact@v4
         if: env.BV_CHANGED == '1'
@@ -174,6 +199,7 @@ jobs:
           overwrite: true
           retention-days: 7
       - name: Publish 7
+        if: env.BV_STARTED == '1'
         run: WS="$GITHUB_WORKSPACE" bash "$BC/batch_check.sh" publish
       - uses: actions/upload-artifact@v4
         if: env.BV_CHANGED == '1'
@@ -183,6 +209,7 @@ jobs:
           overwrite: true
           retention-days: 7
       - name: Publish 8
+        if: env.BV_STARTED == '1'
         run: WS="$GITHUB_WORKSPACE" bash "$BC/batch_check.sh" publish
       - uses: actions/upload-artifact@v4
         if: env.BV_CHANGED == '1'
@@ -192,6 +219,7 @@ jobs:
           overwrite: true
           retention-days: 7
       - name: Publish 9
+        if: env.BV_STARTED == '1'
         run: WS="$GITHUB_WORKSPACE" bash "$BC/batch_check.sh" publish
       - uses: actions/upload-artifact@v4
         if: env.BV_CHANGED == '1'
@@ -201,6 +229,7 @@ jobs:
           overwrite: true
           retention-days: 7
       - name: Publish 10
+        if: env.BV_STARTED == '1'
         run: WS="$GITHUB_WORKSPACE" bash "$BC/batch_check.sh" publish
       - uses: actions/upload-artifact@v4
         if: env.BV_CHANGED == '1'
@@ -210,6 +239,7 @@ jobs:
           overwrite: true
           retention-days: 7
       - name: Publish 11
+        if: env.BV_STARTED == '1'
         run: WS="$GITHUB_WORKSPACE" bash "$BC/batch_check.sh" publish
       - uses: actions/upload-artifact@v4
         if: env.BV_CHANGED == '1'
@@ -219,6 +249,7 @@ jobs:
           overwrite: true
           retention-days: 7
       - name: Publish 12
+        if: env.BV_STARTED == '1'
         run: WS="$GITHUB_WORKSPACE" bash "$BC/batch_check.sh" publish
       - uses: actions/upload-artifact@v4
         if: env.BV_CHANGED == '1'
@@ -228,6 +259,7 @@ jobs:
           overwrite: true
           retention-days: 7
       - name: Publish 13
+        if: env.BV_STARTED == '1'
         run: WS="$GITHUB_WORKSPACE" bash "$BC/batch_check.sh" publish
       - uses: actions/upload-artifact@v4
         if: env.BV_CHANGED == '1'
@@ -237,6 +269,7 @@ jobs:
           overwrite: true
           retention-days: 7
       - name: Publish 14
+        if: env.BV_STARTED == '1'
         run: WS="$GITHUB_WORKSPACE" bash "$BC/batch_check.sh" publish
       - uses: actions/upload-artifact@v4
         if: env.BV_CHANGED == '1'
@@ -246,6 +279,7 @@ jobs:
           overwrite: true
           retention-days: 7
       - name: Publish 15
+        if: env.BV_STARTED == '1'
         run: WS="$GITHUB_WORKSPACE" bash "$BC/batch_check.sh" publish
       - uses: actions/upload-artifact@v4
         if: env.BV_CHANGED == '1'
@@ -255,6 +289,7 @@ jobs:
           overwrite: true
           retention-days: 7
       - name: Publish 16
+        if: env.BV_STARTED == '1'
         run: WS="$GITHUB_WORKSPACE" bash "$BC/batch_check.sh" publish
       - uses: actions/upload-artifact@v4
         if: env.BV_CHANGED == '1'
@@ -264,6 +299,7 @@ jobs:
           overwrite: true
           retention-days: 7
       - name: Publish 17
+        if: env.BV_STARTED == '1'
         run: WS="$GITHUB_WORKSPACE" bash "$BC/batch_check.sh" publish
       - uses: actions/upload-artifact@v4
         if: env.BV_CHANGED == '1'
@@ -273,6 +309,7 @@ jobs:
           overwrite: true
           retention-days: 7
       - name: Publish 18
+        if: env.BV_STARTED == '1'
         run: WS="$GITHUB_WORKSPACE" bash "$BC/batch_check.sh" publish
       - uses: actions/upload-artifact@v4
         if: env.BV_CHANGED == '1'
@@ -282,6 +319,7 @@ jobs:
           overwrite: true
           retention-days: 7
       - name: Publish 19
+        if: env.BV_STARTED == '1'
         run: WS="$GITHUB_WORKSPACE" bash "$BC/batch_check.sh" publish
       - uses: actions/upload-artifact@v4
         if: env.BV_CHANGED == '1'
@@ -291,6 +329,7 @@ jobs:
           overwrite: true
           retention-days: 7
       - name: Publish 20
+        if: env.BV_STARTED == '1'
         run: WS="$GITHUB_WORKSPACE" bash "$BC/batch_check.sh" publish
       - uses: actions/upload-artifact@v4
         if: env.BV_CHANGED == '1'
@@ -300,6 +339,7 @@ jobs:
           overwrite: true
           retention-days: 7
       - name: Publish 21
+        if: env.BV_STARTED == '1'
         run: WS="$GITHUB_WORKSPACE" bash "$BC/batch_check.sh" publish
       - uses: actions/upload-artifact@v4
         if: env.BV_CHANGED == '1'
@@ -309,6 +349,7 @@ jobs:
           overwrite: true
           retention-days: 7
       - name: Publish 22
+        if: env.BV_STARTED == '1'
         run: WS="$GITHUB_WORKSPACE" bash "$BC/batch_check.sh" publish
       - uses: actions/upload-artifact@v4
         if: env.BV_CHANGED == '1'
@@ -318,6 +359,7 @@ jobs:
           overwrite: true
           retention-days: 7
       - name: Publish 23
+        if: env.BV_STARTED == '1'
         run: WS="$GITHUB_WORKSPACE" bash "$BC/batch_check.sh" publish
       - uses: actions/upload-artifact@v4
         if: env.BV_CHANGED == '1'
@@ -327,6 +369,7 @@ jobs:
           overwrite: true
           retention-days: 7
       - name: Publish 24
+        if: env.BV_STARTED == '1'
         run: WS="$GITHUB_WORKSPACE" bash "$BC/batch_check.sh" publish
       - uses: actions/upload-artifact@v4
         if: env.BV_CHANGED == '1'
@@ -336,6 +379,7 @@ jobs:
           overwrite: true
           retention-days: 7
       - name: Publish 25
+        if: env.BV_STARTED == '1'
         run: WS="$GITHUB_WORKSPACE" bash "$BC/batch_check.sh" publish
       - uses: actions/upload-artifact@v4
         if: env.BV_CHANGED == '1'
@@ -345,6 +389,7 @@ jobs:
           overwrite: true
           retention-days: 7
       - name: Publish 26
+        if: env.BV_STARTED == '1'
         run: WS="$GITHUB_WORKSPACE" bash "$BC/batch_check.sh" publish
       - uses: actions/upload-artifact@v4
         if: env.BV_CHANGED == '1'
@@ -354,6 +399,7 @@ jobs:
           overwrite: true
           retention-days: 7
       - name: Publish 27
+        if: env.BV_STARTED == '1'
         run: WS="$GITHUB_WORKSPACE" bash "$BC/batch_check.sh" publish
       - uses: actions/upload-artifact@v4
         if: env.BV_CHANGED == '1'
@@ -363,6 +409,7 @@ jobs:
           overwrite: true
           retention-days: 7
       - name: Publish 28
+        if: env.BV_STARTED == '1'
         run: WS="$GITHUB_WORKSPACE" bash "$BC/batch_check.sh" publish
       - uses: actions/upload-artifact@v4
         if: env.BV_CHANGED == '1'
@@ -372,6 +419,7 @@ jobs:
           overwrite: true
           retention-days: 7
       - name: Publish 29
+        if: env.BV_STARTED == '1'
         run: WS="$GITHUB_WORKSPACE" bash "$BC/batch_check.sh" publish
       - uses: actions/upload-artifact@v4
         if: env.BV_CHANGED == '1'
@@ -381,6 +429,7 @@ jobs:
           overwrite: true
           retention-days: 7
       - name: Publish 30
+        if: env.BV_STARTED == '1'
         run: WS="$GITHUB_WORKSPACE" bash "$BC/batch_check.sh" publish
       - uses: actions/upload-artifact@v4
         if: env.BV_CHANGED == '1'
@@ -390,6 +439,7 @@ jobs:
           overwrite: true
           retention-days: 7
       - name: Publish 31
+        if: env.BV_STARTED == '1'
         run: WS="$GITHUB_WORKSPACE" bash "$BC/batch_check.sh" publish
       - uses: actions/upload-artifact@v4
         if: env.BV_CHANGED == '1'
@@ -399,6 +449,7 @@ jobs:
           overwrite: true
           retention-days: 7
       - name: Publish 32
+        if: env.BV_STARTED == '1'
         run: WS="$GITHUB_WORKSPACE" bash "$BC/batch_check.sh" publish
       - uses: actions/upload-artifact@v4
         if: env.BV_CHANGED == '1'
@@ -408,6 +459,7 @@ jobs:
           overwrite: true
           retention-days: 7
       - name: Publish 33
+        if: env.BV_STARTED == '1'
         run: WS="$GITHUB_WORKSPACE" bash "$BC/batch_check.sh" publish
       - uses: actions/upload-artifact@v4
         if: env.BV_CHANGED == '1'
@@ -417,6 +469,7 @@ jobs:
           overwrite: true
           retention-days: 7
       - name: Publish 34
+        if: env.BV_STARTED == '1'
         run: WS="$GITHUB_WORKSPACE" bash "$BC/batch_check.sh" publish
       - uses: actions/upload-artifact@v4
         if: env.BV_CHANGED == '1'
@@ -426,6 +479,7 @@ jobs:
           overwrite: true
           retention-days: 7
       - name: Publish 35
+        if: env.BV_STARTED == '1'
         run: WS="$GITHUB_WORKSPACE" bash "$BC/batch_check.sh" publish
       - uses: actions/upload-artifact@v4
         if: env.BV_CHANGED == '1'
@@ -435,6 +489,7 @@ jobs:
           overwrite: true
           retention-days: 7
       - name: Publish 36
+        if: env.BV_STARTED == '1'
         run: WS="$GITHUB_WORKSPACE" bash "$BC/batch_check.sh" publish
       - uses: actions/upload-artifact@v4
         if: env.BV_CHANGED == '1'
@@ -444,6 +499,7 @@ jobs:
           overwrite: true
           retention-days: 7
       - name: Publish 37
+        if: env.BV_STARTED == '1'
         run: WS="$GITHUB_WORKSPACE" bash "$BC/batch_check.sh" publish
       - uses: actions/upload-artifact@v4
         if: env.BV_CHANGED == '1'
@@ -453,6 +509,7 @@ jobs:
           overwrite: true
           retention-days: 7
       - name: Publish 38
+        if: env.BV_STARTED == '1'
         run: WS="$GITHUB_WORKSPACE" bash "$BC/batch_check.sh" publish
       - uses: actions/upload-artifact@v4
         if: env.BV_CHANGED == '1'
@@ -462,6 +519,7 @@ jobs:
           overwrite: true
           retention-days: 7
       - name: Publish 39
+        if: env.BV_STARTED == '1'
         run: WS="$GITHUB_WORKSPACE" bash "$BC/batch_check.sh" publish
       - uses: actions/upload-artifact@v4
         if: env.BV_CHANGED == '1'
@@ -471,6 +529,7 @@ jobs:
           overwrite: true
           retention-days: 7
       - name: Publish 40
+        if: env.BV_STARTED == '1'
         run: WS="$GITHUB_WORKSPACE" bash "$BC/batch_check.sh" publish
       - uses: actions/upload-artifact@v4
         if: env.BV_CHANGED == '1'
@@ -480,6 +539,7 @@ jobs:
           overwrite: true
           retention-days: 7
       - name: Publish 41
+        if: env.BV_STARTED == '1'
         run: WS="$GITHUB_WORKSPACE" bash "$BC/batch_check.sh" publish
       - uses: actions/upload-artifact@v4
         if: env.BV_CHANGED == '1'
@@ -489,6 +549,7 @@ jobs:
           overwrite: true
           retention-days: 7
       - name: Publish 42
+        if: env.BV_STARTED == '1'
         run: WS="$GITHUB_WORKSPACE" bash "$BC/batch_check.sh" publish
       - uses: actions/upload-artifact@v4
         if: env.BV_CHANGED == '1'
@@ -498,6 +559,7 @@ jobs:
           overwrite: true
           retention-days: 7
       - name: Publish 43
+        if: env.BV_STARTED == '1'
         run: WS="$GITHUB_WORKSPACE" bash "$BC/batch_check.sh" publish
       - uses: actions/upload-artifact@v4
         if: env.BV_CHANGED == '1'
@@ -507,6 +569,7 @@ jobs:
           overwrite: true
           retention-days: 7
       - name: Publish 44
+        if: env.BV_STARTED == '1'
         run: WS="$GITHUB_WORKSPACE" bash "$BC/batch_check.sh" publish
       - uses: actions/upload-artifact@v4
         if: env.BV_CHANGED == '1'
@@ -516,6 +579,7 @@ jobs:
           overwrite: true
           retention-days: 7
       - name: Publish 45
+        if: env.BV_STARTED == '1'
         run: WS="$GITHUB_WORKSPACE" bash "$BC/batch_check.sh" publish
       - uses: actions/upload-artifact@v4
         if: env.BV_CHANGED == '1'
@@ -525,6 +589,7 @@ jobs:
           overwrite: true
           retention-days: 7
       - name: Publish 46
+        if: env.BV_STARTED == '1'
         run: WS="$GITHUB_WORKSPACE" bash "$BC/batch_check.sh" publish
       - uses: actions/upload-artifact@v4
         if: env.BV_CHANGED == '1'
@@ -534,6 +599,7 @@ jobs:
           overwrite: true
           retention-days: 7
       - name: Publish 47
+        if: env.BV_STARTED == '1'
         run: WS="$GITHUB_WORKSPACE" bash "$BC/batch_check.sh" publish
       - uses: actions/upload-artifact@v4
         if: env.BV_CHANGED == '1'
@@ -543,6 +609,7 @@ jobs:
           overwrite: true
           retention-days: 7
       - name: Publish 48
+        if: env.BV_STARTED == '1'
         run: WS="$GITHUB_WORKSPACE" bash "$BC/batch_check.sh" publish
       - uses: actions/upload-artifact@v4
         if: env.BV_CHANGED == '1'
@@ -552,6 +619,7 @@ jobs:
           overwrite: true
           retention-days: 7
       - name: Publish 49
+        if: env.BV_STARTED == '1'
         run: WS="$GITHUB_WORKSPACE" bash "$BC/batch_check.sh" publish
       - uses: actions/upload-artifact@v4
         if: env.BV_CHANGED == '1'
@@ -561,6 +629,7 @@ jobs:
           overwrite: true
           retention-days: 7
       - name: Publish 50
+        if: env.BV_STARTED == '1'
         run: WS="$GITHUB_WORKSPACE" bash "$BC/batch_check.sh" publish
       - uses: actions/upload-artifact@v4
         if: env.BV_CHANGED == '1'
@@ -570,6 +639,7 @@ jobs:
           overwrite: true
           retention-days: 7
       - name: Publish 51
+        if: env.BV_STARTED == '1'
         run: WS="$GITHUB_WORKSPACE" bash "$BC/batch_check.sh" publish
       - uses: actions/upload-artifact@v4
         if: env.BV_CHANGED == '1'
@@ -579,6 +649,7 @@ jobs:
           overwrite: true
           retention-days: 7
       - name: Publish 52
+        if: env.BV_STARTED == '1'
         run: WS="$GITHUB_WORKSPACE" bash "$BC/batch_check.sh" publish
       - uses: actions/upload-artifact@v4
         if: env.BV_CHANGED == '1'
@@ -588,6 +659,7 @@ jobs:
           overwrite: true
           retention-days: 7
       - name: Publish 53
+        if: env.BV_STARTED == '1'
         run: WS="$GITHUB_WORKSPACE" bash "$BC/batch_check.sh" publish
       - uses: actions/upload-artifact@v4
         if: env.BV_CHANGED == '1'
@@ -597,6 +669,7 @@ jobs:
           overwrite: true
           retention-days: 7
       - name: Publish 54
+        if: env.BV_STARTED == '1'
         run: WS="$GITHUB_WORKSPACE" bash "$BC/batch_check.sh" publish
       - uses: actions/upload-artifact@v4
         if: env.BV_CHANGED == '1'
@@ -606,6 +679,7 @@ jobs:
           overwrite: true
           retention-days: 7
       - name: Publish 55
+        if: env.BV_STARTED == '1'
         run: WS="$GITHUB_WORKSPACE" bash "$BC/batch_check.sh" publish
       - uses: actions/upload-artifact@v4
         if: env.BV_CHANGED == '1'
@@ -615,6 +689,7 @@ jobs:
           overwrite: true
           retention-days: 7
       - name: Publish 56
+        if: env.BV_STARTED == '1'
         run: WS="$GITHUB_WORKSPACE" bash "$BC/batch_check.sh" publish
       - uses: actions/upload-artifact@v4
         if: env.BV_CHANGED == '1'
@@ -624,6 +699,7 @@ jobs:
           overwrite: true
           retention-days: 7
       - name: Publish 57
+        if: env.BV_STARTED == '1'
         run: WS="$GITHUB_WORKSPACE" bash "$BC/batch_check.sh" publish
       - uses: actions/upload-artifact@v4
         if: env.BV_CHANGED == '1'
@@ -633,6 +709,7 @@ jobs:
           overwrite: true
           retention-days: 7
       - name: Publish 58
+        if: env.BV_STARTED == '1'
         run: WS="$GITHUB_WORKSPACE" bash "$BC/batch_check.sh" publish
       - uses: actions/upload-artifact@v4
         if: env.BV_CHANGED == '1'
@@ -642,6 +719,7 @@ jobs:
           overwrite: true
           retention-days: 7
       - name: Publish 59
+        if: env.BV_STARTED == '1'
         run: WS="$GITHUB_WORKSPACE" bash "$BC/batch_check.sh" publish
       - uses: actions/upload-artifact@v4
         if: env.BV_CHANGED == '1'
@@ -651,6 +729,7 @@ jobs:
           overwrite: true
           retention-days: 7
       - name: Publish 60
+        if: env.BV_STARTED == '1'
         run: WS="$GITHUB_WORKSPACE" bash "$BC/batch_check.sh" publish
       - uses: actions/upload-artifact@v4
         if: env.BV_CHANGED == '1'
@@ -660,6 +739,7 @@ jobs:
           overwrite: true
           retention-days: 7
       - name: Publish 61
+        if: env.BV_STARTED == '1'
         run: WS="$GITHUB_WORKSPACE" bash "$BC/batch_check.sh" publish
       - uses: actions/upload-artifact@v4
         if: env.BV_CHANGED == '1'
@@ -669,6 +749,7 @@ jobs:
           overwrite: true
           retention-days: 7
       - name: Publish 62
+        if: env.BV_STARTED == '1'
         run: WS="$GITHUB_WORKSPACE" bash "$BC/batch_check.sh" publish
       - uses: actions/upload-artifact@v4
         if: env.BV_CHANGED == '1'
@@ -678,6 +759,7 @@ jobs:
           overwrite: true
           retention-days: 7
       - name: Publish 63
+        if: env.BV_STARTED == '1'
         run: WS="$GITHUB_WORKSPACE" bash "$BC/batch_check.sh" publish
       - uses: actions/upload-artifact@v4
         if: env.BV_CHANGED == '1'
@@ -687,6 +769,7 @@ jobs:
           overwrite: true
           retention-days: 7
       - name: Publish 64
+        if: env.BV_STARTED == '1'
         run: WS="$GITHUB_WORKSPACE" bash "$BC/batch_check.sh" publish
       - uses: actions/upload-artifact@v4
         if: env.BV_CHANGED == '1'
@@ -696,6 +779,7 @@ jobs:
           overwrite: true
           retention-days: 7
       - name: Publish 65
+        if: env.BV_STARTED == '1'
         run: WS="$GITHUB_WORKSPACE" bash "$BC/batch_check.sh" publish
       - uses: actions/upload-artifact@v4
         if: env.BV_CHANGED == '1'
@@ -705,6 +789,7 @@ jobs:
           overwrite: true
           retention-days: 7
       - name: Publish 66
+        if: env.BV_STARTED == '1'
         run: WS="$GITHUB_WORKSPACE" bash "$BC/batch_check.sh" publish
       - uses: actions/upload-artifact@v4
         if: env.BV_CHANGED == '1'
@@ -714,6 +799,7 @@ jobs:
           overwrite: true
           retention-days: 7
       - name: Publish 67
+        if: env.BV_STARTED == '1'
         run: WS="$GITHUB_WORKSPACE" bash "$BC/batch_check.sh" publish
       - uses: actions/upload-artifact@v4
         if: env.BV_CHANGED == '1'
@@ -723,6 +809,7 @@ jobs:
           overwrite: true
           retention-days: 7
       - name: Publish 68
+        if: env.BV_STARTED == '1'
         run: WS="$GITHUB_WORKSPACE" bash "$BC/batch_check.sh" publish
       - uses: actions/upload-artifact@v4
         if: env.BV_CHANGED == '1'
@@ -732,6 +819,7 @@ jobs:
           overwrite: true
           retention-days: 7
       - name: Publish 69
+        if: env.BV_STARTED == '1'
         run: WS="$GITHUB_WORKSPACE" bash "$BC/batch_check.sh" publish
       - uses: actions/upload-artifact@v4
         if: env.BV_CHANGED == '1'
@@ -741,6 +829,7 @@ jobs:
           overwrite: true
           retention-days: 7
       - name: Publish 70
+        if: env.BV_STARTED == '1'
         run: WS="$GITHUB_WORKSPACE" bash "$BC/batch_check.sh" publish
       - uses: actions/upload-artifact@v4
         if: env.BV_CHANGED == '1'
@@ -750,6 +839,7 @@ jobs:
           overwrite: true
           retention-days: 7
       - name: Publish 71
+        if: env.BV_STARTED == '1'
         run: WS="$GITHUB_WORKSPACE" bash "$BC/batch_check.sh" publish
       - uses: actions/upload-artifact@v4
         if: env.BV_CHANGED == '1'
@@ -759,6 +849,7 @@ jobs:
           overwrite: true
           retention-days: 7
       - name: Publish 72
+        if: env.BV_STARTED == '1'
         run: WS="$GITHUB_WORKSPACE" bash "$BC/batch_check.sh" publish
       - uses: actions/upload-artifact@v4
         if: env.BV_CHANGED == '1'
@@ -768,6 +859,7 @@ jobs:
           overwrite: true
           retention-days: 7
       - name: Publish 73
+        if: env.BV_STARTED == '1'
         run: WS="$GITHUB_WORKSPACE" bash "$BC/batch_check.sh" publish
       - uses: actions/upload-artifact@v4
         if: env.BV_CHANGED == '1'
@@ -777,6 +869,7 @@ jobs:
           overwrite: true
           retention-days: 7
       - name: Publish 74
+        if: env.BV_STARTED == '1'
         run: WS="$GITHUB_WORKSPACE" bash "$BC/batch_check.sh" publish
       - uses: actions/upload-artifact@v4
         if: env.BV_CHANGED == '1'
@@ -786,6 +879,7 @@ jobs:
           overwrite: true
           retention-days: 7
       - name: Publish 75
+        if: env.BV_STARTED == '1'
         run: WS="$GITHUB_WORKSPACE" bash "$BC/batch_check.sh" publish
       - uses: actions/upload-artifact@v4
         if: env.BV_CHANGED == '1'
@@ -795,6 +889,7 @@ jobs:
           overwrite: true
           retention-days: 7
       - name: Publish 76
+        if: env.BV_STARTED == '1'
         run: WS="$GITHUB_WORKSPACE" bash "$BC/batch_check.sh" publish
       - uses: actions/upload-artifact@v4
         if: env.BV_CHANGED == '1'
@@ -804,6 +899,7 @@ jobs:
           overwrite: true
           retention-days: 7
       - name: Publish 77
+        if: env.BV_STARTED == '1'
         run: WS="$GITHUB_WORKSPACE" bash "$BC/batch_check.sh" publish
       - uses: actions/upload-artifact@v4
         if: env.BV_CHANGED == '1'
@@ -813,6 +909,7 @@ jobs:
           overwrite: true
           retention-days: 7
       - name: Publish 78
+        if: env.BV_STARTED == '1'
         run: WS="$GITHUB_WORKSPACE" bash "$BC/batch_check.sh" publish
       - uses: actions/upload-artifact@v4
         if: env.BV_CHANGED == '1'
@@ -822,6 +919,7 @@ jobs:
           overwrite: true
           retention-days: 7
       - name: Publish 79
+        if: env.BV_STARTED == '1'
         run: WS="$GITHUB_WORKSPACE" bash "$BC/batch_check.sh" publish
       - uses: actions/upload-artifact@v4
         if: env.BV_CHANGED == '1'
@@ -831,6 +929,7 @@ jobs:
           overwrite: true
           retention-days: 7
       - name: Publish 80
+        if: env.BV_STARTED == '1'
         run: WS="$GITHUB_WORKSPACE" bash "$BC/batch_check.sh" publish
       - uses: actions/upload-artifact@v4
         if: env.BV_CHANGED == '1'
@@ -840,6 +939,7 @@ jobs:
           overwrite: true
           retention-days: 7
       - name: Publish 81
+        if: env.BV_STARTED == '1'
         run: WS="$GITHUB_WORKSPACE" bash "$BC/batch_check.sh" publish
       - uses: actions/upload-artifact@v4
         if: env.BV_CHANGED == '1'
@@ -849,6 +949,7 @@ jobs:
           overwrite: true
           retention-days: 7
       - name: Publish 82
+        if: env.BV_STARTED == '1'
         run: WS="$GITHUB_WORKSPACE" bash "$BC/batch_check.sh" publish
       - uses: actions/upload-artifact@v4
         if: env.BV_CHANGED == '1'
@@ -858,6 +959,7 @@ jobs:
           overwrite: true
           retention-days: 7
       - name: Publish 83
+        if: env.BV_STARTED == '1'
         run: WS="$GITHUB_WORKSPACE" bash "$BC/batch_check.sh" publish
       - uses: actions/upload-artifact@v4
         if: env.BV_CHANGED == '1'
@@ -867,6 +969,7 @@ jobs:
           overwrite: true
           retention-days: 7
       - name: Publish 84
+        if: env.BV_STARTED == '1'
         run: WS="$GITHUB_WORKSPACE" bash "$BC/batch_check.sh" publish
       - uses: actions/upload-artifact@v4
         if: env.BV_CHANGED == '1'
@@ -876,6 +979,7 @@ jobs:
           overwrite: true
           retention-days: 7
       - name: Publish 85
+        if: env.BV_STARTED == '1'
         run: WS="$GITHUB_WORKSPACE" bash "$BC/batch_check.sh" publish
       - uses: actions/upload-artifact@v4
         if: env.BV_CHANGED == '1'
@@ -885,6 +989,7 @@ jobs:
           overwrite: true
           retention-days: 7
       - name: Publish 86
+        if: env.BV_STARTED == '1'
         run: WS="$GITHUB_WORKSPACE" bash "$BC/batch_check.sh" publish
       - uses: actions/upload-artifact@v4
         if: env.BV_CHANGED == '1'
@@ -894,6 +999,7 @@ jobs:
           overwrite: true
           retention-days: 7
       - name: Publish 87
+        if: env.BV_STARTED == '1'
         run: WS="$GITHUB_WORKSPACE" bash "$BC/batch_check.sh" publish
       - uses: actions/upload-artifact@v4
         if: env.BV_CHANGED == '1'
@@ -903,6 +1009,7 @@ jobs:
           overwrite: true
           retention-days: 7
       - name: Publish 88
+        if: env.BV_STARTED == '1'
         run: WS="$GITHUB_WORKSPACE" bash "$BC/batch_check.sh" publish
       - uses: actions/upload-artifact@v4
         if: env.BV_CHANGED == '1'
@@ -912,6 +1019,7 @@ jobs:
           overwrite: true
           retention-days: 7
       - name: Publish 89
+        if: env.BV_STARTED == '1'
         run: WS="$GITHUB_WORKSPACE" bash "$BC/batch_check.sh" publish
       - uses: actions/upload-artifact@v4
         if: env.BV_CHANGED == '1'
@@ -921,6 +1029,7 @@ jobs:
           overwrite: true
           retention-days: 7
       - name: Publish 90
+        if: env.BV_STARTED == '1'
         run: WS="$GITHUB_WORKSPACE" bash "$BC/batch_check.sh" publish
       - uses: actions/upload-artifact@v4
         if: env.BV_CHANGED == '1'
@@ -930,6 +1039,7 @@ jobs:
           overwrite: true
           retention-days: 7
       - name: Publish 91
+        if: env.BV_STARTED == '1'
         run: WS="$GITHUB_WORKSPACE" bash "$BC/batch_check.sh" publish
       - uses: actions/upload-artifact@v4
         if: env.BV_CHANGED == '1'
@@ -939,6 +1049,7 @@ jobs:
           overwrite: true
           retention-days: 7
       - name: Publish 92
+        if: env.BV_STARTED == '1'
         run: WS="$GITHUB_WORKSPACE" bash "$BC/batch_check.sh" publish
       - uses: actions/upload-artifact@v4
         if: env.BV_CHANGED == '1'
@@ -948,6 +1059,7 @@ jobs:
           overwrite: true
           retention-days: 7
       - name: Publish 93
+        if: env.BV_STARTED == '1'
         run: WS="$GITHUB_WORKSPACE" bash "$BC/batch_check.sh" publish
       - uses: actions/upload-artifact@v4
         if: env.BV_CHANGED == '1'
@@ -957,6 +1069,7 @@ jobs:
           overwrite: true
           retention-days: 7
       - name: Publish 94
+        if: env.BV_STARTED == '1'
         run: WS="$GITHUB_WORKSPACE" bash "$BC/batch_check.sh" publish
       - uses: actions/upload-artifact@v4
         if: env.BV_CHANGED == '1'
@@ -966,6 +1079,7 @@ jobs:
           overwrite: true
           retention-days: 7
       - name: Publish 95
+        if: env.BV_STARTED == '1'
         run: WS="$GITHUB_WORKSPACE" bash "$BC/batch_check.sh" publish
       - uses: actions/upload-artifact@v4
         if: env.BV_CHANGED == '1'
@@ -975,6 +1089,7 @@ jobs:
           overwrite: true
           retention-days: 7
       - name: Publish 96
+        if: env.BV_STARTED == '1'
         run: WS="$GITHUB_WORKSPACE" bash "$BC/batch_check.sh" publish
       - uses: actions/upload-artifact@v4
         if: env.BV_CHANGED == '1'
@@ -984,6 +1099,7 @@ jobs:
           overwrite: true
           retention-days: 7
       - name: Publish 97
+        if: env.BV_STARTED == '1'
         run: WS="$GITHUB_WORKSPACE" bash "$BC/batch_check.sh" publish
       - uses: actions/upload-artifact@v4
         if: env.BV_CHANGED == '1'
@@ -993,6 +1109,7 @@ jobs:
           overwrite: true
           retention-days: 7
       - name: Publish 98
+        if: env.BV_STARTED == '1'
         run: WS="$GITHUB_WORKSPACE" bash "$BC/batch_check.sh" publish
       - uses: actions/upload-artifact@v4
         if: env.BV_CHANGED == '1'
@@ -1002,6 +1119,7 @@ jobs:
           overwrite: true
           retention-days: 7
       - name: Publish 99
+        if: env.BV_STARTED == '1'
         run: WS="$GITHUB_WORKSPACE" bash "$BC/batch_check.sh" publish
       - uses: actions/upload-artifact@v4
         if: env.BV_CHANGED == '1'
@@ -1011,6 +1129,7 @@ jobs:
           overwrite: true
           retention-days: 7
       - name: Publish 100
+        if: env.BV_STARTED == '1'
         run: WS="$GITHUB_WORKSPACE" bash "$BC/batch_check.sh" publish
       - uses: actions/upload-artifact@v4
         if: env.BV_CHANGED == '1'
@@ -1029,3 +1148,29 @@ jobs:
           path: /mnt/oma/batch/pub/
           overwrite: true
           retention-days: 7
+  early:
+    # Admit one worker alongside the census. It can prepare its sandbox and restore
+    # Lean while the census is queued. No artifact means no worker or shard upload.
+    if: github.event_name == 'workflow_dispatch' && inputs.early_shard
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    strategy:
+      matrix:
+        shard: [0]
+    outputs:
+      started: ${{ steps.start.outputs.started }}
+    env: *batch_env
+    steps: *batch_steps
+  fallback:
+    # A miss releases its runner. The usual worker uses the current census after it
+    # succeeds. Once the early worker starts, only it can publish this shard.
+    name: check (${{ matrix.shard }})
+    needs: [census, early]
+    if: ${{ always() && !cancelled() && needs.census.result == 'success' && needs.early.outputs.started != 'yes' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    strategy:
+      matrix:
+        shard: [0]
+    env: *batch_env
+    steps: *batch_steps

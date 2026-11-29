@@ -87,57 +87,11 @@ open PowerSeries
 
 /-- The formal power rule ensures that solving each integral coefficient
 equation involves exact division by the odd exponent. -/
-theorem diagonal_divides (U : PowerSeries ℤ) (n : ℕ) (hn : 0<n) :
-    ((2*n-1 : ℕ) : ℤ) ∣ coeff n (U^(2*n-1)) := by
-  let k := 2*n-1
-  have hk : (k:ℤ) = 2*(n:ℤ)-1 := by dsimp [k]; omega
-  have hc : IsCoprime (k:ℤ) (n:ℤ) := ⟨-1,2,by rw [hk]; ring⟩
-  apply hc.dvd_of_dvd_mul_right
-  refine ⟨coeff (n-1) (U^(k-1)*derivative ℤ U), ?_⟩
-  have d := congrArg (coeff (n-1)) (derivative_pow U k)
-  rw [coeff_derivative,show n-1+1=n by omega] at d
-  rw [mul_assoc,show (k:PowerSeries ℤ)=C (k:ℤ) by simp,coeff_C_mul] at d
-  have hc' : ((n-1:ℕ):ℤ)+1=n := by omega
-  simpa only [hc',k] using d
-
 noncomputable def integralCoeff (n : ℕ) : ℤ :=
   if hn : n=0 then 0 else
   let T : PowerSeries ℤ := mk fun j => if _h : j<n then integralCoeff j else 0
   coeff n ((1+(n:PowerSeries ℤ)*X-T)^(2*n-1)) / ((2*n-1 : ℕ):ℤ)
 termination_by n
-
-private theorem integral_zero : integralCoeff 0=0 := by rw [integralCoeff]; simp
-
-/-- The defining equations have exactly one solution over the integers. -/
-theorem exists_unique_integral : ∃! A : PowerSeries ℤ,
-    coeff 0 A=0 ∧ ∀ n : ℕ, 0<n → coeff n ((1+(n:PowerSeries ℤ)*X-A)^(2*n-1))=0 := by
-  let A : PowerSeries ℤ := mk integralCoeff
-  have hA0 : coeff 0 A=0 := by simpa [A] using integral_zero
-  have hA (n : ℕ) (hn : 0<n) :
-      coeff n ((1+(n:PowerSeries ℤ)*X-A)^(2*n-1))=0 := by
-    let T : PowerSeries ℤ := mk fun j => if j<n then integralCoeff j else 0
-    let U : PowerSeries ℤ := 1+(n:PowerSeries ℤ)*X-A
-    let V : PowerSeries ℤ := 1+(n:PowerSeries ℤ)*X-T
-    let k := 2*n-1
-    have hd : (k:ℤ) ∣ coeff n (V^k) := diagonal_divides V n hn
-    have hrec : integralCoeff n = coeff n (V^k) / (k:ℤ) := by
-      rw [integralCoeff,dif_neg hn.ne']; simp only [dite_eq_ite]; rfl
-    have hz : constantCoeff A=0 := by simpa only [coeff_zero_eq_constantCoeff_apply] using hA0
-    have ht : constantCoeff T=0 := by simp [T,hn,integral_zero]
-    have h := first_difference (U:=U) (V:=V) n k (by simp [U,hz]) (by simp [V,ht])
-      (by intro j hj; simp [U,V,A,T,hj])
-    have diff : coeff n U-coeff n V = - integralCoeff n := by
-      simp [U,V,A,T]
-    rw [diff,hrec,mul_neg,Int.mul_ediv_cancel' hd] at h
-    change coeff n (U^k)=0
-    omega
-  refine ⟨A,⟨hA0,hA⟩,?_⟩
-  rintro B ⟨hB0,hB⟩
-  apply unique_of_regular hB0 hA0 hB hA
-  intro n hn z hz
-  rcases mul_eq_zero.mp hz with h | h
-  · omega
-  · exact h
 
 end Res338
 

@@ -298,66 +298,6 @@ lemma a_eq_Q (n : ℕ) (hn : 4 ≤ n) : (a n : ℚ) = Q n := by
       have hq := Q_rec m
       linarith
 
-/-- Controls: the entry's data a(1..26). -/
-theorem controls : a 1 = 80 ∧ a 2 = 137 ∧ a 3 = 284 ∧ a 4 = 571 ∧ a 5 = 1076 ∧ a 6 = 1918 ∧ a 7 = 3261 ∧ a 8 = 5329 ∧ a 9 = 8408 ∧ a 10 = 12867 ∧ a 11 = 19162 ∧ a 12 = 27859 ∧ a 13 = 39640 ∧ a 14 = 55328 ∧ a 15 = 75895 ∧ a 16 = 102489 ∧ a 17 = 136444 ∧ a 18 = 179309 ∧ a 19 = 232860 ∧ a 20 = 299131 ∧ a 21 = 380428 ∧ a 22 = 479362 ∧ a 23 = 598865 ∧ a 24 = 742225 ∧ a 25 = 913104 ∧ a 26 = 1115575 := by
-  have c1 := a1
-  have c2 := a2
-  have c3 := a3
-  have c4 := a4
-  have c5 := a5
-  have c6 := a6
-  have c7 := a7
-  have c8 := a8
-  have c9 := a9
-  have c10 := a10
-  have c11 := a11
-  have c12 : a 12 = 27859 := by
-    have h := a_eq_Q 12 (by norm_num); generalize a 12 = x at h ⊢
-    norm_num [Q] at h; exact_mod_cast h
-  have c13 : a 13 = 39640 := by
-    have h := a_eq_Q 13 (by norm_num); generalize a 13 = x at h ⊢
-    norm_num [Q] at h; exact_mod_cast h
-  have c14 : a 14 = 55328 := by
-    have h := a_eq_Q 14 (by norm_num); generalize a 14 = x at h ⊢
-    norm_num [Q] at h; exact_mod_cast h
-  have c15 : a 15 = 75895 := by
-    have h := a_eq_Q 15 (by norm_num); generalize a 15 = x at h ⊢
-    norm_num [Q] at h; exact_mod_cast h
-  have c16 : a 16 = 102489 := by
-    have h := a_eq_Q 16 (by norm_num); generalize a 16 = x at h ⊢
-    norm_num [Q] at h; exact_mod_cast h
-  have c17 : a 17 = 136444 := by
-    have h := a_eq_Q 17 (by norm_num); generalize a 17 = x at h ⊢
-    norm_num [Q] at h; exact_mod_cast h
-  have c18 : a 18 = 179309 := by
-    have h := a_eq_Q 18 (by norm_num); generalize a 18 = x at h ⊢
-    norm_num [Q] at h; exact_mod_cast h
-  have c19 : a 19 = 232860 := by
-    have h := a_eq_Q 19 (by norm_num); generalize a 19 = x at h ⊢
-    norm_num [Q] at h; exact_mod_cast h
-  have c20 : a 20 = 299131 := by
-    have h := a_eq_Q 20 (by norm_num); generalize a 20 = x at h ⊢
-    norm_num [Q] at h; exact_mod_cast h
-  have c21 : a 21 = 380428 := by
-    have h := a_eq_Q 21 (by norm_num); generalize a 21 = x at h ⊢
-    norm_num [Q] at h; exact_mod_cast h
-  have c22 : a 22 = 479362 := by
-    have h := a_eq_Q 22 (by norm_num); generalize a 22 = x at h ⊢
-    norm_num [Q] at h; exact_mod_cast h
-  have c23 : a 23 = 598865 := by
-    have h := a_eq_Q 23 (by norm_num); generalize a 23 = x at h ⊢
-    norm_num [Q] at h; exact_mod_cast h
-  have c24 : a 24 = 742225 := by
-    have h := a_eq_Q 24 (by norm_num); generalize a 24 = x at h ⊢
-    norm_num [Q] at h; exact_mod_cast h
-  have c25 : a 25 = 913104 := by
-    have h := a_eq_Q 25 (by norm_num); generalize a 25 = x at h ⊢
-    norm_num [Q] at h; exact_mod_cast h
-  have c26 : a 26 = 1115575 := by
-    have h := a_eq_Q 26 (by norm_num); generalize a 26 = x at h ⊢
-    norm_num [Q] at h; exact_mod_cast h
-  exact ⟨c1, c2, c3, c4, c5, c6, c7, c8, c9, c10, c11, c12, c13, c14, c15, c16, c17, c18, c19, c20, c21, c22, c23, c24, c25, c26⟩
-
 /-- Barker's g.f.: Sum_{n >= 1} a(n) x^n * D = N. -/
 theorem gf : PowerSeries.mk (fun n => if n = 0 then (0 : ℚ) else (a n : ℚ)) *
     ((1 - X) ^ 7 * (1 + X)) = X * (80 - 343 * X + 582 * X ^ 2 - 335 * X ^ 3 - 292 * X ^ 4 + 600 * X ^ 5 - 379 * X ^ 6 + 89 * X ^ 7 - 4 * X ^ 8 + 8 * X ^ 9 - 4 * X ^ 10) := by

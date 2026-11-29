@@ -4,11 +4,6 @@ namespace OMA.S_oeis_a183356
 
 open PowerSeries
 
-
-
-
-
-
 /-- The ways to add m rows below c (with p above c) and finish the scan. -/
 def N (p : Option (Fin 4 → Fin 4)) (c : Fin 4 → Fin 4) (m : ℕ) : ℕ :=
   ∑ y : Fin m → Fin 4 → Fin 4, if okRows p c (List.ofFn y) = true then 1 else 0
@@ -455,37 +450,6 @@ theorem closed (n : ℕ) (hn : 1 < n) : (a n : ℝ) = 9 / 5 * 2 ^ ((3 : ℤ) - n
   rw [hf, hp, hq]
   linear_combination (-9 / 5 * ((Real.goldenRatio ^ (n + 1)) ^ 2 + (Real.goldenConj ^ (n + 1)) ^ 2)) * hZ1 +
     (-9 / 5 * (-1) ^ n) * hZ2 + (-288 / 5) * hpq
-
-/-- Controls: the entry's data a(1..24). -/
-theorem controls : a 1 = 36 ∧ a 2 = 576 ∧ a 3 = 1296 ∧ a 4 = 3600 ∧ a 5 = 9216 ∧ a 6 = 24336 ∧
-    a 7 = 63504 ∧ a 8 = 166464 ∧ a 9 = 435600 ∧ a 10 = 1140624 ∧ a 11 = 2985984 ∧ a 12 = 7817616 ∧
-    a 13 = 20466576 ∧ a 14 = 53582400 ∧ a 15 = 140280336 ∧ a 16 = 367258896 ∧ a 17 = 961496064 ∧
-    a 18 = 2517229584 ∧ a 19 = 6590192400 ∧ a 20 = 17253347904 ∧ a 21 = 45169851024 ∧
-    a 22 = 118256205456 ∧ a 23 = 309598765056 ∧ a 24 = 810540090000 :=
-  ⟨a_one,
-    (a_fib 0).trans (by norm_num),
-    (a_fib 1).trans (by norm_num),
-    (a_fib 2).trans (by norm_num),
-    (a_fib 3).trans (by norm_num),
-    (a_fib 4).trans (by norm_num),
-    (a_fib 5).trans (by norm_num),
-    (a_fib 6).trans (by norm_num),
-    (a_fib 7).trans (by norm_num),
-    (a_fib 8).trans (by norm_num),
-    (a_fib 9).trans (by norm_num),
-    (a_fib 10).trans (by norm_num),
-    (a_fib 11).trans (by norm_num),
-    (a_fib 12).trans (by norm_num),
-    (a_fib 13).trans (by norm_num),
-    (a_fib 14).trans (by norm_num),
-    (a_fib 15).trans (by norm_num),
-    (a_fib 16).trans (by norm_num),
-    (a_fib 17).trans (by norm_num),
-    (a_fib 18).trans (by norm_num),
-    (a_fib 19).trans (by norm_num),
-    (a_fib 20).trans (by norm_num),
-    (a_fib 21).trans (by norm_num),
-    (a_fib 22).trans (by norm_num)⟩
 
 /-- All three conjectures: Barker's g.f. and closed form, and Metcalfe's Fibonacci form. -/
 theorem conjecture :

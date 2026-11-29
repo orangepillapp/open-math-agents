@@ -1,34 +1,24 @@
 import OMAStatements.S_oeis_a272567
+import Mathlib
 
-open OMA.S_oeis_a272567 PowerSeries
+/-!
+# A272567: the conjectured package is inconsistent
 
-lemma coefficient_contradiction (a : ℕ → ℤ)
-    (hr : a 6 = (-a (6 - 1)) + 2 * a (6 - 2) + 2 * a (6 - 3) - a (6 - 4) - a (6 - 5))
-    (hg : PowerSeries.mk a * ((1 - X) ^ 2 * (1 + X) ^ 3) =
-      (7 + 4 * X + 22 * X ^ 2 + 3 * X ^ 4 - 4 * X ^ 6 - 4 * X ^ 7 + 8 * X ^ 8 - 4 * X ^ 10 : PowerSeries ℤ)) : False := by
-  let f := PowerSeries.mk a
-  have hs :
-      (1 : ℤ) • (f * X ^ 0) +
-        (1 : ℤ) • (f * X ^ 1) +
-        (-2 : ℤ) • (f * X ^ 2) +
-        (-2 : ℤ) • (f * X ^ 3) +
-        (1 : ℤ) • (f * X ^ 4) +
-        (1 : ℤ) • (f * X ^ 5) =
-      (7 : ℤ) • X ^ 0 +
-        (4 : ℤ) • X ^ 1 +
-        (22 : ℤ) • X ^ 2 +
-        (3 : ℤ) • X ^ 4 +
-        (-4 : ℤ) • X ^ 6 +
-        (-4 : ℤ) • X ^ 7 +
-        (8 : ℤ) • X ^ 8 +
-        (-4 : ℤ) • X ^ 10 := by
-    simp only [f, zsmul_eq_mul]
-    linear_combination hg
-  have hc := congrArg (PowerSeries.coeff 6) hs
-  simp only [f, map_add, map_zsmul, coeff_mul_X_pow', coeff_X_pow, coeff_mk] at hc
-  norm_num [zsmul_eq_mul] at hc hr
-  omega
+The denominator of the generating function expands to
+`1 + X^1 - 2*X^2 - 2*X^3 + X^4 + X^5`,
+which is the characteristic polynomial of the claimed recurrence.
+So the coefficient of `X ^ 10` of the generating-function identity says that
+`a 10 + a 9 - 2 a 8 - 2 a 7 + a 6 + a 5 = -4`,
+while the recurrence at `n = 10` says that the same expression is `0`.
+No value of the sequence has to be computed.
+-/
 
+open OMA.S_oeis_a272567 PowerSeries in
 theorem OMA.disproof : ¬ (type_of% @OMA.S_oeis_a272567.main) := by
-  intro h
-  exact coefficient_contradiction a (h.2.2.2.1 6 (by decide)) h.2.2.2.2
+  rintro ⟨-, -, -, r, h⟩
+  generalize a = f at h r
+  have h := congrArg (coeff 10) h
+  simp [show (1 - X) ^ 2 * (1 + X) ^ 3 = (1 + X^1 - 2*X^2 - 2*X^3 + X^4 + X^5 : ℤ⟦X⟧) by ring,
+    mul_add, mul_sub, ← mul_assoc, coeff_mul_X_pow', coeff_mul_C, ← map_ofNat (C : ℤ →+* _),
+    -eq_intCast] at h
+  linarith [r 10 (by norm_num)]

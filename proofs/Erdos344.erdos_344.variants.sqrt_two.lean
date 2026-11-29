@@ -26,7 +26,6 @@ Erdős 254 formalization. The final enumeration uses the argument from the previ
 merged first step of the reduction for this problem.
 -/
 
-
 @[local simp] private lemma endpoint_norm_circle (z : Circle) : ‖(z : ℂ)‖ = 1 := Circle.norm_coe z
 
 /-
@@ -68,11 +67,6 @@ noncomputable section
 def Representable (B : Set ℕ) (n : ℕ) : Prop :=
   ∃ s : Finset ℕ, (∀ b ∈ s, b ∈ B) ∧ ∑ b ∈ s, b = n
 
-lemma representable_mono {B C : Set ℕ} (hBC : B ⊆ C) {n : ℕ}
-    (hn : Representable B n) : Representable C n := by
-  obtain ⟨s, hsB, rfl⟩ := hn
-  exact ⟨s, fun b hb => hBC (hsB b hb), rfl⟩
-
 lemma representable_add_of_disjoint {B C : Set ℕ} (hBC : Disjoint B C)
     {m n : ℕ} (hm : Representable B m) (hn : Representable C n) :
     Representable (B ∪ C) (m + n) := by
@@ -93,7 +87,6 @@ lemma representable_add_of_disjoint {B C : Set ℕ} (hBC : Disjoint B C)
 /-- A one-sided set is thick if it contains intervals of every finite length. -/
 def IsThick (T : Set ℕ) : Prop :=
   ∀ L : ℕ, ∃ a : ℕ, ∀ k : ℕ, k ≤ L → a + k ∈ T
-
 
 end
 end Erdos254.PiecewiseAssembly
@@ -128,17 +121,12 @@ def countingFunction (A : Set ℕ) (x : ℕ) : ℕ := by
   classical
   exact ((Finset.Icc 1 x).filter (fun n => n ∈ A)).card
 
-/-- The cardinality difference in the first hypothesis. -/
-def dyadicIncrement (A : Set ℕ) (x : ℕ) : ℕ :=
-  countingFunction A (2 * x) - countingFunction A x
-
 /-- Partial sums, in the natural order, of the nonnegative series appearing in
 Problem 254. -/
 def phasePartialSum (A : Set ℕ) (θ : ℝ) (N : ℕ) : ℝ := by
   classical
   exact ∑ n ∈ (Finset.Icc 1 N).filter (fun n => n ∈ A),
     nearestIntegerDistance (θ * (n : ℝ))
-
 
 end
 end Erdos254
@@ -164,7 +152,6 @@ lemma _root_.Erdos254.nearestIntegerDistance_nonneg (x : ℝ) : 0 ≤ nearestInt
 lemma nd_eq_abs_sub_round (x : ℝ) :
     nearestIntegerDistance x = |x - (round x : ℝ)| :=
   (abs_sub_round_eq_min x).symm
-
 
 end
 end Erdos254.CountableConvergencePhases
@@ -403,167 +390,6 @@ lemma integral_mFourier_subgroup_eq_zero (H : AddSubgroup (UnitAddTorus d))
       _ = 0 := by rw [heq, sub_self]
   exact (mul_eq_zero.mp hmul).resolve_left (sub_ne_zero.mpr ha)
 
-lemma integral_mFourier_univ_eq_zero (k : d → ℤ) (hk : k ≠ 0) :
-    ∫ x : UnitAddTorus d, UnitAddTorus.mFourier k x = 0 := by
-  have ho := (orthonormal_iff_ite.mp UnitAddTorus.orthonormal_mFourier)
-    (0 : d → ℤ) k
-  rw [if_neg hk.symm] at ho
-  simpa only [ContinuousMap.inner_toLp, UnitAddTorus.mFourier_zero,
-    ContinuousMap.one_apply, RCLike.star_def, map_one, one_mul, mul_one,
-    UnitAddTorus.coeFn_mFourierLp] using ho
-
-/-- Integer Fourier characters separate proper closed subgroups of a finite
-unit additive torus. -/
-theorem eq_top_of_no_nonzero_annihilator (H : AddSubgroup (UnitAddTorus d))
-    (hHclosed : IsClosed (H : Set (UnitAddTorus d)))
-    (hann : ∀ k : d → ℤ,
-      (∀ h ∈ H, UnitAddTorus.mFourier k h = 1) → k = 0) :
-    H = ⊤ := by
-  classical
-  by_contra hHtop
-  let : IsClosed (H : Set (UnitAddTorus d)) := hHclosed
-  let : CompactSpace H := isCompact_iff_compactSpace.mp hHclosed.isCompact
-  let μ : Measure H := Measure.addHaar
-  let : μ.IsAddLeftInvariant := inferInstance
-  let : IsFiniteMeasure μ := inferInstance
-  let : NeZero μ := inferInstance
-  let M : ℝ := μ.real Set.univ
-  have hM : 0 < M := measureReal_univ_pos
-  have hIntH (k : d → ℤ) :
-      (∫ h : H, UnitAddTorus.mFourier k h.1 ∂μ) =
-        if k = 0 then (M : ℂ) else 0 := by
-    by_cases hk : k = 0
-    · subst k
-      simp only [UnitAddTorus.mFourier_zero, ContinuousMap.one_apply, if_pos]
-      rw [integral_const]
-      simp [M]
-    · rw [if_neg hk]
-      apply integral_mFourier_subgroup_eq_zero H μ k
-      by_contra hnone
-      have hall : ∀ h ∈ H, UnitAddTorus.mFourier k h = 1 := by
-        intro h hh
-        have : ¬ UnitAddTorus.mFourier k h ≠ 1 := by
-          intro hne
-          exact hnone ⟨⟨h, hh⟩, hne⟩
-        exact not_ne_iff.mp this
-      exact hk (hann k hall)
-  have hIntT (k : d → ℤ) :
-      (∫ x : UnitAddTorus d, UnitAddTorus.mFourier k x) =
-        if k = 0 then 1 else 0 := by
-    by_cases hk : k = 0
-    · subst k
-      simp [UnitAddTorus.mFourier_zero]
-    · rw [if_neg hk]
-      exact integral_mFourier_univ_eq_zero k hk
-  have hIntegrableH (f : C(UnitAddTorus d, ℂ)) :
-      Integrable (fun h : H => f h.1) μ := by
-    refine Integrable.of_bound
-      (f.continuous.comp continuous_subtype_val).aestronglyMeasurable ‖f‖ ?_
-    filter_upwards [] with h
-    exact f.norm_coe_le_norm h.1
-  have hIntegrableT (f : C(UnitAddTorus d, ℂ)) :
-      Integrable f := by
-    refine Integrable.of_bound f.continuous.aestronglyMeasurable ‖f‖ ?_
-    filter_upwards [] with x
-    exact f.norm_coe_le_norm x
-  let P : C(UnitAddTorus d, ℂ) → Prop := fun f =>
-    (∫ h : H, f h.1 ∂μ) = (M : ℂ) * ∫ x : UnitAddTorus d, f x
-  have hspan : ∀ f ∈ span ℂ (Set.range UnitAddTorus.mFourier), P f := by
-    intro f hf
-    induction hf using Submodule.span_induction with
-    | mem f hf =>
-        obtain ⟨k, rfl⟩ := hf
-        dsimp [P]
-        rw [hIntH, hIntT]
-        split_ifs <;> simp
-    | zero => simp [P]
-    | add f g hf hg hPf hPg =>
-        dsimp [P] at hPf hPg ⊢
-        rw [integral_add (hIntegrableH f) (hIntegrableH g),
-          integral_add (hIntegrableT f) (hIntegrableT g), hPf, hPg]
-        ring
-    | smul c f hf hPf =>
-        dsimp [P] at hPf ⊢
-        rw [integral_const_mul, integral_const_mul, hPf]
-        ring
-  have hHne : (H : Set (UnitAddTorus d)) ≠ Set.univ := by
-    intro hset
-    apply hHtop
-    exact SetLike.coe_injective hset
-  have hcomp : ((H : Set (UnitAddTorus d))ᶜ).Nonempty :=
-    Set.nonempty_compl.mpr hHne
-  let gr : C(UnitAddTorus d, ℝ) :=
-    ⟨fun x => Metric.infDist x (H : Set (UnitAddTorus d)),
-      Metric.continuous_infDist_pt _⟩
-  have hgrInt : Integrable gr := by
-    refine Integrable.of_bound gr.continuous.aestronglyMeasurable ‖gr‖ ?_
-    filter_upwards [] with x
-    exact gr.norm_coe_le_norm x
-  have hsupp : Function.support gr = (H : Set (UnitAddTorus d))ᶜ := by
-    ext x
-    rw [Function.mem_support, Set.mem_compl_iff]
-    change Metric.infDist x (H : Set (UnitAddTorus d)) ≠ 0 ↔ x ∉ H
-    exact not_congr (hHclosed.mem_iff_infDist_zero ⟨0, H.zero_mem⟩).symm
-  let c : ℝ := ∫ x : UnitAddTorus d, gr x
-  have hc : 0 < c := by
-    dsimp [c, gr]
-    rw [integral_pos_iff_support_of_nonneg (fun x => Metric.infDist_nonneg)
-      hgrInt]
-    have hsupp' : Function.support (fun x : UnitAddTorus d =>
-        Metric.infDist x (H : Set (UnitAddTorus d))) =
-        (H : Set (UnitAddTorus d))ᶜ := by
-      ext x
-      rw [Function.mem_support, Set.mem_compl_iff]
-      exact not_congr (hHclosed.mem_iff_infDist_zero ⟨0, H.zero_mem⟩).symm
-    rw [hsupp']
-    exact (hHclosed.isOpen_compl.measure_pos volume hcomp)
-  let fc : C(UnitAddTorus d, ℂ) :=
-    ⟨fun x => (gr x : ℂ), Complex.continuous_ofReal.comp gr.continuous⟩
-  have hfcInt : Integrable fc := hIntegrableT fc
-  have hfcIntegral : (∫ x : UnitAddTorus d, fc x) = (c : ℂ) := by
-    have hmap := Complex.ofRealCLM.integral_comp_comm hgrInt
-    exact hmap
-  have hfcl : fc ∈ closure
-      ((span ℂ (Set.range UnitAddTorus.mFourier) :
-        Submodule ℂ C(UnitAddTorus d, ℂ)) : Set C(UnitAddTorus d, ℂ)) := by
-    change fc ∈ (span ℂ (Set.range UnitAddTorus.mFourier)).topologicalClosure
-    rw [UnitAddTorus.span_mFourier_closure_eq_top]
-    exact Submodule.mem_top
-  rw [Metric.mem_closure_iff] at hfcl
-  obtain ⟨p, hpSpan, hdist⟩ := hfcl (c / 4) (by positivity)
-  have hpEq := hspan p hpSpan
-  have hpoint : ∀ x, ‖p x - fc x‖ < c / 4 := by
-    intro x
-    exact (ContinuousMap.norm_coe_le_norm (p - fc) x).trans_lt
-      (by simpa [dist_eq_norm, norm_sub_rev] using hdist)
-  have hfcH : ∀ h : H, fc h.1 = 0 := by
-    intro h
-    change (Metric.infDist h.1 (H : Set (UnitAddTorus d)) : ℂ) = 0
-    rw [Metric.infDist_zero_of_mem h.2]
-    norm_num
-  have hboundH : ‖∫ h : H, p h.1 ∂μ‖ ≤ (c / 4) * M := by
-    apply (norm_integral_le_of_norm_le_const (μ := μ))
-    filter_upwards [] with h
-    have := (hpoint h.1).le
-    simpa [hfcH h] using this
-  have hboundT : ‖(∫ x : UnitAddTorus d, p x) - (c : ℂ)‖ ≤ c / 4 := by
-    rw [← hfcIntegral, ← integral_sub (hIntegrableT p) hfcInt]
-    have hb := norm_integral_le_of_norm_le_const
-      (μ := (volume : Measure (UnitAddTorus d)))
-      (Filter.Eventually.of_forall fun x => (hpoint x).le)
-    simpa using hb
-  have hnormP : ‖∫ x : UnitAddTorus d, p x‖ ≤ c / 4 := by
-    rw [hpEq, norm_mul, Complex.norm_real, Real.norm_eq_abs, abs_of_pos hM] at hboundH
-    have hm : M * ‖∫ x : UnitAddTorus d, p x‖ ≤ M * (c / 4) := by
-      simpa [mul_comm] using hboundH
-    exact (mul_le_mul_iff_right₀ hM).mp hm
-  have hc_le : c ≤ c / 2 := by
-    have htri := norm_le_norm_add_norm_sub
-      (∫ x : UnitAddTorus d, p x) (c : ℂ)
-    rw [Complex.norm_real, Real.norm_eq_abs, abs_of_pos hc] at htri
-    linarith [hboundT, hnormP]
-  linarith
-
 /-- A point outside a closed torus subgroup is separated from it by an integer
 Fourier character. -/
 theorem exists_character_separating_point (H : AddSubgroup (UnitAddTorus d))
@@ -734,17 +560,6 @@ open scoped BigOperators
 /-- A representative of a real number modulo one in `[-1/2,1/2]`. -/
 noncomputable def centeredFraction (x : ℝ) : ℝ :=
   if Int.fract x ≤ 1 / 2 then Int.fract x else Int.fract x - 1
-
-lemma centeredFraction_nonneg_iff (x : ℝ) :
-    0 ≤ centeredFraction x ↔ Int.fract x ≤ 1 / 2 := by
-  rw [centeredFraction]
-  split_ifs with h
-  · exact ⟨fun _ => h, fun _ => Int.fract_nonneg x⟩
-  · constructor
-    · intro hx
-      have hlt := Int.fract_lt_one x
-      linarith
-    · exact fun hx => (h hx).elim
 
 lemma abs_centeredFraction (x : ℝ) :
     |centeredFraction x| = nearestIntegerDistance x := by
@@ -1124,7 +939,6 @@ lemma torusChar_phase (k : d → ℤ) (α : d → ℝ) :
       intro i hi
       simp [zsmul_eq_mul]
 
-
 end
 end Erdos254.TorusOrbit
 
@@ -1150,7 +964,6 @@ lemma sum_nsmul_coeff {G : Type*} [AddCommMonoid G]
   induction s using Finset.induction with
   | empty => simp
   | @insert n s hn ih => simp [hn, ih, add_nsmul]
-
 
 end
 end Erdos254.TorusCorrectionGroup
@@ -1179,7 +992,6 @@ def SyndeticSumsetPiecewiseBohr : Prop :=
       ∃ J : Set ℕ, IsThick J ∧
       ∀ n : ℕ, n ∈ J → n • (fun i => (α i : UnitAddCircle)) ∈ U →
         ∃ s₀ ∈ S₀, ∃ s₁ ∈ S₁, s₀ + s₁ = n
-
 
 end
 end Erdos254.GeneralBFWReduction
@@ -1790,76 +1602,6 @@ def correlation (Φ : ∀ j : ℕ, ZMod (M j) → ℂ) (j n : ℕ) : ℂ :=
   (energy (Φ j))⁻¹ • ∑ k : ZMod (M j),
     starRingEnd ℂ (Φ j k) * Φ j (k + (n : ZMod (M j)))
 
-/-- Compactness upgrades exact finite cyclic spectral measures to a genuine
-circle spectral measure. Positivity detected by all sufficiently long cyclic
-models is inherited by the limiting Fourier coefficients. -/
-theorem exists_limit_spectral_probability
-    (Φ : ∀ j : ℕ, ZMod (M j) → ℂ)
-    (D : Set ℕ) (δ : ℝ) (_hδ : 0 < δ)
-    (hE : ∀ j : ℕ, 0 < energy (Φ j))
-    (hatom : ∀ j : ℕ,
-      δ ≤ ‖∑ k : ZMod (M j), Φ j k‖ ^ 2 / denom (Φ j))
-    (_hcorr_nonneg : ∀ j n : ℕ, 0 ≤ (correlation Φ j n).re)
-    (hdetect : ∀ j n : ℕ, n < j + 1 → 0 < (correlation Φ j n).re → n ∈ D) :
-    ∃ μ : ProbabilityMeasure Circle,
-      δ ≤ (μ : Measure Circle).real {(1 : Circle)} ∧
-      ∀ n : ℕ, 0 < (∫ z : Circle, (z : ℂ) ^ n ∂(μ : Measure Circle)).re → n ∈ D := by
-  choose ν hνcoeff hνatom using fun j =>
-    exists_cyclic_spectral_probability (Φ j) (hE j)
-  obtain ⟨p, hp⟩ := Ultrafilter.exists_le (atTop : Filter ℕ)
-  let μ : ProbabilityMeasure Circle := Ultrafilter.extend ν p
-  have hlim : Tendsto ν (p : Filter ℕ) (𝓝 μ) := by
-    exact ultrafilter_extend_eq_iff.mp rfl
-  have hatomENN : ∀ j : ℕ,
-      ENNReal.ofReal δ ≤ (ν j : Measure Circle) {(1 : Circle)} := by
-    intro j
-    rw [← ofReal_measureReal]
-    apply ENNReal.ofReal_le_ofReal
-    rw [hνatom j]
-    exact hatom j
-  have hport := ProbabilityMeasure.limsup_measure_closed_le_of_tendsto
-    hlim (isClosed_singleton : IsClosed ({(1 : Circle)} : Set Circle))
-  have hbounded : IsBoundedUnder (· ≤ ·) (p : Filter ℕ)
-      (fun j => (ν j : Measure Circle) {(1 : Circle)}) := by
-    apply isBoundedUnder_of_eventually_le (a := 1)
-    exact Filter.Eventually.of_forall fun j => by
-      calc
-        (ν j : Measure Circle) {(1 : Circle)} ≤
-            (ν j : Measure Circle) Set.univ := measure_mono (by simp)
-        _ = 1 := measure_univ
-  have hlower : ENNReal.ofReal δ ≤
-      (p : Filter ℕ).limsup (fun j => (ν j : Measure Circle) {(1 : Circle)}) := by
-    apply Filter.le_limsup_of_frequently_le (hu_le := hbounded)
-    exact (Filter.Eventually.of_forall hatomENN).frequently
-  have hμatomENN : ENNReal.ofReal δ ≤ (μ : Measure Circle) {(1 : Circle)} :=
-    hlower.trans hport
-  have hμatom : δ ≤ (μ : Measure Circle).real {(1 : Circle)} := by
-    rw [measureReal_def]
-    exact (ENNReal.ofReal_le_iff_le_toReal (measure_ne_top _ _)).mp hμatomENN
-  refine ⟨μ, hμatom, ?_⟩
-  intro n hnpos
-  let f : ContinuousMap Circle ℂ := ⟨fun z => (z : ℂ) ^ n, by fun_prop⟩
-  let fb : BoundedContinuousFunction Circle ℂ := BoundedContinuousFunction.mkOfCompact f
-  have hint : Tendsto
-      (fun j => ∫ z : Circle, (z : ℂ) ^ n ∂(ν j : Measure Circle))
-      (p : Filter ℕ)
-      (𝓝 (∫ z : Circle, (z : ℂ) ^ n ∂(μ : Measure Circle))) := by
-    have hall := (ProbabilityMeasure.tendsto_iff_forall_integral_rclike_tendsto ℂ).mp hlim
-    simpa [fb, f] using hall fb
-  have hcorr_lim : Tendsto (fun j => correlation Φ j n) (p : Filter ℕ)
-      (𝓝 (∫ z : Circle, (z : ℂ) ^ n ∂(μ : Measure Circle))) := by
-    apply hint.congr'
-    exact Filter.Eventually.of_forall (fun j => hνcoeff j n)
-  have hrelim := (Complex.continuous_re.tendsto _).comp hcorr_lim
-  have hpos_event : ∀ᶠ j : ℕ in (p : Filter ℕ), 0 < (correlation Φ j n).re :=
-    (tendsto_order.1 hrelim).1 0 hnpos
-  have hlong : ∀ᶠ j : ℕ in (p : Filter ℕ), n < j + 1 := by
-    apply hp
-    exact eventually_atTop.2 ⟨n, by omega⟩
-  have hboth := hpos_event.and hlong
-  obtain ⟨j, hjpos, hjlong⟩ := hboth.exists
-  exact hdetect j n hjlong hjpos
-
 /-- Shifted finite-embedding variant: if every positive short cyclic correlation
 translates by `q j` into `S`, then the positivity set of one limiting spectral
 measure is finitely embeddable in `S`. -/
@@ -1964,93 +1706,6 @@ local instance : MeasurableSpace Circle := borel Circle
 local instance : BorelSpace Circle := ⟨rfl⟩
 local instance (j : ℕ) : NeZero (M j) := ⟨by simp [M]⟩
 
-/-- Indicators of increasingly long finite cyclic models yield a limiting
-spectral measure. Any short difference forced by two occupied cyclic sites is
-then present in the limiting positivity set. -/
-theorem exists_spectral_probability_of_cyclic_indicators
-    (P : ∀ j : ℕ, Finset (ZMod (M j)))
-    (D : Set ℕ) (δ : ℝ) (hδ : 0 < δ)
-    (hP : ∀ j : ℕ, (P j).Nonempty)
-    (hdensity : ∀ j : ℕ, δ ≤ (P j).card / (M j : ℝ))
-    (hpair : ∀ j n : ℕ, n < j + 1 →
-      ∀ k : ZMod (M j), k ∈ P j → k + (n : ZMod (M j)) ∈ P j → n ∈ D) :
-    ∃ μ : ProbabilityMeasure Circle,
-      δ ≤ (μ : Measure Circle).real {(1 : Circle)} ∧
-      ∀ n : ℕ, 0 < (∫ z : Circle, (z : ℂ) ^ n ∂(μ : Measure Circle)).re → n ∈ D := by
-  let Φ : ∀ j : ℕ, ZMod (M j) → ℂ := fun j k => if k ∈ P j then 1 else 0
-  have henergy (j : ℕ) : energy (Φ j) = (P j).card := by
-    unfold energy
-    calc
-      (∑ k : ZMod (M j), ‖Φ j k‖ ^ 2) =
-          ∑ k : ZMod (M j), if k ∈ P j then (1 : ℝ) else 0 := by
-        apply Finset.sum_congr rfl
-        intro k hk
-        by_cases h : k ∈ P j <;> simp [Φ, h]
-      _ = ∑ k ∈ P j, (1 : ℝ) := by
-        rw [show (∑ k : ZMod (M j), if k ∈ P j then (1 : ℝ) else 0) =
-          ∑ k ∈ Finset.univ, if k ∈ P j then (1 : ℝ) else 0 by rfl]
-        rw [Finset.sum_ite_mem]
-        simp
-      _ = (P j).card := by rw [Finset.sum_const, nsmul_eq_mul, mul_one]
-  have hsum (j : ℕ) : ∑ k : ZMod (M j), Φ j k = ((P j).card : ℂ) := by
-    calc
-      (∑ k : ZMod (M j), Φ j k) =
-          ∑ k : ZMod (M j), if k ∈ P j then (1 : ℂ) else 0 := by rfl
-      _ = ∑ k ∈ P j, (1 : ℂ) := by
-        rw [show (∑ k : ZMod (M j), if k ∈ P j then (1 : ℂ) else 0) =
-          ∑ k ∈ Finset.univ, if k ∈ P j then (1 : ℂ) else 0 by rfl]
-        rw [Finset.sum_ite_mem]
-        simp
-      _ = ((P j).card : ℂ) := by rw [Finset.sum_const, nsmul_eq_mul, mul_one]
-  have hE : ∀ j : ℕ, 0 < energy (Φ j) := by
-    intro j
-    rw [henergy]
-    exact_mod_cast (P j).card_pos.mpr (hP j)
-  have hatom : ∀ j : ℕ,
-      δ ≤ ‖∑ k : ZMod (M j), Φ j k‖ ^ 2 / denom (Φ j) := by
-    intro j
-    rw [hsum]
-    unfold denom
-    rw [henergy]
-    rw [Complex.norm_natCast]
-    have hcard : (0 : ℝ) < (P j).card := by
-      exact_mod_cast (P j).card_pos.mpr (hP j)
-    calc
-      δ ≤ (P j).card / (M j : ℝ) := hdensity j
-      _ = ((P j).card : ℝ) ^ 2 /
-          ((M j : ℝ) * (P j).card) := by field_simp
-  have hcorr : ∀ j n : ℕ, 0 ≤ (correlation Φ j n).re := by
-    intro j n
-    unfold correlation
-    rw [henergy]
-    simp [Φ, Complex.real_smul]
-    apply mul_nonneg (inv_nonneg.mpr (by positivity))
-    apply Finset.sum_nonneg
-    intro i hi
-    split_ifs <;> norm_num
-  have hdetect : ∀ j n : ℕ, n < j + 1 →
-      0 < (correlation Φ j n).re → n ∈ D := by
-    intro j n hn hpos
-    have hne : (∑ k : ZMod (M j),
-        starRingEnd ℂ (Φ j k) * Φ j (k + (n : ZMod (M j)))) ≠ 0 := by
-      intro hz
-      have : correlation Φ j n = 0 := by
-        unfold correlation
-        rw [hz, smul_zero]
-      rw [this] at hpos
-      simp at hpos
-    obtain ⟨k, hk, hkne⟩ := Finset.exists_ne_zero_of_sum_ne_zero
-      (s := Finset.univ) hne
-    simp only [Finset.mem_univ] at hk
-    have hkP : k ∈ P j := by
-      by_contra h
-      simp [Φ, h] at hkne
-    have hknP : k + (n : ZMod (M j)) ∈ P j := by
-      by_contra h
-      simp [Φ, h] at hkne
-    exact hpair j n hn k hkP hknP
-  exact exists_limit_spectral_probability Φ D δ hδ hE hatom hcorr hdetect
-
 /-- Shifted finite-embedding form for cyclic indicators. -/
 theorem exists_spectral_probability_of_cyclic_indicators_finitely_embedded
     (P : ∀ j : ℕ, Finset (ZMod (M j)))
@@ -2151,70 +1806,6 @@ local instance : BorelSpace Circle := ⟨rfl⟩
 local instance (j : ℕ) : NeZero (M j) := ⟨by simp [M]⟩
 
 private def embedBlock (j x : ℕ) : ZMod (M j) := (j + 1 + x : ℕ)
-
-/-- Dense finite blocks whose ordinary positive differences lie in `D` produce
-a spectral probability measure whose positive Fourier coefficients lie in `D`. -/
-theorem exists_spectral_probability_of_dense_blocks
-    (B : ℕ → Finset ℕ) (D : Set ℕ) (δ : ℝ) (hδ : 0 < δ)
-    (hBbound : ∀ j x : ℕ, x ∈ B j → x < j + 1)
-    (hBnonempty : ∀ j : ℕ, (B j).Nonempty)
-    (hdensity : ∀ j : ℕ, δ ≤ (B j).card / (M j : ℝ))
-    (hdiff : ∀ j x y n : ℕ,
-      x ∈ B j → y ∈ B j → y = x + n → n ∈ D) :
-    ∃ μ : ProbabilityMeasure Circle,
-      δ ≤ (μ : Measure Circle).real {(1 : Circle)} ∧
-      ∀ n : ℕ, 0 < (∫ z : Circle, (z : ℂ) ^ n ∂(μ : Measure Circle)).re → n ∈ D := by
-  let P : ∀ j : ℕ, Finset (ZMod (M j)) := fun j =>
-    (B j).image (embedBlock j)
-  have hinj (j : ℕ) : Set.InjOn (embedBlock j) (B j : Set ℕ) := by
-    intro x hx y hy hxy
-    have hxlt : j + 1 + x < M j := by
-      have := hBbound j x hx
-      simp only [M]
-      omega
-    have hylt : j + 1 + y < M j := by
-      have := hBbound j y hy
-      simp only [M]
-      omega
-    have hv := congrArg ZMod.val hxy
-    change ((j + 1 + x : ℕ) : ZMod (M j)).val =
-      ((j + 1 + y : ℕ) : ZMod (M j)).val at hv
-    rw [ZMod.val_natCast_of_lt hxlt, ZMod.val_natCast_of_lt hylt] at hv
-    omega
-  have hcard (j : ℕ) : (P j).card = (B j).card := by
-    apply Finset.card_image_iff.mpr
-    exact hinj j
-  have hP : ∀ j : ℕ, (P j).Nonempty := by
-    intro j
-    obtain ⟨x, hx⟩ := hBnonempty j
-    exact ⟨embedBlock j x, Finset.mem_image.mpr ⟨x, hx, rfl⟩⟩
-  have hPdensity : ∀ j : ℕ, δ ≤ (P j).card / (M j : ℝ) := by
-    intro j
-    rw [hcard]
-    exact hdensity j
-  have hpair : ∀ j n : ℕ, n < j + 1 →
-      ∀ k : ZMod (M j), k ∈ P j → k + (n : ZMod (M j)) ∈ P j → n ∈ D := by
-    intro j n hn k hk hkn
-    rw [Finset.mem_image] at hk hkn
-    obtain ⟨x, hxB, rfl⟩ := hk
-    obtain ⟨y, hyB, hEq⟩ := hkn
-    have hxlt := hBbound j x hxB
-    have hylt := hBbound j y hyB
-    have hleftlt : j + 1 + x + n < M j := by
-      simp only [M]
-      omega
-    have hyembedlt : j + 1 + y < M j := by
-      simp only [M]
-      omega
-    have hcast : ((j + 1 + x + n : ℕ) : ZMod (M j)) =
-        ((j + 1 + y : ℕ) : ZMod (M j)) := by
-      simpa [embedBlock, Nat.cast_add] using hEq.symm
-    have hv := congrArg ZMod.val hcast
-    rw [ZMod.val_natCast_of_lt hleftlt,
-      ZMod.val_natCast_of_lt hyembedlt] at hv
-    apply hdiff j x y n hxB hyB
-    omega
-  exact exists_spectral_probability_of_cyclic_indicators P D δ hδ hP hPdensity hpair
 
 /-- Shifted finite-embedding version for ordinary finite blocks. -/
 theorem exists_spectral_probability_of_dense_blocks_finitely_embedded
@@ -3118,29 +2709,6 @@ theorem small_error_set_is_thick
       (by nlinarith [hQreal])
   exact (not_lt_of_ge havgLower) (hNavg.trans hsep)
 
-/-- A Bohr-structured lower bound survives a squared-Cesàro-null error on a
-thick set. This is the elementary final step in Følner's almost-Bohr theorem. -/
-theorem bohr_lower_bound_survives_cesaro_error
-    {d : ℕ} (a : UnitAddTorus (Fin d)) (U : Set (UnitAddTorus (Fin d)))
-    (h r φ : ℕ → ℝ) (η : ℝ) (hη : 0 < η)
-    (hh : ∀ n : ℕ, n • a ∈ U → η ≤ h n)
-    (hdecomp : ∀ n : ℕ, φ n = h n + r n)
-    (hr : Tendsto
-      (fun N : ℕ => (N : ℝ)⁻¹ * ∑ n ∈ Finset.range N, (r n) ^ 2)
-      atTop (𝓝 0))
-    (S : Set ℕ) (hpositive : ∀ n : ℕ, 0 < φ n → n ∈ S) :
-    ∃ J : Set ℕ, IsThick J ∧
-      ∀ n : ℕ, n • a ∈ U → n ∈ J → n ∈ S := by
-  let J : Set ℕ := {n | |r n| < η}
-  refine ⟨J, small_error_set_is_thick r hr η hη, ?_⟩
-  intro n hnU hnJ
-  apply hpositive n
-  have hhn := hh n hnU
-  have hrn : |r n| < η := hnJ
-  rw [hdecomp]
-  have hrbelow : -η < r n := neg_lt_of_abs_lt hrn
-  linarith
-
 end
 
 end Erdos254.CesaroErrorThick
@@ -3478,20 +3046,11 @@ lemma phasePartialSum_tendsto_iff_unbounded (A : Set ℕ) (θ : ℝ) :
       ∀ B : ℝ, ∃ N : ℕ, B ≤ phasePartialSum A θ N :=
   (phasePartialSum_monotone A θ).tendsto_atTop_atTop_iff
 
-
 end Erdos254
 
 namespace Erdos344Endpoint
 
 open Finset Filter
-
-private theorem chosen_mem {a : ℕ → ℕ} (ha : StrictMono a) (I : Finset ℕ) :
-    ∑ i ∈ I, a i ∈ subsetSums (Set.range a) := by
-  refine ⟨I.image a, ?_, ?_⟩
-  · intro x hx
-    obtain ⟨i,hi,rfl⟩ := mem_image.mp hx
-    exact ⟨i,rfl⟩
-  · rw [sum_image (fun i _ j _ e => ha.injective e)]
 
 /-- Bounded deficits between a term and its prefix sum imply bounded gaps
 in the finite subset sums, uniformly up to each prefix sum. -/
@@ -3518,43 +3077,6 @@ theorem approximate_prefix (a : ℕ → ℕ) (G : ℕ)
         rw [sum_insert hn]
         omega
     · exact ⟨range n,range_subset_range.mpr (by omega),by have := hg n; omega⟩
-
-private theorem prefix_twice_ge {a : ℕ → ℕ} (ha : StrictMono a) (hpos : ∀ n, 0 < a n)
-    (n : ℕ) : n*(n+1) ≤ 2*∑ i ∈ range n, a i := by
-  have terms (j : ℕ) : j+1 ≤ a j := by
-    induction j with
-    | zero => exact hpos 0
-    | succ j ih => exact Nat.succ_le_of_lt (ih.trans_lt (ha (Nat.lt_succ_self j)))
-  induction n with
-  | zero => simp
-  | succ n ih =>
-    rw [sum_range_succ]
-    have := terms n
-    nlinarith
-
-/-- The exact endpoint sequence bound in the deposited reduction implies
-syndeticity of the set of its finite subset sums. -/
-theorem quadratic_subset_sums_syndetic {a : ℕ → ℕ} (ha : StrictMono a)
-    (hpos : ∀ n, 0 < a n) (hquad : ∀ᶠ n : ℕ in atTop, 2 * a n ≤ n^2+2) :
-    ∃ G : ℕ, ∀ x : ℕ, ∃ y ∈ subsetSums (Set.range a), y ≤ x ∧ x ≤ y+G := by
-  obtain ⟨N,hN⟩ := eventually_atTop.mp hquad
-  let G := a N+1
-  have hg (n : ℕ) : a n ≤ (∑ i ∈ range n, a i) + G := by
-    by_cases hn : N ≤ n
-    · have hl := prefix_twice_ge ha hpos n
-      have hu := hN n hn
-      dsimp [G]
-      nlinarith
-    · have hm := ha.monotone (by omega : n ≤ N)
-      dsimp [G]
-      omega
-  refine ⟨G,fun x => ?_⟩
-  have hcap : x ≤ ∑ i ∈ range x, a i := by
-    calc
-      x = ∑ _i ∈ range x, 1 := by simp
-      _ ≤ _ := sum_le_sum fun i _ => hpos i
-  obtain ⟨I,_,hlo,hhi⟩ := approximate_prefix a G hg x x hcap
-  exact ⟨_,chosen_mem ha I,hlo,hhi⟩
 
 /-- A finite train of equally spaced subset sums fills the gaps between
 multiples of the same step supplied by disjoint remaining terms. -/
@@ -3865,7 +3387,6 @@ theorem exists_torus_correction_multiple (A : Set ℕ)
         simpa [seq, q] using Erdos254.TorusCorrectionGroup.sum_nsmul_coeff s a
       rw [hsum] at hgO
       exact hgO
-
 
 end
 end Erdos344Endpoint
@@ -4633,7 +4154,6 @@ theorem ordered_enumeration (A : Set ℕ)
   rw [hcount] at hcrit
   have hp := (hmem n).2
   omega
-
 
 end OMA.Erdos344Quadratic
 

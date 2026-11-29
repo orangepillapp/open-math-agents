@@ -1,6 +1,8 @@
 import OMAStatements.S_oeis_a385736
 import Mathlib.Tactic
 
+open OMA.S_oeis_a385736
+
 /-!
 Mod-3 construction and finite exhaustion proof for OEIS A385736:
 for n not in {0, 1, 3, 4, 7, 10}, explicit triangular triples witness
@@ -9,10 +11,10 @@ triple satisfies i, j, k < 7 and is ruled out by finite decision.
 -/
 
 theorem OMA.solution : type_of% @OMA.S_oeis_a385736.main := by
-  let T := OMA.S_oeis_a385736.triangular
+  let T := triangular
   have hT : ∀ m : ℕ, 2 * T m = m * (m + 1) := by
     intro m
-    dsimp [T, OMA.S_oeis_a385736.triangular]
+    dsimp [T, triangular]
     induction m with
     | zero => rfl
     | succ m ih =>
@@ -23,13 +25,13 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a385736.main := by
       2 * T k < 2 * T i + 2 * T j →
       2 * T j < 2 * T i + 2 * T k →
       2 * T i < 2 * T j + 2 * T k →
-      OMA.S_oeis_a385736.fits p i j k := by
+      fits p i j k := by
     intro p i j k hsum h1 h2 h3
     refine ⟨?_, ?_, ?_, ?_⟩ <;> dsimp [T] at hsum h1 h2 h3 <;> omega
-  have hperim_2 : OMA.S_oeis_a385736.perimeter (T 2) := by
+  have hperim_2 : perimeter (T 2) := by
     refine ⟨1, 1, 1, hfits_of_mul2 (T 2) 1 1 1 ?_ ?_ ?_ ?_⟩ <;>
       simp only [hT] <;> decide
-  have hperim_3m : ∀ m : ℕ, 2 ≤ m → OMA.S_oeis_a385736.perimeter (T (3 * m)) := by
+  have hperim_3m : ∀ m : ℕ, 2 ≤ m → perimeter (T (3 * m)) := by
     intro m hm
     refine ⟨2 * m, 2 * m, m - 1, hfits_of_mul2 (T (3 * m)) (2 * m) (2 * m) (m - 1) ?_ ?_ ?_ ?_⟩
     · simp only [hT]
@@ -44,14 +46,14 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a385736.main := by
     · simp only [hT]
       zify [show 1 ≤ m by omega]
       nlinarith
-  have hperim_3m1 : ∀ m : ℕ, 4 ≤ m → OMA.S_oeis_a385736.perimeter (T (3 * m + 1)) := by
+  have hperim_3m1 : ∀ m : ℕ, 4 ≤ m → perimeter (T (3 * m + 1)) := by
     intro m hm
     refine ⟨2 * m, 2 * m + 1, m, hfits_of_mul2 (T (3 * m + 1)) (2 * m) (2 * m + 1) m ?_ ?_ ?_ ?_⟩
     · simp only [hT]; ring
     · simp only [hT]; nlinarith
     · simp only [hT]; nlinarith
     · simp only [hT]; nlinarith
-  have hperim_3m2 : ∀ m : ℕ, 1 ≤ m → OMA.S_oeis_a385736.perimeter (T (3 * m + 2)) := by
+  have hperim_3m2 : ∀ m : ℕ, 1 ≤ m → perimeter (T (3 * m + 2)) := by
     intro m hm
     refine ⟨2 * m + 1, 2 * m + 1, m + 1,
       hfits_of_mul2 (T (3 * m + 2)) (2 * m + 1) (2 * m + 1) (m + 1) ?_ ?_ ?_ ?_⟩
@@ -61,7 +63,7 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a385736.main := by
     · simp only [hT]; nlinarith
   have hperim_all : ∀ n : ℕ,
       n ≠ 0 → n ≠ 1 → n ≠ 3 → n ≠ 4 → n ≠ 7 → n ≠ 10 →
-      OMA.S_oeis_a385736.perimeter (T n) := by
+      perimeter (T n) := by
     intro n h0 h1 h3 h4 h7 h10
     rcases (by omega : n = 2 ∨ (2 ≤ n / 3 ∧ n = 3 * (n / 3)) ∨
         (4 ≤ n / 3 ∧ n = 3 * (n / 3) + 1) ∨ (1 ≤ n / 3 ∧ n = 3 * (n / 3) + 2)) with
@@ -77,10 +79,10 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a385736.main := by
     have : 7 ≤ i := by omega
     nlinarith
   have hno_small : ∀ n ∈ ({0, 1, 3, 4, 7, 10} : Finset ℕ),
-      ¬ OMA.S_oeis_a385736.perimeter (T n) := by
+      ¬ perimeter (T n) := by
     intro n hn ⟨i, j, k, hfit⟩
     have hn_le : T n ≤ 55 := by
-      fin_cases hn <;> dsimp [T, OMA.S_oeis_a385736.triangular] <;> decide
+      fin_cases hn <;> dsimp [T, triangular] <;> decide
     have hsum : T i + T j + T k = T n := hfit.1
     have h1 : T k < T i + T j := hfit.2.1
     have h2 : T j < T i + T k := hfit.2.2.1
@@ -113,11 +115,11 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a385736.main := by
     rw [htrue] at h4'
     cases h4'
   have hexc_small : ∀ n ∈ ({0, 1, 3, 4, 7, 10} : Finset ℕ),
-      OMA.S_oeis_a385736.exceptional (T n) := by
+      exceptional (T n) := by
     intro n hn
-    fin_cases hn <;> dsimp [T, OMA.S_oeis_a385736.triangular, OMA.S_oeis_a385736.exceptional] <;>
+    fin_cases hn <;> dsimp [T, triangular, exceptional] <;>
       decide
-  have hexc_bound : ∀ n : ℕ, OMA.S_oeis_a385736.exceptional (T n) → n ≤ 10 := by
+  have hexc_bound : ∀ n : ℕ, exceptional (T n) → n ≤ 10 := by
     intro n hex
     have hTn := hT n
     have hle : T n ≤ 55 := by
@@ -141,7 +143,7 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a385736.main := by
       have hTn := hT n
       have hmul : n * (n + 1) = 0 ∨ n * (n + 1) = 2 ∨ n * (n + 1) = 12 ∨
           n * (n + 1) = 20 ∨ n * (n + 1) = 56 ∨ n * (n + 1) = 110 := by
-        dsimp [OMA.S_oeis_a385736.exceptional] at hex
+        dsimp [exceptional] at hex
         rcases hex with h | h | h | h | h | h <;> dsimp [T] at hTn <;> omega
       have h5 : n = 2 ∨ n = 5 ∨ n = 6 ∨ n = 8 ∨ n = 9 := by omega
       rcases h5 with rfl | rfl | rfl | rfl | rfl <;> omega

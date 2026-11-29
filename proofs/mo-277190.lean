@@ -5,7 +5,7 @@ namespace OMA.S_mo_277190
 open Matrix Polynomial
 open scoped Polynomial ComplexOrder
 
-private lemma offdiag_charpoly {n : ℕ} (A B : Matrix (Fin n) (Fin n) ℂ) :
+lemma Z1 {n : ℕ} (A B : Matrix (Fin n) (Fin n) ℂ) :
     (fromBlocks 0 A B 0).charpoly = (A*B).charpoly.comp (X^2) := by
   apply mul_right_cancel₀ (pow_ne_zero n (X_ne_zero : (X : ℂ[X])≠0))
   apply Polynomial.funext
@@ -28,10 +28,10 @@ private lemma offdiag_charpoly {n : ℕ} (A B : Matrix (Fin n) (Fin n) ℂ) :
   simp only [eval_mul,eval_pow,eval_X,eval_comp,eval_charpoly,h₁]
   simpa [S,Matrix.scalar_apply] using hdet
 
-private lemma dilation_factor {n : ℕ} (M : Matrix (Fin n) (Fin n) ℂ) :
+lemma Z2 {n : ℕ} (M : Matrix (Fin n) (Fin n) ℂ) :
     (dilation M).charpoly = ∏ i, ((X - C (singular M i : ℂ)) * (X + C (singular M i : ℂ))) := by
   let h := posSemidef_self_mul_conjTranspose M
-  rw [dilation,offdiag_charpoly,h.isHermitian.charpoly_eq,Polynomial.prod_comp]
+  rw [dilation,Z1,h.isHermitian.charpoly_eq,Polynomial.prod_comp]
   apply Finset.prod_congr rfl
   intro i _
   have hs : (singular M i : ℂ)^2 = (h.isHermitian.eigenvalues i : ℂ) := by
@@ -40,12 +40,8 @@ private lemma dilation_factor {n : ℕ} (M : Matrix (Fin n) (Fin n) ℂ) :
   change X^2 - C (h.isHermitian.eigenvalues i : ℂ) = _
   rw [← hs,map_pow]; ring
 
-end OMA.S_mo_277190
-namespace OMA.S_mo_277190
-open Polynomial Matrix
-open scoped Polynomial
 
-private lemma jordan_example : ∃ M : Matrix (Fin 2) (Fin 2) ℂ,
+lemma Z3 : ∃ M : Matrix (Fin 2) (Fin 2) ℂ,
     M.charpoly = (X-1)^2 ∧ (dilation M).charpoly.Separable := by
   let M : Matrix (Fin 2) (Fin 2) ℂ := !![1,1;0,1]
   have hG : M*M.conjTranspose = !![2,1;1,1] := by
@@ -55,7 +51,7 @@ private lemma jordan_example : ∃ M : Matrix (Fin 2) (Fin 2) ℂ,
     norm_num [M,trace_fin_two,det_fin_two]
     simp only [C_ofNat]; ring
   · have hq : (dilation M).charpoly = X^4-3*X^2+1 := by
-      rw [dilation,offdiag_charpoly,hG,charpoly_fin_two]
+      rw [dilation,Z1,hG,charpoly_fin_two]
       norm_num [trace_fin_two,det_fin_two,add_comp,sub_comp,mul_comp,pow_comp]
       simp only [C_ofNat]; ring
     rw [hq,separable_def]
@@ -72,4 +68,4 @@ end OMA.S_mo_277190
 
 open OMA.S_mo_277190 in
 theorem OMA.solution : type_of% @OMA.S_mo_277190.main :=
-  ⟨fun _ M => dilation_factor M, jordan_example⟩
+  ⟨fun _ M => Z2 M, Z3⟩

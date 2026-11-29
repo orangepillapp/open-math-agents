@@ -35,62 +35,62 @@ lemma a_recurrence (n : ℕ) : a (n + 12) = 4 * a (n + 6) + a n := by
 
 @[simp] lemma a_zero : a 0 = 1 := by
   have h := a_coeff_equation 0
-  norm_num [num_expanded, map_add, map_sub, coeff_X, coeff_X_pow, coeff_one] at h
+  norm_num [num_expanded, coeff_X] at h
   exact h
 
 @[simp] lemma a_one : a 1 = 1 := by
   have h := a_coeff_equation 1
-  norm_num [num_expanded, map_add, map_sub, coeff_X, coeff_X_pow, coeff_one] at h
+  norm_num [num_expanded, coeff_X] at h
   exact h
 
 @[simp] lemma a_two : a 2 = -1 := by
   have h := a_coeff_equation 2
-  norm_num [num_expanded, map_add, map_sub, coeff_X, coeff_X_pow, coeff_one] at h
+  norm_num [num_expanded, coeff_X] at h
   exact h
 
 @[simp] lemma a_three : a 3 = 1 := by
   have h := a_coeff_equation 3
-  norm_num [num_expanded, map_add, map_sub, coeff_X, coeff_X_pow, coeff_one] at h
+  norm_num [num_expanded, coeff_X] at h
   exact h
 
 @[simp] lemma a_four : a 4 = 2 := by
   have h := a_coeff_equation 4
-  norm_num [num_expanded, map_add, map_sub, coeff_X, coeff_X_pow, coeff_one] at h
+  norm_num [num_expanded, coeff_X] at h
   exact h
 
 @[simp] lemma a_five : a 5 = 0 := by
   have h := a_coeff_equation 5
-  norm_num [num_expanded, map_add, map_sub, coeff_X, coeff_X_pow, coeff_one] at h
+  norm_num [num_expanded, coeff_X] at h
   exact h
 
 @[simp] lemma a_six : a 6 = 5 := by
   have h := a_coeff_equation 6
-  norm_num [num_expanded, map_add, map_sub, coeff_X, coeff_X_pow, coeff_one] at h
+  norm_num [num_expanded, coeff_X] at h
   exact h
 
 @[simp] lemma a_seven : a 7 = 3 := by
   have h := a_coeff_equation 7
-  norm_num [num_expanded, map_add, map_sub, coeff_X, coeff_X_pow, coeff_one] at h
+  norm_num [num_expanded, coeff_X] at h
   exact h
 
 @[simp] lemma a_eight : a 8 = -7 := by
   have h := a_coeff_equation 8
-  norm_num [num_expanded, map_add, map_sub, coeff_X, coeff_X_pow, coeff_one] at h
+  norm_num [num_expanded, coeff_X] at h
   exact h
 
 @[simp] lemma a_nine : a 9 = 3 := by
   have h := a_coeff_equation 9
-  norm_num [num_expanded, map_add, map_sub, coeff_X, coeff_X_pow, coeff_one] at h
+  norm_num [num_expanded, coeff_X] at h
   exact h
 
 @[simp] lemma a_ten : a 10 = 8 := by
   have h := a_coeff_equation 10
-  norm_num [num_expanded, map_add, map_sub, coeff_X, coeff_X_pow, coeff_one] at h
+  norm_num [num_expanded, coeff_X] at h
   exact h
 
 @[simp] lemma a_eleven : a 11 = 0 := by
   have h := a_coeff_equation 11
-  norm_num [num_expanded, map_add, map_sub, coeff_X, coeff_X_pow, coeff_one] at h
+  norm_num [num_expanded, coeff_X] at h
   exact h
 
 end OMA.A107363

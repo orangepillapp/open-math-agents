@@ -29,7 +29,7 @@ theorem FO : ∀ j : ℕ, ((4 - 2 * (2 * (j : ℚ) + 3)) * a (2 * j + 3) + (-4 *
     have h1 : a 1 = 1 := by simp [a]
     have h2 : a 2 = 2 := by simp [a]
     norm_num [Nat.factorial] at e3 e4 ⊢
-    simp only [h1, h2] at e3 e4
+    simp only [h2] at e3 e4
     constructor <;> linarith
   | j + 1 => by
     obtain ⟨ho, he⟩ := FO j
@@ -63,7 +63,7 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a121752.main := by
     have he2 := P121752.Ee (k + 0)
     have hf3 := (P121752.FO (k + 0)).1
     have he3 := P121752.Eo (k + 0)
-    simp only [show 2 * (k + 1) + 0 = 2 * k + 2 by ring, show 2 * (k + 1) + 1 = 2 * k + 3 by ring, show 2 * (k + 1) + 2 = 2 * k + 4 by ring, show 2 * (k + 1) + 3 = 2 * k + 5 by ring, show 2 * (k + 1) + 4 = 2 * k + 6 by ring, show 2 * (k + 2) + 0 = 2 * k + 4 by ring, show 2 * (k + 2) + 1 = 2 * k + 5 by ring, show 2 * (k + 2) + 2 = 2 * k + 6 by ring, show 2 * (k + 2) + 3 = 2 * k + 7 by ring, show 2 * (k + 2) + 4 = 2 * k + 8 by ring, show 2 * (k + 0) + 0 = 2 * k + 0 by ring, show 2 * (k + 0) + 1 = 2 * k + 1 by ring, show 2 * (k + 0) + 2 = 2 * k + 2 by ring, show 2 * (k + 0) + 3 = 2 * k + 3 by ring, show 2 * (k + 0) + 4 = 2 * k + 4 by ring] at hf0 hf1 hf2 hf3 he0 he1 he2 he3
+    simp only [show 2 * (k + 1) + 1 = 2 * k + 3 by ring, show 2 * (k + 1) + 2 = 2 * k + 4 by ring, show 2 * (k + 1) + 3 = 2 * k + 5 by ring, show 2 * (k + 1) + 4 = 2 * k + 6 by ring, show 2 * (k + 0) + 1 = 2 * k + 1 by ring, show 2 * (k + 0) + 2 = 2 * k + 2 by ring, show 2 * (k + 0) + 3 = 2 * k + 3 by ring, show 2 * (k + 0) + 4 = 2 * k + 4 by ring] at hf0 hf1 hf2 hf3 he0 he1 he2 he3
     have f2 : ((2 * k + 2).factorial : ℚ) = (2 * (k : ℚ) + 2) * ((2 * k + 1).factorial : ℚ) := by
       rw [show 2 * k + 2 = (2 * k + 1) + 1 by ring, P121752.fsucc]; push_cast; ring
     have f3 : ((2 * k + 3).factorial : ℚ) = (2 * (k : ℚ) + 3) * (2 * (k : ℚ) + 2) * ((2 * k + 1).factorial : ℚ) := by
@@ -82,7 +82,7 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a121752.main := by
     have he2 := P121752.Eo (k + 1)
     have hf3 := (P121752.FO (k + 0)).2
     have he3 := P121752.Ee (k + 0)
-    simp only [show 2 * (k + 1) + 0 = 2 * k + 2 by ring, show 2 * (k + 1) + 1 = 2 * k + 3 by ring, show 2 * (k + 1) + 2 = 2 * k + 4 by ring, show 2 * (k + 1) + 3 = 2 * k + 5 by ring, show 2 * (k + 1) + 4 = 2 * k + 6 by ring, show 2 * (k + 2) + 0 = 2 * k + 4 by ring, show 2 * (k + 2) + 1 = 2 * k + 5 by ring, show 2 * (k + 2) + 2 = 2 * k + 6 by ring, show 2 * (k + 2) + 3 = 2 * k + 7 by ring, show 2 * (k + 2) + 4 = 2 * k + 8 by ring, show 2 * (k + 0) + 0 = 2 * k + 0 by ring, show 2 * (k + 0) + 1 = 2 * k + 1 by ring, show 2 * (k + 0) + 2 = 2 * k + 2 by ring, show 2 * (k + 0) + 3 = 2 * k + 3 by ring, show 2 * (k + 0) + 4 = 2 * k + 4 by ring] at hf0 hf1 hf2 hf3 he0 he1 he2 he3
+    simp only [show 2 * (k + 1) + 1 = 2 * k + 3 by ring, show 2 * (k + 1) + 2 = 2 * k + 4 by ring, show 2 * (k + 1) + 3 = 2 * k + 5 by ring, show 2 * (k + 1) + 4 = 2 * k + 6 by ring, show 2 * (k + 2) + 1 = 2 * k + 5 by ring, show 2 * (k + 2) + 2 = 2 * k + 6 by ring, show 2 * (k + 2) + 3 = 2 * k + 7 by ring, show 2 * (k + 0) + 2 = 2 * k + 2 by ring, show 2 * (k + 0) + 3 = 2 * k + 3 by ring, show 2 * (k + 0) + 4 = 2 * k + 4 by ring] at hf0 hf1 hf2 hf3 he0 he1 he2 he3
     have f3 : ((2 * k + 3).factorial : ℚ) = (2 * (k : ℚ) + 3) * ((2 * k + 2).factorial : ℚ) := by
       rw [show 2 * k + 3 = (2 * k + 2) + 1 by ring, P121752.fsucc]; push_cast; ring
     have f4 : ((2 * k + 4).factorial : ℚ) = (2 * (k : ℚ) + 4) * (2 * (k : ℚ) + 3) * ((2 * k + 2).factorial : ℚ) := by

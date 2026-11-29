@@ -20,9 +20,9 @@ lemma sd_per (t : ℕ) : secondDiff (t + 420) = secondDiff t := by
   have h2 : (t + 420) % 2 = t % 2 := by omega
   have hd : (t + 420) / 2 = t / 2 + 210 := by omega
   simp only [secondDiff, Fin.sum_univ_seven, Fin.isValue, Fin.val_zero, Fin.val_one, Fin.val_two]
-  simp only [show (t + 420) % 1 = t % 1 by omega, show (t + 420) % 2 = t % 2 by omega, show (t + 420) % 3 = t % 3 by omega, show (t + 420) % 4 = t % 4 by omega, show (t + 420) % 5 = t % 5 by omega, show (t + 420) % 6 = t % 6 by omega, show (t + 420) % 7 = t % 7 by omega, h2, hd, show (t / 2 + 210) % 1 = t / 2 % 1 by omega, show (t / 2 + 210) % 2 = t / 2 % 2 by omega, show (t / 2 + 210) % 3 = t / 2 % 3 by omega]
+  simp only [show (t + 420) % 1 = t % 1 by omega, show (t + 420) % 2 = t % 2 by omega, show (t + 420) % 3 = t % 3 by omega, hd, show (t / 2 + 210) % 1 = t / 2 % 1 by omega, show (t / 2 + 210) % 2 = t / 2 % 2 by omega, show (t / 2 + 210) % 3 = t / 2 % 3 by omega]
   norm_num
-  simp only [show (t + 420) % 1 = t % 1 by omega, show (t + 420) % 2 = t % 2 by omega, show (t + 420) % 3 = t % 3 by omega, show (t + 420) % 4 = t % 4 by omega, show (t + 420) % 5 = t % 5 by omega, show (t + 420) % 6 = t % 6 by omega, show (t + 420) % 7 = t % 7 by omega]
+  simp only [show (t + 420) % 2 = t % 2 by omega, show (t + 420) % 4 = t % 4 by omega, show (t + 420) % 5 = t % 5 by omega, show (t + 420) % 6 = t % 6 by omega, show (t + 420) % 7 = t % 7 by omega]
 
 lemma DQ_per (m : ℕ) : DQ (m + 420) = DQ m := by
   unfold DQ
@@ -111,17 +111,17 @@ theorem a160848 : type_of% @OMA.S_oeis_a160848.main := by
     intro n hn
     obtain ⟨m, rfl⟩ : ∃ m, n = m + 22 := ⟨n - 22, by omega⟩
     have := rec0 m
-    simp only [show m + 22 - 1 = m + 21 by omega, show m + 22 - 2 = m + 20 by omega, show m + 22 - 3 = m + 19 by omega, show m + 22 - 4 = m + 18 by omega, show m + 22 - 5 = m + 17 by omega, show m + 22 - 6 = m + 16 by omega, show m + 22 - 7 = m + 15 by omega, show m + 22 - 8 = m + 14 by omega, show m + 22 - 9 = m + 13 by omega, show m + 22 - 10 = m + 12 by omega, show m + 22 - 11 = m + 11 by omega, show m + 22 - 12 = m + 10 by omega, show m + 22 - 13 = m + 9 by omega, show m + 22 - 14 = m + 8 by omega, show m + 22 - 15 = m + 7 by omega, show m + 22 - 16 = m + 6 by omega, show m + 22 - 17 = m + 5 by omega, show m + 22 - 18 = m + 4 by omega, show m + 22 - 19 = m + 3 by omega, show m + 22 - 20 = m + 2 by omega]
+    simp only [show m + 22 - 2 = m + 20 by omega, show m + 22 - 5 = m + 17 by omega, show m + 22 - 6 = m + 16 by omega, show m + 22 - 7 = m + 15 by omega, show m + 22 - 8 = m + 14 by omega, show m + 22 - 9 = m + 13 by omega, show m + 22 - 11 = m + 11 by omega, show m + 22 - 12 = m + 10 by omega, show m + 22 - 13 = m + 9 by omega, show m + 22 - 14 = m + 8 by omega, show m + 22 - 15 = m + 7 by omega, show m + 22 - 18 = m + 4 by omega, show m + 22 - 20 = m + 2 by omega]
     linarith
   refine ⟨?_, hrec⟩
   rw [denom_eq, numer_eq]
   ext n
   simp only [mul_sub, mul_add, mul_one, map_sub, map_add, mul_left_comm (mk _) (C _),
-    coeff_C_mul, coeff_mul_X_pow', coeff_mul_X1, coeff_mk, coeff_X_pow, coeff_C]
+    coeff_C_mul, coeff_mul_X_pow', coeff_mk, coeff_X_pow, coeff_C]
   rcases Nat.lt_or_ge n 22 with h | h
   · interval_cases n <;> simp [v0, v1, v2, v3, v4, v5, v6, v7, v8, v9, v10, v11, v12, v13, v14, v15, v16, v17, v18, v19, v20, v21]
   · have := hrec n (by omega)
-    simp only [show 1 ≤ n by omega, show 2 ≤ n by omega, show 3 ≤ n by omega, show 4 ≤ n by omega, show 5 ≤ n by omega, show 6 ≤ n by omega, show 7 ≤ n by omega, show 8 ≤ n by omega, show 9 ≤ n by omega, show 10 ≤ n by omega, show 11 ≤ n by omega, show 12 ≤ n by omega, show 13 ≤ n by omega, show 14 ≤ n by omega, show 15 ≤ n by omega, show 16 ≤ n by omega, show 17 ≤ n by omega, show 18 ≤ n by omega, show 19 ≤ n by omega, show 20 ≤ n by omega, if_true, show n ≠ 1 by omega, show n ≠ 2 by omega, show n ≠ 3 by omega, show n ≠ 4 by omega, show n ≠ 5 by omega, show n ≠ 6 by omega, show n ≠ 7 by omega, show n ≠ 8 by omega, show n ≠ 9 by omega, show n ≠ 10 by omega, show n ≠ 11 by omega, show n ≠ 12 by omega, show n ≠ 13 by omega, show n ≠ 14 by omega, show n ≠ 15 by omega, show n ≠ 16 by omega, show n ≠ 17 by omega, show n ≠ 18 by omega, show n ≠ 19 by omega, show n ≠ 20 by omega, show n ≠ 21 by omega, if_false, Nat.sub_eq_zero_iff_le, show ¬ n ≤ 0 by omega, show ¬ n ≤ 1 by omega, show ¬ n ≤ 2 by omega, show ¬ n ≤ 3 by omega, show ¬ n ≤ 4 by omega, show ¬ n ≤ 5 by omega, show ¬ n ≤ 6 by omega, show ¬ n ≤ 7 by omega, show ¬ n ≤ 8 by omega, show ¬ n ≤ 9 by omega, show ¬ n ≤ 10 by omega, show ¬ n ≤ 11 by omega, show ¬ n ≤ 12 by omega, show ¬ n ≤ 13 by omega, show ¬ n ≤ 14 by omega, show ¬ n ≤ 15 by omega, show ¬ n ≤ 16 by omega, show ¬ n ≤ 17 by omega, show ¬ n ≤ 18 by omega, show ¬ n ≤ 19 by omega, show ¬ n ≤ 20 by omega, show ¬ n ≤ 21 by omega, ite_self]
+    simp only [show 2 ≤ n by omega, show 3 ≤ n by omega, show 4 ≤ n by omega, show 5 ≤ n by omega, show 6 ≤ n by omega, show 7 ≤ n by omega, show 8 ≤ n by omega, show 9 ≤ n by omega, show 10 ≤ n by omega, show 11 ≤ n by omega, show 12 ≤ n by omega, show 13 ≤ n by omega, show 14 ≤ n by omega, show 15 ≤ n by omega, show 16 ≤ n by omega, show 17 ≤ n by omega, show 18 ≤ n by omega, show 19 ≤ n by omega, show 20 ≤ n by omega, if_true, show n ≠ 1 by omega, if_false, Nat.sub_eq_zero_iff_le, show ¬ n ≤ 2 by omega, show ¬ n ≤ 3 by omega, show ¬ n ≤ 4 by omega, show ¬ n ≤ 5 by omega, show ¬ n ≤ 6 by omega, show ¬ n ≤ 7 by omega, show ¬ n ≤ 8 by omega, show ¬ n ≤ 9 by omega, show ¬ n ≤ 10 by omega, show ¬ n ≤ 11 by omega, show ¬ n ≤ 12 by omega, show ¬ n ≤ 13 by omega, show ¬ n ≤ 14 by omega, show ¬ n ≤ 15 by omega, show ¬ n ≤ 16 by omega, show ¬ n ≤ 17 by omega, show ¬ n ≤ 18 by omega, show ¬ n ≤ 19 by omega, show ¬ n ≤ 20 by omega, show ¬ n ≤ 21 by omega, ite_self]
     linarith
 
 end OMA.A160848proof

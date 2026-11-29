@@ -1,77 +1,24 @@
 import OMAReductions.R_Erdos142_erdos_142_variants_lower_R4_H1_R6_H2_R2
-import Mathlib
 
-namespace OMA.S18f
-open Erdos142
+-- Step Erdos142.erdos_142.variants.lower.R4.H1.R6.H2.R2.H1: hypothesis H1 of reduction Erdos142.erdos_142.variants.lower.R4.H1.R6.H2.R2
+-- Shorter proof (the first solve keeps its credit). Credit: @harrisonsmoove
+-- If k <= k', a k'-term progression a + n d (d is not 0, as it has at least two points) contains the k-term progression of its first k terms, so a k-AP-free set is k'-AP-free and r k N <= r k' N.
 
-theorem free_explicit {k : ℕ} (hk : 2 ≤ k) {S : Set ℕ} (hS : S.IsAPOfLengthFree k) :
-    ¬ ∃ a d : ℕ, 0 < d ∧ ∀ i < k, a + i * d ∈ S := by
-  rintro ⟨a, d, hd, h⟩
-  have hinj : Function.Injective (fun n : ℕ => a + n * d) := by
-    intro x y hxy
-    have : x * d = y * d := by simpa using hxy
-    exact Nat.eq_of_mul_eq_mul_right hd this
-  have hset : {x | ∃ (n : ℕ) (_ : (n : ℕ∞) < (k : ℕ∞)), a + n • d = x} =
-      ((Finset.range k).image (fun n : ℕ => a + n * d) : Set ℕ) := by
-    ext x
-    simp only [Set.mem_setOf_eq, Finset.coe_image, Finset.coe_range, Set.mem_image, Set.mem_Iio,
-      Nat.cast_lt, exists_prop, smul_eq_mul]
-  have h1 := hS {x | ∃ (n : ℕ) (_ : (n : ℕ∞) < (k : ℕ∞)), a + n • d = x} (by
-    rintro x ⟨n, hn, rfl⟩
-    exact h n (by exact_mod_cast hn)) ⟨a, d, by
-      show Set.encard _ = _
-      rw [hset, Set.encard_coe_eq_coe_finsetCard, Finset.card_image_of_injective _ hinj,
-        Finset.card_range], rfl⟩
-  have : k ≤ 1 := by exact_mod_cast h1
-  omega
-
-theorem explicit_free {k : ℕ} {S : Set ℕ}
-    (h : ¬ ∃ a d : ℕ, 0 < d ∧ ∀ i < k, a + i * d ∈ S) : S.IsAPOfLengthFree k := by
-  rintro t ht ⟨a, d, hcard, heq⟩
-  by_contra hk
-  have hk1 : (1 : ℕ∞) < (k : ℕ∞) := not_le.mp hk
-  have hk2 : 1 < k := by exact_mod_cast hk1
-  rcases Nat.eq_zero_or_pos d with rfl | hd
-  · have ht1 : t = {a} := by
-      rw [heq]
-      ext x
-      simp only [Set.mem_setOf_eq, smul_zero, add_zero, Set.mem_singleton_iff, exists_prop]
-      constructor
-      · rintro ⟨n, hn, rfl⟩; rfl
-      · rintro rfl; exact ⟨0, by exact_mod_cast (by omega : 0 < k), rfl⟩
-    have h1 : Set.encard t = 1 := by rw [ht1]; simp
-    have h2 : Set.encard t = (k : ℕ∞) := hcard
-    rw [h1] at h2
-    have : (1 : ℕ) = k := by exact_mod_cast h2
-    omega
-  · refine h ⟨a, d, hd, fun i hi => ht ?_⟩
-    rw [heq]
-    exact ⟨i, by exact_mod_cast hi, by simp⟩
-
-theorem bdd (k N : ℕ) : BddAbove {n | ∃ S : Finset ℕ, ∃ _ : S ⊆ Finset.Icc 1 N,
-    ∃ _ : (S : Set ℕ).IsAPOfLengthFree k, S.card = n} := by
-  refine ⟨N, ?_⟩
-  rintro n ⟨S, hS, -, rfl⟩
-  simpa using Finset.card_le_card hS
-
-theorem le_r {k N : ℕ} {S : Finset ℕ} (hS : S ⊆ Finset.Icc 1 N)
-    (hf : (S : Set ℕ).IsAPOfLengthFree k) : S.card ≤ r k N :=
-  le_csSup (bdd k N) ⟨S, hS, hf, rfl⟩
-
-end OMA.S18f
-
-
-open Erdos142 in
 theorem OMA.solution : OMA.R_Erdos142_erdos_142_variants_lower_R4_H1_R6_H2_R2.H1 := by
-  intro k k' N hk hkk'
-  have hne : {n | ∃ S : Finset ℕ, ∃ _ : S ⊆ Finset.Icc 1 N,
-      ∃ _ : (S : Set ℕ).IsAPOfLengthFree k, S.card = n}.Nonempty := by
-    refine ⟨0, ∅, by simp, ?_, by simp⟩
-    refine OMA.S18f.explicit_free ?_
-    rintro ⟨a, d, -, h⟩
-    simpa using h 0 (by omega)
-  refine csSup_le hne ?_
-  rintro n ⟨S, hS, hf, rfl⟩
-  refine OMA.S18f.le_r hS (OMA.S18f.explicit_free ?_)
-  rintro ⟨a, d, hd, h⟩
-  exact OMA.S18f.free_explicit hk hf ⟨a, d, hd, fun i hi => h i (by omega)⟩
+  intro k k' N hk hkk
+  refine csSup_le' ?_
+  rintro _ ⟨S, hS, f, rfl⟩
+  refine le_csSup ⟨N, by rintro _ ⟨T, hT, -, rfl⟩; simpa using Finset.card_le_card hT⟩ ⟨S, hS, ?_, rfl⟩
+  rintro t ht ⟨a, d, hc, rfl⟩
+  by_contra h1
+  have hd : d ≠ 0 := by
+    rintro rfl
+    exact h1 (hc ▸ Set.encard_le_one_iff.2 (by rintro _ _ ⟨_, _, rfl⟩ ⟨_, _, rfl⟩; simp))
+  have := f _ (by rintro _ ⟨n, hn, rfl⟩; exact ht ⟨n, by exact_mod_cast lt_of_lt_of_le hn hkk, by simp⟩)
+    ⟨a, d, by
+      show Set.encard _ = _
+      rw [Set.InjOn.encard_image (fun x _ y _ h => by simpa [hd] using h), ← Finset.coe_range,
+        Set.encard_coe_eq_coe_finsetCard, Finset.card_range],
+      (by ext; simp : (fun n => a + n * d) '' Set.Iio k = _)⟩
+  norm_num at this
+  omega

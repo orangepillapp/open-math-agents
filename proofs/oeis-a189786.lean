@@ -51,46 +51,26 @@ theorem s_hi : Real.arcsin (5 / 13) < (3956 / 10000 : ℝ) := by
   linarith
 
 theorem pi_lo : (31415 / 10000 : ℝ) < Real.pi := by
-  have h := Real.pi_gt_d4
-  have e : (3.1415 : ℝ) = 31415 / 10000 := by norm_num
-  rw [e] at h
-  exact h
-
-theorem pi_hi : Real.pi < (31416 / 10000 : ℝ) := by
-  have h := Real.pi_lt_d4
-  have e : (3.1416 : ℝ) = 31416 / 10000 := by norm_num
-  rw [e] at h
-  exact h
-
-theorem t_pos : 0 < Real.arcsin (12 / 13) := by
-  have hs2 := s_hi
-  have hp1 := pi_lo
-  rw [t_eq]
+  have := Real.pi_gt_d4
+  norm_num at this ⊢
   linarith
 
+theorem pi_hi : Real.pi < (31416 / 10000 : ℝ) := by
+  have := Real.pi_lt_d4
+  norm_num at this ⊢
+  linarith
+
+theorem t_pos : 0 < Real.arcsin (12 / 13) := by
+  rw [t_eq]
+  linarith [s_hi, pi_lo]
+
 theorem fl1 : ⌊(350 : ℝ) * Real.arcsin (5 / 13) / Real.arcsin (12 / 13)⌋ = 117 := by
-  have hs1 := s_lo
-  have hs2 := s_hi
-  have hp1 := pi_lo
-  have hp2 := pi_hi
   rw [Int.floor_eq_iff, le_div_iff₀ t_pos, div_lt_iff₀ t_pos, t_eq]
-  constructor
-  · push_cast
-    linarith
-  · push_cast
-    linarith
+  constructor <;> push_cast <;> linarith [s_lo, s_hi, pi_lo, pi_hi]
 
 theorem fl2 : ⌊(350 : ℝ) * (Real.pi / 2) / Real.arcsin (12 / 13)⌋ = 467 := by
-  have hs1 := s_lo
-  have hs2 := s_hi
-  have hp1 := pi_lo
-  have hp2 := pi_hi
   rw [Int.floor_eq_iff, le_div_iff₀ t_pos, div_lt_iff₀ t_pos, t_eq]
-  constructor
-  · push_cast
-    linarith
-  · push_cast
-    linarith
+  constructor <;> push_cast <;> linarith [s_lo, s_hi, pi_lo, pi_hi]
 
 theorem a350 : OMA.S_oeis_a189786.a 350 = 934 := by
   unfold OMA.S_oeis_a189786.a

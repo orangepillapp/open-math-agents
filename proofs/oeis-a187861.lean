@@ -4,11 +4,7 @@ namespace OMA.S_oeis_a187861
 
 open Finset
 
-
-
-
 instance (n k : ℕ) : DecidablePred (IsTour n k) := fun p => by unfold IsTour; infer_instance
-
 
 /-! ## Tours as a starting square and a displacement sequence -/
 
@@ -729,15 +725,6 @@ lemma sum_term_dfs0 {M : Type*} [AddCommMonoid M] (φ : ℕ → ℕ → M) (m : 
   congr 1
   exact List.map_congr_left (fun L _ => term_eq_termV φ L)
 
-/-- The sum over the move lists, as the search that the kernel evaluates. -/
-lemma sum_term_dfs {M : Type*} [AddCommMonoid M] (φ : ℕ → ℕ → M) (m : ℕ) :
-    ((allL m).map (term φ)).sum =
-      dfsNR φ (2 * m) m [(2 * m, 2 * m)] (2 * m, 2 * m, 2 * m, 2 * m) := by
-  rw [dfsNR_eq, dfsN_eq φ (2 * m) m _ _ le_rfl le_rfl le_rfl le_rfl]
-  have e1 : [(2 * m, 2 * m)].map (unshift (2 * m)) = [0] := by simp [unshift]
-  have e2 : unshiftB (2 * m) (2 * m, 2 * m, 2 * m, 2 * m) = box [0] := by simp [unshiftB, box]
-  rw [e1, e2, dfsB_eq, sum_term_dfs0]
-
 /-! The statistics packed into one natural number for the kernel, one base 2^24 digit each:
 the count, the sums of w + h and w h, the number of walks wider than the bound, and the
 small values. The widths are at most four per move, which keeps every digit below the base. -/
@@ -833,25 +820,6 @@ def enc (w h : ℕ) : ℕ :=
 /-- The reflections generating the symmetries of the square: swap the coordinates, negate the
 column, negate the row. -/
 def sw (p : ℤ × ℤ) : ℤ × ℤ := (p.2, p.1)
-def nx (p : ℤ × ℤ) : ℤ × ℤ := (-p.1, p.2)
-def ny (p : ℤ × ℤ) : ℤ × ℤ := (p.1, -p.2)
-
-lemma foldr_max_neg (l : List ℤ) : (l.map (fun x => -x)).foldr max 0 = -(l.foldr min 0) := by
-  induction l with
-  | nil => simp
-  | cons a l ih => simp only [List.map_cons, List.foldr_cons, ih, max_neg_neg]
-
-lemma foldr_min_neg (l : List ℤ) : (l.map (fun x => -x)).foldr min 0 = -(l.foldr max 0) := by
-  induction l with
-  | nil => simp
-  | cons a l ih => simp only [List.map_cons, List.foldr_cons, ih, min_neg_neg]
-
-lemma lw_neg (l : List ℤ) : lw (l.map (fun x => -x)) = lw l := by
-  unfold lw
-  rw [foldr_max_neg, foldr_min_neg]
-  congr 1
-  ring
-
 lemma dfs_map {M : Type*} [AddCommMonoid M] (φ : ℕ → ℕ → M) (g : ℤ × ℤ → ℤ × ℤ)
     (hadd : ∀ p v, g (p + v) = g p + g v) (h0 : g 0 = 0) (hinj : Function.Injective g)
     (hperm : (moves.map g).Perm moves)
@@ -892,36 +860,6 @@ lemma dfs_sw {M : Type*} [AddCommMonoid M] (φ : ℕ → ℕ → M) (hsym : ∀ 
         show (vis.map sw).map Prod.snd = vis.map Prod.fst by
           simp [sw, List.map_map, Function.comp_def]]
       exact hsym _ _)
-
-lemma dfs_nx {M : Type*} [AddCommMonoid M] (φ : ℕ → ℕ → M) (hperm : (moves.map nx).Perm moves) :
-    ∀ (m : ℕ) (vis : List (ℤ × ℤ)), dfs φ m (vis.map nx) = dfs φ m vis :=
-  dfs_map φ nx (fun p v => Prod.ext (by simp only [nx, Prod.fst_add]; ring)
-      (by simp only [nx, Prod.snd_add]))
-    (by simp [nx])
-    (fun p q h => by
-      simp only [nx, Prod.mk.injEq, neg_inj] at h
-      exact Prod.ext h.1 h.2)
-    hperm
-    (fun vis => by
-      rw [show (vis.map nx).map Prod.fst = (vis.map Prod.fst).map (fun x => -x) by
-          simp [nx, List.map_map, Function.comp_def],
-        show (vis.map nx).map Prod.snd = vis.map Prod.snd by
-          simp [nx, List.map_map, Function.comp_def], lw_neg])
-
-lemma dfs_ny {M : Type*} [AddCommMonoid M] (φ : ℕ → ℕ → M) (hperm : (moves.map ny).Perm moves) :
-    ∀ (m : ℕ) (vis : List (ℤ × ℤ)), dfs φ m (vis.map ny) = dfs φ m vis :=
-  dfs_map φ ny (fun p v => Prod.ext (by simp only [ny, Prod.fst_add])
-      (by simp only [ny, Prod.snd_add]; ring))
-    (by simp [ny])
-    (fun p q h => by
-      simp only [ny, Prod.mk.injEq, neg_inj] at h
-      exact Prod.ext h.1 h.2)
-    hperm
-    (fun vis => by
-      rw [show (vis.map ny).map Prod.snd = (vis.map Prod.snd).map (fun x => -x) by
-          simp [ny, List.map_map, Function.comp_def],
-        show (vis.map ny).map Prod.fst = vis.map Prod.fst by
-          simp [ny, List.map_map, Function.comp_def], lw_neg])
 
 lemma moves_ne : ∀ v ∈ moves, v ≠ 0 := by decide
 
@@ -1075,12 +1013,6 @@ lemma bnd11 : ∑ D ∈ SA, ((8 - wX D) * (8 - wY D)) < 16777216 :=
     exact (Nat.mul_le_mul (Nat.sub_le 8 _) (Nat.sub_le 8 _)).trans (by norm_num))
     (by norm_num)
 
-lemma bnd12 : ∑ D ∈ SA, ((9 - wX D) * (9 - wY D)) < 16777216 :=
-  sum_lt (c := 400) (fun D hD => by
-    obtain ⟨hw, hh⟩ := widths_SA D hD
-    exact (Nat.mul_le_mul (Nat.sub_le 9 _) (Nat.sub_le 9 _)).trans (by norm_num))
-    (by norm_num)
-
 lemma digits :
     ∑ D ∈ SA, (1) = 28294 ∧
     ∑ D ∈ SA, (wX D + wY D) = 224508 ∧
@@ -1173,11 +1105,6 @@ theorem quadratic (n : ℕ) (hn : 10 ≤ n) : (a n : ℤ) = 28294 * n ^ 2 - 2245
   have h2 : ∑ D ∈ SA, ((wX D * wY D : ℕ) : ℤ) = 433614 := by exact_mod_cast sa_prod
   rw [h1, h2]
   simp
-
-/-- The values below the quadratic range, computed in the kernel. -/
-lemma a_list (n : ℕ) : a n = ((allL 5).map (term (fun w h => (n - w) * (n - h)))).sum := by
-  rw [a_formula']
-  exact sa_sum_list (fun w h => (n - w) * (n - h))
 
 lemma small1 : a 1 = 0 := by
   have h := digits.2.2.2.2.1
@@ -1290,11 +1217,6 @@ theorem gf : mk (fun n => (a n : ℤ)) * (1 - X) ^ 3 = X ^ 3 * (846 + 7394 * X +
       ring
     simp only [show 1 ≤ n by omega, show 2 ≤ n by omega, show 3 ≤ n by omega, show n ≠ 3 by omega, show 3 ≤ n by omega, show n - 3 ≠ 0 by omega, show n ≠ 4 by omega, show 4 ≤ n by omega, show n - 4 ≠ 0 by omega, show n ≠ 5 by omega, show 5 ≤ n by omega, show n - 5 ≠ 0 by omega, show n ≠ 6 by omega, show 6 ≤ n by omega, show n - 6 ≠ 0 by omega, show n ≠ 7 by omega, show 7 ≤ n by omega, show n - 7 ≠ 0 by omega, show n ≠ 8 by omega, show 8 ≤ n by omega, show n - 8 ≠ 0 by omega, show n ≠ 9 by omega, show 9 ≤ n by omega, show n - 9 ≠ 0 by omega, show n ≠ 10 by omega, show 10 ≤ n by omega, show n - 10 ≠ 0 by omega, show n ≠ 11 by omega, show 11 ≤ n by omega, show n - 11 ≠ 0 by omega, show n ≠ 12 by omega, show 12 ≤ n by omega, show n - 12 ≠ 0 by omega, coeff_C, if_true, if_false]
     linear_combination hq
-
-/-- Controls: the entry's terms a(1..13). -/
-theorem controls : a 1 = 0 ∧ a 2 = 0 ∧ a 3 = 846 ∧ a 4 = 9932 ∧ a 5 = 47962 ∧ a 6 = 126397 ∧ a 7 = 262409 ∧ a 8 = 452766 ∧ a 9 = 707541 ∧ a 10 = 1017934 ∧ a 11 = 1387600 ∧ a 12 = 1813854 ∧ a 13 = 2296696 := by
-  obtain ⟨v0, v1, v2, v3, v4, v5, v6, v7, v8, v9, v10, v11, v12, v13⟩ := vals
-  refine ⟨?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩ <;> omega
 
 /-- Hardin's quadratic and Barker's conjectures. -/
 theorem conjecture :

@@ -13,7 +13,7 @@ theorem OMA.disproof : ¬ (type_of% @OMA.S_mo_59956.main) := by
   have heven : ∃ k : ℤ, 0 + (j : ℤ) + 1 ≤ 2 * k ∧ 2 * k ≤ 0 + (j : ℤ) + 2 := by
     refine ⟨((j : ℤ) + 2) / 2, ?_, ?_⟩ <;> omega
   obtain ⟨k, hk1, hk2⟩ := heven
-  have hirr : Irreducible (P - C (2 * k)) := hj (2 * k) hk1 hk2
+  have hirr := hj (2 * k) hk1 hk2
   have hfac : P - C (2 * k) = C 2 * (X ^ 2 - C k) := by
     simp only [P, map_mul, map_ofNat]
     ring
@@ -26,5 +26,5 @@ theorem OMA.disproof : ¬ (type_of% @OMA.S_mo_59956.main) := by
       rw [natDegree_sub_eq_left_of_natDegree_lt]
       · exact natDegree_X_pow 2
       · rw [natDegree_C, natDegree_X_pow]; omega
-    have hdeg0 : (X ^ 2 - C k : ℤ[X]).natDegree = 0 := natDegree_eq_zero_of_isUnit hq
+    have hdeg0 := natDegree_eq_zero_of_isUnit hq
     omega

@@ -62,7 +62,7 @@ theorem S_step (N : ℕ) : S (N + 6) = S N + N + 6 := by
   omega
 
 theorem S_small : S 0 = 1 ∧ S 1 = 1 ∧ S 2 = 2 ∧ S 3 = 3 ∧ S 4 = 4 ∧ S 5 = 5 := by
-  refine ⟨?_, ?_, ?_, ?_, ?_, ?_⟩ <;> decide
+  decide
 
 theorem identity : ∀ n : ℕ, 1 ≤ n → S (6 * n + 1) = S (4 * n) + S (4 * n - 1) + S (2 * n - 1) := by
   intro n
@@ -96,35 +96,15 @@ theorem identity : ∀ n : ℕ, 1 ≤ n → S (6 * n + 1) = S (4 * n) + S (4 * n
       rw [show 4 * k - 1 + 6 = 4 * k + 5 by omega] at g1
       omega
 
-theorem a_zero : a 0 = 0 := by
-  unfold a
-  rw [Finset.card_eq_zero, Finset.filter_eq_empty_iff]
-  rintro ⟨w, x, y⟩ ht
-  simp only [mem_product, mem_Icc, Nat.cast_zero, neg_zero] at ht
-  show ¬ (w + 2 * x + 3 * y = 1)
-  omega
+theorem a_zero : a 0 = 0 := by decide
 
 theorem p3_zero : p3 2 = 0 := by decide
 
 theorem p3_eq (n : ℕ) (hn : 1 ≤ n) : p3 (4 * n + 2) = S (4 * n - 1) := by
   unfold p3 S
   apply Finset.card_nbij' (fun t : ℕ × ℕ × ℕ => (t.2.1 - t.1, t.1 - 1))
-    (fun qp : ℕ × ℕ => (qp.2 + 1, qp.2 + 1 + qp.1, 4 * n + 2 - (qp.2 + 1) - (qp.2 + 1 + qp.1)))
-  · rintro ⟨x, y, z⟩ h
-    simp only [mem_coe, mem_filter, mem_product, mem_Icc] at h
-    simp only [mem_coe, mem_Sset]
-    omega
-  · rintro ⟨q, p⟩ h
-    simp only [mem_coe, mem_Sset] at h
-    simp only [mem_coe, mem_filter, mem_product, mem_Icc]
-    omega
-  · rintro ⟨x, y, z⟩ h
-    simp only [mem_coe, mem_filter, mem_product, mem_Icc] at h
-    simp only [Prod.mk.injEq]
-    omega
-  · rintro ⟨q, p⟩ h
-    simp only [mem_coe, mem_Sset] at h
-    simp only [Prod.mk.injEq]
+    (fun qp : ℕ × ℕ => (qp.2 + 1, qp.2 + 1 + qp.1, 4 * n + 2 - (qp.2 + 1) - (qp.2 + 1 + qp.1))) <;>
+    intro t h <;> simp only [mem_coe, mem_filter, mem_product, mem_Icc, mem_Sset, Prod.ext_iff] at h ⊢ <;>
     omega
 
 theorem a_eq (n : ℕ) (hn : 1 ≤ n) : a n + S (2 * n - 1) + S (4 * n) = S (6 * n + 1) := by

@@ -87,42 +87,48 @@ theorem spec_odd (n i : ℕ) (hi : i < n) (hn : n % 2 = 1) :
     rw [newPos, if_neg (by omega)]
     omega
 
+theorem inj_e (n : ℕ) : Function.Injective (fun i : Fin n => ((i.val + 1 : ℕ) : ZMod (n + 1))) := by
+  intro i j h
+  have hi := i.isLt
+  have hj := j.isLt
+  have h' : ((i.val + 1 : ℕ) : ZMod (n + 1)) = ((j.val + 1 : ℕ) : ZMod (n + 1)) := h
+  rw [ZMod.natCast_eq_natCast_iff', Nat.mod_eq_of_lt (by omega), Nat.mod_eq_of_lt (by omega)] at h'
+  exact Fin.ext (by omega)
+
+theorem rel_e (n : ℕ) (hpar : n % 2 = 0) (i : Fin n) :
+    ((i.val + 1 : ℕ) : ZMod (n + 1)) = -2 * (((shuf n i).val + 1 : ℕ) : ZMod (n + 1)) := by
+  obtain ⟨q, hq⟩ := spec_even n i.val i.isLt hpar
+  show ((i.val + 1 : ℕ) : ZMod (n + 1)) = -2 * ((newPos n i.val + 1 : ℕ) : ZMod (n + 1))
+  have hc : ((i.val + 1 + 2 * (newPos n i.val + 1) : ℕ) : ZMod (n + 1)) = 0 := by
+    rw [hq, Nat.cast_mul, ZMod.natCast_self, zero_mul]
+  push_cast at hc ⊢
+  linear_combination hc
+
+theorem inj_o (n : ℕ) : Function.Injective (fun i : Fin n => ((3 * i.val + 1 : ℕ) : ZMod (3 * n))) := by
+  intro i j h
+  have hi := i.isLt
+  have hj := j.isLt
+  have h' : ((3 * i.val + 1 : ℕ) : ZMod (3 * n)) = ((3 * j.val + 1 : ℕ) : ZMod (3 * n)) := h
+  rw [ZMod.natCast_eq_natCast_iff', Nat.mod_eq_of_lt (by omega), Nat.mod_eq_of_lt (by omega)] at h'
+  exact Fin.ext (by omega)
+
+theorem rel_o (n : ℕ) (hpar : n % 2 = 1) (i : Fin n) :
+    ((3 * i.val + 1 : ℕ) : ZMod (3 * n)) = -2 * ((3 * (shuf n i).val + 1 : ℕ) : ZMod (3 * n)) := by
+  obtain ⟨q, hq⟩ := spec_odd n i.val i.isLt hpar
+  show ((3 * i.val + 1 : ℕ) : ZMod (3 * n)) = -2 * ((3 * newPos n i.val + 1 : ℕ) : ZMod (3 * n))
+  have e : 3 * i.val + 1 + 2 * (3 * newPos n i.val + 1) = 3 * n * q := by
+    rw [mul_assoc, ← hq]
+    ring
+  have hc : ((3 * i.val + 1 + 2 * (3 * newPos n i.val + 1) : ℕ) : ZMod (3 * n)) = 0 := by
+    rw [e, Nat.cast_mul, ZMod.natCast_self, zero_mul]
+  push_cast at hc ⊢
+  linear_combination hc
+
 theorem top_fix (n : ℕ) (hn : 1 ≤ n) (k : ℕ) (hk : (shuf n ^ k) ⟨0, hn⟩ = ⟨0, hn⟩) :
     shuf n ^ k = 1 := by
   rcases Nat.mod_two_eq_zero_or_one n with hpar | hpar
-  · refine key (shuf n) (fun i => ((i.val + 1 : ℕ) : ZMod (n + 1))) ?_ (-2) ?_ ⟨0, hn⟩ ?_ k hk
-    · intro i j h
-      have hi := i.isLt
-      have hj := j.isLt
-      have h' : ((i.val + 1 : ℕ) : ZMod (n + 1)) = ((j.val + 1 : ℕ) : ZMod (n + 1)) := h
-      rw [ZMod.natCast_eq_natCast_iff', Nat.mod_eq_of_lt (by omega), Nat.mod_eq_of_lt (by omega)] at h'
-      exact Fin.ext (by omega)
-    · intro i
-      obtain ⟨q, hq⟩ := spec_even n i.val i.isLt hpar
-      show ((i.val + 1 : ℕ) : ZMod (n + 1)) = -2 * ((newPos n i.val + 1 : ℕ) : ZMod (n + 1))
-      have hc : ((i.val + 1 + 2 * (newPos n i.val + 1) : ℕ) : ZMod (n + 1)) = 0 := by
-        rw [hq, Nat.cast_mul, ZMod.natCast_self, zero_mul]
-      push_cast at hc ⊢
-      linear_combination hc
-    · simp
-  · refine key (shuf n) (fun i => ((3 * i.val + 1 : ℕ) : ZMod (3 * n))) ?_ (-2) ?_ ⟨0, hn⟩ ?_ k hk
-    · intro i j h
-      have hi := i.isLt
-      have hj := j.isLt
-      have h' : ((3 * i.val + 1 : ℕ) : ZMod (3 * n)) = ((3 * j.val + 1 : ℕ) : ZMod (3 * n)) := h
-      rw [ZMod.natCast_eq_natCast_iff', Nat.mod_eq_of_lt (by omega), Nat.mod_eq_of_lt (by omega)] at h'
-      exact Fin.ext (by omega)
-    · intro i
-      obtain ⟨q, hq⟩ := spec_odd n i.val i.isLt hpar
-      show ((3 * i.val + 1 : ℕ) : ZMod (3 * n)) = -2 * ((3 * newPos n i.val + 1 : ℕ) : ZMod (3 * n))
-      have e : 3 * i.val + 1 + 2 * (3 * newPos n i.val + 1) = 3 * n * q := by
-        rw [mul_assoc, ← hq]
-        ring
-      have hc : ((3 * i.val + 1 + 2 * (3 * newPos n i.val + 1) : ℕ) : ZMod (3 * n)) = 0 := by
-        rw [e, Nat.cast_mul, ZMod.natCast_self, zero_mul]
-      push_cast at hc ⊢
-      linear_combination hc
-    · simp
+  · exact key (shuf n) _ (inj_e n) (-2) (rel_e n hpar) ⟨0, hn⟩ (by simp) k hk
+  · exact key (shuf n) _ (inj_o n) (-2) (rel_o n hpar) ⟨0, hn⟩ (by simp) k hk
 
 -- (C2)
 
@@ -155,43 +161,12 @@ theorem order_eq {n M : ℕ} (σ : Equiv.Perm (Fin n)) (φ : Fin n → ZMod M) (
   exact order_eq_of_iff σ g hiff
 
 theorem order_even (n : ℕ) (hn : 1 ≤ n) (hpar : n % 2 = 0) :
-    orderOf (shuf n) = orderOf (-2 : ZMod (n + 1)) := by
-  refine order_eq (shuf n) (fun i => ((i.val + 1 : ℕ) : ZMod (n + 1))) ?_ (-2) ?_ ⟨0, hn⟩ ?_
-  · intro i j h
-    have hi := i.isLt
-    have hj := j.isLt
-    have h' : ((i.val + 1 : ℕ) : ZMod (n + 1)) = ((j.val + 1 : ℕ) : ZMod (n + 1)) := h
-    rw [ZMod.natCast_eq_natCast_iff', Nat.mod_eq_of_lt (by omega), Nat.mod_eq_of_lt (by omega)] at h'
-    exact Fin.ext (by omega)
-  · intro i
-    obtain ⟨q, hq⟩ := spec_even n i.val i.isLt hpar
-    show ((i.val + 1 : ℕ) : ZMod (n + 1)) = -2 * ((newPos n i.val + 1 : ℕ) : ZMod (n + 1))
-    have hc : ((i.val + 1 + 2 * (newPos n i.val + 1) : ℕ) : ZMod (n + 1)) = 0 := by
-      rw [hq, Nat.cast_mul, ZMod.natCast_self, zero_mul]
-    push_cast at hc ⊢
-    linear_combination hc
-  · simp
+    orderOf (shuf n) = orderOf (-2 : ZMod (n + 1)) :=
+  order_eq (shuf n) _ (inj_e n) (-2) (rel_e n hpar) ⟨0, hn⟩ (by simp)
 
 theorem order_odd (n : ℕ) (hn : 1 ≤ n) (hpar : n % 2 = 1) :
-    orderOf (shuf n) = orderOf (-2 : ZMod (3 * n)) := by
-  refine order_eq (shuf n) (fun i => ((3 * i.val + 1 : ℕ) : ZMod (3 * n))) ?_ (-2) ?_ ⟨0, hn⟩ ?_
-  · intro i j h
-    have hi := i.isLt
-    have hj := j.isLt
-    have h' : ((3 * i.val + 1 : ℕ) : ZMod (3 * n)) = ((3 * j.val + 1 : ℕ) : ZMod (3 * n)) := h
-    rw [ZMod.natCast_eq_natCast_iff', Nat.mod_eq_of_lt (by omega), Nat.mod_eq_of_lt (by omega)] at h'
-    exact Fin.ext (by omega)
-  · intro i
-    obtain ⟨q, hq⟩ := spec_odd n i.val i.isLt hpar
-    show ((3 * i.val + 1 : ℕ) : ZMod (3 * n)) = -2 * ((3 * newPos n i.val + 1 : ℕ) : ZMod (3 * n))
-    have e : 3 * i.val + 1 + 2 * (3 * newPos n i.val + 1) = 3 * n * q := by
-      rw [mul_assoc, ← hq]
-      ring
-    have hc : ((3 * i.val + 1 + 2 * (3 * newPos n i.val + 1) : ℕ) : ZMod (3 * n)) = 0 := by
-      rw [e, Nat.cast_mul, ZMod.natCast_self, zero_mul]
-    push_cast at hc ⊢
-    linear_combination hc
-  · simp
+    orderOf (shuf n) = orderOf (-2 : ZMod (3 * n)) :=
+  order_eq (shuf n) _ (inj_o n) (-2) (rel_o n hpar) ⟨0, hn⟩ (by simp)
 
 theorem crit (m k : ℕ) : (-2 : ZMod m) ^ k = 1 ↔ (m : ℤ) ∣ 1 - (-2 : ℤ) ^ k := by
   rw [← ZMod.intCast_eq_intCast_iff_dvd_sub]

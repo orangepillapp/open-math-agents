@@ -31,9 +31,7 @@ private lemma T_eq_coeff (m : ℕ) (hm : 1 ≤ m) (k : ℕ) :
     unfold T
     by_cases h0 : k = 0
     · subst h0; simp
-    · by_cases h2 : k = 2
-      · subst h2; simp
-      · simp [h0, h2]
+    · omega
   | succ m hm ih =>
     obtain ⟨m', rfl⟩ : ∃ m', m = m' + 1 := ⟨m - 1, by omega⟩
     have hpow : Q ^ (m' + 1 + 1 - 1) * (1 + X ^ 2) =
@@ -73,9 +71,7 @@ private lemma coeff_X_mul_derivative_sub (G : Polynomial ℤ) (m : ℕ) :
     push_cast
     ring
 
-private lemma derivative_Q : derivative Q = 1 + 2 * X := by
-  unfold Q
-  simp [derivative_add, derivative_pow]
+private lemma derivative_Q : derivative Q = 1 + 2 * X := by simp
 
 private def P0 (n : ℤ) : ℤ := 12 * n * (1573 * n - 2085) * (3 * n - 1) * (3 * n + 1)
 private def P1 (n : ℤ) : ℤ :=
@@ -118,14 +114,10 @@ private lemma coeff_X_pow_mul (k m : ℕ) (hk : k ≤ m) (F : Polynomial ℤ) :
   rw [mul_comm, coeff_mul_X_pow']
   simp [hk]
 
-theorem main_proof : ∀ n : ℕ, 4 ≤ n →
-    12 * (n : ℤ) * (1573 * (n : ℤ) - 2085) * (3 * (n : ℤ) - 1) * (3 * (n : ℤ) + 1) * a n
-      + (259519 * (n : ℤ) ^ 4 - 6550685 * (n : ℤ) ^ 3 + 19840883 * (n : ℤ) ^ 2 - 20466403 * (n : ℤ)
-          + 6720078) * a (n - 1)
-      - 54 * (2 * (n : ℤ) - 3) * (63141 * (n : ℤ) ^ 3 - 343882 * (n : ℤ) ^ 2 + 645379 * (n : ℤ) - 388606)
-          * a (n - 2)
-      - 324 * ((n : ℤ) - 3) * (4693 * (n : ℤ) - 5417) * (2 * (n : ℤ) - 3) * (2 * (n : ℤ) - 5) * a (n - 3)
-      = 0 := by
+end A025187Proof
+
+open A025187Proof OMA.S_oeis_a025187 Polynomial in
+theorem OMA.solution : type_of% @OMA.S_oeis_a025187.main := by
   intro n hn
   let G : Polynomial ℤ := R n * Q ^ (2 * n - 6)
   have hG : X * derivative G - C ((n - 1 : ℕ) : ℤ) * G =
@@ -155,8 +147,7 @@ theorem main_proof : ∀ n : ℕ, 4 ≤ n →
     rw [← pow_add, show 2 * n - 7 + 4 = 2 * (n - 1) - 1 by omega]
   have hQ2 : Q ^ (2 * n - 7) * Q ^ 2 = Q ^ (2 * (n - 2) - 1) := by
     rw [← pow_add, show 2 * n - 7 + 2 = 2 * (n - 2) - 1 by omega]
-  have hQ3 : Q ^ (2 * n - 7) = Q ^ (2 * (n - 3) - 1) := by
-    congr 1; omega
+  have hQ3 : Q ^ (2 * n - 7) = Q ^ (2 * (n - 3) - 1) := by grind
   have hexpand :
       Q ^ (2 * n - 7) *
         (C (((n : ℤ) - 1) * ((n : ℤ) - 2)) *
@@ -185,8 +176,3 @@ theorem main_proof : ∀ n : ℕ, 4 ≤ n →
     (mul_eq_zero.mp hzero).resolve_left hnz
   unfold P0 P1 P2 P3 at hrec
   linarith
-
-end A025187Proof
-
-theorem OMA.solution : type_of% @OMA.S_oeis_a025187.main :=
-  A025187Proof.main_proof

@@ -1,562 +1,412 @@
 import OMAReductions.R_Erdos142_erdos_142_variants_lower_R1_H2_R3_H1_R1_H1_R1_H1_R1_H1_R1
 import Mathlib
-
-/-!
-# Balog-Szemeredi-Gowers with explicit constants (step `H3`)
-
-If `A` is a finite nonempty subset of an abelian group with additive energy at least `c |A|^3`, then some
-`A' ⊆ A` has `|A'| ≥ c |A| / 8` and `|A' - A'| ≤ 2^24 c^(-10) |A'|` (the proof gives `2^23`).
-
-Proof. `r(x)` = number of representations of `x` as a difference of two elements of `A`; a difference is
-popular when `r(x) ≥ c n / 2` (`n = |A|`). At least `c n^2 / 2` ordered pairs have a popular difference
-(`pop_edges`). Dependent random choice on the relation `R a b :⇔ a - b popular` (`graph_lemma`): some
-in-neighbourhood `A''` has at most `|A''|^2 / 8` pairs with fewer than `θ n` common out-neighbours
-(`θ = (c/2)^2 / 16`), and `A'` is the set of points of `A''` that are bad with at most `|A''| / 4` others.
-Then `|A'| ≥ |A''| / 2 ≥ c n / 8`, and any `a₁, a₂ ∈ A'` have at least `|A''| / 2` common good partners `x`.
-Each such `x`, with common neighbours `b` of `(a₁, x)` and `b'` of `(a₂, x)`, writes
-`a₁ - a₂ = (a₁ - b) - (x - b) + (x - b') - (a₂ - b')` as an alternating sum of four popular differences,
-injectively (`quad_count`). There are at most `(2n/c)^4` quadruples of popular differences (`card_pop_le`),
-and different differences use different quadruples, which bounds `|A' - A'|` (`final_arith`).
--/
-
-namespace E142BSG
-
+namespace OMA.BSG
 open Finset
-
-section Graph
-
-variable {α : Type*}
-
-/-- in-neighbourhood of `v` inside `A` -/
-def nb (A : Finset α) (R : α → α → Prop) [DecidableRel R] (v : α) : Finset α :=
-  A.filter (fun a => R a v)
-
-/-- common out-neighbourhood of `a` and `x` inside `A` -/
-def cn (A : Finset α) (R : α → α → Prop) [DecidableRel R] (a x : α) : Finset α :=
-  A.filter (fun b => R a b ∧ R x b)
-
-lemma mem_cn {A : Finset α} {R : α → α → Prop} [DecidableRel R] {a x b : α} :
-    b ∈ cn A R a x ↔ b ∈ A ∧ R a b ∧ R x b := by
-  unfold cn
-  exact Finset.mem_filter
-
-lemma mem_nb {A : Finset α} {R : α → α → Prop} [DecidableRel R] {v a : α} :
-    a ∈ nb A R v ↔ a ∈ A ∧ R a v := by
-  unfold nb
-  exact Finset.mem_filter
-
-lemma sum_card_filter_comm {β γ : Type*} (s : Finset β) (t : Finset γ) (P : β → γ → Prop)
-    [∀ a b, Decidable (P a b)] :
-    ∑ v ∈ s, (t.filter (fun q => P v q)).card = ∑ q ∈ t, (s.filter (fun v => P v q)).card := by
-  simp_rw [Finset.card_filter]
-  exact Finset.sum_comm
-
-lemma sum_card_nb (A : Finset α) (R : α → α → Prop) [DecidableRel R] :
-    ∑ v ∈ A, (nb A R v).card = ((A ×ˢ A).filter (fun q => R q.1 q.2)).card := by
-  unfold nb
-  simp_rw [Finset.card_filter]
-  rw [Finset.sum_product]
-  exact Finset.sum_comm
-
-lemma sum_bad_le (A : Finset α) (R : α → α → Prop) [DecidableRel R] (θ : ℝ) (hθ : 0 ≤ θ) :
-    ∑ v ∈ A, (((nb A R v ×ˢ nb A R v).filter
-        (fun q => ((cn A R q.1 q.2).card : ℝ) < θ)).card : ℝ) ≤ θ * (A.card : ℝ) ^ 2 := by
-  have key : ∀ v, ((nb A R v ×ˢ nb A R v).filter (fun q => ((cn A R q.1 q.2).card : ℝ) < θ))
-      = (A ×ˢ A).filter (fun q => (R q.1 v ∧ R q.2 v) ∧ ((cn A R q.1 q.2).card : ℝ) < θ) := by
-    intro v
-    unfold nb
-    rw [← Finset.filter_product, Finset.filter_filter]
-  have hswap : ∑ v ∈ A, ((A ×ˢ A).filter
-        (fun q => (R q.1 v ∧ R q.2 v) ∧ ((cn A R q.1 q.2).card : ℝ) < θ)).card
-      = ∑ q ∈ A ×ˢ A, (A.filter
-        (fun v => (R q.1 v ∧ R q.2 v) ∧ ((cn A R q.1 q.2).card : ℝ) < θ)).card :=
-    sum_card_filter_comm A (A ×ˢ A)
-      (fun v q => (R q.1 v ∧ R q.2 v) ∧ ((cn A R q.1 q.2).card : ℝ) < θ)
-  simp_rw [key]
-  rw [← Nat.cast_sum, hswap, Nat.cast_sum]
-  calc ∑ q ∈ A ×ˢ A, ((A.filter
-          (fun v => (R q.1 v ∧ R q.2 v) ∧ ((cn A R q.1 q.2).card : ℝ) < θ)).card : ℝ)
-      ≤ ∑ _q ∈ A ×ˢ A, θ := by
-        refine Finset.sum_le_sum (fun q _ => ?_)
-        by_cases hB : ((cn A R q.1 q.2).card : ℝ) < θ
-        · have h : A.filter (fun v => (R q.1 v ∧ R q.2 v) ∧ ((cn A R q.1 q.2).card : ℝ) < θ)
-              = cn A R q.1 q.2 :=
-            Finset.filter_congr (fun v _ => ⟨fun h => h.1, fun h => ⟨h, hB⟩⟩)
-          rw [h]
-          exact hB.le
-        · have h : A.filter (fun v => (R q.1 v ∧ R q.2 v) ∧ ((cn A R q.1 q.2).card : ℝ) < θ)
-              = ∅ :=
-            Finset.filter_eq_empty_iff.mpr (fun v _ h => hB h.2)
-          rw [h, Finset.card_empty, Nat.cast_zero]
-          exact hθ
-    _ = θ * (A.card : ℝ) ^ 2 := by
-        rw [Finset.sum_const, Finset.card_product, nsmul_eq_mul]
-        push_cast
-        ring
-
-lemma graph_lemma (A : Finset α) (R : α → α → Prop) [DecidableRel R]
-    (δ : ℝ) (hδ : 0 < δ) (hA : A.Nonempty)
-    (hedges : δ * (A.card : ℝ) ^ 2 ≤ (((A ×ˢ A).filter (fun q => R q.1 q.2)).card : ℝ)) :
-    ∃ A'' : Finset α, A'' ⊆ A ∧ ∃ A' : Finset α, A' ⊆ A'' ∧
-      δ / 4 * (A.card : ℝ) ≤ (A'.card : ℝ) ∧
-      ∀ a₁ ∈ A', ∀ a₂ ∈ A',
-        (A''.card : ℝ) / 2 ≤ ((A''.filter (fun x =>
-          δ ^ 2 / 16 * (A.card : ℝ) ≤ ((cn A R a₁ x).card : ℝ) ∧
-          δ ^ 2 / 16 * (A.card : ℝ) ≤ ((cn A R a₂ x).card : ℝ))).card : ℝ) := by
+open scoped Classical
+noncomputable section
+variable {G : Type} [AddCommGroup G] [DecidableEq G]
+def r (A : Finset G) (x : G) : ℕ := ((A ×ˢ A).filter (fun q => q.1 - q.2 = x)).card
+def Dset (A : Finset G) : Finset G := (A ×ˢ A).image (fun q => q.1 - q.2)
+theorem sum_r (A : Finset G) : ∑ x ∈ Dset A, r A x = A.card ^ 2 := by
+  unfold r Dset
+  rw [← Finset.card_eq_sum_card_image, card_product, sq]
+theorem r_le (A : Finset G) (x : G) : r A x ≤ A.card := by
+  unfold r
+  refine Finset.card_le_card_of_injOn Prod.fst ?_ ?_
+  · intro q hq
+    exact (mem_product.mp (mem_filter.mp (mem_coe.mp hq)).1).1
+  · intro q hq q' hq' h
+    have h1 := (mem_filter.mp (mem_coe.mp hq)).2
+    have h2 := (mem_filter.mp (mem_coe.mp hq')).2
+    refine Prod.ext h ?_
+    have h3 : q.1 - q.2 = q'.1 - q'.2 := h1.trans h2.symm
+    rw [h] at h3
+    exact sub_right_injective h3
+theorem E_le (A : Finset G) :
+    (((A ×ˢ A) ×ˢ (A ×ˢ A)).filter (fun q => q.1.1 + q.1.2 = q.2.1 + q.2.2)).card ≤
+      ∑ u ∈ A ×ˢ A, r A (u.1 - u.2) := by
+  rw [Finset.card_eq_sum_card_fiberwise (f := fun q : (G × G) × (G × G) => (q.1.1, q.2.1))
+    (t := A ×ˢ A)]
+  · refine sum_le_sum fun u hu => ?_
+    unfold r
+    refine Finset.card_le_card_of_injOn (fun q : (G × G) × (G × G) => (q.2.2, q.1.2)) ?_ ?_
+    · intro q hq
+      have h1 := mem_filter.mp (mem_coe.mp hq)
+      have h2 := mem_filter.mp h1.1
+      have h3 := mem_product.mp h2.1
+      have h4 := mem_product.mp h3.1
+      have h5 := mem_product.mp h3.2
+      refine mem_coe.mpr (mem_filter.mpr ⟨mem_product.mpr ⟨h5.2, h4.2⟩, ?_⟩)
+      have h6 := h1.2
+      have h7 := h2.2
+      rw [← h6]
+      show q.2.2 - q.1.2 = q.1.1 - q.2.1
+      rw [sub_eq_sub_iff_add_eq_add]
+      rw [add_comm q.2.2]
+      exact h7.symm
+    · intro q hq q' hq' h
+      have h1 := (mem_filter.mp (mem_coe.mp hq)).2
+      have h2 := (mem_filter.mp (mem_coe.mp hq')).2
+      have h3 : (q.1.1, q.2.1) = (q'.1.1, q'.2.1) := h1.trans h2.symm
+      simp only [Prod.mk.injEq] at h h3
+      exact Prod.ext (Prod.ext h3.1 h.2) (Prod.ext h3.2 h.1)
+  · intro q hq
+    have h2 := mem_filter.mp hq
+    have h3 := mem_product.mp h2.1
+    exact mem_product.mpr ⟨(mem_product.mp h3.1).1, (mem_product.mp h3.2).1⟩
+def pop (A : Finset G) (c : ℝ) (x : G) : Prop := (c / 2) * (A.card : ℝ) ≤ (r A x : ℝ)
+theorem edges (A : Finset G) (hA : A.Nonempty) (c : ℝ) (hc : 0 < c)
+    (hE : c * (A.card : ℝ) ^ 3 ≤
+      ((((A ×ˢ A) ×ˢ (A ×ˢ A)).filter (fun q => q.1.1 + q.1.2 = q.2.1 + q.2.2)).card : ℝ)) :
+    (c / 2) * (A.card : ℝ) ^ 2 ≤ ∑ v ∈ A, ∑ a ∈ A, (if pop A c (a - v) then (1 : ℝ) else 0) := by
   classical
-  have hnpos : (0 : ℝ) < (A.card : ℝ) := by exact_mod_cast hA.card_pos
-  have hθ : 0 ≤ δ ^ 2 / 16 * (A.card : ℝ) := by positivity
-  -- degree sum and Cauchy-Schwarz
-  have h1 : ∑ v ∈ A, ((nb A R v).card : ℝ) = (((A ×ˢ A).filter (fun q => R q.1 q.2)).card : ℝ) := by
-    rw [← sum_card_nb A R, Nat.cast_sum]
-  have hcs : (∑ v ∈ A, ((nb A R v).card : ℝ)) ^ 2
-      ≤ (A.card : ℝ) * ∑ v ∈ A, ((nb A R v).card : ℝ) ^ 2 :=
-    sq_sum_le_card_mul_sum_sq
-  have h2 : δ ^ 2 * (A.card : ℝ) ^ 3 ≤ ∑ v ∈ A, ((nb A R v).card : ℝ) ^ 2 := by
-    have h' : (A.card : ℝ) * (δ ^ 2 * (A.card : ℝ) ^ 3)
-        ≤ (A.card : ℝ) * ∑ v ∈ A, ((nb A R v).card : ℝ) ^ 2 := by
-      calc (A.card : ℝ) * (δ ^ 2 * (A.card : ℝ) ^ 3) = (δ * (A.card : ℝ) ^ 2) ^ 2 := by ring
-        _ ≤ (∑ v ∈ A, ((nb A R v).card : ℝ)) ^ 2 := by
-            rw [h1]
-            exact pow_le_pow_left₀ (by positivity) hedges 2
-        _ ≤ _ := hcs
-    exact le_of_mul_le_mul_left h' hnpos
-  have h3 := sum_bad_le A R (δ ^ 2 / 16 * (A.card : ℝ)) hθ
-  -- choose the vertex v
-  have h4 : ∑ _v ∈ A, (δ ^ 2 * (A.card : ℝ) ^ 2 / 2) ≤
-      ∑ v ∈ A, (((nb A R v).card : ℝ) ^ 2 - 8 * (((nb A R v ×ˢ nb A R v).filter
-        (fun q => ((cn A R q.1 q.2).card : ℝ) < δ ^ 2 / 16 * (A.card : ℝ))).card : ℝ)) := by
+  have h1 : ((((A ×ˢ A) ×ˢ (A ×ˢ A)).filter (fun q => q.1.1 + q.1.2 = q.2.1 + q.2.2)).card : ℝ) ≤
+      ∑ u ∈ A ×ˢ A, (r A (u.1 - u.2) : ℝ) := by exact_mod_cast E_le A
+  have h2 : ∀ u : G × G, (r A (u.1 - u.2) : ℝ) ≤
+      (if pop A c (u.1 - u.2) then (1 : ℝ) else 0) * (A.card : ℝ) + (c / 2) * (A.card : ℝ) := by
+    intro u
+    by_cases hp : pop A c (u.1 - u.2)
+    · rw [if_pos hp, one_mul]
+      have : (r A (u.1 - u.2) : ℝ) ≤ (A.card : ℝ) := by exact_mod_cast r_le A _
+      have : (0 : ℝ) ≤ (c / 2) * (A.card : ℝ) := by positivity
+      linarith
+    · rw [if_neg hp, zero_mul, zero_add]
+      exact (not_le.mp hp).le
+  have h3 : ∑ u ∈ A ×ˢ A, (r A (u.1 - u.2) : ℝ) ≤
+      (∑ u ∈ A ×ˢ A, (if pop A c (u.1 - u.2) then (1 : ℝ) else 0)) * (A.card : ℝ) +
+        (A.card : ℝ) ^ 2 * ((c / 2) * (A.card : ℝ)) := by
+    calc ∑ u ∈ A ×ˢ A, (r A (u.1 - u.2) : ℝ)
+        ≤ ∑ u ∈ A ×ˢ A, ((if pop A c (u.1 - u.2) then (1 : ℝ) else 0) * (A.card : ℝ) +
+            (c / 2) * (A.card : ℝ)) := sum_le_sum fun u _ => h2 u
+      _ = _ := by
+          rw [Finset.sum_add_distrib, Finset.sum_mul, Finset.sum_const, card_product,
+            nsmul_eq_mul]
+          push_cast
+          ring
+  have h4 : ∑ u ∈ A ×ˢ A, (if pop A c (u.1 - u.2) then (1 : ℝ) else 0) =
+      ∑ v ∈ A, ∑ a ∈ A, (if pop A c (a - v) then (1 : ℝ) else 0) := by
+    rw [Finset.sum_product_right]
+  rw [h4] at h3
+  have hn' : (0 : ℝ) < A.card := by exact_mod_cast Finset.card_pos.mpr hA
+  have h5 : (A.card : ℝ) * ((c / 2) * (A.card : ℝ) ^ 2) ≤
+      (A.card : ℝ) * ∑ v ∈ A, ∑ a ∈ A, (if pop A c (a - v) then (1 : ℝ) else 0) := by
+    nlinarith
+  exact le_of_mul_le_mul_left h5 hn'
+def com {α : Type} (A : Finset α) (P : α → α → Prop) (a b : α) : ℕ :=
+  (A.filter (fun x => P a x ∧ P b x)).card
+theorem com_symm {α : Type} (A : Finset α) (P : α → α → Prop) (a b : α) :
+    com A P a b = com A P b a := by
+  unfold com
+  congr 1
+  ext x
+  simp only [mem_filter]
+  tauto
+theorem drc {α : Type} (A : Finset α) (hA : A.Nonempty) (P : α → α → Prop) (c : ℝ) (hc : 0 < c)
+    (hE : (c / 2) * (A.card : ℝ) ^ 2 ≤ ∑ v ∈ A, ∑ a ∈ A, (if P a v then (1 : ℝ) else 0)) :
+    ∃ (A' : Finset α) (m : ℝ), A' ⊆ A ∧ 0 < m ∧ c ^ 2 * (A.card : ℝ) ^ 2 / 8 ≤ m ^ 2 ∧
+      3 * m / 4 ≤ (A'.card : ℝ) ∧
+      ∀ a ∈ A', ∀ b ∈ A', (m / 2) * ((c ^ 2 / 128) * (A.card : ℝ)) ^ 2 ≤
+        ∑ a' ∈ A, (com A P a a' : ℝ) * (com A P a' b : ℝ) := by
+  have hn : (0 : ℝ) < A.card := by exact_mod_cast Finset.card_pos.mpr hA
+  set n : ℝ := (A.card : ℝ) with hndef
+  set δ : ℝ := c ^ 2 / 128 with hδ
+  have hδ0 : 0 < δ := by positivity
+  have hdeg : ∀ v, ∑ a ∈ A, (if P a v then (1 : ℝ) else 0) = ((A.filter (fun a => P a v)).card : ℝ) :=
+    fun v => by rw [Finset.sum_boole]
+  simp only [hdeg] at hE
+  have hCS : (∑ v ∈ A, ((A.filter (fun a => P a v)).card : ℝ)) ^ 2 ≤
+      n * ∑ v ∈ A, ((A.filter (fun a => P a v)).card : ℝ) ^ 2 := sq_sum_le_card_mul_sum_sq
+  have hsq : c ^ 2 * n ^ 3 / 4 ≤ ∑ v ∈ A, ((A.filter (fun a => P a v)).card : ℝ) ^ 2 := by
+    have h1 : ((c / 2) * n ^ 2) ^ 2 ≤ (∑ v ∈ A, ((A.filter (fun a => P a v)).card : ℝ)) ^ 2 :=
+      pow_le_pow_left₀ (by positivity) hE 2
+    have h2 : n * (c ^ 2 * n ^ 3 / 4) ≤
+        n * ∑ v ∈ A, ((A.filter (fun a => P a v)).card : ℝ) ^ 2 := by
+      calc n * (c ^ 2 * n ^ 3 / 4) = ((c / 2) * n ^ 2) ^ 2 := by ring
+        _ ≤ _ := h1.trans hCS
+    exact le_of_mul_le_mul_left h2 hn
+  have hbadsum : ∑ v ∈ A, ∑ a ∈ A, ∑ b ∈ A,
+      (if P a v ∧ P b v ∧ (com A P a b : ℝ) < δ * n then (1 : ℝ) else 0) ≤ n ^ 2 * (δ * n) := by
+    calc ∑ v ∈ A, ∑ a ∈ A, ∑ b ∈ A,
+          (if P a v ∧ P b v ∧ (com A P a b : ℝ) < δ * n then (1 : ℝ) else 0)
+        = ∑ a ∈ A, ∑ b ∈ A, ∑ v ∈ A,
+          (if P a v ∧ P b v ∧ (com A P a b : ℝ) < δ * n then (1 : ℝ) else 0) := by
+          rw [Finset.sum_comm]
+          exact sum_congr rfl fun a _ => Finset.sum_comm
+      _ ≤ ∑ a ∈ A, ∑ b ∈ A, δ * n := by
+          refine sum_le_sum fun a _ => sum_le_sum fun b _ => ?_
+          by_cases hb : (com A P a b : ℝ) < δ * n
+          · have : ∑ v ∈ A, (if P a v ∧ P b v ∧ (com A P a b : ℝ) < δ * n then (1 : ℝ) else 0) =
+                (com A P a b : ℝ) := by
+              rw [Finset.sum_boole]
+              unfold com
+              congr 2
+              ext x
+              simp only [mem_filter]
+              tauto
+            rw [this]
+            exact hb.le
+          · have : ∑ v ∈ A, (if P a v ∧ P b v ∧ (com A P a b : ℝ) < δ * n then (1 : ℝ) else 0) =
+                0 := by
+              refine Finset.sum_eq_zero fun v _ => if_neg ?_
+              tauto
+            rw [this]
+            positivity
+      _ = n ^ 2 * (δ * n) := by
+          simp only [Finset.sum_const, nsmul_eq_mul]
+          ring
+  have hsel : ∑ v ∈ A, c ^ 2 * n ^ 2 / 8 ≤ ∑ v ∈ A,
+      (((A.filter (fun a => P a v)).card : ℝ) ^ 2 - 16 * ∑ a ∈ A, ∑ b ∈ A,
+        (if P a v ∧ P b v ∧ (com A P a b : ℝ) < δ * n then (1 : ℝ) else 0)) := by
     rw [Finset.sum_sub_distrib, ← Finset.mul_sum, Finset.sum_const, nsmul_eq_mul]
-    nlinarith [h2, h3]
-  obtain ⟨v, _, hv⟩ := Finset.exists_le_of_sum_le hA h4
-  -- notation for the chosen neighbourhood
-  have hm0 : (0 : ℝ) ≤ ((nb A R v).card : ℝ) := Nat.cast_nonneg _
-  have hbad0 : (0 : ℝ) ≤ (((nb A R v ×ˢ nb A R v).filter
-        (fun q => ((cn A R q.1 q.2).card : ℝ) < δ ^ 2 / 16 * (A.card : ℝ))).card : ℝ) :=
-    Nat.cast_nonneg _
-  have hm_lb : δ / 2 * (A.card : ℝ) ≤ ((nb A R v).card : ℝ) := by
-    by_contra h
-    rw [not_le] at h
-    have h5 : ((nb A R v).card : ℝ) ^ 2 < (δ / 2 * (A.card : ℝ)) ^ 2 :=
-      pow_lt_pow_left₀ h hm0 (by norm_num)
-    nlinarith [sq_nonneg (δ * (A.card : ℝ))]
-  have hmpos : (0 : ℝ) < ((nb A R v).card : ℝ) := lt_of_lt_of_le (by positivity) hm_lb
-  have hbad_le : (((nb A R v ×ˢ nb A R v).filter
-        (fun q => ((cn A R q.1 q.2).card : ℝ) < δ ^ 2 / 16 * (A.card : ℝ))).card : ℝ)
-      ≤ ((nb A R v).card : ℝ) ^ 2 / 8 := by
-    nlinarith [sq_nonneg (δ * (A.card : ℝ))]
-  -- bad counts sum to the number of bad pairs
-  have hsum : ∑ a ∈ nb A R v, (((nb A R v).filter
-        (fun x => ((cn A R a x).card : ℝ) < δ ^ 2 / 16 * (A.card : ℝ))).card : ℝ)
-      = (((nb A R v ×ˢ nb A R v).filter
-        (fun q => ((cn A R q.1 q.2).card : ℝ) < δ ^ 2 / 16 * (A.card : ℝ))).card : ℝ) := by
-    rw [← Nat.cast_sum]
-    congr 1
-    simp_rw [Finset.card_filter]
-    exact (Finset.sum_product' (nb A R v) (nb A R v)
-      (fun a x => if ((cn A R a x).card : ℝ) < δ ^ 2 / 16 * (A.card : ℝ) then 1 else 0)).symm
-  -- the refined set
-  refine ⟨nb A R v, Finset.filter_subset _ _,
-    (nb A R v).filter (fun a => (((nb A R v).filter
-        (fun x => ((cn A R a x).card : ℝ) < δ ^ 2 / 16 * (A.card : ℝ))).card : ℝ)
-        ≤ ((nb A R v).card : ℝ) / 4), Finset.filter_subset _ _, ?_, ?_⟩
-  · -- size of A'
-    have hsplit := Finset.card_filter_add_card_filter_not (s := nb A R v)
-      (fun a => (((nb A R v).filter
-        (fun x => ((cn A R a x).card : ℝ) < δ ^ 2 / 16 * (A.card : ℝ))).card : ℝ)
-        ≤ ((nb A R v).card : ℝ) / 4)
-    have hsplit' : (((nb A R v).filter (fun a => (((nb A R v).filter
-        (fun x => ((cn A R a x).card : ℝ) < δ ^ 2 / 16 * (A.card : ℝ))).card : ℝ)
-        ≤ ((nb A R v).card : ℝ) / 4)).card : ℝ)
-        + (((nb A R v).filter (fun a => ¬ (((nb A R v).filter
-        (fun x => ((cn A R a x).card : ℝ) < δ ^ 2 / 16 * (A.card : ℝ))).card : ℝ)
-        ≤ ((nb A R v).card : ℝ) / 4)).card : ℝ) = ((nb A R v).card : ℝ) := by
-      exact_mod_cast hsplit
-    have hK : (((nb A R v).filter (fun a => ¬ (((nb A R v).filter
-        (fun x => ((cn A R a x).card : ℝ) < δ ^ 2 / 16 * (A.card : ℝ))).card : ℝ)
-        ≤ ((nb A R v).card : ℝ) / 4)).card : ℝ) * (((nb A R v).card : ℝ) / 4)
-        ≤ ((nb A R v).card : ℝ) ^ 2 / 8 := by
-      calc (((nb A R v).filter (fun a => ¬ (((nb A R v).filter
-            (fun x => ((cn A R a x).card : ℝ) < δ ^ 2 / 16 * (A.card : ℝ))).card : ℝ)
-            ≤ ((nb A R v).card : ℝ) / 4)).card : ℝ) * (((nb A R v).card : ℝ) / 4)
-          = ∑ _a ∈ (nb A R v).filter (fun a => ¬ (((nb A R v).filter
-            (fun x => ((cn A R a x).card : ℝ) < δ ^ 2 / 16 * (A.card : ℝ))).card : ℝ)
-            ≤ ((nb A R v).card : ℝ) / 4), (((nb A R v).card : ℝ) / 4) := by
-            rw [Finset.sum_const, nsmul_eq_mul]
-        _ ≤ ∑ a ∈ (nb A R v).filter (fun a => ¬ (((nb A R v).filter
-            (fun x => ((cn A R a x).card : ℝ) < δ ^ 2 / 16 * (A.card : ℝ))).card : ℝ)
-            ≤ ((nb A R v).card : ℝ) / 4), (((nb A R v).filter
-            (fun x => ((cn A R a x).card : ℝ) < δ ^ 2 / 16 * (A.card : ℝ))).card : ℝ) := by
-            refine Finset.sum_le_sum (fun a ha => ?_)
-            exact (not_le.mp (Finset.mem_filter.mp ha).2).le
-        _ ≤ ∑ a ∈ nb A R v, (((nb A R v).filter
-            (fun x => ((cn A R a x).card : ℝ) < δ ^ 2 / 16 * (A.card : ℝ))).card : ℝ) :=
+    have : n * (c ^ 2 * n ^ 2 / 8) = c ^ 2 * n ^ 3 / 4 - 16 * (n ^ 2 * (δ * n)) := by
+      rw [hδ]
+      ring
+    rw [← hndef, this]
+    linarith
+  obtain ⟨v, hv, hvsel⟩ := Finset.exists_le_of_sum_le hA hsel
+  set N := A.filter (fun a => P a v) with hN
+  set m : ℝ := (N.card : ℝ) with hm
+  have hB0 : 0 ≤ ∑ a ∈ A, ∑ b ∈ A,
+      (if P a v ∧ P b v ∧ (com A P a b : ℝ) < δ * n then (1 : ℝ) else 0) :=
+    sum_nonneg fun a _ => sum_nonneg fun b _ => by split_ifs <;> norm_num
+  have hm2 : c ^ 2 * n ^ 2 / 8 ≤ m ^ 2 := by linarith
+  have hmpos : 0 < m := by
+    have : 0 < m ^ 2 := lt_of_lt_of_le (by positivity) hm2
+    have hm0 : 0 ≤ m := Nat.cast_nonneg _
+    rcases hm0.eq_or_lt with h | h
+    · rw [← h] at this
+      norm_num at this
+    · exact h
+  have hBm : ∑ a ∈ A, ∑ b ∈ A,
+      (if P a v ∧ P b v ∧ (com A P a b : ℝ) < δ * n then (1 : ℝ) else 0) ≤ m ^ 2 / 16 := by
+    have : (0 : ℝ) ≤ c ^ 2 * n ^ 2 / 8 := by positivity
+    linarith
+  have hcnt : ∀ a, ((N.filter (fun b => (com A P a b : ℝ) < δ * n)).card : ℝ) =
+      ∑ b ∈ A, (if P b v ∧ (com A P a b : ℝ) < δ * n then (1 : ℝ) else 0) := by
+    intro a
+    rw [Finset.sum_boole, hN, Finset.filter_filter]
+  have hBsum : ∑ a ∈ N, ((N.filter (fun b => (com A P a b : ℝ) < δ * n)).card : ℝ) =
+      ∑ a ∈ A, ∑ b ∈ A,
+        (if P a v ∧ P b v ∧ (com A P a b : ℝ) < δ * n then (1 : ℝ) else 0) := by
+    rw [hN, Finset.sum_filter]
+    refine sum_congr rfl fun a _ => ?_
+    by_cases ha : P a v
+    · rw [if_pos ha, ← hN, hcnt]
+      refine sum_congr rfl fun b _ => ?_
+      simp only [ha, true_and]
+    · rw [if_neg ha]
+      symm
+      refine Finset.sum_eq_zero fun b _ => if_neg ?_
+      tauto
+  set A' := N.filter (fun a => 4 * ((N.filter (fun b => (com A P a b : ℝ) < δ * n)).card : ℝ) ≤ m)
+    with hA'
+  have hcompl : ((N.filter (fun a =>
+      ¬ 4 * ((N.filter (fun b => (com A P a b : ℝ) < δ * n)).card : ℝ) ≤ m)).card : ℝ) ≤ m / 4 := by
+    have h1 : ((N.filter (fun a =>
+        ¬ 4 * ((N.filter (fun b => (com A P a b : ℝ) < δ * n)).card : ℝ) ≤ m)).card : ℝ) * (m / 4) ≤
+        m ^ 2 / 16 := by
+      calc ((N.filter (fun a =>
+            ¬ 4 * ((N.filter (fun b => (com A P a b : ℝ) < δ * n)).card : ℝ) ≤ m)).card : ℝ) * (m / 4)
+          = (N.filter (fun a =>
+            ¬ 4 * ((N.filter (fun b => (com A P a b : ℝ) < δ * n)).card : ℝ) ≤ m)).card • (m / 4) := by
+            rw [nsmul_eq_mul]
+        _ ≤ ∑ a ∈ N.filter (fun a =>
+            ¬ 4 * ((N.filter (fun b => (com A P a b : ℝ) < δ * n)).card : ℝ) ≤ m),
+              ((N.filter (fun b => (com A P a b : ℝ) < δ * n)).card : ℝ) :=
+            Finset.card_nsmul_le_sum _ _ _ fun a ha => by
+              have := not_le.mp (mem_filter.mp ha).2
+              linarith
+        _ ≤ ∑ a ∈ N, ((N.filter (fun b => (com A P a b : ℝ) < δ * n)).card : ℝ) :=
             Finset.sum_le_sum_of_subset_of_nonneg (Finset.filter_subset _ _)
               (fun a _ _ => Nat.cast_nonneg _)
-        _ ≤ ((nb A R v).card : ℝ) ^ 2 / 8 := by
-            rw [hsum]
-            exact hbad_le
-    have hK' : (((nb A R v).filter (fun a => ¬ (((nb A R v).filter
-        (fun x => ((cn A R a x).card : ℝ) < δ ^ 2 / 16 * (A.card : ℝ))).card : ℝ)
-        ≤ ((nb A R v).card : ℝ) / 4)).card : ℝ) ≤ ((nb A R v).card : ℝ) / 2 := by
-      by_contra h
-      rw [not_le] at h
-      nlinarith
+        _ ≤ m ^ 2 / 16 := by rw [hBsum]; exact hBm
+    have h2 : (m / 4) * ((N.filter (fun a =>
+        ¬ 4 * ((N.filter (fun b => (com A P a b : ℝ) < δ * n)).card : ℝ) ≤ m)).card : ℝ) ≤
+        (m / 4) * (m / 4) := by nlinarith
+    exact le_of_mul_le_mul_left h2 (by positivity)
+  have hA'card : 3 * m / 4 ≤ (A'.card : ℝ) := by
+    have h := Finset.card_filter_add_card_filter_not (s := N)
+      (fun a => 4 * ((N.filter (fun b => (com A P a b : ℝ) < δ * n)).card : ℝ) ≤ m)
+    have h' : (A'.card : ℝ) + ((N.filter (fun a =>
+        ¬ 4 * ((N.filter (fun b => (com A P a b : ℝ) < δ * n)).card : ℝ) ≤ m)).card : ℝ) = m := by
+      exact (Nat.cast_add _ _).symm.trans (congrArg Nat.cast h)
     linarith
-  · -- common middle points
-    intro a₁ ha₁ a₂ ha₂
-    have hb₁ := (Finset.mem_filter.mp ha₁).2
-    have hb₂ := (Finset.mem_filter.mp ha₂).2
-    have hcover : nb A R v ⊆
-        ((nb A R v).filter (fun x =>
-          δ ^ 2 / 16 * (A.card : ℝ) ≤ ((cn A R a₁ x).card : ℝ) ∧
-          δ ^ 2 / 16 * (A.card : ℝ) ≤ ((cn A R a₂ x).card : ℝ)))
-        ∪ ((nb A R v).filter
-            (fun x => ((cn A R a₁ x).card : ℝ) < δ ^ 2 / 16 * (A.card : ℝ)))
-        ∪ ((nb A R v).filter
-            (fun x => ((cn A R a₂ x).card : ℝ) < δ ^ 2 / 16 * (A.card : ℝ))) := by
-      intro x hx
-      by_cases h₁ : ((cn A R a₁ x).card : ℝ) < δ ^ 2 / 16 * (A.card : ℝ)
-      · exact Finset.mem_union_left _ (Finset.mem_union_right _ (Finset.mem_filter.mpr ⟨hx, h₁⟩))
-      · by_cases h₂ : ((cn A R a₂ x).card : ℝ) < δ ^ 2 / 16 * (A.card : ℝ)
-        · exact Finset.mem_union_right _ (Finset.mem_filter.mpr ⟨hx, h₂⟩)
-        · exact Finset.mem_union_left _ (Finset.mem_union_left _
-            (Finset.mem_filter.mpr ⟨hx, not_lt.mp h₁, not_lt.mp h₂⟩))
-    have hcard := (Finset.card_le_card hcover).trans
-      ((Finset.card_union_le _ _).trans (Nat.add_le_add_right (Finset.card_union_le _ _) _))
-    have hcard' : ((nb A R v).card : ℝ) ≤
-        (((nb A R v).filter (fun x =>
-          δ ^ 2 / 16 * (A.card : ℝ) ≤ ((cn A R a₁ x).card : ℝ) ∧
-          δ ^ 2 / 16 * (A.card : ℝ) ≤ ((cn A R a₂ x).card : ℝ))).card : ℝ)
-        + (((nb A R v).filter
-            (fun x => ((cn A R a₁ x).card : ℝ) < δ ^ 2 / 16 * (A.card : ℝ))).card : ℝ)
-        + (((nb A R v).filter
-            (fun x => ((cn A R a₂ x).card : ℝ) < δ ^ 2 / 16 * (A.card : ℝ))).card : ℝ) := by
-      exact_mod_cast hcard
+  refine ⟨A', m, (Finset.filter_subset _ _).trans (Finset.filter_subset _ _), hmpos, hm2,
+    hA'card, ?_⟩
+  intro a ha b hb
+  have ha' := (mem_filter.mp ha).2
+  have hb' := (mem_filter.mp hb).2
+  have hcover : N ⊆ (N.filter (fun a' => ¬ (com A P a a' : ℝ) < δ * n ∧
+      ¬ (com A P a' b : ℝ) < δ * n)) ∪ (N.filter (fun b' => (com A P a b' : ℝ) < δ * n) ∪
+        N.filter (fun b' => (com A P b b' : ℝ) < δ * n)) := by
+    intro x hx
+    simp only [mem_union, mem_filter, hx, true_and]
+    rw [com_symm A P b x]
+    tauto
+  have hmid : m / 2 ≤ ((N.filter (fun a' => ¬ (com A P a a' : ℝ) < δ * n ∧
+      ¬ (com A P a' b : ℝ) < δ * n)).card : ℝ) := by
+    have h1 := (Finset.card_le_card hcover).trans ((Finset.card_union_le _ _).trans
+      (Nat.add_le_add_left (Finset.card_union_le _ _) _))
+    have h2 : m ≤ ((N.filter (fun a' => ¬ (com A P a a' : ℝ) < δ * n ∧
+        ¬ (com A P a' b : ℝ) < δ * n)).card : ℝ) +
+        (((N.filter (fun b' => (com A P a b' : ℝ) < δ * n)).card : ℝ) +
+          ((N.filter (fun b' => (com A P b b' : ℝ) < δ * n)).card : ℝ)) := by
+      rw [hm]
+      exact_mod_cast h1
     linarith
-
-end Graph
-
-section Additive
-
-variable {G : Type} [AddCommGroup G] [DecidableEq G]
-
-/-- number of representations of `x` as a difference of two elements of `A` -/
-def rep (A : Finset G) (x : G) : ℕ := ((A ×ˢ A).filter (fun q => q.1 - q.2 = x)).card
-
-lemma rep_le_card (A : Finset G) (x : G) : rep A x ≤ A.card := by
-  unfold rep
-  refine Finset.card_le_card_of_injOn (fun q => q.1) ?_ ?_
-  · intro q hq
-    rw [Finset.mem_coe, Finset.mem_filter, Finset.mem_product] at hq
-    exact Finset.mem_coe.mpr hq.1.1
-  · intro q hq q' hq' h
-    rw [Finset.mem_coe, Finset.mem_filter] at hq hq'
-    have h1 : q.1 = q'.1 := h
-    have h2 : q.1 - q.2 = q'.1 - q'.2 := hq.2.trans hq'.2.symm
-    rw [h1] at h2
-    exact Prod.ext h1 (sub_right_injective h2)
-
-lemma energy_le_sum_rep (A : Finset G) :
-    (((A ×ˢ A) ×ˢ (A ×ˢ A)).filter (fun q => q.1.1 + q.1.2 = q.2.1 + q.2.2)).card
-      ≤ ∑ u ∈ A ×ˢ A, rep A (u.1 - u.2) := by
-  have hmaps : ((((A ×ˢ A) ×ˢ (A ×ˢ A)).filter
-      (fun q => q.1.1 + q.1.2 = q.2.1 + q.2.2) : Finset ((G × G) × (G × G))) :
-        Set ((G × G) × (G × G))).MapsTo
-      (fun q : (G × G) × (G × G) => (q.1.1, q.2.1)) (A ×ˢ A : Finset (G × G)) := by
-    intro q hq
-    rw [Finset.mem_coe, Finset.mem_filter, Finset.mem_product, Finset.mem_product,
-      Finset.mem_product] at hq
-    exact Finset.mem_coe.mpr (Finset.mem_product.mpr ⟨hq.1.1.1, hq.1.2.1⟩)
-  rw [Finset.card_eq_sum_card_fiberwise hmaps]
-  refine Finset.sum_le_sum (fun u _ => ?_)
-  unfold rep
-  refine Finset.card_le_card_of_injOn (fun q : (G × G) × (G × G) => (q.2.2, q.1.2)) ?_ ?_
-  · intro q hq
-    rw [Finset.mem_coe, Finset.mem_filter, Finset.mem_filter, Finset.mem_product,
-      Finset.mem_product, Finset.mem_product] at hq
-    obtain ⟨⟨⟨⟨_, hb⟩, ⟨_, hd⟩⟩, hsum⟩, hu⟩ := hq
-    rw [Finset.mem_coe, Finset.mem_filter, Finset.mem_product]
-    refine ⟨⟨hd, hb⟩, ?_⟩
-    rw [← hu]
-    show q.2.2 - q.1.2 = q.1.1 - q.2.1
-    rw [sub_eq_sub_iff_add_eq_add, add_comm q.2.2 q.2.1]
-    exact hsum.symm
-  · intro q hq q' hq' h
-    rw [Finset.mem_coe, Finset.mem_filter] at hq hq'
-    have hu : (q.1.1, q.2.1) = (q'.1.1, q'.2.1) := hq.2.trans hq'.2.symm
-    have h1 := (Prod.mk.injEq _ _ _ _).mp hu
-    have h2 := (Prod.mk.injEq _ _ _ _).mp h
-    exact Prod.ext (Prod.ext h1.1 h2.2) (Prod.ext h1.2 h2.1)
-
-lemma pop_edges (A : Finset G) (c : ℝ) (hc : 0 < c) (hA : A.Nonempty)
-    (hE : c * (A.card : ℝ) ^ 3 ≤ ((((A ×ˢ A) ×ˢ (A ×ˢ A)).filter
-      (fun q => q.1.1 + q.1.2 = q.2.1 + q.2.2)).card : ℝ)) :
-    c / 2 * (A.card : ℝ) ^ 2 ≤ (((A ×ˢ A).filter
-      (fun u => c * (A.card : ℝ) / 2 ≤ (rep A (u.1 - u.2) : ℝ))).card : ℝ) := by
-  have hn : (0 : ℝ) < (A.card : ℝ) := by exact_mod_cast hA.card_pos
-  have h1 : ((((A ×ˢ A) ×ˢ (A ×ˢ A)).filter
-      (fun q => q.1.1 + q.1.2 = q.2.1 + q.2.2)).card : ℝ)
-      ≤ ∑ u ∈ A ×ˢ A, (rep A (u.1 - u.2) : ℝ) := by
-    exact_mod_cast energy_le_sum_rep A
-  have h2 : ∑ u ∈ A ×ˢ A, (rep A (u.1 - u.2) : ℝ)
-      ≤ (A.card : ℝ) * (((A ×ˢ A).filter
-          (fun u => c * (A.card : ℝ) / 2 ≤ (rep A (u.1 - u.2) : ℝ))).card : ℝ)
-        + (A.card : ℝ) ^ 2 * (c * (A.card : ℝ) / 2) := by
-    rw [← Finset.sum_filter_add_sum_filter_not (A ×ˢ A)
-      (fun u => c * (A.card : ℝ) / 2 ≤ (rep A (u.1 - u.2) : ℝ))]
-    apply add_le_add
-    · calc ∑ u ∈ (A ×ˢ A).filter (fun u => c * (A.card : ℝ) / 2 ≤ (rep A (u.1 - u.2) : ℝ)),
-            (rep A (u.1 - u.2) : ℝ)
-          ≤ ∑ _u ∈ (A ×ˢ A).filter (fun u => c * (A.card : ℝ) / 2 ≤ (rep A (u.1 - u.2) : ℝ)),
-            (A.card : ℝ) := by
-            refine Finset.sum_le_sum (fun u _ => ?_)
-            exact_mod_cast rep_le_card A _
-        _ = (A.card : ℝ) * (((A ×ˢ A).filter
-            (fun u => c * (A.card : ℝ) / 2 ≤ (rep A (u.1 - u.2) : ℝ))).card : ℝ) := by
-            rw [Finset.sum_const, nsmul_eq_mul, mul_comm]
-    · have hc0 : 0 ≤ c * (A.card : ℝ) / 2 := by positivity
-      calc ∑ u ∈ (A ×ˢ A).filter (fun u => ¬ c * (A.card : ℝ) / 2 ≤ (rep A (u.1 - u.2) : ℝ)),
-              (rep A (u.1 - u.2) : ℝ)
-            ≤ ∑ _u ∈ (A ×ˢ A).filter
-                (fun u => ¬ c * (A.card : ℝ) / 2 ≤ (rep A (u.1 - u.2) : ℝ)),
-              (c * (A.card : ℝ) / 2) := by
-              refine Finset.sum_le_sum (fun u hu => ?_)
-              exact (not_le.mp (Finset.mem_filter.mp hu).2).le
-          _ = (((A ×ˢ A).filter
-                (fun u => ¬ c * (A.card : ℝ) / 2 ≤ (rep A (u.1 - u.2) : ℝ))).card : ℝ)
-              * (c * (A.card : ℝ) / 2) := by
-              rw [Finset.sum_const, nsmul_eq_mul]
-          _ ≤ (A.card : ℝ) ^ 2 * (c * (A.card : ℝ) / 2) := by
-              refine mul_le_mul_of_nonneg_right ?_ hc0
-              have h3 := Finset.card_le_card (Finset.filter_subset
-                (fun u : G × G => ¬ c * (A.card : ℝ) / 2 ≤ (rep A (u.1 - u.2) : ℝ)) (A ×ˢ A))
-              rw [Finset.card_product] at h3
-              have h4 : (((A ×ˢ A).filter
-                  (fun u => ¬ c * (A.card : ℝ) / 2 ≤ (rep A (u.1 - u.2) : ℝ))).card : ℝ)
-                  ≤ ((A.card * A.card : ℕ) : ℝ) := by exact_mod_cast h3
-              rw [Nat.cast_mul] at h4
-              nlinarith
-  have h3 : (A.card : ℝ) * (c / 2 * (A.card : ℝ) ^ 2)
-      ≤ (A.card : ℝ) * (((A ×ˢ A).filter
-          (fun u => c * (A.card : ℝ) / 2 ≤ (rep A (u.1 - u.2) : ℝ))).card : ℝ) := by
-    nlinarith
-  exact le_of_mul_le_mul_left h3 hn
-
-lemma card_pop_le (A : Finset G) (c : ℝ) :
-    ((((A ×ˢ A).image (fun u => u.1 - u.2)).filter
-        (fun x => c * (A.card : ℝ) / 2 ≤ (rep A x : ℝ))).card : ℝ) * (c * (A.card : ℝ) / 2)
-      ≤ (A.card : ℝ) ^ 2 := by
-  have h1 : ∑ x ∈ (A ×ˢ A).image (fun u => u.1 - u.2), rep A x = (A ×ˢ A).card := by
-    unfold rep
-    exact (Finset.card_eq_sum_card_image (fun u : G × G => u.1 - u.2) (A ×ˢ A)).symm
-  have h2 : ∑ x ∈ (A ×ˢ A).image (fun u => u.1 - u.2), (rep A x : ℝ) = (A.card : ℝ) ^ 2 := by
-    rw [← Nat.cast_sum, h1, Finset.card_product]
-    push_cast
-    ring
-  calc ((((A ×ˢ A).image (fun u => u.1 - u.2)).filter
-          (fun x => c * (A.card : ℝ) / 2 ≤ (rep A x : ℝ))).card : ℝ) * (c * (A.card : ℝ) / 2)
-      = ∑ _x ∈ ((A ×ˢ A).image (fun u => u.1 - u.2)).filter
-          (fun x => c * (A.card : ℝ) / 2 ≤ (rep A x : ℝ)), (c * (A.card : ℝ) / 2) := by
-        rw [Finset.sum_const, nsmul_eq_mul]
-    _ ≤ ∑ x ∈ ((A ×ˢ A).image (fun u => u.1 - u.2)).filter
-          (fun x => c * (A.card : ℝ) / 2 ≤ (rep A x : ℝ)), (rep A x : ℝ) :=
-        Finset.sum_le_sum (fun x hx => (Finset.mem_filter.mp hx).2)
-    _ ≤ ∑ x ∈ (A ×ˢ A).image (fun u => u.1 - u.2), (rep A x : ℝ) :=
+  calc (m / 2) * (δ * n) ^ 2
+      ≤ ((N.filter (fun a' => ¬ (com A P a a' : ℝ) < δ * n ∧
+          ¬ (com A P a' b : ℝ) < δ * n)).card : ℝ) * (δ * n) ^ 2 :=
+        mul_le_mul_of_nonneg_right hmid (by positivity)
+    _ = (N.filter (fun a' => ¬ (com A P a a' : ℝ) < δ * n ∧
+          ¬ (com A P a' b : ℝ) < δ * n)).card • (δ * n) ^ 2 := by rw [nsmul_eq_mul]
+    _ ≤ ∑ a' ∈ N.filter (fun a' => ¬ (com A P a a' : ℝ) < δ * n ∧
+          ¬ (com A P a' b : ℝ) < δ * n), (com A P a a' : ℝ) * (com A P a' b : ℝ) :=
+        Finset.card_nsmul_le_sum _ _ _ fun x hx => by
+          have h := (mem_filter.mp hx).2
+          have h1 := not_lt.mp h.1
+          have h2 := not_lt.mp h.2
+          have h0 : 0 ≤ δ * n := by positivity
+          calc (δ * n) ^ 2 = (δ * n) * (δ * n) := by ring
+            _ ≤ (com A P a x : ℝ) * (com A P x b : ℝ) := mul_le_mul h1 h2 h0 (h0.trans h1)
+    _ ≤ ∑ a' ∈ A, (com A P a a' : ℝ) * (com A P a' b : ℝ) :=
+        Finset.sum_le_sum_of_subset_of_nonneg
+          ((Finset.filter_subset _ _).trans (Finset.filter_subset _ _))
+          (fun x _ _ => by positivity)
+def w (A : Finset G) (q : G × G × G × G) : ℝ :=
+  (r A q.1 : ℝ) * ((r A q.2.1 : ℝ) * ((r A q.2.2.1 : ℝ) * (r A q.2.2.2 : ℝ)))
+theorem w_nonneg (A : Finset G) (q : G × G × G × G) : 0 ≤ w A q := by
+  unfold w
+  positivity
+theorem w_total (A : Finset G) :
+    ∑ q ∈ Dset A ×ˢ (Dset A ×ˢ (Dset A ×ˢ Dset A)), w A q = ((A.card : ℝ) ^ 2) ^ 4 := by
+  have h : ∑ x ∈ Dset A, (r A x : ℝ) = (A.card : ℝ) ^ 2 := by exact_mod_cast sum_r A
+  simp only [w, Finset.sum_product, ← Finset.mul_sum, ← Finset.sum_mul, h]
+  ring
+theorem fiber_le (A : Finset G) (S : Finset G) :
+    ∑ d ∈ S, ∑ q ∈ (Dset A ×ˢ (Dset A ×ˢ (Dset A ×ˢ Dset A))).filter
+      (fun q => q.1 - q.2.1 + q.2.2.1 - q.2.2.2 = d), w A q ≤ ((A.card : ℝ) ^ 2) ^ 4 := by
+  rw [← w_total A]
+  simp only [Finset.sum_filter]
+  rw [Finset.sum_comm]
+  refine sum_le_sum fun q _ => ?_
+  rw [Finset.sum_ite_eq]
+  split_ifs
+  · exact le_rfl
+  · exact w_nonneg A q
+theorem half_step (A : Finset G) (c : ℝ) (hc : 0 < c) (a b : G) :
+    (com A (fun a x => pop A c (a - x)) a b : ℝ) * ((c / 2) * (A.card : ℝ)) ^ 2 ≤
+      ∑ x ∈ A, (r A (a - x) : ℝ) * (r A (b - x) : ℝ) := by
+  have hK : (0 : ℝ) ≤ (c / 2) * (A.card : ℝ) := by positivity
+  unfold com
+  calc ((A.filter (fun x => pop A c (a - x) ∧ pop A c (b - x))).card : ℝ) *
+        ((c / 2) * (A.card : ℝ)) ^ 2
+      = (A.filter (fun x => pop A c (a - x) ∧ pop A c (b - x))).card •
+          ((c / 2) * (A.card : ℝ)) ^ 2 := by rw [nsmul_eq_mul]
+    _ ≤ ∑ x ∈ A.filter (fun x => pop A c (a - x) ∧ pop A c (b - x)),
+          (r A (a - x) : ℝ) * (r A (b - x) : ℝ) :=
+        Finset.card_nsmul_le_sum _ _ _ fun x hx => by
+          have h := (mem_filter.mp hx).2
+          have h1 : (c / 2) * (A.card : ℝ) ≤ (r A (a - x) : ℝ) := h.1
+          have h2 : (c / 2) * (A.card : ℝ) ≤ (r A (b - x) : ℝ) := h.2
+          calc ((c / 2) * (A.card : ℝ)) ^ 2 = ((c / 2) * (A.card : ℝ)) * ((c / 2) * (A.card : ℝ)) := by
+                ring
+            _ ≤ _ := mul_le_mul h1 h2 hK (hK.trans h1)
+    _ ≤ ∑ x ∈ A, (r A (a - x) : ℝ) * (r A (b - x) : ℝ) :=
         Finset.sum_le_sum_of_subset_of_nonneg (Finset.filter_subset _ _)
-          (fun x _ _ => Nat.cast_nonneg _)
-    _ = (A.card : ℝ) ^ 2 := h2
-
-lemma quad_count (A P : Finset G) (R : G → G → Prop) [DecidableRel R]
-    (hR : ∀ a ∈ A, ∀ b ∈ A, R a b → a - b ∈ P)
-    (S : Finset G) (hS : S ⊆ A) (a₁ a₂ : G) (ha₁ : a₁ ∈ A) (ha₂ : a₂ ∈ A) (θ : ℝ) (hθ : 0 ≤ θ)
-    (hgood : ∀ x ∈ S, θ ≤ ((cn A R a₁ x).card : ℝ) ∧ θ ≤ ((cn A R a₂ x).card : ℝ)) :
-    (S.card : ℝ) * θ ^ 2 ≤
-      (((P ×ˢ P ×ˢ P ×ˢ P).filter
-        (fun q => q.1 - q.2.1 + q.2.2.1 - q.2.2.2 = a₁ - a₂)).card : ℝ) := by
-  have hmaps : ((S.sigma (fun x => cn A R a₁ x ×ˢ cn A R a₂ x) : Finset (Σ _ : G, G × G)) :
-      Set (Σ _ : G, G × G)).MapsTo
-      (fun w : (Σ _ : G, G × G) => (a₁ - w.2.1, w.1 - w.2.1, w.1 - w.2.2, a₂ - w.2.2))
-      ((P ×ˢ P ×ˢ P ×ˢ P).filter
-        (fun q => q.1 - q.2.1 + q.2.2.1 - q.2.2.2 = a₁ - a₂) : Finset (G × G × G × G)) := by
-    rintro ⟨x, b, b'⟩ hw
-    rw [Finset.mem_coe, Finset.mem_sigma, Finset.mem_product, mem_cn, mem_cn] at hw
-    obtain ⟨hx, ⟨hb, hR1, hR2⟩, ⟨hb', hR3, hR4⟩⟩ := hw
-    rw [Finset.mem_coe, Finset.mem_filter]
-    refine ⟨?_, ?_⟩
-    · simp only [Finset.mem_product]
-      exact ⟨hR a₁ ha₁ b hb hR1, hR x (hS hx) b hb hR2, hR x (hS hx) b' hb' hR4,
-        hR a₂ ha₂ b' hb' hR3⟩
-    · show a₁ - b - (x - b) + (x - b') - (a₂ - b') = a₁ - a₂
-      abel
-  have hinj : Set.InjOn
-      (fun w : (Σ _ : G, G × G) => (a₁ - w.2.1, w.1 - w.2.1, w.1 - w.2.2, a₂ - w.2.2))
-      ((S.sigma (fun x => cn A R a₁ x ×ˢ cn A R a₂ x) : Finset (Σ _ : G, G × G)) :
-        Set (Σ _ : G, G × G)) := by
-    rintro ⟨x, b, b'⟩ _ ⟨y, e, e'⟩ _ h
-    simp only [Prod.mk.injEq] at h
-    obtain ⟨h1, h2, _, h4⟩ := h
-    have hb : b = e := sub_right_injective h1
-    have hb' : b' = e' := sub_right_injective h4
-    subst hb hb'
-    have hx : x = y := sub_left_injective h2
-    subst hx
-    rfl
-  have hcard := Finset.card_le_card_of_injOn _ hmaps hinj
-  rw [Finset.card_sigma] at hcard
-  have hcard' : ∑ x ∈ S, (((cn A R a₁ x ×ˢ cn A R a₂ x).card : ℕ) : ℝ) ≤
-      (((P ×ˢ P ×ˢ P ×ˢ P).filter
-        (fun q => q.1 - q.2.1 + q.2.2.1 - q.2.2.2 = a₁ - a₂)).card : ℝ) := by
-    exact_mod_cast hcard
-  refine le_trans ?_ hcard'
-  calc (S.card : ℝ) * θ ^ 2 = ∑ _x ∈ S, θ ^ 2 := by rw [Finset.sum_const, nsmul_eq_mul]
-    _ ≤ ∑ x ∈ S, (((cn A R a₁ x ×ˢ cn A R a₂ x).card : ℕ) : ℝ) := by
-        refine Finset.sum_le_sum (fun x hx => ?_)
-        rw [Finset.card_product, Nat.cast_mul, sq]
-        exact mul_le_mul (hgood x hx).1 (hgood x hx).2 hθ (Nat.cast_nonneg _)
-
-lemma final_arith (n c m m' Dc Pc : ℝ) (hn : 0 < n) (hc : 0 < c) (hm' : c / 8 * n ≤ m')
-    (hmm : m' ≤ m) (hD : 0 ≤ Dc) (hP : 0 ≤ Pc)
-    (ha : Dc * (m / 2 * ((c / 2) ^ 2 / 16 * n) ^ 2) ≤ Pc ^ 4)
-    (hb : Pc * (c * n / 2) ≤ n ^ 2) :
-    Dc ≤ (2 : ℝ) ^ 24 / c ^ 10 * m' := by
-  have hm'pos : 0 < m' := lt_of_lt_of_le (by positivity) hm'
-  have hPc : Pc * c ≤ 2 * n := by
-    have h : (Pc * c) * n ≤ (2 * n) * n := by nlinarith
-    exact le_of_mul_le_mul_right h hn
-  have hPc4 : Pc ^ 4 * c ^ 4 ≤ 16 * n ^ 4 := by
-    have h0 : 0 ≤ Pc * c := by positivity
-    calc Pc ^ 4 * c ^ 4 = (Pc * c) ^ 4 := by ring
-      _ ≤ (2 * n) ^ 4 := pow_le_pow_left₀ h0 hPc 4
-      _ = 16 * n ^ 4 := by ring
-  have h1 : Dc * m * c ^ 8 * n ^ 2 ≤ 131072 * n ^ 4 := by
-    have h : Dc * (m / 2 * ((c / 2) ^ 2 / 16 * n) ^ 2) * c ^ 4 ≤ Pc ^ 4 * c ^ 4 :=
-      mul_le_mul_of_nonneg_right ha (by positivity)
-    have e : Dc * (m / 2 * ((c / 2) ^ 2 / 16 * n) ^ 2) * c ^ 4
-        = Dc * m * c ^ 8 * n ^ 2 / 8192 := by ring
-    rw [e] at h
-    linarith
-  have h2 : Dc * m * c ^ 8 ≤ 131072 * n ^ 2 := by
-    have h : (Dc * m * c ^ 8) * n ^ 2 ≤ (131072 * n ^ 2) * n ^ 2 := by
-      calc (Dc * m * c ^ 8) * n ^ 2 ≤ 131072 * n ^ 4 := h1
-        _ = (131072 * n ^ 2) * n ^ 2 := by ring
-    exact le_of_mul_le_mul_right h (by positivity)
-  have h3 : c ^ 2 * n ^ 2 ≤ 64 * m' ^ 2 := by
-    have h : c * n ≤ 8 * m' := by linarith
-    have h0 : 0 ≤ c * n := by positivity
-    calc c ^ 2 * n ^ 2 = (c * n) ^ 2 := by ring
-      _ ≤ (8 * m') ^ 2 := pow_le_pow_left₀ h0 h 2
-      _ = 64 * m' ^ 2 := by ring
-  have h4 : Dc * m' * c ^ 10 ≤ 8388608 * m' ^ 2 := by
-    have h5 : Dc * m' * c ^ 10 ≤ Dc * m * c ^ 10 :=
-      mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_left hmm hD) (by positivity)
-    have h7 : (Dc * m * c ^ 8) * c ^ 2 ≤ (131072 * n ^ 2) * c ^ 2 :=
-      mul_le_mul_of_nonneg_right h2 (by positivity)
-    calc Dc * m' * c ^ 10 ≤ Dc * m * c ^ 10 := h5
-      _ = (Dc * m * c ^ 8) * c ^ 2 := by ring
-      _ ≤ (131072 * n ^ 2) * c ^ 2 := h7
-      _ = 131072 * (c ^ 2 * n ^ 2) := by ring
-      _ ≤ 131072 * (64 * m' ^ 2) := by linarith
-      _ = 8388608 * m' ^ 2 := by ring
-  have h8 : Dc * c ^ 10 ≤ 8388608 * m' := by
-    have h : (Dc * c ^ 10) * m' ≤ (8388608 * m') * m' := by
-      calc (Dc * c ^ 10) * m' = Dc * m' * c ^ 10 := by ring
-        _ ≤ 8388608 * m' ^ 2 := h4
-        _ = (8388608 * m') * m' := by ring
-    exact le_of_mul_le_mul_right h hm'pos
-  rw [div_mul_eq_mul_div, le_div_iff₀ (by positivity)]
-  have h9 : (2 : ℝ) ^ 24 = 16777216 := by norm_num
-  rw [h9]
-  linarith
-
-theorem bsg (A : Finset G) (c : ℝ) (hA : A.Nonempty) (hc : 0 < c)
-    (hE : c * (A.card : ℝ) ^ 3 ≤ ((((A ×ˢ A) ×ˢ (A ×ˢ A)).filter
-      (fun q => q.1.1 + q.1.2 = q.2.1 + q.2.2)).card : ℝ)) :
+          (fun x _ _ => by positivity)
+theorem path (A : Finset G) (c : ℝ) (hc : 0 < c) (a b : G) (ha : a ∈ A) (hb : b ∈ A) :
+    (∑ a' ∈ A, (com A (fun a x => pop A c (a - x)) a a' : ℝ) *
+        (com A (fun a x => pop A c (a - x)) a' b : ℝ)) * ((c / 2) * (A.card : ℝ)) ^ 4 ≤
+      ∑ q ∈ (Dset A ×ˢ (Dset A ×ˢ (Dset A ×ˢ Dset A))).filter
+        (fun q => q.1 - q.2.1 + q.2.2.1 - q.2.2.2 = a - b), w A q := by
+  have hmemD : ∀ u ∈ A, ∀ v ∈ A, u - v ∈ Dset A := fun u hu v hv =>
+    mem_image.mpr ⟨(u, v), mem_product.mpr ⟨hu, hv⟩, rfl⟩
+  calc (∑ a' ∈ A, (com A (fun a x => pop A c (a - x)) a a' : ℝ) *
+        (com A (fun a x => pop A c (a - x)) a' b : ℝ)) * ((c / 2) * (A.card : ℝ)) ^ 4
+      = ∑ a' ∈ A, ((com A (fun a x => pop A c (a - x)) a a' : ℝ) * ((c / 2) * (A.card : ℝ)) ^ 2) *
+          ((com A (fun a x => pop A c (a - x)) a' b : ℝ) * ((c / 2) * (A.card : ℝ)) ^ 2) := by
+        rw [Finset.sum_mul]
+        exact sum_congr rfl fun a' _ => by ring
+    _ ≤ ∑ a' ∈ A, (∑ x ∈ A, (r A (a - x) : ℝ) * (r A (a' - x) : ℝ)) *
+          (∑ y ∈ A, (r A (a' - y) : ℝ) * (r A (b - y) : ℝ)) :=
+        sum_le_sum fun a' _ => mul_le_mul (half_step A c hc a a') (half_step A c hc a' b)
+          (by positivity) (sum_nonneg fun x _ => by positivity)
+    _ = ∑ t ∈ A ×ˢ (A ×ˢ A), w A (a - t.2.1, t.1 - t.2.1, t.1 - t.2.2, b - t.2.2) := by
+        simp only [Finset.sum_product, w, Finset.sum_mul_sum]
+        exact sum_congr rfl fun a' _ => sum_congr rfl fun x _ => sum_congr rfl fun y _ => by ring
+    _ = ∑ q ∈ (A ×ˢ (A ×ˢ A)).image
+          (fun t : G × G × G => (a - t.2.1, t.1 - t.2.1, t.1 - t.2.2, b - t.2.2)), w A q := by
+        rw [Finset.sum_image]
+        intro t _ t' _ h
+        simp only [Prod.mk.injEq] at h
+        have h1 : t.2.1 = t'.2.1 := sub_right_injective h.1
+        have h2 : t.1 = t'.1 := by
+          have := h.2.1
+          rw [h1] at this
+          exact sub_left_injective this
+        have h3 : t.2.2 = t'.2.2 := sub_right_injective h.2.2.2
+        exact Prod.ext h2 (Prod.ext h1 h3)
+    _ ≤ _ := by
+        refine Finset.sum_le_sum_of_subset_of_nonneg ?_ (fun q _ _ => w_nonneg A q)
+        intro q hq
+        obtain ⟨t, ht, rfl⟩ := mem_image.mp hq
+        have h1 := mem_product.mp ht
+        have h2 := mem_product.mp h1.2
+        refine mem_filter.mpr ⟨?_, ?_⟩
+        · exact mem_product.mpr ⟨hmemD a ha _ h2.1, mem_product.mpr ⟨hmemD _ h1.1 _ h2.1,
+            mem_product.mpr ⟨hmemD _ h1.1 _ h2.2, hmemD b hb _ h2.2⟩⟩⟩
+        · simp only
+          abel
+theorem bsg (A : Finset G) (c : ℝ) (hA : A.Nonempty) (hc : 0 < c) (hc1 : c ≤ 1)
+    (hE : c * (A.card : ℝ) ^ 3 ≤
+      ((((A ×ˢ A) ×ˢ (A ×ˢ A)).filter (fun q => q.1.1 + q.1.2 = q.2.1 + q.2.2)).card : ℝ)) :
     ∃ A' : Finset G, A' ⊆ A ∧ (c / 8) * (A.card : ℝ) ≤ (A'.card : ℝ) ∧
       (((A' ×ˢ A').image (fun q => q.1 - q.2)).card : ℝ) ≤
         ((2 : ℝ) ^ 24 / c ^ 10) * (A'.card : ℝ) := by
-  have hn : (0 : ℝ) < (A.card : ℝ) := by exact_mod_cast hA.card_pos
-  have hedges := pop_edges A c hc hA hE
-  obtain ⟨A'', hA''A, A', hA'A'', hA'card, hgood⟩ :=
-    graph_lemma A (fun a b => c * (A.card : ℝ) / 2 ≤ (rep A (a - b) : ℝ)) (c / 2)
-      (by positivity) hA hedges
-  have hA'A : A' ⊆ A := hA'A''.trans hA''A
-  have hA'card' : c / 8 * (A.card : ℝ) ≤ (A'.card : ℝ) := by linarith
-  refine ⟨A', hA'A, hA'card', ?_⟩
-  have hθ : (0 : ℝ) ≤ (c / 2) ^ 2 / 16 * (A.card : ℝ) := by positivity
-  -- popular differences
-  have hR : ∀ a ∈ A, ∀ b ∈ A, c * (A.card : ℝ) / 2 ≤ (rep A (a - b) : ℝ) →
-      a - b ∈ ((A ×ˢ A).image (fun u => u.1 - u.2)).filter
-        (fun x => c * (A.card : ℝ) / 2 ≤ (rep A x : ℝ)) := by
-    intro a ha b hb h
-    exact Finset.mem_filter.mpr
-      ⟨Finset.mem_image.mpr ⟨(a, b), Finset.mem_product.mpr ⟨ha, hb⟩, rfl⟩, h⟩
-  -- every difference of A' has many representations by quadruples of popular differences
-  have hfib : ∀ d ∈ (A' ×ˢ A').image (fun q : G × G => q.1 - q.2),
-      (A''.card : ℝ) / 2 * ((c / 2) ^ 2 / 16 * (A.card : ℝ)) ^ 2 ≤
-      ((((((A ×ˢ A).image (fun u => u.1 - u.2)).filter
-          (fun x => c * (A.card : ℝ) / 2 ≤ (rep A x : ℝ))) ×ˢ
-        (((A ×ˢ A).image (fun u => u.1 - u.2)).filter
-          (fun x => c * (A.card : ℝ) / 2 ≤ (rep A x : ℝ))) ×ˢ
-        (((A ×ˢ A).image (fun u => u.1 - u.2)).filter
-          (fun x => c * (A.card : ℝ) / 2 ≤ (rep A x : ℝ))) ×ˢ
-        (((A ×ˢ A).image (fun u => u.1 - u.2)).filter
-          (fun x => c * (A.card : ℝ) / 2 ≤ (rep A x : ℝ)))).filter
-        (fun q => q.1 - q.2.1 + q.2.2.1 - q.2.2.2 = d)).card : ℝ) := by
+  have hn : (0 : ℝ) < A.card := by exact_mod_cast Finset.card_pos.mpr hA
+  obtain ⟨A', m, hsub, hm, hm2, hcard, hpath⟩ :=
+    drc A hA (fun a x => pop A c (a - x)) c hc (edges A hA c hc hE)
+  have hmn : c * (A.card : ℝ) / 3 ≤ m := by
+    by_contra h
+    have h' := not_le.mp h
+    have : m ^ 2 < (c * (A.card : ℝ) / 3) ^ 2 := pow_lt_pow_left₀ h' hm.le (by norm_num)
+    nlinarith [sq_nonneg (c * (A.card : ℝ))]
+  refine ⟨A', hsub, by nlinarith, ?_⟩
+  have hL : ∀ d ∈ (A' ×ˢ A').image (fun q => q.1 - q.2),
+      (m / 2) * ((c ^ 2 / 128) * (A.card : ℝ)) ^ 2 * ((c / 2) * (A.card : ℝ)) ^ 4 ≤
+      ∑ q ∈ (Dset A ×ˢ (Dset A ×ˢ (Dset A ×ˢ Dset A))).filter
+        (fun q => q.1 - q.2.1 + q.2.2.1 - q.2.2.2 = d), w A q := by
     intro d hd
-    obtain ⟨⟨a₁, a₂⟩, ha, rfl⟩ := Finset.mem_image.mp hd
-    obtain ⟨ha₁, ha₂⟩ := Finset.mem_product.mp ha
-    have hq := quad_count A _ (fun a b => c * (A.card : ℝ) / 2 ≤ (rep A (a - b) : ℝ)) hR
-      (A''.filter (fun x =>
-          (c / 2) ^ 2 / 16 * (A.card : ℝ) ≤ ((cn A
-            (fun a b => c * (A.card : ℝ) / 2 ≤ (rep A (a - b) : ℝ)) a₁ x).card : ℝ) ∧
-          (c / 2) ^ 2 / 16 * (A.card : ℝ) ≤ ((cn A
-            (fun a b => c * (A.card : ℝ) / 2 ≤ (rep A (a - b) : ℝ)) a₂ x).card : ℝ)))
-      ((Finset.filter_subset _ _).trans hA''A) a₁ a₂ (hA'A ha₁) (hA'A ha₂) _ hθ
-      (fun x hx => (Finset.mem_filter.mp hx).2)
-    have hS := hgood a₁ ha₁ a₂ ha₂
-    refine le_trans ?_ hq
-    exact mul_le_mul_of_nonneg_right hS (by positivity)
-  -- sum over the differences
-  have hsum := Finset.sum_le_sum hfib
-  rw [Finset.sum_const, nsmul_eq_mul, ← Nat.cast_sum,
-    Finset.sum_card_fiberwise_eq_card_filter] at hsum
-  have hle := Finset.card_le_card (Finset.filter_subset
-    (fun q : G × G × G × G => q.1 - q.2.1 + q.2.2.1 - q.2.2.2 ∈
-      (A' ×ˢ A').image (fun q : G × G => q.1 - q.2))
-    ((((A ×ˢ A).image (fun u => u.1 - u.2)).filter
-          (fun x => c * (A.card : ℝ) / 2 ≤ (rep A x : ℝ))) ×ˢ
-        (((A ×ˢ A).image (fun u => u.1 - u.2)).filter
-          (fun x => c * (A.card : ℝ) / 2 ≤ (rep A x : ℝ))) ×ˢ
-        (((A ×ˢ A).image (fun u => u.1 - u.2)).filter
-          (fun x => c * (A.card : ℝ) / 2 ≤ (rep A x : ℝ))) ×ˢ
-        (((A ×ˢ A).image (fun u => u.1 - u.2)).filter
-          (fun x => c * (A.card : ℝ) / 2 ≤ (rep A x : ℝ)))))
-  rw [Finset.card_product, Finset.card_product, Finset.card_product] at hle
-  have hle' : ((((((A ×ˢ A).image (fun u => u.1 - u.2)).filter
-          (fun x => c * (A.card : ℝ) / 2 ≤ (rep A x : ℝ))) ×ˢ
-        (((A ×ˢ A).image (fun u => u.1 - u.2)).filter
-          (fun x => c * (A.card : ℝ) / 2 ≤ (rep A x : ℝ))) ×ˢ
-        (((A ×ˢ A).image (fun u => u.1 - u.2)).filter
-          (fun x => c * (A.card : ℝ) / 2 ≤ (rep A x : ℝ))) ×ˢ
-        (((A ×ˢ A).image (fun u => u.1 - u.2)).filter
-          (fun x => c * (A.card : ℝ) / 2 ≤ (rep A x : ℝ)))).filter
-        (fun q => q.1 - q.2.1 + q.2.2.1 - q.2.2.2 ∈
-          (A' ×ˢ A').image (fun q : G × G => q.1 - q.2))).card : ℝ)
-      ≤ ((((A ×ˢ A).image (fun u => u.1 - u.2)).filter
-          (fun x => c * (A.card : ℝ) / 2 ≤ (rep A x : ℝ))).card : ℝ) ^ 4 := by
-    have h := (Nat.cast_le (α := ℝ)).mpr hle
-    push_cast at h
-    calc _ ≤ _ := h
-      _ = _ := by ring
-  exact final_arith (A.card : ℝ) c (A''.card : ℝ) (A'.card : ℝ) _ _ hn hc hA'card'
-    (by exact_mod_cast Finset.card_le_card hA'A'') (Nat.cast_nonneg _) (Nat.cast_nonneg _)
-    (le_trans hsum hle') (card_pop_le A c)
-
-end Additive
-
-end E142BSG
-
+    obtain ⟨u, hu, rfl⟩ := mem_image.mp hd
+    have hu' := mem_product.mp hu
+    refine le_trans ?_ (path A c hc u.1 u.2 (hsub hu'.1) (hsub hu'.2))
+    exact mul_le_mul_of_nonneg_right (hpath u.1 hu'.1 u.2 hu'.2) (by positivity)
+  have hS : (((A' ×ˢ A').image (fun q => q.1 - q.2)).card : ℝ) *
+      ((m / 2) * ((c ^ 2 / 128) * (A.card : ℝ)) ^ 2 * ((c / 2) * (A.card : ℝ)) ^ 4) ≤
+      ((A.card : ℝ) ^ 2) ^ 4 := by
+    refine le_trans ?_ (fiber_le A ((A' ×ˢ A').image (fun q => q.1 - q.2)))
+    rw [← nsmul_eq_mul]
+    exact Finset.card_nsmul_le_sum _ _ _ hL
+  set n : ℝ := (A.card : ℝ)
+  set s : ℝ := (((A' ×ˢ A').image (fun q => q.1 - q.2)).card : ℝ)
+  have hs0 : 0 ≤ s := Nat.cast_nonneg _
+  have h1 : s * m * c ^ 8 ≤ 2 ^ 19 * n ^ 2 := by
+    have e : s * ((m / 2) * ((c ^ 2 / 128) * n) ^ 2 * ((c / 2) * n) ^ 4) =
+        (s * m * c ^ 8) * (n ^ 6 / 2 ^ 19) := by ring
+    rw [e] at hS
+    have e2 : (n ^ 2) ^ 4 = (2 ^ 19 * n ^ 2) * (n ^ 6 / 2 ^ 19) := by ring
+    rw [e2] at hS
+    exact le_of_mul_le_mul_right hS (by positivity)
+  have h2 : m * (s * c ^ 10) ≤ m * (2 ^ 22 * m) := by
+    have : s * m * c ^ 8 * c ^ 2 ≤ 2 ^ 19 * n ^ 2 * c ^ 2 :=
+      mul_le_mul_of_nonneg_right h1 (by positivity)
+    nlinarith
+  have h3 : s * c ^ 10 ≤ 2 ^ 22 * m := le_of_mul_le_mul_left h2 hm
+  rw [div_mul_eq_mul_div, le_div_iff₀ (by positivity)]
+  nlinarith
+end
+end OMA.BSG
 theorem OMA.solution : OMA.R_Erdos142_erdos_142_variants_lower_R1_H2_R3_H1_R1_H1_R1_H1_R1_H1_R1.H3 := by
-  intro G _ _ A c hA hc _ hE
-  exact E142BSG.bsg A c hA hc hE
+  intro G _ _ A c hA hc hc1 hE
+  exact OMA.BSG.bsg A c hA hc hc1 hE

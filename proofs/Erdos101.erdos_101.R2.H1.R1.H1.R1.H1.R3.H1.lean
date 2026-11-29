@@ -1,6 +1,8 @@
 import OMAReductions.R_Erdos101_erdos_101_R2_H1_R1_H1_R1_H1_R3
 import Mathlib
 
+/-! Bound four-point lines by counting distinct ordered point pairs. -/
+
 namespace E101W47485H1
 open EuclideanGeometry Finset
 open scoped Classical
@@ -10,33 +12,15 @@ lemma line_eq_of_mem_lwp4 {S : Set (EuclideanSpace ℝ (Fin 2))}
     (hL : L ∈ linesWithPointsFor 4 S)
     {a b : EuclideanSpace ℝ (Fin 2)} (ha : a ∈ L) (hb : b ∈ L) (hab : a ≠ b) :
     line[ℝ, a, b] = L := by
-  obtain ⟨⟨p, _, q, _, hpq, rfl⟩, _⟩ := hL
-  have hfinL : Module.finrank ℝ (line[ℝ, p, q]).direction = 1 := by
-    rw [direction_affineSpan, vectorSpan_pair]
-    exact finrank_span_singleton (vsub_ne_zero.mpr hpq)
-  have hfinab : Module.finrank ℝ (line[ℝ, a, b]).direction = 1 := by
-    rw [direction_affineSpan, vectorSpan_pair]
-    exact finrank_span_singleton (vsub_ne_zero.mpr hab)
-  apply (AffineSubspace.eq_iff_direction_eq_of_mem (left_mem_affineSpan_pair ℝ a b) ha).mpr
-  apply Submodule.eq_of_le_of_finrank_eq
-  · exact AffineSubspace.direction_le (affineSpan_pair_le_of_mem_of_mem ha hb)
-  · exact hfinab.trans hfinL.symm
+  obtain ⟨⟨p, _, q, _, _, rfl⟩, _⟩ := hL
+  exact affineSpan_pair_eq_of_mem_of_mem_of_ne ha hb hab
 
 lemma card_offDiag_pairs (T : Finset (EuclideanSpace ℝ (Fin 2))) :
     ((T ×ˢ T).filter (fun pq => pq.1 ≠ pq.2)).card = T.card * T.card - T.card := by
-  have hdiag : ((T ×ˢ T).filter (fun pq => pq.1 = pq.2)) = T.image (fun p => (p, p)) := by
-    ext ⟨p, q⟩
-    simp only [Finset.mem_filter, Finset.mem_product, Finset.mem_image]
-    constructor
-    · rintro ⟨⟨hp, _⟩, rfl⟩; exact ⟨p, hp, rfl⟩
-    · rintro ⟨r, hr, h⟩; cases h; exact ⟨⟨hr, hr⟩, rfl⟩
-  have hdiag_card : ((T ×ˢ T).filter (fun pq => pq.1 = pq.2)).card = T.card := by
-    rw [hdiag, Finset.card_image_of_injective _ (fun a b h => (Prod.mk.inj h).1)]
-  have hsplit := Finset.card_filter_add_card_filter_not (s := T ×ˢ T) (fun pq => pq.1 = pq.2)
-  rw [hdiag_card, Finset.card_product] at hsplit
-  have hle : T.card ≤ T.card * T.card := Nat.le_mul_self T.card
-  change T.card + ((T ×ˢ T).filter (fun pq => pq.1 ≠ pq.2)).card = T.card * T.card at hsplit
-  omega
+  have he : (T ×ˢ T).filter (fun pq => pq.1 ≠ pq.2) = T.offDiag := by
+    ext pq
+    simp [and_assoc]
+  rw [he, Finset.offDiag_card]
 
 end E101W47485H1
 

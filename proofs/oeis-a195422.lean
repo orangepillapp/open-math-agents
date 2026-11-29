@@ -139,11 +139,6 @@ theorem telescoping_algebra (x y : ℚ) (hx : 4 ≤ x) (hy : 0 ≤ y) :
 theorem cert_zero (x : ℚ) : cert x 0 = 0 := by
   simp [cert]
 
-theorem cert_diagonal (x : ℚ) (hx : 4 ≤ x) : cert x x = x-2 := by
-  unfold cert
-  field_simp (disch := first | positivity | linarith)
-  ring
-
 end Perm195
 
 namespace Perm195
@@ -223,103 +218,20 @@ theorem four_of_three (a : ℕ → ℚ)
     linarith
   exact (mul_eq_zero.mp (by simpa using h)).resolve_left pos.ne'
 
-theorem three_of_four (a : ℕ → ℚ)
-    (base : -2*a 4+6*a 3+22*a 2+24*a 1=0)
-    (h4 : ∀ n : ℕ, 5≤n →
-      a n-(n:ℚ)*a (n-1)-8*a (n-2)+4*((n:ℚ)-4)*a (n-3)+16*a (n-4)=0)
-    (n : ℕ) (hn : 4≤n) :
-    (-(n:ℚ)+2)*a n+((n:ℚ)^2-4*n+6)*a (n-1)+
-      2*((n:ℚ)^2-2*n+3)*a (n-2)+8*((n:ℚ)-1)*a (n-3)=0 := by
-  induction n, hn using Nat.le_induction with
-  | base => norm_num at *; linarith
-  | succ n hn ih =>
-    have h := recurrence_identity a (n+1) (by omega)
-    rw [h4 (n+1) (by omega),Nat.add_sub_cancel,ih] at h
-    rw [Nat.add_sub_cancel]
-    linarith only [h]
-
 end Perm195
 
 namespace Perm195
 open OMA.S_oeis_a195422
 
-theorem first_four :
-    a 1 = -3 ∧ a 2=2 ∧ a 3=2 ∧ a 4= -8 := by
-  norm_num [a,Finset.sum_range_succ,Nat.choose,Nat.factorial]
-
-theorem mathar_initial : -2*a 4+6*a 3+22*a 2+24*a 1=0 := by
-  obtain ⟨h1,h2,h3,h4⟩ := first_four
-  rw [h1,h2,h3,h4]
-  norm_num
-
 end Perm195
 
 namespace Perm195
 
-/-- In Kaplansky and Riordan's equation (31), set t = -1 and shift n once. -/
-theorem three_of_kaplansky_riordan (a : ℕ → ℚ)
-    (h : ∀ n : ℕ, 3 ≤ n →
-      ((n : ℚ) - 2) * a n - ((n : ℚ)^2 - 2*n) * a (n-1) -
-        4*n*a (n-2) = -4*(-2 : ℚ)^n)
-    (n : ℕ) (hn : 4 ≤ n) :
-    (-(n:ℚ)+2)*a n+((n:ℚ)^2-4*n+6)*a (n-1)+
-      2*((n:ℚ)^2-2*n+3)*a (n-2)+8*((n:ℚ)-1)*a (n-3)=0 := by
-  obtain ⟨m,rfl⟩ := Nat.exists_eq_succ_of_ne_zero (show n ≠ 0 by omega)
-  have h₁ := h (m+1) (by omega)
-  have h₂ := h m (by omega)
-  have h₂₁ : m+1-2 = m-1 := by omega
-  have h₃₂ : m+1-3 = m-2 := by omega
-  simp only [Nat.cast_add_one, Nat.succ_eq_add_one, Nat.add_sub_cancel,
-    h₂₁, h₃₂, pow_succ (-2 : ℚ)] at h₁ ⊢
-  linear_combination -h₁ - 2 * h₂
-
-theorem kaplansky_riordan_of_three (a : ℕ → ℚ)
-    (base : a 3 - 3 * a 2 - 12 * a 1 = 32)
-    (h3 : ∀ n : ℕ, 4 ≤ n →
-      (-(n:ℚ)+2)*a n+((n:ℚ)^2-4*n+6)*a (n-1)+
-        2*((n:ℚ)^2-2*n+3)*a (n-2)+8*((n:ℚ)-1)*a (n-3)=0)
-    (n : ℕ) (hn : 3 ≤ n) :
-    ((n : ℚ)-2)*a n - ((n:ℚ)^2-2*n)*a (n-1)-4*n*a (n-2) =
-      -4*(-2:ℚ)^n := by
-  induction n, hn using Nat.le_induction with
-  | base => norm_num at *; linarith
-  | succ m hm ih =>
-    have h := h3 (m+1) (by omega)
-    have h₂₁ : m+1-2 = m-1 := by omega
-    have h₃₂ : m+1-3 = m-2 := by omega
-    simp only [Nat.cast_add_one, Nat.add_sub_cancel,
-      h₂₁, h₃₂, pow_succ (-2 : ℚ)] at h ⊢
-    linear_combination -h - 2 * ih
-
 open OMA.S_oeis_a195422
-
-theorem kaplansky_riordan (h3 : ∀ n : ℕ, 4 ≤ n →
-      (-(n:ℚ)+2)*a n+((n:ℚ)^2-4*n+6)*a (n-1)+
-        2*((n:ℚ)^2-2*n+3)*a (n-2)+8*((n:ℚ)-1)*a (n-3)=0)
-    (n : ℕ) (hn : 3 ≤ n) :
-    ((n : ℚ)-2)*a n - ((n:ℚ)^2-2*n)*a (n-1)-4*n*a (n-2) =
-      -4*(-2:ℚ)^n := by
-  apply kaplansky_riordan_of_three a _ h3 n hn
-  obtain ⟨h1,h2,h3',_⟩ := first_four
-  rw [h1,h2,h3']
-  norm_num
-
-theorem kaplansky_riordan_small (n : ℕ) (hn : n<3) :
-    ((n : ℚ)-2)*a n - ((n:ℚ)^2-2*n)*a (n-1)-4*n*a (n-2) ≠
-      -4*(-2:ℚ)^n := by
-  interval_cases n <;> norm_num [a,Finset.sum_range_succ,Nat.choose,Nat.factorial]
 
 end Perm195
 
 open OMA.S_oeis_a195422 (a)
-
-theorem Perm195.kaplansky_riordan_iff (n : ℕ) :
-    ((n : ℚ)-2)*a n - ((n:ℚ)^2-2*n)*a (n-1)-4*n*a (n-2) = -4*(-2:ℚ)^n ↔ 3 ≤ n := by
-  constructor
-  · intro h
-    by_contra! small
-    exact kaplansky_riordan_small n small h
-  · exact kaplansky_riordan order_three n
 
 theorem OMA.solution : type_of% @OMA.S_oeis_a195422.main :=
   ⟨Perm195.order_three, Perm195.four_of_three OMA.S_oeis_a195422.a Perm195.order_three⟩

@@ -83,17 +83,6 @@ theorem free_card [Fintype α] [Fintype ι] (r : ι ↪ α) :
   change Nat.card ↥((Set.range r)ᶜ)=_
   rw [Nat.card_eq_fintype_card,Fintype.card_compl_set,Fintype.card_range]
 
-theorem extensions_card [Fintype α] [Fintype ι] (r c : ι ↪ α) :
-    Nat.card (Ext r c)=(Fintype.card α-Fintype.card ι).factorial := by
-  classical
-  let : Fintype (Free r) := Fintype.ofFinite _
-  let : Fintype (Free c) := Fintype.ofFinite _
-  have h : Fintype.card (Free r)=Fintype.card (Free c) := by
-    rw [← Nat.card_eq_fintype_card,← Nat.card_eq_fintype_card,free_card,free_card]
-  let e := Fintype.equivOfCardEq h
-  rw [← Nat.card_congr (completion r c),Nat.card_eq_fintype_card,Fintype.card_equiv e,
-    ← Nat.card_eq_fintype_card,free_card]
-
 end
 end Conjectures.Rook
 
@@ -183,47 +172,6 @@ theorem eval_rec (n : ℕ) (f : ℕ → ℤ) : eval (n+2) f=eval (n+1) f+eval n 
 
 def pair (a b : ℕ) (f : ℕ → ℤ) : ℤ := eval a (fun i => eval b (fun j => f (i+j)))
 
-theorem pair_swap (a b : ℕ) (f : ℕ → ℤ) : pair a b f=pair b a f := by
-  unfold pair eval
-  rw [sum_comm]
-  simp only [Nat.add_comm]
-
-theorem pair_left (a b : ℕ) (f : ℕ → ℤ) :
-    pair (a+2) b f=pair (a+1) b f+pair a b (shift f) := by
-  unfold pair
-  rw [eval_rec]
-  congr 1
-  apply congrArg (eval a)
-  funext i
-  change eval b (fun j => f (i+1+j))=eval b (fun j => f (i+j+1))
-  simp [Nat.add_right_comm]
-
-theorem pair_right (a b : ℕ) (f : ℕ → ℤ) :
-    pair a (b+2) f=pair a (b+1) f+pair a b (shift f) := by
-  rw [pair_swap,pair_left,pair_swap (b+1),pair_swap b]
-
-theorem pair_zero (b : ℕ) (f : ℕ → ℤ) : pair 0 b f=eval b f := by simp [pair,eval_zero]
-theorem pair_one (b : ℕ) (f : ℕ → ℤ) : pair 1 b f=eval b f := by simp [pair,eval_one]
-
-theorem cassini (a d : ℕ) (f : ℕ → ℤ) :
-    pair (a+1) (a+d+1) f-pair a (a+d+2) f=
-      (-1:ℤ)^(a+1)*eval d (fun j => f (j+(a+1))) := by
-  induction a generalizing f with
-  | zero =>
-    simp [pair_one,pair_zero,eval_rec]
-    rfl
-  | succ a ih =>
-    have h := ih (shift f)
-    change pair (a+2) (a+1+d+1) f-pair (a+1) (a+1+d+2) f=_
-    rw [show a+1+d+1=a+d+2 by omega,show a+1+d+2=(a+d+1)+2 by omega,
-      pair_left,pair_right (a+1) (a+d+1) f]
-    have hs : (fun j => shift f (j+(a+1)))=(fun j => f (j+(a+1+1))) := by
-      funext j
-      simp [shift,Nat.add_assoc]
-    rw [hs] at h
-    rw [pow_succ]
-    linarith
-
 end
 end Conjectures.Rook.Path
 
@@ -263,30 +211,6 @@ theorem path_multiplicity (l j : ℕ) : eval l (delta j)=(Nat.choose (l-j) j:ℤ
           Nat.choose_eq_zero_of_lt (show l-j<j by omega),
           Nat.choose_eq_zero_of_lt (show l+1-(j+1)<j+1 by omega)]
         simp
-
-theorem eval_formula (l : ℕ) (f : ℕ → ℤ) :
-    eval l f=∑ j ∈ range (l+1), (Nat.choose (l-j) j:ℤ)*f j := by
-  simp_rw [← path_multiplicity]
-  unfold eval
-  simp_rw [Finset.sum_mul]
-  rw [sum_comm]
-  apply sum_congr rfl
-  intro s hs
-  have hb : s.card<l+1 := by
-    have e := Finset.card_le_card (show s⊆range (l-1) from
-      fun _ hi => mem_range.mpr ((family_iff.mp hs).1 _ hi))
-    rw [Finset.card_range] at e
-    omega
-  simp [delta,ite_mul,mem_range,hb]
-
-theorem odd_formula (d : ℕ) (f : ℕ → ℤ) :
-    eval (2*d+1) f=∑ j ∈ range (d+1), (Nat.choose (2*d+1-j) j:ℤ)*f j := by
-  rw [eval_formula]
-  symm
-  apply Finset.sum_subset (Finset.range_mono (by omega))
-  intro j hj h
-  have hi : d+1≤j := by simpa using h
-  simp [Nat.choose_eq_zero_of_lt (show 2*d+1-j<j by omega)]
 
 end
 end Conjectures.Rook.Path
@@ -627,11 +551,6 @@ theorem ratio_small : Tendsto (fun n : ℕ => ratio n/((n:ℝ)+1)) atTop (𝓝 0
   · simpa using ha.add hb
 
 def factor (n k : ℕ) : ℝ := ((n:ℝ)+k+1)/((n:ℝ)+2*k+1+ratio (n+2*k))
-
-theorem factor_nonneg (n k : ℕ) : 0≤factor n k := by
-  unfold factor
-  have := ratio_pos (n+2*k)
-  positivity
 
 theorem factor_le (n k : ℕ) : factor n k≤1 := by
   have h := ratio_pos (n+2*k)

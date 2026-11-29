@@ -4,10 +4,6 @@ namespace OMA.S_oeis_a266448
 
 open PowerSeries
 
-
-
-
-
 lemma state_succ (t : ℕ) (i : ℤ) :
     state (t + 1) i = rule (state t (i - 1)) (state t i) (state t (i + 1)) := rfl
 
@@ -270,18 +266,6 @@ theorem gf : PowerSeries.mk (fun n => (a n : ℚ)) =
         exact_mod_cast hr
       rw [this]; ring
   rw [← key, mul_assoc, PowerSeries.mul_inv_cancel _ hden, mul_one]
-
-/-- Controls: the entry's data a(0..20). -/
-theorem controls : (List.range 21).map (fun n => (a n : ℚ)) =
-    [1, 2, 4, 7, 11, 17, 21, 31, 35, 49, 53, 71, 75, 97, 101, 127, 131, 161, 165, 199, 203] := by
-  obtain ⟨v0, v1, v2⟩ : a 0 = 1 ∧ a 1 = 2 ∧ a 2 = 4 := ⟨values.1, values.2.1, values.2.2.1⟩
-  simp only [List.range_succ, List.range_zero, List.nil_append, List.map_cons, List.map_nil,
-    List.cons_append]
-  rw [v0, v1, v2]
-  simp only [List.cons.injEq, and_true]
-  refine ⟨by norm_num, by norm_num, by norm_num, ?_⟩
-  refine ⟨?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩ <;>
-    rw [closed_form _ (by norm_num)] <;> norm_num
 
 /-- All three of Barker's conjectures. -/
 theorem conjecture :

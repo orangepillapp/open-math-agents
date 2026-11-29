@@ -27,6 +27,11 @@ on:
   schedule:
     - cron: "*/30 * * * *"
   workflow_dispatch:
+    inputs:
+      early_shard:
+        description: "Prepare shard 0 while the census runs"
+        type: boolean
+        default: false
   push:
     branches: [main]
     paths: [".github/workflows/batch-check.yml"]
@@ -68,8 +73,8 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        shard: [{", ".join(str(i) for i in range(SHARDS))}]
-    env:
+        shard: [{", ".join(str(i) for i in range(1, SHARDS))}]
+    env: &batch_env
       ELAN_HOME: /mnt/oma/elan
       OMA_FC: /mnt/oma/fc
       BC: /mnt/oma/batch
@@ -79,7 +84,7 @@ jobs:
       CHECK_MEM: "{CHECK_MEM}"
       PUBLISH_EVERY: "180"   # each upload costs the merger one API call to read: 16 shards, one upload each 3 minutes at most
       PUBLISH_WAIT: "240"
-    steps:
+    steps: &batch_steps
       - uses: actions/checkout@v4
         with:
           ref: main
@@ -117,12 +122,23 @@ jobs:
           key: lean-mnt-v1-${{{{ steps.fc.outputs.commit }}}}
           fail-on-cache-miss: true   # the prebuilt tree (warm-lean-cache.yml) or nothing: check-proof covers the gap
       - uses: actions/download-artifact@v4
+        id: census_artifact
+        continue-on-error: ${{{{ github.job == 'early' }}}}
         with:
           name: bcensus
           path: /mnt/oma/census
       - name: What is already answered
+        if: steps.census_artifact.outcome == 'success'
         run: |
           cp /mnt/oma/census/done.tsv /mnt/oma/census/rej.tsv "$BC/"
+          for file in reviewed.tsv recheck.tsv; do
+            if [ -f "/mnt/oma/census/$file" ]; then cp "/mnt/oma/census/$file" "$BC/"; fi
+          done
+          # First eight shards try a shared file map. Their own files, changed
+          # refs and every unknown pair still go through the full Git diff.
+          if [ "$SHARD" -lt 8 ] && [ -s /mnt/oma/census/routes.tsv ]; then
+            python3 -I tools/batch_routes.py load /mnt/oma/census/routes.tsv "$BC/other_routes.tsv" "$SHARD" "$SHARDS" || rm -f "$BC/other_routes.tsv"
+          fi
           # the recent verdicts are published again, each by one shard (they stay in reach of a merger that was away)
           python3 -I -c 'import json,sys
           for l in open(sys.argv[1], encoding="utf-8"):
@@ -130,15 +146,19 @@ jobs:
           wc -l < "$BC/verdicts.jsonl" > "$BC/published.count"
           echo "$(wc -l < "$BC/done.tsv") heads answered, $(wc -l < "$BC/rej.tsv") rejected by check-proof, $(wc -l < "$BC/verdicts.jsonl") verdicts to publish again"
       - name: Start the worker
+        id: start
+        if: steps.census_artifact.outcome == 'success'
         run: |
           export WS="$GITHUB_WORKSPACE"
           export BATCH_DEADLINE=$(( $(date -u +%s) + {JOB_MINUTES} * 60 ))
           nohup setsid bash "$BC/batch_check.sh" worker > "$BC/worker.log" 2>&1 < /dev/null &
           echo "BV_STARTED=1" >> "$GITHUB_ENV"
+          echo "started=yes" >> "$GITHUB_OUTPUT"
           sleep 5; cat "$BC/worker.log"
 """
 
 ROUND = """      - name: Publish {n}
+        if: env.BV_STARTED == '1'
         run: WS="$GITHUB_WORKSPACE" bash "$BC/batch_check.sh" publish
       - uses: actions/upload-artifact@v4
         if: env.BV_CHANGED == '1'
@@ -161,5 +181,33 @@ TAIL = """      - name: Stop
           retention-days: 7
 """
 
+TRIAL = f"""  early:
+    # Admit one worker alongside the census. It can prepare its sandbox and restore
+    # Lean while the census is queued. No artifact means no worker or shard upload.
+    if: github.event_name == 'workflow_dispatch' && inputs.early_shard
+    runs-on: ubuntu-latest
+    timeout-minutes: {JOB_MINUTES + 45}
+    strategy:
+      matrix:
+        shard: [0]
+    outputs:
+      started: ${{{{ steps.start.outputs.started }}}}
+    env: *batch_env
+    steps: *batch_steps
+  fallback:
+    # A miss releases its runner. The usual worker uses the current census after it
+    # succeeds. Once the early worker starts, only it can publish this shard.
+    name: check (${{{{ matrix.shard }}}})
+    needs: [census, early]
+    if: ${{{{ always() && !cancelled() && needs.census.result == 'success' && needs.early.outputs.started != 'yes' }}}}
+    runs-on: ubuntu-latest
+    timeout-minutes: {JOB_MINUTES + 45}
+    strategy:
+      matrix:
+        shard: [0]
+    env: *batch_env
+    steps: *batch_steps
+"""
+
 if __name__ == "__main__":
-    print(HEAD + "".join(ROUND.format(n=i + 1) for i in range(ROUNDS)) + TAIL, end="")
+    print(HEAD + "".join(ROUND.format(n=i + 1) for i in range(ROUNDS)) + TAIL + TRIAL, end="")

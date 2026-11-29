@@ -16,8 +16,8 @@ theorem OMA.solution : type_of% @Erdos1114.erdos_1114.variants.rolle := by
   have hinj : Function.Injective c := fun i j hij => by
     by_contra hne
     rcases lt_or_gt_of_ne (Fin.val_ne_of_ne hne) with h | h
-    · linarith [(hc0 i).2, (hc0 j).1, hstep h]
-    · linarith [(hc0 j).2, (hc0 i).1, hstep h]
+    · grind
+    · grind
   have hf' : f.derivative ≠ 0 := fun h => by
     have := derivative_eq_zero.mp h; omega
   have hsub : univ.image c ⊆ f.derivative.roots.toFinset := by
@@ -35,8 +35,8 @@ theorem OMA.solution : type_of% @Erdos1114.erdos_1114.variants.rolle := by
   refine ⟨fun k hk => ⟨c ⟨k, hk⟩, ⟨hc0 ⟨k, hk⟩, hc1 ⟨k, hk⟩⟩, fun y ⟨hy, hy0⟩ => ?_⟩, fun x hx => ?_⟩
   · obtain ⟨j, rfl⟩ := hall y hy0
     rcases lt_trichotomy j.1 k with h | h | h
-    · linarith [(hc0 j).2, hy.1, hstep h]
-    · exact congrArg c (Fin.ext h)
-    · linarith [(hc0 j).1, hy.2, hstep h]
+    · grind
+    · grind
+    · grind
   · obtain ⟨k, rfl⟩ := hall x hx
     exact ⟨k, k.2, hc0 k⟩

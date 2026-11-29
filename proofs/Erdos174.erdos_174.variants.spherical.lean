@@ -26,19 +26,13 @@ theorem OMA.solution : type_of% @Erdos174.erdos_174.variants.spherical := by
       rw [dist_eq_norm, show a - ((o : E) + z) = a - (o : E) - z by abel]
       exact (sq_eq_sq₀ (norm_nonneg _) (norm_nonneg _)).1 (by rw [norm_sub_sq_real]; linarith)
     obtain ⟨f, hres, hf⟩ := LinearMap.exists_extend_of_notMem (0 : LinearMap.range T →ₗ[ℝ] ℝ) hbr 1
-    have hfs (x : A → ℝ) : f x = ∑ i, f (Pi.single i 1) * x i := by
-      calc f x = f (∑ i, Pi.single i (x i)) := congrArg f (univ_sum_single x).symm
-        _ = ∑ i, f (Pi.single i 1) * x i := by
-          rw [map_sum]; refine sum_congr rfl fun i _ => ?_
-          rw [show Pi.single i (x i) = x i • Pi.single i (1 : ℝ) by funext j; by_cases h : j = i <;> simp [h],
-            map_smul, smul_eq_mul, mul_comm]
-    refine ⟨fun i => f (Pi.single i 1), fun z => ?_, (hfs b).symm.trans hf⟩
+    obtain ⟨w, hw⟩ : ∃ w : A → ℝ, ∀ x, f x = ∑ i, w i * x i :=
+      ⟨fun i => f fun j => if i = j then 1 else 0, fun x => by
+        rw [LinearMap.pi_apply_eq_sum_univ f x]; simp only [smul_eq_mul, mul_comm]⟩
+    refine ⟨w, fun z => ?_, (hw b).symm.trans hf⟩
     have h0 : f (T z) = 0 := by simpa using congrArg (fun g : LinearMap.range T →ₗ[ℝ] ℝ => g ⟨T z, ⟨z, rfl⟩⟩) hres
-    have h1 := (hfs (T z)).symm.trans h0
-    simp_rw [hTa] at h1
-    have h2 : ∑ i, f (Pi.single i 1) * (2 * inner ℝ ((i : E) - o) z) =
-        2 * ∑ i, f (Pi.single i 1) * inner ℝ ((i : E) - o) z := by rw [mul_sum]; exact sum_congr rfl fun _ _ => by ring
-    linarith
+    have h1 := (hw (T z)).symm.trans h0
+    simp only [hTa, mul_left_comm _ (2 : ℝ), ← mul_sum] at h1; linarith
   let m : ℕ := 2 * Fintype.card A + 1
   have hm : 0 < m := by positivity
   have hmr : (0 : ℝ) < m := by exact_mod_cast hm

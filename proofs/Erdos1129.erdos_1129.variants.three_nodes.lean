@@ -26,6 +26,8 @@ theorem OMA.solution : type_of% @Erdos1129.erdos_1129.variants.three_nodes := by
     have hab : x 0 < x 1 := hx.1 (by decide)
     have hbc : x 1 < x 2 := hx.1 (by decide)
     have hac := hab.trans hbc
+    have d (a b : ℝ) (h : a < b) : a - b ≠ 0 ∧ b - a ≠ 0 := ⟨sub_ne_zero.2 h.ne, sub_ne_zero.2 h.ne'⟩
+    obtain ⟨_, _⟩ := d _ _ hab; obtain ⟨_, _⟩ := d _ _ hbc; obtain ⟨_, _⟩ := d _ _ hac
     have hne : x 1 - x 0 + (x 2 - x 1) ≠ 0 := by linarith
     have hne' : x 2 - x 1 + (x 1 - x 0) ≠ 0 := by linarith
     refine ⟨le_trans ?_ (hleI x (t := (x 0 + x 1) / 2) ⟨by linarith [(hx.2 0).1, (hx.2 1).1], by linarith [(hx.2 0).2, (hx.2 1).2]⟩),
@@ -35,8 +37,7 @@ theorem OMA.solution : type_of% @Erdos1129.erdos_1129.variants.three_nodes := by
           (t - x 1) * (t - x 2) / ((x 0 - x 1) * (x 0 - x 2)) +
           (t - x 0) * (t - x 2) / ((x 1 - x 0) * (x 1 - x 2)) -
           (t - x 0) * (t - x 1) / ((x 2 - x 0) * (x 2 - x 1)) := by
-        dsimp [t]; field_simp [hne, sub_ne_zero.2 hab.ne, sub_ne_zero.2 hab.ne',
-          sub_ne_zero.2 hbc.ne, sub_ne_zero.2 hbc.ne', sub_ne_zero.2 hac.ne, sub_ne_zero.2 hac.ne']; ring
+        dsimp [t]; field_simp; ring
       linarith [le_abs_self ((t - x 1) * (t - x 2) / ((x 0 - x 1) * (x 0 - x 2))),
         le_abs_self ((t - x 0) * (t - x 2) / ((x 1 - x 0) * (x 1 - x 2))),
         neg_le_abs ((t - x 0) * (t - x 1) / ((x 2 - x 0) * (x 2 - x 1)))]
@@ -45,14 +46,17 @@ theorem OMA.solution : type_of% @Erdos1129.erdos_1129.variants.three_nodes := by
           -((t - x 1) * (t - x 2) / ((x 0 - x 1) * (x 0 - x 2))) +
           (t - x 0) * (t - x 2) / ((x 1 - x 0) * (x 1 - x 2)) +
           (t - x 0) * (t - x 1) / ((x 2 - x 0) * (x 2 - x 1)) := by
-        dsimp [t]; field_simp [hne', sub_ne_zero.2 hab.ne, sub_ne_zero.2 hab.ne',
-          sub_ne_zero.2 hbc.ne, sub_ne_zero.2 hbc.ne', sub_ne_zero.2 hac.ne, sub_ne_zero.2 hac.ne']; ring
+        dsimp [t]; field_simp; ring
       linarith [neg_le_abs ((t - x 1) * (t - x 2) / ((x 0 - x 1) * (x 0 - x 2))),
         le_abs_self ((t - x 0) * (t - x 2) / ((x 1 - x 0) * (x 1 - x 2))),
         le_abs_self ((t - x 0) * (t - x 1) / ((x 2 - x 0) * (x 2 - x 1)))]
-  have hgd (u v : ℝ) (hu : 0 < u) (hv : 0 < v) :
-      1 + u ^ 2 / (2 * (u + v) * v) - 5 / 4 = (u - v) * (2 * u + v) / (4 * (u + v) * v) := by
-    field_simp [hv.ne', (add_pos hu hv).ne']; ring
+  have hk (u v : ℝ) (hu : 0 < u) (hv : 0 < v) :
+      (1 + u ^ 2 / (2 * (u + v) * v) ≤ 5 / 4 ↔ u ≤ v) ∧ (5 / 4 ≤ 1 + u ^ 2 / (2 * (u + v) * v) ↔ v ≤ u) := by
+    have e : 1 + u ^ 2 / (2 * (u + v) * v) - 5 / 4 = (u - v) * (2 * u + v) / (4 * (u + v) * v) := by
+      field_simp [hv.ne', (add_pos hu hv).ne']; ring
+    constructor
+    · rw [← sub_nonpos, e, div_le_iff₀ (by positivity)]; constructor <;> intro h <;> nlinarith
+    · rw [← sub_nonneg, e, le_div_iff₀ (by positivity)]; constructor <;> intro h <;> nlinarith
   have hcf (t : ℝ) : lebesgueFunction (![(-1 : ℝ), 0, 1] : Fin 3 → ℝ) t =
       |t * (t - 1) / 2| + |1 - t ^ 2| + |t * (t + 1) / 2| := by
     rw [h3]; simp only [Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val]
@@ -85,14 +89,8 @@ theorem OMA.solution : type_of% @Erdos1129.erdos_1129.variants.three_nodes := by
     obtain ⟨hl, hr⟩ := hgb x hx.1
     have hu : 0 < x 1 - x 0 := sub_pos.2 (hx.1.1 (by decide))
     have hv : 0 < x 2 - x 1 := sub_pos.2 (hx.1.1 (by decide))
-    have huv : x 1 - x 0 ≤ x 2 - x 1 := by_contra fun h => by
-      have : 0 < (x 1 - x 0 - (x 2 - x 1)) * (2 * (x 1 - x 0) + (x 2 - x 1)) /
-        (4 * (x 1 - x 0 + (x 2 - x 1)) * (x 2 - x 1)) := div_pos (mul_pos (by linarith) (by positivity)) (by positivity)
-      linarith [hgd _ _ hu hv]
-    have hvu : x 2 - x 1 ≤ x 1 - x 0 := by_contra fun h => by
-      have : 0 < (x 2 - x 1 - (x 1 - x 0)) * (2 * (x 2 - x 1) + (x 1 - x 0)) /
-        (4 * (x 2 - x 1 + (x 1 - x 0)) * (x 1 - x 0)) := div_pos (mul_pos (by linarith) (by positivity)) (by positivity)
-      linarith [hgd _ _ hv hu]
+    have huv := ((hk _ _ hu hv).1.1 (hl.trans hle))
+    have hvu := ((hk _ _ hv hu).1.1 (hr.trans hle))
     funext i; fin_cases i <;> simp [hA, hC, show x 1 = 0 by linarith]
   · rintro rfl; refine ⟨hcan, hcan.1, fun y hy => ?_⟩
     obtain ⟨hl, hr⟩ := hgb y hy
@@ -100,9 +98,5 @@ theorem OMA.solution : type_of% @Erdos1129.erdos_1129.variants.three_nodes := by
     have hv : 0 < y 2 - y 1 := sub_pos.2 (hy.1 (by decide))
     rw [hcc]
     rcases le_total (y 1 - y 0) (y 2 - y 1) with h | h
-    · have : 0 ≤ (y 2 - y 1 - (y 1 - y 0)) * (2 * (y 2 - y 1) + (y 1 - y 0)) /
-        (4 * (y 2 - y 1 + (y 1 - y 0)) * (y 1 - y 0)) := div_nonneg (mul_nonneg (by linarith) (by positivity)) (by positivity)
-      linarith [hgd _ _ hv hu]
-    · have : 0 ≤ (y 1 - y 0 - (y 2 - y 1)) * (2 * (y 1 - y 0) + (y 2 - y 1)) /
-        (4 * (y 1 - y 0 + (y 2 - y 1)) * (y 2 - y 1)) := div_nonneg (mul_nonneg (by linarith) (by positivity)) (by positivity)
-      linarith [hgd _ _ hu hv]
+    · exact ((hk _ _ hv hu).2.2 h).trans hr
+    · exact ((hk _ _ hu hv).2.2 h).trans hl

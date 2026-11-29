@@ -202,8 +202,6 @@ noncomputable def Mt (i j : ℕ) : ℕ :=
     [0, 2, 11, 0, 0, 7, 1, 0, 4, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 2, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 2, 0, 1, 0],
     [0, 3, 15, 0, 0, 9, 0, 0, 0, 0, 1, 0, 3, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 3, 0, 0, 1]] : List (List ℕ)).getD i []).getD j 0
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 2000000 in
 /-- V n c: the number of walks of n + 1 lines starting at a given line of class c. -/
 noncomputable def V : ℕ → ℕ → ℕ
   | 0, c => ([1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1] : List ℕ).getD c 0
@@ -260,314 +258,210 @@ noncomputable def V : ℕ → ℕ → ℕ
       0 + 0 * V n 0 + 2 * V n 1 + 11 * V n 2 + 0 * V n 3 + 0 * V n 4 + 7 * V n 5 + 1 * V n 6 + 0 * V n 7 + 4 * V n 8 + 0 * V n 9 + 0 * V n 10 + 0 * V n 11 + 0 * V n 12 + 0 * V n 13 + 0 * V n 14 + 0 * V n 15 + 0 * V n 16 + 0 * V n 17 + 0 * V n 18 + 0 * V n 19 + 0 * V n 20 + 0 * V n 21 + 0 * V n 22 + 0 * V n 23 + 0 * V n 24 + 0 * V n 25 + 0 * V n 26 + 2 * V n 27 + 0 * V n 28 + 0 * V n 29 + 0 * V n 30 + 0 * V n 31 + 0 * V n 32 + 0 * V n 33 + 0 * V n 34 + 0 * V n 35 + 0 * V n 36 + 0 * V n 37 + 0 * V n 38 + 0 * V n 39 + 0 * V n 40 + 0 * V n 41 + 0 * V n 42 + 0 * V n 43 + 0 * V n 44 + 0 * V n 45 + 0 * V n 46 + 0 * V n 47 + 2 * V n 48 + 0 * V n 49 + 1 * V n 50 + 0 * V n 51,
       0 + 0 * V n 0 + 3 * V n 1 + 15 * V n 2 + 0 * V n 3 + 0 * V n 4 + 9 * V n 5 + 0 * V n 6 + 0 * V n 7 + 0 * V n 8 + 0 * V n 9 + 1 * V n 10 + 0 * V n 11 + 3 * V n 12 + 0 * V n 13 + 0 * V n 14 + 0 * V n 15 + 0 * V n 16 + 0 * V n 17 + 0 * V n 18 + 0 * V n 19 + 0 * V n 20 + 0 * V n 21 + 0 * V n 22 + 0 * V n 23 + 0 * V n 24 + 0 * V n 25 + 0 * V n 26 + 0 * V n 27 + 0 * V n 28 + 0 * V n 29 + 0 * V n 30 + 1 * V n 31 + 0 * V n 32 + 0 * V n 33 + 0 * V n 34 + 0 * V n 35 + 0 * V n 36 + 0 * V n 37 + 0 * V n 38 + 0 * V n 39 + 0 * V n 40 + 0 * V n 41 + 0 * V n 42 + 0 * V n 43 + 0 * V n 44 + 0 * V n 45 + 0 * V n 46 + 0 * V n 47 + 3 * V n 48 + 0 * V n 49 + 0 * V n 50 + 1 * V n 51] : List ℕ).getD c 0
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 2000000 in
 theorem V_s0 (n : ℕ) : V (n + 1) 0 = V n 0 + 6 * V n 1 + 21 * V n 2 := by
   have h : V (n + 1) 0 = 0 + 1 * V n 0 + 6 * V n 1 + 21 * V n 2 + 0 * V n 3 + 0 * V n 4 + 0 * V n 5 + 0 * V n 6 + 0 * V n 7 + 0 * V n 8 + 0 * V n 9 + 0 * V n 10 + 0 * V n 11 + 0 * V n 12 + 0 * V n 13 + 0 * V n 14 + 0 * V n 15 + 0 * V n 16 + 0 * V n 17 + 0 * V n 18 + 0 * V n 19 + 0 * V n 20 + 0 * V n 21 + 0 * V n 22 + 0 * V n 23 + 0 * V n 24 + 0 * V n 25 + 0 * V n 26 + 0 * V n 27 + 0 * V n 28 + 0 * V n 29 + 0 * V n 30 + 0 * V n 31 + 0 * V n 32 + 0 * V n 33 + 0 * V n 34 + 0 * V n 35 + 0 * V n 36 + 0 * V n 37 + 0 * V n 38 + 0 * V n 39 + 0 * V n 40 + 0 * V n 41 + 0 * V n 42 + 0 * V n 43 + 0 * V n 44 + 0 * V n 45 + 0 * V n 46 + 0 * V n 47 + 0 * V n 48 + 0 * V n 49 + 0 * V n 50 + 0 * V n 51 := rfl
   rw [h]
   ring
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 2000000 in
 theorem V_s1 (n : ℕ) : V (n + 1) 1 = V n 1 + 6 * V n 2 := by
   have h : V (n + 1) 1 = 0 + 0 * V n 0 + 1 * V n 1 + 6 * V n 2 + 0 * V n 3 + 0 * V n 4 + 0 * V n 5 + 0 * V n 6 + 0 * V n 7 + 0 * V n 8 + 0 * V n 9 + 0 * V n 10 + 0 * V n 11 + 0 * V n 12 + 0 * V n 13 + 0 * V n 14 + 0 * V n 15 + 0 * V n 16 + 0 * V n 17 + 0 * V n 18 + 0 * V n 19 + 0 * V n 20 + 0 * V n 21 + 0 * V n 22 + 0 * V n 23 + 0 * V n 24 + 0 * V n 25 + 0 * V n 26 + 0 * V n 27 + 0 * V n 28 + 0 * V n 29 + 0 * V n 30 + 0 * V n 31 + 0 * V n 32 + 0 * V n 33 + 0 * V n 34 + 0 * V n 35 + 0 * V n 36 + 0 * V n 37 + 0 * V n 38 + 0 * V n 39 + 0 * V n 40 + 0 * V n 41 + 0 * V n 42 + 0 * V n 43 + 0 * V n 44 + 0 * V n 45 + 0 * V n 46 + 0 * V n 47 + 0 * V n 48 + 0 * V n 49 + 0 * V n 50 + 0 * V n 51 := rfl
   rw [h]
   ring
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 2000000 in
 theorem V_s2 (n : ℕ) : V (n + 1) 2 = V n 2 := by
   have h : V (n + 1) 2 = 0 + 0 * V n 0 + 0 * V n 1 + 1 * V n 2 + 0 * V n 3 + 0 * V n 4 + 0 * V n 5 + 0 * V n 6 + 0 * V n 7 + 0 * V n 8 + 0 * V n 9 + 0 * V n 10 + 0 * V n 11 + 0 * V n 12 + 0 * V n 13 + 0 * V n 14 + 0 * V n 15 + 0 * V n 16 + 0 * V n 17 + 0 * V n 18 + 0 * V n 19 + 0 * V n 20 + 0 * V n 21 + 0 * V n 22 + 0 * V n 23 + 0 * V n 24 + 0 * V n 25 + 0 * V n 26 + 0 * V n 27 + 0 * V n 28 + 0 * V n 29 + 0 * V n 30 + 0 * V n 31 + 0 * V n 32 + 0 * V n 33 + 0 * V n 34 + 0 * V n 35 + 0 * V n 36 + 0 * V n 37 + 0 * V n 38 + 0 * V n 39 + 0 * V n 40 + 0 * V n 41 + 0 * V n 42 + 0 * V n 43 + 0 * V n 44 + 0 * V n 45 + 0 * V n 46 + 0 * V n 47 + 0 * V n 48 + 0 * V n 49 + 0 * V n 50 + 0 * V n 51 := rfl
   rw [h]
   ring
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 2000000 in
 theorem V_s3 (n : ℕ) : V (n + 1) 3 = V n 1 + 6 * V n 2 + V n 3 + 5 * V n 5 := by
   have h : V (n + 1) 3 = 0 + 0 * V n 0 + 1 * V n 1 + 6 * V n 2 + 1 * V n 3 + 0 * V n 4 + 5 * V n 5 + 0 * V n 6 + 0 * V n 7 + 0 * V n 8 + 0 * V n 9 + 0 * V n 10 + 0 * V n 11 + 0 * V n 12 + 0 * V n 13 + 0 * V n 14 + 0 * V n 15 + 0 * V n 16 + 0 * V n 17 + 0 * V n 18 + 0 * V n 19 + 0 * V n 20 + 0 * V n 21 + 0 * V n 22 + 0 * V n 23 + 0 * V n 24 + 0 * V n 25 + 0 * V n 26 + 0 * V n 27 + 0 * V n 28 + 0 * V n 29 + 0 * V n 30 + 0 * V n 31 + 0 * V n 32 + 0 * V n 33 + 0 * V n 34 + 0 * V n 35 + 0 * V n 36 + 0 * V n 37 + 0 * V n 38 + 0 * V n 39 + 0 * V n 40 + 0 * V n 41 + 0 * V n 42 + 0 * V n 43 + 0 * V n 44 + 0 * V n 45 + 0 * V n 46 + 0 * V n 47 + 0 * V n 48 + 0 * V n 49 + 0 * V n 50 + 0 * V n 51 := rfl
   rw [h]
   ring
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 2000000 in
 theorem V_s4 (n : ℕ) : V (n + 1) 4 = V n 2 + V n 4 + V n 5 := by
   have h : V (n + 1) 4 = 0 + 0 * V n 0 + 0 * V n 1 + 1 * V n 2 + 0 * V n 3 + 1 * V n 4 + 1 * V n 5 + 0 * V n 6 + 0 * V n 7 + 0 * V n 8 + 0 * V n 9 + 0 * V n 10 + 0 * V n 11 + 0 * V n 12 + 0 * V n 13 + 0 * V n 14 + 0 * V n 15 + 0 * V n 16 + 0 * V n 17 + 0 * V n 18 + 0 * V n 19 + 0 * V n 20 + 0 * V n 21 + 0 * V n 22 + 0 * V n 23 + 0 * V n 24 + 0 * V n 25 + 0 * V n 26 + 0 * V n 27 + 0 * V n 28 + 0 * V n 29 + 0 * V n 30 + 0 * V n 31 + 0 * V n 32 + 0 * V n 33 + 0 * V n 34 + 0 * V n 35 + 0 * V n 36 + 0 * V n 37 + 0 * V n 38 + 0 * V n 39 + 0 * V n 40 + 0 * V n 41 + 0 * V n 42 + 0 * V n 43 + 0 * V n 44 + 0 * V n 45 + 0 * V n 46 + 0 * V n 47 + 0 * V n 48 + 0 * V n 49 + 0 * V n 50 + 0 * V n 51 := rfl
   rw [h]
   ring
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 2000000 in
 theorem V_s5 (n : ℕ) : V (n + 1) 5 = V n 2 + V n 5 := by
   have h : V (n + 1) 5 = 0 + 0 * V n 0 + 0 * V n 1 + 1 * V n 2 + 0 * V n 3 + 0 * V n 4 + 1 * V n 5 + 0 * V n 6 + 0 * V n 7 + 0 * V n 8 + 0 * V n 9 + 0 * V n 10 + 0 * V n 11 + 0 * V n 12 + 0 * V n 13 + 0 * V n 14 + 0 * V n 15 + 0 * V n 16 + 0 * V n 17 + 0 * V n 18 + 0 * V n 19 + 0 * V n 20 + 0 * V n 21 + 0 * V n 22 + 0 * V n 23 + 0 * V n 24 + 0 * V n 25 + 0 * V n 26 + 0 * V n 27 + 0 * V n 28 + 0 * V n 29 + 0 * V n 30 + 0 * V n 31 + 0 * V n 32 + 0 * V n 33 + 0 * V n 34 + 0 * V n 35 + 0 * V n 36 + 0 * V n 37 + 0 * V n 38 + 0 * V n 39 + 0 * V n 40 + 0 * V n 41 + 0 * V n 42 + 0 * V n 43 + 0 * V n 44 + 0 * V n 45 + 0 * V n 46 + 0 * V n 47 + 0 * V n 48 + 0 * V n 49 + 0 * V n 50 + 0 * V n 51 := rfl
   rw [h]
   ring
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 2000000 in
 theorem V_s6 (n : ℕ) : V (n + 1) 6 = 2 * V n 1 + 11 * V n 2 + V n 6 + 4 * V n 8 := by
   have h : V (n + 1) 6 = 0 + 0 * V n 0 + 2 * V n 1 + 11 * V n 2 + 0 * V n 3 + 0 * V n 4 + 0 * V n 5 + 1 * V n 6 + 0 * V n 7 + 4 * V n 8 + 0 * V n 9 + 0 * V n 10 + 0 * V n 11 + 0 * V n 12 + 0 * V n 13 + 0 * V n 14 + 0 * V n 15 + 0 * V n 16 + 0 * V n 17 + 0 * V n 18 + 0 * V n 19 + 0 * V n 20 + 0 * V n 21 + 0 * V n 22 + 0 * V n 23 + 0 * V n 24 + 0 * V n 25 + 0 * V n 26 + 0 * V n 27 + 0 * V n 28 + 0 * V n 29 + 0 * V n 30 + 0 * V n 31 + 0 * V n 32 + 0 * V n 33 + 0 * V n 34 + 0 * V n 35 + 0 * V n 36 + 0 * V n 37 + 0 * V n 38 + 0 * V n 39 + 0 * V n 40 + 0 * V n 41 + 0 * V n 42 + 0 * V n 43 + 0 * V n 44 + 0 * V n 45 + 0 * V n 46 + 0 * V n 47 + 0 * V n 48 + 0 * V n 49 + 0 * V n 50 + 0 * V n 51 := rfl
   rw [h]
   ring
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 2000000 in
 theorem V_s7 (n : ℕ) : V (n + 1) 7 = 3 * V n 2 + V n 7 + 2 * V n 8 := by
   have h : V (n + 1) 7 = 0 + 0 * V n 0 + 0 * V n 1 + 3 * V n 2 + 0 * V n 3 + 0 * V n 4 + 0 * V n 5 + 0 * V n 6 + 1 * V n 7 + 2 * V n 8 + 0 * V n 9 + 0 * V n 10 + 0 * V n 11 + 0 * V n 12 + 0 * V n 13 + 0 * V n 14 + 0 * V n 15 + 0 * V n 16 + 0 * V n 17 + 0 * V n 18 + 0 * V n 19 + 0 * V n 20 + 0 * V n 21 + 0 * V n 22 + 0 * V n 23 + 0 * V n 24 + 0 * V n 25 + 0 * V n 26 + 0 * V n 27 + 0 * V n 28 + 0 * V n 29 + 0 * V n 30 + 0 * V n 31 + 0 * V n 32 + 0 * V n 33 + 0 * V n 34 + 0 * V n 35 + 0 * V n 36 + 0 * V n 37 + 0 * V n 38 + 0 * V n 39 + 0 * V n 40 + 0 * V n 41 + 0 * V n 42 + 0 * V n 43 + 0 * V n 44 + 0 * V n 45 + 0 * V n 46 + 0 * V n 47 + 0 * V n 48 + 0 * V n 49 + 0 * V n 50 + 0 * V n 51 := rfl
   rw [h]
   ring
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 2000000 in
 theorem V_s8 (n : ℕ) : V (n + 1) 8 = 2 * V n 2 + V n 8 := by
   have h : V (n + 1) 8 = 0 + 0 * V n 0 + 0 * V n 1 + 2 * V n 2 + 0 * V n 3 + 0 * V n 4 + 0 * V n 5 + 0 * V n 6 + 0 * V n 7 + 1 * V n 8 + 0 * V n 9 + 0 * V n 10 + 0 * V n 11 + 0 * V n 12 + 0 * V n 13 + 0 * V n 14 + 0 * V n 15 + 0 * V n 16 + 0 * V n 17 + 0 * V n 18 + 0 * V n 19 + 0 * V n 20 + 0 * V n 21 + 0 * V n 22 + 0 * V n 23 + 0 * V n 24 + 0 * V n 25 + 0 * V n 26 + 0 * V n 27 + 0 * V n 28 + 0 * V n 29 + 0 * V n 30 + 0 * V n 31 + 0 * V n 32 + 0 * V n 33 + 0 * V n 34 + 0 * V n 35 + 0 * V n 36 + 0 * V n 37 + 0 * V n 38 + 0 * V n 39 + 0 * V n 40 + 0 * V n 41 + 0 * V n 42 + 0 * V n 43 + 0 * V n 44 + 0 * V n 45 + 0 * V n 46 + 0 * V n 47 + 0 * V n 48 + 0 * V n 49 + 0 * V n 50 + 0 * V n 51 := rfl
   rw [h]
   ring
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 2000000 in
 theorem V_s9 (n : ℕ) : V (n + 1) 9 = 2 * V n 2 + V n 5 + V n 8 + V n 9 := by
   have h : V (n + 1) 9 = 0 + 0 * V n 0 + 0 * V n 1 + 2 * V n 2 + 0 * V n 3 + 0 * V n 4 + 1 * V n 5 + 0 * V n 6 + 0 * V n 7 + 1 * V n 8 + 1 * V n 9 + 0 * V n 10 + 0 * V n 11 + 0 * V n 12 + 0 * V n 13 + 0 * V n 14 + 0 * V n 15 + 0 * V n 16 + 0 * V n 17 + 0 * V n 18 + 0 * V n 19 + 0 * V n 20 + 0 * V n 21 + 0 * V n 22 + 0 * V n 23 + 0 * V n 24 + 0 * V n 25 + 0 * V n 26 + 0 * V n 27 + 0 * V n 28 + 0 * V n 29 + 0 * V n 30 + 0 * V n 31 + 0 * V n 32 + 0 * V n 33 + 0 * V n 34 + 0 * V n 35 + 0 * V n 36 + 0 * V n 37 + 0 * V n 38 + 0 * V n 39 + 0 * V n 40 + 0 * V n 41 + 0 * V n 42 + 0 * V n 43 + 0 * V n 44 + 0 * V n 45 + 0 * V n 46 + 0 * V n 47 + 0 * V n 48 + 0 * V n 49 + 0 * V n 50 + 0 * V n 51 := rfl
   rw [h]
   ring
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 2000000 in
 theorem V_s10 (n : ℕ) : V (n + 1) 10 = 3 * V n 1 + 15 * V n 2 + V n 10 + 3 * V n 12 := by
   have h : V (n + 1) 10 = 0 + 0 * V n 0 + 3 * V n 1 + 15 * V n 2 + 0 * V n 3 + 0 * V n 4 + 0 * V n 5 + 0 * V n 6 + 0 * V n 7 + 0 * V n 8 + 0 * V n 9 + 1 * V n 10 + 0 * V n 11 + 3 * V n 12 + 0 * V n 13 + 0 * V n 14 + 0 * V n 15 + 0 * V n 16 + 0 * V n 17 + 0 * V n 18 + 0 * V n 19 + 0 * V n 20 + 0 * V n 21 + 0 * V n 22 + 0 * V n 23 + 0 * V n 24 + 0 * V n 25 + 0 * V n 26 + 0 * V n 27 + 0 * V n 28 + 0 * V n 29 + 0 * V n 30 + 0 * V n 31 + 0 * V n 32 + 0 * V n 33 + 0 * V n 34 + 0 * V n 35 + 0 * V n 36 + 0 * V n 37 + 0 * V n 38 + 0 * V n 39 + 0 * V n 40 + 0 * V n 41 + 0 * V n 42 + 0 * V n 43 + 0 * V n 44 + 0 * V n 45 + 0 * V n 46 + 0 * V n 47 + 0 * V n 48 + 0 * V n 49 + 0 * V n 50 + 0 * V n 51 := rfl
   rw [h]
   ring
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 2000000 in
 theorem V_s11 (n : ℕ) : V (n + 1) 11 = 6 * V n 2 + V n 11 + 3 * V n 12 := by
   have h : V (n + 1) 11 = 0 + 0 * V n 0 + 0 * V n 1 + 6 * V n 2 + 0 * V n 3 + 0 * V n 4 + 0 * V n 5 + 0 * V n 6 + 0 * V n 7 + 0 * V n 8 + 0 * V n 9 + 0 * V n 10 + 1 * V n 11 + 3 * V n 12 + 0 * V n 13 + 0 * V n 14 + 0 * V n 15 + 0 * V n 16 + 0 * V n 17 + 0 * V n 18 + 0 * V n 19 + 0 * V n 20 + 0 * V n 21 + 0 * V n 22 + 0 * V n 23 + 0 * V n 24 + 0 * V n 25 + 0 * V n 26 + 0 * V n 27 + 0 * V n 28 + 0 * V n 29 + 0 * V n 30 + 0 * V n 31 + 0 * V n 32 + 0 * V n 33 + 0 * V n 34 + 0 * V n 35 + 0 * V n 36 + 0 * V n 37 + 0 * V n 38 + 0 * V n 39 + 0 * V n 40 + 0 * V n 41 + 0 * V n 42 + 0 * V n 43 + 0 * V n 44 + 0 * V n 45 + 0 * V n 46 + 0 * V n 47 + 0 * V n 48 + 0 * V n 49 + 0 * V n 50 + 0 * V n 51 := rfl
   rw [h]
   ring
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 2000000 in
 theorem V_s12 (n : ℕ) : V (n + 1) 12 = 3 * V n 2 + V n 12 := by
   have h : V (n + 1) 12 = 0 + 0 * V n 0 + 0 * V n 1 + 3 * V n 2 + 0 * V n 3 + 0 * V n 4 + 0 * V n 5 + 0 * V n 6 + 0 * V n 7 + 0 * V n 8 + 0 * V n 9 + 0 * V n 10 + 0 * V n 11 + 1 * V n 12 + 0 * V n 13 + 0 * V n 14 + 0 * V n 15 + 0 * V n 16 + 0 * V n 17 + 0 * V n 18 + 0 * V n 19 + 0 * V n 20 + 0 * V n 21 + 0 * V n 22 + 0 * V n 23 + 0 * V n 24 + 0 * V n 25 + 0 * V n 26 + 0 * V n 27 + 0 * V n 28 + 0 * V n 29 + 0 * V n 30 + 0 * V n 31 + 0 * V n 32 + 0 * V n 33 + 0 * V n 34 + 0 * V n 35 + 0 * V n 36 + 0 * V n 37 + 0 * V n 38 + 0 * V n 39 + 0 * V n 40 + 0 * V n 41 + 0 * V n 42 + 0 * V n 43 + 0 * V n 44 + 0 * V n 45 + 0 * V n 46 + 0 * V n 47 + 0 * V n 48 + 0 * V n 49 + 0 * V n 50 + 0 * V n 51 := rfl
   rw [h]
   ring
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 2000000 in
 theorem V_s13 (n : ℕ) : V (n + 1) 13 = 3 * V n 2 + 2 * V n 5 + V n 12 + V n 13 := by
   have h : V (n + 1) 13 = 0 + 0 * V n 0 + 0 * V n 1 + 3 * V n 2 + 0 * V n 3 + 0 * V n 4 + 2 * V n 5 + 0 * V n 6 + 0 * V n 7 + 0 * V n 8 + 0 * V n 9 + 0 * V n 10 + 0 * V n 11 + 1 * V n 12 + 1 * V n 13 + 0 * V n 14 + 0 * V n 15 + 0 * V n 16 + 0 * V n 17 + 0 * V n 18 + 0 * V n 19 + 0 * V n 20 + 0 * V n 21 + 0 * V n 22 + 0 * V n 23 + 0 * V n 24 + 0 * V n 25 + 0 * V n 26 + 0 * V n 27 + 0 * V n 28 + 0 * V n 29 + 0 * V n 30 + 0 * V n 31 + 0 * V n 32 + 0 * V n 33 + 0 * V n 34 + 0 * V n 35 + 0 * V n 36 + 0 * V n 37 + 0 * V n 38 + 0 * V n 39 + 0 * V n 40 + 0 * V n 41 + 0 * V n 42 + 0 * V n 43 + 0 * V n 44 + 0 * V n 45 + 0 * V n 46 + 0 * V n 47 + 0 * V n 48 + 0 * V n 49 + 0 * V n 50 + 0 * V n 51 := rfl
   rw [h]
   ring
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 2000000 in
 theorem V_s14 (n : ℕ) : V (n + 1) 14 = 5 * V n 2 + V n 8 + 2 * V n 12 + V n 14 := by
   have h : V (n + 1) 14 = 0 + 0 * V n 0 + 0 * V n 1 + 5 * V n 2 + 0 * V n 3 + 0 * V n 4 + 0 * V n 5 + 0 * V n 6 + 0 * V n 7 + 1 * V n 8 + 0 * V n 9 + 0 * V n 10 + 0 * V n 11 + 2 * V n 12 + 0 * V n 13 + 1 * V n 14 + 0 * V n 15 + 0 * V n 16 + 0 * V n 17 + 0 * V n 18 + 0 * V n 19 + 0 * V n 20 + 0 * V n 21 + 0 * V n 22 + 0 * V n 23 + 0 * V n 24 + 0 * V n 25 + 0 * V n 26 + 0 * V n 27 + 0 * V n 28 + 0 * V n 29 + 0 * V n 30 + 0 * V n 31 + 0 * V n 32 + 0 * V n 33 + 0 * V n 34 + 0 * V n 35 + 0 * V n 36 + 0 * V n 37 + 0 * V n 38 + 0 * V n 39 + 0 * V n 40 + 0 * V n 41 + 0 * V n 42 + 0 * V n 43 + 0 * V n 44 + 0 * V n 45 + 0 * V n 46 + 0 * V n 47 + 0 * V n 48 + 0 * V n 49 + 0 * V n 50 + 0 * V n 51 := rfl
   rw [h]
   ring
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 2000000 in
 theorem V_s15 (n : ℕ) : V (n + 1) 15 = 4 * V n 1 + 18 * V n 2 + V n 15 + 2 * V n 17 := by
   have h : V (n + 1) 15 = 0 + 0 * V n 0 + 4 * V n 1 + 18 * V n 2 + 0 * V n 3 + 0 * V n 4 + 0 * V n 5 + 0 * V n 6 + 0 * V n 7 + 0 * V n 8 + 0 * V n 9 + 0 * V n 10 + 0 * V n 11 + 0 * V n 12 + 0 * V n 13 + 0 * V n 14 + 1 * V n 15 + 0 * V n 16 + 2 * V n 17 + 0 * V n 18 + 0 * V n 19 + 0 * V n 20 + 0 * V n 21 + 0 * V n 22 + 0 * V n 23 + 0 * V n 24 + 0 * V n 25 + 0 * V n 26 + 0 * V n 27 + 0 * V n 28 + 0 * V n 29 + 0 * V n 30 + 0 * V n 31 + 0 * V n 32 + 0 * V n 33 + 0 * V n 34 + 0 * V n 35 + 0 * V n 36 + 0 * V n 37 + 0 * V n 38 + 0 * V n 39 + 0 * V n 40 + 0 * V n 41 + 0 * V n 42 + 0 * V n 43 + 0 * V n 44 + 0 * V n 45 + 0 * V n 46 + 0 * V n 47 + 0 * V n 48 + 0 * V n 49 + 0 * V n 50 + 0 * V n 51 := rfl
   rw [h]
   ring
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 2000000 in
 theorem V_s16 (n : ℕ) : V (n + 1) 16 = 10 * V n 2 + V n 16 + 4 * V n 17 := by
   have h : V (n + 1) 16 = 0 + 0 * V n 0 + 0 * V n 1 + 10 * V n 2 + 0 * V n 3 + 0 * V n 4 + 0 * V n 5 + 0 * V n 6 + 0 * V n 7 + 0 * V n 8 + 0 * V n 9 + 0 * V n 10 + 0 * V n 11 + 0 * V n 12 + 0 * V n 13 + 0 * V n 14 + 0 * V n 15 + 1 * V n 16 + 4 * V n 17 + 0 * V n 18 + 0 * V n 19 + 0 * V n 20 + 0 * V n 21 + 0 * V n 22 + 0 * V n 23 + 0 * V n 24 + 0 * V n 25 + 0 * V n 26 + 0 * V n 27 + 0 * V n 28 + 0 * V n 29 + 0 * V n 30 + 0 * V n 31 + 0 * V n 32 + 0 * V n 33 + 0 * V n 34 + 0 * V n 35 + 0 * V n 36 + 0 * V n 37 + 0 * V n 38 + 0 * V n 39 + 0 * V n 40 + 0 * V n 41 + 0 * V n 42 + 0 * V n 43 + 0 * V n 44 + 0 * V n 45 + 0 * V n 46 + 0 * V n 47 + 0 * V n 48 + 0 * V n 49 + 0 * V n 50 + 0 * V n 51 := rfl
   rw [h]
   ring
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 2000000 in
 theorem V_s17 (n : ℕ) : V (n + 1) 17 = 4 * V n 2 + V n 17 := by
   have h : V (n + 1) 17 = 0 + 0 * V n 0 + 0 * V n 1 + 4 * V n 2 + 0 * V n 3 + 0 * V n 4 + 0 * V n 5 + 0 * V n 6 + 0 * V n 7 + 0 * V n 8 + 0 * V n 9 + 0 * V n 10 + 0 * V n 11 + 0 * V n 12 + 0 * V n 13 + 0 * V n 14 + 0 * V n 15 + 0 * V n 16 + 1 * V n 17 + 0 * V n 18 + 0 * V n 19 + 0 * V n 20 + 0 * V n 21 + 0 * V n 22 + 0 * V n 23 + 0 * V n 24 + 0 * V n 25 + 0 * V n 26 + 0 * V n 27 + 0 * V n 28 + 0 * V n 29 + 0 * V n 30 + 0 * V n 31 + 0 * V n 32 + 0 * V n 33 + 0 * V n 34 + 0 * V n 35 + 0 * V n 36 + 0 * V n 37 + 0 * V n 38 + 0 * V n 39 + 0 * V n 40 + 0 * V n 41 + 0 * V n 42 + 0 * V n 43 + 0 * V n 44 + 0 * V n 45 + 0 * V n 46 + 0 * V n 47 + 0 * V n 48 + 0 * V n 49 + 0 * V n 50 + 0 * V n 51 := rfl
   rw [h]
   ring
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 2000000 in
 theorem V_s18 (n : ℕ) : V (n + 1) 18 = 4 * V n 2 + 3 * V n 5 + V n 17 + V n 18 := by
   have h : V (n + 1) 18 = 0 + 0 * V n 0 + 0 * V n 1 + 4 * V n 2 + 0 * V n 3 + 0 * V n 4 + 3 * V n 5 + 0 * V n 6 + 0 * V n 7 + 0 * V n 8 + 0 * V n 9 + 0 * V n 10 + 0 * V n 11 + 0 * V n 12 + 0 * V n 13 + 0 * V n 14 + 0 * V n 15 + 0 * V n 16 + 1 * V n 17 + 1 * V n 18 + 0 * V n 19 + 0 * V n 20 + 0 * V n 21 + 0 * V n 22 + 0 * V n 23 + 0 * V n 24 + 0 * V n 25 + 0 * V n 26 + 0 * V n 27 + 0 * V n 28 + 0 * V n 29 + 0 * V n 30 + 0 * V n 31 + 0 * V n 32 + 0 * V n 33 + 0 * V n 34 + 0 * V n 35 + 0 * V n 36 + 0 * V n 37 + 0 * V n 38 + 0 * V n 39 + 0 * V n 40 + 0 * V n 41 + 0 * V n 42 + 0 * V n 43 + 0 * V n 44 + 0 * V n 45 + 0 * V n 46 + 0 * V n 47 + 0 * V n 48 + 0 * V n 49 + 0 * V n 50 + 0 * V n 51 := rfl
   rw [h]
   ring
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 2000000 in
 theorem V_s19 (n : ℕ) : V (n + 1) 19 = 7 * V n 2 + 2 * V n 8 + 2 * V n 17 + V n 19 := by
   have h : V (n + 1) 19 = 0 + 0 * V n 0 + 0 * V n 1 + 7 * V n 2 + 0 * V n 3 + 0 * V n 4 + 0 * V n 5 + 0 * V n 6 + 0 * V n 7 + 2 * V n 8 + 0 * V n 9 + 0 * V n 10 + 0 * V n 11 + 0 * V n 12 + 0 * V n 13 + 0 * V n 14 + 0 * V n 15 + 0 * V n 16 + 2 * V n 17 + 0 * V n 18 + 1 * V n 19 + 0 * V n 20 + 0 * V n 21 + 0 * V n 22 + 0 * V n 23 + 0 * V n 24 + 0 * V n 25 + 0 * V n 26 + 0 * V n 27 + 0 * V n 28 + 0 * V n 29 + 0 * V n 30 + 0 * V n 31 + 0 * V n 32 + 0 * V n 33 + 0 * V n 34 + 0 * V n 35 + 0 * V n 36 + 0 * V n 37 + 0 * V n 38 + 0 * V n 39 + 0 * V n 40 + 0 * V n 41 + 0 * V n 42 + 0 * V n 43 + 0 * V n 44 + 0 * V n 45 + 0 * V n 46 + 0 * V n 47 + 0 * V n 48 + 0 * V n 49 + 0 * V n 50 + 0 * V n 51 := rfl
   rw [h]
   ring
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 2000000 in
 theorem V_s20 (n : ℕ) : V (n + 1) 20 = 9 * V n 2 + V n 12 + 3 * V n 17 + V n 20 := by
   have h : V (n + 1) 20 = 0 + 0 * V n 0 + 0 * V n 1 + 9 * V n 2 + 0 * V n 3 + 0 * V n 4 + 0 * V n 5 + 0 * V n 6 + 0 * V n 7 + 0 * V n 8 + 0 * V n 9 + 0 * V n 10 + 0 * V n 11 + 1 * V n 12 + 0 * V n 13 + 0 * V n 14 + 0 * V n 15 + 0 * V n 16 + 3 * V n 17 + 0 * V n 18 + 0 * V n 19 + 1 * V n 20 + 0 * V n 21 + 0 * V n 22 + 0 * V n 23 + 0 * V n 24 + 0 * V n 25 + 0 * V n 26 + 0 * V n 27 + 0 * V n 28 + 0 * V n 29 + 0 * V n 30 + 0 * V n 31 + 0 * V n 32 + 0 * V n 33 + 0 * V n 34 + 0 * V n 35 + 0 * V n 36 + 0 * V n 37 + 0 * V n 38 + 0 * V n 39 + 0 * V n 40 + 0 * V n 41 + 0 * V n 42 + 0 * V n 43 + 0 * V n 44 + 0 * V n 45 + 0 * V n 46 + 0 * V n 47 + 0 * V n 48 + 0 * V n 49 + 0 * V n 50 + 0 * V n 51 := rfl
   rw [h]
   ring
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 2000000 in
 theorem V_s21 (n : ℕ) : V (n + 1) 21 = V n 0 + 6 * V n 1 + 21 * V n 2 + 4 * V n 3 + 14 * V n 5 + V n 21 + V n 48 := by
   have h : V (n + 1) 21 = 0 + 1 * V n 0 + 6 * V n 1 + 21 * V n 2 + 4 * V n 3 + 0 * V n 4 + 14 * V n 5 + 0 * V n 6 + 0 * V n 7 + 0 * V n 8 + 0 * V n 9 + 0 * V n 10 + 0 * V n 11 + 0 * V n 12 + 0 * V n 13 + 0 * V n 14 + 0 * V n 15 + 0 * V n 16 + 0 * V n 17 + 0 * V n 18 + 0 * V n 19 + 0 * V n 20 + 1 * V n 21 + 0 * V n 22 + 0 * V n 23 + 0 * V n 24 + 0 * V n 25 + 0 * V n 26 + 0 * V n 27 + 0 * V n 28 + 0 * V n 29 + 0 * V n 30 + 0 * V n 31 + 0 * V n 32 + 0 * V n 33 + 0 * V n 34 + 0 * V n 35 + 0 * V n 36 + 0 * V n 37 + 0 * V n 38 + 0 * V n 39 + 0 * V n 40 + 0 * V n 41 + 0 * V n 42 + 0 * V n 43 + 0 * V n 44 + 0 * V n 45 + 0 * V n 46 + 0 * V n 47 + 1 * V n 48 + 0 * V n 49 + 0 * V n 50 + 0 * V n 51 := rfl
   rw [h]
   ring
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 2000000 in
 theorem V_s22 (n : ℕ) : V (n + 1) 22 = V n 1 + 6 * V n 2 + 2 * V n 3 + 10 * V n 5 + V n 22 + 4 * V n 24 := by
   have h : V (n + 1) 22 = 0 + 0 * V n 0 + 1 * V n 1 + 6 * V n 2 + 2 * V n 3 + 0 * V n 4 + 10 * V n 5 + 0 * V n 6 + 0 * V n 7 + 0 * V n 8 + 0 * V n 9 + 0 * V n 10 + 0 * V n 11 + 0 * V n 12 + 0 * V n 13 + 0 * V n 14 + 0 * V n 15 + 0 * V n 16 + 0 * V n 17 + 0 * V n 18 + 0 * V n 19 + 0 * V n 20 + 0 * V n 21 + 1 * V n 22 + 0 * V n 23 + 4 * V n 24 + 0 * V n 25 + 0 * V n 26 + 0 * V n 27 + 0 * V n 28 + 0 * V n 29 + 0 * V n 30 + 0 * V n 31 + 0 * V n 32 + 0 * V n 33 + 0 * V n 34 + 0 * V n 35 + 0 * V n 36 + 0 * V n 37 + 0 * V n 38 + 0 * V n 39 + 0 * V n 40 + 0 * V n 41 + 0 * V n 42 + 0 * V n 43 + 0 * V n 44 + 0 * V n 45 + 0 * V n 46 + 0 * V n 47 + 0 * V n 48 + 0 * V n 49 + 0 * V n 50 + 0 * V n 51 := rfl
   rw [h]
   ring
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 2000000 in
 theorem V_s23 (n : ℕ) : V (n + 1) 23 = V n 2 + V n 4 + 2 * V n 5 + V n 23 + V n 24 := by
   have h : V (n + 1) 23 = 0 + 0 * V n 0 + 0 * V n 1 + 1 * V n 2 + 0 * V n 3 + 1 * V n 4 + 2 * V n 5 + 0 * V n 6 + 0 * V n 7 + 0 * V n 8 + 0 * V n 9 + 0 * V n 10 + 0 * V n 11 + 0 * V n 12 + 0 * V n 13 + 0 * V n 14 + 0 * V n 15 + 0 * V n 16 + 0 * V n 17 + 0 * V n 18 + 0 * V n 19 + 0 * V n 20 + 0 * V n 21 + 0 * V n 22 + 1 * V n 23 + 1 * V n 24 + 0 * V n 25 + 0 * V n 26 + 0 * V n 27 + 0 * V n 28 + 0 * V n 29 + 0 * V n 30 + 0 * V n 31 + 0 * V n 32 + 0 * V n 33 + 0 * V n 34 + 0 * V n 35 + 0 * V n 36 + 0 * V n 37 + 0 * V n 38 + 0 * V n 39 + 0 * V n 40 + 0 * V n 41 + 0 * V n 42 + 0 * V n 43 + 0 * V n 44 + 0 * V n 45 + 0 * V n 46 + 0 * V n 47 + 0 * V n 48 + 0 * V n 49 + 0 * V n 50 + 0 * V n 51 := rfl
   rw [h]
   ring
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 2000000 in
 theorem V_s24 (n : ℕ) : V (n + 1) 24 = V n 2 + 2 * V n 5 + V n 24 := by
   have h : V (n + 1) 24 = 0 + 0 * V n 0 + 0 * V n 1 + 1 * V n 2 + 0 * V n 3 + 0 * V n 4 + 2 * V n 5 + 0 * V n 6 + 0 * V n 7 + 0 * V n 8 + 0 * V n 9 + 0 * V n 10 + 0 * V n 11 + 0 * V n 12 + 0 * V n 13 + 0 * V n 14 + 0 * V n 15 + 0 * V n 16 + 0 * V n 17 + 0 * V n 18 + 0 * V n 19 + 0 * V n 20 + 0 * V n 21 + 0 * V n 22 + 0 * V n 23 + 1 * V n 24 + 0 * V n 25 + 0 * V n 26 + 0 * V n 27 + 0 * V n 28 + 0 * V n 29 + 0 * V n 30 + 0 * V n 31 + 0 * V n 32 + 0 * V n 33 + 0 * V n 34 + 0 * V n 35 + 0 * V n 36 + 0 * V n 37 + 0 * V n 38 + 0 * V n 39 + 0 * V n 40 + 0 * V n 41 + 0 * V n 42 + 0 * V n 43 + 0 * V n 44 + 0 * V n 45 + 0 * V n 46 + 0 * V n 47 + 0 * V n 48 + 0 * V n 49 + 0 * V n 50 + 0 * V n 51 := rfl
   rw [h]
   ring
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 2000000 in
 theorem V_s25 (n : ℕ) : V (n + 1) 25 = 2 * V n 1 + 11 * V n 2 + 2 * V n 3 + 9 * V n 5 + V n 6 + 4 * V n 8 + V n 25 + 3 * V n 27 := by
   have h : V (n + 1) 25 = 0 + 0 * V n 0 + 2 * V n 1 + 11 * V n 2 + 2 * V n 3 + 0 * V n 4 + 9 * V n 5 + 1 * V n 6 + 0 * V n 7 + 4 * V n 8 + 0 * V n 9 + 0 * V n 10 + 0 * V n 11 + 0 * V n 12 + 0 * V n 13 + 0 * V n 14 + 0 * V n 15 + 0 * V n 16 + 0 * V n 17 + 0 * V n 18 + 0 * V n 19 + 0 * V n 20 + 0 * V n 21 + 0 * V n 22 + 0 * V n 23 + 0 * V n 24 + 1 * V n 25 + 0 * V n 26 + 3 * V n 27 + 0 * V n 28 + 0 * V n 29 + 0 * V n 30 + 0 * V n 31 + 0 * V n 32 + 0 * V n 33 + 0 * V n 34 + 0 * V n 35 + 0 * V n 36 + 0 * V n 37 + 0 * V n 38 + 0 * V n 39 + 0 * V n 40 + 0 * V n 41 + 0 * V n 42 + 0 * V n 43 + 0 * V n 44 + 0 * V n 45 + 0 * V n 46 + 0 * V n 47 + 0 * V n 48 + 0 * V n 49 + 0 * V n 50 + 0 * V n 51 := rfl
   rw [h]
   ring
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 2000000 in
 theorem V_s26 (n : ℕ) : V (n + 1) 26 = 3 * V n 2 + 3 * V n 5 + V n 7 + 2 * V n 8 + V n 26 + 2 * V n 27 := by
   have h : V (n + 1) 26 = 0 + 0 * V n 0 + 0 * V n 1 + 3 * V n 2 + 0 * V n 3 + 0 * V n 4 + 3 * V n 5 + 0 * V n 6 + 1 * V n 7 + 2 * V n 8 + 0 * V n 9 + 0 * V n 10 + 0 * V n 11 + 0 * V n 12 + 0 * V n 13 + 0 * V n 14 + 0 * V n 15 + 0 * V n 16 + 0 * V n 17 + 0 * V n 18 + 0 * V n 19 + 0 * V n 20 + 0 * V n 21 + 0 * V n 22 + 0 * V n 23 + 0 * V n 24 + 0 * V n 25 + 1 * V n 26 + 2 * V n 27 + 0 * V n 28 + 0 * V n 29 + 0 * V n 30 + 0 * V n 31 + 0 * V n 32 + 0 * V n 33 + 0 * V n 34 + 0 * V n 35 + 0 * V n 36 + 0 * V n 37 + 0 * V n 38 + 0 * V n 39 + 0 * V n 40 + 0 * V n 41 + 0 * V n 42 + 0 * V n 43 + 0 * V n 44 + 0 * V n 45 + 0 * V n 46 + 0 * V n 47 + 0 * V n 48 + 0 * V n 49 + 0 * V n 50 + 0 * V n 51 := rfl
   rw [h]
   ring
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 2000000 in
 theorem V_s27 (n : ℕ) : V (n + 1) 27 = 2 * V n 2 + 2 * V n 5 + V n 8 + V n 27 := by
   have h : V (n + 1) 27 = 0 + 0 * V n 0 + 0 * V n 1 + 2 * V n 2 + 0 * V n 3 + 0 * V n 4 + 2 * V n 5 + 0 * V n 6 + 0 * V n 7 + 1 * V n 8 + 0 * V n 9 + 0 * V n 10 + 0 * V n 11 + 0 * V n 12 + 0 * V n 13 + 0 * V n 14 + 0 * V n 15 + 0 * V n 16 + 0 * V n 17 + 0 * V n 18 + 0 * V n 19 + 0 * V n 20 + 0 * V n 21 + 0 * V n 22 + 0 * V n 23 + 0 * V n 24 + 0 * V n 25 + 0 * V n 26 + 1 * V n 27 + 0 * V n 28 + 0 * V n 29 + 0 * V n 30 + 0 * V n 31 + 0 * V n 32 + 0 * V n 33 + 0 * V n 34 + 0 * V n 35 + 0 * V n 36 + 0 * V n 37 + 0 * V n 38 + 0 * V n 39 + 0 * V n 40 + 0 * V n 41 + 0 * V n 42 + 0 * V n 43 + 0 * V n 44 + 0 * V n 45 + 0 * V n 46 + 0 * V n 47 + 0 * V n 48 + 0 * V n 49 + 0 * V n 50 + 0 * V n 51 := rfl
   rw [h]
   ring
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 2000000 in
 theorem V_s28 (n : ℕ) : V (n + 1) 28 = 2 * V n 2 + 3 * V n 5 + V n 8 + V n 9 + V n 24 + V n 27 + V n 28 := by
   have h : V (n + 1) 28 = 0 + 0 * V n 0 + 0 * V n 1 + 2 * V n 2 + 0 * V n 3 + 0 * V n 4 + 3 * V n 5 + 0 * V n 6 + 0 * V n 7 + 1 * V n 8 + 1 * V n 9 + 0 * V n 10 + 0 * V n 11 + 0 * V n 12 + 0 * V n 13 + 0 * V n 14 + 0 * V n 15 + 0 * V n 16 + 0 * V n 17 + 0 * V n 18 + 0 * V n 19 + 0 * V n 20 + 0 * V n 21 + 0 * V n 22 + 0 * V n 23 + 1 * V n 24 + 0 * V n 25 + 0 * V n 26 + 1 * V n 27 + 1 * V n 28 + 0 * V n 29 + 0 * V n 30 + 0 * V n 31 + 0 * V n 32 + 0 * V n 33 + 0 * V n 34 + 0 * V n 35 + 0 * V n 36 + 0 * V n 37 + 0 * V n 38 + 0 * V n 39 + 0 * V n 40 + 0 * V n 41 + 0 * V n 42 + 0 * V n 43 + 0 * V n 44 + 0 * V n 45 + 0 * V n 46 + 0 * V n 47 + 0 * V n 48 + 0 * V n 49 + 0 * V n 50 + 0 * V n 51 := rfl
   rw [h]
   ring
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 2000000 in
 theorem V_s29 (n : ℕ) : V (n + 1) 29 = 3 * V n 1 + 15 * V n 2 + 3 * V n 3 + 12 * V n 5 + V n 10 + 3 * V n 12 + V n 29 + 2 * V n 31 := by
   have h : V (n + 1) 29 = 0 + 0 * V n 0 + 3 * V n 1 + 15 * V n 2 + 3 * V n 3 + 0 * V n 4 + 12 * V n 5 + 0 * V n 6 + 0 * V n 7 + 0 * V n 8 + 0 * V n 9 + 1 * V n 10 + 0 * V n 11 + 3 * V n 12 + 0 * V n 13 + 0 * V n 14 + 0 * V n 15 + 0 * V n 16 + 0 * V n 17 + 0 * V n 18 + 0 * V n 19 + 0 * V n 20 + 0 * V n 21 + 0 * V n 22 + 0 * V n 23 + 0 * V n 24 + 0 * V n 25 + 0 * V n 26 + 0 * V n 27 + 0 * V n 28 + 1 * V n 29 + 0 * V n 30 + 2 * V n 31 + 0 * V n 32 + 0 * V n 33 + 0 * V n 34 + 0 * V n 35 + 0 * V n 36 + 0 * V n 37 + 0 * V n 38 + 0 * V n 39 + 0 * V n 40 + 0 * V n 41 + 0 * V n 42 + 0 * V n 43 + 0 * V n 44 + 0 * V n 45 + 0 * V n 46 + 0 * V n 47 + 0 * V n 48 + 0 * V n 49 + 0 * V n 50 + 0 * V n 51 := rfl
   rw [h]
   ring
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 2000000 in
 theorem V_s30 (n : ℕ) : V (n + 1) 30 = 6 * V n 2 + 6 * V n 5 + V n 11 + 3 * V n 12 + V n 30 + 3 * V n 31 := by
   have h : V (n + 1) 30 = 0 + 0 * V n 0 + 0 * V n 1 + 6 * V n 2 + 0 * V n 3 + 0 * V n 4 + 6 * V n 5 + 0 * V n 6 + 0 * V n 7 + 0 * V n 8 + 0 * V n 9 + 0 * V n 10 + 1 * V n 11 + 3 * V n 12 + 0 * V n 13 + 0 * V n 14 + 0 * V n 15 + 0 * V n 16 + 0 * V n 17 + 0 * V n 18 + 0 * V n 19 + 0 * V n 20 + 0 * V n 21 + 0 * V n 22 + 0 * V n 23 + 0 * V n 24 + 0 * V n 25 + 0 * V n 26 + 0 * V n 27 + 0 * V n 28 + 0 * V n 29 + 1 * V n 30 + 3 * V n 31 + 0 * V n 32 + 0 * V n 33 + 0 * V n 34 + 0 * V n 35 + 0 * V n 36 + 0 * V n 37 + 0 * V n 38 + 0 * V n 39 + 0 * V n 40 + 0 * V n 41 + 0 * V n 42 + 0 * V n 43 + 0 * V n 44 + 0 * V n 45 + 0 * V n 46 + 0 * V n 47 + 0 * V n 48 + 0 * V n 49 + 0 * V n 50 + 0 * V n 51 := rfl
   rw [h]
   ring
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 2000000 in
 theorem V_s31 (n : ℕ) : V (n + 1) 31 = 3 * V n 2 + 3 * V n 5 + V n 12 + V n 31 := by
   have h : V (n + 1) 31 = 0 + 0 * V n 0 + 0 * V n 1 + 3 * V n 2 + 0 * V n 3 + 0 * V n 4 + 3 * V n 5 + 0 * V n 6 + 0 * V n 7 + 0 * V n 8 + 0 * V n 9 + 0 * V n 10 + 0 * V n 11 + 1 * V n 12 + 0 * V n 13 + 0 * V n 14 + 0 * V n 15 + 0 * V n 16 + 0 * V n 17 + 0 * V n 18 + 0 * V n 19 + 0 * V n 20 + 0 * V n 21 + 0 * V n 22 + 0 * V n 23 + 0 * V n 24 + 0 * V n 25 + 0 * V n 26 + 0 * V n 27 + 0 * V n 28 + 0 * V n 29 + 0 * V n 30 + 1 * V n 31 + 0 * V n 32 + 0 * V n 33 + 0 * V n 34 + 0 * V n 35 + 0 * V n 36 + 0 * V n 37 + 0 * V n 38 + 0 * V n 39 + 0 * V n 40 + 0 * V n 41 + 0 * V n 42 + 0 * V n 43 + 0 * V n 44 + 0 * V n 45 + 0 * V n 46 + 0 * V n 47 + 0 * V n 48 + 0 * V n 49 + 0 * V n 50 + 0 * V n 51 := rfl
   rw [h]
   ring
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 2000000 in
 theorem V_s32 (n : ℕ) : V (n + 1) 32 = 3 * V n 2 + 5 * V n 5 + V n 12 + V n 13 + 2 * V n 24 + V n 31 + V n 32 := by
   have h : V (n + 1) 32 = 0 + 0 * V n 0 + 0 * V n 1 + 3 * V n 2 + 0 * V n 3 + 0 * V n 4 + 5 * V n 5 + 0 * V n 6 + 0 * V n 7 + 0 * V n 8 + 0 * V n 9 + 0 * V n 10 + 0 * V n 11 + 1 * V n 12 + 1 * V n 13 + 0 * V n 14 + 0 * V n 15 + 0 * V n 16 + 0 * V n 17 + 0 * V n 18 + 0 * V n 19 + 0 * V n 20 + 0 * V n 21 + 0 * V n 22 + 0 * V n 23 + 2 * V n 24 + 0 * V n 25 + 0 * V n 26 + 0 * V n 27 + 0 * V n 28 + 0 * V n 29 + 0 * V n 30 + 1 * V n 31 + 1 * V n 32 + 0 * V n 33 + 0 * V n 34 + 0 * V n 35 + 0 * V n 36 + 0 * V n 37 + 0 * V n 38 + 0 * V n 39 + 0 * V n 40 + 0 * V n 41 + 0 * V n 42 + 0 * V n 43 + 0 * V n 44 + 0 * V n 45 + 0 * V n 46 + 0 * V n 47 + 0 * V n 48 + 0 * V n 49 + 0 * V n 50 + 0 * V n 51 := rfl
   rw [h]
   ring
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 2000000 in
 theorem V_s33 (n : ℕ) : V (n + 1) 33 = 5 * V n 2 + 5 * V n 5 + V n 8 + 2 * V n 12 + V n 14 + V n 27 + 2 * V n 31 + V n 33 := by
   have h : V (n + 1) 33 = 0 + 0 * V n 0 + 0 * V n 1 + 5 * V n 2 + 0 * V n 3 + 0 * V n 4 + 5 * V n 5 + 0 * V n 6 + 0 * V n 7 + 1 * V n 8 + 0 * V n 9 + 0 * V n 10 + 0 * V n 11 + 2 * V n 12 + 0 * V n 13 + 1 * V n 14 + 0 * V n 15 + 0 * V n 16 + 0 * V n 17 + 0 * V n 18 + 0 * V n 19 + 0 * V n 20 + 0 * V n 21 + 0 * V n 22 + 0 * V n 23 + 0 * V n 24 + 0 * V n 25 + 0 * V n 26 + 1 * V n 27 + 0 * V n 28 + 0 * V n 29 + 0 * V n 30 + 2 * V n 31 + 0 * V n 32 + 1 * V n 33 + 0 * V n 34 + 0 * V n 35 + 0 * V n 36 + 0 * V n 37 + 0 * V n 38 + 0 * V n 39 + 0 * V n 40 + 0 * V n 41 + 0 * V n 42 + 0 * V n 43 + 0 * V n 44 + 0 * V n 45 + 0 * V n 46 + 0 * V n 47 + 0 * V n 48 + 0 * V n 49 + 0 * V n 50 + 0 * V n 51 := rfl
   rw [h]
   ring
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 2000000 in
 theorem V_s34 (n : ℕ) : V (n + 1) 34 = V n 0 + 6 * V n 1 + 21 * V n 2 + 4 * V n 3 + 10 * V n 4 + 14 * V n 5 + V n 21 + V n 34 + 4 * V n 35 + V n 48 := by
   have h : V (n + 1) 34 = 0 + 1 * V n 0 + 6 * V n 1 + 21 * V n 2 + 4 * V n 3 + 10 * V n 4 + 14 * V n 5 + 0 * V n 6 + 0 * V n 7 + 0 * V n 8 + 0 * V n 9 + 0 * V n 10 + 0 * V n 11 + 0 * V n 12 + 0 * V n 13 + 0 * V n 14 + 0 * V n 15 + 0 * V n 16 + 0 * V n 17 + 0 * V n 18 + 0 * V n 19 + 0 * V n 20 + 1 * V n 21 + 0 * V n 22 + 0 * V n 23 + 0 * V n 24 + 0 * V n 25 + 0 * V n 26 + 0 * V n 27 + 0 * V n 28 + 0 * V n 29 + 0 * V n 30 + 0 * V n 31 + 0 * V n 32 + 0 * V n 33 + 1 * V n 34 + 4 * V n 35 + 0 * V n 36 + 0 * V n 37 + 0 * V n 38 + 0 * V n 39 + 0 * V n 40 + 0 * V n 41 + 0 * V n 42 + 0 * V n 43 + 0 * V n 44 + 0 * V n 45 + 0 * V n 46 + 0 * V n 47 + 1 * V n 48 + 0 * V n 49 + 0 * V n 50 + 0 * V n 51 := rfl
   rw [h]
   ring
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 2000000 in
 theorem V_s35 (n : ℕ) : V (n + 1) 35 = V n 1 + 6 * V n 2 + V n 3 + 4 * V n 4 + 5 * V n 5 + V n 35 := by
   have h : V (n + 1) 35 = 0 + 0 * V n 0 + 1 * V n 1 + 6 * V n 2 + 1 * V n 3 + 4 * V n 4 + 5 * V n 5 + 0 * V n 6 + 0 * V n 7 + 0 * V n 8 + 0 * V n 9 + 0 * V n 10 + 0 * V n 11 + 0 * V n 12 + 0 * V n 13 + 0 * V n 14 + 0 * V n 15 + 0 * V n 16 + 0 * V n 17 + 0 * V n 18 + 0 * V n 19 + 0 * V n 20 + 0 * V n 21 + 0 * V n 22 + 0 * V n 23 + 0 * V n 24 + 0 * V n 25 + 0 * V n 26 + 0 * V n 27 + 0 * V n 28 + 0 * V n 29 + 0 * V n 30 + 0 * V n 31 + 0 * V n 32 + 0 * V n 33 + 0 * V n 34 + 1 * V n 35 + 0 * V n 36 + 0 * V n 37 + 0 * V n 38 + 0 * V n 39 + 0 * V n 40 + 0 * V n 41 + 0 * V n 42 + 0 * V n 43 + 0 * V n 44 + 0 * V n 45 + 0 * V n 46 + 0 * V n 47 + 0 * V n 48 + 0 * V n 49 + 0 * V n 50 + 0 * V n 51 := rfl
   rw [h]
   ring
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 2000000 in
 theorem V_s36 (n : ℕ) : V (n + 1) 36 = V n 1 + 6 * V n 2 + 2 * V n 3 + 4 * V n 4 + 10 * V n 5 + V n 22 + 3 * V n 23 + 4 * V n 24 + V n 35 + V n 36 := by
   have h : V (n + 1) 36 = 0 + 0 * V n 0 + 1 * V n 1 + 6 * V n 2 + 2 * V n 3 + 4 * V n 4 + 10 * V n 5 + 0 * V n 6 + 0 * V n 7 + 0 * V n 8 + 0 * V n 9 + 0 * V n 10 + 0 * V n 11 + 0 * V n 12 + 0 * V n 13 + 0 * V n 14 + 0 * V n 15 + 0 * V n 16 + 0 * V n 17 + 0 * V n 18 + 0 * V n 19 + 0 * V n 20 + 0 * V n 21 + 1 * V n 22 + 3 * V n 23 + 4 * V n 24 + 0 * V n 25 + 0 * V n 26 + 0 * V n 27 + 0 * V n 28 + 0 * V n 29 + 0 * V n 30 + 0 * V n 31 + 0 * V n 32 + 0 * V n 33 + 0 * V n 34 + 1 * V n 35 + 1 * V n 36 + 0 * V n 37 + 0 * V n 38 + 0 * V n 39 + 0 * V n 40 + 0 * V n 41 + 0 * V n 42 + 0 * V n 43 + 0 * V n 44 + 0 * V n 45 + 0 * V n 46 + 0 * V n 47 + 0 * V n 48 + 0 * V n 49 + 0 * V n 50 + 0 * V n 51 := rfl
   rw [h]
   ring
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 2000000 in
 theorem V_s37 (n : ℕ) : V (n + 1) 37 = V n 2 + 2 * V n 4 + 2 * V n 5 + 2 * V n 23 + V n 24 + V n 37 := by
   have h : V (n + 1) 37 = 0 + 0 * V n 0 + 0 * V n 1 + 1 * V n 2 + 0 * V n 3 + 2 * V n 4 + 2 * V n 5 + 0 * V n 6 + 0 * V n 7 + 0 * V n 8 + 0 * V n 9 + 0 * V n 10 + 0 * V n 11 + 0 * V n 12 + 0 * V n 13 + 0 * V n 14 + 0 * V n 15 + 0 * V n 16 + 0 * V n 17 + 0 * V n 18 + 0 * V n 19 + 0 * V n 20 + 0 * V n 21 + 0 * V n 22 + 2 * V n 23 + 1 * V n 24 + 0 * V n 25 + 0 * V n 26 + 0 * V n 27 + 0 * V n 28 + 0 * V n 29 + 0 * V n 30 + 0 * V n 31 + 0 * V n 32 + 0 * V n 33 + 0 * V n 34 + 0 * V n 35 + 0 * V n 36 + 1 * V n 37 + 0 * V n 38 + 0 * V n 39 + 0 * V n 40 + 0 * V n 41 + 0 * V n 42 + 0 * V n 43 + 0 * V n 44 + 0 * V n 45 + 0 * V n 46 + 0 * V n 47 + 0 * V n 48 + 0 * V n 49 + 0 * V n 50 + 0 * V n 51 := rfl
   rw [h]
   ring
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 2000000 in
 theorem V_s38 (n : ℕ) : V (n + 1) 38 = 2 * V n 1 + 11 * V n 2 + 2 * V n 3 + 7 * V n 4 + 9 * V n 5 + V n 6 + 4 * V n 8 + V n 25 + 3 * V n 27 + 2 * V n 35 + V n 38 + 2 * V n 40 := by
   have h : V (n + 1) 38 = 0 + 0 * V n 0 + 2 * V n 1 + 11 * V n 2 + 2 * V n 3 + 7 * V n 4 + 9 * V n 5 + 1 * V n 6 + 0 * V n 7 + 4 * V n 8 + 0 * V n 9 + 0 * V n 10 + 0 * V n 11 + 0 * V n 12 + 0 * V n 13 + 0 * V n 14 + 0 * V n 15 + 0 * V n 16 + 0 * V n 17 + 0 * V n 18 + 0 * V n 19 + 0 * V n 20 + 0 * V n 21 + 0 * V n 22 + 0 * V n 23 + 0 * V n 24 + 1 * V n 25 + 0 * V n 26 + 3 * V n 27 + 0 * V n 28 + 0 * V n 29 + 0 * V n 30 + 0 * V n 31 + 0 * V n 32 + 0 * V n 33 + 0 * V n 34 + 2 * V n 35 + 0 * V n 36 + 0 * V n 37 + 1 * V n 38 + 0 * V n 39 + 2 * V n 40 + 0 * V n 41 + 0 * V n 42 + 0 * V n 43 + 0 * V n 44 + 0 * V n 45 + 0 * V n 46 + 0 * V n 47 + 0 * V n 48 + 0 * V n 49 + 0 * V n 50 + 0 * V n 51 := rfl
   rw [h]
   ring
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 2000000 in
 theorem V_s39 (n : ℕ) : V (n + 1) 39 = 3 * V n 2 + 3 * V n 4 + 3 * V n 5 + V n 7 + 2 * V n 8 + V n 26 + 2 * V n 27 + V n 39 + 2 * V n 40 := by
   have h : V (n + 1) 39 = 0 + 0 * V n 0 + 0 * V n 1 + 3 * V n 2 + 0 * V n 3 + 3 * V n 4 + 3 * V n 5 + 0 * V n 6 + 1 * V n 7 + 2 * V n 8 + 0 * V n 9 + 0 * V n 10 + 0 * V n 11 + 0 * V n 12 + 0 * V n 13 + 0 * V n 14 + 0 * V n 15 + 0 * V n 16 + 0 * V n 17 + 0 * V n 18 + 0 * V n 19 + 0 * V n 20 + 0 * V n 21 + 0 * V n 22 + 0 * V n 23 + 0 * V n 24 + 0 * V n 25 + 1 * V n 26 + 2 * V n 27 + 0 * V n 28 + 0 * V n 29 + 0 * V n 30 + 0 * V n 31 + 0 * V n 32 + 0 * V n 33 + 0 * V n 34 + 0 * V n 35 + 0 * V n 36 + 0 * V n 37 + 0 * V n 38 + 1 * V n 39 + 2 * V n 40 + 0 * V n 41 + 0 * V n 42 + 0 * V n 43 + 0 * V n 44 + 0 * V n 45 + 0 * V n 46 + 0 * V n 47 + 0 * V n 48 + 0 * V n 49 + 0 * V n 50 + 0 * V n 51 := rfl
   rw [h]
   ring
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 2000000 in
 theorem V_s40 (n : ℕ) : V (n + 1) 40 = 2 * V n 2 + 2 * V n 4 + 2 * V n 5 + V n 8 + V n 27 + V n 40 := by
   have h : V (n + 1) 40 = 0 + 0 * V n 0 + 0 * V n 1 + 2 * V n 2 + 0 * V n 3 + 2 * V n 4 + 2 * V n 5 + 0 * V n 6 + 0 * V n 7 + 1 * V n 8 + 0 * V n 9 + 0 * V n 10 + 0 * V n 11 + 0 * V n 12 + 0 * V n 13 + 0 * V n 14 + 0 * V n 15 + 0 * V n 16 + 0 * V n 17 + 0 * V n 18 + 0 * V n 19 + 0 * V n 20 + 0 * V n 21 + 0 * V n 22 + 0 * V n 23 + 0 * V n 24 + 0 * V n 25 + 0 * V n 26 + 1 * V n 27 + 0 * V n 28 + 0 * V n 29 + 0 * V n 30 + 0 * V n 31 + 0 * V n 32 + 0 * V n 33 + 0 * V n 34 + 0 * V n 35 + 0 * V n 36 + 0 * V n 37 + 0 * V n 38 + 0 * V n 39 + 1 * V n 40 + 0 * V n 41 + 0 * V n 42 + 0 * V n 43 + 0 * V n 44 + 0 * V n 45 + 0 * V n 46 + 0 * V n 47 + 0 * V n 48 + 0 * V n 49 + 0 * V n 50 + 0 * V n 51 := rfl
   rw [h]
   ring
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 2000000 in
 theorem V_s41 (n : ℕ) : V (n + 1) 41 = 2 * V n 2 + 2 * V n 4 + 3 * V n 5 + V n 8 + V n 9 + V n 23 + V n 24 + V n 27 + V n 28 + V n 40 + V n 41 := by
   have h : V (n + 1) 41 = 0 + 0 * V n 0 + 0 * V n 1 + 2 * V n 2 + 0 * V n 3 + 2 * V n 4 + 3 * V n 5 + 0 * V n 6 + 0 * V n 7 + 1 * V n 8 + 1 * V n 9 + 0 * V n 10 + 0 * V n 11 + 0 * V n 12 + 0 * V n 13 + 0 * V n 14 + 0 * V n 15 + 0 * V n 16 + 0 * V n 17 + 0 * V n 18 + 0 * V n 19 + 0 * V n 20 + 0 * V n 21 + 0 * V n 22 + 1 * V n 23 + 1 * V n 24 + 0 * V n 25 + 0 * V n 26 + 1 * V n 27 + 1 * V n 28 + 0 * V n 29 + 0 * V n 30 + 0 * V n 31 + 0 * V n 32 + 0 * V n 33 + 0 * V n 34 + 0 * V n 35 + 0 * V n 36 + 0 * V n 37 + 0 * V n 38 + 0 * V n 39 + 1 * V n 40 + 1 * V n 41 + 0 * V n 42 + 0 * V n 43 + 0 * V n 44 + 0 * V n 45 + 0 * V n 46 + 0 * V n 47 + 0 * V n 48 + 0 * V n 49 + 0 * V n 50 + 0 * V n 51 := rfl
   rw [h]
   ring
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 2000000 in
 theorem V_s42 (n : ℕ) : V (n + 1) 42 = 3 * V n 1 + 15 * V n 2 + 3 * V n 3 + 9 * V n 4 + 12 * V n 5 + V n 10 + 3 * V n 12 + V n 29 + 2 * V n 31 + 3 * V n 35 + V n 42 + V n 44 := by
   have h : V (n + 1) 42 = 0 + 0 * V n 0 + 3 * V n 1 + 15 * V n 2 + 3 * V n 3 + 9 * V n 4 + 12 * V n 5 + 0 * V n 6 + 0 * V n 7 + 0 * V n 8 + 0 * V n 9 + 1 * V n 10 + 0 * V n 11 + 3 * V n 12 + 0 * V n 13 + 0 * V n 14 + 0 * V n 15 + 0 * V n 16 + 0 * V n 17 + 0 * V n 18 + 0 * V n 19 + 0 * V n 20 + 0 * V n 21 + 0 * V n 22 + 0 * V n 23 + 0 * V n 24 + 0 * V n 25 + 0 * V n 26 + 0 * V n 27 + 0 * V n 28 + 1 * V n 29 + 0 * V n 30 + 2 * V n 31 + 0 * V n 32 + 0 * V n 33 + 0 * V n 34 + 3 * V n 35 + 0 * V n 36 + 0 * V n 37 + 0 * V n 38 + 0 * V n 39 + 0 * V n 40 + 0 * V n 41 + 1 * V n 42 + 0 * V n 43 + 1 * V n 44 + 0 * V n 45 + 0 * V n 46 + 0 * V n 47 + 0 * V n 48 + 0 * V n 49 + 0 * V n 50 + 0 * V n 51 := rfl
   rw [h]
   ring
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 2000000 in
 theorem V_s43 (n : ℕ) : V (n + 1) 43 = 6 * V n 2 + 6 * V n 4 + 6 * V n 5 + V n 11 + 3 * V n 12 + V n 30 + 3 * V n 31 + V n 43 + 3 * V n 44 := by
   have h : V (n + 1) 43 = 0 + 0 * V n 0 + 0 * V n 1 + 6 * V n 2 + 0 * V n 3 + 6 * V n 4 + 6 * V n 5 + 0 * V n 6 + 0 * V n 7 + 0 * V n 8 + 0 * V n 9 + 0 * V n 10 + 1 * V n 11 + 3 * V n 12 + 0 * V n 13 + 0 * V n 14 + 0 * V n 15 + 0 * V n 16 + 0 * V n 17 + 0 * V n 18 + 0 * V n 19 + 0 * V n 20 + 0 * V n 21 + 0 * V n 22 + 0 * V n 23 + 0 * V n 24 + 0 * V n 25 + 0 * V n 26 + 0 * V n 27 + 0 * V n 28 + 0 * V n 29 + 1 * V n 30 + 3 * V n 31 + 0 * V n 32 + 0 * V n 33 + 0 * V n 34 + 0 * V n 35 + 0 * V n 36 + 0 * V n 37 + 0 * V n 38 + 0 * V n 39 + 0 * V n 40 + 0 * V n 41 + 0 * V n 42 + 1 * V n 43 + 3 * V n 44 + 0 * V n 45 + 0 * V n 46 + 0 * V n 47 + 0 * V n 48 + 0 * V n 49 + 0 * V n 50 + 0 * V n 51 := rfl
   rw [h]
   ring
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 2000000 in
 theorem V_s44 (n : ℕ) : V (n + 1) 44 = 3 * V n 2 + 3 * V n 4 + 3 * V n 5 + V n 12 + V n 31 + V n 44 := by
   have h : V (n + 1) 44 = 0 + 0 * V n 0 + 0 * V n 1 + 3 * V n 2 + 0 * V n 3 + 3 * V n 4 + 3 * V n 5 + 0 * V n 6 + 0 * V n 7 + 0 * V n 8 + 0 * V n 9 + 0 * V n 10 + 0 * V n 11 + 1 * V n 12 + 0 * V n 13 + 0 * V n 14 + 0 * V n 15 + 0 * V n 16 + 0 * V n 17 + 0 * V n 18 + 0 * V n 19 + 0 * V n 20 + 0 * V n 21 + 0 * V n 22 + 0 * V n 23 + 0 * V n 24 + 0 * V n 25 + 0 * V n 26 + 0 * V n 27 + 0 * V n 28 + 0 * V n 29 + 0 * V n 30 + 1 * V n 31 + 0 * V n 32 + 0 * V n 33 + 0 * V n 34 + 0 * V n 35 + 0 * V n 36 + 0 * V n 37 + 0 * V n 38 + 0 * V n 39 + 0 * V n 40 + 0 * V n 41 + 0 * V n 42 + 0 * V n 43 + 1 * V n 44 + 0 * V n 45 + 0 * V n 46 + 0 * V n 47 + 0 * V n 48 + 0 * V n 49 + 0 * V n 50 + 0 * V n 51 := rfl
   rw [h]
   ring
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 2000000 in
 theorem V_s45 (n : ℕ) : V (n + 1) 45 = 3 * V n 2 + 3 * V n 4 + 5 * V n 5 + V n 12 + V n 13 + 2 * V n 23 + 2 * V n 24 + V n 31 + V n 32 + V n 44 + V n 45 := by
   have h : V (n + 1) 45 = 0 + 0 * V n 0 + 0 * V n 1 + 3 * V n 2 + 0 * V n 3 + 3 * V n 4 + 5 * V n 5 + 0 * V n 6 + 0 * V n 7 + 0 * V n 8 + 0 * V n 9 + 0 * V n 10 + 0 * V n 11 + 1 * V n 12 + 1 * V n 13 + 0 * V n 14 + 0 * V n 15 + 0 * V n 16 + 0 * V n 17 + 0 * V n 18 + 0 * V n 19 + 0 * V n 20 + 0 * V n 21 + 0 * V n 22 + 2 * V n 23 + 2 * V n 24 + 0 * V n 25 + 0 * V n 26 + 0 * V n 27 + 0 * V n 28 + 0 * V n 29 + 0 * V n 30 + 1 * V n 31 + 1 * V n 32 + 0 * V n 33 + 0 * V n 34 + 0 * V n 35 + 0 * V n 36 + 0 * V n 37 + 0 * V n 38 + 0 * V n 39 + 0 * V n 40 + 0 * V n 41 + 0 * V n 42 + 0 * V n 43 + 1 * V n 44 + 1 * V n 45 + 0 * V n 46 + 0 * V n 47 + 0 * V n 48 + 0 * V n 49 + 0 * V n 50 + 0 * V n 51 := rfl
   rw [h]
   ring
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 2000000 in
 theorem V_s46 (n : ℕ) : V (n + 1) 46 = 5 * V n 2 + 5 * V n 4 + 5 * V n 5 + V n 8 + 2 * V n 12 + V n 14 + V n 27 + 2 * V n 31 + V n 33 + V n 40 + 2 * V n 44 + V n 46 := by
   have h : V (n + 1) 46 = 0 + 0 * V n 0 + 0 * V n 1 + 5 * V n 2 + 0 * V n 3 + 5 * V n 4 + 5 * V n 5 + 0 * V n 6 + 0 * V n 7 + 1 * V n 8 + 0 * V n 9 + 0 * V n 10 + 0 * V n 11 + 2 * V n 12 + 0 * V n 13 + 1 * V n 14 + 0 * V n 15 + 0 * V n 16 + 0 * V n 17 + 0 * V n 18 + 0 * V n 19 + 0 * V n 20 + 0 * V n 21 + 0 * V n 22 + 0 * V n 23 + 0 * V n 24 + 0 * V n 25 + 0 * V n 26 + 1 * V n 27 + 0 * V n 28 + 0 * V n 29 + 0 * V n 30 + 2 * V n 31 + 0 * V n 32 + 1 * V n 33 + 0 * V n 34 + 0 * V n 35 + 0 * V n 36 + 0 * V n 37 + 0 * V n 38 + 0 * V n 39 + 1 * V n 40 + 0 * V n 41 + 0 * V n 42 + 0 * V n 43 + 2 * V n 44 + 0 * V n 45 + 1 * V n 46 + 0 * V n 47 + 0 * V n 48 + 0 * V n 49 + 0 * V n 50 + 0 * V n 51 := rfl
   rw [h]
   ring
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 2000000 in
 theorem V_s47 (n : ℕ) : V (n + 1) 47 = 4 * V n 1 + 18 * V n 2 + 10 * V n 5 + V n 15 + 2 * V n 17 + V n 47 + 4 * V n 48 := by
   have h : V (n + 1) 47 = 0 + 0 * V n 0 + 4 * V n 1 + 18 * V n 2 + 0 * V n 3 + 0 * V n 4 + 10 * V n 5 + 0 * V n 6 + 0 * V n 7 + 0 * V n 8 + 0 * V n 9 + 0 * V n 10 + 0 * V n 11 + 0 * V n 12 + 0 * V n 13 + 0 * V n 14 + 1 * V n 15 + 0 * V n 16 + 2 * V n 17 + 0 * V n 18 + 0 * V n 19 + 0 * V n 20 + 0 * V n 21 + 0 * V n 22 + 0 * V n 23 + 0 * V n 24 + 0 * V n 25 + 0 * V n 26 + 0 * V n 27 + 0 * V n 28 + 0 * V n 29 + 0 * V n 30 + 0 * V n 31 + 0 * V n 32 + 0 * V n 33 + 0 * V n 34 + 0 * V n 35 + 0 * V n 36 + 0 * V n 37 + 0 * V n 38 + 0 * V n 39 + 0 * V n 40 + 0 * V n 41 + 0 * V n 42 + 0 * V n 43 + 0 * V n 44 + 0 * V n 45 + 0 * V n 46 + 1 * V n 47 + 4 * V n 48 + 0 * V n 49 + 0 * V n 50 + 0 * V n 51 := rfl
   rw [h]
   ring
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 2000000 in
 theorem V_s48 (n : ℕ) : V (n + 1) 48 = V n 1 + 6 * V n 2 + 4 * V n 5 + V n 48 := by
   have h : V (n + 1) 48 = 0 + 0 * V n 0 + 1 * V n 1 + 6 * V n 2 + 0 * V n 3 + 0 * V n 4 + 4 * V n 5 + 0 * V n 6 + 0 * V n 7 + 0 * V n 8 + 0 * V n 9 + 0 * V n 10 + 0 * V n 11 + 0 * V n 12 + 0 * V n 13 + 0 * V n 14 + 0 * V n 15 + 0 * V n 16 + 0 * V n 17 + 0 * V n 18 + 0 * V n 19 + 0 * V n 20 + 0 * V n 21 + 0 * V n 22 + 0 * V n 23 + 0 * V n 24 + 0 * V n 25 + 0 * V n 26 + 0 * V n 27 + 0 * V n 28 + 0 * V n 29 + 0 * V n 30 + 0 * V n 31 + 0 * V n 32 + 0 * V n 33 + 0 * V n 34 + 0 * V n 35 + 0 * V n 36 + 0 * V n 37 + 0 * V n 38 + 0 * V n 39 + 0 * V n 40 + 0 * V n 41 + 0 * V n 42 + 0 * V n 43 + 0 * V n 44 + 0 * V n 45 + 0 * V n 46 + 0 * V n 47 + 1 * V n 48 + 0 * V n 49 + 0 * V n 50 + 0 * V n 51 := rfl
   rw [h]
   ring
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 2000000 in
 theorem V_s49 (n : ℕ) : V (n + 1) 49 = V n 1 + 6 * V n 2 + V n 3 + 9 * V n 5 + 3 * V n 24 + V n 48 + V n 49 := by
   have h : V (n + 1) 49 = 0 + 0 * V n 0 + 1 * V n 1 + 6 * V n 2 + 1 * V n 3 + 0 * V n 4 + 9 * V n 5 + 0 * V n 6 + 0 * V n 7 + 0 * V n 8 + 0 * V n 9 + 0 * V n 10 + 0 * V n 11 + 0 * V n 12 + 0 * V n 13 + 0 * V n 14 + 0 * V n 15 + 0 * V n 16 + 0 * V n 17 + 0 * V n 18 + 0 * V n 19 + 0 * V n 20 + 0 * V n 21 + 0 * V n 22 + 0 * V n 23 + 3 * V n 24 + 0 * V n 25 + 0 * V n 26 + 0 * V n 27 + 0 * V n 28 + 0 * V n 29 + 0 * V n 30 + 0 * V n 31 + 0 * V n 32 + 0 * V n 33 + 0 * V n 34 + 0 * V n 35 + 0 * V n 36 + 0 * V n 37 + 0 * V n 38 + 0 * V n 39 + 0 * V n 40 + 0 * V n 41 + 0 * V n 42 + 0 * V n 43 + 0 * V n 44 + 0 * V n 45 + 0 * V n 46 + 0 * V n 47 + 1 * V n 48 + 1 * V n 49 + 0 * V n 50 + 0 * V n 51 := rfl
   rw [h]
   ring
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 2000000 in
 theorem V_s50 (n : ℕ) : V (n + 1) 50 = 2 * V n 1 + 11 * V n 2 + 7 * V n 5 + V n 6 + 4 * V n 8 + 2 * V n 27 + 2 * V n 48 + V n 50 := by
   have h : V (n + 1) 50 = 0 + 0 * V n 0 + 2 * V n 1 + 11 * V n 2 + 0 * V n 3 + 0 * V n 4 + 7 * V n 5 + 1 * V n 6 + 0 * V n 7 + 4 * V n 8 + 0 * V n 9 + 0 * V n 10 + 0 * V n 11 + 0 * V n 12 + 0 * V n 13 + 0 * V n 14 + 0 * V n 15 + 0 * V n 16 + 0 * V n 17 + 0 * V n 18 + 0 * V n 19 + 0 * V n 20 + 0 * V n 21 + 0 * V n 22 + 0 * V n 23 + 0 * V n 24 + 0 * V n 25 + 0 * V n 26 + 2 * V n 27 + 0 * V n 28 + 0 * V n 29 + 0 * V n 30 + 0 * V n 31 + 0 * V n 32 + 0 * V n 33 + 0 * V n 34 + 0 * V n 35 + 0 * V n 36 + 0 * V n 37 + 0 * V n 38 + 0 * V n 39 + 0 * V n 40 + 0 * V n 41 + 0 * V n 42 + 0 * V n 43 + 0 * V n 44 + 0 * V n 45 + 0 * V n 46 + 0 * V n 47 + 2 * V n 48 + 0 * V n 49 + 1 * V n 50 + 0 * V n 51 := rfl
   rw [h]
   ring
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 2000000 in
 theorem V_s51 (n : ℕ) : V (n + 1) 51 = 3 * V n 1 + 15 * V n 2 + 9 * V n 5 + V n 10 + 3 * V n 12 + V n 31 + 3 * V n 48 + V n 51 := by
   have h : V (n + 1) 51 = 0 + 0 * V n 0 + 3 * V n 1 + 15 * V n 2 + 0 * V n 3 + 0 * V n 4 + 9 * V n 5 + 0 * V n 6 + 0 * V n 7 + 0 * V n 8 + 0 * V n 9 + 1 * V n 10 + 0 * V n 11 + 3 * V n 12 + 0 * V n 13 + 0 * V n 14 + 0 * V n 15 + 0 * V n 16 + 0 * V n 17 + 0 * V n 18 + 0 * V n 19 + 0 * V n 20 + 0 * V n 21 + 0 * V n 22 + 0 * V n 23 + 0 * V n 24 + 0 * V n 25 + 0 * V n 26 + 0 * V n 27 + 0 * V n 28 + 0 * V n 29 + 0 * V n 30 + 1 * V n 31 + 0 * V n 32 + 0 * V n 33 + 0 * V n 34 + 0 * V n 35 + 0 * V n 36 + 0 * V n 37 + 0 * V n 38 + 0 * V n 39 + 0 * V n 40 + 0 * V n 41 + 0 * V n 42 + 0 * V n 43 + 0 * V n 44 + 0 * V n 45 + 0 * V n 46 + 0 * V n 47 + 3 * V n 48 + 0 * V n 49 + 0 * V n 50 + 1 * V n 51 := rfl
   rw [h]
@@ -832,8 +726,6 @@ theorem sum_range_sumTo (f : ℕ → ℕ) (k : ℕ) : (∑ c ∈ Finset.range k,
   | zero => simp [sumTo]
   | succ k ih => simp [sumTo, Finset.sum_range_succ, ih]
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 2000000 in
 theorem step (n : ℕ) : ∀ i < 52, (∑ c ∈ Finset.range 52, Mt i c * V n c) = V (n + 1) i := by
   intro i hi
   rw [sum_range_sumTo]
@@ -851,13 +743,9 @@ theorem F_eq (n : ℕ) : ∀ s : R, F n s = V n (cls s) := by
     intro c hc
     rw [cnt s c (Finset.mem_range.mp hc)]
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 2000000 in
 /-- U n: the number of arrays with n + 1 lines. -/
 noncomputable def U (n : ℕ) : ℕ := 0 + 1 * V n 0 + 24 * V n 1 + 162 * V n 2 + 20 * V n 3 + 81 * V n 4 + 108 * V n 5 + 6 * V n 6 + 18 * V n 7 + 36 * V n 8 + 18 * V n 9 + 3 * V n 10 + 6 * V n 11 + 24 * V n 12 + 12 * V n 13 + 6 * V n 14 + 2 * V n 15 + 3 * V n 16 + 24 * V n 17 + 12 * V n 18 + 6 * V n 19 + 3 * V n 20 + 1 * V n 21 + 4 * V n 22 + 27 * V n 23 + 18 * V n 24 + 2 * V n 25 + 6 * V n 26 + 12 * V n 27 + 6 * V n 28 + 1 * V n 29 + 2 * V n 30 + 8 * V n 31 + 4 * V n 32 + 2 * V n 33 + 1 * V n 34 + 8 * V n 35 + 4 * V n 36 + 9 * V n 37 + 2 * V n 38 + 3 * V n 39 + 6 * V n 40 + 3 * V n 41 + 1 * V n 42 + 1 * V n 43 + 4 * V n 44 + 2 * V n 45 + 1 * V n 46 + 1 * V n 47 + 8 * V n 48 + 4 * V n 49 + 2 * V n 50 + 1 * V n 51
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 2000000 in
 theorem usum (n : ℕ) : (∑ c ∈ Finset.range 52, ([1, 24, 162, 20, 81, 108, 6, 18, 36, 18, 3, 6, 24, 12, 6, 2, 3, 24, 12, 6, 3, 1, 4, 27, 18, 2, 6, 12, 6, 1, 2, 8, 4, 2, 1, 8, 4, 9, 2, 3, 6, 3, 1, 1, 4, 2, 1, 1, 8, 4, 2, 1] : List ℕ).getD c 0 * V n c) = U n := by
   rw [sum_range_sumTo]
   rfl
@@ -897,49 +785,35 @@ theorem a_eq (n : ℕ) : a n = U n := by
   intro c hc
   rw [tcnt c (Finset.mem_range.mp hc)]
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 2000000 in
 theorem up0 (n : ℕ) : U n = V n 0 + 24 * V n 1 + 162 * V n 2 + 20 * V n 3 + 81 * V n 4 + 108 * V n 5 + 6 * V n 6 + 18 * V n 7 + 36 * V n 8 + 18 * V n 9 + 3 * V n 10 + 6 * V n 11 + 24 * V n 12 + 12 * V n 13 + 6 * V n 14 + 2 * V n 15 + 3 * V n 16 + 24 * V n 17 + 12 * V n 18 + 6 * V n 19 + 3 * V n 20 + V n 21 + 4 * V n 22 + 27 * V n 23 + 18 * V n 24 + 2 * V n 25 + 6 * V n 26 + 12 * V n 27 + 6 * V n 28 + V n 29 + 2 * V n 30 + 8 * V n 31 + 4 * V n 32 + 2 * V n 33 + V n 34 + 8 * V n 35 + 4 * V n 36 + 9 * V n 37 + 2 * V n 38 + 3 * V n 39 + 6 * V n 40 + 3 * V n 41 + V n 42 + V n 43 + 4 * V n 44 + 2 * V n 45 + V n 46 + V n 47 + 8 * V n 48 + 4 * V n 49 + 2 * V n 50 + V n 51 := by
   unfold U
   ring
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 2000000 in
 theorem up1 (n : ℕ) : U (n + 1) = 3 * V n 0 + 144 * V n 1 + 1923 * V n 2 + 70 * V n 3 + 263 * V n 4 + 973 * V n 5 + 12 * V n 6 + 27 * V n 7 + 204 * V n 8 + 27 * V n 9 + 6 * V n 10 + 9 * V n 11 + 120 * V n 12 + 18 * V n 13 + 9 * V n 14 + 3 * V n 15 + 3 * V n 16 + 75 * V n 17 + 12 * V n 18 + 6 * V n 19 + 3 * V n 20 + 2 * V n 21 + 8 * V n 22 + 64 * V n 23 + 119 * V n 24 + 4 * V n 25 + 9 * V n 26 + 64 * V n 27 + 9 * V n 28 + 2 * V n 29 + 3 * V n 30 + 38 * V n 31 + 6 * V n 32 + 3 * V n 33 + V n 34 + 23 * V n 35 + 4 * V n 36 + 9 * V n 37 + 2 * V n 38 + 3 * V n 39 + 20 * V n 40 + 3 * V n 41 + V n 42 + V n 43 + 12 * V n 44 + 2 * V n 45 + V n 46 + V n 47 + 25 * V n 48 + 4 * V n 49 + 2 * V n 50 + V n 51 := by
   rw [up0 (n + 1)]
   simp only [V_s0, V_s1, V_s2, V_s3, V_s4, V_s5, V_s6, V_s7, V_s8, V_s9, V_s10, V_s11, V_s12, V_s13, V_s14, V_s15, V_s16, V_s17, V_s18, V_s19, V_s20, V_s21, V_s22, V_s23, V_s24, V_s25, V_s26, V_s27, V_s28, V_s29, V_s30, V_s31, V_s32, V_s33, V_s34, V_s35, V_s36, V_s37, V_s38, V_s39, V_s40, V_s41, V_s42, V_s43, V_s44, V_s45, V_s46, V_s47, V_s48, V_s49, V_s50, V_s51]
   ring
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 2000000 in
 theorem up2 (n : ℕ) : U (n + 2) = 6 * V n 0 + 400 * V n 1 + 7536 * V n 2 + 154 * V n 3 + 594 * V n 4 + 3079 * V n 5 + 20 * V n 6 + 39 * V n 7 + 510 * V n 8 + 39 * V n 9 + 10 * V n 10 + 13 * V n 11 + 294 * V n 12 + 26 * V n 13 + 13 * V n 14 + 4 * V n 15 + 3 * V n 16 + 128 * V n 17 + 12 * V n 18 + 6 * V n 19 + 3 * V n 20 + 3 * V n 21 + 12 * V n 22 + 101 * V n 23 + 280 * V n 24 + 6 * V n 25 + 12 * V n 26 + 146 * V n 27 + 12 * V n 28 + 3 * V n 29 + 4 * V n 30 + 85 * V n 31 + 8 * V n 32 + 4 * V n 33 + V n 34 + 38 * V n 35 + 4 * V n 36 + 9 * V n 37 + 2 * V n 38 + 3 * V n 39 + 34 * V n 40 + 3 * V n 41 + V n 42 + V n 43 + 20 * V n 44 + 2 * V n 45 + V n 46 + V n 47 + 43 * V n 48 + 4 * V n 49 + 2 * V n 50 + V n 51 := by
   rw [show n + 2 = (n + 1) + 1 from rfl, up1 (n + 1)]
   simp only [V_s0, V_s1, V_s2, V_s3, V_s4, V_s5, V_s6, V_s7, V_s8, V_s9, V_s10, V_s11, V_s12, V_s13, V_s14, V_s15, V_s16, V_s17, V_s18, V_s19, V_s20, V_s21, V_s22, V_s23, V_s24, V_s25, V_s26, V_s27, V_s28, V_s29, V_s30, V_s31, V_s32, V_s33, V_s34, V_s35, V_s36, V_s37, V_s38, V_s39, V_s40, V_s41, V_s42, V_s43, V_s44, V_s45, V_s46, V_s47, V_s48, V_s49, V_s50, V_s51]
   ring
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 2000000 in
 theorem up3 (n : ℕ) : U (n + 3) = 10 * V n 0 + 840 * V n 1 + 20196 * V n 2 + 272 * V n 3 + 1074 * V n 4 + 6987 * V n 5 + 30 * V n 6 + 54 * V n 7 + 1002 * V n 8 + 54 * V n 9 + 15 * V n 10 + 18 * V n 11 + 573 * V n 12 + 36 * V n 13 + 18 * V n 14 + 5 * V n 15 + 3 * V n 16 + 183 * V n 17 + 12 * V n 18 + 6 * V n 19 + 3 * V n 20 + 4 * V n 21 + 16 * V n 22 + 138 * V n 23 + 501 * V n 24 + 8 * V n 25 + 15 * V n 26 + 258 * V n 27 + 15 * V n 28 + 4 * V n 29 + 5 * V n 30 + 149 * V n 31 + 10 * V n 32 + 5 * V n 33 + V n 34 + 53 * V n 35 + 4 * V n 36 + 9 * V n 37 + 2 * V n 38 + 3 * V n 39 + 48 * V n 40 + 3 * V n 41 + V n 42 + V n 43 + 28 * V n 44 + 2 * V n 45 + V n 46 + V n 47 + 62 * V n 48 + 4 * V n 49 + 2 * V n 50 + V n 51 := by
   rw [show n + 3 = (n + 1) + 2 from rfl, up2 (n + 1)]
   simp only [V_s0, V_s1, V_s2, V_s3, V_s4, V_s5, V_s6, V_s7, V_s8, V_s9, V_s10, V_s11, V_s12, V_s13, V_s14, V_s15, V_s16, V_s17, V_s18, V_s19, V_s20, V_s21, V_s22, V_s23, V_s24, V_s25, V_s26, V_s27, V_s28, V_s29, V_s30, V_s31, V_s32, V_s33, V_s34, V_s35, V_s36, V_s37, V_s38, V_s39, V_s40, V_s41, V_s42, V_s43, V_s44, V_s45, V_s46, V_s47, V_s48, V_s49, V_s50, V_s51]
   ring
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 2000000 in
 theorem up4 (n : ℕ) : U (n + 4) = 15 * V n 0 + 1512 * V n 1 + 44124 * V n 2 + 424 * V n 3 + 1703 * V n 4 + 13258 * V n 5 + 42 * V n 6 + 72 * V n 7 + 1728 * V n 8 + 72 * V n 9 + 21 * V n 10 + 24 * V n 11 + 984 * V n 12 + 48 * V n 13 + 24 * V n 14 + 6 * V n 15 + 3 * V n 16 + 240 * V n 17 + 12 * V n 18 + 6 * V n 19 + 3 * V n 20 + 5 * V n 21 + 20 * V n 22 + 175 * V n 23 + 782 * V n 24 + 10 * V n 25 + 18 * V n 26 + 400 * V n 27 + 18 * V n 28 + 5 * V n 29 + 6 * V n 30 + 230 * V n 31 + 12 * V n 32 + 6 * V n 33 + V n 34 + 68 * V n 35 + 4 * V n 36 + 9 * V n 37 + 2 * V n 38 + 3 * V n 39 + 62 * V n 40 + 3 * V n 41 + V n 42 + V n 43 + 36 * V n 44 + 2 * V n 45 + V n 46 + V n 47 + 82 * V n 48 + 4 * V n 49 + 2 * V n 50 + V n 51 := by
   rw [show n + 4 = (n + 1) + 3 from rfl, up3 (n + 1)]
   simp only [V_s0, V_s1, V_s2, V_s3, V_s4, V_s5, V_s6, V_s7, V_s8, V_s9, V_s10, V_s11, V_s12, V_s13, V_s14, V_s15, V_s16, V_s17, V_s18, V_s19, V_s20, V_s21, V_s22, V_s23, V_s24, V_s25, V_s26, V_s27, V_s28, V_s29, V_s30, V_s31, V_s32, V_s33, V_s34, V_s35, V_s36, V_s37, V_s38, V_s39, V_s40, V_s41, V_s42, V_s43, V_s44, V_s45, V_s46, V_s47, V_s48, V_s49, V_s50, V_s51]
   ring
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 2000000 in
 theorem up5 (n : ℕ) : U (n + 5) = 21 * V n 0 + 2464 * V n 1 + 84567 * V n 2 + 610 * V n 3 + 2481 * V n 4 + 22453 * V n 5 + 56 * V n 6 + 93 * V n 7 + 2736 * V n 8 + 93 * V n 9 + 28 * V n 10 + 31 * V n 11 + 1554 * V n 12 + 62 * V n 13 + 31 * V n 14 + 7 * V n 15 + 3 * V n 16 + 299 * V n 17 + 12 * V n 18 + 6 * V n 19 + 3 * V n 20 + 6 * V n 21 + 24 * V n 22 + 212 * V n 23 + 1123 * V n 24 + 12 * V n 25 + 21 * V n 26 + 572 * V n 27 + 21 * V n 28 + 6 * V n 29 + 7 * V n 30 + 328 * V n 31 + 14 * V n 32 + 7 * V n 33 + V n 34 + 83 * V n 35 + 4 * V n 36 + 9 * V n 37 + 2 * V n 38 + 3 * V n 39 + 76 * V n 40 + 3 * V n 41 + V n 42 + V n 43 + 44 * V n 44 + 2 * V n 45 + V n 46 + V n 47 + 103 * V n 48 + 4 * V n 49 + 2 * V n 50 + V n 51 := by
   rw [show n + 5 = (n + 1) + 4 from rfl, up4 (n + 1)]
   simp only [V_s0, V_s1, V_s2, V_s3, V_s4, V_s5, V_s6, V_s7, V_s8, V_s9, V_s10, V_s11, V_s12, V_s13, V_s14, V_s15, V_s16, V_s17, V_s18, V_s19, V_s20, V_s21, V_s22, V_s23, V_s24, V_s25, V_s26, V_s27, V_s28, V_s29, V_s30, V_s31, V_s32, V_s33, V_s34, V_s35, V_s36, V_s37, V_s38, V_s39, V_s40, V_s41, V_s42, V_s43, V_s44, V_s45, V_s46, V_s47, V_s48, V_s49, V_s50, V_s51]
   ring
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 2000000 in
 theorem up6 (n : ℕ) : U (n + 6) = 28 * V n 0 + 3744 * V n 1 + 147798 * V n 2 + 830 * V n 3 + 3408 * V n 4 + 35133 * V n 5 + 72 * V n 6 + 117 * V n 7 + 4074 * V n 8 + 117 * V n 9 + 36 * V n 10 + 39 * V n 11 + 2310 * V n 12 + 78 * V n 13 + 39 * V n 14 + 8 * V n 15 + 3 * V n 16 + 360 * V n 17 + 12 * V n 18 + 6 * V n 19 + 3 * V n 20 + 7 * V n 21 + 28 * V n 22 + 249 * V n 23 + 1524 * V n 24 + 14 * V n 25 + 24 * V n 26 + 774 * V n 27 + 24 * V n 28 + 7 * V n 29 + 8 * V n 30 + 443 * V n 31 + 16 * V n 32 + 8 * V n 33 + V n 34 + 98 * V n 35 + 4 * V n 36 + 9 * V n 37 + 2 * V n 38 + 3 * V n 39 + 90 * V n 40 + 3 * V n 41 + V n 42 + V n 43 + 52 * V n 44 + 2 * V n 45 + V n 46 + V n 47 + 125 * V n 48 + 4 * V n 49 + 2 * V n 50 + V n 51 := by
   rw [show n + 6 = (n + 1) + 5 from rfl, up5 (n + 1)]
   simp only [V_s0, V_s1, V_s2, V_s3, V_s4, V_s5, V_s6, V_s7, V_s8, V_s9, V_s10, V_s11, V_s12, V_s13, V_s14, V_s15, V_s16, V_s17, V_s18, V_s19, V_s20, V_s21, V_s22, V_s23, V_s24, V_s25, V_s26, V_s27, V_s28, V_s29, V_s30, V_s31, V_s32, V_s33, V_s34, V_s35, V_s36, V_s37, V_s38, V_s39, V_s40, V_s41, V_s42, V_s43, V_s44, V_s45, V_s46, V_s47, V_s48, V_s49, V_s50, V_s51]
@@ -960,8 +834,6 @@ theorem a_v4 : a 4 = 66291 := by
 theorem a_v5 : a 5 = 120304 := by
   rw [a_eq]; decide +kernel
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 2000000 in
 theorem a_rec : ∀ m : ℕ, 6 ≤ m → (a m : ℤ) = 5 * (a (m - 1) : ℤ) - 10 * (a (m - 2) : ℤ) + 10 * (a (m - 3) : ℤ) - 5 * (a (m - 4) : ℤ) + (a (m - 5) : ℤ) := by
   intro m hm
   obtain ⟨k, rfl⟩ : ∃ k, m = k + 6 := ⟨m - 6, by omega⟩

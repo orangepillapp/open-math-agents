@@ -18,8 +18,7 @@ lemma corner_zero
     {e : R} (he : IsIdempotentElem e) (x : R) : e * x * (1 - e) = 0 := by
   have he' : e * e = e := he
   set y := e * x * (1 - e) with hy
-  have hey : e * y = y := by
-    rw [hy, show e * (e * x * (1 - e)) = (e * e) * x * (1 - e) by noncomm_ring, he']
+  have hey : e * y = y := by grind
   have hye : y * e = 0 := by
     rw [hy, show e * x * (1 - e) * e = e * x * (e - e * e) by noncomm_ring, he', sub_self,
       mul_zero]
@@ -78,18 +77,10 @@ lemma inf_eq {inf : R → R → R}
     _ = p * q * inf p q := (hc _ hpq _).symm
     _ = p * q := h1
 
-theorem solve :
-    ∀ (R : Type) [Ring R] (inf sup : R → R → R),
-      (∀ p q : R, IsIdempotentElem p → IsIdempotentElem q →
-        IsIdempotentElem (inf p q) ∧ IdemLE (inf p q) p ∧ IdemLE (inf p q) q ∧
-          ∀ r : R, IsIdempotentElem r → IdemLE r p → IdemLE r q → IdemLE r (inf p q)) →
-      (∀ p q : R, IsIdempotentElem p → IsIdempotentElem q →
-        IsIdempotentElem (sup p q) ∧ IdemLE p (sup p q) ∧ IdemLE q (sup p q) ∧
-          ∀ r : R, IsIdempotentElem r → IdemLE p r → IdemLE q r → IdemLE (sup p q) r) →
-      (∀ p q : R, IsIdempotentElem p → IsIdempotentElem q → (p * q = 0 ↔ q * p = 0)) →
-      ∀ p q e f : R, IsIdempotentElem p → IsIdempotentElem q → IsIdempotentElem e →
-        IsIdempotentElem f → p * e = 0 → p * f = 0 → q * e = 0 → q * f = 0 →
-        IdemLE (inf (p + e) (q + f)) (inf p q + inf e f) := by
+end OMA.P266659
+
+open OMA.P266659 OMA.S_mo_266659 in
+theorem OMA.solution : type_of% @OMA.S_mo_266659.main := by
   intro R _ inf sup hinf _ hsym p q e f hp hq he hf hpe hpf hqe hqf
   have hc : ∀ e : R, IsIdempotentElem e → ∀ x : R, e * x = x * e :=
     fun e he x => central hsym he x
@@ -110,16 +101,10 @@ theorem solve :
   have hx : (p + e) * (q + f) = p * q + e * f := by
     rw [add_mul, mul_add, mul_add, hpf, heq]; abel
   rw [hx]
-  have hpqef : p * q * (e * f) = 0 := by
-    rw [mul_assoc, ← mul_assoc q e f, hqe, zero_mul, mul_zero]
-  have hefpq : e * f * (p * q) = 0 := by
-    rw [mul_assoc, ← mul_assoc f p q, ← hc p hp f, hpf, zero_mul, mul_zero]
+  have hpqef : p * q * (e * f) = 0 := by grind
+  have hefpq : e * f * (p * q) = 0 := by grind
   have hpq : p * q * (p * q) = p * q := idem_mul hp' hq' (hc q hq p)
   have hef : e * f * (e * f) = e * f := idem_mul he' hf' (hc f hf e)
   have hid : (p * q + e * f) * (p * q + e * f) = p * q + e * f := by
     rw [add_mul, mul_add, mul_add, hpq, hpqef, hefpq, hef]; abel
   exact ⟨hid, hid⟩
-
-end OMA.P266659
-
-theorem OMA.solution : type_of% @OMA.S_mo_266659.main := OMA.P266659.solve

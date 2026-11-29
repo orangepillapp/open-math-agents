@@ -28,10 +28,6 @@ namespace OMA.A084013Port
 
 section A084013src
 
-
-
-
-
 theorem ofDigits_replicate_nine (t : ℕ) :
     Nat.ofDigits 10 (List.replicate t 9) = 10 ^ t - 1 := by
   induction t with
@@ -54,7 +50,6 @@ theorem digits_ten_pow_sub_one (t : ℕ) (_ht : 0 < t) :
       exact List.eq_of_mem_replicate this
     rw [h9]; norm_num
 
-
 theorem dropWhile_self_of_head?_nine {l : List ℕ}
     (h : l.head? = some 9) : l.dropWhile (· = 0) = l := by
   cases l with
@@ -63,14 +58,12 @@ theorem dropWhile_self_of_head?_nine {l : List ℕ}
     simp only [List.head?_cons, Option.some.injEq] at h; subst h
     rw [List.dropWhile_cons_of_neg (by norm_num)]
 
-
 theorem dropWhile_zero_prefix (z : ℕ) {l : List ℕ}
     (h : l.head? = some 9) :
     (List.replicate z 0 ++ l).dropWhile (· = 0) = l := by
   rw [List.dropWhile_append_of_pos
       (fun a ha => by simp [List.mem_replicate.mp ha])]
   exact dropWhile_self_of_head?_nine h
-
 
 theorem pal_digits_large (m L t : ℕ) (hdvd : m ∣ 10 ^ t - 1) (ht : 0 < t)
     (hL : 2 * t ≤ L) :
@@ -92,7 +85,6 @@ theorem pal_digits_large (m L t : ℕ) (hdvd : m ∣ 10 ^ t - 1) (ht : 0 < t)
   rw [hdX, List.length_replicate] at h
   rw [hP, ← h]
 
-
 theorem dropWhile_self_of_head_ne_zero {l : List ℕ} {x : ℕ}
     (h : l.head? = some x) (hx : x ≠ 0) :
     l.dropWhile (· = 0) = l := by
@@ -102,15 +94,6 @@ theorem dropWhile_self_of_head_ne_zero {l : List ℕ} {x : ℕ}
     simp only [List.head?_cons, Option.some.injEq] at h; subst h
     rw [List.dropWhile_cons_of_neg (by simp [hx])]
 
-
-theorem dropWhile_zero_prefix' (z : ℕ) {l : List ℕ} {x : ℕ}
-    (h : l.head? = some x) (hx : x ≠ 0) :
-    (List.replicate z 0 ++ l).dropWhile (· = 0) = l := by
-  rw [List.dropWhile_append_of_pos
-      (fun a ha => by simp [List.mem_replicate.mp ha])]
-  exact dropWhile_self_of_head_ne_zero h hx
-
-
 theorem pal_head?_ne_zero {l : List ℕ} (hp : List.Palindrome l)
     (hgl : l.getLast? ≠ some 0) : l.head? ≠ some 0 := by
   rw [List.Palindrome.iff_reverse_eq] at hp
@@ -119,14 +102,12 @@ theorem pal_head?_ne_zero {l : List ℕ} (hp : List.Palindrome l)
     exact List.head?_reverse
   rw [h]; exact hgl
 
-
 theorem digits_getLast?_ne_zero (P : ℕ) (hP : 0 < P) :
     (Nat.digits 10 P).getLast? ≠ some 0 := by
   have hne : Nat.digits 10 P ≠ [] := Nat.digits_ne_nil_iff_ne_zero.mpr hP.ne'
   have hg := Nat.getLast_digit_ne_zero 10 hP.ne'
   rw [List.getLast?_eq_some_getLast hne]
   simp [hg]
-
 
 theorem strict_to_relaxed (N : ℕ) (hN : 0 < N)
     (hpal : List.Palindrome (Nat.digits 10 N)) :
@@ -146,7 +127,6 @@ theorem strict_to_relaxed (N : ℕ) (hN : 0 < N)
     rwa [hd]
 
 open scoped Pointwise
-
 
 theorem mem_finset_sum {ι α : Type*} [DecidableEq ι] [DecidableEq α]
     [AddCommMonoid α] {s : Finset ι} {f : ι → Finset α} {x : α} :
@@ -188,7 +168,6 @@ theorem mem_finset_sum {ι α : Type*} [DecidableEq ι] [DecidableEq α]
       apply Finset.add_mem_add (hg a (Finset.mem_insert_self a s))
       exact ih.mpr ⟨g, fun i hi => hg i (Finset.mem_insert_of_mem hi), rfl⟩
 
-
 theorem exists_nsmul_eq_of_isUnit {m : ℕ} [NeZero m] {w : ZMod m}
     (hw : IsUnit w) (c : ZMod m) : ∃ k : ℕ, k • w = c := by
   obtain ⟨u, hu⟩ := hw
@@ -200,7 +179,6 @@ theorem exists_nsmul_eq_of_isUnit {m : ℕ} [NeZero m] {w : ZMod m}
       c * (u⁻¹ : (ZMod m)ˣ) := by
     rw [ZMod.natCast_val]; exact ZMod.cast_id _ _
   rw [hcast, mul_assoc, hvw, mul_one]
-
 
 theorem eq_univ_of_add_unit_closed {m : ℕ} [NeZero m] {w : ZMod m}
     (hw : IsUnit w) {B : Finset (ZMod m)} (hB : B.Nonempty)
@@ -219,7 +197,6 @@ theorem eq_univ_of_add_unit_closed {m : ℕ} [NeZero m] {w : ZMod m}
       rw [h]; exact hcl _ ihj
   have : c = b₀ + k • w := by rw [hk]; abel
   rw [this]; exact hstep k
-
 
 theorem card_add_pair_unit {m : ℕ} [NeZero m] {w : ZMod m}
     (hw : IsUnit w) {B : Finset (ZMod m)} (hB : B.Nonempty) :
@@ -264,7 +241,6 @@ theorem card_add_pair_unit {m : ℕ} [NeZero m] {w : ZMod m}
     · 
       exact le_trans (min_le_right _ _) hcard
 
-
 theorem add_singleton_zero {m : ℕ} {B : Finset (ZMod m)} :
     B + ({0} : Finset (ZMod m)) = B := by
   ext x
@@ -275,7 +251,6 @@ theorem add_singleton_zero {m : ℕ} {B : Finset (ZMod m)} :
     rw [hz]; simpa using hy
   · intro hx
     exact ⟨x, hx, 0, Finset.mem_singleton_self 0, by simp⟩
-
 
 theorem smul_range_succ {m : ℕ} {w : ZMod m} (r : ℕ) :
     (Finset.range (r + 2)).image (· • w) =
@@ -295,7 +270,6 @@ theorem smul_range_succ {m : ℕ} {w : ZMod m} (r : ℕ) :
     rcases hz with rfl | rfl
     · exact ⟨j, by omega, by simp⟩
     · exact ⟨j + 1, by omega, by rw [succ_nsmul]⟩
-
 
 theorem card_add_smul_range {m : ℕ} [NeZero m] {w : ZMod m}
     (hw : IsUnit w) {B : Finset (ZMod m)} (hB : B.Nonempty) (r : ℕ) :
@@ -347,7 +321,6 @@ theorem card_add_smul_range {m : ℕ} [NeZero m] {w : ZMod m}
     refine le_trans hmin ?_
     exact hstep
 
-
 theorem card_add_smul_range' {m : ℕ} [NeZero m] {w : ZMod m}
     (hw : IsUnit w) {B : Finset (ZMod m)} (hB : B.Nonempty)
     {r : ℕ} (hr : 1 ≤ r) :
@@ -357,11 +330,9 @@ theorem card_add_smul_range' {m : ℕ} [NeZero m] {w : ZMod m}
   rw [Nat.sub_add_cancel hr] at h
   rwa [Nat.add_sub_assoc hr]
 
-
 theorem zero_mem_interval {m : ℕ} (w : ZMod m) :
     (0 : ZMod m) ∈ (Finset.range 10).image (· • w) :=
   Finset.mem_image.mpr ⟨0, Finset.mem_range.mpr (by norm_num), by simp⟩
-
 
 theorem card_sum_intervals {m : ℕ} [NeZero m] {w : ℕ → ZMod m}
     {U : Finset ℕ} (hw : ∀ i ∈ U, IsUnit (w i)) :
@@ -406,13 +377,10 @@ theorem card_sum_intervals {m : ℕ} [NeZero m] {w : ℕ → ZMod m}
 
 section DeadCount
 
-
 theorem coprime_10_of_prime_pow {m p k : ℕ} (hp : p.Prime) (hk : 0 < k)
     (hm : m = p ^ k) (h10 : Nat.Coprime m 10) : Nat.Coprime 10 p := by
   have hpm : p ∣ m := by rw [hm]; exact dvd_pow_self p (by omega)
   exact Nat.coprime_comm.mp (h10.coprime_dvd_left hpm)
-
-
 
 theorem dead_weight_eq_neg_one {m p k : ℕ} (hp : p.Prime) (hk : 0 < k)
     (hm : m = p ^ k) (h10 : Nat.Coprime m 10)
@@ -442,7 +410,6 @@ theorem dead_weight_eq_neg_one {m p k : ℕ} (hp : p.Prime) (hk : 0 < k)
     rw [add_comm]
     exact (mul_eq_zero.mp hcast).resolve_left (pow_ne_zero i h10ne)
   exact eq_neg_of_add_eq_zero_left h1e
-
 
 theorem four_dvd_orderOf {p e : ℕ} (hp : p.Prime) (hp2 : p ≠ 2)
     {u : (ZMod p)ˣ} (he : 2 ∣ e) (hu : u ^ e = -1) : 4 ∣ orderOf u := by
@@ -488,7 +455,6 @@ theorem four_dvd_orderOf {p e : ℕ} (hp : p.Prime) (hp2 : p ≠ 2)
       exact (Nat.not_even_iff_odd.mpr hte) (even_iff_two_dvd.mpr he)
   obtain ⟨c, hc⟩ := hge
   exact ⟨c, by rw [hs, hs_eq, hc]; ring⟩
-
 
 theorem dead_count {m p k : ℕ} (hp : p.Prime) (hk : 0 < k)
     (hm : m = p ^ k) (h10 : Nat.Coprime m 10) :
@@ -587,9 +553,7 @@ theorem dead_count {m p k : ℕ} (hp : p.Prime) (hk : 0 < k)
   · rw [Finset.not_nonempty_iff_eq_empty.mp hde, Finset.card_empty]
     exact Nat.zero_le _
 
-
 section PalDiag
-
 
 theorem pal_diag_extract {m p k : ℕ} (hp : p.Prime) (hk : 0 < k)
     (hm : m = p ^ k) (h10 : Nat.Coprime m 10) (hm21 : 21 ≤ m) :
@@ -717,7 +681,6 @@ theorem pal_diag_extract {m p k : ℕ} (hp : p.Prime) (hk : 0 < k)
 
 end PalDiag
 
-
 theorem ofDigits_append' {α : Type*} [Semiring α] (b : α) (l1 l2 : List ℕ) :
     Nat.ofDigits b (l1 ++ l2) =
       Nat.ofDigits b l1 + b ^ l1.length * Nat.ofDigits b l2 := by
@@ -737,7 +700,6 @@ theorem ofDigits_append' {α : Type*} [Semiring α] (b : α) (l1 l2 : List ℕ) 
 theorem ofDigits_singleton' {α : Type*} [Semiring α] (b : α) (d : ℕ) :
     Nat.ofDigits b [d] = (d : α) := by simp [Nat.ofDigits]
 
-
 theorem ofDigits_zmod_range (m : ℕ) (g : ℕ → ℕ) (j : ℕ) :
     Nat.ofDigits (10 : ZMod m) ((List.range j).map g) =
       ∑ i ∈ Finset.range j, (g i : ZMod m) * (10 : ZMod m) ^ i := by
@@ -748,7 +710,6 @@ theorem ofDigits_zmod_range (m : ℕ) (g : ℕ → ℕ) (j : ℕ) :
       ofDigits_append', ofDigits_singleton', List.length_map,
       List.length_range, Finset.sum_range_succ, ih]
     ring
-
 
 theorem ofDigits_zmod_rev (m : ℕ) (g : ℕ → ℕ) (j : ℕ) :
     Nat.ofDigits (10 : ZMod m) ((List.range j).map g).reverse =
@@ -769,7 +730,6 @@ theorem ofDigits_zmod_rev (m : ℕ) (g : ℕ → ℕ) (j : ℕ) :
     rw [Finset.mem_range] at hi
     rw [show j - 1 - (j - 1 - i) = i by omega]
   exact hr
-
 
 theorem pal_diag {m p k : ℕ} (hp : p.Prime) (hk : 0 < k)
     (hm : m = p ^ k) (h10 : Nat.Coprime m 10) (hm21 : 21 ≤ m) :
@@ -903,7 +863,6 @@ theorem pal_diag {m p k : ℕ} (hp : p.Prime) (hk : 0 < k)
       List.reverse_append, List.reverse_reverse, List.reverse_singleton,
       List.append_assoc]
 
-
 theorem exists_coprime_split {m : ℕ} (h10 : Nat.Coprime m 10)
     (hpp : ¬ IsPrimePow m) (hm : 2 ≤ m) :
     ∃ u v : ℕ, 3 ≤ u ∧ 3 ≤ v ∧ Nat.Coprime u v ∧ u * v = m := by
@@ -961,7 +920,6 @@ theorem exists_coprime_split {m : ℕ} (h10 : Nat.Coprime m 10)
     (hpp'.coprime_iff_not_dvd).mpr (Nat.not_dvd_divMaxPow hpp'.one_lt hn0)
   exact ⟨u, v, hu3, hv3, Nat.Coprime.pow_left a hpcv, by rw [mul_comm]; exact huv⟩
 
-
 theorem totient_half_dvd_sub_one {m : ℕ} (h10 : Nat.Coprime m 10)
     (hpp : ¬ IsPrimePow m) (hm : 2 ≤ m) :
     m ∣ 10 ^ (m.totient / 2) - 1 := by
@@ -1005,8 +963,6 @@ theorem totient_half_dvd_sub_one {m : ℕ} (h10 : Nat.Coprime m 10)
   have hdv : v ∣ 10 ^ (m.totient / 2) - 1 := (Nat.modEq_iff_dvd' hle).mp hMv.symm
   have h := hcop.mul_dvd_of_dvd_of_dvd hdu hdv
   rwa [huv] at h
-
-
 
 theorem wit013_spec (n : ℕ) (h1 : 1 ≤ n) (h23 : n ≤ 23)
     (h10 : ¬ 10 ∣ n) :
@@ -1057,7 +1013,6 @@ theorem wit013_spec (n : ℕ) (h1 : 1 ≤ n) (h23 : n ≤ 23)
       List.Palindrome.iff_reverse_eq.mpr (by decide)⟩
   · exact ⟨10000000000200000000001, by norm_num, by norm_num, by decide,
       List.Palindrome.iff_reverse_eq.mpr (by decide)⟩
-
 
 theorem A084013_relaxed (n : ℕ) (hn : 1 ≤ n) (h10 : 10 ∣ n) :
     ∃ N : ℕ, 0 < N ∧ n ∣ N ∧ (Nat.digits 10 N).length = n ∧
@@ -1174,7 +1129,6 @@ theorem A084013_relaxed (n : ℕ) (hn : 1 ≤ n) (h10 : 10 ∣ n) :
         List.Palindrome.iff_reverse_eq, List.reverse_append,
         List.reverse_append, List.reverse_replicate, List.reverse_replicate,
         List.append_assoc]
-
 
 theorem A084013_strict (n : ℕ) (hn : 1 ≤ n) (h10 : ¬ 10 ∣ n) :
     ∃ N : ℕ, 0 < N ∧ n ∣ N ∧ (Nat.digits 10 N).length = n ∧
@@ -1389,7 +1343,6 @@ theorem A084013_strict (n : ℕ) (hn : 1 ≤ n) (h10 : ¬ 10 ∣ n) :
     obtain ⟨N, hNpos, hdvN, hlenN, hpalN⟩ := wit013_spec n hn hn23 h10
     exact ⟨N, hNpos, hdvN, hlenN, strict_to_relaxed N hNpos hpalN⟩
 
-
 theorem A084013 (n : ℕ) (hn : 1 ≤ n) :
     ∃ N : ℕ, 0 < N ∧ n ∣ N ∧
       (Nat.digits 10 N).length = n ∧
@@ -1397,30 +1350,6 @@ theorem A084013 (n : ℕ) (hn : 1 ≤ n) :
   by_cases h10 : 10 ∣ n
   · exact A084013_relaxed n hn h10
   · exact A084013_strict n hn h10
-
-
-
-
-theorem no_strict_pal_mul_ten_dvd {n N : ℕ} (hn : 1 ≤ n) (h10 : 10 ∣ n)
-    (hlen : (Nat.digits 10 N).length = n)
-    (hpal : List.Palindrome (Nat.digits 10 N)) : ¬ n ∣ N := by
-  intro hdvd
-  have hN0 : N ≠ 0 := by
-    intro h; rw [h, Nat.digits_zero, List.length_nil] at hlen
-    omega
-  have h10N : 10 ∣ N := h10.trans hdvd
-  have hlast : (Nat.digits 10 N).head? = some 0 := by
-    rw [Nat.digits_eq_cons_digits_div (by norm_num) hN0, List.head?_cons,
-      Nat.mod_eq_zero_of_dvd h10N]
-  have hne : (Nat.digits 10 N).getLast? ≠ some 0 :=
-    digits_getLast?_ne_zero N (Nat.pos_of_ne_zero hN0)
-  rw [List.Palindrome.iff_reverse_eq] at hpal
-  have heq : (Nat.digits 10 N).head? = (Nat.digits 10 N).getLast? := by
-    conv_lhs => rw [← hpal]
-    exact List.head?_reverse
-  rw [hlast] at heq
-  exact hne heq.symm
-
 
 theorem strict_pal_exists_coprime {m : ℕ} (hm : 1 ≤ m)
     (hcop : Nat.Coprime m 10) :
@@ -1464,1361 +1393,12 @@ theorem strict_pal_exists_coprime {m : ℕ} (hm : 1 ≤ m)
           List.reverse_append, List.reverse_replicate,
           List.reverse_replicate, List.append_assoc]
 
-
-theorem digits_rev_of_digits_ne_zero {e : ℕ} (heu : e % 10 ≠ 0) :
-    Nat.digits 10 (Nat.ofDigits 10 (Nat.digits 10 e).reverse) =
-      (Nat.digits 10 e).reverse := by
-  have he0 : e ≠ 0 := by
-    intro h; rw [h] at heu; simp at heu
-  have hne : Nat.digits 10 e ≠ [] := Nat.digits_ne_nil_iff_ne_zero.mpr he0
-  have hcon := Nat.digits_eq_cons_digits_div (b := 10) (by norm_num) he0
-  have hg : ((Nat.digits 10 e).reverse).getLast? ≠ some 0 := by
-    rw [List.getLast?_eq_head?_reverse, List.reverse_reverse, hcon,
-      List.head?_cons]
-    simp [heu]
-  apply Nat.digits_ofDigits 10 (by norm_num)
-  · intro l hl
-    rw [List.mem_reverse] at hl
-    exact Nat.digits_lt_base (by norm_num) hl
-  · intro hne2 h0
-    have h2 : ((Nat.digits 10 e).reverse).getLast? = some 0 := by
-      rw [List.getLast?_eq_some_getLast hne2, h0]
-    exact hg h2
-
 theorem ofDigits_replicate_zero (s : ℕ) :
     Nat.ofDigits 10 (List.replicate s 0) = 0 := by
   induction s with
   | zero => simp
   | succ s ih => simp [List.replicate_succ, Nat.ofDigits_cons, ih]
 
-
-theorem strict_pal_sandwich {n z e d : ℕ} (hz : 1 ≤ z) (hnz : 2 * z ≤ n)
-    (hez : (Nat.digits 10 e).length = z) (heu : e % 10 ≠ 0)
-    (hde : d ∣ e) (hd10 : d ∣ 10 ^ (n - z)) :
-    ∃ N : ℕ, 0 < N ∧ d ∣ N ∧ (Nat.digits 10 N).length = n ∧
-      List.Palindrome (Nat.digits 10 N) := by
-  have he0 : e ≠ 0 := fun h => by subst h; simp at heu
-  have hrev_ne : (Nat.digits 10 e).reverse ≠ [] := by
-    simpa using Nat.digits_ne_nil_iff_ne_zero.mpr he0
-  set rev_e := Nat.ofDigits 10 (Nat.digits 10 e).reverse with hrev_e
-  have hdrev : Nat.digits 10 rev_e = (Nat.digits 10 e).reverse :=
-    digits_rev_of_digits_ne_zero heu
-  have hBne : Nat.digits 10 rev_e ≠ [] := by
-    rw [hdrev]; exact hrev_ne
-  have hlen_rev : (Nat.digits 10 rev_e).length = z := by
-    rw [hdrev, List.length_reverse, hez]
-  set L := Nat.digits 10 e ++ List.replicate (n - 2 * z) 0 ++
-    Nat.digits 10 rev_e with hL
-  have hlast0 : L.getLast? ≠ some 0 := by
-    have hgl : L.getLast? = (Nat.digits 10 rev_e).getLast? := by
-      rw [hL, List.getLast?_append, List.getLast?_eq_some_getLast hBne]
-      simp
-    rw [hgl, hdrev, List.getLast?_eq_head?_reverse,
-      List.reverse_reverse,
-      Nat.digits_eq_cons_digits_div (b := 10) (by norm_num) he0,
-      List.head?_cons]
-    simp [heu]
-  have hdig : Nat.digits 10 (Nat.ofDigits 10 L) = L := by
-    apply Nat.digits_ofDigits 10 (by norm_num)
-    · intro l hl
-      rw [hL, List.mem_append, List.mem_append] at hl
-      rcases hl with (hl | hl) | hl
-      · exact Nat.digits_lt_base (by norm_num) hl
-      · rcases List.mem_replicate.mp hl with ⟨_, rfl⟩
-        norm_num
-      · exact Nat.digits_lt_base (by norm_num) hl
-    · intro hne2 h0
-      exact hlast0 (by rw [List.getLast?_eq_some_getLast hne2, h0])
-  have hof : Nat.ofDigits 10 L = rev_e * 10 ^ (n - z) + e := by
-    rw [hL, ofDigits_append', ofDigits_append', ofDigits_replicate_zero,
-      Nat.ofDigits_digits, Nat.ofDigits_digits, List.length_append,
-      List.length_replicate, hez]
-    have hz2 : z + (n - 2 * z) = n - z := by omega
-    rw [hz2]; ring
-  refine ⟨Nat.ofDigits 10 L, ?_, ?_, ?_, ?_⟩
-  · rcases Nat.eq_zero_or_pos (Nat.ofDigits 10 L) with h | h
-    · rw [h, Nat.digits_zero] at hdig
-      have hLne : L ≠ [] := by
-        rw [hL]
-        exact fun h2 => hBne ((List.append_eq_nil_iff.mp h2).2)
-      exact absurd hdig.symm hLne
-    · exact h
-  · rw [hof]
-    exact dvd_add (dvd_mul_of_dvd_right hd10 rev_e) hde
-  · rw [hdig, hL, List.length_append, List.length_append,
-      List.length_replicate, hlen_rev, hez]; omega
-  · rw [hdig, List.Palindrome.iff_reverse_eq, hL]
-    simp only [List.reverse_append, List.reverse_replicate, hdrev,
-      List.reverse_reverse, List.append_assoc]
-
-
-
-theorem two_mul_le_pow {c : ℕ} (hc : 2 ≤ c) : ∀ a : ℕ, 1 ≤ a → 2 * a ≤ c ^ a := by
-  intro a ha
-  induction a with
-  | zero => omega
-  | succ k ih =>
-    rcases Nat.eq_zero_or_pos k with hk | hk
-    · subst hk
-      calc 2 * 1 = 2 := rfl
-        _ ≤ c ^ 1 := by rw [pow_one]; exact hc
-    · have hih := ih (by omega)
-      have hca : 2 ≤ c ^ k :=
-        le_trans hc (Nat.le_self_pow (by omega : k ≠ 0) c)
-      calc 2 * (k + 1) = 2 * k + 2 := by ring
-        _ ≤ c ^ k + c ^ k := Nat.add_le_add hih hca
-        _ = 2 * c ^ k := by ring
-        _ ≤ c * c ^ k := Nat.mul_le_mul_right _ hc
-        _ = c ^ (k + 1) := (pow_succ' c k).symm
-
-theorem ten_pow_split (k : ℕ) : 10 ^ k = 2 ^ k * 5 ^ k := by
-  rw [show (10 : ℕ) = 2 * 5 by norm_num, mul_pow]
-
-
-theorem pow_dvd_ten_pow {c : ℕ} (hcd : c ∣ 10) {a : ℕ} (ha : 1 ≤ a)
-    (h2a : 2 * a ≤ c ^ a) : c ^ a ∣ 10 ^ (c ^ a - a) := by
-  have hle : a ≤ c ^ a - a := by omega
-  exact Nat.dvd_trans (Nat.pow_dvd_pow c hle)
-    (pow_dvd_pow_of_dvd hcd (c ^ a - a))
-
-
-theorem exists_e_two_pow {a : ℕ} (ha : 1 ≤ a) :
-    ∃ e : ℕ, 2 ^ a ∣ e ∧ 10 ^ (a - 1) ≤ e ∧ e < 10 ^ a ∧ e % 10 ≠ 0 := by
-  obtain ⟨k, rfl⟩ := Nat.exists_eq_succ_of_ne_zero (by omega : a ≠ 0)
-  have hk : (k + 1) - 1 = k := Nat.add_sub_cancel k 1
-  refine ⟨2 * 10 ^ k + 2 ^ (k + 1), ?_, ?_, ?_, ?_⟩
-  · have h1 : 2 ^ (k + 1) ∣ 2 * 10 ^ k := by
-      use 5 ^ k
-      rw [ten_pow_split, pow_succ']; ring
-    exact Nat.dvd_add h1 (dvd_refl _)
-  · rw [hk]
-    exact Nat.le_add_right_of_le (Nat.le_mul_of_pos_left _ (by norm_num : 0 < 2))
-  · have h2 : 2 ^ (k + 1) = 2 * 2 ^ k := pow_succ' 2 k
-    have h3 : 2 ^ k ≤ 10 ^ k :=
-      pow_le_pow_left₀ (by norm_num : (0 : ℕ) ≤ 2) (by norm_num : (2 : ℕ) ≤ 10) k
-    rw [h2]
-    calc 2 * 10 ^ k + 2 * 2 ^ k
-        ≤ 2 * 10 ^ k + 2 * 10 ^ k :=
-          Nat.add_le_add_left (Nat.mul_le_mul (le_refl 2) h3) _
-      _ = 4 * 10 ^ k := by ring
-      _ < 10 * 10 ^ k :=
-          Nat.mul_lt_mul_of_pos_right (by norm_num : 4 < 10) (by positivity)
-      _ = 10 ^ (k + 1) := by rw [pow_succ]; exact mul_comm _ _
-  · rcases k with _ | k'
-    · norm_num
-    · intro hmod
-      have h10e : 10 ∣ 2 * 10 ^ (k' + 1) + 2 ^ (k' + 1 + 1) :=
-        Nat.dvd_of_mod_eq_zero hmod
-      have h10p : 10 ∣ 2 * 10 ^ (k' + 1) := by
-        use 2 * 10 ^ k'
-        rw [pow_succ]; ring
-      have h10q : 10 ∣ 2 ^ (k' + 1 + 1) :=
-        (Nat.dvd_add_iff_right h10p).mpr h10e
-      have h5 : 5 ∣ 2 ^ (k' + 1 + 1) := Nat.dvd_trans ⟨2, rfl⟩ h10q
-      exact absurd (Nat.prime_five.dvd_of_dvd_pow h5) (by norm_num)
-
-
-theorem exists_e_five_pow {b : ℕ} (hb : 1 ≤ b) :
-    ∃ e : ℕ, 5 ^ b ∣ e ∧ 10 ^ (b - 1) ≤ e ∧ e < 10 ^ b ∧ e % 10 ≠ 0 := by
-  obtain ⟨k, rfl⟩ := Nat.exists_eq_succ_of_ne_zero (by omega : b ≠ 0)
-  rcases k with _ | k'
-  · exact ⟨5, by norm_num⟩
-  · refine ⟨5 * 10 ^ (k' + 1) + 5 ^ (k' + 1 + 1), ?_, ?_, ?_, ?_⟩
-    · have h1 : 5 ^ (k' + 1 + 1) ∣ 5 * 10 ^ (k' + 1) := by
-        use 2 ^ (k' + 1)
-        rw [ten_pow_split, pow_succ']; ring
-      exact Nat.dvd_add h1 (dvd_refl _)
-    · have hk : (k' + 1 + 1) - 1 = k' + 1 := Nat.add_sub_cancel _ _
-      rw [hk]
-      exact Nat.le_add_right_of_le
-        (Nat.le_mul_of_pos_left _ (by norm_num : 0 < 5))
-    · have h2 : 5 ^ (k' + 1 + 1) = 5 * 5 ^ (k' + 1) := pow_succ' 5 _
-      have h3 : 5 ^ (k' + 1) < 10 ^ (k' + 1) :=
-        pow_lt_pow_left₀ (by norm_num : (5 : ℕ) < 10) (by norm_num) (by omega)
-      rw [h2]
-      calc 5 * 10 ^ (k' + 1) + 5 * 5 ^ (k' + 1)
-          < 5 * 10 ^ (k' + 1) + 5 * 10 ^ (k' + 1) :=
-            Nat.add_lt_add_left
-              (Nat.mul_lt_mul_of_pos_left h3 (by norm_num : 0 < 5)) _
-        _ = 10 * 10 ^ (k' + 1) := by ring
-        _ = 10 ^ (k' + 1 + 1) := by rw [pow_succ]; exact mul_comm _ _
-    · intro hmod
-      have h10e : 10 ∣ 5 * 10 ^ (k' + 1) + 5 ^ (k' + 1 + 1) :=
-        Nat.dvd_of_mod_eq_zero hmod
-      have h10p : 10 ∣ 5 * 10 ^ (k' + 1) := by
-        use 5 * 10 ^ k'
-        rw [pow_succ]; ring
-      have h10q : 10 ∣ 5 ^ (k' + 1 + 1) :=
-        (Nat.dvd_add_iff_right h10p).mpr h10e
-      have h2 : 2 ∣ 5 ^ (k' + 1 + 1) := Nat.dvd_trans ⟨5, rfl⟩ h10q
-      exact absurd (Nat.prime_two.dvd_of_dvd_pow h2) (by norm_num)
-
-
-theorem strict_pal_exists_pow_two (a : ℕ) (ha : 1 ≤ a) :
-    ∃ N : ℕ, 0 < N ∧ 2 ^ a ∣ N ∧ (Nat.digits 10 N).length = 2 ^ a ∧
-      List.Palindrome (Nat.digits 10 N) := by
-  obtain ⟨e, hde, hge, hlt, hmod⟩ := exists_e_two_pow ha
-  have he0 : e ≠ 0 := by
-    have hpos : 0 < 10 ^ (a - 1) := by positivity
-    omega
-  have hez : (Nat.digits 10 e).length = a := by
-    rw [Nat.length_digits 10 e (by norm_num) he0]
-    have hlog : Nat.log 10 e = a - 1 := by
-      apply Nat.log_eq_of_pow_le_of_lt_pow hge
-      rw [Nat.sub_add_cancel ha]; exact hlt
-    rw [hlog]; exact Nat.sub_add_cancel ha
-  exact strict_pal_sandwich ha
-    (two_mul_le_pow (by norm_num : (2 : ℕ) ≤ 2) a ha) hez hmod hde
-    (pow_dvd_ten_pow ⟨5, rfl⟩ ha (two_mul_le_pow (by norm_num) a ha))
-
-
-theorem strict_pal_exists_pow_five (b : ℕ) (hb : 1 ≤ b) :
-    ∃ N : ℕ, 0 < N ∧ 5 ^ b ∣ N ∧ (Nat.digits 10 N).length = 5 ^ b ∧
-      List.Palindrome (Nat.digits 10 N) := by
-  obtain ⟨e, hde, hge, hlt, hmod⟩ := exists_e_five_pow hb
-  have he0 : e ≠ 0 := by
-    have hpos : 0 < 10 ^ (b - 1) := by positivity
-    omega
-  have hez : (Nat.digits 10 e).length = b := by
-    rw [Nat.length_digits 10 e (by norm_num) he0]
-    have hlog : Nat.log 10 e = b - 1 := by
-      apply Nat.log_eq_of_pow_le_of_lt_pow hge
-      rw [Nat.sub_add_cancel hb]; exact hlt
-    rw [hlog]; exact Nat.sub_add_cancel hb
-  exact strict_pal_sandwich hb
-    (two_mul_le_pow (by norm_num : (2 : ℕ) ≤ 5) b hb) hez hmod hde
-    (pow_dvd_ten_pow ⟨2, rfl⟩ hb (two_mul_le_pow (by norm_num) b hb))
-
-theorem dead_weight_eq_neg_one_L {p L i : ℕ} (hp : p.Prime)
-    (hcop : Nat.Coprime 10 p) (hi : 2 * i < L)
-    (hpdvd : p ∣ 10 ^ i + 10 ^ (L - 1 - i)) :
-    (10 : ZMod p) ^ (L - 1 - 2 * i) = -1 := by
-  haveI : Fact p.Prime := ⟨hp⟩
-  have hcast : ((10 ^ i + 10 ^ (L - 1 - i) : ℕ) : ZMod p) = 0 :=
-    (CharP.cast_eq_zero_iff (ZMod p) p _).mpr hpdvd
-  have hsplit : i + (L - 1 - 2 * i) = L - 1 - i := by omega
-  have hnat : 10 ^ i * (1 + 10 ^ (L - 1 - 2 * i)) =
-      10 ^ i + 10 ^ (L - 1 - i) := by
-    rw [mul_add, mul_one, ← pow_add, hsplit]
-  rw [← hnat] at hcast
-  push_cast at hcast
-  have h10ne : (10 : ZMod p) ≠ 0 := by
-    have hpd : ¬ p ∣ 10 :=
-      (hp.coprime_iff_not_dvd).mp (Nat.coprime_comm.mp hcop)
-    exact fun h =>
-      hpd ((CharP.cast_eq_zero_iff (ZMod p) p 10).mp (by exact_mod_cast h))
-  have h1e : (10 : ZMod p) ^ (L - 1 - 2 * i) + 1 = 0 := by
-    rw [add_comm]
-    exact (mul_eq_zero.mp hcast).resolve_left (pow_ne_zero i h10ne)
-  exact eq_neg_of_add_eq_zero_left h1e
-
-
-theorem ord_two_mod_four {p e : ℕ} (hp : p.Prime) (hp2 : p ≠ 2)
-    {u : (ZMod p)ˣ} (he : Odd e) (hu : u ^ e = -1) :
-    2 ∣ orderOf u ∧ Odd (orderOf u / 2) := by
-  haveI : Fact p.Prime := ⟨hp⟩
-  have hne1 : (-1 : (ZMod p)ˣ) ≠ 1 := by
-    intro h
-    have h1 : (-1 : ZMod p) = 1 := by simpa using congrArg Units.val h
-    have hr2 : ringChar (ZMod p) = 2 := neg_one_eq_one_iff.mp h1
-    exact hp2 ((ZMod.ringChar_zmod_n p) ▸ hr2)
-  have hpow1 : u ^ (2 * e) = 1 := by rw [pow_mul', hu]; simp
-  have h2e : orderOf u ∣ 2 * e := orderOf_dvd_of_pow_eq_one hpow1
-  have hne : ¬ orderOf u ∣ e :=
-    mt orderOf_dvd_iff_pow_eq_one.mp (fun heq => hne1 ((heq ▸ hu).symm))
-  have h2dvd : 2 ∣ orderOf u := by
-    rcases Nat.even_or_odd (orderOf u) with hE | hO
-    · exact even_iff_two_dvd.mp hE
-    · exfalso
-      have hc : Nat.Coprime (orderOf u) 2 :=
-        Nat.coprime_comm.mp (Nat.coprime_two_left.mpr hO)
-      have : orderOf u ∣ e := hc.dvd_of_dvd_mul_left h2e
-      exact hne this
-  have hhalf : orderOf u / 2 ∣ e := by
-    have h2ord : orderOf u = 2 * (orderOf u / 2) :=
-      (Nat.mul_div_cancel' h2dvd).symm
-    have h2x : 2 * (orderOf u / 2) ∣ 2 * e := by
-      rw [← h2ord]; exact h2e
-    exact (Nat.mul_dvd_mul_iff_left two_pos).mp h2x
-  refine ⟨h2dvd, ?_⟩
-  rcases hhalf with ⟨c, hc⟩
-  have hoddmul : Odd (orderOf u / 2 * c) := hc ▸ he
-  exact (Nat.odd_mul.mp hoddmul).1
-
-
-theorem dead_count_even {p L : ℕ} (hp : p.Prime)
-    (hcop : Nat.Coprime 10 p) (hp11 : p ≠ 11) (hL : Even L) :
-    ((Finset.range (L / 2)).filter fun i =>
-        p ∣ 10 ^ i + 10 ^ (L - 1 - i)).card ≤ L / 6 + 1 := by
-  haveI : Fact p.Prime := ⟨hp⟩
-  have hp2 : p ≠ 2 := by
-    intro h2
-    rw [h2] at hcop
-    exact absurd hcop (by decide : ¬ Nat.Coprime 10 2)
-  set u : (ZMod p)ˣ := ZMod.unitOfCoprime 10 hcop with hu
-  set ord := orderOf u with hord
-  set dead := (Finset.range (L / 2)).filter (fun i =>
-    p ∣ 10 ^ i + 10 ^ (L - 1 - i)) with hdead_def
-  have hval : ∀ i ∈ dead, u ^ (L - 1 - 2 * i) = -1 := fun i hi => by
-    have him := Finset.mem_filter.mp hi
-    have h10e := dead_weight_eq_neg_one_L hp hcop
-      (by have := Finset.mem_range.mp him.1; omega : 2 * i < L) him.2
-    rw [← Units.val_eq_neg_one, Units.val_pow_eq_pow_val, hu,
-      ZMod.coe_unitOfCoprime]
-    exact h10e
-  by_cases hde : dead.Nonempty
-  · have hL2 : 2 ≤ L := by
-      obtain ⟨i₀, hi₀⟩ := hde
-      have := Finset.mem_range.mp (Finset.mem_filter.mp hi₀).1; omega
-    have hLo : Odd (L - 1) := by
-      rcases hL with ⟨r, hr⟩
-      refine ⟨r - 1, by omega⟩
-    have hdiff : ∀ i₁ ∈ dead, ∀ i₂ ∈ dead, i₁ ≤ i₂ →
-        ord ∣ 2 * (i₂ - i₁) := by
-      intro i₁ h₁ i₂ h₂ hle
-      have hb1 : 2 * i₁ ≤ L - 1 := by
-        have := Finset.mem_range.mp (Finset.mem_filter.mp h₁).1; omega
-      have hb2 : 2 * i₂ ≤ L - 1 := by
-        have := Finset.mem_range.mp (Finset.mem_filter.mp h₂).1; omega
-      have hpow : u ^ (L - 1 - 2 * i₁ - (L - 1 - 2 * i₂)) = 1 := by
-        rw [pow_sub u (by omega : L - 1 - 2 * i₂ ≤ L - 1 - 2 * i₁),
-          hval i₁ h₁, hval i₂ h₂]
-        exact mul_inv_cancel (-1)
-      have hd : ord ∣ L - 1 - 2 * i₁ - (L - 1 - 2 * i₂) :=
-        orderOf_dvd_of_pow_eq_one hpow
-      have heq : L - 1 - 2 * i₁ - (L - 1 - 2 * i₂) = 2 * (i₂ - i₁) := by
-        omega
-      rwa [heq] at hd
-    obtain ⟨i₀, hi₀⟩ := hde
-    have hi₀b : 2 * i₀ ≤ L - 1 := by
-      have := Finset.mem_range.mp (Finset.mem_filter.mp hi₀).1; omega
-    have hio : Odd (L - 1 - 2 * i₀) := by
-      rcases hL with ⟨r, hr⟩
-      refine ⟨r - 1 - i₀, by omega⟩
-    obtain ⟨h2d, hodd⟩ := ord_two_mod_four hp hp2 hio (hval i₀ hi₀)
-    have hord6 : 6 ≤ ord := by
-      have hord2' : ord = 2 * (ord / 2) := (Nat.mul_div_cancel' h2d).symm
-      have hhalf1 : ord / 2 ≠ 1 := by
-        intro h1
-        have hordeq : ord = 2 := by omega
-        have hu2 : u ^ 2 = 1 := hordeq ▸ pow_orderOf_eq_one u
-        rcases hio with ⟨j, hj⟩
-        have hv := hval i₀ hi₀
-        rw [hj, pow_add, pow_mul, hu2, one_pow, one_mul, pow_one] at hv
-        have hv' : (u : ZMod p) = -1 := congrArg Units.val hv
-        rw [hu, ZMod.coe_unitOfCoprime] at hv'
-        have h11 : p ∣ 11 := by
-          have h0 : ((10 + 1 : ℕ) : ZMod p) = 0 := by
-            rw [Nat.cast_add, Nat.cast_one, hv']
-            ring
-          exact (CharP.cast_eq_zero_iff (ZMod p) p _).mp h0
-        have h11p : p = 11 := by
-          rcases (Nat.dvd_prime (by norm_num : Nat.Prime 11)).mp h11
-            with h1' | h11'
-          · exact absurd h1' hp.ne_one
-          · exact h11'
-        exact hp11 h11p
-      have hge3 : 3 ≤ ord / 2 := by
-        rcases hodd with ⟨j, hj⟩
-        omega
-      omega
-    have halve : ∀ x, ord ∣ 2 * x → ord / 2 ∣ x := by
-      intro x ⟨c, hc⟩
-      refine ⟨c, Nat.eq_of_mul_eq_mul_left two_pos ?_⟩
-      calc 2 * x = ord * c := hc
-        _ = (2 * (ord / 2)) * c := by rw [Nat.mul_div_cancel' h2d]
-        _ = 2 * (ord / 2 * c) := by ring
-    have hcong : ∀ {a b : ℕ}, a ∈ dead → b ∈ dead → a ≤ b →
-        a / (ord / 2) = b / (ord / 2) → a = b := by
-      intro a b ha hb hle hq
-      have hd : ord / 2 ∣ b - a := halve _ (hdiff a ha b hb hle)
-      have hm1 : a % (ord / 2) = b % (ord / 2) :=
-        (Nat.modEq_iff_dvd' hle).mpr hd
-      have h1e := Nat.div_add_mod a (ord / 2)
-      have h2e := Nat.div_add_mod b (ord / 2)
-      rw [hq, hm1] at h1e
-      exact h1e.symm.trans h2e
-    have hinj : (↑dead : Set ℕ).InjOn (fun i => i / (ord / 2)) := by
-      intro i₁ h₁ i₂ h₂ hq
-      rcases le_total i₁ i₂ with hle | hle
-      · exact hcong (Finset.mem_coe.mp h₁) (Finset.mem_coe.mp h₂) hle hq
-      · exact (hcong (Finset.mem_coe.mp h₂) (Finset.mem_coe.mp h₁) hle
-          hq.symm).symm
-    have hsub : Set.MapsTo (fun i => i / (ord / 2)) ↑dead
-        ↑(Finset.range ((L / 2) / (ord / 2) + 1)) := by
-      intro i hi
-      have hi2 : i < L / 2 :=
-        Finset.mem_range.mp (Finset.mem_filter.mp (Finset.mem_coe.mp hi)).1
-      have hord2 : 0 < ord / 2 := by omega
-      have : i / (ord / 2) ≤ (L / 2) / (ord / 2) :=
-        Nat.div_le_div_right hi2.le
-      simpa using Nat.lt_succ_of_le this
-    have hcard := Finset.card_le_card_of_injOn _ hsub hinj
-    rw [Finset.card_range] at hcard
-    have hdiv : (L / 2) / (ord / 2) = L / ord := by
-      rw [Nat.div_div_eq_div_mul]
-      congr 1
-      exact Nat.mul_div_cancel' h2d
-    rw [hdiv] at hcard
-    have hle6 : L / ord ≤ L / 6 :=
-      Nat.div_le_div_left hord6 (by norm_num)
-    omega
-  · rw [Finset.not_nonempty_iff_eq_empty.mp hde, Finset.card_empty]
-    exact Nat.zero_le _
-
-
-theorem pal_window_extract {m p k L : ℕ} (hp : p.Prime) (hk : 0 < k)
-    (hm : m = p ^ k) (h10 : Nat.Coprime m 10) (hp11 : p ≠ 11)
-    (hL : Even L) (hbound : m + 13 ≤ 3 * L) (t : ZMod m) :
-    ∃ U : Finset ℕ, ∃ d : ℕ → ℕ,
-      (∀ i, d i < 10) ∧ U ⊆ Finset.range (L / 2) ∧
-      (∀ i, i ∉ U → d i = 0) ∧
-      ((U.sum fun i => d i • ((10 ^ i + 10 ^ (L - 1 - i) : ℕ) : ZMod m))
-        = t) := by
-  haveI : Fact p.Prime := ⟨hp⟩
-  have hmpos : 0 < m := by
-    rw [hm]; exact pow_pos hp.pos k
-  haveI : NeZero m := ⟨hmpos.ne'⟩
-  have hcop_p : Nat.Coprime 10 p := coprime_10_of_prime_pow hp hk hm h10
-  set j := L / 2 with hj
-  set w : ℕ → ZMod m := fun i =>
-    ((10 ^ i + 10 ^ (L - 1 - i) : ℕ) : ZMod m) with hw
-  set dead := (Finset.range j).filter (fun i =>
-    p ∣ 10 ^ i + 10 ^ (L - 1 - i)) with hdead_def
-  set U := (Finset.range j).filter (fun i =>
-    ¬ p ∣ 10 ^ i + 10 ^ (L - 1 - i)) with hU_def
-  have hcards : dead.card + U.card = j := by
-    rw [hdead_def, hU_def,
-      Finset.card_filter_add_card_filter_not (s := Finset.range j)
-        (p := fun i => p ∣ 10 ^ i + 10 ^ (L - 1 - i))]
-    exact Finset.card_range j
-  have hdead_bound : dead.card ≤ L / 6 + 1 := by
-    rw [hdead_def, hj]
-    exact dead_count_even hp hcop_p hp11 hL
-  have hUnit : ∀ i ∈ U, IsUnit (w i) := by
-    intro i hi
-    have hif := Finset.mem_filter.mp hi
-    have hnp := hif.2
-    have hc_p : (10 ^ i + 10 ^ (L - 1 - i)).Coprime p := by
-      rw [Nat.coprime_comm, hp.coprime_iff_not_dvd]
-      exact hnp
-    have hc_m : (10 ^ i + 10 ^ (L - 1 - i)).Coprime (p ^ k) :=
-      (Nat.coprime_pow_right_iff hk _ _).mpr hc_p
-    rw [ZMod.isUnit_iff_coprime]
-    exact hm.symm ▸ hc_m
-  set S := U.sum fun i => (Finset.range 10).image (· • w i) with hS
-  have hgrow : min m (1 + 9 * U.card) ≤ S.card := card_sum_intervals hUnit
-  have hcover : m ≤ 1 + 9 * U.card := by
-    rw [hj] at hcards
-    omega
-  have hmin : min m (1 + 9 * U.card) = m := min_eq_left hcover
-  have hSm : m ≤ S.card := by
-    rw [hmin] at hgrow
-    exact hgrow
-  have hS_univ : S = Finset.univ := by
-    have hcard : S.card = Fintype.card (ZMod m) := by
-      have hz : Fintype.card (ZMod m) = m := ZMod.card m
-      have hle : S.card ≤ Fintype.card (ZMod m) :=
-        Finset.card_le_univ S
-      omega
-    exact Finset.eq_univ_of_card S hcard
-  have hmem : t ∈ S := hS_univ ▸ Finset.mem_univ t
-  rw [hS] at hmem
-  rw [mem_finset_sum] at hmem
-  rcases hmem with ⟨g, hgmem, hgsum⟩
-  have hd_ex : ∀ i, ∃ d : ℕ, d < 10 ∧ (i ∈ U → d • w i = g i) ∧
-      (i ∉ U → d = 0) := by
-    intro i
-    by_cases hi : i ∈ U
-    · have h := hgmem i hi
-      rw [Finset.mem_image] at h
-      rcases h with ⟨d0, hd0, hd0eq⟩
-      exact ⟨d0, Finset.mem_range.mp hd0, fun _ => hd0eq,
-        fun h' => absurd hi h'⟩
-    · exact ⟨0, by norm_num, fun h' => absurd h' hi, fun _ => rfl⟩
-  choose d hd1 hd2 hd3 using hd_ex
-  refine ⟨U, d, fun i => hd1 i, fun i hi => (Finset.mem_filter.mp hi).1,
-    fun i hi => hd3 i hi, ?_⟩
-  have hcongr : (U.sum fun i => d i • w i) = U.sum g :=
-    Finset.sum_congr rfl (fun i hi => hd2 i hi)
-  rw [hcongr]
-  exact hgsum
-
-
-theorem strict_pal_sandwich_block {n z e : ℕ} (hz : 1 ≤ z)
-    (hnz : 2 * z ≤ n) (hez : (Nat.digits 10 e).length = z)
-    (heu : e % 10 ≠ 0)
-    (W : List ℕ) (hWlen : W.length = n - 2 * z)
-    (hWpal : List.Palindrome W) (hWd : ∀ x ∈ W, x < 10) :
-    ∃ N : ℕ, 0 < N ∧
-      N = Nat.ofDigits 10 (Nat.digits 10 e).reverse * 10 ^ (n - z) +
-          Nat.ofDigits 10 W * 10 ^ z + e ∧
-      (Nat.digits 10 N).length = n ∧
-      List.Palindrome (Nat.digits 10 N) := by
-  have he0 : e ≠ 0 := fun h => by subst h; simp at heu
-  have hrev_ne : (Nat.digits 10 e).reverse ≠ [] := by
-    simpa using Nat.digits_ne_nil_iff_ne_zero.mpr he0
-  set rev_e := Nat.ofDigits 10 (Nat.digits 10 e).reverse with hrev_e
-  have hdrev : Nat.digits 10 rev_e = (Nat.digits 10 e).reverse :=
-    digits_rev_of_digits_ne_zero heu
-  have hBne : Nat.digits 10 rev_e ≠ [] := by
-    rw [hdrev]; exact hrev_ne
-  have hlen_rev : (Nat.digits 10 rev_e).length = z := by
-    rw [hdrev, List.length_reverse, hez]
-  set L := Nat.digits 10 e ++ W ++ Nat.digits 10 rev_e with hL
-  have hlast0 : L.getLast? ≠ some 0 := by
-    have hgl : L.getLast? = (Nat.digits 10 rev_e).getLast? := by
-      rw [hL, List.getLast?_append, List.getLast?_eq_some_getLast hBne]
-      simp
-    rw [hgl, hdrev, List.getLast?_eq_head?_reverse,
-      List.reverse_reverse,
-      Nat.digits_eq_cons_digits_div (b := 10) (by norm_num) he0,
-      List.head?_cons]
-    simp [heu]
-  have hdig : Nat.digits 10 (Nat.ofDigits 10 L) = L := by
-    apply Nat.digits_ofDigits 10 (by norm_num)
-    · intro l hl
-      rw [hL, List.mem_append, List.mem_append] at hl
-      rcases hl with (hl | hl) | hl
-      · exact Nat.digits_lt_base (by norm_num) hl
-      · exact hWd l hl
-      · exact Nat.digits_lt_base (by norm_num) hl
-    · intro hne2 h0
-      exact hlast0 (by rw [List.getLast?_eq_some_getLast hne2, h0])
-  have hof : Nat.ofDigits 10 L =
-      rev_e * 10 ^ (n - z) + Nat.ofDigits 10 W * 10 ^ z + e := by
-    rw [hL, ofDigits_append', ofDigits_append', Nat.ofDigits_digits,
-      Nat.ofDigits_digits, List.length_append, hWlen, hez]
-    have hz2 : z + (n - 2 * z) = n - z := by omega
-    rw [hz2]; ring
-  refine ⟨Nat.ofDigits 10 L, ?_, ?_, ?_, ?_⟩
-  · rcases Nat.eq_zero_or_pos (Nat.ofDigits 10 L) with h | h
-    · rw [h, Nat.digits_zero] at hdig
-      have hLne : L ≠ [] := by
-        rw [hL]
-        exact fun h2 => hBne ((List.append_eq_nil_iff.mp h2).2)
-      exact absurd hdig.symm hLne
-    · exact h
-  · rw [hof]
-  · rw [hdig, hL, List.length_append, List.length_append,
-      hWlen, hlen_rev, hez]; omega
-  · rw [hdig, List.Palindrome.iff_reverse_eq, hL]
-    have hWr : W.reverse = W :=
-      (List.Palindrome.iff_reverse_eq).mp hWpal
-    rw [List.reverse_append, List.reverse_append, hdrev,
-      List.reverse_reverse, hWr]
-    simp only [List.append_assoc]
-
-
-theorem strict_pal_exists_two_pow_mul {a m p k : ℕ} (ha : 1 ≤ a)
-    (hp : p.Prime) (hk : 0 < k) (hm : m = p ^ k)
-    (h10 : Nat.Coprime m 10) (hp11 : p ≠ 11)
-    (hmb : 7 ≤ m ∨ 2 ≤ a) :
-    ∃ N : ℕ, 0 < N ∧ (2 ^ a * m) ∣ N ∧
-      (Nat.digits 10 N).length = 2 ^ a * m ∧
-      List.Palindrome (Nat.digits 10 N) := by
-  obtain ⟨a', rfl⟩ := Nat.exists_eq_succ_of_ne_zero (by omega : a ≠ 0)
-  have ha' : 1 ≤ a' + 1 := Nat.succ_pos a'
-  set n := 2 ^ (a' + 1) * m with hn
-  set z := a' + 1 with hz
-  set L := n - 2 * z with hL
-  have hmodd : Odd m := Nat.coprime_two_right.mp
-    (h10.coprime_dvd_right ⟨5, rfl⟩)
-  have hm2 : 2 ≤ m := by
-    rw [hm]; exact hp.two_le.trans (Nat.le_self_pow hk.ne' p)
-  have hm3 : 3 ≤ m := by rcases hmodd with ⟨t, ht⟩; omega
-  have hmpos : 0 < m := by omega
-  haveI : NeZero m := ⟨hmpos.ne'⟩
-  have h2am : Nat.Coprime (2 ^ (a' + 1)) m :=
-    ((h10.coprime_dvd_right ⟨5, rfl⟩).symm).pow_left _
-  obtain ⟨e, he2, helo, hehi, heu⟩ := exists_e_two_pow ha'
-  have he0 : e ≠ 0 := by
-    have hpos : 0 < 10 ^ ((a' + 1) - 1) := by positivity
-    omega
-  have hez : (Nat.digits 10 e).length = z := by
-    rw [hz, Nat.length_digits 10 e (by norm_num) he0]
-    have hlog : Nat.log 10 e = (a' + 1) - 1 := by
-      apply Nat.log_eq_of_pow_le_of_lt_pow helo
-      rw [Nat.sub_add_cancel ha']; exact hehi
-    rw [hlog]; exact Nat.sub_add_cancel ha'
-  have hpow : 2 ^ (a' + 1) * m = 2 * (2 ^ a' * m) := by
-    rw [pow_succ']; ring
-  have hYc : a' + 1 ≤ 2 ^ a' * m := by
-    have h1 : a' + 1 ≤ 2 ^ a' :=
-      Nat.succ_le_of_lt
-        (Nat.lt_pow_self (by norm_num : (1 : ℕ) < 2) : a' < 2 ^ a')
-    calc a' + 1 ≤ 2 ^ a' := h1
-      _ = 2 ^ a' * 1 := (mul_one _).symm
-      _ ≤ 2 ^ a' * m := Nat.mul_le_mul_left _ hmpos
-  have hY1 : m ≤ 2 ^ a' * m :=
-    Nat.le_mul_of_pos_left _ (pow_pos (by norm_num) a')
-  have hY2 : 3 * a' + 3 ≤ 2 ^ a' * m := by
-    have h1 : a' + 1 ≤ 2 ^ a' :=
-      Nat.succ_le_of_lt
-        (Nat.lt_pow_self (by norm_num : (1 : ℕ) < 2) : a' < 2 ^ a')
-    calc 3 * a' + 3 = (a' + 1) * 3 := by ring
-      _ ≤ 2 ^ a' * m := Nat.mul_le_mul h1 hm3
-  have hLe : Even L := by
-    have hL' : L = 2 * (2 ^ a' * m) - 2 * (a' + 1) := by
-      rw [hL, hn, hz]; rw [hpow]
-    refine ⟨2 ^ a' * m - (a' + 1), ?_⟩
-    omega
-  have hbound : m + 13 ≤ 3 * L := by
-    have h7 : 7 ≤ m + 6 * a' := by
-      rcases hmb with hm7 | ha2
-      · omega
-      · omega
-    have hL' : L = 2 * (2 ^ a' * m) - 2 * (a' + 1) := by
-      rw [hL, hn, hz]; rw [hpow]
-    omega
-  have h2zn : 2 * z ≤ n := by
-    rw [hz, hn]
-    calc 2 * (a' + 1) ≤ 2 ^ (a' + 1) :=
-        two_mul_le_pow (le_refl 2) _ ha'
-      _ = 2 ^ (a' + 1) * 1 := (mul_one _).symm
-      _ ≤ 2 ^ (a' + 1) * m := Nat.mul_le_mul_left _ hmpos
-  set u : (ZMod m)ˣ := ZMod.unitOfCoprime 10 h10.symm
-  set trev : ZMod m :=
-    ↑(Nat.ofDigits 10 (Nat.digits 10 e).reverse) * (10 : ZMod m) ^ (n - z)
-    with htrev
-  set t : ZMod m := -(↑e + trev) * (↑((u ^ z)⁻¹) : ZMod m) with ht
-  have htz : (10 : ZMod m) ^ z * t = -(↑e + trev) := by
-    have hu10 : (↑u : ZMod m) = 10 := ZMod.coe_unitOfCoprime 10 _
-    have h1 : (10 : ZMod m) ^ z * (↑((u ^ z)⁻¹) : ZMod m) = 1 := by
-      rw [← hu10, ← Units.val_pow_eq_pow_val]
-      exact Units.mul_inv _
-    rw [ht, mul_left_comm, h1, mul_one]
-  obtain ⟨U, d, hd_lt, hUsub, hd0, hsum⟩ :=
-    pal_window_extract hp hk hm h10 hp11 hLe hbound t
-  push_cast at hsum
-  set j := L / 2 with hj
-  set Db := (List.range j).map d with hDb
-  set W := Db ++ Db.reverse with hW
-  have h2j : 2 * j = L := by
-    obtain ⟨r, hr⟩ := hLe
-    rw [hj]; omega
-  have hWlen : W.length = n - 2 * z := by
-    rw [hW, List.length_append, List.length_reverse, hDb,
-      List.length_map, List.length_range, ← two_mul, h2j]
-  have hWpal : List.Palindrome W :=
-    List.Palindrome.iff_reverse_eq.mpr (by
-      rw [hW, List.reverse_append, List.reverse_reverse])
-  have hWd : ∀ x ∈ W, x < 10 := by
-    intro x hx
-    rw [hW, List.mem_append, List.mem_reverse] at hx
-    rcases hx with hx | hx
-    · obtain ⟨i, -, rfl⟩ := List.mem_map.mp hx
-      exact hd_lt i
-    · obtain ⟨i, -, rfl⟩ := List.mem_map.mp hx
-      exact hd_lt i
-  have hMz : Nat.ofDigits (10 : ZMod m) W =
-      ∑ i ∈ Finset.range j, (d i : ZMod m) *
-        ((10 : ZMod m) ^ i + (10 : ZMod m) ^ (L - 1 - i)) := by
-    rw [hW, hDb, ofDigits_append', List.length_map, List.length_range,
-      ofDigits_zmod_range, ofDigits_zmod_rev, Finset.mul_sum,
-      ← Finset.sum_add_distrib]
-    refine Finset.sum_congr rfl (fun i hi => ?_)
-    rw [Finset.mem_range] at hi
-    calc (d i : ZMod m) * (10 : ZMod m) ^ i
-        + (10 : ZMod m) ^ j *
-          ((d i : ZMod m) * (10 : ZMod m) ^ (j - 1 - i))
-        = (d i : ZMod m) * ((10 : ZMod m) ^ i
-            + (10 : ZMod m) ^ (j + (j - 1 - i))) := by
-          rw [pow_add]; ring
-      _ = (d i : ZMod m) * ((10 : ZMod m) ^ i
-            + (10 : ZMod m) ^ (L - 1 - i)) := by
-          rw [show j + (j - 1 - i) = L - 1 - i by omega]
-  have hsumU : ∑ i ∈ U, (d i : ZMod m) *
-      ((10 : ZMod m) ^ i + (10 : ZMod m) ^ (L - 1 - i)) = t := by
-    rw [← hsum]
-    refine Finset.sum_congr rfl (fun i _ => ?_)
-    simp only [nsmul_eq_mul, Nat.cast_add, Nat.cast_pow]
-  have hMt : Nat.ofDigits (10 : ZMod m) W = t := by
-    rw [hMz]
-    have hsp : ∑ i ∈ Finset.range j, (d i : ZMod m) *
-        ((10 : ZMod m) ^ i + (10 : ZMod m) ^ (L - 1 - i)) =
-        ∑ i ∈ U, (d i : ZMod m) *
-          ((10 : ZMod m) ^ i + (10 : ZMod m) ^ (L - 1 - i)) := by
-      apply (Finset.sum_subset hUsub ?_).symm
-      intro i _ hiU
-      rw [hd0 i hiU]; simp
-    rw [hsp]; exact hsumU
-  obtain ⟨N, hNpos, hNeq, hNlen, hNpal⟩ :=
-    strict_pal_sandwich_block (by omega) h2zn hez heu W hWlen
-      hWpal hWd
-  refine ⟨N, hNpos, ?_, hNlen, hNpal⟩
-  have h2a10 : ∀ b : ℕ, a' + 1 ≤ b → 2 ^ (a' + 1) ∣ 10 ^ b := by
-    intro b hb
-    exact Nat.dvd_trans (Nat.pow_dvd_pow 2 hb)
-      (pow_dvd_pow_of_dvd (⟨5, rfl⟩ : (2 : ℕ) ∣ 10) b)
-  have hmN : m ∣ N := by
-    have hcast : ((N : ℕ) : ZMod m) = 0 := by
-      rw [hNeq]; push_cast
-      rw [hMt]
-      rw [mul_comm t ((10 : ZMod m) ^ z), htz, htrev]
-      ring
-    exact (CharP.cast_eq_zero_iff (ZMod m) m N).mp hcast
-  have h2aN : 2 ^ (a' + 1) ∣ N := by
-    rw [hNeq]
-    apply Nat.dvd_add
-    apply Nat.dvd_add
-    · exact dvd_mul_of_dvd_right (h2a10 (n - z) (by omega)) _
-    · exact dvd_mul_of_dvd_right (h2a10 z (by omega)) _
-    · exact he2
-  exact h2am.mul_dvd_of_dvd_of_dvd h2aN hmN
-
-
-theorem dead_count_odd {p L : ℕ} (hp : p.Prime)
-    (hcop : Nat.Coprime 10 p) (hL : Odd L) :
-    ((Finset.range (L / 2)).filter fun i =>
-        p ∣ 10 ^ i + 10 ^ (L - 1 - i)).card ≤ L / 4 + 1 := by
-  haveI : Fact p.Prime := ⟨hp⟩
-  have hp2 : p ≠ 2 := by
-    intro h2
-    rw [h2] at hcop
-    exact absurd hcop (by decide : ¬ Nat.Coprime 10 2)
-  set u : (ZMod p)ˣ := ZMod.unitOfCoprime 10 hcop with hu
-  set ord := orderOf u with hord
-  set dead := (Finset.range (L / 2)).filter (fun i =>
-    p ∣ 10 ^ i + 10 ^ (L - 1 - i)) with hdead_def
-  have hval : ∀ i ∈ dead, u ^ (L - 1 - 2 * i) = -1 := fun i hi => by
-    have him := Finset.mem_filter.mp hi
-    have h10e := dead_weight_eq_neg_one_L hp hcop
-      (by have := Finset.mem_range.mp him.1; omega : 2 * i < L) him.2
-    rw [← Units.val_eq_neg_one, Units.val_pow_eq_pow_val, hu,
-      ZMod.coe_unitOfCoprime]
-    exact h10e
-  by_cases hde : dead.Nonempty
-  · obtain ⟨i₀, hi₀⟩ := hde
-    have hi₀b : 2 * i₀ ≤ L - 1 := by
-      have := Finset.mem_range.mp (Finset.mem_filter.mp hi₀).1
-      rcases hL with ⟨r, hr⟩; omega
-    have he0e : Even (L - 1 - 2 * i₀) := by
-      rcases hL with ⟨r, hr⟩
-      refine ⟨r - i₀, by omega⟩
-    obtain ⟨x, hx⟩ := he0e
-    have hu2x : u ^ (2 * x) = -1 := by
-      have hxx : 2 * x = L - 1 - 2 * i₀ := by omega
-      rw [hxx]; exact hval i₀ hi₀
-    have hu4x : u ^ (4 * x) = 1 := by
-      rw [show (4 : ℕ) * x = 2 * x * 2 by ring, pow_mul, hu2x]
-      simp [pow_two]
-    have hord4x : ord ∣ 4 * x := orderOf_dvd_of_pow_eq_one hu4x
-    have hord2x : ¬ ord ∣ 2 * x := by
-      intro hd
-      have h1 : u ^ (2 * x) = 1 :=
-        (orderOf_dvd_iff_pow_eq_one).mp hd
-      have hne : (1 : (ZMod p)ˣ) ≠ -1 := by
-        intro heq
-        have hv : (1 : ZMod p) = -1 := by
-          simpa using congrArg Units.val heq
-        have h2z : (2 : ZMod p) = 0 := by
-          have h2 : (1 : ZMod p) + 1 = 0 := by
-            have h := congrArg (· + (1 : ZMod p)) hv
-            simpa using h
-          have h22 : (2 : ZMod p) = 1 + 1 := by norm_num
-          rw [h22]; exact h2
-        have hp2' : p ∣ 2 :=
-          (CharP.cast_eq_zero_iff (ZMod p) p 2).mp
-            (by exact_mod_cast h2z)
-        rcases (Nat.dvd_prime Nat.prime_two).mp hp2' with h1' | h2'
-        · exact hp.ne_one h1'
-        · exact hp2 h2'
-      exact hne (h1.symm.trans hu2x)
-    obtain ⟨q, hq⟩ := hord4x
-    have hqodd : Odd q := by
-      by_contra hne
-      rw [Nat.not_odd_iff_even] at hne
-      obtain ⟨q', hq'⟩ := hne
-      rw [hq'] at hq
-      have h2x : 2 * x = ord * q' := by
-        refine Nat.eq_of_mul_eq_mul_left (by norm_num : 0 < 2) ?_
-        calc 2 * (2 * x) = 4 * x := by ring
-          _ = ord * (q' + q') := hq
-          _ = 2 * (ord * q') := by ring
-      exact hord2x ⟨q', h2x⟩
-    have h4ord : 4 ∣ ord := by
-      have hc4q : Nat.Coprime 4 q := by
-        have h2q : Nat.Coprime q 2 := Nat.coprime_two_right.mpr hqodd
-        have h2q' : Nat.Coprime 2 q := h2q.symm
-        have h4q : Nat.Coprime (2 ^ 2) q := h2q'.pow_left 2
-        exact h4q
-      have h4oq : 4 ∣ q * ord :=
-        ⟨x, by rw [mul_comm]; exact hq.symm⟩
-      exact hc4q.dvd_of_dvd_mul_left h4oq
-    have hord4 : 4 ≤ ord :=
-      Nat.le_of_dvd (Nat.pos_of_ne_zero (orderOf_pos _).ne') h4ord
-    have h2d : 2 ∣ ord :=
-      Nat.dvd_trans (⟨2, rfl⟩ : (2 : ℕ) ∣ 4) h4ord
-    have hdiff : ∀ i₁ ∈ dead, ∀ i₂ ∈ dead, i₁ ≤ i₂ →
-        ord ∣ 2 * (i₂ - i₁) := by
-      intro i₁ h₁ i₂ h₂ hle
-      have hpow : u ^ (L - 1 - 2 * i₁ - (L - 1 - 2 * i₂)) = 1 := by
-        rw [pow_sub u (by
-          have := Finset.mem_range.mp (Finset.mem_filter.mp h₂).1
-          omega : L - 1 - 2 * i₂ ≤ L - 1 - 2 * i₁),
-          hval i₁ h₁, hval i₂ h₂]
-        exact mul_inv_cancel (-1)
-      have hd : ord ∣ L - 1 - 2 * i₁ - (L - 1 - 2 * i₂) :=
-        orderOf_dvd_of_pow_eq_one hpow
-      have heq : L - 1 - 2 * i₁ - (L - 1 - 2 * i₂) =
-          2 * (i₂ - i₁) := by
-        have h1b : 2 * i₁ ≤ L - 1 := by
-          have := Finset.mem_range.mp (Finset.mem_filter.mp h₁).1; omega
-        have h2b : 2 * i₂ ≤ L - 1 := by
-          have := Finset.mem_range.mp (Finset.mem_filter.mp h₂).1; omega
-        omega
-      rwa [heq] at hd
-    have halve : ∀ x, ord ∣ 2 * x → ord / 2 ∣ x := by
-      intro x ⟨c, hc⟩
-      refine ⟨c, Nat.eq_of_mul_eq_mul_left two_pos ?_⟩
-      calc 2 * x = ord * c := hc
-        _ = (2 * (ord / 2)) * c := by rw [Nat.mul_div_cancel' h2d]
-        _ = 2 * (ord / 2 * c) := by ring
-    have hcong : ∀ {a b : ℕ}, a ∈ dead → b ∈ dead → a ≤ b →
-        a / (ord / 2) = b / (ord / 2) → a = b := by
-      intro a b ha hb hle hq'
-      have hd : ord / 2 ∣ b - a := halve _ (hdiff a ha b hb hle)
-      have hm1 : a % (ord / 2) = b % (ord / 2) :=
-        (Nat.modEq_iff_dvd' hle).mpr hd
-      have h1e := Nat.div_add_mod a (ord / 2)
-      have h2e := Nat.div_add_mod b (ord / 2)
-      rw [hq', hm1] at h1e
-      exact h1e.symm.trans h2e
-    have hinj : (↑dead : Set ℕ).InjOn (fun i => i / (ord / 2)) := by
-      intro i₁ h₁ i₂ h₂ hq'
-      rcases le_total i₁ i₂ with hle | hle
-      · exact hcong (Finset.mem_coe.mp h₁) (Finset.mem_coe.mp h₂) hle hq'
-      · exact (hcong (Finset.mem_coe.mp h₂) (Finset.mem_coe.mp h₁) hle
-          hq'.symm).symm
-    have hsub : Set.MapsTo (fun i => i / (ord / 2)) ↑dead
-        ↑(Finset.range ((L / 2) / (ord / 2) + 1)) := by
-      intro i hi
-      have hi2 : i < L / 2 :=
-        Finset.mem_range.mp (Finset.mem_filter.mp (Finset.mem_coe.mp hi)).1
-      have hord2 : 0 < ord / 2 := by omega
-      have : i / (ord / 2) ≤ (L / 2) / (ord / 2) :=
-        Nat.div_le_div_right hi2.le
-      simpa using Nat.lt_succ_of_le this
-    have hcard := Finset.card_le_card_of_injOn _ hsub hinj
-    rw [Finset.card_range] at hcard
-    have hdiv : (L / 2) / (ord / 2) = L / ord := by
-      rw [Nat.div_div_eq_div_mul]
-      congr 1
-      exact Nat.mul_div_cancel' h2d
-    rw [hdiv] at hcard
-    have hle4 : L / ord ≤ L / 4 :=
-      Nat.div_le_div_left hord4 (by norm_num)
-    omega
-  · rw [Finset.not_nonempty_iff_eq_empty.mp hde, Finset.card_empty]
-    exact Nat.zero_le _
-
-open Classical in
-
-theorem dead_union_bound_even {m L : ℕ} (hm : 0 < m)
-    (h10 : Nat.Coprime m 10) (h11 : ¬ 11 ∣ m) (hL : Even L) :
-    ((Finset.range (L / 2)).filter (fun i =>
-      ¬ IsUnit ((10 ^ i + 10 ^ (L - 1 - i) : ℕ) : ZMod m))).card
-      ≤ (m.primeFactors.filter (fun p =>
-          orderOf (10 : ZMod p) % 4 = 2)).card * (L / 6 + 1) := by
-  classical
-  have hm' : m ≠ 0 := hm.ne'
-  have hL2 : 2 * (L / 2) = L := Nat.two_mul_div_two_of_even hL
-  have hsub : (Finset.range (L / 2)).filter (fun i =>
-        ¬ IsUnit ((10 ^ i + 10 ^ (L - 1 - i) : ℕ) : ZMod m))
-      ⊆ (m.primeFactors.filter (fun p =>
-          orderOf (10 : ZMod p) % 4 = 2)).biUnion (fun p =>
-          (Finset.range (L / 2)).filter (fun i =>
-            p ∣ 10 ^ i + 10 ^ (L - 1 - i))) := by
-    intro i hi
-    rw [Finset.mem_filter] at hi
-    obtain ⟨hiL, hid⟩ := hi
-    have hiLt : i < L / 2 := Finset.mem_range.mp hiL
-    have h2i : 2 * i < L := by omega
-    have hnc : ¬ Nat.Coprime (10 ^ i + 10 ^ (L - 1 - i)) m := by
-      rwa [ZMod.isUnit_iff_coprime] at hid
-    obtain ⟨p, hpp, hpw, hpm⟩ :=
-      Nat.Prime.not_coprime_iff_dvd.mp hnc
-    have hpmem : p ∈ m.primeFactors :=
-      Nat.mem_primeFactors.mpr ⟨hpp, hpm, hm'⟩
-    have hcop : Nat.Coprime 10 p := (h10.coprime_dvd_left hpm).symm
-    have hp2 : p ≠ 2 := by
-      intro h2; subst h2
-      have hg1 : Nat.gcd m 10 = 1 := h10
-      have hdvd : (2 : ℕ) ∣ Nat.gcd m 10 :=
-        Nat.dvd_gcd hpm (by norm_num)
-      rw [hg1] at hdvd
-      omega
-    have hp11 : p ≠ 11 := fun h => h11 (h ▸ hpm)
-    have hneg : (10 : ZMod p) ^ (L - 1 - 2 * i) = -1 :=
-      dead_weight_eq_neg_one_L hpp hcop h2i hpw
-    have hL0 : L % 2 = 0 := Nat.even_iff.mp hL
-    have hodd : Odd (L - 1 - 2 * i) := by
-      apply Nat.odd_iff.mpr
-      omega
-    set u : (ZMod p)ˣ := ZMod.unitOfCoprime 10 hcop with hu
-    have hupow : u ^ (L - 1 - 2 * i) = -1 := by
-      apply Units.val_eq_neg_one.mp
-      rw [Units.val_pow_eq_pow_val]
-      conv_lhs => rw [hu]
-      rw [ZMod.coe_unitOfCoprime]
-      exact hneg
-    have hord := ord_two_mod_four hpp hp2 hodd hupow
-    obtain ⟨h2d, hod⟩ := hord
-    obtain ⟨a, ha⟩ := h2d
-    obtain ⟨b, hb⟩ := hod
-    have hord4 : orderOf u % 4 = 2 := by omega
-    have hordZ : orderOf (10 : ZMod p) % 4 = 2 := by
-      have hcoe : ((u : (ZMod p)ˣ) : ZMod p) = (10 : ZMod p) := by
-        rw [hu]; exact ZMod.coe_unitOfCoprime 10 hcop
-      rw [← hcoe, orderOf_units]
-      exact hord4
-    rw [Finset.mem_biUnion]
-    exact ⟨p, Finset.mem_filter.mpr ⟨hpmem, hordZ⟩,
-      Finset.mem_filter.mpr ⟨hiL, hpw⟩⟩
-  calc ((Finset.range (L / 2)).filter (fun i =>
-        ¬ IsUnit ((10 ^ i + 10 ^ (L - 1 - i) : ℕ) : ZMod m))).card
-      ≤ ((m.primeFactors.filter (fun p =>
-          orderOf (10 : ZMod p) % 4 = 2)).biUnion (fun p =>
-          (Finset.range (L / 2)).filter (fun i =>
-            p ∣ 10 ^ i + 10 ^ (L - 1 - i)))).card :=
-        Finset.card_le_card hsub
-    _ ≤ ∑ p ∈ m.primeFactors.filter (fun p =>
-          orderOf (10 : ZMod p) % 4 = 2),
-          ((Finset.range (L / 2)).filter (fun i =>
-            p ∣ 10 ^ i + 10 ^ (L - 1 - i))).card :=
-        Finset.card_biUnion_le
-    _ ≤ ∑ _p ∈ m.primeFactors.filter (fun p =>
-          orderOf (10 : ZMod p) % 4 = 2), (L / 6 + 1) := by
-        apply Finset.sum_le_sum
-        intro p hp
-        rw [Finset.mem_filter] at hp
-        obtain ⟨hpmem, -⟩ := hp
-        obtain ⟨hpp, hpm, -⟩ := Nat.mem_primeFactors.mp hpmem
-        exact dead_count_even hpp
-          (h10.coprime_dvd_left hpm).symm
-          (fun h => h11 (h ▸ hpm)) hL
-    _ = (m.primeFactors.filter (fun p =>
-          orderOf (10 : ZMod p) % 4 = 2)).card * (L / 6 + 1) := by
-        rw [Finset.sum_const, smul_eq_mul]
-
-open Classical in
-
-theorem dead_union_bound_odd {m L : ℕ} (hm : 0 < m)
-    (h10 : Nat.Coprime m 10) (hL : Odd L) :
-    ((Finset.range (L / 2)).filter (fun i =>
-      ¬ IsUnit ((10 ^ i + 10 ^ (L - 1 - i) : ℕ) : ZMod m))).card
-      ≤ (m.primeFactors.filter (fun p =>
-          4 ∣ orderOf (10 : ZMod p))).card * (L / 4 + 1) := by
-  classical
-  have hm' : m ≠ 0 := hm.ne'
-  have hL0 : L % 2 = 1 := Nat.odd_iff.mp hL
-  have hsub : (Finset.range (L / 2)).filter (fun i =>
-        ¬ IsUnit ((10 ^ i + 10 ^ (L - 1 - i) : ℕ) : ZMod m))
-      ⊆ (m.primeFactors.filter (fun p =>
-          4 ∣ orderOf (10 : ZMod p))).biUnion (fun p =>
-          (Finset.range (L / 2)).filter (fun i =>
-            p ∣ 10 ^ i + 10 ^ (L - 1 - i))) := by
-    intro i hi
-    rw [Finset.mem_filter] at hi
-    obtain ⟨hiL, hid⟩ := hi
-    have hiLt : i < L / 2 := Finset.mem_range.mp hiL
-    have h2i : 2 * i < L := by omega
-    have hnc : ¬ Nat.Coprime (10 ^ i + 10 ^ (L - 1 - i)) m := by
-      rwa [ZMod.isUnit_iff_coprime] at hid
-    obtain ⟨p, hpp, hpw, hpm⟩ :=
-      Nat.Prime.not_coprime_iff_dvd.mp hnc
-    have hpmem : p ∈ m.primeFactors :=
-      Nat.mem_primeFactors.mpr ⟨hpp, hpm, hm'⟩
-    have hcop : Nat.Coprime 10 p := (h10.coprime_dvd_left hpm).symm
-    have hp2 : p ≠ 2 := by
-      intro h2; subst h2
-      have hg1 : Nat.gcd m 10 = 1 := h10
-      have hdvd : (2 : ℕ) ∣ Nat.gcd m 10 :=
-        Nat.dvd_gcd hpm (by norm_num)
-      rw [hg1] at hdvd
-      omega
-    have hneg : (10 : ZMod p) ^ (L - 1 - 2 * i) = -1 :=
-      dead_weight_eq_neg_one_L hpp hcop h2i hpw
-    have heven : 2 ∣ L - 1 - 2 * i := by
-      have hmod : (L - 1 - 2 * i) % 2 = 0 := by omega
-      exact Nat.dvd_of_mod_eq_zero hmod
-    set u : (ZMod p)ˣ := ZMod.unitOfCoprime 10 hcop with hu
-    have hupow : u ^ (L - 1 - 2 * i) = -1 := by
-      apply Units.val_eq_neg_one.mp
-      rw [Units.val_pow_eq_pow_val]
-      conv_lhs => rw [hu]
-      rw [ZMod.coe_unitOfCoprime]
-      exact hneg
-    have hord : 4 ∣ orderOf u :=
-      four_dvd_orderOf hpp hp2 heven hupow
-    have hordZ : 4 ∣ orderOf (10 : ZMod p) := by
-      have hcoe : ((u : (ZMod p)ˣ) : ZMod p) = (10 : ZMod p) := by
-        rw [hu]; exact ZMod.coe_unitOfCoprime 10 hcop
-      rw [← hcoe, orderOf_units]
-      exact hord
-    rw [Finset.mem_biUnion]
-    exact ⟨p, Finset.mem_filter.mpr ⟨hpmem, hordZ⟩,
-      Finset.mem_filter.mpr ⟨hiL, hpw⟩⟩
-  calc ((Finset.range (L / 2)).filter (fun i =>
-        ¬ IsUnit ((10 ^ i + 10 ^ (L - 1 - i) : ℕ) : ZMod m))).card
-      ≤ ((m.primeFactors.filter (fun p =>
-          4 ∣ orderOf (10 : ZMod p))).biUnion (fun p =>
-          (Finset.range (L / 2)).filter (fun i =>
-            p ∣ 10 ^ i + 10 ^ (L - 1 - i)))).card :=
-        Finset.card_le_card hsub
-    _ ≤ ∑ p ∈ m.primeFactors.filter (fun p =>
-          4 ∣ orderOf (10 : ZMod p)),
-          ((Finset.range (L / 2)).filter (fun i =>
-            p ∣ 10 ^ i + 10 ^ (L - 1 - i))).card :=
-        Finset.card_biUnion_le
-    _ ≤ ∑ _p ∈ m.primeFactors.filter (fun p =>
-          4 ∣ orderOf (10 : ZMod p)), (L / 4 + 1) := by
-        apply Finset.sum_le_sum
-        intro p hp
-        rw [Finset.mem_filter] at hp
-        obtain ⟨hpmem, -⟩ := hp
-        obtain ⟨hpp, hpm, -⟩ := Nat.mem_primeFactors.mp hpmem
-        exact dead_count_odd hpp
-          (h10.coprime_dvd_left hpm).symm hL
-    _ = (m.primeFactors.filter (fun p =>
-          4 ∣ orderOf (10 : ZMod p))).card * (L / 4 + 1) := by
-        rw [Finset.sum_const, smul_eq_mul]
-
-open Classical in
-
-theorem dead_union_bound_even' {m L : ℕ} (hm : 0 < m)
-    (h10 : Nat.Coprime m 10) (h11 : ¬ 11 ∣ m) (hL : Even L)
-    (D : Finset ℕ) (hD : ∀ i, i ∈ D ↔ i ∈ Finset.range (L / 2) ∧
-      ¬ IsUnit ((10 ^ i + 10 ^ (L - 1 - i) : ℕ) : ZMod m)) :
-    D.card ≤ (m.primeFactors.filter (fun p =>
-        orderOf (10 : ZMod p) % 4 = 2)).card * (L / 6 + 1) := by
-  calc D.card ≤ ((Finset.range (L / 2)).filter (fun i =>
-          ¬ IsUnit ((10 ^ i + 10 ^ (L - 1 - i) : ℕ) : ZMod m))).card :=
-        Finset.card_le_card (fun i hi =>
-          Finset.mem_filter.mpr ((hD i).mp hi))
-    _ ≤ _ := dead_union_bound_even hm h10 h11 hL
-
-open Classical in
-
-theorem pal_window_extract_composite {m L : ℕ} (hm : 0 < m)
-    (h10 : Nat.Coprime m 10) (h11 : ¬ 11 ∣ m)
-    (hω : (m.primeFactors.filter (fun p =>
-        orderOf (10 : ZMod p) % 4 = 2)).card ≤ 2)
-    (hL : Even L) (hbound : 2 * m + 34 ≤ 3 * L) (t : ZMod m) :
-    ∃ U : Finset ℕ, ∃ d : ℕ → ℕ,
-      (∀ i, d i < 10) ∧ U ⊆ Finset.range (L / 2) ∧
-      (∀ i, i ∉ U → d i = 0) ∧
-      ((U.sum fun i => d i •
-          ((10 ^ i + 10 ^ (L - 1 - i) : ℕ) : ZMod m)) = t) := by
-  haveI : NeZero m := ⟨hm.ne'⟩
-  set dead := (Finset.range (L / 2)).filter (fun i =>
-    ¬ IsUnit ((10 ^ i + 10 ^ (L - 1 - i) : ℕ) : ZMod m)) with hd_def
-  set U := (Finset.range (L / 2)).filter (fun i =>
-    IsUnit ((10 ^ i + 10 ^ (L - 1 - i) : ℕ) : ZMod m)) with hU_def
-  have hdead : dead.card ≤ 2 * (L / 6 + 1) :=
-    le_trans (dead_union_bound_even' hm h10 h11 hL dead (fun i => by
-      rw [hd_def]; exact Finset.mem_filter))
-      (Nat.mul_le_mul_right _ hω)
-  have hsd : dead.card = L / 2 - U.card := by
-    have hset : dead = Finset.range (L / 2) \ U := by
-      ext x
-      rw [hd_def, hU_def]
-      simp only [Finset.mem_sdiff, Finset.mem_filter, Finset.mem_range]
-      tauto
-    rw [hset, Finset.card_sdiff_of_subset (Finset.filter_subset _ _),
-      Finset.card_range]
-  have hL0 : L % 2 = 0 := Nat.even_iff.mp hL
-  have hcover : m ≤ 1 + 9 * U.card := by omega
-  have hUnit : ∀ i ∈ U,
-      IsUnit (((10 ^ i + 10 ^ (L - 1 - i) : ℕ) : ZMod m)) := by
-    intro i hi
-    exact (Finset.mem_filter.mp hi).2
-  set S := U.sum fun i => (Finset.range 10).image
-    (· • ((10 ^ i + 10 ^ (L - 1 - i) : ℕ) : ZMod m)) with hS
-  have hgrow : min m (1 + 9 * U.card) ≤ S.card :=
-    card_sum_intervals hUnit
-  have hmin : min m (1 + 9 * U.card) = m := min_eq_left hcover
-  have hSm : m ≤ S.card := by
-    rw [hmin] at hgrow
-    exact hgrow
-  have hS_univ : S = Finset.univ := by
-    have hcard : S.card = Fintype.card (ZMod m) := by
-      have hz : Fintype.card (ZMod m) = m := ZMod.card m
-      have hle : S.card ≤ Fintype.card (ZMod m) :=
-        Finset.card_le_univ S
-      omega
-    exact Finset.eq_univ_of_card S hcard
-  have hmem : t ∈ S := hS_univ ▸ Finset.mem_univ t
-  rw [hS] at hmem
-  rw [mem_finset_sum] at hmem
-  rcases hmem with ⟨g, hgmem, hgsum⟩
-  have hd_ex : ∀ i, ∃ d : ℕ, d < 10 ∧
-      (i ∈ U → d • ((10 ^ i + 10 ^ (L - 1 - i) : ℕ) : ZMod m) = g i) ∧
-      (i ∉ U → d = 0) := by
-    intro i
-    by_cases hi : i ∈ U
-    · have h := hgmem i hi
-      rw [Finset.mem_image] at h
-      rcases h with ⟨d0, hd0, hd0eq⟩
-      exact ⟨d0, Finset.mem_range.mp hd0, fun _ => hd0eq,
-        fun h' => absurd hi h'⟩
-    · exact ⟨0, by norm_num, fun h' => absurd h' hi, fun _ => rfl⟩
-  choose d hd1 hd2 hd3 using hd_ex
-  refine ⟨U, d, fun i => hd1 i,
-    fun i hi => (Finset.mem_filter.mp hi).1,
-    fun i hi => hd3 i hi, ?_⟩
-  have hcongr : (U.sum fun i => d i •
-        ((10 ^ i + 10 ^ (L - 1 - i) : ℕ) : ZMod m)) = U.sum g :=
-    Finset.sum_congr rfl (fun i hi => hd2 i hi)
-  rw [hcongr]
-  exact hgsum
-
-open Classical in
-
-theorem dead_union_bound_odd' {m L : ℕ} (hm : 0 < m)
-    (h10 : Nat.Coprime m 10) (hL : Odd L)
-    (D : Finset ℕ) (hD : ∀ i, i ∈ D ↔ i ∈ Finset.range (L / 2) ∧
-      ¬ IsUnit ((10 ^ i + 10 ^ (L - 1 - i) : ℕ) : ZMod m)) :
-    D.card ≤ (m.primeFactors.filter (fun p =>
-        4 ∣ orderOf (10 : ZMod p))).card * (L / 4 + 1) := by
-  calc D.card ≤ ((Finset.range (L / 2)).filter (fun i =>
-          ¬ IsUnit ((10 ^ i + 10 ^ (L - 1 - i) : ℕ) : ZMod m))).card :=
-        Finset.card_le_card (fun i hi =>
-          Finset.mem_filter.mpr ((hD i).mp hi))
-    _ ≤ _ := dead_union_bound_odd hm h10 hL
-
-
-theorem pal_window_extract_odd {m p k L : ℕ} (hp : p.Prime) (hk : 0 < k)
-    (hm : m = p ^ k) (h10 : Nat.Coprime m 10)
-    (hL : Odd L) (hbound : 4 * m + 50 ≤ 9 * L) (t : ZMod m) :
-    ∃ U : Finset ℕ, ∃ d : ℕ → ℕ,
-      (∀ i, d i < 10) ∧ U ⊆ Finset.range (L / 2) ∧
-      (∀ i, i ∉ U → d i = 0) ∧
-      ((U.sum fun i => d i • ((10 ^ i + 10 ^ (L - 1 - i) : ℕ) : ZMod m))
-        = t) := by
-  haveI : Fact p.Prime := ⟨hp⟩
-  have hmpos : 0 < m := by
-    rw [hm]; exact pow_pos hp.pos k
-  haveI : NeZero m := ⟨hmpos.ne'⟩
-  have hcop_p : Nat.Coprime 10 p := coprime_10_of_prime_pow hp hk hm h10
-  set j := L / 2 with hj
-  set w : ℕ → ZMod m := fun i =>
-    ((10 ^ i + 10 ^ (L - 1 - i) : ℕ) : ZMod m) with hw
-  set dead := (Finset.range j).filter (fun i =>
-    p ∣ 10 ^ i + 10 ^ (L - 1 - i)) with hdead_def
-  set U := (Finset.range j).filter (fun i =>
-    ¬ p ∣ 10 ^ i + 10 ^ (L - 1 - i)) with hU_def
-  have hcards : dead.card + U.card = j := by
-    rw [hdead_def, hU_def,
-      Finset.card_filter_add_card_filter_not (s := Finset.range j)
-        (p := fun i => p ∣ 10 ^ i + 10 ^ (L - 1 - i))]
-    exact Finset.card_range j
-  have hdead_bound : dead.card ≤ L / 4 + 1 := by
-    rw [hdead_def, hj]
-    exact dead_count_odd hp hcop_p hL
-  have hUnit : ∀ i ∈ U, IsUnit (w i) := by
-    intro i hi
-    have hif := Finset.mem_filter.mp hi
-    have hnp := hif.2
-    have hc_p : (10 ^ i + 10 ^ (L - 1 - i)).Coprime p := by
-      rw [Nat.coprime_comm, hp.coprime_iff_not_dvd]
-      exact hnp
-    have hc_m : (10 ^ i + 10 ^ (L - 1 - i)).Coprime (p ^ k) :=
-      (Nat.coprime_pow_right_iff hk _ _).mpr hc_p
-    rw [ZMod.isUnit_iff_coprime]
-    exact hm.symm ▸ hc_m
-  set S := U.sum fun i => (Finset.range 10).image (· • w i) with hS
-  have hgrow : min m (1 + 9 * U.card) ≤ S.card := card_sum_intervals hUnit
-  have hLj : L = 2 * j + 1 := by
-    rcases hL with ⟨r, hr⟩
-    rw [hj]; omega
-  have hcover : m ≤ 1 + 9 * U.card := by
-    omega
-  have hmin : min m (1 + 9 * U.card) = m := min_eq_left hcover
-  have hSm : m ≤ S.card := by
-    rw [hmin] at hgrow
-    exact hgrow
-  have hS_univ : S = Finset.univ := by
-    have hcard : S.card = Fintype.card (ZMod m) := by
-      have hz : Fintype.card (ZMod m) = m := ZMod.card m
-      have hle : S.card ≤ Fintype.card (ZMod m) :=
-        Finset.card_le_univ S
-      omega
-    exact Finset.eq_univ_of_card S hcard
-  have hmem : t ∈ S := hS_univ ▸ Finset.mem_univ t
-  rw [hS] at hmem
-  rw [mem_finset_sum] at hmem
-  rcases hmem with ⟨g, hgmem, hgsum⟩
-  have hd_ex : ∀ i, ∃ d : ℕ, d < 10 ∧ (i ∈ U → d • w i = g i) ∧
-      (i ∉ U → d = 0) := by
-    intro i
-    by_cases hi : i ∈ U
-    · have h := hgmem i hi
-      rw [Finset.mem_image] at h
-      rcases h with ⟨d0, hd0, hd0eq⟩
-      exact ⟨d0, Finset.mem_range.mp hd0, fun _ => hd0eq,
-        fun h' => absurd hi h'⟩
-    · exact ⟨0, by norm_num, fun h' => absurd h' hi, fun _ => rfl⟩
-  choose d hd1 hd2 hd3 using hd_ex
-  refine ⟨U, d, fun i => hd1 i, fun i hi => (Finset.mem_filter.mp hi).1,
-    fun i hi => hd3 i hi, ?_⟩
-  have hcongr : (U.sum fun i => d i • w i) = U.sum g :=
-    Finset.sum_congr rfl (fun i hi => hd2 i hi)
-  rw [hcongr]
-  exact hgsum
-
-
-theorem strict_pal_exists_five_pow_mul {b m p k : ℕ} (hb : 1 ≤ b)
-    (hp : p.Prime) (hk : 0 < k) (hm : m = p ^ k)
-    (h10 : Nat.Coprime m 10) :
-    ∃ N : ℕ, 0 < N ∧ (5 ^ b * m) ∣ N ∧
-      (Nat.digits 10 N).length = 5 ^ b * m ∧
-      List.Palindrome (Nat.digits 10 N) := by
-  obtain ⟨b', rfl⟩ := Nat.exists_eq_succ_of_ne_zero (by omega : b ≠ 0)
-  have hb' : 1 ≤ b' + 1 := Nat.succ_pos b'
-  set n := 5 ^ (b' + 1) * m with hn
-  set z := b' + 1 with hz
-  set L := n - 2 * z with hL
-  have hmodd : Odd m := Nat.coprime_two_right.mp
-    (h10.coprime_dvd_right ⟨5, rfl⟩)
-  have hm2 : 2 ≤ m := by
-    rw [hm]; exact hp.two_le.trans (Nat.le_self_pow hk.ne' p)
-  have hm3 : 3 ≤ m := by rcases hmodd with ⟨t, ht⟩; omega
-  have hmpos : 0 < m := by omega
-  haveI : NeZero m := ⟨hmpos.ne'⟩
-  have h5bm : Nat.Coprime (5 ^ (b' + 1)) m :=
-    ((h10.coprime_dvd_right ⟨2, rfl⟩).symm).pow_left _
-  obtain ⟨e, he5, helo, hehi, heu⟩ := exists_e_five_pow hb'
-  have he0 : e ≠ 0 := by
-    have hpos : 0 < 10 ^ ((b' + 1) - 1) := by positivity
-    omega
-  have hez : (Nat.digits 10 e).length = z := by
-    rw [hz, Nat.length_digits 10 e (by norm_num) he0]
-    have hlog : Nat.log 10 e = (b' + 1) - 1 := by
-      apply Nat.log_eq_of_pow_le_of_lt_pow helo
-      rw [Nat.sub_add_cancel hb']; exact hehi
-    rw [hlog]; exact Nat.sub_add_cancel hb'
-  have hpow : 5 ^ (b' + 1) * m = 5 * (5 ^ b' * m) := by
-    rw [pow_succ']; ring
-  have hnod : Odd n := by
-    have h5o : Odd (5 ^ (b' + 1)) := (by norm_num : Odd (5 : ℕ)).pow
-    exact h5o.mul hmodd
-  have h2zn : 2 * z ≤ n := by
-    rw [hz, hn]
-    calc 2 * (b' + 1) ≤ 5 ^ (b' + 1) :=
-        two_mul_le_pow (by norm_num) _ hb'
-      _ = 5 ^ (b' + 1) * 1 := (mul_one _).symm
-      _ ≤ 5 ^ (b' + 1) * m := Nat.mul_le_mul_left _ hmpos
-  have hLo : Odd L := by
-    rcases hnod with ⟨t, ht⟩
-    refine ⟨t - z, by rw [hL]; omega⟩
-  have hbound : 4 * m + 50 ≤ 9 * L := by
-    have hY1 : m ≤ 5 ^ b' * m :=
-      Nat.le_mul_of_pos_left _ (pow_pos (by norm_num) b')
-    have hY2 : 3 * b' + 3 ≤ 5 ^ b' * m := by
-      have h1 : b' + 1 ≤ 5 ^ b' :=
-        Nat.succ_le_of_lt
-          (Nat.lt_pow_self (by norm_num : (1 : ℕ) < 5) : b' < 5 ^ b')
-      calc 3 * b' + 3 = (b' + 1) * 3 := by ring
-        _ ≤ 5 ^ b' * m := Nat.mul_le_mul h1 hm3
-    have hL' : L = 5 * (5 ^ b' * m) - 2 * (b' + 1) := by
-      rw [hL, hn, hz]; rw [hpow]
-    omega
-  set u : (ZMod m)ˣ := ZMod.unitOfCoprime 10 h10.symm
-  set trev : ZMod m :=
-    ↑(Nat.ofDigits 10 (Nat.digits 10 e).reverse) * (10 : ZMod m) ^ (n - z)
-    with htrev
-  set t : ZMod m := -(↑e + trev) * (↑((u ^ z)⁻¹) : ZMod m) with ht
-  have htz : (10 : ZMod m) ^ z * t = -(↑e + trev) := by
-    have hu10 : (↑u : ZMod m) = 10 := ZMod.coe_unitOfCoprime 10 _
-    have h1 : (10 : ZMod m) ^ z * (↑((u ^ z)⁻¹) : ZMod m) = 1 := by
-      rw [← hu10, ← Units.val_pow_eq_pow_val]
-      exact Units.mul_inv _
-    rw [ht, mul_left_comm, h1, mul_one]
-  obtain ⟨U, d, hd_lt, hUsub, hd0, hsum⟩ :=
-    pal_window_extract_odd hp hk hm h10 hLo hbound t
-  push_cast at hsum
-  set j := L / 2 with hj
-  set Db := (List.range j).map d with hDb
-  set W := Db ++ [0] ++ Db.reverse with hW
-  have hLj : L = 2 * j + 1 := by
-    rcases hLo with ⟨r, hr⟩
-    rw [hj]; omega
-  have hWlen : W.length = n - 2 * z := by
-    rw [hW, List.length_append, List.length_append, List.length_reverse,
-      List.length_singleton, hDb, List.length_map, List.length_range]
-    omega
-  have hWpal : List.Palindrome W :=
-    List.Palindrome.iff_reverse_eq.mpr (by
-      rw [hW, List.reverse_append, List.reverse_append,
-        List.reverse_reverse, List.reverse_singleton,
-        ← List.append_assoc])
-  have hWd : ∀ x ∈ W, x < 10 := by
-    intro x hx
-    simp only [hW, hDb, List.mem_append, List.mem_reverse,
-      List.mem_singleton, List.mem_map, List.mem_range] at hx
-    rcases hx with (⟨i, hi, rfl⟩ | rfl) | ⟨i, hi, rfl⟩
-    · exact hd_lt i
-    · norm_num
-    · exact hd_lt i
-  have hMz : Nat.ofDigits (10 : ZMod m) W =
-      ∑ i ∈ Finset.range j, (d i : ZMod m) *
-        ((10 : ZMod m) ^ i + (10 : ZMod m) ^ (L - 1 - i)) := by
-    rw [hW, hDb, ofDigits_append', ofDigits_append',
-      ofDigits_singleton', Nat.cast_zero, mul_zero, add_zero,
-      ofDigits_zmod_range, ofDigits_zmod_rev,
-      List.length_append, List.length_map, List.length_range,
-      List.length_singleton, Finset.mul_sum, ← Finset.sum_add_distrib]
-    refine Finset.sum_congr rfl (fun i hi => ?_)
-    rw [Finset.mem_range] at hi
-    calc (d i : ZMod m) * (10 : ZMod m) ^ i
-        + (10 : ZMod m) ^ (j + 1) *
-          ((d i : ZMod m) * (10 : ZMod m) ^ (j - 1 - i))
-        = (d i : ZMod m) * (10 : ZMod m) ^ i
-            + (d i : ZMod m) * (10 : ZMod m) ^ (j + 1 + (j - 1 - i))
-          := by rw [pow_add]; ring
-      _ = (d i : ZMod m) * ((10 : ZMod m) ^ i
-            + (10 : ZMod m) ^ (L - 1 - i)) := by
-          rw [show j + 1 + (j - 1 - i) = L - 1 - i by omega]; ring
-  have hsumU : ∑ i ∈ U, (d i : ZMod m) *
-      ((10 : ZMod m) ^ i + (10 : ZMod m) ^ (L - 1 - i)) = t := by
-    rw [← hsum]
-    refine Finset.sum_congr rfl (fun i _ => ?_)
-    simp only [nsmul_eq_mul, Nat.cast_add, Nat.cast_pow]
-  have hMt : Nat.ofDigits (10 : ZMod m) W = t := by
-    rw [hMz]
-    have hsp : ∑ i ∈ Finset.range j, (d i : ZMod m) *
-        ((10 : ZMod m) ^ i + (10 : ZMod m) ^ (L - 1 - i)) =
-        ∑ i ∈ U, (d i : ZMod m) *
-          ((10 : ZMod m) ^ i + (10 : ZMod m) ^ (L - 1 - i)) := by
-      apply (Finset.sum_subset hUsub ?_).symm
-      intro i _ hiU
-      rw [hd0 i hiU]; simp
-    rw [hsp]; exact hsumU
-  obtain ⟨N, hNpos, hNeq, hNlen, hNpal⟩ :=
-    strict_pal_sandwich_block (by omega) h2zn hez heu W hWlen
-      hWpal hWd
-  refine ⟨N, hNpos, ?_, hNlen, hNpal⟩
-  have h5a10 : ∀ c : ℕ, b' + 1 ≤ c → 5 ^ (b' + 1) ∣ 10 ^ c := by
-    intro c hc
-    exact Nat.dvd_trans (Nat.pow_dvd_pow 5 hc)
-      (pow_dvd_pow_of_dvd (⟨2, rfl⟩ : (5 : ℕ) ∣ 10) c)
-  have hmN : m ∣ N := by
-    have hcast : ((N : ℕ) : ZMod m) = 0 := by
-      rw [hNeq]; push_cast
-      rw [hMt]
-      rw [mul_comm t ((10 : ZMod m) ^ z), htz, htrev]
-      ring
-    exact (CharP.cast_eq_zero_iff (ZMod m) m N).mp hcast
-  have h5bN : 5 ^ (b' + 1) ∣ N := by
-    rw [hNeq]
-    apply Nat.dvd_add
-    apply Nat.dvd_add
-    · exact dvd_mul_of_dvd_right (h5a10 (n - z) (by omega)) _
-    · exact dvd_mul_of_dvd_right (h5a10 z (by omega)) _
-    · exact he5
-  exact h5bm.mul_dvd_of_dvd_of_dvd h5bN hmN
 end DeadCount
 
 end A084013src

@@ -134,7 +134,6 @@ lemma cnt_sound (f : ℕ) : ∀ x, c x = cnt f x + c (x / 10 ^ f) := by
     · rw [if_neg (Nat.ne_of_beq_eq_false h)]; rfl
     · rw [if_pos (Nat.eq_of_beq_eq_true h)]; rfl
 
-set_option maxRecDepth 100000 in
 lemma small : ∀ k < 195, k.factorial / 10 ^ 400 = 0 ∧ cnt 400 k.factorial ≠ 24 := by
   decide +kernel
 
@@ -157,53 +156,33 @@ lemma go_sound (n : ℕ) : ∀ k b, (∃ z, b * 10 ^ z = k.factorial) →
     · rw [cond_false, show k + (n + 1) = k + 1 + n by omega]; exact ih _ _ ⟨_, hinv⟩
     · rw [Nat.eq_of_beq_eq_true h0, zero_mul] at hinv; exact absurd hinv.symm (Nat.factorial_ne_zero _)
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 lemma b0 : run 1000 0 (go 0 0 1) = true := by
   decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 lemma b1 : run 1000 1000 (go 1000 0 1) = true := by
   decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 lemma b2 : run 1000 2000 (go 2000 0 1) = true := by
   decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 lemma b3 : run 1000 3000 (go 3000 0 1) = true := by
   decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 lemma b4 : run 1000 4000 (go 4000 0 1) = true := by
   decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 lemma b5 : run 1000 5000 (go 5000 0 1) = true := by
   decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 lemma b6 : run 1000 6000 (go 6000 0 1) = true := by
   decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 lemma b7 : run 1000 7000 (go 7000 0 1) = true := by
   decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 lemma b8 : run 1000 8000 (go 8000 0 1) = true := by
   decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 lemma b9 : run 1000 9000 (go 9000 0 1) = true := by
   decide +kernel
 
