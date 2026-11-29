@@ -12,51 +12,14 @@ def c (k : ℕ) : ℕ :=
   else if k % 4 = 2 then (k / 4 + 1) * (k / 4 + 2)
   else (k / 4 + 1) ^ 2
 
-lemma c0 (t : ℕ) : c (4 * t) = (t + 1) ^ 2 := by
-  unfold c
-  rw [show 4 * t % 4 = 0 by omega, show 4 * t / 4 = t by omega]
-  simp
-
-lemma c1 (t : ℕ) : c (4 * t + 1) = t * (t + 1) := by
-  unfold c
-  rw [show (4 * t + 1) % 4 = 1 by omega, show (4 * t + 1) / 4 = t by omega]
-  simp
-
-lemma c2 (t : ℕ) : c (4 * t + 2) = (t + 1) * (t + 2) := by
-  unfold c
-  rw [show (4 * t + 2) % 4 = 2 by omega, show (4 * t + 2) / 4 = t by omega]
-  simp
-
-lemma c3 (t : ℕ) : c (4 * t + 3) = (t + 1) ^ 2 := by
-  unfold c
-  rw [show (4 * t + 3) % 4 = 3 by omega, show (4 * t + 3) / 4 = t by omega]
-  simp
-
 lemma crec (j : ℕ) :
     c (j + 7) + c (j + 4) + c (j + 2) + c (j + 1) = c (j + 6) + c (j + 5) + c (j + 3) + c j := by
   obtain ⟨t, rfl | rfl | rfl | rfl⟩ :
       ∃ t, j = 4 * t ∨ j = 4 * t + 1 ∨ j = 4 * t + 2 ∨ j = 4 * t + 3 := ⟨j / 4, by omega⟩
-  · rw [show 4 * t + 7 = 4 * (t + 1) + 3 by ring, show 4 * t + 4 = 4 * (t + 1) by ring,
-      show 4 * t + 6 = 4 * (t + 1) + 2 by ring, show 4 * t + 5 = 4 * (t + 1) + 1 by ring]
-    simp only [c0, c1, c2, c3]
-    ring
-  · rw [show 4 * t + 1 + 7 = 4 * (t + 2) by ring, show 4 * t + 1 + 4 = 4 * (t + 1) + 1 by ring,
-      show 4 * t + 1 + 2 = 4 * t + 3 by ring, show 4 * t + 1 + 1 = 4 * t + 2 by ring,
-      show 4 * t + 1 + 6 = 4 * (t + 1) + 3 by ring, show 4 * t + 1 + 5 = 4 * (t + 1) + 2 by ring,
-      show 4 * t + 1 + 3 = 4 * (t + 1) by ring]
-    simp only [c0, c1, c2, c3]
-    ring
-  · rw [show 4 * t + 2 + 7 = 4 * (t + 2) + 1 by ring, show 4 * t + 2 + 4 = 4 * (t + 1) + 2 by ring,
-      show 4 * t + 2 + 2 = 4 * (t + 1) by ring, show 4 * t + 2 + 1 = 4 * t + 3 by ring,
-      show 4 * t + 2 + 6 = 4 * (t + 2) by ring, show 4 * t + 2 + 5 = 4 * (t + 1) + 3 by ring,
-      show 4 * t + 2 + 3 = 4 * (t + 1) + 1 by ring]
-    simp only [c0, c1, c2, c3]
-    ring
-  · rw [show 4 * t + 3 + 7 = 4 * (t + 2) + 2 by ring, show 4 * t + 3 + 4 = 4 * (t + 1) + 3 by ring,
-      show 4 * t + 3 + 2 = 4 * (t + 1) + 1 by ring, show 4 * t + 3 + 1 = 4 * (t + 1) by ring,
-      show 4 * t + 3 + 6 = 4 * (t + 2) + 1 by ring, show 4 * t + 3 + 5 = 4 * (t + 2) by ring,
-      show 4 * t + 3 + 3 = 4 * (t + 1) + 2 by ring]
-    simp only [c0, c1, c2, c3]
+  all_goals
+    simp only [c]
+    ring_nf
+    simp [show ∀ n, (n + t * 4) % 4 = n % 4 by omega, show ∀ n, (n + t * 4) / 4 = t + n / 4 by omega]
     ring
 
 lemma v0 : c 0 = 1 := by decide
@@ -101,6 +64,10 @@ lemma sq_even (t : ℕ) : (2 * t) ^ 2 / 4 = t ^ 2 := by
   rw [show (2 * t) ^ 2 = 4 * t ^ 2 by ring]
   exact Nat.mul_div_cancel_left _ (by norm_num)
 
+lemma sq_even2 (t : ℕ) : (2 * t + 2) ^ 2 / 4 = (t + 1) ^ 2 := by
+  rw [show (2 * t + 2) ^ 2 = 4 * (t + 1) ^ 2 by ring]
+  exact Nat.mul_div_cancel_left _ (by norm_num)
+
 lemma sq_odd (t : ℕ) : (2 * t + 1) ^ 2 / 4 = t ^ 2 + t := by
   rw [show (2 * t + 1) ^ 2 = 1 + 4 * (t ^ 2 + t) by ring, Nat.add_mul_div_left _ _ (by norm_num)]
   norm_num
@@ -109,22 +76,11 @@ open OMA.S_oeis_a346370 in
 lemma nat_id (n : ℕ) (hn : 1 ≤ n) : a n = c (n - 1) + A093907 n := by
   obtain ⟨t, rfl | rfl | rfl | rfl⟩ :
       ∃ t, n = 4 * t + 1 ∨ n = 4 * t + 2 ∨ n = 4 * t + 3 ∨ n = 4 * t + 4 := ⟨(n - 1) / 4, by omega⟩
-  · unfold a A093907
-    rw [show 4 * t + 1 - 1 = 4 * t by omega, c0, show (4 * t + 1) / 2 = 2 * t by omega,
-      show (4 * t + 1 + 2) / 2 = 2 * t + 1 by omega, sq_even]
-    ring
-  · unfold a A093907
-    rw [show 4 * t + 2 - 1 = 4 * t + 1 by omega, c1, show (4 * t + 2) / 2 = 2 * t + 1 by omega,
-      show (4 * t + 2 + 2) / 2 = 2 * t + 2 by omega, sq_odd]
-    ring
-  · unfold a A093907
-    rw [show 4 * t + 3 - 1 = 4 * t + 2 by omega, c2, show (4 * t + 3) / 2 = 2 * t + 1 by omega,
-      show (4 * t + 3 + 2) / 2 = 2 * t + 2 by omega, sq_odd]
-    ring
-  · unfold a A093907
-    rw [show 4 * t + 4 - 1 = 4 * t + 3 by omega, c3, show (4 * t + 4) / 2 = 2 * (t + 1) by omega,
-      show (4 * t + 4 + 2) / 2 = 2 * t + 3 by omega, sq_even]
-    ring
+  all_goals
+    unfold a A093907
+    simp [c, show ∀ n, (4 * t + n) % 4 = n % 4 by omega, show ∀ n, (4 * t + n) / 4 = t + n / 4 by omega,
+      show ∀ n, (4 * t + n) / 2 = 2 * t + n / 2 by omega, sq_even, sq_even2, sq_odd]
+    ring_nf
 
 end A346370Aux
 

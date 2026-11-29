@@ -74,34 +74,6 @@ lemma sum_eight (f : Fin 8 → ℂ) :
   simp [Fin.sum_univ_succ]
   abel
 
-lemma exp_nat_nat (a b : ℕ) (x y : ℝ) :
-    exp (I * (((a : ℤ) : ℂ) * x + ((b : ℤ) : ℂ) * y)) =
-      exp (I * (((a : ℝ) * x + (b : ℝ) * y : ℝ) : ℂ)) := by
-  congr 1
-  push_cast
-  ring
-
-lemma exp_nat_neg (a b : ℕ) (x y : ℝ) :
-    exp (I * (((a : ℤ) : ℂ) * x + ((-(b : ℤ)) : ℂ) * y)) =
-      exp (I * (((a : ℝ) * x + -((b : ℝ) * y) : ℝ) : ℂ)) := by
-  congr 1
-  push_cast
-  ring
-
-lemma exp_neg_nat (a b : ℕ) (x y : ℝ) :
-    exp (I * (((-(a : ℤ)) : ℂ) * x + ((b : ℤ) : ℂ) * y)) =
-      exp (I * ((-((a : ℝ) * x) + (b : ℝ) * y : ℝ) : ℂ)) := by
-  congr 1
-  push_cast
-  ring
-
-lemma exp_neg_neg (a b : ℕ) (x y : ℝ) :
-    exp (I * (((-(a : ℤ)) : ℂ) * x + ((-(b : ℤ)) : ℂ) * y)) =
-      exp (I * ((-((a : ℝ) * x) + -((b : ℝ) * y) : ℝ) : ℂ)) := by
-  congr 1
-  push_cast
-  ring
-
 lemma sum_cexp_moves {r s : ℕ} (hr : 0 < r) (hrs : r < s) (x y : ℝ) :
     ∑ v ∈ OMA.S_oeis_a253974.moves r s,
         exp (I * ((v.1 : ℂ) * x + (v.2 : ℂ) * y)) =
@@ -363,16 +335,6 @@ lemma abs_pair_eq_two {a b : ℝ} (ha : |a| ≤ 1) (hb : |b| ≤ 1) (hab : |a + 
     have hb' := (abs_le.mp hb).1
     exact ⟨by linarith, by linarith⟩
 
-lemma phi_zero (r s : ℕ) : phi r s 0 0 = 1 := by
-  simp [phi]
-
-lemma phi_pi_pi (r s : ℕ) : phi r s π π = (-1 : ℝ) ^ (r + s) := by
-  simp only [phi, Real.cos_nat_mul_pi]
-  have h : ((-1 : ℝ) ^ r) * ((-1 : ℝ) ^ s) = (-1 : ℝ) ^ (r + s) := by
-    rw [← pow_add]
-  rw [h]
-  ring
-
 lemma cos_nat_two_pi (k : ℕ) : Real.cos ((k : ℝ) * (2 * π)) = 1 :=
   Real.cos_nat_mul_two_pi k
 
@@ -482,9 +444,6 @@ lemma both_odd {r s : ℕ} (hcop : Nat.Coprime r s) (he : Even (r + s)) : Odd r 
     exact (Nat.not_even_iff_odd.2 hr) hrE
   exact ⟨hr, hs⟩
 
-lemma phi_two_pi (r s : ℕ) : phi r s (2 * π) (2 * π) = 1 := by
-  simp [phi, Real.cos_nat_mul_two_pi]
-
 lemma phi_pi_two (r s : ℕ) : phi r s π (2 * π) = (((-1 : ℝ) ^ r) + ((-1 : ℝ) ^ s)) / 2 := by
   simp only [phi, Real.cos_nat_mul_pi, cos_nat_two_pi]
   ring
@@ -492,15 +451,6 @@ lemma phi_pi_two (r s : ℕ) : phi r s π (2 * π) = (((-1 : ℝ) ^ r) + ((-1 : 
 lemma phi_two_pi_pi (r s : ℕ) : phi r s (2 * π) π = (((-1 : ℝ) ^ r) + ((-1 : ℝ) ^ s)) / 2 := by
   simp only [phi, Real.cos_nat_mul_pi, cos_nat_two_pi]
   ring
-
-lemma phi_off_of_even {r s : ℕ} (hcop : Nat.Coprime r s) (he : Even (r + s)) :
-    phi r s π (2 * π) = -1 ∧ phi r s (2 * π) π = -1 := by
-  obtain ⟨hr, hs⟩ := both_odd hcop he
-  constructor
-  · rw [phi_pi_two, hr.neg_one_pow, hs.neg_one_pow]
-    norm_num
-  · rw [phi_two_pi_pi, hr.neg_one_pow, hs.neg_one_pow]
-    norm_num
 
 lemma cos_nat_add_pi (k : ℕ) (t : ℝ) :
     Real.cos ((k : ℝ) * (π + t)) = (-1 : ℝ) ^ k * Real.cos ((k : ℝ) * t) := by
@@ -631,12 +581,6 @@ lemma fourth_sum (r s : ℕ) (x y : ℝ) :
     ((r : ℝ) * x) ^ 4 + ((s : ℝ) * y) ^ 4 + ((s : ℝ) * x) ^ 4 + ((r : ℝ) * y) ^ 4 =
       ((r : ℝ) ^ 4 + (s : ℝ) ^ 4) * (x ^ 4 + y ^ 4) := by ring
 
-lemma square_sum (r s : ℕ) (x y : ℝ) :
-    ((r : ℝ) * x) ^ 2 + ((s : ℝ) * y) ^ 2 + ((s : ℝ) * x) ^ 2 + ((r : ℝ) * y) ^ 2 =
-      aCoeff r s * (x ^ 2 + y ^ 2) := by
-  simp [aCoeff]
-  ring
-
 lemma angle_le_one {k m : ℕ} {x : ℝ} (hkm : (k : ℝ) ≤ m) (hx : |(m : ℝ) * x| ≤ 1) :
     |(k : ℝ) * x| ≤ 1 := by
   rw [abs_mul, abs_of_nonneg (Nat.cast_nonneg k)]
@@ -765,67 +709,27 @@ lemma phi_pos_exp {r s : ℕ} {x y : ℝ} (hrs : r ≤ s) (hr : 0 < r)
     linarith [Real.add_one_le_exp (-(aCoeff r s / 8) * ρ2)]
   exact ⟨hpos, hupper.trans hexp⟩
 
-lemma abs_exp_sub_le_of_nonpos {a b : ℝ} (ha : a ≤ 0) (hb : b ≤ 0) :
-    |Real.exp a - Real.exp b| ≤ |a - b| := by
-  have hint : IntervalIntegrable Real.exp MeasureTheory.volume a b :=
-    Real.continuous_exp.intervalIntegrable a b
-  have heq : ∫ t in a..b, Real.exp t = Real.exp b - Real.exp a :=
-    intervalIntegral.integral_eq_sub_of_hasDerivAt (fun t _ => Real.hasDerivAt_exp t) hint
-  have hle : ‖∫ t in a..b, Real.exp t‖ ≤ 1 * |b - a| := by
-    refine intervalIntegral.norm_integral_le_of_norm_le_const
-      (f := Real.exp) (a := a) (b := b) (C := 1) ?_
-    intro t ht
-    rw [Real.norm_eq_abs, abs_of_pos (Real.exp_pos t)]
-    rw [Set.mem_uIoc] at ht
-    cases ht with
-    | inl h => exact (Real.exp_le_one_iff).2 (h.2.trans hb)
-    | inr h => exact (Real.exp_le_one_iff).2 (h.2.trans ha)
-  calc
-    |Real.exp a - Real.exp b| = |Real.exp b - Real.exp a| := abs_sub_comm _ _
-    _ = |∫ t in a..b, Real.exp t| := by rw [heq]
-    _ = ‖∫ t in a..b, Real.exp t‖ := by rw [Real.norm_eq_abs]
-    _ ≤ 1 * |b - a| := hle
-    _ = |a - b| := by rw [one_mul, abs_sub_comm]
-
 open Filter
 open scoped Topology
 
 lemma tendsto_div_sqrt (c : ℝ) :
-    Tendsto (fun n : ℕ => c / Real.sqrt (n : ℝ)) Filter.atTop (nhds 0) := by
-  have hsqrt : Tendsto (fun n : ℕ => Real.sqrt (n : ℝ)) Filter.atTop Filter.atTop :=
+    Tendsto (fun n : ℕ => c / √(n : ℝ)) Filter.atTop (nhds 0) := by
+  have hsqrt : Tendsto (fun n : ℕ => √(n : ℝ)) Filter.atTop Filter.atTop :=
     Real.tendsto_sqrt_atTop.comp tendsto_natCast_atTop_atTop
   simpa [div_eq_mul_inv, mul_zero] using (tendsto_inv_atTop_zero.comp hsqrt).const_mul c
 
 lemma eventually_abs_le_one (c : ℝ) :
-    ∀ᶠ n : ℕ in Filter.atTop, |c / Real.sqrt (n : ℝ)| ≤ 1 := by
+    ∀ᶠ n : ℕ in Filter.atTop, |c / √(n : ℝ)| ≤ 1 := by
   have hball : Metric.ball 0 1 ∈ nhds (0 : ℝ) := Metric.ball_mem_nhds 0 (by norm_num)
   filter_upwards [(tendsto_div_sqrt c).eventually hball] with n hn
   rw [Real.dist_eq, sub_zero] at hn
   exact hn.le
 
-lemma eventually_sq_le (u v ε : ℝ) (hε : 0 < ε) :
-    ∀ᶠ n : ℕ in Filter.atTop,
-      (u / Real.sqrt (n : ℝ)) ^ 2 + (v / Real.sqrt (n : ℝ)) ^ 2 ≤ ε := by
-  have hu2 : Tendsto (fun n : ℕ => (u / Real.sqrt (n : ℝ)) ^ 2) Filter.atTop (nhds 0) :=
-    ((continuous_pow 2).tendsto' 0 0 (by simp)).comp (tendsto_div_sqrt u)
-  have hv2 : Tendsto (fun n : ℕ => (v / Real.sqrt (n : ℝ)) ^ 2) Filter.atTop (nhds 0) :=
-    ((continuous_pow 2).tendsto' 0 0 (by simp)).comp (tendsto_div_sqrt v)
-  have hsum : Tendsto (fun n : ℕ => (u / Real.sqrt (n : ℝ)) ^ 2 + (v / Real.sqrt (n : ℝ)) ^ 2)
-      Filter.atTop (nhds 0) := by
-    simpa [add_zero] using hu2.add hv2
-  have hball : Metric.ball 0 ε ∈ nhds (0 : ℝ) := Metric.ball_mem_nhds 0 hε
-  filter_upwards [hsum.eventually hball] with n hn
-  rw [Real.dist_eq, sub_zero] at hn
-  have hnn : 0 ≤ (u / Real.sqrt (n : ℝ)) ^ 2 + (v / Real.sqrt (n : ℝ)) ^ 2 := by
-    nlinarith [sq_nonneg (u / Real.sqrt (n : ℝ)), sq_nonneg (v / Real.sqrt (n : ℝ))]
-  rw [abs_of_nonneg hnn] at hn
-  exact hn.le
-
 lemma rho_div {u v : ℝ} {n : ℕ} (hn : 1 ≤ n) :
-    (u / Real.sqrt (n : ℝ)) ^ 2 + (v / Real.sqrt (n : ℝ)) ^ 2 =
+    (u / √(n : ℝ)) ^ 2 + (v / √(n : ℝ)) ^ 2 =
       (u ^ 2 + v ^ 2) / (n : ℝ) := by
   have hn0 : (n : ℝ) ≠ 0 := by exact_mod_cast (Nat.one_le_iff_ne_zero.mp hn)
-  have hs0 : Real.sqrt (n : ℝ) ≠ 0 := (Real.sqrt_ne_zero (Nat.cast_nonneg n)).2 hn0
+  have hs0 : √(n : ℝ) ≠ 0 := (Real.sqrt_ne_zero (Nat.cast_nonneg n)).2 hn0
   field_simp [hs0, hn0]
   rw [Real.sq_sqrt (Nat.cast_nonneg n)]
   ring
@@ -841,7 +745,7 @@ lemma psi_taylor {r s : ℕ} {x y : ℝ} (hrs : r ≤ s)
 
 lemma tendsto_two_n_psi {r s : ℕ} (_hr : 0 < r) (hrs : r ≤ s) (u v : ℝ) :
     Tendsto (fun n : ℕ => (2 * (n : ℝ)) *
-        (1 - phi r s (u / Real.sqrt (n : ℝ)) (v / Real.sqrt (n : ℝ))))
+        (1 - phi r s (u / √(n : ℝ)) (v / √(n : ℝ))))
       Filter.atTop (nhds ((aCoeff r s / 2) * (u ^ 2 + v ^ 2))) := by
   set Q := u ^ 2 + v ^ 2
   rw [Metric.tendsto_atTop]
@@ -853,12 +757,12 @@ lemma tendsto_two_n_psi {r s : ℕ} (_hr : 0 < r) (hrs : r ≤ s) (u v : ℝ) :
   filter_upwards [eventually_abs_le_one ((s : ℝ) * u), eventually_abs_le_one ((s : ℝ) * v),
       htail.eventually hball, Filter.eventually_ge_atTop 1] with n hau hbv htn hn
   have hρ := rho_div (u := u) (v := v) hn
-  have hau' : |(s : ℝ) * (u / Real.sqrt (n : ℝ))| ≤ 1 := by
+  have hau' : |(s : ℝ) * (u / √(n : ℝ))| ≤ 1 := by
     simpa [mul_div_assoc] using hau
-  have hbv' : |(s : ℝ) * (v / Real.sqrt (n : ℝ))| ≤ 1 := by
+  have hbv' : |(s : ℝ) * (v / √(n : ℝ))| ≤ 1 := by
     simpa [mul_div_assoc] using hbv
   have hnn : (0 : ℝ) < n := by exact_mod_cast (Nat.succ_le_iff.mp hn)
-  have herr : |(2 * (n : ℝ)) * (1 - phi r s (u / Real.sqrt (n : ℝ)) (v / Real.sqrt (n : ℝ))) -
+  have herr : |(2 * (n : ℝ)) * (1 - phi r s (u / √(n : ℝ)) (v / √(n : ℝ))) -
       (aCoeff r s / 2) * Q| ≤ (2 * kRem r s * Q ^ 2) / (n : ℝ) := by
     have hmain : (2 * (n : ℝ)) * ((aCoeff r s / 4) * (Q / (n : ℝ))) = (aCoeff r s / 2) * Q := by
       field_simp [hnn.ne']
@@ -866,16 +770,16 @@ lemma tendsto_two_n_psi {r s : ℕ} (_hr : 0 < r) (hrs : r ≤ s) (u v : ℝ) :
     have hrest : (2 * (n : ℝ)) * (kRem r s * (Q / (n : ℝ)) ^ 2) =
         (2 * kRem r s * Q ^ 2) / (n : ℝ) := by
       field_simp [hnn.ne']
-    have hdiff : (2 * (n : ℝ)) * (1 - phi r s (u / Real.sqrt (n : ℝ)) (v / Real.sqrt (n : ℝ))) -
+    have hdiff : (2 * (n : ℝ)) * (1 - phi r s (u / √(n : ℝ)) (v / √(n : ℝ))) -
         (aCoeff r s / 2) * Q =
-        (2 * (n : ℝ)) * ((1 - phi r s (u / Real.sqrt (n : ℝ)) (v / Real.sqrt (n : ℝ))) -
+        (2 * (n : ℝ)) * ((1 - phi r s (u / √(n : ℝ)) (v / √(n : ℝ))) -
           (aCoeff r s / 4) * (Q / (n : ℝ))) := by
       rw [← hmain]
       ring
     have hraw := psi_taylor (r := r) (s := s) hrs hau' hbv'
     rw [hρ] at hraw
     have hscaled : |(2 * (n : ℝ)) *
-        ((1 - phi r s (u / Real.sqrt (n : ℝ)) (v / Real.sqrt (n : ℝ))) -
+        ((1 - phi r s (u / √(n : ℝ)) (v / √(n : ℝ))) -
           (aCoeff r s / 4) * (Q / (n : ℝ)))| ≤
         (2 * (n : ℝ)) * (kRem r s * (Q / (n : ℝ)) ^ 2) := by
       rw [abs_mul, abs_of_nonneg (by positivity : (0 : ℝ) ≤ 2 * (n : ℝ))]
@@ -887,7 +791,7 @@ lemma tendsto_two_n_psi {r s : ℕ} (_hr : 0 < r) (hrs : r ≤ s) (u v : ℝ) :
     refine div_nonneg ?_ hnn.le
     exact mul_nonneg (mul_nonneg (by norm_num) (kRem_nonneg r s)) (sq_nonneg Q)
   rw [abs_of_nonneg htail0] at htn
-  have hdist : |(2 * (n : ℝ)) * (1 - phi r s (u / Real.sqrt (n : ℝ)) (v / Real.sqrt (n : ℝ))) -
+  have hdist : |(2 * (n : ℝ)) * (1 - phi r s (u / √(n : ℝ)) (v / √(n : ℝ))) -
       (aCoeff r s / 2) * Q| < ε := lt_of_le_of_lt herr htn
   simpa [Real.dist_eq, Q] using hdist
 
@@ -909,9 +813,9 @@ lemma phi_le_one (r s : ℕ) (x y : ℝ) : phi r s x y ≤ 1 :=
   (abs_le.mp (abs_phi_le_one r s x y)).2
 
 lemma tendsto_psi_zero {r s : ℕ} (hr : 0 < r) (hrs : r ≤ s) (u v : ℝ) :
-    Tendsto (fun n : ℕ => 1 - phi r s (u / Real.sqrt (n : ℝ)) (v / Real.sqrt (n : ℝ)))
+    Tendsto (fun n : ℕ => 1 - phi r s (u / √(n : ℝ)) (v / √(n : ℝ)))
       Filter.atTop (nhds 0) := by
-  set ψ : ℕ → ℝ := fun n => 1 - phi r s (u / Real.sqrt (n : ℝ)) (v / Real.sqrt (n : ℝ))
+  set ψ : ℕ → ℝ := fun n => 1 - phi r s (u / √(n : ℝ)) (v / √(n : ℝ))
   have h2n : Tendsto (fun n : ℕ => 2 * (n : ℝ)) Filter.atTop Filter.atTop := by
     simpa [mul_comm] using
       tendsto_natCast_atTop_atTop.atTop_mul_const (by norm_num : (0 : ℝ) < 2)
@@ -933,10 +837,10 @@ lemma tendsto_psi_zero {r s : ℕ} (hr : 0 < r) (hrs : r ≤ s) (u v : ℝ) :
 
 lemma tendsto_two_n_log {r s : ℕ} (hr : 0 < r) (hrs : r ≤ s) (u v : ℝ) :
     Tendsto (fun n : ℕ => (2 * (n : ℝ)) *
-        Real.log (phi r s (u / Real.sqrt (n : ℝ)) (v / Real.sqrt (n : ℝ))))
+        Real.log (phi r s (u / √(n : ℝ)) (v / √(n : ℝ))))
       Filter.atTop (nhds (-((aCoeff r s / 2) * (u ^ 2 + v ^ 2)))) := by
-  set x : ℕ → ℝ := fun n => u / Real.sqrt (n : ℝ)
-  set y : ℕ → ℝ := fun n => v / Real.sqrt (n : ℝ)
+  set x : ℕ → ℝ := fun n => u / √(n : ℝ)
+  set y : ℕ → ℝ := fun n => v / √(n : ℝ)
   set ψ : ℕ → ℝ := fun n => 1 - phi r s (x n) (y n)
   set Q : ℝ := u ^ 2 + v ^ 2
   have hψ : Tendsto ψ Filter.atTop (nhds 0) := by
@@ -1003,10 +907,10 @@ lemma tendsto_two_n_log {r s : ℕ} (hr : 0 < r) (hrs : r ≤ s) (u v : ℝ) :
 
 lemma tendsto_phi_pow {r s : ℕ} (hr : 0 < r) (hrs : r ≤ s) (u v : ℝ) :
     Tendsto (fun n : ℕ =>
-        phi r s (u / Real.sqrt (n : ℝ)) (v / Real.sqrt (n : ℝ)) ^ (2 * n))
+        phi r s (u / √(n : ℝ)) (v / √(n : ℝ)) ^ (2 * n))
       Filter.atTop (nhds (Real.exp (-((aCoeff r s / 2) * (u ^ 2 + v ^ 2))))) := by
-  set x : ℕ → ℝ := fun n => u / Real.sqrt (n : ℝ)
-  set y : ℕ → ℝ := fun n => v / Real.sqrt (n : ℝ)
+  set x : ℕ → ℝ := fun n => u / √(n : ℝ)
+  set y : ℕ → ℝ := fun n => v / √(n : ℝ)
   have hlog := tendsto_two_n_log hr hrs u v
   have hexp := (Real.continuous_exp.tendsto
     (-((aCoeff r s / 2) * (u ^ 2 + v ^ 2))))
@@ -1041,7 +945,7 @@ lemma sq_gaussian (c R : ℝ) :
 
 lemma tendsto_interval_gaussian {c : ℝ} (hc : 0 < c) :
     Tendsto (fun R : ℝ => ∫ t in (-R)..R, Real.exp (-c * t ^ 2)) Filter.atTop
-      (nhds (Real.sqrt (π / c))) := by
+      (nhds (√(π / c))) := by
   have h := intervalIntegral_tendsto_integral (integrable_exp_neg_mul_sq hc)
     tendsto_neg_atTop_atBot tendsto_id
   rw [integral_gaussian c] at h
@@ -1051,15 +955,9 @@ lemma tendsto_sq_interval_gaussian {c : ℝ} (hc : 0 < c) :
     Tendsto (fun R : ℝ => (∫ t in (-R)..R, Real.exp (-c * t ^ 2)) ^ 2) Filter.atTop
       (nhds (π / c)) := by
   have h := (tendsto_interval_gaussian hc).mul (tendsto_interval_gaussian hc)
-  have hsq : Real.sqrt (π / c) * Real.sqrt (π / c) = π / c := by
+  have hsq : √(π / c) * √(π / c) = π / c := by
     rw [← pow_two, Real.sq_sqrt (div_nonneg pi_nonneg hc.le)]
   simpa [pow_two, hsq] using h
-
-lemma tendsto_gaussian_tail {c : ℝ} (hc : 0 < c) :
-    Tendsto (fun R : ℝ => π / c - (∫ t in (-R)..R, Real.exp (-c * t ^ 2)) ^ 2) Filter.atTop
-      (nhds 0) := by
-  simpa [sub_self] using
-    (tendsto_const_nhds (x := π / c)).sub (tendsto_sq_interval_gaussian hc)
 
 lemma abs_integral_le_const {a b C : ℝ} {f : ℝ → ℝ} (hC : ∀ t, |f t| ≤ C) :
     |∫ t in a..b, f t| ≤ C * |b - a| := by
@@ -1070,22 +968,12 @@ lemma abs_integral_le_const {a b C : ℝ} {f : ℝ → ℝ} (hC : ∀ t, |f t| �
     exact hC t
   simpa [Real.norm_eq_abs] using hnorm
 
-lemma abs_double_le {a b c d C : ℝ} {f : ℝ → ℝ → ℝ} (hC : ∀ x y, |f x y| ≤ C) :
-    |∫ x in a..b, ∫ y in c..d, f x y| ≤ C * |b - a| * |d - c| := by
-  have hinner : ∀ x, |∫ y in c..d, f x y| ≤ C * |d - c| :=
-    fun x => abs_integral_le_const (fun y => hC x y)
-  have houter := abs_integral_le_const (C := C * |d - c|) (a := a) (b := b)
-    (f := fun x => ∫ y in c..d, f x y) (fun x => hinner x)
-  calc
-    |∫ x in a..b, ∫ y in c..d, f x y| ≤ (C * |d - c|) * |b - a| := houter
-    _ = C * |b - a| * |d - c| := by ring
-
 lemma rescale_one {a b : ℝ} {n : ℕ} (hn : 1 ≤ n) (f : ℝ → ℝ) :
     ∫ x in a..b, f x =
-      (Real.sqrt (n : ℝ))⁻¹ *
-        ∫ u in (a * Real.sqrt (n : ℝ))..(b * Real.sqrt (n : ℝ)),
-          f (u / Real.sqrt (n : ℝ)) := by
-  set s : ℝ := Real.sqrt (n : ℝ)
+      (√(n : ℝ))⁻¹ *
+        ∫ u in (a * √(n : ℝ))..(b * √(n : ℝ)),
+          f (u / √(n : ℝ)) := by
+  set s : ℝ := √(n : ℝ)
   have hs : s ≠ 0 := (Real.sqrt_ne_zero (Nat.cast_nonneg n)).2
     (by exact_mod_cast Nat.one_le_iff_ne_zero.mp hn)
   have hdiv := intervalIntegral.integral_comp_div (a := a * s) (b := b * s) (c := s) (f := f) hs
@@ -1097,10 +985,10 @@ lemma rescale_one {a b : ℝ} {n : ℕ} (hn : 1 ≤ n) (f : ℝ → ℝ) :
 
 lemma rescale_square {η : ℝ} {n : ℕ} (hn : 1 ≤ n) (f : ℝ → ℝ → ℝ) :
     (n : ℝ) * ∫ x in (-η)..η, ∫ y in (-η)..η, f x y =
-      ∫ u in (-η * Real.sqrt (n : ℝ))..(η * Real.sqrt (n : ℝ)),
-        ∫ v in (-η * Real.sqrt (n : ℝ))..(η * Real.sqrt (n : ℝ)),
-          f (u / Real.sqrt (n : ℝ)) (v / Real.sqrt (n : ℝ)) := by
-  set s : ℝ := Real.sqrt (n : ℝ)
+      ∫ u in (-η * √(n : ℝ))..(η * √(n : ℝ)),
+        ∫ v in (-η * √(n : ℝ))..(η * √(n : ℝ)),
+          f (u / √(n : ℝ)) (v / √(n : ℝ)) := by
+  set s : ℝ := √(n : ℝ)
   have hs : s ≠ 0 := (Real.sqrt_ne_zero (Nat.cast_nonneg n)).2
     (by exact_mod_cast Nat.one_le_iff_ne_zero.mp hn)
   have hn0 : (n : ℝ) ≠ 0 := by exact_mod_cast Nat.one_le_iff_ne_zero.mp hn
@@ -1112,21 +1000,21 @@ lemma rescale_square {η : ℝ} {n : ℕ} (hn : 1 ≤ n) (f : ℝ → ℝ → �
   simp_rw [hinner, intervalIntegral.integral_const_mul]
   have houter := rescale_one (a := -η) (b := η) hn
     (fun x => ∫ v in (-η * s)..(η * s), f x (v / s))
-  rw [show s = Real.sqrt (n : ℝ) from rfl] at houter
+  rw [show s = √(n : ℝ) from rfl] at houter
   rw [houter]
   have hinv : s⁻¹ * s⁻¹ = (n : ℝ)⁻¹ := by
     rw [← mul_inv, ← sq, hs2]
   calc
     (n : ℝ) * (s⁻¹ * (s⁻¹ *
-        ∫ u in (-η * Real.sqrt (n : ℝ))..(η * Real.sqrt (n : ℝ)),
+        ∫ u in (-η * √(n : ℝ))..(η * √(n : ℝ)),
           ∫ v in (-η * s)..(η * s), f (u / s) (v / s))) =
         ((n : ℝ) * (s⁻¹ * s⁻¹)) *
-          ∫ u in (-η * Real.sqrt (n : ℝ))..(η * Real.sqrt (n : ℝ)),
+          ∫ u in (-η * √(n : ℝ))..(η * √(n : ℝ)),
             ∫ v in (-η * s)..(η * s), f (u / s) (v / s) := by ring
     _ = ((n : ℝ) * (n : ℝ)⁻¹) *
-          ∫ u in (-η * Real.sqrt (n : ℝ))..(η * Real.sqrt (n : ℝ)),
+          ∫ u in (-η * √(n : ℝ))..(η * √(n : ℝ)),
             ∫ v in (-η * s)..(η * s), f (u / s) (v / s) := by rw [hinv]
-    _ = ∫ u in (-η * Real.sqrt (n : ℝ))..(η * Real.sqrt (n : ℝ)),
+    _ = ∫ u in (-η * √(n : ℝ))..(η * √(n : ℝ)),
           ∫ v in (-η * s)..(η * s), f (u / s) (v / s) := by
       rw [mul_inv_cancel₀ hn0, one_mul]
 
@@ -1175,16 +1063,16 @@ lemma phi_pow_abs_le_one (r s n : ℕ) (x y : ℝ) : |phi r s x y ^ (2 * n)| ≤
 
 noncomputable def eta (r s : ℕ) : ℝ :=
   min (π / 4) (min (1 / ((s : ℝ) + 1))
-    (min (Real.sqrt (aCoeff r s / (16 * (kRem r s + 1))))
-      (Real.sqrt (1 / (4 * (aCoeff r s + 1))))))
+    (min (√(aCoeff r s / (16 * (kRem r s + 1))))
+      (√(1 / (4 * (aCoeff r s + 1))))))
 
 lemma eta_pos {r s : ℕ} (hr : 0 < r) : 0 < eta r s := by
   have ha : 0 < aCoeff r s := aCoeff_pos hr
   have hk : 0 < kRem r s + 1 := by linarith [kRem_nonneg r s]
   have hπ : 0 < π / 4 := by positivity
   have h1 : 0 < 1 / ((s : ℝ) + 1) := by positivity
-  have h2 : 0 < Real.sqrt (aCoeff r s / (16 * (kRem r s + 1))) := by positivity
-  have h3 : 0 < Real.sqrt (1 / (4 * (aCoeff r s + 1))) := by positivity
+  have h2 : 0 < √(aCoeff r s / (16 * (kRem r s + 1))) := by positivity
+  have h3 : 0 < √(1 / (4 * (aCoeff r s + 1))) := by positivity
   unfold eta
   exact lt_min hπ (lt_min h1 (lt_min h2 h3))
 
@@ -1200,7 +1088,7 @@ lemma eta_sq_le_close {r s : ℕ} (hr : 0 < r) :
     have ha : 0 < aCoeff r s := aCoeff_pos hr
     have hk : 0 < kRem r s + 1 := by linarith [kRem_nonneg r s]
     positivity
-  have hle : eta r s ≤ Real.sqrt (aCoeff r s / (16 * (kRem r s + 1))) := by
+  have hle : eta r s ≤ √(aCoeff r s / (16 * (kRem r s + 1))) := by
     unfold eta
     exact (min_le_right _ _).trans ((min_le_right _ _).trans (min_le_left _ _))
   have hsq := pow_le_pow_left₀ (eta_pos hr).le hle 2
@@ -1212,7 +1100,7 @@ lemma eta_sq_le_small {r s : ℕ} (hr : 0 < r) :
   have ht : 0 ≤ 1 / (4 * (aCoeff r s + 1)) := by
     have ha : 0 < aCoeff r s := aCoeff_pos hr
     positivity
-  have hle : eta r s ≤ Real.sqrt (1 / (4 * (aCoeff r s + 1))) := by
+  have hle : eta r s ≤ √(1 / (4 * (aCoeff r s + 1))) := by
     unfold eta
     exact (min_le_right _ _).trans ((min_le_right _ _).trans (min_le_right _ _))
   have hsq := pow_le_pow_left₀ (eta_pos hr).le hle 2
@@ -1253,11 +1141,11 @@ lemma rho_eta {r s : ℕ} (hr : 0 < r) {x y : ℝ} (hx : |x| ≤ eta r s) (hy : 
       _ = 1 / (2 * (aCoeff r s + 1)) := by field_simp; ring
 
 lemma phi_pow_le_gauss {r s : ℕ} (hr : 0 < r) (hrs : r ≤ s) {u v : ℝ} {n : ℕ}
-    (hn : 1 ≤ n) (hu : |u| ≤ eta r s * Real.sqrt (n : ℝ))
-    (hv : |v| ≤ eta r s * Real.sqrt (n : ℝ)) :
-    phi r s (u / Real.sqrt (n : ℝ)) (v / Real.sqrt (n : ℝ)) ^ (2 * n) ≤
+    (hn : 1 ≤ n) (hu : |u| ≤ eta r s * √(n : ℝ))
+    (hv : |v| ≤ eta r s * √(n : ℝ)) :
+    phi r s (u / √(n : ℝ)) (v / √(n : ℝ)) ^ (2 * n) ≤
       Real.exp (-(aCoeff r s / 4) * (u ^ 2 + v ^ 2)) := by
-  set srt : ℝ := Real.sqrt (n : ℝ)
+  set srt : ℝ := √(n : ℝ)
   have hsrt : srt ≠ 0 := (Real.sqrt_ne_zero (Nat.cast_nonneg n)).2
     (by exact_mod_cast Nat.one_le_iff_ne_zero.mp hn)
   have hx : |u / srt| ≤ eta r s := by
@@ -1294,14 +1182,14 @@ lemma phi_pow_le_gauss {r s : ℕ} (hr : 0 < r) (hrs : r ≤ s) {u v : ℝ} {n :
 
 lemma continuous_phi_pow_pair (r s n : ℕ) :
     Continuous fun p : ℝ × ℝ =>
-      phi r s (p.1 / Real.sqrt (n : ℝ)) (p.2 / Real.sqrt (n : ℝ)) ^ (2 * n) := by
+      phi r s (p.1 / √(n : ℝ)) (p.2 / √(n : ℝ)) ^ (2 * n) := by
   unfold phi
   fun_prop
 
 lemma tendsto_inner_fixed {r s : ℕ} (hr : 0 < r) (hrs : r ≤ s) (R u : ℝ) :
     Tendsto
       (fun n : ℕ => ∫ v in (-R)..R,
-        phi r s (u / Real.sqrt (n : ℝ)) (v / Real.sqrt (n : ℝ)) ^ (2 * n))
+        phi r s (u / √(n : ℝ)) (v / √(n : ℝ)) ^ (2 * n))
       Filter.atTop
       (nhds (∫ v in (-R)..R,
         Real.exp (-((aCoeff r s / 2) * (u ^ 2 + v ^ 2))))) := by
@@ -1310,11 +1198,11 @@ lemma tendsto_inner_fixed {r s : ℕ} (hr : 0 < r) (hrs : r ≤ s) (R u : ℝ) :
     (bound := fun _ => (1 : ℝ))
     (f := fun v => Real.exp (-((aCoeff r s / 2) * (u ^ 2 + v ^ 2))))
     (F := fun (n : ℕ) v =>
-      phi r s (u / Real.sqrt (n : ℝ)) (v / Real.sqrt (n : ℝ)) ^ (2 * n))
+      phi r s (u / √(n : ℝ)) (v / √(n : ℝ)) ^ (2 * n))
     ?_ ?_ ?_ ?_
   · filter_upwards with n
     have hcont : Continuous fun v : ℝ =>
-        phi r s (u / Real.sqrt (n : ℝ)) (v / Real.sqrt (n : ℝ)) ^ (2 * n) := by
+        phi r s (u / √(n : ℝ)) (v / √(n : ℝ)) ^ (2 * n) := by
       unfold phi
       fun_prop
     exact hcont.aestronglyMeasurable
@@ -1328,7 +1216,7 @@ lemma tendsto_inner_fixed {r s : ℕ} (hr : 0 < r) (hrs : r ≤ s) (R u : ℝ) :
 lemma tendsto_square_fixed {r s : ℕ} (hr : 0 < r) (hrs : r ≤ s) {R : ℝ} (hR : 0 ≤ R) :
     Tendsto
       (fun n : ℕ => ∫ u in (-R)..R, ∫ v in (-R)..R,
-        phi r s (u / Real.sqrt (n : ℝ)) (v / Real.sqrt (n : ℝ)) ^ (2 * n))
+        phi r s (u / √(n : ℝ)) (v / √(n : ℝ)) ^ (2 * n))
       Filter.atTop
       (nhds (∫ u in (-R)..R, ∫ v in (-R)..R,
         Real.exp (-((aCoeff r s / 2) * (u ^ 2 + v ^ 2))))) := by
@@ -1338,14 +1226,14 @@ lemma tendsto_square_fixed {r s : ℕ} (hr : 0 < r) (hrs : r ≤ s) {R : ℝ} (h
     (f := fun u => ∫ v in (-R)..R,
       Real.exp (-((aCoeff r s / 2) * (u ^ 2 + v ^ 2))))
     (F := fun (n : ℕ) u => ∫ v in (-R)..R,
-      phi r s (u / Real.sqrt (n : ℝ)) (v / Real.sqrt (n : ℝ)) ^ (2 * n))
+      phi r s (u / √(n : ℝ)) (v / √(n : ℝ)) ^ (2 * n))
     ?_ ?_ ?_ ?_
   · filter_upwards with n
     have hcont : Continuous fun u : ℝ => ∫ v in (-R)..R,
-        phi r s (u / Real.sqrt (n : ℝ)) (v / Real.sqrt (n : ℝ)) ^ (2 * n) :=
+        phi r s (u / √(n : ℝ)) (v / √(n : ℝ)) ^ (2 * n) :=
       intervalIntegral.continuous_parametric_intervalIntegral_of_continuous'
         (f := fun u v =>
-          phi r s (u / Real.sqrt (n : ℝ)) (v / Real.sqrt (n : ℝ)) ^ (2 * n))
+          phi r s (u / √(n : ℝ)) (v / √(n : ℝ)) ^ (2 * n))
         (continuous_phi_pow_pair r s n) (-R) R
     exact hcont.aestronglyMeasurable
   · filter_upwards with n
@@ -1353,7 +1241,7 @@ lemma tendsto_square_fixed {r s : ℕ} (hr : 0 < r) (hrs : r ≤ s) {R : ℝ} (h
     rw [Real.norm_eq_abs]
     have hle := abs_integral_le_const (a := -R) (b := R) (C := 1)
       (f := fun v =>
-        phi r s (u / Real.sqrt (n : ℝ)) (v / Real.sqrt (n : ℝ)) ^ (2 * n))
+        phi r s (u / √(n : ℝ)) (v / √(n : ℝ)) ^ (2 * n))
       (fun v => phi_pow_abs_le_one r s n _ _)
     rw [sub_neg_eq_add] at hle
     have hsum : R + R = 2 * R := by ring
@@ -1595,22 +1483,22 @@ lemma tendsto_eta_scaled {r s : ℕ} (hr : 0 < r) (hrs : r ≤ s) :
   have hfix := tendsto_square_fixed hr hrs hR0
   have hball := Metric.ball_mem_nhds ((∫ u in (-R)..R, ∫ v in (-R)..R,
     Real.exp (-((aCoeff r s / 2) * (u ^ 2 + v ^ 2))))) hε3
-  have hbig : Tendsto (fun n : ℕ => eta r s * Real.sqrt (n : ℝ)) Filter.atTop Filter.atTop :=
+  have hbig : Tendsto (fun n : ℕ => eta r s * √(n : ℝ)) Filter.atTop Filter.atTop :=
     (Real.tendsto_sqrt_atTop.comp tendsto_natCast_atTop_atTop).const_mul_atTop (eta_pos hr)
   filter_upwards [Filter.eventually_ge_atTop 1, hbig.eventually (Filter.eventually_ge_atTop R),
       hfix.eventually hball] with n hn hA hclose
   rw [Real.dist_eq] at hclose
-  set A : ℝ := eta r s * Real.sqrt (n : ℝ)
+  set A : ℝ := eta r s * √(n : ℝ)
   have hAR : R ≤ A := hA
   have hscale := rescale_square (η := eta r s) hn
     (fun x y => phi r s x y ^ (2 * n))
   have hFn : Continuous fun p : ℝ × ℝ =>
-      phi r s (p.1 / Real.sqrt (n : ℝ)) (p.2 / Real.sqrt (n : ℝ)) ^ (2 * n) :=
+      phi r s (p.1 / √(n : ℝ)) (p.2 / √(n : ℝ)) ^ (2 * n) :=
     continuous_phi_pow_pair r s n
   have hGn : Continuous fun p : ℝ × ℝ =>
       Real.exp (-(aCoeff r s / 4) * (p.1 ^ 2 + p.2 ^ 2)) := continuous_gauss (aCoeff r s / 4)
   have hleFV : ∀ u v, |u| ≤ A → |v| ≤ A →
-      phi r s (u / Real.sqrt (n : ℝ)) (v / Real.sqrt (n : ℝ)) ^ (2 * n) ≤
+      phi r s (u / √(n : ℝ)) (v / √(n : ℝ)) ^ (2 * n) ≤
         Real.exp (-(aCoeff r s / 4) * (u ^ 2 + v ^ 2)) :=
     fun u v hu hv => phi_pow_le_gauss hr hrs hn hu hv
   have hframe := frame_le hR0 hAR hFn hGn hleFV
@@ -1623,15 +1511,15 @@ lemma tendsto_eta_scaled {r s : ℕ} (hr : 0 < r) (hrs : r ≤ s) :
     have hπ : π / (aCoeff r s / 4) = 4 * π / aCoeff r s := by field_simp
     simpa [hπ] using hle
   have hFmono := sq_mono_nonneg hR0 hAR
-    (fun u v => phi r s (u / Real.sqrt (n : ℝ)) (v / Real.sqrt (n : ℝ)) ^ (2 * n))
-    hFn (fun u v => phi_pow_nonneg r s n (u / Real.sqrt (n : ℝ)) (v / Real.sqrt (n : ℝ)))
+    (fun u v => phi r s (u / √(n : ℝ)) (v / √(n : ℝ)) ^ (2 * n))
+    hFn (fun u v => phi_pow_nonneg r s n (u / √(n : ℝ)) (v / √(n : ℝ)))
   have hassoc := square_exp_assoc (aCoeff r s / 2) R
   set target : ℝ := 2 * π / aCoeff r s
   set mass : ℝ := 4 * π / aCoeff r s
   set Fbig : ℝ := ∫ u in (-A)..A, ∫ v in (-A)..A,
-    phi r s (u / Real.sqrt (n : ℝ)) (v / Real.sqrt (n : ℝ)) ^ (2 * n)
+    phi r s (u / √(n : ℝ)) (v / √(n : ℝ)) ^ (2 * n)
   set Fsmall : ℝ := ∫ u in (-R)..R, ∫ v in (-R)..R,
-    phi r s (u / Real.sqrt (n : ℝ)) (v / Real.sqrt (n : ℝ)) ^ (2 * n)
+    phi r s (u / √(n : ℝ)) (v / √(n : ℝ)) ^ (2 * n)
   set Gbig : ℝ := ∫ u in (-A)..A, ∫ v in (-A)..A,
     Real.exp (-(aCoeff r s / 4) * (u ^ 2 + v ^ 2))
   set Gsmall : ℝ := ∫ u in (-R)..R, ∫ v in (-R)..R,

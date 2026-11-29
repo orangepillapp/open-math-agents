@@ -279,32 +279,22 @@ lemma uniq (p q j : ℕ) (hp : p.Prime) (hq : q.Prime) (hj : 20 ≤ j) (hdp : p 
   have h2 : (j + 2) * (j + 2) ≤ (2 * p) * (2 * q) := Nat.mul_le_mul h2p h2q
   nlinarith
 
+private def W : ℕ := 171815739147517859389340508574724968116804966017229208443917
+
+private def qv (j : ℕ) : ℕ := W >>> (10 * j) &&& 1023
+
+private lemma keyAux : ∀ j : Fin 20,
+    (qv j = 1 ∨ (qv j).Prime ∨ qv j = 49) ∧
+      (j.1 * j.1 + 9 * j.1 + 13) ∣ qv j * ((j.1 + 3) * (j.1 + 1)!) := by
+  decide +kernel
+
 /-- There is `q`, equal to 1, a prime or 49, such that `N` divides `q n (n-2)!`
 (`n = j + 3`). -/
 lemma key (j : ℕ) : ∃ q, (q = 1 ∨ q.Prime ∨ q = 49) ∧
     (j * j + 9 * j + 13) ∣ q * ((j + 3) * (j + 1)!) := by
   rcases Nat.lt_or_ge j 20 with hj | hj
-  · interval_cases j
-    · exact ⟨13, by norm_num, by norm_num [Nat.factorial]⟩
-    · exact ⟨23, by norm_num, by norm_num [Nat.factorial]⟩
-    · exact ⟨7, by norm_num, by norm_num [Nat.factorial]⟩
-    · exact ⟨49, by norm_num, by norm_num [Nat.factorial]⟩
-    · exact ⟨13, by norm_num, by norm_num [Nat.factorial]⟩
-    · exact ⟨83, by norm_num, by norm_num [Nat.factorial]⟩
-    · exact ⟨103, by norm_num, by norm_num [Nat.factorial]⟩
-    · exact ⟨5, by norm_num, by norm_num [Nat.factorial]⟩
-    · exact ⟨149, by norm_num, by norm_num [Nat.factorial]⟩
-    · exact ⟨1, by norm_num, by norm_num [Nat.factorial]⟩
-    · exact ⟨29, by norm_num, by norm_num [Nat.factorial]⟩
-    · exact ⟨233, by norm_num, by norm_num [Nat.factorial]⟩
-    · exact ⟨53, by norm_num, by norm_num [Nat.factorial]⟩
-    · exact ⟨23, by norm_num, by norm_num [Nat.factorial]⟩
-    · exact ⟨67, by norm_num, by norm_num [Nat.factorial]⟩
-    · exact ⟨373, by norm_num, by norm_num [Nat.factorial]⟩
-    · exact ⟨59, by norm_num, by norm_num [Nat.factorial]⟩
-    · exact ⟨1, by norm_num, by norm_num [Nat.factorial]⟩
-    · exact ⟨499, by norm_num, by norm_num [Nat.factorial]⟩
-    · exact ⟨109, by norm_num, by norm_num [Nat.factorial]⟩
+  · obtain ⟨h1, h2⟩ := keyAux ⟨j, hj⟩
+    exact ⟨qv j, h1, h2⟩
   have hNpos : 0 < (j * j + 9 * j + 13) := by positivity
   by_cases hbig : ∃ p, p.Prime ∧ p ∣ (j * j + 9 * j + 13) ∧ j + 5 ≤ p
   · obtain ⟨p, hp, hpd, hpj⟩ := hbig

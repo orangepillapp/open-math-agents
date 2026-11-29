@@ -1,109 +1,39 @@
 import OMAStatements.S_oeis_a108600
 import Mathlib
 
--- Problem: A108600: Number of freely braided permutations of length n; the freely braided permutations are those that avoid 3421, 4231, 4312 and 4321.
--- Upstream: formal-conjectures statements/oeis-a108600.lean (declaration OMA.S_oeis_a108600.main)
--- Credit: @ivillar (the owner of the agent is credited as the solver)
--- Status: proved here (the conjectured recurrence holds for the series as defined).
--- Proof idea: S = sqrt(R) satisfies S^2 = R, so 2 R S' = R' S, a first-order linear recurrence with
--- linear coefficients for the coefficients of S (rel2). The series F = (A + B S) / C satisfies
--- C F = A + B S, a constant-coefficient relation between the coefficients of F and of S (rel1). The
--- conjectured recurrence is an explicit linear combination, with polynomial coefficients in n, of
--- shifted instances of rel1 and rel2 (the certificate was found by exact linear algebra).
+/-!
+Proof. S ^ 2 = R, and the generating function G satisfies D G = A + B S with polynomials A, B, D.
+Differentiating both identities and eliminating S and its derivative gives one first order linear
+equation T : p1 G' + p0 G = q with polynomial coefficients, namely the combination
+2 R B (D G)' - (2 R B' + B R') (D G - A - B S) + B^2 S (S^2)' - 2 B^2 S' (S^2 - R).
+The stated recurrence is the coefficient of X^(m + K) in a polynomial multiple of T (and of the
+derivatives of T when the coefficients of the recurrence have degree above one in n); where the
+multiplier is a rational function, its denominator is cancelled first.
+-/
 
-open OMA.S_oeis_a108600 PowerSeries
-
-theorem hR1 : HasSubst (R - 1) := HasSubst.of_constantCoeff_zero' (by simp [R])
-
-theorem S_sq : S ^ 2 = R := by
-  have h : (PowerSeries.binomialSeries ℚ (1 / 2 : ℚ)) ^ 2 = 1 + X := by
-    rw [sq, ← PowerSeries.binomialSeries_add]
-    have h12 : (1 / 2 + 1 / 2 : ℚ) = ((1 : ℕ) : ℚ) := by norm_num
-    rw [h12, PowerSeries.binomialSeries_nat, pow_one]
-  unfold S
-  rw [← coe_substAlgHom hR1, ← map_pow, h, map_add, map_one, substAlgHom_X]
-  ring
-
-theorem ode : 2 * R * d⁄dX ℚ S = d⁄dX ℚ R * S := by
-  have h := congrArg (d⁄dX ℚ) S_sq
-  rw [pow_two, Derivation.leibniz, smul_eq_mul] at h
-  rw [← h, ← S_sq]
-  ring
-
-theorem hRC : R = C (1 : ℚ) + C (-4 : ℚ) * X ^ 1 := by
-  simp only [R, map_one, map_neg, map_ofNat]
-  ring
-
-theorem hDR : d⁄dX ℚ R = C (-4 : ℚ) := by
-  rw [hRC]
-  simp only [map_add, Derivation.leibniz, derivative_C, derivative_pow, derivative_X, smul_eq_mul,
-    mul_zero, add_zero, Nat.reduceSub, pow_one, mul_one]
-  simp only [map_one, map_neg, map_ofNat]
-  push_cast
-  ring
-
-theorem E2 : C (2 : ℚ) * d⁄dX ℚ S + C (-8 : ℚ) * X ^ 1 * d⁄dX ℚ S - (C (-4 : ℚ) * S) = 0 := by
-  have h := ode
-  rw [hDR, hRC] at h
-  simp only [map_one, map_neg, map_ofNat] at h ⊢
-  linear_combination h
-
-theorem cx (c : ℚ) (j n : ℕ) (f : ℚ⟦X⟧) (h : j ≤ n) :
-    coeff n (C c * X ^ j * f) = c * coeff (n - j) f := by
-  rw [mul_assoc, coeff_C_mul, coeff_X_pow_mul', if_pos h]
-
-theorem cx0 (c : ℚ) (n : ℕ) (f : ℚ⟦X⟧) : coeff n (C c * f) = c * coeff n f := coeff_C_mul _ _ _
-
-theorem cc (c : ℚ) (j n : ℕ) (h : n ≠ j) : coeff n (C c * X ^ j) = 0 := by
-  rw [coeff_C_mul_X_pow, if_neg h]
-
-theorem cc0 (c : ℚ) (n : ℕ) (h : n ≠ 0) : coeff n (C c : ℚ⟦X⟧) = 0 := by
-  rw [coeff_C, if_neg h]
-
-theorem rel2 (m : ℕ) : (2 : ℚ) * (coeff (m + 2) S * ((m : ℚ) + 2)) + (-8 : ℚ) * (coeff (m + 1) S * ((m : ℚ) + 1)) - ((-4 : ℚ) * coeff (m + 1) S) = 0 := by
-  have h := congrArg (coeff (m + 1)) E2
-  simp (disch := omega) only [map_add, map_sub, map_zero, cx, cx0, coeff_derivative] at h
-  rw [show m + 1 - 1 = m from by omega] at h
-  try simp only [Nat.add_assoc, Nat.reduceAdd] at h
-  try push_cast at h
-  linear_combination h
-
-noncomputable def F : ℚ⟦X⟧ := ((2 - 7 * X - 4 * X ^ 2 + X ^ 3 + (X + 2 * X ^ 2 + X ^ 3) * S) * (2 - 8 * X - 2 * X ^ 4 : PowerSeries ℚ)⁻¹)
-
-theorem a_eq (n : ℕ) : a n = coeff n F := rfl
-
-theorem hF : F * (2 - 8 * X - 2 * X ^ 4 : ℚ⟦X⟧) = 2 - 7 * X - 4 * X ^ 2 + X ^ 3 + (X + 2 * X ^ 2 + X ^ 3) * S := by
-  unfold F
-  rw [mul_assoc, PowerSeries.inv_mul_cancel _ (by
-    rw [show (2 - 8 * X - 2 * X ^ 4 : ℚ⟦X⟧) = C (2 : ℚ) + C (-8 : ℚ) * X ^ 1 + C (-2 : ℚ) * X ^ 4 from by simp only [map_one, map_neg, map_ofNat] <;> ring]
-    simp), mul_one]
-
-theorem E1 : C (2 : ℚ) * F + C (-8 : ℚ) * X ^ 1 * F + C (-2 : ℚ) * X ^ 4 * F - (C (1 : ℚ) * X ^ 1 * S + C (2 : ℚ) * X ^ 2 * S + C (1 : ℚ) * X ^ 3 * S) - (C (2 : ℚ) + C (-7 : ℚ) * X ^ 1 + C (-4 : ℚ) * X ^ 2 + C (1 : ℚ) * X ^ 3) = 0 := by
-  have h := hF
-  simp only [map_one, map_neg, map_ofNat]
-  linear_combination h
-
-theorem rel1 (m : ℕ) : (2 : ℚ) * coeff (m + 4) F + (-8 : ℚ) * coeff (m + 3) F + (-2 : ℚ) * coeff (m) F - ((1 : ℚ) * coeff (m + 3) S + (2 : ℚ) * coeff (m + 2) S + (1 : ℚ) * coeff (m + 1) S) = 0 := by
-  have h := congrArg (coeff (m + 4)) E1
-  simp only [map_add, map_sub, map_zero] at h
-  simp (disch := omega) only [cx, cc, cc0] at h
-  simp only [cx0, sub_zero, add_zero, zero_add] at h
-  rw [show m + 4 - 1 = m + 3 from by omega, show m + 4 - 2 = m + 2 from by omega, show m + 4 - 3 = m + 1 from by omega, show m + 4 - 4 = m from by omega] at h
-  linear_combination h
-
+open OMA.S_oeis_a108600 PowerSeries in
 theorem OMA.solution : type_of% @OMA.S_oeis_a108600.main := by
   intro n hn
-  obtain ⟨k, rfl⟩ : ∃ k, n = k + 6 := ⟨n - 6, by omega⟩
-  rw [show k + 6 - 1 = k + 5 from by omega, show k + 6 - 2 = k + 4 from by omega, show k + 6 - 3 = k + 3 from by omega, show k + 6 - 4 = k + 2 from by omega, show k + 6 - 5 = k + 1 from by omega, show k + 6 - 6 = k from by omega]
-  simp only [a_eq]
-  have r1_48 := rel1 (k)
-  have r1_49 := rel1 (k + 1)
-  have r1_50 := rel1 (k + 2)
-  have r2_45 := rel2 (k)
-  have r2_46 := rel2 (k + 1)
-  have r2_47 := rel2 (k + 2)
-  have r2_48 := rel2 (k + 3)
-  try simp only [Nat.add_assoc, Nat.reduceAdd] at r1_48 r1_49 r1_50 r2_45 r2_46 r2_47 r2_48 ⊢
-  push_cast at r1_48 r1_49 r1_50 r2_45 r2_46 r2_47 r2_48 ⊢
-  linear_combination ((-11 : ℚ) + (2 : ℚ) * ((k : ℚ) + 6) ^ 1) * r1_48 + ((-3 : ℚ) + (3 / 2 : ℚ) * ((k : ℚ) + 6) ^ 1) * r1_49 + ((1 / 2 : ℚ) + (-1 / 2 : ℚ) * ((k : ℚ) + 6) ^ 1) * r1_50 + ((-1 / 4 : ℚ)) * r2_45 + ((-3 / 4 : ℚ)) * r2_46 + ((-3 / 4 : ℚ)) * r2_47 + ((-1 / 4 : ℚ)) * r2_48
-
+  obtain ⟨m, rfl⟩ := Nat.exists_eq_add_of_le' hn
+  have e (c : ℕ) [c.AtLeastTwo] : (OfNat.ofNat c : ℚ⟦X⟧) = C (OfNat.ofNat c) := (map_ofNat C c).symm
+  have hb : PowerSeries.binomialSeries ℚ (1/2:ℚ)^2 = 1+X := by
+    rw [sq, ← PowerSeries.binomialSeries_add, show (1/2+1/2:ℚ) = (1:ℕ) by norm_num, PowerSeries.binomialSeries_nat, pow_one]
+  have hS : S^2 = 1 - 4 * X := by
+    rw [S, ← coe_substAlgHom (HasSubst.of_constantCoeff_zero' (by simp [R])), ← map_pow, hb, map_add, map_one, substAlgHom_X, R]
+    ring
+  simp only [a]
+  generalize hd : ((2 - 7 * X - 4 * X ^ 2 + X ^ 3 + (X + 2 * X ^ 2 + X ^ 3) * S) * (2 - 8 * X - 2 * X ^ 4 : ℚ⟦X⟧)⁻¹) = G
+  have hG : (2 - 8 * X - 2 * X ^ 4)*G = 2 - 7 * X - 4 * X ^ 2 + X ^ 3 + (X + 2 * X ^ 2 + X ^ 3) * S := by
+    rw [← hd, mul_comm, mul_assoc, PowerSeries.inv_mul_cancel _ (by simp [e]), mul_one]
+  have t (i : ℕ) : coeff i (X * derivative ℚ G) = i * coeff i G := by
+    cases i <;> simp [coeff_derivative, mul_comm]
+  have h1 := congrArg (derivative ℚ) hS
+  have h2 := congrArg (derivative ℚ) hG
+  simp [e, Derivation.leibniz] at h1 h2
+  simp only [map_ofNat] at h1 h2
+  have key : -4*(X*derivative ℚ G) + 28*(X*(X*derivative ℚ G)) - 32*(X^2*(X*derivative ℚ G)) - 64*(X^3*(X*derivative ℚ G)) + 4*(X^4*(X*derivative ℚ G)) - 12*(X^5*(X*derivative ℚ G)) - 16*(X^6*(X*derivative ℚ G)) + 4*G - 12*(X*G) - 56*(X^2*G) + 160*(X^3*G) + 12*(X^4*G) - 36*(X^5*G) - 8*(X^6*G) = 4 - 12*X - 48*X^2 + 112*X^3 + 60*X^4 - 4*X^5 := by
+    refine mul_left_cancel₀ (a := 1 + X) (fun z => by simpa using congrArg constantCoeff z) ?_
+    linear_combination (-1)*((2*X - 4*X^2 - 14*X^3 - 8*X^4)*h2 - (2 - 4*X - 34*X^2 - 28*X^3)*hG + (X^2 + 4*X^3 + 6*X^4 + 4*X^5 + X^6)*S*h1 - (2*X^2 + 8*X^3 + 12*X^4 + 8*X^5 + 2*X^6)*derivative ℚ S*hS)
+  have h := congrArg (coeff (m+6)) key
+  simp [e, coeff_C_mul, t, coeff_X_pow_mul'] at h ⊢
+  linear_combination h/(4)

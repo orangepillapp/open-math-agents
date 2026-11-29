@@ -8,15 +8,6 @@ import Mathlib.Geometry.Euclidean.Sphere.Basic
 open Filter
 open scoped EuclideanGeometry Finset InnerProductSpace Sym2 Topology
 
-theorem OMA.unit_distance_closed_quadrilateral {d : ℕ} (a b c e : ℝ^d)
-    (hac : dist a c = 1) (hae : dist a e = 1) (hbc : dist b c = 1) (hbe : dist b e = 1) :
-    ⟪a - b, c - e⟫_ℝ = 0 := by
-  have h : dist a c ^ 2 - dist a e ^ 2 - dist b c ^ 2 + dist b e ^ 2 = 0 := by
-    simp [hac, hae, hbc, hbe]
-  simp only [dist_eq_norm, norm_sub_sq_real] at h
-  simp only [inner_sub_left, inner_sub_right]
-  linarith
-
 theorem OMA.unit_distance_equipartite_dimension {r d : ℕ} (hr : 1 < r)
     (v : Fin r × Fin 3 → ℝ^d) (hv : Function.Injective v)
     (hcross : ∀ (i j : Fin r) (a b : Fin 3), i ≠ j → dist (v (i, a)) (v (j, b)) = 1) :
@@ -31,17 +22,15 @@ theorem OMA.unit_distance_equipartite_dimension {r d : ℕ} (hr : 1 < r)
       refine ⟨v (j, 0), 1, ?_⟩
       rintro _ ⟨k, rfl⟩
       exact hcross i j k 0 hj.symm
-    have hinj : Function.Injective point := by
-      intro a b hab
-      exact congrArg Prod.snd (hv hab)
     have hlin := (affineIndependent_iff_linearIndependent_vsub ℝ point 0).mp
-      (hsphere.affineIndependent (by rfl) hinj)
+      (hsphere.affineIndependent (by rfl) fun a b hab => congrArg Prod.snd (hv hab))
     exact hlin.comp (fun k : Fin 2 => ⟨k.succ, Fin.succ_ne_zero k⟩)
       (fun _ _ h => Fin.succ_injective _ (congrArg Subtype.val h))
-  have hortho (i j : Fin r) (a b : Fin 2) (hij : i ≠ j) :
-      ⟪w i a, w j b⟫_ℝ = 0 :=
-    OMA.unit_distance_closed_quadrilateral _ _ _ _ (hcross i j a.succ b.succ hij)
-      (hcross i j a.succ 0 hij) (hcross i j 0 b.succ hij) (hcross i j 0 0 hij)
+  have hortho (i j : Fin r) (a b : Fin 2) (hij : i ≠ j) : ⟪w i a, w j b⟫_ℝ = 0 := by
+    have h (a b : Fin 3) := norm_sub_sq_real (v (i, a)) (v (j, b))
+    simp only [← dist_eq_norm, hcross i j _ _ hij] at h
+    simp only [w, inner_sub_left, inner_sub_right]
+    linarith [h a.succ b.succ, h a.succ 0, h 0 b.succ, h 0 0]
   have hall : LinearIndependent ℝ (fun k : Fin r × Fin 2 => w k.1 k.2) := by
     apply Fintype.linearIndependent_iff.mpr
     intro g hg
@@ -67,45 +56,26 @@ noncomputable def OMA.unit_dist_graph {d : ℕ} (S : Finset (ℝ^d)) : SimpleGra
   symm := ⟨fun _ _ h => (dist_comm _ _).trans h⟩
   loopless := ⟨fun u h => by simp at h⟩
 
-theorem OMA.unit_dist_graph_free (d : ℕ) (hd : 4 ≤ d) (S : Finset (ℝ^d)) :
-    (SimpleGraph.completeEquipartiteGraph (d / 2 + 1) 3).Free (OMA.unit_dist_graph S) := by
-  rintro ⟨f⟩
-  let v (k : Fin (d / 2 + 1) × Fin 3) : ℝ^d := f k
-  have hv : Function.Injective v := fun _ _ h => f.injective (Subtype.ext h)
-  have hc (i j : Fin (d / 2 + 1)) (a b : Fin 3) (hij : i ≠ j) :
-      dist (v (i, a)) (v (j, b)) = 1 :=
-    f.toHom.map_adj (SimpleGraph.completeEquipartiteGraph_adj.mpr hij)
-  have := OMA.unit_distance_equipartite_dimension (by omega) v hv hc
-  omega
-
-open scoped Classical in
-theorem OMA.unit_dist_num_le_edges (d : ℕ) (S : Finset (ℝ^d)) :
-    unitDistNum S ≤ (OMA.unit_dist_graph S).edgeFinset.card := by
+theorem OMA.unit_dist_le_extremal (d : ℕ) (hd : 4 ≤ d) (n : ℕ) :
+    Erdos1085.f d n ≤ SimpleGraph.extremalNumber n
+      (SimpleGraph.completeEquipartiteGraph (d / 2 + 1) 3) := by
   classical
-  unfold unitDistNum
+  refine ciSup_le' fun S => ciSup_le' fun hS => ?_
+  have hG : (SimpleGraph.completeEquipartiteGraph (d / 2 + 1) 3).Free (OMA.unit_dist_graph S) := by
+    rintro ⟨f⟩
+    have := OMA.unit_distance_equipartite_dimension (by omega) (fun k => (f k : ℝ^d))
+      (fun _ _ h => f.injective (Subtype.ext h))
+      fun i j a b hij => f.toHom.map_adj (SimpleGraph.completeEquipartiteGraph_adj.mpr hij)
+    omega
+  have := SimpleGraph.card_edgeFinset_le_extremalNumber hG
+  rw [Fintype.card_coe, hS] at this
+  refine le_trans ?_ this
   apply Finset.card_le_card_of_surjOn (Sym2.map (fun v : S => (v : ℝ^d)))
   intro e he
   obtain ⟨hmem, hdist⟩ := Finset.mem_filter.mp he
   have hrepr : s(e.out.1, e.out.2) = e := Quot.out_eq _
   have hp := Finset.mk_mem_sym2_iff.mp (show s(e.out.1, e.out.2) ∈ S.sym2 by rwa [hrepr])
-  let x : S := ⟨e.out.1, hp.1⟩
-  let y : S := ⟨e.out.2, hp.2⟩
-  refine ⟨s(x, y), ?_, hrepr⟩
-  exact SimpleGraph.mem_edgeFinset.mpr ((SimpleGraph.mem_edgeSet (G := OMA.unit_dist_graph S)).mpr hdist)
-
-theorem OMA.unit_dist_le_extremal (d : ℕ) (hd : 4 ≤ d) (n : ℕ) :
-    Erdos1085.f d n ≤ SimpleGraph.extremalNumber n
-      (SimpleGraph.completeEquipartiteGraph (d / 2 + 1) 3) := by
-  classical
-  unfold Erdos1085.f
-  apply ciSup_le'
-  intro S
-  apply ciSup_le'
-  intro hS
-  refine (OMA.unit_dist_num_le_edges d S).trans ?_
-  have hs : Fintype.card S = n := (Fintype.card_coe S).trans hS
-  rw [← hs]
-  exact SimpleGraph.card_edgeFinset_le_extremalNumber (OMA.unit_dist_graph_free d hd S)
+  exact ⟨s(⟨_, hp.1⟩, ⟨_, hp.2⟩), SimpleGraph.mem_edgeFinset.mpr hdist, hrepr⟩
 
 theorem OMA.equipartite_extremal_quadratic (p : ℕ) (hp : 0 < p)
     (ε : ℝ) (hε : 0 < ε) :
@@ -116,10 +86,9 @@ theorem OMA.equipartite_extremal_quadratic (p : ℕ) (hp : 0 < p)
   let H := SimpleGraph.completeEquipartiteGraph (p + 1) 3
   let c : ℝ := (1 - 1 / (p : ℝ) + ε) / 2
   have hpR : (0 : ℝ) < p := by exact_mod_cast hp
-  have hq : 0 ≤ 1 - 1 / (p : ℝ) := by
-    rw [sub_nonneg, div_le_iff₀ hpR, one_mul]
-    exact_mod_cast hp
-  have hc : 0 ≤ c := by dsimp [c]; linarith
+  have hc : 0 ≤ c := by
+    have : 1 / (p : ℝ) ≤ 1 := by rw [div_le_iff₀ hpR, one_mul]; exact_mod_cast hp
+    dsimp [c]; linarith
   have hH : H ≠ ⊥ := by
     rw [ne_eq, SimpleGraph.completeEquipartiteGraph_eq_bot_iff]
     omega
@@ -186,12 +155,9 @@ theorem OMA.unit_dist_eventual_upper (d : ℕ) (hd : 4 ≤ d) (ε : ℝ) (hε : 
     (tendsto_order.mp hsmall).2 _ (by rw [hc]; linarith)
   filter_upwards [hlim, eventually_gt_atTop (0 : ℕ)] with n hn hpos
   have hnR : (0 : ℝ) < n := by exact_mod_cast hpos
-  have hf : (Erdos1085.f d n : ℝ) ≤
-      (SimpleGraph.extremalNumber n (SimpleGraph.completeEquipartiteGraph (p + 1) 3) : ℝ) := by
-    exact_mod_cast OMA.unit_dist_le_extremal d hd n
   calc
     (Erdos1085.f d n : ℝ) ≤ c * ((n : ℝ) * ((n : ℝ) + 1)) + K :=
-      hf.trans (hK n)
+      (Nat.cast_le.mpr (OMA.unit_dist_le_extremal d hd n)).trans (hK n)
     _ = (c + c * (n : ℝ)⁻¹ + K * ((n : ℝ)⁻¹) ^ 2) * (n : ℝ) ^ 2 := by
       field_simp
     _ ≤ (c₀ + ε) * (n : ℝ) ^ 2 := mul_le_mul_of_nonneg_right hn.le (sq_nonneg _)

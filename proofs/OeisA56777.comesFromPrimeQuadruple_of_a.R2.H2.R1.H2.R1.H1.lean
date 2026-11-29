@@ -356,36 +356,20 @@ def mask19 : ℕ := 0x171ff6da78dbabcbed6bbcfa7fffff7f62dba2ebd77777da79b79fa9dc
 def mask23 : ℕ := 0x19fcbdf7959cf7bee7f77e7755f9c7f2753cf291fc76f7d78bebe61edfd9a9bb318f7662e5fcff5e3eda7ab0becffffffe9bd4fec5cdcedbc4e24ffdfafdacad4cdb
 def mask29 : ℕ := 0x1f1f83ea39f6e26ffdc3f3b2f9ab34eb5e89be7d37fb5df5773bffc9bce8e97f1d9c76f4293bff9fdeafe9b4bdaae7e6ffff0b4f72ffefff2d351b77ce17ad8fae7aa977ddef1b4f6deac74df5f1fceffbfa3e77bfe245ffece73af95a9ffdfb5fadffffffffe67eabf
 def mask31 : ℕ := 0x193b8e727fffffffbbdf2ff3f77ad7bb7ddf3b3b3cbfbd7dfdf7d4ca6b5f5c61ebdeda427af5dbdb8b3e3bdb1e57ff0ff4d5dfd9acdffea9ffbb797ea6fbf27976dcf6baf9d837f7aadf2aebfdbfe76dfdc97fed6de3ead1aee55b9abf3f7fb4d1bb3e7392ffffffff2a7adff6c77b6f53bcf9b5eed6594f8
-set_option maxRecDepth 30000 in
-set_option maxHeartbeats 0 in
 private theorem validMask7 : checkMask 7 mask7=true := by decide +kernel
 
-set_option maxRecDepth 30000 in
-set_option maxHeartbeats 0 in
 private theorem validMask11 : checkMask 11 mask11=true := by decide +kernel
 
-set_option maxRecDepth 30000 in
-set_option maxHeartbeats 0 in
 private theorem validMask13 : checkMask 13 mask13=true := by decide +kernel
 
-set_option maxRecDepth 30000 in
-set_option maxHeartbeats 0 in
 private theorem validMask17 : checkMask 17 mask17=true := by decide +kernel
 
-set_option maxRecDepth 30000 in
-set_option maxHeartbeats 0 in
 private theorem validMask19 : checkMask 19 mask19=true := by decide +kernel
 
-set_option maxRecDepth 30000 in
-set_option maxHeartbeats 0 in
 private theorem validMask23 : checkMask 23 mask23=true := by decide +kernel
 
-set_option maxRecDepth 30000 in
-set_option maxHeartbeats 0 in
 private theorem validMask29 : checkMask 29 mask29=true := by decide +kernel
 
-set_option maxRecDepth 30000 in
-set_option maxHeartbeats 0 in
 private theorem validMask31 : checkMask 31 mask31=true := by decide +kernel
 
 def residueMasks : List (ℕ × ℕ) := [(7,mask7), (11,mask11), (13,mask13), (17,mask17), (19,mask19), (23,mask23), (29,mask29), (31,mask31)]
@@ -458,46 +442,34 @@ private theorem checkedRow_sound {p q : ℕ} {data : List ℕ}
 private def row01 : List ℕ := [
   0
 ]
-set_option maxRecDepth 30000 in
-set_option maxHeartbeats 0 in
 private def checked01 : CheckedRow 67 row01 := by decide +kernel
 
 private def row02 : List ℕ := [
   0x3a000040004
 ]
-set_option maxRecDepth 30000 in
-set_option maxHeartbeats 0 in
 private def checked02 : CheckedRow 107 row02 := by decide +kernel
 
 private def row05 : List ℕ := [
   0x85007
 ]
-set_option maxRecDepth 30000 in
-set_option maxHeartbeats 0 in
 private def checked05 : CheckedRow 227 row05 := by decide +kernel
 
 private def row07 : List ℕ := [
   0xb3009,
   0
 ]
-set_option maxRecDepth 30000 in
-set_option maxHeartbeats 0 in
 private def checked07 : CheckedRow 307 row07 := by decide +kernel
 
 private def row08 : List ℕ := [
   0xb60010b70010be0040c10050cc00b,
   0
 ]
-set_option maxRecDepth 30000 in
-set_option maxHeartbeats 0 in
 private def checked08 : CheckedRow 347 row08 := by decide +kernel
 
 private def row11 : List ℕ := [
   0xf7002,
   0xf30000f50010f5001
 ]
-set_option maxRecDepth 30000 in
-set_option maxHeartbeats 0 in
 private def checked11 : CheckedRow 467 row11 := by decide +kernel
 
 private def row13 : List ℕ := [
@@ -505,8 +477,6 @@ private def row13 : List ℕ := [
   0x11b00011b00011b00111e00111e001124003,
   0x11900011900011a00011a00011a000
 ]
-set_option maxRecDepth 30000 in
-set_option maxHeartbeats 0 in
 private def checked13 : CheckedRow 547 row13 := by decide +kernel
 
 private def row14 : List ℕ := [
@@ -514,8 +484,6 @@ private def row14 : List ℕ := [
   0x139003,
   0
 ]
-set_option maxRecDepth 30000 in
-set_option maxHeartbeats 0 in
 private def checked14 : CheckedRow 587 row14 := by decide +kernel
 
 private def row19 : List ℕ := [
@@ -525,8 +493,6 @@ private def row19 : List ℕ := [
   0x194000195001195001,
   0x192000
 ]
-set_option maxRecDepth 30000 in
-set_option maxHeartbeats 0 in
 private def checked19 : CheckedRow 787 row19 := by decide +kernel
 
 private def row20 : List ℕ := [
@@ -536,8 +502,6 @@ private def row20 : List ℕ := [
   0,
   0x1a70001a7000
 ]
-set_option maxRecDepth 30000 in
-set_option maxHeartbeats 0 in
 private def checked20 : CheckedRow 827 row20 := by decide +kernel
 
 private def row22 : List ℕ := [
@@ -548,8 +512,6 @@ private def row22 : List ℕ := [
   0x1cf0001d00001d0000,
   0x1cf0001cf000
 ]
-set_option maxRecDepth 30000 in
-set_option maxHeartbeats 0 in
 private def checked22 : CheckedRow 907 row22 := by decide +kernel
 
 private def row23 : List ℕ := [
@@ -560,8 +522,6 @@ private def row23 : List ℕ := [
   0x1e40001e40001e50001e5000,
   0x1e3000
 ]
-set_option maxRecDepth 30000 in
-set_option maxHeartbeats 0 in
 private def checked23 : CheckedRow 947 row23 := by decide +kernel
 
 private def row29 : List ℕ := [
@@ -574,8 +534,6 @@ private def row29 : List ℕ := [
   0x25d00025d00025e00025e00025e00025e00025e00025e000,
   0x25c00025c00025c00025c00025c00025c00025c00025c00025d00025d00025d000
 ]
-set_option maxRecDepth 30000 in
-set_option maxHeartbeats 0 in
 private def checked29 : CheckedRow 1187 row29 := by decide +kernel
 
 private def row32 : List ℕ := [
@@ -590,8 +548,6 @@ private def row32 : List ℕ := [
   0x298000298000298000298000299000299000299000299000299000,
   0x298000
 ]
-set_option maxRecDepth 30000 in
-set_option maxHeartbeats 0 in
 private def checked32 : CheckedRow 1307 row32 := by decide +kernel
 
 private def row35 : List ℕ := [
@@ -607,8 +563,6 @@ private def row35 : List ℕ := [
   0,
   0x2d50002d5000
 ]
-set_option maxRecDepth 30000 in
-set_option maxHeartbeats 0 in
 private def checked35 : CheckedRow 1427 row35 := by decide +kernel
 
 private def row40 : List ℕ := [
@@ -626,8 +580,6 @@ private def row40 : List ℕ := [
   0,
   0x33900033a000
 ]
-set_option maxRecDepth 30000 in
-set_option maxHeartbeats 0 in
 private def checked40 : CheckedRow 1627 row40 := by decide +kernel
 
 private def row41 : List ℕ := [
@@ -646,8 +598,6 @@ private def row41 : List ℕ := [
   0x34d00034d00034d00034e00034e00034e00034e00034e00034e00034e00034e000,
   0x34d00034d000
 ]
-set_option maxRecDepth 30000 in
-set_option maxHeartbeats 0 in
 private def checked41 : CheckedRow 1667 row41 := by decide +kernel
 
 private def row43 : List ℕ := [
@@ -667,8 +617,6 @@ private def row43 : List ℕ := [
   0x376000376000376000376000376000376000376000,
   0x375000
 ]
-set_option maxRecDepth 30000 in
-set_option maxHeartbeats 0 in
 private def checked43 : CheckedRow 1747 row43 := by decide +kernel
 
 private def row44 : List ℕ := [
@@ -688,8 +636,6 @@ private def row44 : List ℕ := [
   0x38a00038b000,
   0x38a000
 ]
-set_option maxRecDepth 30000 in
-set_option maxHeartbeats 0 in
 private def checked44 : CheckedRow 1787 row44 := by decide +kernel
 
 private def row46 : List ℕ := [
@@ -710,8 +656,6 @@ private def row46 : List ℕ := [
   0x3b20003b20003b20003b20003b30003b30003b30003b3000,
   0x3b2000
 ]
-set_option maxRecDepth 30000 in
-set_option maxHeartbeats 0 in
 private def checked46 : CheckedRow 1867 row46 := by decide +kernel
 
 private def row47 : List ℕ := [
@@ -733,8 +677,6 @@ private def row47 : List ℕ := [
   0,
   0
 ]
-set_option maxRecDepth 30000 in
-set_option maxHeartbeats 0 in
 private def checked47 : CheckedRow 1907 row47 := by decide +kernel
 
 private def row49 : List ℕ := [
@@ -757,8 +699,6 @@ private def row49 : List ℕ := [
   0x3ee0003ee0003ee0003ef0003ef000,
   0x3ee000
 ]
-set_option maxRecDepth 30000 in
-set_option maxHeartbeats 0 in
 private def checked49 : CheckedRow 1987 row49 := by decide +kernel
 
 private def row50 : List ℕ := [
@@ -781,8 +721,6 @@ private def row50 : List ℕ := [
   0x403000403000403000403000403000,
   0x402000402000402000403000403000403000403000
 ]
-set_option maxRecDepth 30000 in
-set_option maxHeartbeats 0 in
 private def checked50 : CheckedRow 2027 row50 := by decide +kernel
 
 private def row56 : List ℕ := [
@@ -809,8 +747,6 @@ private def row56 : List ℕ := [
   0x47b00047b000,
   0
 ]
-set_option maxRecDepth 30000 in
-set_option maxHeartbeats 0 in
 private def checked56 : CheckedRow 2267 row56 := by decide +kernel
 
 private def row58 : List ℕ := [
@@ -838,8 +774,6 @@ private def row58 : List ℕ := [
   0x4a30004a40004a40004a4000,
   0
 ]
-set_option maxRecDepth 30000 in
-set_option maxHeartbeats 0 in
 private def checked58 : CheckedRow 2347 row58 := by decide +kernel
 
 private def row61 : List ℕ := [
@@ -868,8 +802,6 @@ private def row61 : List ℕ := [
   0x4e00004e0000,
   0x4df0004df0004df0004e0000
 ]
-set_option maxRecDepth 30000 in
-set_option maxHeartbeats 0 in
 private def checked61 : CheckedRow 2467 row61 := by decide +kernel
 
 private def row67 : List ℕ := [
@@ -902,8 +834,6 @@ private def row67 : List ℕ := [
   0x558000558000,
   0x558000
 ]
-set_option maxRecDepth 30000 in
-set_option maxHeartbeats 0 in
 private def checked67 : CheckedRow 2707 row67 := by decide +kernel
 
 private def row76 : List ℕ := [
@@ -942,8 +872,6 @@ private def row76 : List ℕ := [
   0x60d000,
   0
 ]
-set_option maxRecDepth 30000 in
-set_option maxHeartbeats 0 in
 private def checked76 : CheckedRow 3067 row76 := by decide +kernel
 
 private def row79 : List ℕ := [
@@ -984,8 +912,6 @@ private def row79 : List ℕ := [
   0x649000649000649000649000,
   0x649000
 ]
-set_option maxRecDepth 30000 in
-set_option maxHeartbeats 0 in
 private def checked79 : CheckedRow 3187 row79 := by decide +kernel
 
 private def row82 : List ℕ := [
@@ -1028,8 +954,6 @@ private def row82 : List ℕ := [
   0x685000685000685000686000686000686000686000,
   0x685000685000
 ]
-set_option maxRecDepth 30000 in
-set_option maxHeartbeats 0 in
 private def checked82 : CheckedRow 3307 row82 := by decide +kernel
 
 private def row83 : List ℕ := [
@@ -1072,8 +996,6 @@ private def row83 : List ℕ := [
   0x69a00069a00069a00069a00069a00069a000,
   0x69900069900069a00069a000
 ]
-set_option maxRecDepth 30000 in
-set_option maxHeartbeats 0 in
 private def checked83 : CheckedRow 3347 row83 := by decide +kernel
 
 private def row86 : List ℕ := [
@@ -1118,8 +1040,6 @@ private def row86 : List ℕ := [
   0x6d6000,
   0x6d6000
 ]
-set_option maxRecDepth 30000 in
-set_option maxHeartbeats 0 in
 private def checked86 : CheckedRow 3467 row86 := by decide +kernel
 
 private def row88 : List ℕ := [
@@ -1166,8 +1086,6 @@ private def row88 : List ℕ := [
   0x6fe0006fe000,
   0x6fe0006fe000
 ]
-set_option maxRecDepth 30000 in
-set_option maxHeartbeats 0 in
 private def checked88 : CheckedRow 3547 row88 := by decide +kernel
 
 private def row97 : List ℕ := [
@@ -1220,8 +1138,6 @@ private def row97 : List ℕ := [
   0x7b30007b30007b30007b30007b30007b30007b30007b3000,
   0x7b30007b30007b30007b30007b30007b3000
 ]
-set_option maxRecDepth 30000 in
-set_option maxHeartbeats 0 in
 private def checked97 : CheckedRow 3907 row97 := by decide +kernel
 
 private def row98 : List ℕ := [
@@ -1275,8 +1191,6 @@ private def row98 : List ℕ := [
   0x7c7000,
   0
 ]
-set_option maxRecDepth 30000 in
-set_option maxHeartbeats 0 in
 private def checked98 : CheckedRow 3947 row98 := by decide +kernel
 
 private def validIndices : List ℕ := [1, 2, 5, 7, 8, 11, 13, 14, 19, 20, 22, 23, 29, 32, 35, 40, 41, 43, 44, 46, 47, 49, 50, 56, 58, 61, 67, 76, 79, 82, 83, 86, 88, 97, 98]

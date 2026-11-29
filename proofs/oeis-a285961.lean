@@ -16,9 +16,7 @@ lemma tm_even (m : ℕ) : tm (2 * m) = tm m := by
 lemma tm_odd (m : ℕ) : tm (2 * m + 1) = 1 - tm m := by
   unfold tm
   rw [Nat.digits_def' (by norm_num) (by omega)]
-  have h1 : (2 * m + 1) % 2 = 1 := by omega
-  have h2 : (2 * m + 1) / 2 = m := by omega
-  rw [h1, h2, List.count_cons_self]
+  rw [show (2 * m + 1) % 2 = 1 by omega, show (2 * m + 1) / 2 = m by omega, List.count_cons_self]
   omega
 
 lemma tm_le (n : ℕ) : tm n ≤ 1 := by
@@ -43,11 +41,7 @@ lemma ch_two_mul (m : ℕ) : (ch (2 * m) : ℤ) = 2 * m - ch m := by
   | zero => simp [ch]
   | succ m ih =>
     rw [show 2 * (m + 1) = 2 * m + 1 + 1 by ring, ch_succ, ch_succ, ch_succ m]
-    have e1 : tm (2 * m + 1) = 1 - tm m := tm_odd m
-    have e2 : tm (2 * m + 1 + 1) = tm (m + 1) := by
-      rw [show 2 * m + 1 + 1 = 2 * (m + 1) by ring, tm_even]
-    have e0 : tm (2 * m) = tm m := tm_even m
-    rw [e0, e1, e2]
+    rw [tm_even m, tm_odd m, show 2 * m + 1 + 1 = 2 * (m + 1) by ring, tm_even (m + 1)]
     have := tm_le m
     have := tm_le (m + 1)
     push_cast
@@ -67,35 +61,18 @@ lemma E_bound (n : ℕ) : |E n| ≤ Nat.log 2 n + 1 := by
   induction n using Nat.strong_induction_on with
   | _ n ih =>
     rcases Nat.lt_or_ge n 2 with h | h
-    · interval_cases n
-      · simp [E, ch]
-      · simp [E, ch, tm]
-    · obtain ⟨m, hm | hm⟩ : ∃ m, n = 2 * m ∨ n = 2 * m + 1 := ⟨n / 2, by omega⟩
-      · have hm1 : 1 ≤ m := by omega
-        have hlog : Nat.log 2 n = Nat.log 2 m + 1 := by
-          rw [Nat.log_of_one_lt_of_le (by norm_num) h, show n / 2 = m by omega]
-        have hE : E n = -E m := by
-          unfold E
-          rw [hm, ch_two_mul]
-          push_cast
-          ring
-        rw [hE, abs_neg, hlog]
-        have := ih m (by omega)
+    · interval_cases n <;> simp [E, ch, tm]
+    · obtain ⟨m, hmm⟩ : ∃ m, n = 2 * m ∨ n = 2 * m + 1 := ⟨n / 2, by omega⟩
+      have hlog : Nat.log 2 n = Nat.log 2 m + 1 := by
+        rw [Nat.log_of_one_lt_of_le (by norm_num) h, show n / 2 = m by omega]
+      have := ih m (by omega)
+      rcases hmm with hm | hm
+      · rw [show E n = -E m by unfold E; rw [hm, ch_two_mul]; push_cast; ring, abs_neg, hlog]
         push_cast
         linarith
-      · have hlog : Nat.log 2 n = Nat.log 2 m + 1 := by
-          rw [Nat.log_of_one_lt_of_le (by norm_num) h, show n / 2 = m by omega]
-        have hE : E n = 1 - E m := by
-          unfold E
-          rw [hm, ch_two_mul_add_one]
-          push_cast
-          ring
-        rw [hE, hlog]
-        have := ih m (by omega)
+      · rw [show E n = 1 - E m by unfold E; rw [hm, ch_two_mul_add_one]; push_cast; ring, hlog]
         push_cast
-        have := abs_sub (1 : ℤ) (E m)
-        have : |(1 : ℤ)| = 1 := by norm_num
-        linarith
+        linarith [abs_sub (1 : ℤ) (E m), (abs_one : |(1 : ℤ)| = 1)]
 
 /-- The number of j < n with t(j) t(j+1) = 01. -/
 def c01 (n : ℕ) : ℕ := ∑ j ∈ Finset.range n, if tm j = 0 ∧ tm (j + 1) = 1 then 1 else 0
@@ -165,8 +142,7 @@ lemma inv (k : ℕ) : k + c01 (pos k) = pos k ∧ Z k + c01 (pos k) = zc (pos k)
         rw [c01_succ, c01_succ, if_pos hm, if_neg (by omega)]
       have hzc : zc (pos k + 2) = zc (pos k) + 1 := by
         rw [zc_succ, zc_succ, if_pos hm.1, if_neg (by omega)]
-      have hw : w k = 1 := by unfold w; rw [if_pos hm]
-      rw [hp, hc, hzc, Z_succ, hw]
+      rw [hp, hc, hzc, Z_succ, show w k = 1 by unfold w; rw [if_pos hm]]
       constructor
       · omega
       · simp only [one_ne_zero, if_false, add_zero]
@@ -198,17 +174,12 @@ lemma Z_bound (k : ℕ) :
 lemma zeros_infinite : (setOf (fun k => w k = 0)).Infinite := by
   intro hfin
   obtain ⟨B, hB⟩ := hfin.bddAbove
-  have hcount : ∀ k, Z k ≤ B + 1 := by
-    intro k
+  have hcount : ∀ k, Z k ≤ B + 1 := fun k => by
     unfold Z
     rw [Nat.count_eq_card_filter_range]
-    calc ((Finset.range k).filter (fun j => w j = 0)).card
-        ≤ (Finset.range (B + 1)).card := by
-          apply Finset.card_le_card
-          intro j hj
-          rw [Finset.mem_filter] at hj
-          exact Finset.mem_range.mpr (Nat.lt_succ_of_le (hB hj.2))
-      _ = B + 1 := Finset.card_range _
+    refine (Finset.card_le_card (t := Finset.range (B + 1)) fun j hj => ?_).trans_eq (Finset.card_range _)
+    rw [Finset.mem_filter] at hj
+    exact Finset.mem_range.mpr (Nat.lt_succ_of_le (hB hj.2))
   have := (Z_bound (8 * B + 17)).2
   have := hcount (8 * B + 17)
   omega
@@ -221,16 +192,11 @@ lemma a_bound {n : ℕ} (hn : 1 ≤ n) :
   rw [hZ] at h1 h2
   have ha : a n = k + 1 := rfl
   have hk2 : k ≤ 8 * n := by omega
-  have hlog : (Nat.log 2 (2 * k + 1) : ℝ) ≤ Real.logb 2 (16 * n + 3) := by
-    calc (Nat.log 2 (2 * k + 1) : ℝ) ≤ Real.logb 2 ((2 * k + 1 : ℕ) : ℝ) :=
-          Real.natLog_le_logb _ _
-      _ ≤ Real.logb 2 (16 * n + 3) := by
-        apply Real.logb_le_logb_of_le (by norm_num) (by positivity)
-        have : (2 * k + 1 : ℕ) ≤ 16 * n + 3 := by omega
-        exact_mod_cast this
+  have hlog : (Nat.log 2 (2 * k + 1) : ℝ) ≤ Real.logb 2 (16 * n + 3) :=
+    (Real.natLog_le_logb _ _).trans (Real.logb_le_logb_of_le (by norm_num) (by positivity)
+      (by exact_mod_cast (by omega : 2 * k + 1 ≤ 16 * n + 3)))
   rw [abs_le] at h1
-  have hn1 : ((n - 1 : ℕ) : ℤ) = n - 1 := by omega
-  rw [hn1] at h1
+  rw [Nat.cast_pred hn] at h1
   rw [abs_le, ha]
   push_cast
   have h1a : (8 * ((n : ℤ) - 1) - 2 * k : ℝ) ≥ -(Nat.log 2 (2 * k + 1) + 8 : ℝ) := by

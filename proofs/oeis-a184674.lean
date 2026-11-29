@@ -1,51 +1,44 @@
 import OMAStatements.S_oeis_a184674
-import Mathlib
 
-lemma OMA.bnd (y : ℚ) (hy : 1 ≤ y) : 0 < 1 / (4 * y ^ 2) ∧ 1 / (4 * y ^ 2) ≤ 1 / 4 := by
-  refine ⟨by positivity, ?_⟩
-  rw [div_le_div_iff₀ (by positivity) (by norm_num)]
-  nlinarith
-
+open OMA.S_oeis_a184674 in
 theorem OMA.solution : type_of% @OMA.S_oeis_a184674.main := by
   intro n hn
-  simp only [OMA.S_oeis_a184674.a, OMA.S_oeis_a184674.b]
-  have hy : (1 : ℚ) ≤ n := by exact_mod_cast (show 1 ≤ n by omega)
-  have e : ((n : ℚ) / 2 - 1 / (2 * (n : ℚ))) ^ 2 = (n : ℚ) ^ 2 / 4 - 1 / 2 + 1 / (4 * (n : ℚ) ^ 2) := by
-    have : (n : ℚ) ≠ 0 := by positivity
+  have hn' : (2 : ℚ) ≤ n := by exact_mod_cast hn
+  let error : ℚ := 1 / (4 * (n : ℚ) ^ 2)
+  have hp : 0 < error := by dsimp [error]; positivity
+  have hb : error < 1 / 4 := by
+    dsimp [error]
+    rw [div_lt_div_iff₀ (by positivity) (by norm_num)]
+    nlinarith [sq_nonneg ((n : ℚ) - 2)]
+  have square : ((n : ℚ) / 2 - 1 / (2 * n)) ^ 2 = (n : ℚ) ^ 2 / 4 - 1 / 2 + error := by
+    dsimp [error]
     field_simp
     ring
-  rw [e]
-  obtain ⟨b1, b2⟩ := OMA.bnd n hy
-  rw [show n - 1 = n - 1 from rfl]
-  obtain ⟨m, rfl | rfl⟩ := Nat.even_or_odd' n
-  · obtain ⟨k, rfl⟩ : ∃ k, m = k + 1 := ⟨m - 1, by omega⟩
-    have h1 : ⌊((2 * (k + 1) : ℕ) : ℚ) ^ 2 / 4 - 1 / 2 + 1 / (4 * ((2 * (k + 1) : ℕ) : ℚ) ^ 2)⌋ =
-        ((k : ℤ) + 1) ^ 2 - 1 := by
-      rw [Int.floor_eq_iff]
-      push_cast at b1 b2 ⊢
-      constructor <;> nlinarith
-    have h2 : ⌊((((2 * (k + 1) - 1 : ℕ) : ℚ)) ^ 2 + 6 * (((2 * (k + 1) - 1 : ℕ) : ℚ)) + 1) / 4⌋ =
-        ((k : ℤ) + 1) ^ 2 + 2 * ((k : ℤ) + 1) - 1 := by
-      rw [Int.floor_eq_iff, show 2 * (k + 1) - 1 = 2 * k + 1 by omega]
-      push_cast
-      constructor <;> nlinarith
-    rw [h1, h2]
-    push_cast
+  have shift : (((n - 1 : ℕ) : ℚ) ^ 2 + 6 * ((n - 1 : ℕ) : ℚ) + 1) / 4 =
+      (n : ℚ) ^ 2 / 4 - 1 + (n : ℤ) := by
+    push_cast [Nat.cast_sub (show 1 ≤ n by omega)]
     ring
-  · have hm : (1 : ℚ) ≤ m := by exact_mod_cast (show 1 ≤ m by omega)
-    have b3 : 1 / (4 * (2 * (m : ℚ) + 1) ^ 2) < 1 / 4 := by
-      rw [div_lt_div_iff₀ (by positivity) (by norm_num)]
-      nlinarith
-    have h1 : ⌊((2 * m + 1 : ℕ) : ℚ) ^ 2 / 4 - 1 / 2 + 1 / (4 * ((2 * m + 1 : ℕ) : ℚ) ^ 2)⌋ =
-        (m : ℤ) ^ 2 + m - 1 := by
-      rw [Int.floor_eq_iff]
-      push_cast at b1 b2 ⊢
-      constructor <;> nlinarith
-    have h2 : ⌊((((2 * m + 1 - 1 : ℕ) : ℚ)) ^ 2 + 6 * (((2 * m + 1 - 1 : ℕ) : ℚ)) + 1) / 4⌋ =
-        (m : ℤ) ^ 2 + 3 * m := by
-      rw [Int.floor_eq_iff, show 2 * m + 1 - 1 = 2 * m by omega]
-      push_cast
-      constructor <;> nlinarith
-    rw [h1, h2]
+  -- The fractional part of n² / 4 is either zero or one quarter.
+  have residue : n ^ 2 % 4 ≤ 1 := by
+    rw [Nat.pow_mod]
+    have := Nat.mod_lt n (by decide : 0 < 4)
+    interval_cases (n % 4) <;> decide
+  let z : ℕ := n ^ 2 / 4
+  let r : ℚ := ((n ^ 2 % 4 : ℕ) : ℚ) / 4
+  have base : (n : ℚ) ^ 2 / 4 = (z : ℚ) + r := by
+    have h := congrArg (fun x : ℕ => (x : ℚ)) (Nat.mod_add_div (n ^ 2) 4)
+    simp only [Nat.cast_add, Nat.cast_mul, Nat.cast_pow, Nat.cast_ofNat] at h
+    dsimp [z, r]
+    linarith
+  have hr : 0 ≤ r := by dsimp [r]; positivity
+  have hr' : r ≤ 1 / 4 := by
+    exact div_le_div_of_nonneg_right (by exact_mod_cast residue) (by norm_num)
+  rw [a, b, square, shift, Int.floor_add_intCast, base, add_comm (n : ℤ)]
+  congr 1
+  have lower : ⌊(z : ℚ) + r - 1 / 2 + error⌋ = (z : ℤ) - 1 := by
+    rw [Int.floor_eq_iff]
     push_cast
-    ring
+    constructor <;> linarith
+  rw [lower, eq_comm, Int.floor_eq_iff]
+  push_cast
+  constructor <;> linarith

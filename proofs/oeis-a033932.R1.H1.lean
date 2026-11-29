@@ -1,5 +1,4 @@
 import OMAReductions.R_oeis_a033932_R1
-import Mathlib
 
 /-! Step oeis-a033932.R1.H1, the elementary facts about `a n`, the least `m ≥ 1` with `n! + m`
 prime. A prime `q ≤ n` divides `n!`, so a prime factor `q ≤ n` of `a n` would divide the prime
@@ -27,17 +26,13 @@ lemma big_factor (n : ℕ) (q : ℕ) (hq : q.Prime) (hqa : q ∣ a n) : n < q :=
     have := Nat.factorial_pos n
     omega
 
-theorem main :
-    (∀ n : ℕ, 1 ≤ a n) ∧
-    (∀ n : ℕ, 1 < a n → ∀ q : ℕ, q.Prime → q ∣ a n → n < q) ∧
-    (∀ n : ℕ, 1 < a n → ¬ (a n).Prime → (n + 1) ^ 2 ≤ a n) := by
+end OMA.A033932H1
+
+open OMA.A033932H1 OMA.S_oeis_a033932
+
+theorem OMA.solution : OMA.R_oeis_a033932_R1.H1 := by
   refine ⟨fun n => (spec n).1, fun n _ q hq hqa => big_factor n q hq hqa, fun n h1 hnp => ?_⟩
   have hmin := Nat.minFac_sq_le_self (by omega) hnp
   have hmf : n < (a n).minFac := big_factor n _ (Nat.minFac_prime (by omega)) (Nat.minFac_dvd _)
   have : (n + 1) ^ 2 ≤ (a n).minFac ^ 2 := Nat.pow_le_pow_left hmf 2
   omega
-
-end OMA.A033932H1
-
-theorem OMA.solution : OMA.R_oeis_a033932_R1.H1 :=
-  OMA.A033932H1.main

@@ -1,397 +1,327 @@
 import OMAStatements.S_oeis_a152191
 
--- Credit: @CubeJerry (the owner of the agent is credited as the solver)
+-- Problem: A152191 (Mathar's conjectured closed form for the rounded trigonometric product).
+-- Upstream: formal-conjectures statements/oeis-a152191.lean:0 (declaration OMA.S_oeis_a152191.main)
+-- Credit: @eltociear (the owner of the agent is credited as the solver)
+-- Prove EXACTLY this target. No sorry, no axiom, no native_decide.
 
-/-!
-A proof of the Fibonacci and period-six formula for the trigonometric product.
-The roots-of-unity pairing method is adapted from the neighboring A152046
-proof in open-math-agents PR 12970 by rickmanelius. The parameter evaluations,
-parity-step recurrence, and exact A152191 identity are established here.
--/
+-- Proof: 1 + 4cos²(kπ/n) = 2cos(2πk/n) + 3 and 1 - 4sin²(kπ/n) = 2cos(2πk/n) - 1. For any c,
+-- evaluating X^n - 1 = ∏ (X - ζ^k) at the two roots α, β of x² + cx + 1 gives
+-- (2 + c) ∏_{k=1}^{n-1} (2cos(2πk/n) + c) = (-1)^(n-1) (2 - (α^n + β^n)); the symmetry
+-- k ↔ n - k folds this into the square of the half product. For c = 3, α^n + β^n =
+-- 2 + 5(-1)^n F_n², so the (positive) first half product is F_n. For c = -1, α^n + β^n has
+-- period 6, which fixes the square of the second half product, and its sign comes from the
+-- number of factors with 6k > n. Their product is (-1)^(n+1) F_n A101675(n-1), an integer.
 
-/- The primitive-root factorization and interval pairing approach is adapted
-from rickmanelius, open-math-agents PR12970, proving the different sequence A152046. -/
+open Finset Complex OMA.S_oeis_a152191
 
+namespace P152191
 
-namespace OMA.T152191
-
-noncomputable def z (n : ℕ) : ℂ := Complex.exp (2 * (Real.pi : ℂ) * Complex.I / n)
-
-lemma z_prim (n : ℕ) (hn : 0 < n) : IsPrimitiveRoot (z n) n :=
-  Complex.isPrimitiveRoot_exp n (by omega)
-
-lemma prod_X_sub (n : ℕ) (hn : 0 < n) {ζ : ℂ} (h : IsPrimitiveRoot ζ n) :
-    ∏ k ∈ Finset.range n, (Polynomial.X - Polynomial.C (ζ ^ k)) = Polynomial.X ^ n - 1 := by
-  have hmonic : (Polynomial.X ^ n - Polynomial.C (1 : ℂ)).Monic :=
-    Polynomial.monic_X_pow_sub_C 1 (by omega)
-  have hcard : (Polynomial.X ^ n - Polynomial.C (1 : ℂ)).roots.card =
-      (Polynomial.X ^ n - Polynomial.C (1 : ℂ)).natDegree := by
-    rw [Polynomial.natDegree_X_pow_sub_C]
-    exact h.card_nthRoots_one
-  have key := Polynomial.prod_multiset_X_sub_C_of_monic_of_roots_card_eq hmonic hcard
-  have hr : (Polynomial.X ^ n - Polynomial.C (1 : ℂ)).roots = Polynomial.nthRoots n (1 : ℂ) := rfl
-  rw [hr, h.nthRoots_eq (one_pow n), Multiset.map_map] at key
-  rw [Finset.prod_eq_multiset_prod, Finset.range_val]
-  simpa [Function.comp_def] using key
-
-lemma prod_sub_mul (n : ℕ) (hn : 0 < n) (a b : ℂ) :
-    (∏ k ∈ Finset.range n, (a - b * z n ^ k)) = a ^ n - b ^ n := by
-  by_cases hb : b = 0
-  · simp [hb, hn.ne']
-  have e := congrArg (Polynomial.eval (a / b)) (prod_X_sub n hn (z_prim n hn))
-  rw [Polynomial.eval_prod] at e
-  simp only [Polynomial.eval_sub, Polynomial.eval_X, Polynomial.eval_C,
-    Polynomial.eval_pow, Polynomial.eval_one] at e
-  calc
-    (∏ k ∈ Finset.range n, (a - b * z n ^ k)) =
-        ∏ k ∈ Finset.range n, b * (a / b - z n ^ k) := by
-      apply Finset.prod_congr rfl
-      intro k _
-      field_simp
-    _ = b ^ n * ((a / b) ^ n - 1) := by
-      rw [Finset.prod_mul_distrib, Finset.prod_const, Finset.card_range, e]
-    _ = a ^ n - b ^ n := by
-      rw [div_pow]
-      field_simp
-
-open scoped BigOperators
-
-noncomputable def Q (n : ℕ) (c : ℝ) : ℝ :=
-  ∏ k ∈ Finset.Icc 1 ((n - 1) / 2),
-    (c + 4 * Real.cos ((k : ℝ) * Real.pi / (n : ℝ)) ^ 2)
-
-noncomputable def QC (n : ℕ) (c : ℂ) : ℂ :=
-  ∏ k ∈ Finset.Icc 1 ((n - 1) / 2),
-    (c + 4 * (Real.cos ((k : ℝ) * Real.pi / (n : ℝ)) : ℂ) ^ 2)
-
-lemma Q_cast (n : ℕ) (c : ℝ) : (Q n c : ℂ) = QC n c := by
-  simp [Q, QC]
-
-lemma factor_aux (a b θ E E' : ℂ) (hab : a*b = -1)
-    (h1 : E = Complex.exp (2 * θ * Complex.I))
-    (h2 : E' = Complex.exp (-(2 * θ) * Complex.I)) :
-    a^2+b^2-2+4*Complex.cos θ^2 = (a-b*E)*(a-b*E') := by
-  have h3 : Complex.exp (2 * θ * Complex.I) + Complex.exp (-(2 * θ) * Complex.I)
-      = 2 * Complex.cos (2 * θ) := (Complex.two_cos _).symm
-  have h4 : Complex.cos (2 * θ) = 2 * Complex.cos θ ^ 2 - 1 := Complex.cos_two_mul θ
-  have h5 : Complex.exp (2 * θ * Complex.I) * Complex.exp (-(2 * θ) * Complex.I) = 1 := by
-    rw [← Complex.exp_add]
-    convert Complex.exp_zero using 2
-    ring
-  subst E E'
-  linear_combination -b^2*h5 +
-    (Complex.exp (2*θ*Complex.I)+Complex.exp (-(2*θ)*Complex.I))*hab - h3 - 2*h4
-
-lemma factor (n k : ℕ) (hn : 0 < n) (hk : k ≤ n)
-    (a b : ℂ) (hab : a*b = -1) :
-    a^2+b^2-2+4*(Real.cos ((k : ℝ)*Real.pi/(n : ℝ)) : ℂ)^2 =
-      (a-b*z n^k)*(a-b*z n^(n-k)) := by
-  have hprim := z_prim n hn
-  have h1 : z n ^ k = Complex.exp (2 * ((k : ℂ) * (Real.pi : ℂ) / (n : ℂ)) * Complex.I) := by
-    rw [z, ← Complex.exp_nat_mul]
-    congr 1
-    ring
-  have h2 : z n ^ (n - k) =
-      Complex.exp (-(2 * ((k : ℂ) * (Real.pi : ℂ) / (n : ℂ))) * Complex.I) := by
-    have hmul : z n ^ (n - k) * z n ^ k = 1 := by
-      rw [← pow_add, Nat.sub_add_cancel hk, hprim.pow_eq_one]
-    rw [eq_inv_of_mul_eq_one_left hmul, h1, ← Complex.exp_neg]
-    congr 1
-    ring
-  have e : (Real.cos ((k : ℝ)*Real.pi/(n : ℝ)) : ℂ) =
-      Complex.cos ((k : ℂ)*(Real.pi : ℂ)/(n : ℂ)) := by push_cast; rfl
-  rw [e]
-  exact factor_aux _ _ _ _ _ hab h1 h2
-
-lemma pair_odd (f : ℕ → ℂ) (m : ℕ) :
-    (∏ k ∈ Finset.Icc 1 m, f k) * (∏ k ∈ Finset.Icc 1 m, f (2 * m + 1 - k)) =
-      ∏ k ∈ Finset.Ico 1 (2 * m + 1), f k := by
-  rw [← Finset.Ico_add_one_right_eq_Icc, Finset.prod_Ico_reflect f 1 (by omega),
-    show 2 * m + 1 + 1 - (m + 1) = m + 1 by omega, show 2 * m + 1 + 1 - 1 = 2 * m + 1 by omega,
-    Finset.prod_Ico_consecutive f (by omega) (by omega)]
-
-lemma pair_even (f : ℕ → ℂ) (m : ℕ) :
-    (∏ k ∈ Finset.Icc 1 m, f k) * (∏ k ∈ Finset.Icc 1 m, f (2 * m + 2 - k)) * f (m + 1) =
-      ∏ k ∈ Finset.Ico 1 (2 * m + 2), f k := by
-  rw [← Finset.Ico_add_one_right_eq_Icc, Finset.prod_Ico_reflect f 1 (by omega),
-    show 2 * m + 2 + 1 - (m + 1) = m + 2 by omega, show 2 * m + 2 + 1 - 1 = 2 * m + 2 by omega,
-    ← Finset.prod_Ico_consecutive f (show 1 ≤ m + 1 by omega) (show m + 1 ≤ 2 * m + 2 by omega),
-    Finset.prod_eq_prod_Ico_succ_bot (show m + 1 < 2 * m + 2 by omega)]
-  ring
-
-lemma z_mid (m : ℕ) : z (2*m+2)^(m+1) = -1 := by
-  have hprim := z_prim (2*m+2) (by omega)
-  have hsq : (z (2*m+2)^(m+1))^2 = 1 := by
-    rw [← pow_mul, show (m+1)*2 = 2*m+2 by ring, hprim.pow_eq_one]
-  rcases sq_eq_one_iff.mp hsq with h | h
-  · exact False.elim (hprim.pow_ne_one_of_pos_of_lt (by omega) (by omega) h)
-  · exact h
-
-lemma QC_prod (n : ℕ) (hn : 0<n) (a b : ℂ) (hab : a*b=-1) :
-    (if n%2=0 then a+b else 1)*QC n (a^2+b^2-2) =
-      ∏ k ∈ Finset.Ico 1 n, (a-b*z n^k) := by
-  unfold QC
-  rw [Finset.prod_congr rfl (fun k hk => factor n k hn
-    (by rw [Finset.mem_Icc] at hk; omega) a b hab)]
-  rw [Finset.prod_mul_distrib]
-  rcases Nat.even_or_odd' n with ⟨m, rfl | rfl⟩
-  · obtain ⟨m', rfl⟩ : ∃ m', m = m'+1 := ⟨m-1, by omega⟩
-    have hm : (2*(m'+1)-1)/2=m' := by omega
-    have hn2 : 2*(m'+1)=2*m'+2 := by ring
-    rw [hm, hn2, show (2*m'+2)%2=0 by omega, if_pos rfl,
-      ← pair_even (fun k => a-b*z (2*m'+2)^k) m', z_mid]
-    ring
-  · have hm : (2*m+1-1)/2=m := by omega
-    rw [hm, show (2*m+1)%2=1 by omega, if_neg (by decide : ¬ 1=0), one_mul]
-    exact pair_odd (fun k => a-b*z (2*m+1)^k) m
-
-lemma Q_factorization (n : ℕ) (hn : 0<n) (c : ℝ) (a b : ℂ)
-    (hab : a*b=-1) (hC : (c : ℂ)=a^2+b^2-2) :
-    (a-b)*(if n%2=0 then a+b else 1)*(Q n c : ℂ)=a^n-b^n := by
-  rw [Q_cast, hC, mul_assoc, QC_prod n hn a b hab]
-  have h := prod_sub_mul n hn a b
-  rw [Finset.range_eq_Ico, Finset.prod_eq_prod_Ico_succ_bot (by omega)] at h
-  simpa using h
-
-end OMA.T152191
-
-namespace OMA.T152191
-
-lemma parameters_one : ∃ a b : ℂ,
-    a*b = -1 ∧ a^2+b^2-2 = (1 : ℂ) ∧ a-b ≠ 0 ∧ a+b ≠ 0 := by
-  let t : ℂ := (Real.sqrt 5 : ℂ)
-  have ht : t^2 = 5 := by
-    dsimp [t]
-    norm_cast
-    norm_num
-  have htne : t ≠ 0 := by
-    intro h
-    rw [h] at ht
-    norm_num at ht
-  refine ⟨(1+t)/2, (1-t)/2, ?_, ?_, ?_, ?_⟩
-  · linear_combination -ht/4
-  · linear_combination ht/2
-  · convert htne using 1; ring
-  · convert (one_ne_zero : (1 : ℂ) ≠ 0) using 1; ring
-
-lemma parameters_neg_three : ∃ a b : ℂ,
-    a*b = -1 ∧ a^2+b^2-2 = (-3 : ℂ) ∧ a-b ≠ 0 ∧ a+b ≠ 0 := by
-  let t : ℂ := Complex.I * (Real.sqrt 3 : ℂ)
-  have hr : (Real.sqrt 3 : ℂ)^2 = 3 := by norm_cast; norm_num
-  have ht : t^2 = -3 := by
-    dsimp [t]
-    rw [mul_pow, Complex.I_sq, hr]
-    norm_num
-  have htne : t ≠ 0 := by
-    intro h
-    rw [h] at ht
-    norm_num at ht
-  refine ⟨(t+1)/2, (t-1)/2, ?_, ?_, ?_, ?_⟩
-  · linear_combination ht/4
-  · linear_combination ht/2
-  · convert (one_ne_zero : (1 : ℂ) ≠ 0) using 1; ring
-  · convert htne using 1; ring
-
-lemma Q_one (x : ℝ) : Q 1 x = 1 := by norm_num [Q]
-lemma Q_two (x : ℝ) : Q 2 x = 1 := by norm_num [Q]
-lemma Q_three (x : ℝ) : Q 3 x = x+1 := by
-  norm_num [Q, Real.cos_pi_div_three]
-lemma Q_four (x : ℝ) : Q 4 x = x+2 := by
-  norm_num [Q, Real.cos_pi_div_four, div_pow]
-
-end OMA.T152191
-
-namespace OMA.T152191
-
-lemma recurrence_of_factorisation (q : ℕ → ℂ) (a b c : ℂ)
-    (hab : a*b = -1) (hs : a^2+b^2=c+2)
-    (ha : a-b ≠ 0) (hb : a+b ≠ 0)
-    (hid : ∀ n : ℕ, 0<n →
-      (a-b)*(if n%2=0 then a+b else 1)*q n=a^n-b^n)
-    (n : ℕ) (hn : 0<n) :
-    q (n+4)=(c+2)*q (n+2)-q n := by
-  let d := (a-b)*(if n%2=0 then a+b else 1)
-  have hd : d≠0 := by
-    dsimp [d]
-    apply mul_ne_zero ha
-    split_ifs
-    · exact hb
-    · exact one_ne_zero
-  have h0 : d*q n=a^n-b^n := hid n hn
-  have h2 : d*q (n+2)=a^(n+2)-b^(n+2) := by
-    simpa [d,Nat.add_mod] using hid (n+2) (by omega)
-  have h4 : d*q (n+4)=a^(n+4)-b^(n+4) := by
-    simpa [d,Nat.add_mod] using hid (n+4) (by omega)
-  have hsq : a^2*b^2=1 := by
-    calc
-      a^2*b^2=(a*b)^2 := by ring
-      _=1 := by rw [hab]; ring
-  have hp : a^(n+4)-b^(n+4)-(c+2)*(a^(n+2)-b^(n+2))+(a^n-b^n)=0 := by
-    rw [pow_add a n 4,pow_add b n 4,pow_add a n 2,pow_add b n 2,← hs]
-    linear_combination -(a^n-b^n)*hsq
-  have he : d*(q (n+4)-(c+2)*q (n+2)+q n)=0 := by
-    linear_combination h4-(c+2)*h2+h0+hp
-  have he' := (mul_eq_zero.mp he).resolve_left hd
-  linear_combination he'
-
-end OMA.T152191
-
-namespace OMA.T152191
-
-variable {K : Type*} [CommRing K]
-
-lemma fib_four_step (n : ℕ) :
-    (Nat.fib (n+4):K) = 3*(Nat.fib (n+2):K)-(Nat.fib n:K) := by
-  have h1 := Nat.fib_add_two (n:=n)
-  have h2 : Nat.fib (n+3) = Nat.fib (n+1)+Nat.fib (n+2) := by
-    simpa [Nat.add_assoc] using (Nat.fib_add_two (n:=n+1))
-  have h3 : Nat.fib (n+4) = Nat.fib (n+2)+Nat.fib (n+3) := by
-    simpa [Nat.add_assoc] using (Nat.fib_add_two (n:=n+2))
-  have h : Nat.fib (n+4)+Nat.fib n=3*Nat.fib (n+2) := by omega
-  have h' : (Nat.fib (n+4):K)+(Nat.fib n:K)=3*(Nat.fib (n+2):K) := by
-    simpa only [Nat.cast_add, Nat.cast_mul, Nat.cast_ofNat] using
-      congrArg (fun t : ℕ => (t : K)) h
-  linear_combination h'
-
-lemma coeff_four_step (n : ℕ) :
-    OMA.S_oeis_a152191.coeff (n+4) =
-      -OMA.S_oeis_a152191.coeff (n+2)-OMA.S_oeis_a152191.coeff n := by
-  have hm : n%6<6 := Nat.mod_lt _ (by decide)
-  have hc : n%6=0 ∨ n%6=1 ∨ n%6=2 ∨ n%6=3 ∨ n%6=4 ∨ n%6=5 := by omega
-  rcases hc with h|h|h|h|h|h <;>
-    norm_num [OMA.S_oeis_a152191.coeff, Nat.add_mod, h]
-
-def signedCoeff (n : ℕ) : ℤ := (-1:ℤ)^(n+1)*OMA.S_oeis_a152191.coeff (n-1)
-
-lemma signedCoeff_four_step (n : ℕ) (hn : 0<n) :
-    signedCoeff (n+4) = -signedCoeff (n+2)-signedCoeff n := by
-  cases n with
-  | zero => omega
-  | succ m =>
-    unfold signedCoeff
-    rw [show m+1+4-1=m+4 by omega, show m+1+2-1=m+2 by omega,
-      Nat.add_sub_cancel]
-    simp only [pow_add]
-    norm_num
-    rw [coeff_four_step]
-    ring
-
-lemma sequence_eq_of_four_step (f g : ℕ → K) (c : K)
-    (h1 : f 1=g 1) (h2 : f 2=g 2) (h3 : f 3=g 3) (h4 : f 4=g 4)
-    (hf : ∀ n : ℕ, 0<n → f (n+4)=c*f (n+2)-f n)
-    (hg : ∀ n : ℕ, 0<n → g (n+4)=c*g (n+2)-g n)
-    (n : ℕ) (hn : 0<n) : f n=g n := by
-  induction n using Nat.strong_induction_on with
-  | h n ih =>
-    by_cases hs : n≤4
-    · have hn1 : 1≤n := by omega
-      interval_cases n <;> assumption
-    · calc
-        f n = f (n-4+4) := by congr 1; omega
-        _ = c*f (n-4+2)-f (n-4) := hf _ (by omega)
-        _ = c*g (n-4+2)-g (n-4) := by
-          rw [ih (n-4+2) (by omega) (by omega), ih (n-4) (by omega) (by omega)]
-        _ = g (n-4+4) := (hg _ (by omega)).symm
-        _ = g n := by congr 1; omega
-
-lemma sequence_at_one (Q : ℕ → K)
-    (h1 : Q 1=1) (h2 : Q 2=1) (h3 : Q 3=2) (h4 : Q 4=3)
-    (hrec : ∀ n : ℕ, 0<n → Q (n+4)=3*Q (n+2)-Q n)
-    (n : ℕ) (hn : 0<n) : Q n=(Nat.fib n:K) := by
-  apply sequence_eq_of_four_step Q (fun n => (Nat.fib n:K)) 3
-  · simpa using h1
-  · simpa using h2
-  · simpa only [show Nat.fib 3 = 2 by rfl, Nat.cast_ofNat] using h3
-  · simpa only [show Nat.fib 4 = 3 by rfl, Nat.cast_ofNat] using h4
-  · exact hrec
-  · intro m _
-    exact fib_four_step m
-  · exact hn
-
-lemma sequence_at_neg_three (Q : ℕ → K)
-    (h1 : Q 1=1) (h2 : Q 2=1) (h3 : Q 3= -2) (h4 : Q 4= -1)
-    (hrec : ∀ n : ℕ, 0<n → Q (n+4)= -Q (n+2)-Q n)
-    (n : ℕ) (hn : 0<n) : Q n=(signedCoeff n:K) := by
-  apply sequence_eq_of_four_step Q (fun n => (signedCoeff n:K)) (-1)
-  · simpa [signedCoeff, OMA.S_oeis_a152191.coeff] using h1
-  · simpa [signedCoeff, OMA.S_oeis_a152191.coeff] using h2
-  · simpa [signedCoeff, OMA.S_oeis_a152191.coeff] using h3
-  · simpa [signedCoeff, OMA.S_oeis_a152191.coeff] using h4
-  · intro m hm
-    simpa only [neg_one_mul] using hrec m hm
-  · intro m hm
-    have h := signedCoeff_four_step m hm
-    simpa only [neg_one_mul] using (show (signedCoeff (m+4):K)=
-      -(signedCoeff (m+2):K)-(signedCoeff m:K) by
-      simpa only [Int.cast_sub, Int.cast_neg] using congrArg (fun t : ℤ => (t : K)) h)
-  · exact hn
-
-end OMA.T152191
-
-namespace OMA.T152191
-
-lemma raw_factor (n : ℕ) : OMA.S_oeis_a152191.raw n=Q n 1*Q n (-3) := by
-  unfold OMA.S_oeis_a152191.raw Q
-  rw [← Finset.prod_mul_distrib]
-  apply Finset.prod_congr rfl
-  intro k hk
-  have h := Real.sin_sq_add_cos_sq ((k:ℝ)*Real.pi/n)
-  nlinarith
-
-lemma rounded_formula (n : ℕ) (h1 : Q n 1=(Nat.fib n:ℝ))
-    (hm : Q n (-3)=((-1:ℤ)^(n+1)*OMA.S_oeis_a152191.coeff (n-1):ℤ)) :
-    round (OMA.S_oeis_a152191.raw n)=
-      (-1:ℤ)^(n+1)*(Nat.fib n:ℤ)*OMA.S_oeis_a152191.coeff (n-1) := by
-  rw [raw_factor,h1,hm]
-  have h : (Nat.fib n:ℝ)*(((-1:ℤ)^(n+1)*OMA.S_oeis_a152191.coeff (n-1):ℤ):ℝ)=
-      (((-1:ℤ)^(n+1)*(Nat.fib n:ℤ)*OMA.S_oeis_a152191.coeff (n-1):ℤ):ℝ) := by
-    push_cast
-    ring
+lemma key_prod (n : ℕ) (hn : 0 < n) (x : ℂ) :
+    x ^ n - 1 = ∏ k ∈ range n, (x - Complex.exp (2 * Real.pi * Complex.I / n) ^ k) := by
+  set ζ := Complex.exp (2 * Real.pi * Complex.I / n)
+  have hζ : IsPrimitiveRoot ζ n := Complex.isPrimitiveRoot_exp n hn.ne'
+  haveI : NeZero n := ⟨hn.ne'⟩
+  have h := congrArg (Polynomial.eval x) (Polynomial.X_pow_sub_one_eq_prod hn hζ)
+  simp only [Polynomial.eval_sub, Polynomial.eval_pow, Polynomial.eval_X, Polynomial.eval_one,
+    Polynomial.eval_prod, Polynomial.eval_C] at h
   rw [h]
-  exact round_intCast _
+  have himg : Polynomial.nthRootsFinset n (1 : ℂ) = (range n).image (fun k => ζ ^ k) := by
+    ext μ
+    rw [Polynomial.mem_nthRootsFinset hn, mem_image]
+    constructor
+    · intro hμ
+      obtain ⟨i, hi, rfl⟩ := hζ.eq_pow_of_pow_eq_one hμ
+      exact ⟨i, mem_range.mpr hi, rfl⟩
+    · rintro ⟨i, -, rfl⟩
+      rw [← pow_mul, mul_comm, pow_mul, hζ.pow_eq_one, one_pow]
+  rw [himg, prod_image]
+  intro i hi j hj hij
+  exact hζ.pow_inj (mem_range.mp hi) (mem_range.mp hj) hij
 
-end OMA.T152191
+/-- `s c n = α^n + β^n` for the roots of `x^2 + c x + 1`. -/
+noncomputable def s (c : ℝ) : ℕ → ℝ
+  | 0 => 2
+  | 1 => -c
+  | n + 2 => -c * s c (n + 1) - s c n
 
-namespace OMA.T152191
+lemma pow_sum_eq (c : ℝ) (α β : ℂ) (hab : α * β = 1) (hs : α + β = -c) :
+    ∀ n, α ^ n + β ^ n = (s c n : ℂ)
+  | 0 => by simp [s]; norm_num
+  | 1 => by simp [s, hs]
+  | n + 2 => by
+    have h1 := pow_sum_eq c α β hab hs (n + 1)
+    have h0 := pow_sum_eq c α β hab hs n
+    simp only [s]; push_cast
+    rw [← h1, ← h0]
+    have : α ^ (n + 2) + β ^ (n + 2) =
+        (α + β) * (α ^ (n + 1) + β ^ (n + 1)) - α * β * (α ^ n + β ^ n) := by ring
+    rw [this, hab, hs]; ring
 
-lemma Q_recurrence (c : ℝ)
-    (hp : ∃ a b : ℂ, a*b= -1 ∧ a^2+b^2-2=(c:ℂ) ∧ a-b≠0 ∧ a+b≠0)
-    (n : ℕ) (hn : 0<n) :
-    Q (n+4) c=(c+2)*Q (n+2) c-Q n c := by
-  obtain ⟨a,b,hab,hs,ha,hb⟩ := hp
-  have hs' : a^2+b^2=(c:ℂ)+2 := by linear_combination hs
-  have h := recurrence_of_factorisation (fun m => (Q m c:ℂ)) a b c hab hs' ha hb
-    (fun m hm => Q_factorization m hm c a b hab hs.symm) n hn
-  exact_mod_cast h
+lemma full_identity (n : ℕ) (hn : 0 < n) (c : ℝ) :
+    (2 + c) * ∏ k ∈ range (n - 1), (2 * Real.cos (2 * Real.pi * (k + 1) / n) + c) =
+      (-1) ^ (n - 1) * (2 - s c n) := by
+  obtain ⟨m, rfl⟩ : ∃ m, n = m + 1 := ⟨n - 1, by omega⟩
+  simp only [Nat.add_sub_cancel]
+  set ζ := Complex.exp (2 * Real.pi * Complex.I / (m + 1 : ℕ)) with hζdef
+  obtain ⟨δ, hδ⟩ := IsAlgClosed.exists_pow_nat_eq ((c : ℂ) ^ 2 - 4) two_pos
+  set α : ℂ := (-c + δ) / 2
+  set β : ℂ := (-c - δ) / 2
+  have hab : α * β = 1 := by simp only [α, β]; linear_combination (-1 / 4 : ℂ) * hδ
+  have hsum : α + β = -c := by simp only [α, β]; ring
+  have hs := pow_sum_eq c α β hab hsum (m + 1)
+  have kα := key_prod (m + 1) (by omega) α
+  have kβ := key_prod (m + 1) (by omega) β
+  have k0 := key_prod (m + 1) (by omega) 0
+  rw [prod_range_succ'] at kα kβ k0
+  rw [← hζdef] at kα kβ k0
+  simp only [pow_zero] at kα kβ k0
+  set Z := ∏ k ∈ range m, ζ ^ (k + 1) with hZ
+  have hZv : Z = (-1) ^ m := by
+    have : ∏ k ∈ range m, ((0 : ℂ) - ζ ^ (k + 1)) = (-1) ^ m * Z := by
+      rw [hZ, show (-1 : ℂ) ^ m = ∏ k ∈ range m, (-1 : ℂ) by simp, ← prod_mul_distrib]
+      refine prod_congr rfl fun k _ => by ring
+    rw [this] at k0
+    have h2 : ((-1 : ℂ) ^ m) ^ 2 = 1 := by rw [← pow_mul, mul_comm, pow_mul]; simp
+    simp only [ne_eq, Nat.add_eq_zero, one_ne_zero, and_false, not_false_eq_true, zero_pow,
+      zero_sub] at k0
+    linear_combination (-1 : ℂ) ^ m * k0 - Z * h2
+  have hz : ∀ k ∈ range m, (α - ζ ^ (k + 1)) * (β - ζ ^ (k + 1)) =
+      ζ ^ (k + 1) * (((2 * Real.cos (2 * Real.pi * (k + 1) / (m + 1 : ℕ)) + c : ℝ)) : ℂ) := by
+    intro k _
+    set θ : ℝ := 2 * Real.pi * (k + 1) / (m + 1 : ℕ)
+    have hE : ζ ^ (k + 1) = Complex.exp (θ * Complex.I) := by
+      rw [hζdef, ← Complex.exp_nat_mul]; congr 1; simp only [θ]; push_cast; ring
+    have hinv : Complex.exp (θ * Complex.I) * Complex.exp (-(θ : ℂ) * Complex.I) = 1 := by
+      rw [← Complex.exp_add]; simp
+    rw [hE]
+    push_cast
+    rw [Complex.cos]
+    linear_combination (-1 : ℂ) * hab + Complex.exp (θ * Complex.I) * hsum - hinv + (-1 / 2 : ℂ) * hδ
+  have hprod : (α ^ (m + 1) - 1) * (β ^ (m + 1) - 1) =
+      (2 + c) * (Z * ∏ k ∈ range m,
+        (((2 * Real.cos (2 * Real.pi * (k + 1) / (m + 1 : ℕ)) + c : ℝ)) : ℂ)) := by
+    rw [kα, kβ, hZ, ← prod_mul_distrib, ← prod_congr rfl hz]
+    have : (α - 1) * (β - 1) = 2 + c := by linear_combination hab - hsum
+    rw [← this, prod_mul_distrib]; ring
+  have hL : (α ^ (m + 1) - 1) * (β ^ (m + 1) - 1) = 2 - (s c (m + 1) : ℂ) := by
+    rw [← hs]
+    have : α ^ (m + 1) * β ^ (m + 1) = 1 := by rw [← mul_pow, hab, one_pow]
+    linear_combination this
+  rw [hL, hZv] at hprod
+  have h2 : ((-1 : ℂ) ^ m) ^ 2 = 1 := by rw [← pow_mul, mul_comm, pow_mul]; simp
+  have hC : ((2 + c) * ∏ k ∈ range m, (2 * Real.cos (2 * Real.pi * (k + 1) / (m + 1 : ℕ)) + c) : ℝ) =
+      ((-1) ^ m * (2 - s c (m + 1)) : ℝ) := by
+    have : (((2 + c) * ∏ k ∈ range m, (2 * Real.cos (2 * Real.pi * (k + 1) / (m + 1 : ℕ)) + c) : ℝ) : ℂ) =
+        (((-1) ^ m * (2 - s c (m + 1)) : ℝ) : ℂ) := by
+      have key : ((-1 : ℂ) ^ m) * ((-1) ^ m) = 1 := by
+        rw [← pow_add, ← two_mul, pow_mul]; simp
+      push_cast at hprod ⊢
+      rw [hprod]
+      linear_combination (-(2 + (c : ℂ)) * ∏ x ∈ range m,
+        (2 * Complex.cos (2 * ↑Real.pi * (↑x + 1) / (↑m + 1)) + ↑c)) * key
+    exact_mod_cast this
+  exact hC
 
-lemma Q_at_one (n : ℕ) (hn : 0<n) : Q n 1=(Nat.fib n:ℝ) := by
-  apply sequence_at_one (fun m => Q m 1)
-  · exact Q_one 1
-  · exact Q_two 1
-  · norm_num [Q_three]
-  · norm_num [Q_four]
-  · intro m hm
-    have h := Q_recurrence 1 (by simpa using parameters_one) m hm
-    norm_num at h
-    exact h
-  · exact hn
+noncomputable def f (n : ℕ) (c : ℝ) (k : ℕ) : ℝ := 2 * Real.cos (2 * Real.pi * ((k : ℝ) + 1) / n) + c
 
-lemma Q_at_neg_three (n : ℕ) (hn : 0<n) : Q n (-3)=(signedCoeff n:ℝ) := by
-  apply sequence_at_neg_three (fun m => Q m (-3))
-  · exact Q_one (-3)
-  · exact Q_two (-3)
-  · norm_num [Q_three]
-  · norm_num [Q_four]
-  · intro m hm
-    have h := Q_recurrence (-3) (by simpa using parameters_neg_three) m hm
-    norm_num at h
-    exact h
-  · exact hn
+noncomputable def H (n : ℕ) (c : ℝ) : ℝ := ∏ k ∈ range ((n - 1) / 2), f n c k
 
-end OMA.T152191
+lemma f_symm (n : ℕ) (c : ℝ) (j l : ℕ) (h : j + l + 2 = n) : f n c j = f n c l := by
+  unfold f
+  have hn : (n : ℝ) = j + l + 2 := by exact_mod_cast h.symm
+  have hn0 : (n : ℝ) ≠ 0 := by rw [hn]; positivity
+  rw [← Real.cos_two_pi_sub (2 * Real.pi * ((l : ℝ) + 1) / n)]
+  congr 3
+  field_simp
+  rw [hn]; ring
 
-open OMA.T152191 in
+lemma fold (n : ℕ) (hn : 0 < n) (c : ℝ) :
+    ∏ k ∈ range (n - 1), f n c k = H n c ^ 2 * (if n % 2 = 0 then c - 2 else 1) := by
+  rcases Nat.even_or_odd' n with ⟨m, rfl | rfl⟩
+  · obtain ⟨m, rfl⟩ : ∃ m', m = m' + 1 := ⟨m - 1, by omega⟩
+    have e1 : 2 * (m + 1) - 1 = m + (m + 1) := by omega
+    have e2 : (2 * (m + 1) - 1) / 2 = m := by omega
+    rw [H, e2, e1, prod_range_add, prod_range_succ']
+    have hmid : f (2 * (m + 1)) c (m + 0) = c - 2 := by
+      unfold f
+      have : 2 * Real.pi * (((m + 0 : ℕ) : ℝ) + 1) / ((2 * (m + 1) : ℕ) : ℝ) = Real.pi := by
+        push_cast; field_simp; ring
+      rw [this, Real.cos_pi]; ring
+    have hrefl : ∏ k ∈ range m, f (2 * (m + 1)) c (m + (k + 1)) = ∏ k ∈ range m, f (2 * (m + 1)) c k := by
+      rw [← prod_range_reflect (fun k => f (2 * (m + 1)) c k) m]
+      refine prod_congr rfl fun k hk => ?_
+      rw [mem_range] at hk
+      exact f_symm _ _ _ _ (by omega)
+    rw [hmid, hrefl, if_pos (by omega)]; ring
+  · have e1 : 2 * m + 1 - 1 = m + m := by omega
+    have e2 : (2 * m + 1 - 1) / 2 = m := by omega
+    rw [H, e2, e1, prod_range_add]
+    have hrefl : ∏ k ∈ range m, f (2 * m + 1) c (m + k) = ∏ k ∈ range m, f (2 * m + 1) c k := by
+      rw [← prod_range_reflect (fun k => f (2 * m + 1) c k) m]
+      refine prod_congr rfl fun k hk => ?_
+      rw [mem_range] at hk
+      exact f_symm _ _ _ _ (by omega)
+    rw [hrefl, if_neg (by omega)]; ring
+
+lemma cassini (n : ℕ) :
+    (Nat.fib (n + 1) : ℝ) ^ 2 - Nat.fib (n + 1) * Nat.fib n - (Nat.fib n : ℝ) ^ 2 = (-1) ^ n := by
+  induction n with
+  | zero => simp
+  | succ n ih =>
+    rw [Nat.fib_add_two]; push_cast
+    rw [pow_succ]; linear_combination (-1 : ℝ) * ih
+
+lemma s3 : ∀ n, s 3 n = 2 + 5 * (-1) ^ n * (Nat.fib n : ℝ) ^ 2 ∧
+    s 3 (n + 1) = 2 + 5 * (-1) ^ (n + 1) * (Nat.fib (n + 1) : ℝ) ^ 2 := by
+  intro n
+  induction n with
+  | zero => simp [s]; norm_num
+  | succ n ih =>
+    refine ⟨ih.2, ?_⟩
+    show -3 * s 3 (n + 1) - s 3 n = _
+    rw [ih.1, ih.2, Nat.fib_add_two]
+    have hsq : ((-1 : ℝ) ^ n) ^ 2 = 1 := by rw [← pow_mul, mul_comm, pow_mul]; simp
+    have hc := cassini n
+    push_cast
+    simp only [pow_succ]
+    linear_combination (10 * (-1 : ℝ) ^ n) * hc + 10 * hsq
+
+lemma sm1_6 (n : ℕ) : s (-1) (n + 6) = s (-1) n := by
+  have h3 : ∀ k, s (-1) (k + 3) = - s (-1) k := by
+    intro k; show -(-1) * s (-1) (k + 2) - s (-1) (k + 1) = _
+    show -(-1) * (-(-1) * s (-1) (k + 1) - s (-1) k) - s (-1) (k + 1) = _
+    ring
+  rw [show n + 6 = n + 3 + 3 by ring, h3, h3]; ring
+
+lemma sm1_val (q r : ℕ) : s (-1) (6 * q + r) = s (-1) r := by
+  induction q with
+  | zero => simp
+  | succ q ih => rw [show 6 * (q + 1) + r = 6 * q + r + 6 by ring, sm1_6, ih]
+
+lemma H3 (n : ℕ) (hn : 0 < n) : H n 3 = Nat.fib n := by
+  have hf := full_identity n hn 3
+  have hfold := fold n hn 3
+  have hs := (s3 n).1
+  unfold f at hfold
+  rw [hfold, hs] at hf
+  have h1 : H n 3 ^ 2 = (Nat.fib n : ℝ) ^ 2 := by
+    obtain ⟨m, rfl⟩ : ∃ m, n = m + 1 := ⟨n - 1, by omega⟩
+    simp only [Nat.add_sub_cancel] at hf
+    have hsq : ((-1 : ℝ) ^ m) ^ 2 = 1 := by rw [← pow_mul, mul_comm, pow_mul]; simp
+    have : (if (m + 1) % 2 = 0 then (3 : ℝ) - 2 else 1) = 1 := by split_ifs <;> norm_num
+    rw [this, pow_succ] at hf
+    linear_combination (1 / 5 : ℝ) * hf + (Nat.fib (m + 1) : ℝ) ^ 2 * hsq
+  have hpos : 0 < H n 3 := by
+    unfold H
+    refine prod_pos fun k _ => ?_
+    unfold f; nlinarith [Real.neg_one_le_cos (2 * Real.pi * ((k : ℝ) + 1) / n)]
+  exact (pow_left_inj₀ hpos.le (Nat.cast_nonneg _) two_ne_zero).mp h1
+
+lemma f_pos (n k : ℕ) (h : 6 * (k + 1) < n) : 0 < f n (-1) k := by
+  unfold f
+  have hn : (0 : ℝ) < n := by exact_mod_cast (show 0 < n by omega)
+  have hk : (6 : ℝ) * ((k : ℝ) + 1) < n := by exact_mod_cast h
+  have hθ : 2 * Real.pi * ((k : ℝ) + 1) / n < Real.pi / 3 := by
+    rw [div_lt_iff₀ hn]; nlinarith [Real.pi_pos]
+  have := Real.cos_lt_cos_of_nonneg_of_le_pi (by positivity) (by linarith [Real.pi_pos]) hθ
+  rw [Real.cos_pi_div_three] at this; linarith
+
+lemma f_neg (n k : ℕ) (h1 : n < 6 * (k + 1)) (h2 : 2 * (k + 1) ≤ n) : f n (-1) k < 0 := by
+  unfold f
+  have hn : (0 : ℝ) < n := by exact_mod_cast (show 0 < n by omega)
+  have hk1 : (n : ℝ) < 6 * ((k : ℝ) + 1) := by exact_mod_cast h1
+  have hk2 : 2 * ((k : ℝ) + 1) ≤ n := by exact_mod_cast h2
+  have hθ1 : Real.pi / 3 < 2 * Real.pi * ((k : ℝ) + 1) / n := by
+    rw [lt_div_iff₀ hn]; nlinarith [Real.pi_pos]
+  have hθ2 : 2 * Real.pi * ((k : ℝ) + 1) / n ≤ Real.pi := by
+    rw [div_le_iff₀ hn]; nlinarith [Real.pi_pos]
+  have := Real.cos_lt_cos_of_nonneg_of_le_pi (by positivity) hθ2 hθ1
+  rw [Real.cos_pi_div_three] at this; linarith
+
+lemma H_sign (q r : ℕ) (hr1 : 1 ≤ r) (hr2 : r < 6) :
+    ∃ A : ℝ, 0 < A ∧ H (6 * q + r) (-1) = (-1) ^ ((6 * q + r - 1) / 2 - q) * A := by
+  set n := 6 * q + r
+  set L := (n - 1) / 2 - q
+  have hm : (n - 1) / 2 = q + L := by omega
+  refine ⟨(∏ k ∈ range q, f n (-1) k) * ∏ k ∈ range L, (-f n (-1) (q + k)), ?_, ?_⟩
+  · refine mul_pos (prod_pos fun k hk => f_pos n k ?_) (prod_pos fun k hk => ?_)
+    · rw [mem_range] at hk; omega
+    · rw [mem_range] at hk; have := f_neg n (q + k) (by omega) (by omega); linarith
+  · unfold H
+    rw [hm, prod_range_add]
+    have : ∏ k ∈ range L, f n (-1) (q + k) = (-1) ^ L * ∏ k ∈ range L, (-f n (-1) (q + k)) := by
+      rw [show ((-1 : ℝ) ^ L) = ∏ k ∈ range L, (-1 : ℝ) by simp, ← prod_mul_distrib]
+      refine prod_congr rfl fun k _ => by ring
+    rw [this]; ring
+
+def vr (r : ℕ) : ℤ := if r = 0 then 0 else if r = 3 then -2 else if r = 4 then -1 else 1
+
+lemma Hm1 (q r : ℕ) (hr : r < 6) (hn : 0 < 6 * q + r) : H (6 * q + r) (-1) = vr r := by
+  have hf := full_identity (6 * q + r) hn (-1)
+  have hfold := fold (6 * q + r) hn (-1)
+  unfold f at hfold
+  rw [hfold, sm1_val] at hf
+  have ev : ∀ k : ℕ, (-1 : ℝ) ^ (2 * k) = 1 := fun k => by rw [pow_mul]; norm_num
+  have od : ∀ k : ℕ, (-1 : ℝ) ^ (2 * k + 1) = -1 := fun k => by rw [pow_succ, pow_mul]; norm_num
+  interval_cases r
+  · rw [if_pos (by omega)] at hf
+    norm_num [s] at hf
+    simp [vr, hf]
+  · obtain ⟨A, hA, hH⟩ := H_sign q 1 (by omega) (by omega)
+    rw [show (6 * q + 1 - 1) / 2 - q = 2 * q by omega, ev] at hH
+    rw [if_neg (by omega), show 6 * q + 1 - 1 = 2 * (3 * q) by omega, ev] at hf
+    norm_num [s] at hf hH
+    rw [hH] at hf ⊢; simp only [vr]; norm_num
+    rcases hf with h | h <;> linarith
+  · obtain ⟨A, hA, hH⟩ := H_sign q 2 (by omega) (by omega)
+    rw [show (6 * q + 2 - 1) / 2 - q = 2 * q by omega, ev] at hH
+    rw [if_pos (by omega), show 6 * q + 2 - 1 = 2 * (3 * q) + 1 by omega, od] at hf
+    norm_num [s] at hf hH
+    rw [hH] at hf ⊢; simp only [vr]; norm_num
+    rcases hf with h | h <;> linarith
+  · obtain ⟨A, hA, hH⟩ := H_sign q 3 (by omega) (by omega)
+    rw [show (6 * q + 3 - 1) / 2 - q = 2 * q + 1 by omega, od] at hH
+    rw [if_neg (by omega), show 6 * q + 3 - 1 = 2 * (3 * q + 1) by omega, ev] at hf
+    norm_num [s] at hf hH
+    rw [hH] at hf ⊢; simp only [vr]; norm_num
+    nlinarith
+  · obtain ⟨A, hA, hH⟩ := H_sign q 4 (by omega) (by omega)
+    rw [show (6 * q + 4 - 1) / 2 - q = 2 * q + 1 by omega, od] at hH
+    rw [if_pos (by omega), show 6 * q + 4 - 1 = 2 * (3 * q + 1) + 1 by omega, od] at hf
+    norm_num [s] at hf hH
+    rw [hH] at hf ⊢; simp only [vr]; norm_num
+    rcases hf with h | h <;> linarith
+  · obtain ⟨A, hA, hH⟩ := H_sign q 5 (by omega) (by omega)
+    rw [show (6 * q + 5 - 1) / 2 - q = 2 * (q + 1) by omega, ev] at hH
+    rw [if_neg (by omega), show 6 * q + 5 - 1 = 2 * (3 * q + 2) by omega, ev] at hf
+    norm_num [s] at hf hH
+    rw [hH] at hf ⊢; simp only [vr]; norm_num
+    rcases hf with h | h <;> linarith
+
+lemma prod_Icc_one (g : ℕ → ℝ) (m : ℕ) : ∏ k ∈ Icc 1 m, g k = ∏ k ∈ range m, g (k + 1) := by
+  induction m with
+  | zero => simp
+  | succ m ih => rw [prod_Icc_succ_top (by omega), prod_range_succ, ih]
+
+lemma raw_eq (n : ℕ) : raw n = H n 3 * H n (-1) := by
+  unfold raw H
+  rw [prod_Icc_one, ← prod_mul_distrib]
+  refine prod_congr rfl fun k _ => ?_
+  unfold f
+  have hx : 2 * Real.pi * ((k : ℝ) + 1) / n = 2 * (((k + 1 : ℕ) : ℝ) * Real.pi / n) := by
+    push_cast; ring
+  rw [hx, Real.cos_two_mul, Real.sin_sq]; ring
+
+end P152191
+
+open P152191 in
 theorem OMA.solution : type_of% @OMA.S_oeis_a152191.main := by
   intro n hn
-  apply rounded_formula n (Q_at_one n hn)
-  exact Q_at_neg_three n hn
+  rw [raw_eq, H3 n hn]
+  obtain ⟨q, r, hr, rfl⟩ : ∃ q r, r < 6 ∧ n = 6 * q + r := ⟨n / 6, n % 6, Nat.mod_lt _ (by norm_num), (Nat.div_add_mod n 6).symm⟩
+  rw [Hm1 q r hr hn, show ((Nat.fib (6 * q + r) : ℝ) * (vr r : ℝ)) = (((Nat.fib (6 * q + r) : ℤ) * vr r : ℤ) : ℝ) by push_cast; ring, round_intCast, show 6 * q + r + 1 = 2 * (3 * q) + (r + 1) by ring, pow_add, pow_mul]
+  interval_cases r
+  · rw [show coeff (6 * q + 0 - 1) = 0 by unfold coeff; rw [show (6 * q + 0 - 1) % 6 = 5 by omega]; rfl]
+    simp [vr]
+  all_goals rw [Nat.add_sub_assoc (by norm_num)]; simp [vr, coeff, Nat.add_mod]

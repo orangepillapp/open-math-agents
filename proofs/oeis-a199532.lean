@@ -410,10 +410,6 @@ lemma Mc_zero_left (q n : ℕ) (hq : 1 ≤ q) (hn : 1 ≤ n) : Mc 0 q n = 0 := b
     omega
   omega
 
-lemma Mc_zero_zero (n : ℕ) : Mc 0 0 n = 1 := by
-  unfold Mc
-  simp
-
 lemma coeff_natCast_mul (m c : ℕ) (F : ℤ⟦X⟧) :
     coeff m ((c : ℤ⟦X⟧) * F) = (c : ℤ) * coeff m F := by
   rw [← map_natCast (C (R := ℤ)) c, coeff_C_mul]
@@ -781,29 +777,6 @@ theorem gf : PowerSeries.mk (fun n => if n = 0 then (0 : ℤ) else a n) * (1 - X
       + 6 = 3 by omega, show ¬ q + 6 = 4 by omega, if_true, if_false]
     rw [h]
     ring
-
-/-- Controls: the entry's terms a(1..30). -/
-theorem controls : a 1 = 32 ∧ a 2 = 320 ∧ a 3 = 1324 ∧ a 4 = 3734 ∧ a 5 = 8470 ∧ a 6 = 16682 ∧
-    a 7 = 29750 ∧ a 8 = 49284 ∧ a 9 = 77124 ∧ a 10 = 115340 ∧ a 11 = 166232 ∧ a 12 = 232330 ∧
-    a 13 = 316394 ∧ a 14 = 421414 ∧ a 15 = 550610 ∧ a 16 = 707432 ∧ a 17 = 895560 ∧
-    a 18 = 1118904 ∧ a 19 = 1381604 ∧ a 20 = 1688030 ∧ a 21 = 2042782 ∧ a 22 = 2450690 ∧
-    a 23 = 2916814 ∧ a 24 = 3446444 ∧ a 25 = 4045100 ∧ a 26 = 4718532 ∧ a 27 = 5472720 ∧
-    a 28 = 6313874 ∧ a 29 = 7248434 ∧ a 30 = 8283070 :=
-  ⟨val 1 32 (by norm_num) (by norm_num), val 2 320 (by norm_num) (by norm_num),
-    val 3 1324 (by norm_num) (by norm_num), val 4 3734 (by norm_num) (by norm_num),
-    val 5 8470 (by norm_num) (by norm_num), val 6 16682 (by norm_num) (by norm_num),
-    val 7 29750 (by norm_num) (by norm_num), val 8 49284 (by norm_num) (by norm_num),
-    val 9 77124 (by norm_num) (by norm_num), val 10 115340 (by norm_num) (by norm_num),
-    val 11 166232 (by norm_num) (by norm_num), val 12 232330 (by norm_num) (by norm_num),
-    val 13 316394 (by norm_num) (by norm_num), val 14 421414 (by norm_num) (by norm_num),
-    val 15 550610 (by norm_num) (by norm_num), val 16 707432 (by norm_num) (by norm_num),
-    val 17 895560 (by norm_num) (by norm_num), val 18 1118904 (by norm_num) (by norm_num),
-    val 19 1381604 (by norm_num) (by norm_num), val 20 1688030 (by norm_num) (by norm_num),
-    val 21 2042782 (by norm_num) (by norm_num), val 22 2450690 (by norm_num) (by norm_num),
-    val 23 2916814 (by norm_num) (by norm_num), val 24 3446444 (by norm_num) (by norm_num),
-    val 25 4045100 (by norm_num) (by norm_num), val 26 4718532 (by norm_num) (by norm_num),
-    val 27 5472720 (by norm_num) (by norm_num), val 28 6313874 (by norm_num) (by norm_num),
-    val 29 7248434 (by norm_num) (by norm_num), val 30 8283070 (by norm_num) (by norm_num)⟩
 
 /-- Both of Barker's conjectures. -/
 theorem conjecture :

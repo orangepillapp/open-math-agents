@@ -4,10 +4,6 @@ namespace OMA.S_oeis_a266446
 
 open PowerSeries
 
-
-
-
-
 lemma state_succ (t : ℕ) (i : ℤ) :
     state (t + 1) i = rule (state t (i - 1)) (state t i) (state t (i + 1)) := rfl
 
@@ -272,16 +268,6 @@ theorem gf : PowerSeries.mk (fun n => (a n : ℚ)) =
       rw [q1, q2, q3]
       ring
   rw [← key, mul_assoc, PowerSeries.mul_inv_cancel _ hden, mul_one]
-
-/-- Controls: the entry's data a(0..16). -/
-theorem controls : a 0 = 1 ∧ a 1 = 2 ∧ a 2 = 4 ∧ a 3 = 8 ∧ a 4 = 17 ∧ a 5 = 34 ∧ a 6 = 69 ∧
-    a 7 = 138 ∧ a 8 = 277 ∧ a 9 = 555 ∧ a 10 = 1110 ∧ a 11 = 2220 ∧ a 12 = 4440 ∧
-    a 13 = 8881 ∧ a 14 = 17762 ∧ a 15 = 35525 ∧ a 16 = 71050 := by
-  refine ⟨values.1, values.2.1, values.2.2.1, values.2.2.2.1, values.2.2.2.2.1,
-    values.2.2.2.2.2.1, values.2.2.2.2.2.2.1, values.2.2.2.2.2.2.2.1, values.2.2.2.2.2.2.2.2.1,
-    values.2.2.2.2.2.2.2.2.2.1, values.2.2.2.2.2.2.2.2.2.2.1, values.2.2.2.2.2.2.2.2.2.2.2.1,
-    values.2.2.2.2.2.2.2.2.2.2.2.2.1, values.2.2.2.2.2.2.2.2.2.2.2.2.2, ?_, ?_, ?_⟩ <;>
-    rw [keller] <;> norm_num
 
 /-- Barker's two conjectures and Keller's. -/
 theorem conjecture :

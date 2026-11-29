@@ -44,62 +44,6 @@ theorem length_bitEncode_nat (n : ℕ) : (bitEncode n).length = n.size := by
     (bitEncode n).length = (n : Num).natSize := hnum (n : Num)
     _ = n.size := by rw [Num.natSize_to_nat, Num.to_of_nat]
 
-private theorem length_bitEncode_pos {n : ℕ} (hn : n ≠ 0) :
-    (bitEncode n).length = n.log2 + 1 := by
-  rw [length_bitEncode_nat]
-  have hlo : n.log2 < n.size := Nat.lt_size.mpr (Nat.log2_self_le hn)
-  have hhi : n.size ≤ n.log2 + 1 := Nat.size_le.mpr Nat.lt_log2_self
-  omega
-
-private theorem length_bitEncode_cons (p : ℕ) (ps : List ℕ) :
-    (bitEncode (p :: ps)).length = 2 * (bitEncode p).length + 1 + (bitEncode ps).length := by
-  change (delimit (bitEncode p) ++ bitEncode ps).length = _
-  rw [List.length_append, length_delimit]
-
-private theorem length_bitEncode_le_log2_prod (ps : List ℕ) (h : ∀ p ∈ ps, 2 ≤ p) :
-    (bitEncode ps).length ≤ 5 * ps.prod.log2 := by
-  induction ps with
-  | nil => decide
-  | cons p ps ih =>
-    have hp : 2 ≤ p := h p (by simp)
-    have ht : ∀ q ∈ ps, 2 ≤ q := fun q hq => h q (by simp [hq])
-    have hp0 : p ≠ 0 := by omega
-    have ht0 : ps.prod ≠ 0 := by
-      apply List.prod_ne_zero
-      intro hz
-      have := ht 0 hz
-      omega
-    have hbit : 1 ≤ p.log2 := (Nat.le_log2 hp0).mpr (by simpa using hp)
-    have hlog : p.log2 + ps.prod.log2 ≤ (p * ps.prod).log2 := by
-      apply (Nat.le_log2 (Nat.mul_ne_zero hp0 ht0)).mpr
-      rw [pow_add]
-      exact Nat.mul_le_mul (Nat.log2_self_le hp0) (Nat.log2_self_le ht0)
-    have htail := ih ht
-    rw [length_bitEncode_cons, length_bitEncode_pos hp0, List.prod_cons]
-    omega
-
-/-- A sharp upper bound on the length of the actual output in the conjecture. -/
-theorem primeFactorsList_length_bound (n : ℕ) :
-    (bitEncode n.primeFactorsList).length ≤ 5 * n.log2 := by
-  by_cases hn : n = 0
-  · subst n
-    rw [Nat.primeFactorsList_zero]
-    exact Nat.zero_le _
-  · have h := length_bitEncode_le_log2_prod n.primeFactorsList
-        (fun _ hp => (Nat.prime_of_mem_primeFactorsList hp).two_le)
-    simpa only [Nat.prod_primeFactorsList hn] using h
-
-/-- Each occurrence of the prime two contributes exactly five bits. -/
-theorem primeFactorsList_length_two_pow (k : ℕ) :
-    (bitEncode (2 ^ k).primeFactorsList).length = 5 * k := by
-  rw [Nat.prime_two.primeFactorsList_pow]
-  induction k with
-  | zero => rfl
-  | succ k ih =>
-    rw [List.replicate_succ, length_bitEncode_cons, ih]
-    have htwo : (bitEncode (2 : ℕ)).length = 2 := by decide
-    omega
-
 end FactorEncoding
 
 /-!
@@ -151,110 +95,6 @@ theorem search_value (query : ℕ × ℕ → Bool) (n : ℕ) :
             if query (n, low + 2 ^ i - 1) then search low else search (low + 2 ^ i))
           (n.log2 + 1)) 0 := by
   by_cases hn : n < 2 <;> simp [search, hn, run_value]
-
-private theorem run_queries (query : ℕ × ℕ → Bool) (n L k low : ℕ)
-    (hi : low + 2 ^ k ≤ 2 ^ L) :
-    (run query n k low).2.length = k ∧
-    ∀ x ∈ (run query n k low).2, x.1 = n ∧ x.2 < 2 ^ L := by
-  induction k generalizing low with
-  | zero => simp [run]
-  | succ k ih =>
-    let next := if query (n, low + 2 ^ k - 1) then low else low + 2 ^ k
-    rw [Nat.pow_succ] at hi
-    have hp : 0 < 2 ^ k := Nat.pow_pos (by decide)
-    have hnext : next + 2 ^ k ≤ 2 ^ L := by
-      dsimp [next]
-      split <;> omega
-    obtain ⟨hc, hb⟩ := ih next hnext
-    change ((n, low + 2 ^ k - 1) :: (run query n k next).2).length = k + 1 ∧ _
-    constructor
-    · simpa only [List.length_cons] using congrArg Nat.succ hc
-    · intro x hx
-      change x ∈ (n, low + 2 ^ k - 1) :: (run query n k next).2 at hx
-      rcases List.mem_cons.mp hx with h | h
-      · subst x
-        exact ⟨rfl, by dsimp; omega⟩
-      · exact hb x h
-
-/-- The canonical binary pair format delimits its first component and appends
-the bare encoding of its second component. -/
-theorem pair_length (n b : ℕ) :
-    (bitEncode (n, b)).length = 2 * n.size + 1 + b.size := by
-  change (delimit (bitEncode n) ++ bitEncode b).length = _
-  simp only [List.length_append, length_delimit, FactorEncoding.length_bitEncode_nat]
-
-private theorem bit_length_eq_log2_succ {n : ℕ} (hn : n ≠ 0) : n.size = n.log2 + 1 := by
-  have hlo := Nat.lt_size.mpr (Nat.log2_self_le hn)
-  have hhi : n.size ≤ n.log2 + 1 := Nat.size_le.mpr Nat.lt_log2_self
-  omega
-
-/-- The number of calls and the size of every queried pivot and encoded pair.
-Inputs zero and one issue no calls. -/
-theorem search_queries (query : ℕ × ℕ → Bool) (n : ℕ) :
-    (search query n).2.length = (if n < 2 then 0 else (bitEncode n).length) ∧
-      ∀ x ∈ (search query n).2,
-        (bitEncode x.2).length ≤ (bitEncode n).length ∧
-        (bitEncode x).length ≤ 3 * (bitEncode n).length + 1 := by
-  by_cases hn : n < 2
-  · simp [search, hn]
-  · have hL := bit_length_eq_log2_succ (by omega : n ≠ 0)
-    obtain ⟨hl, hq⟩ := run_queries query n (n.log2 + 1) (n.log2 + 1) 0 (by simp)
-    simp only [search, if_neg hn, FactorEncoding.length_bitEncode_nat]
-    refine ⟨hl.trans hL.symm, ?_⟩
-    rintro ⟨n', b⟩ hx
-    obtain ⟨heq, hb⟩ := hq _ hx
-    change n' = n at heq
-    subst n'
-    have hbits : b.size ≤ n.size := hL ▸ Nat.size_le.mpr hb
-    simpa only [pair_length, FactorEncoding.length_bitEncode_nat] using
-      And.intro hbits (by omega : 2 * n.size + 1 + b.size ≤ 3 * n.size + 1)
-
-private theorem eval_monotone (P : Polynomial ℕ) : Monotone P.eval := by
-  induction P using Polynomial.induction_on' with
-  | add p q hp hq =>
-    intro a b h
-    simpa only [Polynomial.eval_add] using Nat.add_le_add (hp h) (hq h)
-  | monomial k c =>
-    intro a b h
-    simpa only [Polynomial.eval_monomial] using
-      Nat.mul_le_mul_left c (Nat.pow_le_pow_left h k)
-
-private theorem sum_map_le (f : α → ℕ) (xs : List α) (C : ℕ)
-    (h : ∀ x ∈ xs, f x ≤ C) : (xs.map f).sum ≤ xs.length * C := by
-  induction xs with
-  | nil => simp
-  | cons x xs ih =>
-    have hx := h x List.mem_cons_self
-    have ht := ih (fun y hy => h y (List.mem_cons_of_mem _ hy))
-    simpa only [List.map_cons, List.sum_cons, List.length_cons, Nat.succ_mul, Nat.add_comm C]
-      using Nat.add_le_add hx ht
-
-/-- The aggregate time budget for the actual comparator calls, with the same
-bit encoding as the comparator's polynomial-time Turing machine. -/
-theorem search_clock (query : ℕ × ℕ → Bool) (P : Polynomial ℕ) (n : ℕ) :
-    (((search query n).2.map (fun x => P.eval (bitEncode x).length)).sum) ≤
-      (bitEncode n).length * P.eval (3 * (bitEncode n).length + 1) := by
-  obtain ⟨hl, hq⟩ := search_queries query n
-  apply (sum_map_le _ _ _ (fun x hx => eval_monotone P (hq x hx).2)).trans
-  apply Nat.mul_le_mul_right
-  rw [hl]
-  split <;> omega
-
-/-- As a polynomial in the input length, the bound is `X * P(3X+1)`. -/
-theorem search_clock_polynomial (query : ℕ × ℕ → Bool) (P : Polynomial ℕ) (n : ℕ) :
-    (((search query n).2.map (fun x => P.eval (bitEncode x).length)).sum) ≤
-      (Polynomial.X * P.comp (3 * Polynomial.X + 1)).eval (bitEncode n).length := by
-  simpa using search_clock query P n
-
-/-- Each transition count comes from the comparator machine's certified evaluation
-on the actual pair sent to it. The clock bound therefore applies to the sum of
-these transition counts. -/
-theorem comparator_steps {query : ℕ × ℕ → Bool}
-    (machine : Turing.TM2ComputableInPolyTime bitEncode bitEncode query) (n : ℕ) :
-    (((search query n).2.map (fun x => (machine.outputsFun x).steps)).sum) ≤
-      (Polynomial.X * machine.time.comp (3 * Polynomial.X + 1)).eval (bitEncode n).length := by
-  apply le_trans _ (search_clock_polynomial query machine.time n)
-  exact List.sum_le_sum fun x _ => (machine.outputsFun x).steps_le_m
 
 end FactorSearchClock
 
@@ -991,16 +831,6 @@ theorem of_machine (C : OracleProgram)
     (some ((bitEncode (f x)).map id)) (budget.eval (bitEncode x).length)
   erw [List.map_id, List.map_id]
   exact result
-
-/-- A clock transformation may depend on the comparator's polynomial. -/
-theorem of_query (C : OracleProgram) (hq : IsPolyTime query)
-    (budget : Polynomial ℕ → Polynomial ℕ)
-    (run : ∀ (Q : TM2ComputableInPolyTime bitEncode bitEncode query) x,
-      C.Run bitEncode query Q.time.eval (initList C.tm (bitEncode x))
-        (haltList C.tm (bitEncode (f x))) ((budget Q.time).eval (bitEncode x).length)) :
-    IsPolyTime f := by
-  obtain ⟨Q⟩ := hq
-  exact of_machine C Q (budget Q.time) (run Q)
 
 end FactorOraclePolytime
 

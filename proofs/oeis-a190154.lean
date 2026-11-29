@@ -1,184 +1,61 @@
 import OMAStatements.S_oeis_a190154
 
-namespace OMA.P190154
+namespace OMA.S_oeis_a190154
 
-open OMA.S_oeis_a190154 Finset
+open Finset
 
-/-- Even-index sums along a line of the Pascal triangle, with an explicit cutoff. -/
-def Em (M N : ℕ) : ℤ := ∑ k ∈ range M, (Nat.choose (N - 4 * k) (2 * k) : ℤ)
+def P (M N : ℕ) : ℤ := ∑ k ∈ range M, ((N - 4 * k).choose (2 * k) : ℤ)
 
-/-- Odd-index sums along a line of the Pascal triangle, with an explicit cutoff. -/
-def Om (M N : ℕ) : ℤ := ∑ k ∈ range M, (Nat.choose (N - 4 * k - 2) (2 * k + 1) : ℤ)
+def Q (M N : ℕ) : ℤ := ∑ k ∈ range M, ((N - 4 * k - 2).choose (2 * k + 1) : ℤ)
 
-lemma Em_ext (N M : ℕ) (h : N < 6 * M) : ∀ d : ℕ, Em (M + d) N = Em M N := by
-  intro d
-  induction d with
-  | zero => rfl
-  | succ d ih =>
-    have hs : Em (M + d + 1) N = Em (M + d) N
-        + (Nat.choose (N - 4 * (M + d)) (2 * (M + d)) : ℤ) := sum_range_succ _ _
-    have z : Nat.choose (N - 4 * (M + d)) (2 * (M + d)) = 0 :=
-      Nat.choose_eq_zero_of_lt (by omega)
-    show Em (M + d + 1) N = Em M N
-    rw [hs, z, ih]
-    simp
+def E (N : ℕ) : ℤ := P (N / 6 + 1) N
 
-lemma Om_ext (N M : ℕ) (h : N < 6 * M) : ∀ d : ℕ, Om (M + d) N = Om M N := by
-  intro d
-  induction d with
-  | zero => rfl
-  | succ d ih =>
-    have hs : Om (M + d + 1) N = Om (M + d) N
-        + (Nat.choose (N - 4 * (M + d) - 2) (2 * (M + d) + 1) : ℤ) := sum_range_succ _ _
-    have z : Nat.choose (N - 4 * (M + d) - 2) (2 * (M + d) + 1) = 0 :=
-      Nat.choose_eq_zero_of_lt (by omega)
-    show Om (M + d + 1) N = Om M N
-    rw [hs, z, ih]
-    simp
+def O (N : ℕ) : ℤ := Q ((N + 3) / 6) N
 
-lemma Em_step (M N : ℕ) : Em (M + 1) (N + 3) = Em (M + 1) (N + 2) + Om M N := by
-  have h1 : Em (M + 1) (N + 3) = ∑ k ∈ range M,
-      (Nat.choose (N + 3 - 4 * (k + 1)) (2 * (k + 1)) : ℤ)
-      + (Nat.choose (N + 3 - 4 * 0) (2 * 0) : ℤ) := sum_range_succ' _ _
-  have h2 : Em (M + 1) (N + 2) = ∑ k ∈ range M,
-      (Nat.choose (N + 2 - 4 * (k + 1)) (2 * (k + 1)) : ℤ)
-      + (Nat.choose (N + 2 - 4 * 0) (2 * 0) : ℤ) := sum_range_succ' _ _
-  have hc : ∑ k ∈ range M, (Nat.choose (N + 3 - 4 * (k + 1)) (2 * (k + 1)) : ℤ)
-      = ∑ k ∈ range M, ((Nat.choose (N + 2 - 4 * (k + 1)) (2 * (k + 1)) : ℤ)
-        + (Nat.choose (N - 4 * k - 2) (2 * k + 1) : ℤ)) := by
-    refine sum_congr rfl (fun k _ => ?_)
-    by_cases hk : 4 * k + 2 ≤ N
-    · have e1 : N + 3 - 4 * (k + 1) = (N - 4 * k - 2) + 1 := by omega
-      have e2 : N + 2 - 4 * (k + 1) = N - 4 * k - 2 := by omega
-      have e3 : 2 * (k + 1) = (2 * k + 1) + 1 := by omega
-      rw [e1, e2, e3, Nat.choose_succ_succ]
-      push_cast
-      ring
-    · have e1 : N + 3 - 4 * (k + 1) = 0 := by omega
-      have e2 : N + 2 - 4 * (k + 1) = 0 := by omega
-      have e3 : N - 4 * k - 2 = 0 := by omega
-      have e4 : 2 * (k + 1) = (2 * k + 1) + 1 := by omega
-      rw [e1, e2, e3, e4]
-      simp
-  rw [h1, h2, hc, sum_add_distrib]
-  unfold Om
-  simp
-  ring
+lemma ps {a c e d : ℕ} (h : a = c + 1 ∧ e = c ∨ a ≤ d ∧ c ≤ d ∧ e < d) :
+    (a.choose (d + 1) : ℤ) = e.choose d + c.choose (d + 1) := by
+  rcases h with ⟨rfl, rfl⟩ | h <;> simp [Nat.choose_succ_succ, Nat.choose_eq_zero_of_lt, *]
 
-lemma Om_step (M N : ℕ) : Om M (N + 3) = Om M (N + 2) + Em M N := by
-  unfold Om Em
-  rw [← sum_add_distrib]
-  refine sum_congr rfl (fun k _ => ?_)
-  by_cases hk : 4 * k ≤ N
-  · have e1 : N + 3 - 4 * k - 2 = (N - 4 * k) + 1 := by omega
-    have e2 : N + 2 - 4 * k - 2 = N - 4 * k := by omega
-    rw [e1, e2, Nat.choose_succ_succ]
-    push_cast
-    ring
-  · have e1 : N + 3 - 4 * k - 2 = 0 := by omega
-    have e2 : N + 2 - 4 * k - 2 = 0 := by omega
-    have e3 : N - 4 * k = 0 := by omega
-    obtain ⟨j, rfl⟩ : ∃ j, k = j + 1 := ⟨k - 1, by omega⟩
-    have e4 : 2 * (j + 1) = (2 * j + 1) + 1 := by omega
-    rw [e1, e2, e3, e4]
-    simp
+lemma cs {a b c d : ℕ} (h : a = c ∧ a = b + d) : (a.choose b : ℤ) = c.choose d := by
+  obtain ⟨rfl, rfl⟩ := h; rw [Nat.choose_symm_add]
 
-/-- The full even sum. -/
-def E (N : ℕ) : ℤ := Em (N + 1) N
+lemma e1 {M N : ℕ} (h : N < 6 * M) : P M N = E N :=
+  eventually_constant_sum (fun k _ => by simp [Nat.choose_eq_zero_iff]; omega) (by omega)
 
-/-- The full odd sum. -/
-def O (N : ℕ) : ℤ := Om (N + 1) N
+lemma e2 {M N : ℕ} (h : N < 6 * M + 3) : Q M N = O N :=
+  eventually_constant_sum (fun k _ => by simp [Nat.choose_eq_zero_iff]; omega) (by omega)
 
-lemma E_rec (N : ℕ) : E (N + 3) = E (N + 2) + O N := by
-  have h := Em_step (N + 3) N
-  have h1 : Em (N + 3 + 1) (N + 2) = Em (N + 2 + 1) (N + 2) :=
-    Em_ext (N + 2) (N + 2 + 1) (by omega) 1
-  have h2 : Om (N + 3) N = Om (N + 1) N := Om_ext N (N + 1) (by omega) 2
-  unfold E O
-  rw [h, h1, h2]
+lemma s1 (M N : ℕ) : P (M + 1) (N + 3) = Q M N + P (M + 1) (N + 2) := by
+  simp only [P, Q, sum_range_succ', ← add_assoc, ← sum_add_distrib]
+  congr 1
+  exact sum_congr rfl fun k _ => ps (by omega)
 
-lemma O_rec (N : ℕ) : O (N + 3) = O (N + 2) + E N := by
-  have h := Om_step (N + 3 + 1) N
-  have h1 : Om (N + 3 + 1) (N + 2) = Om (N + 2 + 1) (N + 2) :=
-    Om_ext (N + 2) (N + 2 + 1) (by omega) 1
-  have h2 : Em (N + 3 + 1) N = Em (N + 1) N := Em_ext N (N + 1) (by omega) 3
-  unfold E O
-  rw [h, h1, h2]
+lemma s2 (M N : ℕ) : Q M (N + 3) = P M N + Q M (N + 2) := by
+  rw [Q, Q, P, ← sum_add_distrib]
+  exact sum_congr rfl fun k _ => ps (by omega)
 
-lemma a_eq (n : ℕ) : a n = E (3 * n) := by
-  have h1 : a n = Em (n / 2 + 1) (3 * n) := by
-    unfold a Em T
-    refine sum_congr rfl (fun k hk => ?_)
-    have hk2 := mem_range.mp hk
-    have e1 : 3 * (n - k) - k = 3 * n - 4 * k := by omega
-    have e2 : 3 * (n - k) - 3 * k = 3 * n - 4 * k - 2 * k := by omega
-    rw [e1, e2, Nat.choose_symm (by omega)]
-  have h2 : Em (n / 2 + 1 + (3 * n - n / 2)) (3 * n) = Em (n / 2 + 1) (3 * n) :=
-    Em_ext (3 * n) (n / 2 + 1) (by omega) _
-  have e : n / 2 + 1 + (3 * n - n / 2) = 3 * n + 1 := by omega
-  rw [e] at h2
-  rw [h1, ← h2]
-  rfl
+lemma r1 (N : ℕ) : E (N + 3) = O N + E (N + 2) := by
+  rw [E, s1, e1, e2] <;> omega
 
-lemma E_tri (N : ℕ) : E (N + 18) = 2 * E (N + 15) + 2 * E (N + 12) + 6 * E (N + 9)
-    - 3 * E (N + 6) + E N := by
-  linarith [E_rec N, E_rec (N + 1), E_rec (N + 2), E_rec (N + 3), E_rec (N + 4), E_rec (N + 5), E_rec (N + 6), E_rec (N + 7), E_rec (N + 8), E_rec (N + 9), E_rec (N + 10), E_rec (N + 11), E_rec (N + 12), E_rec (N + 13), E_rec (N + 14), E_rec (N + 15), O_rec N, O_rec (N + 1), O_rec (N + 2), O_rec (N + 3), O_rec (N + 4), O_rec (N + 5), O_rec (N + 6), O_rec (N + 7), O_rec (N + 8), O_rec (N + 9), O_rec (N + 10), O_rec (N + 11), O_rec (N + 12)]
+lemma r2 (N : ℕ) : O (N + 3) = E N + O (N + 2) := by
+  rw [O, s2, e1, e2] <;> omega
 
-lemma arec (n : ℕ) : a (n + 6) = 2 * a (n + 5) + 2 * a (n + 4) + 6 * a (n + 3)
-    - 3 * a (n + 2) + a n := by
-  simpa [a_eq, mul_add] using E_tri (3 * n)
+lemma r6 (N : ℕ) : E N + 2 * E (N + 5) = E (N + 6) + E (N + 4) := by
+  linarith [r1 (N + 3), r1 (N + 2), r2 N]
 
-lemma a0 : a 0 = 1 := by decide
-lemma a1 : a 1 = 1 := by decide
-lemma a2 : a 2 = 2 := by decide
-lemma a3 : a 3 = 11 := by decide
-lemma a4 : a 4 = 30 := by decide
-lemma a5 : a 5 = 91 := by decide
+lemma ae (n : ℕ) : a n = E (3 * n) := by
+  rw [E, show 3 * n / 6 = n / 2 by omega]
+  exact sum_congr rfl fun k hk => cs (by simp at hk; omega)
 
-end OMA.P190154
+end OMA.S_oeis_a190154
 
-open OMA.S_oeis_a190154 OMA.P190154 PowerSeries in
+open OMA.S_oeis_a190154 PowerSeries in
 theorem OMA.solution : type_of% @OMA.S_oeis_a190154.main := by
-  have hD : ∀ f : ℤ⟦X⟧, f * ((X ^ 3 - 3 * X ^ 2 + 4 * X - 1) * (X ^ 3 + 3 * X ^ 2 + 2 * X + 1))
-      = f * X ^ 6 - (f * X ^ 4 + f * X ^ 4 + f * X ^ 4)
-        + (f * X ^ 3 + f * X ^ 3 + f * X ^ 3 + f * X ^ 3 + f * X ^ 3 + f * X ^ 3)
-        + (f * X ^ 2 + f * X ^ 2) + (f * X + f * X) - f := by
-    intro f; ring
-  have hN : (-1 + X + X ^ 3 - X ^ 4 + 2 * X ^ 2 : ℤ⟦X⟧)
-      = -1 + X + X ^ 3 - X ^ 4 + (X ^ 2 + X ^ 2) := by ring
-  rw [hD, hN]
+  ring_nf
+  rw [← map_ofNat C 2, ← map_ofNat C 3, ← map_ofNat C 6]
   ext n
-  have hx : ∀ f : ℤ⟦X⟧,
-      PowerSeries.coeff n (f * X) = if 1 ≤ n then PowerSeries.coeff (n - 1) f else 0 := by
-    intro f
-    have := PowerSeries.coeff_mul_X_pow' (p := f) (n := 1) (d := n)
-    simpa using this
-  simp only [map_sub, map_add, map_neg, PowerSeries.coeff_mul_X_pow', hx, PowerSeries.coeff_mk,
-    PowerSeries.coeff_X, PowerSeries.coeff_X_pow, PowerSeries.coeff_one]
-  rcases n with _ | _ | _ | _ | _ | _ | k
-  · simp [a0]
-  · simp [a0, a1]
-  · simp [a0, a1, a2]
-  · simp [a0, a1, a2, a3]
-  · simp [a0, a1, a2, a3, a4]
-  · simp [a1, a2, a3, a4, a5]
-  · have h := arec k
-    have e6 : k + 1 + 1 + 1 + 1 + 1 + 1 = k + 6 := rfl
-    simp only [e6]
-    have c6 : 6 ≤ k + 6 := by omega
-    have c4 : 4 ≤ k + 6 := by omega
-    have c3 : 3 ≤ k + 6 := by omega
-    have c2 : 2 ≤ k + 6 := by omega
-    have c1 : 1 ≤ k + 6 := by omega
-    have n0 : ¬ (k + 6 = 0) := by omega
-    have n1 : ¬ (k + 6 = 1) := by omega
-    have n2 : ¬ (k + 6 = 2) := by omega
-    have n3 : ¬ (k + 6 = 3) := by omega
-    have n4 : ¬ (k + 6 = 4) := by omega
-    have s6 : k + 6 - 6 = k := by omega
-    have s4 : k + 6 - 4 = k + 2 := by omega
-    have s3 : k + 6 - 3 = k + 3 := by omega
-    have s2 : k + 6 - 2 = k + 4 := by omega
-    have s1 : k + 6 - 1 = k + 5 := by omega
-    simp only [c6, c4, c3, c2, c1, n0, n1, n2, n3, n4, s6, s4, s3, s2, s1, if_true, if_false]
-    linarith
+  simp only [map_sub, map_add, coeff_mul_C]
+  rcases n with _|_|_|_|_|_|n <;> simp [coeff_mul_X_pow', coeff_X_pow, coeff_X] <;> try decide
+  simp [ae, mul_add, add_assoc]
+  generalize 3 * n = N
+  linear_combination r6 (N + 12) + 2 * r6 (N + 11) + 3 * r6 (N + 10) + 2 * r6 (N + 9) + r6 (N + 8) - 2 * r6 (N + 6) - 2 * r6 (N + 5) + r6 (N + 4) + r6 N

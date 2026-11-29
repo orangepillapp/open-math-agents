@@ -1,45 +1,38 @@
 import OMAStatements.S_oeis_a267867
-import Mathlib
 
 namespace A267867Aux
 
-open OMA.S_oeis_a267867 in
+open OMA.S_oeis_a267867
+
 lemma rule_iffA (l c r : Bool) : rule 231 l c r = true ↔
     ((¬ l = true ∧ ¬ c = true ∧ ¬ r = true) ∨ (¬ l = true ∧ ¬ c = true ∧ r = true) ∨ (¬ l = true ∧ c = true ∧ ¬ r = true) ∨ (l = true ∧ ¬ c = true ∧ r = true) ∨ (l = true ∧ c = true ∧ ¬ r = true) ∨ (l = true ∧ c = true ∧ r = true)) := by
   cases l <;> cases c <;> cases r <;> decide
 
-open OMA.S_oeis_a267867 in
 lemma rule_iffB (l c r : Bool) : rule 229 l c r = true ↔
     ((¬ l = true ∧ ¬ c = true ∧ ¬ r = true) ∨ (¬ l = true ∧ c = true ∧ ¬ r = true) ∨ (l = true ∧ ¬ c = true ∧ r = true) ∨ (l = true ∧ c = true ∧ ¬ r = true) ∨ (l = true ∧ c = true ∧ r = true)) := by
   cases l <;> cases c <;> cases r <;> decide
 
-open OMA.S_oeis_a267867 in
 lemma sA0 (i : ℤ) : row 231 0 i = true ↔ i = 0 := by
   simp [row]
 
-open OMA.S_oeis_a267867 in
 lemma sA1 (i : ℤ) : row 231 1 i = true ↔ ¬(i = 1) := by
   rw [show (1 : ℕ) = 0 + 1 from rfl, row, rule_iffA]
   simp only [sA0]
   omega
 
-open OMA.S_oeis_a267867 in
 lemma sB0 (i : ℤ) : row 229 0 i = true ↔ i = 0 := by
   simp [row]
 
-open OMA.S_oeis_a267867 in
 lemma sB1 (i : ℤ) : row 229 1 i = true ↔ ¬(i = -1 ∨ i = 1) := by
   rw [show (1 : ℕ) = 0 + 1 from rfl, row, rule_iffB]
   simp only [sB0]
   omega
 
-open OMA.S_oeis_a267867 in
 lemma sB2 (i : ℤ) : row 229 2 i = true ↔ ¬(i = 2) := by
   rw [show (2 : ℕ) = 1 + 1 from rfl, row, rule_iffB]
   simp only [sB1]
   omega
 
-open OMA.S_oeis_a267867 in
 lemma sgenA (t : ℕ) (ht : 1 ≤ t) : ∀ i : ℤ, row 231 t i = true ↔ ¬(i = t) := by
   induction t, ht using Nat.le_induction with
   | base =>
@@ -53,7 +46,6 @@ lemma sgenA (t : ℕ) (ht : 1 ≤ t) : ∀ i : ℤ, row 231 t i = true ↔ ¬(i 
     push_cast
     omega
 
-open OMA.S_oeis_a267867 in
 lemma sgenB (t : ℕ) (ht : 2 ≤ t) : ∀ i : ℤ, row 229 t i = true ↔ ¬(i = t) := by
   induction t, ht using Nat.le_induction with
   | base =>
@@ -72,7 +64,6 @@ lemma geom10 (m : ℕ) : 9 * ∑ e ∈ Finset.range m, (10 : ℤ) ^ e = 10 ^ m -
   | zero => simp
   | succ m ih => rw [Finset.sum_range_succ, mul_add, ih]; ring
 
-open OMA.S_oeis_a267867 in
 lemma dig (R n : ℕ) (h : ∀ i : ℤ, row R n i = true ↔ ¬(i = n)) :
     9 * ((digits R n : ℕ) : ℤ) = 10 ^ (2 * n + 1) - 10 := by
   unfold digits
@@ -91,32 +82,26 @@ lemma dig (R n : ℕ) (h : ∀ i : ℤ, row R n i = true ↔ ¬(i = n)) :
   simp
   ring
 
-open OMA.S_oeis_a267867 in
 lemma a_cl (n : ℕ) (hn : 1 ≤ n) : 9 * ((a n : ℕ) : ℤ) = 10 ^ (2 * n + 1) - 10 :=
   dig 231 n (sgenA n hn)
 
-open OMA.S_oeis_a267867 in
 lemma b_cl (n : ℕ) (hn : 2 ≤ n) : 9 * ((A267850 n : ℕ) : ℤ) = 10 ^ (2 * n + 1) - 10 :=
   dig 229 n (sgenB n hn)
 
-open OMA.S_oeis_a267867 in
 lemma a_0 : ((a 0 : ℕ) : ℤ) = 1 := by
   have h : a 0 = 1 := by decide
   rw [h]; norm_num
 
-open OMA.S_oeis_a267867 in
 lemma a_1 : ((a 1 : ℕ) : ℤ) = 110 := by
   have h := a_cl 1 (by norm_num)
   norm_num at h
   omega
 
-open OMA.S_oeis_a267867 in
 lemma a_2 : ((a 2 : ℕ) : ℤ) = 11110 := by
   have h := a_cl 2 (by norm_num)
   norm_num at h
   omega
 
-open OMA.S_oeis_a267867 in
 lemma a_rec (m : ℕ) : ((a (m + 3) : ℕ) : ℤ) = 101 * a (m + 2) - 100 * a (m + 1) := by
   have h3 := a_cl (m + 3) (by omega)
   have h2 := a_cl (m + 2) (by omega)
@@ -157,9 +142,9 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a267867.main := by
     ext n
     simp only [mul_add, map_add, coeff_term, PowerSeries.coeff_C_mul_X_pow]
     rcases n with _ | _ | _ | n
-    · simp [a_0] <;> norm_num
-    · simp [a_0, a_1] <;> norm_num
-    · simp [a_0, a_1, a_2] <;> norm_num
+    · simp [a_0]
+    · simp [a_0, a_1]
+    · simp [a_0, a_1, a_2]
     · have h := a_rec n
       simp
       linarith

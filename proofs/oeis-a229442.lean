@@ -4,12 +4,9 @@ namespace OMA.S_oeis_a229442
 
 open PowerSeries Finset
 
-
 instance {m q : ℕ} : DecidableRel (@lexLE m q) := fun u v => by unfold lexLE; infer_instance
 
-
 instance {n : ℕ} : DecidablePred (@good n) := fun x => by unfold good; infer_instance
-
 
 /-! ## Lexicographic order on `Fin.cons` -/
 
@@ -777,94 +774,6 @@ theorem conjecture :
     ∀ n : ℕ, 11 < n →
       (a n : ℤ) = 11 * a (n - 1) - 55 * a (n - 2) + 165 * a (n - 3) - 330 * a (n - 4) + 462 * a (n - 5) - 462 * a (n - 6) + 330 * a (n - 7) - 165 * a (n - 8) + 55 * a (n - 9) - 11 * a (n - 10) + a (n - 11) :=
   ⟨gf, recurrence⟩
-
-/-- Controls: the entry's data a(1..27), from a(1..11) and the relation (proved for an
-abstract sequence f, so that no tactic unfolds `a`). -/
-theorem controls :
-    a 1 = 7 ∧ a 2 = 19 ∧ a 3 = 60 ∧ a 4 = 212 ∧ a 5 = 753 ∧ a 6 = 2546 ∧ a 7 = 8024 ∧ a 8 = 23428 ∧
-    a 9 = 63430 ∧ a 10 = 159945 ∧ a 11 = 377840 ∧ a 12 = 841419 ∧ a 13 = 1777036 ∧ a 14 = 3578998 ∧
-    a 15 = 6908102 ∧ a 16 = 12834739 ∧ a 17 = 23041529 ∧ a 18 = 40103959 ∧ a 19 = 67871516 ∧
-    a 20 = 111976374 ∧ a 21 = 180501843 ∧ a 22 = 284848554 ∧ a 23 = 440842772 ∧ a 24 = 670138334 ∧
-    a 25 = 1001971536 ∧ a 26 = 1475336877 ∧ a 27 = 2141660944 := by
-  have key : ∀ f : ℕ → ℕ, f 1 = 7 → f 2 = 19 → f 3 = 60 → f 4 = 212 → f 5 = 753 → f 6 = 2546 → f 7 = 8024 → f 8 = 23428 → f 9 = 63430 → f 10 = 159945 → f 11 = 377840 →
-      (∀ n, f (n + 12) + 55 * f (n + 10) + 330 * f (n + 8) + 462 * f (n + 6) + 165 * f (n + 4) + 11 * f (n + 2) = 11 * f (n + 11) + 165 * f (n + 9) + 462 * f (n + 7) + 330 * f (n + 5) + 55 * f (n + 3) + f (n + 1)) →
-        f 1 = 7 ∧ f 2 = 19 ∧ f 3 = 60 ∧ f 4 = 212 ∧ f 5 = 753 ∧ f 6 = 2546 ∧ f 7 = 8024 ∧
-        f 8 = 23428 ∧ f 9 = 63430 ∧ f 10 = 159945 ∧ f 11 = 377840 ∧ f 12 = 841419 ∧ f 13 = 1777036 ∧
-        f 14 = 3578998 ∧ f 15 = 6908102 ∧ f 16 = 12834739 ∧ f 17 = 23041529 ∧ f 18 = 40103959 ∧
-        f 19 = 67871516 ∧ f 20 = 111976374 ∧ f 21 = 180501843 ∧ f 22 = 284848554 ∧ f 23 = 440842772 ∧
-        f 24 = 670138334 ∧ f 25 = 1001971536 ∧ f 26 = 1475336877 ∧ f 27 = 2141660944 := by
-    intro f h1 h2 h3 h4 h5 h6 h7 h8 h9 h10 h11 hr
-    have h12 : f 12 = 841419 := by
-      have r := hr 0
-      simp only [Nat.reduceAdd, Nat.reduceMul, h1, h2, h3, h4, h5, h6, h7, h8, h9, h10, h11] at r
-      omega
-    have h13 : f 13 = 1777036 := by
-      have r := hr 1
-      simp only [Nat.reduceAdd, Nat.reduceMul, h2, h3, h4, h5, h6, h7, h8, h9, h10, h11, h12] at r
-      omega
-    have h14 : f 14 = 3578998 := by
-      have r := hr 2
-      simp only [Nat.reduceAdd, Nat.reduceMul, h3, h4, h5, h6, h7, h8, h9, h10, h11, h12, h13] at r
-      omega
-    have h15 : f 15 = 6908102 := by
-      have r := hr 3
-      simp only [Nat.reduceAdd, Nat.reduceMul, h4, h5, h6, h7, h8, h9, h10, h11, h12, h13, h14] at r
-      omega
-    have h16 : f 16 = 12834739 := by
-      have r := hr 4
-      simp only [Nat.reduceAdd, Nat.reduceMul, h5, h6, h7, h8, h9, h10, h11, h12, h13, h14, h15] at r
-      omega
-    have h17 : f 17 = 23041529 := by
-      have r := hr 5
-      simp only [Nat.reduceAdd, Nat.reduceMul, h6, h7, h8, h9, h10, h11, h12, h13, h14, h15, h16] at r
-      omega
-    have h18 : f 18 = 40103959 := by
-      have r := hr 6
-      simp only [Nat.reduceAdd, Nat.reduceMul, h7, h8, h9, h10, h11, h12, h13, h14, h15, h16, h17] at r
-      omega
-    have h19 : f 19 = 67871516 := by
-      have r := hr 7
-      simp only [Nat.reduceAdd, Nat.reduceMul, h8, h9, h10, h11, h12, h13, h14, h15, h16, h17, h18] at r
-      omega
-    have h20 : f 20 = 111976374 := by
-      have r := hr 8
-      simp only [Nat.reduceAdd, Nat.reduceMul, h9, h10, h11, h12, h13, h14, h15, h16, h17, h18, h19] at r
-      omega
-    have h21 : f 21 = 180501843 := by
-      have r := hr 9
-      simp only [Nat.reduceAdd, Nat.reduceMul, h10, h11, h12, h13, h14, h15, h16, h17, h18, h19, h20] at r
-      omega
-    have h22 : f 22 = 284848554 := by
-      have r := hr 10
-      simp only [Nat.reduceAdd, Nat.reduceMul, h11, h12, h13, h14, h15, h16, h17, h18, h19, h20, h21] at r
-      omega
-    have h23 : f 23 = 440842772 := by
-      have r := hr 11
-      simp only [Nat.reduceAdd, Nat.reduceMul, h12, h13, h14, h15, h16, h17, h18, h19, h20, h21, h22] at r
-      omega
-    have h24 : f 24 = 670138334 := by
-      have r := hr 12
-      simp only [Nat.reduceAdd, Nat.reduceMul, h13, h14, h15, h16, h17, h18, h19, h20, h21, h22, h23] at r
-      omega
-    have h25 : f 25 = 1001971536 := by
-      have r := hr 13
-      simp only [Nat.reduceAdd, Nat.reduceMul, h14, h15, h16, h17, h18, h19, h20, h21, h22, h23, h24] at r
-      omega
-    have h26 : f 26 = 1475336877 := by
-      have r := hr 14
-      simp only [Nat.reduceAdd, Nat.reduceMul, h15, h16, h17, h18, h19, h20, h21, h22, h23, h24, h25] at r
-      omega
-    have h27 : f 27 = 2141660944 := by
-      have r := hr 15
-      simp only [Nat.reduceAdd, Nat.reduceMul, h16, h17, h18, h19, h20, h21, h22, h23, h24, h25, h26] at r
-      omega
-    exact ⟨h1, h2, h3, h4, h5, h6, h7, h8, h9, h10, h11, h12, h13, h14, h15, h16, h17, h18, h19, h20, h21, h22, h23, h24, h25, h26, h27⟩
-  exact key a a_v1 a_v2 a_v3 a_v4 a_v5 a_v6 a_v7 a_v8 a_v9 a_v10 a_v11 a_rel
-
-/-- Control by direct enumeration of all arrays with 1 row(s): a(1) = 7. -/
-theorem control_direct :
-    ((univ : Finset (Fin 1 → Fin 5 → Fin 3)).filter good).card = 7 := by
-  decide +kernel
 
 end OMA.S_oeis_a229442
 

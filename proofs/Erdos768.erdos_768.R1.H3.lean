@@ -274,50 +274,6 @@ theorem omega_tail (X : ℝ) (hX : 3 ≤ X) (u : ℝ)
 set_option maxHeartbeats 4000000 in
 def IsPowerful (d : ℕ) : Prop := ∀ p : ℕ, p.Prime → p ∣ d → p ^ 2 ∣ d
 set_option maxHeartbeats 4000000 in
-theorem isPowerful_eq_sq_mul_cube (d : ℕ) (hd : IsPowerful d) :
-    ∃ a b : ℕ, d = a ^ 2 * b ^ 3 := by
-  by_cases hd0 : d = 0;
-  · exact ⟨ 0, 0, hd0 ⟩;
-  · obtain ⟨a, b, h⟩ : ∃ a b : ℕ, d = a^2 * b^3 := by
-      have h_factorization : ∀ p : ℕ, p.Prime → p ∣ d → 2 ≤ Nat.factorization d p := by
-        intro p pp dp; specialize hd p pp dp; rw [ ← Nat.factorization_le_iff_dvd ] at hd <;> simp_all +decide [ Nat.factorization_pow ] ;
-        exact pp.ne_zero
-      rw [ ← Nat.factorization_prod_pow_eq_self hd0 ];
-      have h_exp_decomp : ∀ p : ℕ, p.Prime → p ∣ d → ∃ k m : ℕ, Nat.factorization d p = 2 * k + 3 * m := by
-        intro p pp dp; rcases Nat.even_or_odd' ( Nat.factorization d p ) with ⟨ k, hk | hk ⟩ <;> [ exact ⟨ k, 0, by linarith ⟩ ; exact ⟨ k - 1, 1, by linarith [ Nat.sub_add_cancel ( show 1 ≤ k from by linarith [ h_factorization p pp dp ] ) ] ⟩ ] ;
-      choose! k m h using h_exp_decomp; use ∏ p ∈ Nat.primeFactors d, p ^ k p, ∏ p ∈ Nat.primeFactors d, p ^ m p; simp +decide [ ← Finset.prod_pow, ← Finset.prod_mul_distrib ] ;
-      exact Finset.prod_congr rfl fun p hp => by rw [ h p ( Nat.prime_of_mem_primeFactors hp ) ( Nat.dvd_of_mem_primeFactors hp ) ] ; ring;
-    generalize_proofs at *; (
-    use a, b)
-set_option maxHeartbeats 4000000 in
-theorem aux_prod_summable :
-    Summable (fun mn : ℕ × ℕ =>
-      (1 : ℝ) / (mn.1 : ℝ) ^ (3 / 2 : ℝ) * (1 / (mn.2 : ℝ) ^ (9 / 4 : ℝ))) := by
-  have h_series1 : Summable (fun n : ℕ => (1 : ℝ) / n ^ (3 / 2 : ℝ)) := by
-    norm_num
-  have h_series2 : Summable (fun n : ℕ => (1 : ℝ) / n ^ (9 / 4 : ℝ)) := by
-    exact Real.summable_one_div_nat_rpow.2 ( by norm_num )
-  exact Summable.mul_of_nonneg h_series1 h_series2 (fun n => by positivity) (fun n => by positivity)
-set_option maxHeartbeats 4000000 in
-theorem powerful_summable :
-    Summable (fun d : ℕ =>
-      if IsPowerful d then (1 : ℝ) / (d : ℝ) ^ (3 / 4 : ℝ) else 0) := by
-  refine' summable_of_sum_le _ _;
-  exact ∑' mn : ℕ × ℕ, ( 1 : ℝ ) / ( mn.1 : ℝ ) ^ ( 3 / 2 : ℝ ) * ( 1 / ( mn.2 : ℝ ) ^ ( 9 / 4 : ℝ ) );
-  · exact fun _ => by positivity;
-  · intro u;
-    obtain ⟨s, hs⟩ : ∃ s : Finset (ℕ × ℕ), (∑ x ∈ u.filter IsPowerful, (1 : ℝ) / (x : ℝ) ^ (3 / 4 : ℝ)) ≤ (∑ mn ∈ s, (1 : ℝ) / (mn.1 : ℝ) ^ (3 / 2 : ℝ) * (1 / (mn.2 : ℝ) ^ (9 / 4 : ℝ))) := by
-      have h_image : ∀ d ∈ u.filter IsPowerful, ∃ mn : ℕ × ℕ, d = mn.1 ^ 2 * mn.2 ^ 3 ∧ (1 : ℝ) / (d : ℝ) ^ (3 / 4 : ℝ) = (1 : ℝ) / (mn.1 : ℝ) ^ (3 / 2 : ℝ) * (1 / (mn.2 : ℝ) ^ (9 / 4 : ℝ)) := by
-        intro d hd; obtain ⟨ a, b, rfl ⟩ := isPowerful_eq_sq_mul_cube d ( Finset.mem_filter.mp hd |>.2 ) ; use ( a, b ) ; norm_num ; ring_nf;
-        rw [ Real.mul_rpow ( by positivity ) ( by positivity ), ← Real.rpow_natCast, ← Real.rpow_mul ( by positivity ), ← Real.rpow_natCast, ← Real.rpow_mul ( by positivity ) ] ; ring_nf;
-      choose! mn hmn₁ hmn₂ using h_image;
-      use Finset.image mn (u.filter IsPowerful);
-      rw [ Finset.sum_image ];
-      · exact Finset.sum_le_sum fun x hx => hmn₂ x hx ▸ le_rfl;
-      · intro x hx y hy; have := hmn₁ x hx; have := hmn₁ y hy; norm_num at *;
-        grind;
-    exact le_trans ( by simpa [ Finset.sum_filter ] using hs ) ( Summable.sum_le_tsum s ( fun _ _ => by positivity ) ( by simpa using aux_prod_summable ) )
-set_option maxHeartbeats 4000000 in
 theorem squarefree_omega_summable :
     Summable (fun r : ℕ =>
       if Squarefree r then (4 : ℝ) ^ (omegaCount r) * (1 / (r : ℝ) ^ (3 / 2 : ℝ)) else 0) := by
@@ -687,106 +643,12 @@ theorem valuation_bit (Q m n D : ℕ) (hn : n = m * Q) (hQ : Squarefree Q)
         simp_all +decide [ Nat.Prime.factorization ];
         exact fun i hi hi' hi'' => Or.inr <| Finsupp.single_eq_of_ne <| by rintro rfl; exact absurd ( hp' hi' ) hi'';
 set_option maxHeartbeats 4000000 in
-theorem hr_sum_asymp :
-    Filter.Tendsto
-      (fun t : ℕ => (∑ r ∈ Finset.Icc 2 t, (1 : ℝ) / (hr r)) / ((t : ℝ) / Real.log t))
-      Filter.atTop (nhds (2 * Real.log 2)) := by
-  have h_stolz : Filter.Tendsto (fun t : ℕ => ((∑ r ∈ Finset.Icc 2 (t + 1), (1 / (hr r : ℝ))) - (∑ r ∈ Finset.Icc 2 t, (1 / (hr r : ℝ)))) / ((t + 1 : ℝ) / Real.log (t + 1) - (t : ℝ) / Real.log t)) Filter.atTop (nhds (2 * Real.log 2)) := by
-    suffices h_simp : Filter.Tendsto (fun t : ℕ => (1 / (hr (t + 1) : ℝ)) / ((t + 1 : ℝ) / Real.log (t + 1) - (t : ℝ) / Real.log t)) Filter.atTop (nhds (2 * Real.log 2)) by
-      convert h_simp using 2;
-      cases ‹_› <;> norm_num [ Finset.sum_Ioc_succ_top, (Nat.succ_eq_succ ▸ Finset.Icc_succ_left_eq_Ioc) ];
-    have h_hr : Filter.Tendsto (fun t : ℕ => (hr (t + 1) : ℝ) * (1 / Real.log (t + 1))) Filter.atTop (nhds (1 / (2 * Real.log 2))) := by
-      have h_hr : Filter.Tendsto (fun t : ℕ => (1 + Nat.log 2 (t + 1) : ℝ) / (2 * Real.log (t + 1))) Filter.atTop (nhds (1 / (2 * Real.log 2))) := by
-        have h_log : Filter.Tendsto (fun t : ℕ => (Nat.log 2 (t + 1) : ℝ) / Real.log (t + 1)) Filter.atTop (nhds (1 / Real.log 2)) := by
-          have h_log_approx : ∀ t : ℕ, t ≥ 1 → (Nat.log 2 (t + 1) : ℝ) ≥ Real.log (t + 1) / Real.log 2 - 1 ∧ (Nat.log 2 (t + 1) : ℝ) ≤ Real.log (t + 1) / Real.log 2 := by
-            intro t ht; rw [ ge_iff_le, sub_le_iff_le_add ] ; rw [ div_le_iff₀ ( Real.log_pos one_lt_two ) ] ; rw [ le_div_iff₀ ( Real.log_pos one_lt_two ) ] ; norm_cast;
-            exact ⟨ by rw [ ← Real.log_rpow zero_lt_two ] ; exact Real.log_le_log ( by positivity ) ( mod_cast Nat.le_of_lt ( Nat.lt_pow_succ_log_self ( by decide ) _ ) ), by rw [ ← Real.log_rpow zero_lt_two ] ; exact Real.log_le_log ( by positivity ) ( mod_cast Nat.pow_log_le_self _ ( by positivity ) ) ⟩;
-          have h_bound : ∀ t : ℕ, t ≥ 1 → abs ((Nat.log 2 (t + 1) : ℝ) / Real.log (t + 1) - 1 / Real.log 2) ≤ 1 / Real.log (t + 1) := by
-            intro t ht; rw [ abs_le ] ; constructor <;> ring_nf at *;
-            · nlinarith [ h_log_approx t ht, inv_pos.mpr ( Real.log_pos ( show ( 1 + t : ℝ ) > 1 by norm_cast; linarith ) ), mul_inv_cancel₀ ( ne_of_gt ( Real.log_pos ( show ( 1 + t : ℝ ) > 1 by norm_cast; linarith ) ) ), Real.log_pos one_lt_two, inv_pos.mpr ( Real.log_pos one_lt_two ), mul_inv_cancel₀ ( ne_of_gt ( Real.log_pos one_lt_two ) ) ];
-            · nlinarith [ h_log_approx t ht, inv_pos.mpr ( Real.log_pos ( show ( 1 + t : ℝ ) > 1 by norm_cast; linarith ) ), mul_inv_cancel₀ ( ne_of_gt ( Real.log_pos ( show ( 1 + t : ℝ ) > 1 by norm_cast; linarith ) ) ), inv_pos.mpr ( Real.log_pos one_lt_two ), mul_inv_cancel₀ ( ne_of_gt ( Real.log_pos one_lt_two ) ) ];
-          exact tendsto_iff_norm_sub_tendsto_zero.mpr <| squeeze_zero_norm' ( Filter.eventually_atTop.mpr ⟨ 1, fun t ht => by simpa using h_bound t ht ⟩ ) <| tendsto_inv_atTop_zero.comp <| Real.tendsto_log_atTop.comp <| Filter.tendsto_atTop_add_const_right _ _ tendsto_natCast_atTop_atTop;
-        convert h_log.const_mul ( 1 / 2 ) |> Filter.Tendsto.add <| show Filter.Tendsto ( fun t : ℕ => ( 1 : ℝ ) / ( 2 * Real.log ( t + 1 ) ) ) Filter.atTop ( nhds 0 ) from ?_ using 2 <;> ring_nf;
-        exact le_trans ( Filter.Tendsto.mul ( tendsto_inv_atTop_zero.comp <| Real.tendsto_log_atTop.comp <| tendsto_const_nhds.add_atTop <| tendsto_natCast_atTop_atTop ) tendsto_const_nhds ) ( by norm_num );
-      have h_hr_floor : ∀ t : ℕ, t ≥ 1 → (hr (t + 1) : ℝ) ≥ (1 + Nat.log 2 (t + 1) - 1) / 2 ∧ (hr (t + 1) : ℝ) ≤ (1 + Nat.log 2 (t + 1)) / 2 := by
-        intro t ht; norm_num [ hr, sr ] ;
-        rw [ div_le_iff₀, le_div_iff₀ ] <;> norm_cast;
-        omega;
-      have h_hr_floor : Filter.Tendsto (fun t : ℕ => ((1 + Nat.log 2 (t + 1) - 1) / 2 : ℝ) / Real.log (t + 1)) Filter.atTop (nhds (1 / (2 * Real.log 2))) := by
-        convert h_hr.sub ( show Filter.Tendsto ( fun t : ℕ => ( 1 : ℝ ) / ( 2 * Real.log ( t + 1 ) ) ) Filter.atTop ( nhds 0 ) from tendsto_const_nhds.div_atTop <| Filter.Tendsto.const_mul_atTop zero_lt_two <| Real.tendsto_log_atTop.comp <| Filter.tendsto_atTop_add_const_right _ _ tendsto_natCast_atTop_atTop ) using 2 <;> ring;
-      refine' tendsto_of_tendsto_of_tendsto_of_le_of_le' h_hr_floor h_hr _ _;
-      · filter_upwards [ Filter.eventually_ge_atTop 1 ] with t ht using by rw [ mul_one_div ] ; exact div_le_div_of_nonneg_right ( by aesop ) ( Real.log_nonneg ( by linarith ) ) ;
-      · filter_upwards [ Filter.eventually_ge_atTop 1 ] with t ht using by rw [ mul_one_div ] ; exact by rw [ div_le_div_iff₀ ] <;> nlinarith [ Real.log_pos ( show ( t : ℝ ) + 1 > 1 by norm_cast; linarith ), ‹∀ t : ℕ, t ≥ 1 → ( hr ( t + 1 ) : ℝ ) ≥ ( 1 + Nat.log 2 ( t + 1 ) - 1 ) / 2 ∧ ( hr ( t + 1 ) : ℝ ) ≤ ( 1 + Nat.log 2 ( t + 1 ) ) / 2› t ht ] ;
-    have h_diff : Filter.Tendsto (fun t : ℕ => ((t + 1) / Real.log (t + 1) - t / Real.log t) * Real.log (t + 1)) Filter.atTop (nhds 1) := by
-      suffices h_simplify : Filter.Tendsto (fun t : ℕ => (t + 1) - t * (Real.log (t + 1) / Real.log t)) Filter.atTop (nhds 1) by
-        refine h_simplify.congr' ?_;
-        filter_upwards [ Filter.eventually_gt_atTop 1 ] with t ht;
-        field_simp;
-        rw [ mul_sub, mul_div_cancel₀ _ ( ne_of_gt ( Real.log_pos ( by norm_cast; linarith ) ) ) ] ; ring;
-      suffices h_log : Filter.Tendsto (fun t : ℕ => (t : ℝ) * (Real.log (t + 1) - Real.log t) / Real.log t) Filter.atTop (nhds 0) by
-        have := h_log.const_sub 1;
-        simpa using this.congr' ( by filter_upwards [ Filter.eventually_gt_atTop 1 ] with x hx using by rw [ mul_sub, sub_div, mul_div_cancel_right₀ _ ( ne_of_gt <| Real.log_pos <| Nat.one_lt_cast.mpr hx ) ] ; ring );
-      suffices h_log : Filter.Tendsto (fun t : ℕ => (t : ℝ) * Real.log (1 + 1 / t) / Real.log t) Filter.atTop (nhds 0) by
-        refine h_log.congr' ( by filter_upwards [ Filter.eventually_gt_atTop 0 ] with t ht using by rw [ one_add_div ( by positivity ), Real.log_div ( by positivity ) ( by positivity ) ] );
-      have h_log : Filter.Tendsto (fun t : ℕ => (t : ℝ) * Real.log (1 + 1 / t)) Filter.atTop (nhds 1) := by
-        have h_exp : Filter.Tendsto (fun t : ℕ => (1 + 1 / (t : ℝ)) ^ t) Filter.atTop (nhds (Real.exp 1)) := by
-          convert Real.tendsto_one_add_div_pow_exp 1;
-        simpa using Filter.Tendsto.log h_exp <| by positivity;
-      simpa using h_log.div_atTop ( Real.tendsto_log_atTop.comp tendsto_natCast_atTop_atTop );
-    convert h_hr.inv₀ _ |> Filter.Tendsto.mul <| h_diff.inv₀ _ using 2 <;> norm_num;
-    by_cases h : Real.log ( ( ‹_› : ℕ ) + 1 ) = 0 <;> simp_all +decide [ div_eq_mul_inv, mul_assoc, mul_comm ];
-    norm_cast at * ; aesop;
-  rw [ Metric.tendsto_nhds ] at *;
-  intro ε hε;
-  obtain ⟨N, hN⟩ : ∃ N : ℕ, ∀ t ≥ N, dist ((∑ r ∈ Finset.Icc 2 (t + 1), (1 / (hr r : ℝ))) - (∑ r ∈ Finset.Icc 2 t, (1 / (hr r : ℝ)))) ((2 * Real.log 2) * ((t + 1 : ℝ) / Real.log (t + 1) - (t : ℝ) / Real.log t)) < ε / 2 * ((t + 1 : ℝ) / Real.log (t + 1) - (t : ℝ) / Real.log t) := by
-    have h_pos : ∀ᶠ t : ℕ in Filter.atTop, 0 < ((t + 1 : ℝ) / Real.log (t + 1) - (t : ℝ) / Real.log t) := by
-      filter_upwards [ Filter.eventually_gt_atTop 2 ] with t ht;
-      rw [ sub_pos, div_lt_div_iff₀ ] <;> try linarith [ Real.log_pos ( by norm_cast ; linarith : ( 1 :ℝ ) < t ), Real.log_pos ( by norm_cast ; linarith : ( 1 :ℝ ) < t + 1 ) ];
-      rw [ ← Real.log_rpow, ← Real.log_rpow, Real.log_lt_log_iff ] <;> norm_cast <;> try positivity;
-      have h_div : (1 + 1 / t : ℝ) ^ t < t := by
-        have h_bernoulli : (1 + 1 / (t : ℝ)) ^ t ≤ Real.exp 1 := by
-          rw [ ← Real.rpow_natCast, Real.rpow_def_of_pos ( by positivity ) ];
-          exact Real.exp_le_exp.mpr ( by nlinarith [ one_div_mul_cancel ( by positivity : ( t : ℝ ) ≠ 0 ), Real.log_le_sub_one_of_pos ( by positivity : 0 < ( 1 + 1 / ( t : ℝ ) ) ) ] );
-        exact lt_of_le_of_lt h_bernoulli <| Real.exp_one_lt_d9.trans_le <| by norm_num; linarith [ show ( t : ℝ ) ≥ 3 by norm_cast ] ;
-      rw [ one_add_div, div_pow, div_lt_iff₀ ] at h_div <;> norm_cast at * <;> ring_nf at * <;> nlinarith [ pow_pos ( by linarith : 0 < t ) t ];
-    obtain ⟨ N, hN ⟩ := Filter.eventually_atTop.mp ( h_stolz ( ε / 2 ) ( half_pos hε ) |> Filter.Eventually.and <| h_pos );
-    exact ⟨ N, fun t ht => by rw [ dist_eq_norm ] ; rw [ Real.norm_eq_abs ] ; rw [ abs_lt ] ; constructor <;> nlinarith [ abs_lt.mp ( hN t ht |>.1 ), hN t ht |>.2, mul_div_cancel₀ ( ∑ r ∈ Finset.Icc 2 ( t + 1 ), 1 / ( hr r : ℝ ) - ∑ r ∈ Finset.Icc 2 t, 1 / ( hr r : ℝ ) ) ( ne_of_gt ( hN t ht |>.2 ) ) ] ⟩;
-  have h_summation_by_parts : ∀ t ≥ N + 2, abs ((∑ r ∈ Finset.Icc 2 t, (1 / (hr r : ℝ))) - (2 * Real.log 2) * (t / Real.log t)) ≤ abs ((∑ r ∈ Finset.Icc 2 (N + 1), (1 / (hr r : ℝ))) - (2 * Real.log 2) * ((N + 1) / Real.log (N + 1))) + (ε / 2) * (t / Real.log t - (N + 1) / Real.log (N + 1)) := by
-    intro t ht
-    induction' t, ht using Nat.le_induction with t ht ih;
-    · norm_num [ add_assoc, dist_eq_norm ] at *;
-      have h1 := hN (N + 1) (by omega)
-      norm_num [add_assoc] at h1 ⊢
-      rw [ abs_lt ] at h1
-      rw [ abs_le ]
-      constructor <;> linarith [ le_abs_self ( ∑ x ∈ Finset.Icc 2 (N + 1), ((hr x : ℕ) : ℝ)⁻¹ - 2 * Real.log 2 * (((N : ℝ) + 1) / Real.log ((N : ℝ) + 1)) ), neg_abs_le ( ∑ x ∈ Finset.Icc 2 (N + 1), ((hr x : ℕ) : ℝ)⁻¹ - 2 * Real.log 2 * (((N : ℝ) + 1) / Real.log ((N : ℝ) + 1)) ), h1.1, h1.2 ]
-    · have := hN t ( by linarith ) ; norm_num at *;
-      exact abs_le.mpr ⟨ by linarith [ abs_le.mp ih, abs_lt.mp this ], by linarith [ abs_le.mp ih, abs_lt.mp this ] ⟩;
-  obtain ⟨T, hT⟩ : ∃ T : ℕ, ∀ t ≥ T, abs ((∑ r ∈ Finset.Icc 2 (N + 1), (1 / (hr r : ℝ))) - (2 * Real.log 2) * ((N + 1) / Real.log (N + 1))) / (t / Real.log t) < ε / 2 := by
-    have h_lim : Filter.Tendsto (fun t : ℕ => (t : ℝ) / Real.log t) Filter.atTop Filter.atTop := by
-      suffices h_log : Filter.Tendsto (fun u : ℝ => Real.exp u / u) Filter.atTop Filter.atTop by
-        have := h_log.comp Real.tendsto_log_atTop;
-        exact this.comp tendsto_natCast_atTop_atTop |> Filter.Tendsto.congr' ( by filter_upwards [ Filter.eventually_gt_atTop 0 ] with x hx using by simp +decide [ Real.exp_log ( Nat.cast_pos.mpr hx ) ] );
-      simpa using Real.tendsto_exp_div_pow_atTop 1;
-    exact Filter.eventually_atTop.mp ( h_lim.eventually_gt_atTop ( |∑ r ∈ Icc 2 ( N + 1 ), 1 / ( hr r : ℝ ) - 2 * Real.log 2 * ( ( N + 1 ) / Real.log ( N + 1 ) )| / ( ε / 2 ) ) ) |> fun ⟨ T, hT ⟩ => ⟨ T, fun t ht => by rw [ div_lt_iff₀ ] <;> nlinarith [ hT t ht, abs_nonneg ( ∑ r ∈ Icc 2 ( N + 1 ), 1 / ( hr r : ℝ ) - 2 * Real.log 2 * ( ( N + 1 ) / Real.log ( N + 1 ) ) ), mul_div_cancel₀ ( |∑ r ∈ Icc 2 ( N + 1 ), 1 / ( hr r : ℝ ) - 2 * Real.log 2 * ( ( N + 1 ) / Real.log ( N + 1 ) )| ) ( ne_of_gt ( half_pos hε ) ) ] ⟩;
-  filter_upwards [ Filter.eventually_ge_atTop ( N + 2 ), Filter.eventually_ge_atTop T, Filter.eventually_gt_atTop 1 ] with t ht₁ ht₂ ht₃;
-  rw [ dist_eq_norm ];
-  rw [ Real.norm_eq_abs, abs_lt ];
-  constructor <;> nlinarith [ abs_le.mp ( h_summation_by_parts t ht₁ ), hT t ht₂, show ( t : ℝ ) / Real.log t > 0 from div_pos ( by positivity ) ( Real.log_pos ( by norm_cast ) ), mul_div_cancel₀ ( ∑ r ∈ Finset.Icc 2 t, 1 / ( hr r : ℝ ) ) ( show ( t : ℝ ) / Real.log t ≠ 0 from ne_of_gt ( div_pos ( by positivity ) ( Real.log_pos ( by norm_cast ) ) ) ), mul_div_cancel₀ ( |∑ r ∈ Finset.Icc 2 ( N + 1 ), 1 / ( hr r : ℝ ) - 2 * Real.log 2 * ( ( N + 1 : ℝ ) / Real.log ( N + 1 ) )| ) ( show ( t : ℝ ) / Real.log t ≠ 0 from ne_of_gt ( div_pos ( by positivity ) ( Real.log_pos ( by norm_cast ) ) ) ), show ( N + 1 : ℝ ) / Real.log ( N + 1 ) ≥ 0 from div_nonneg ( by positivity ) ( Real.log_nonneg ( by linarith ) ) ]
-set_option maxHeartbeats 4000000 in
 theorem opt_lower (lam : ℝ) (hlam : 0 < lam) :
     c₀ ≤ max (lam / 2) (lam / 4 + 1 / (4 * lam * Real.log 2)) := by
   refine' le_max_of_le_right _;
   unfold c₀;
   rw [ div_add_div, div_le_div_iff₀ ] <;> try positivity;
   nlinarith [ sq_nonneg ( lam * Real.sqrt ( Real.log 2 ) - 1 ), Real.sqrt_nonneg ( Real.log 2 ), Real.mul_self_sqrt ( show 0 ≤ Real.log 2 by positivity ), Real.log_pos one_lt_two, mul_pos hlam ( Real.sqrt_pos.mpr ( show 0 < Real.log 2 by positivity ) ), mul_pos hlam ( Real.log_pos one_lt_two ) ]
-set_option maxHeartbeats 4000000 in
-theorem opt_attained :
-    max ((1 / Real.sqrt (Real.log 2)) / 2)
-        ((1 / Real.sqrt (Real.log 2)) / 4
-          + 1 / (4 * (1 / Real.sqrt (Real.log 2)) * Real.log 2)) = c₀ := by
-  unfold c₀;
-  grind
 end Erdos768
 end S1
 section S0
@@ -809,18 +671,6 @@ noncomputable def Siter (n : ℕ) (S0 : Finset ℕ) : ℕ → Finset ℕ
   | (i+1) => step n (Siter n S0 i)
 noncomputable def qsel (n : ℕ) (S0 : Finset ℕ) (i : ℕ) : ℕ :=
   (Siter n S0 i).max.getD 0
-theorem homog (n : ℕ) (S0 : Finset ℕ) (i : ℕ) (a b : ℕ)
-    (ha : a ∈ Siter n S0 (i+1)) (hb : b ∈ Siter n S0 (i+1)) :
-    (a ∣ Dwit n (qsel n S0 i)) ↔ (b ∣ Dwit n (qsel n S0 i)) := by
-  by_cases h_nonempty : (Siter n S0 i).Nonempty;
-  · unfold Siter at ha hb;
-    unfold step at ha hb;
-    unfold qsel;
-    rw [ show ( Siter n S0 i ).max = some ( Siter n S0 i |> Finset.max' <| h_nonempty ) from ?_ ];
-    · grind;
-    · exact le_antisymm ( Finset.sup_le fun x hx => WithBot.coe_le_coe.mpr <| Finset.le_max' _ _ hx ) ( Finset.le_sup ( f := WithBot.some ) <| Finset.max'_mem _ h_nonempty );
-  · simp_all +decide [ Siter ];
-    unfold step at ha hb; aesop;
 theorem Dwit_spec (n p : ℕ) (hn : n ∈ Acal) (hp : p.Prime) (hpn : p ∣ n) (hn0 : n ≠ 0) :
     Dwit n p ∣ n ∧ 1 < Dwit n p ∧ Dwit n p % p = 1 := by
   unfold Dwit;
@@ -1208,10 +1058,6 @@ theorem kappa_recovery (n r i : ℕ) (hn : n ∈ Acal) (hr1 : 1 ≤ r) (hrn : r 
   have hlt := List.idxOf_lt_length_iff.mpr hmem
   unfold kappav
   rw [ List.getD_eq_getElem _ _ hlt, List.getElem_idxOf hlt ]
-theorem one_le_Pval (n r m : ℕ) (hr1 : 1 ≤ r) (hrn : r ≤ omegaCount n) : 1 ≤ Pval n r m := by
-  refine' Finset.one_le_prod' _;
-  intro i hi; exact Nat.Prime.pos ( qi_prime n r i hr1 hrn ( by
-    exact Esel_lt_sr n r i ( Finset.mem_union_right _ ( Finset.mem_filter.mp hi |>.1 ) ) ) ) ;
 theorem Pval_lt_Rval (n r m : ℕ) (hr1 : 1 ≤ r) (hrn : r ≤ omegaCount n)
     (hne : (Iplus n r).Nonempty) : Pval n r m < Rval n r := by
   obtain ⟨iM, hiM⟩ : ∃ iM, iM ∈ Iplus n r ∧ ∀ i ∈ Iplus n r, i ≤ iM := by
@@ -1658,10 +1504,6 @@ theorem Qcanon_dvd (n : ℕ) (hn : n ∈ Acal) (h2 : 2 ≤ omegaCount n) : Qcano
     · exact Finset.mem_Icc.mp ( rhoIdx_mem n ( by linarith ) ) |>.1;
     · exact Finset.mem_Icc.mp ( rhoIdx_mem n ( by linarith ) ) |>.2;
     · unfold omegaCount at h2; aesop;
-theorem hr_ge_half_log (r : ℕ) : (Nat.log 2 r : ℝ) / 2 ≤ (hr r : ℝ) := by
-  rw [ div_le_iff₀ ] <;> norm_cast;
-  unfold hr;
-  unfold sr; omega;
 theorem one_le_hr (r : ℕ) (hr2 : 2 ≤ r) : 1 ≤ hr r := by
   unfold hr;
   unfold sr;
@@ -1905,10 +1747,6 @@ theorem omegaCount_le_log2 (m : ℕ) : omegaCount m ≤ Nat.log 2 m := by
   · exact Nat.le_log_of_pow_le ( by decide ) ( by exact le_trans ( by simpa using Finset.prod_le_prod' fun p hp => Nat.Prime.two_le <| Nat.prime_of_mem_primeFactors hp ) <| Nat.le_of_dvd ( Nat.pos_of_ne_zero hm ) <| Nat.prod_primeFactors_dvd m )
 theorem three_le_Ht (t : ℕ) : 3 ≤ Ht t := by
   unfold Ht; omega
-theorem val_le_Ht (t : ℕ) : Real.log (t + 2) / (2 * Real.log 2) ≤ (Ht t : ℝ) := by
-  exact le_trans ( Nat.le_ceil _ ) ( by simp +decide [ Ht ] )
-theorem sr_mono {r r' : ℕ} (h : r ≤ r') : sr r ≤ sr r' := by
-  unfold sr; exact Nat.add_le_add_left (Nat.log_mono_right h) 1
 theorem hr_le_Ht {r t : ℕ} (h : r ≤ t) : hr r ≤ Ht t := by
   by_cases ht : t ≤ 1;
   · interval_cases t <;> interval_cases r <;> norm_num [ hr, sr, Ht ];
@@ -1937,8 +1775,6 @@ theorem one_add_log2_le (x : ℝ) (hx : 3 ≤ x) :
     have := Real.exp_one_lt_d9.le ; norm_num1 at * ; rw [ show ( 2 : ℝ ) = 1 + 1 by norm_num, Real.exp_add ] ; nlinarith [ Real.add_one_le_exp 1 ];
   rw [ Real.log_mul ( by positivity ) ( by positivity ) ] at *;
   have := Real.log_two_gt_d9 ; norm_num at * ; nlinarith [ Real.log_le_sub_one_of_pos zero_lt_two, Real.log_le_log ( by positivity ) ( by linarith : ( 3 : ℝ ) ≥ 2 ), mul_div_cancel₀ ( Real.log x ) ( ne_of_gt ( Real.log_pos one_lt_two ) ) ]
-theorem LL_nonneg (x : ℝ) (hx : 3 ≤ x) : 0 ≤ Real.log (Real.log (3 * x)) := by
-  exact Real.log_nonneg ( by rw [ Real.le_log_iff_exp_le ( by positivity ) ] ; exact Real.exp_one_lt_d9.le.trans ( by norm_num; linarith ) )
 theorem one_le_Lt (t : ℕ) (ht : 2 ≤ t) : 1 ≤ Real.log (t + 2) := by
   exact Real.le_log_iff_exp_le ( by positivity ) |>.2 ( by linarith [ Real.exp_one_lt_d9.le, show ( t : ℝ ) ≥ 2 by norm_cast ] )
 theorem comb_G_le (x : ℝ) (hx : 3 ≤ x) (t r m : ℕ) (hr2 : 2 ≤ r) (hrt : r ≤ t)

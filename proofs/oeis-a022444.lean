@@ -5,7 +5,6 @@ import OMAStatements.S_oeis_a022444
 -- Method: each cycle is the boundary of a two-column polyomino described by a row word over {L, R, B}
 -- (layer-crossing parity plus a local degree rule); the words are counted by a transfer matrix.
 
-
 /-!
 Part C: counting the row words of a ring polymer in the strip, and their generating function.
 Letters: 0 = L (only the left cell of the row), 1 = R (only the right cell), 2 = B (both cells).
@@ -23,12 +22,6 @@ def e (a : Ltr) : ℕ := if a = 2 then 2 else 1
 def comp (a b : Ltr) : Bool := !((a == 0 && b == 1) || (a == 1 && b == 0))
 /-- two vertical edges per row, plus one horizontal edge when the row pattern changes -/
 def stepc (a b : Ltr) : ℕ := if a = b then 2 else 3
-/-- the row has its left cell, so its left side lies on the line `x = 0` -/
-def lb (a : Ltr) : Bool := a != 1
-def hlb : List Ltr → Bool
-  | [] => false
-  | b :: _ => lb b
-
 theorem stepc_ge (a b : Ltr) : 2 ≤ stepc a b := by unfold stepc; split <;> omega
 
 /-- valid words starting with `a` whose cost (perimeter without the bottom cap) is `p` -/
@@ -45,11 +38,6 @@ def cost : List Ltr → ℕ
   | [] => 0
   | [a] => 2 + e a
   | a :: b :: w => stepc a b + cost (b :: w)
-
-/-- number of levels whose `x = 0` vertex lies on the polygon -/
-def marks : List Ltr → ℕ
-  | [] => 0
-  | a :: w => (if lb a then 1 else 0) + marks w + (if (lb a && !hlb w) then 1 else 0)
 
 theorem S_lt {p : ℕ} (h : p < 3) (a : Ltr) : S p a = ∅ := by
   rw [S]; simp [h]
@@ -110,43 +98,15 @@ theorem sum_S (f : List Ltr → ℤ) {p : ℕ} (h : 3 ≤ p) (a : Ltr) :
 
 /-- count sequences -/
 def Cs (p : ℕ) (a : Ltr) : ℤ := ∑ w ∈ S p a, (1 : ℤ)
-def Ms (p : ℕ) (a : Ltr) : ℤ := ∑ w ∈ S p a, (marks w : ℤ)
-
 theorem Cs_lt {p : ℕ} (h : p < 3) (a : Ltr) : Cs p a = 0 := by simp [Cs, S_lt h]
-theorem Ms_lt {p : ℕ} (h : p < 3) (a : Ltr) : Ms p a = 0 := by simp [Ms, S_lt h]
-
 theorem Cs_rec {p : ℕ} (h : 3 ≤ p) (a : Ltr) : Cs p a =
     (if p = 2 + e a then 1 else 0) +
     ∑ b ∈ univ.filter (fun b => comp a b = true), Cs (p - stepc a b) b := by
   unfold Cs; rw [sum_S _ h]
 
-theorem marks_cons_of_mem {q : ℕ} {a b : Ltr} {w : List Ltr} (hw : w ∈ S q b) :
-    (marks (a :: w) : ℤ) = (if lb a then 1 else 0) + marks w + (if (lb a && !lb b) then 1 else 0) := by
-  obtain ⟨t, rfl⟩ := head_of_mem hw
-  simp only [marks, hlb]
-  push_cast
-  split_ifs <;> simp
-
-theorem Ms_rec {p : ℕ} (h : 3 ≤ p) (a : Ltr) : Ms p a =
-    (if p = 2 + e a then (marks [a] : ℤ) else 0) +
-    ∑ b ∈ univ.filter (fun b => comp a b = true),
-      (Ms (p - stepc a b) b +
-        ((if lb a then 1 else 0) + (if (lb a && !lb b) then 1 else 0)) * Cs (p - stepc a b) b) := by
-  unfold Ms Cs; rw [sum_S _ h]
-  congr 1
-  apply sum_congr rfl
-  intro b _
-  rw [Finset.mul_sum, ← Finset.sum_add_distrib]
-  apply sum_congr rfl
-  intro w hw
-  rw [marks_cons_of_mem hw]
-  ring
-
 /-! Power series. -/
 
 noncomputable def PC (a : Ltr) : PowerSeries ℤ := PowerSeries.mk (fun p => Cs p a)
-noncomputable def PM (a : Ltr) : PowerSeries ℤ := PowerSeries.mk (fun p => Ms p a)
-
 theorem coeff_X_pow_mul_mk (j p : ℕ) (f : ℕ → ℤ) :
     coeff p (X ^ j * PowerSeries.mk f) = if j ≤ p then f (p - j) else 0 := by
   rw [mul_comm, coeff_mul_X_pow', coeff_mk]
@@ -180,62 +140,6 @@ theorem eqC2 : PC 2 = X ^ 4 + X ^ 3 * PC 0 + X ^ 3 * PC 1 + X ^ 2 * PC 2 := by
   · rw [Cs_rec hp]
     simp [Finset.sum_filter, Fin.sum_univ_three, comp, stepc, e]
     split_ifs <;> first | omega | ring_nf
-
-theorem eqM0 : PM 0 = X ^ 3 + X ^ 3 + X ^ 2 * (PM 0 + PC 0) + X ^ 3 * (PM 2 + PC 2) := by
-  ext p
-  simp only [PC, PM, map_add, coeff_mk, coeff_X_pow, mul_add, coeff_X_pow_mul_mk]
-  rcases Nat.lt_or_ge p 3 with hp | hp
-  · rw [Ms_lt hp]
-    interval_cases p <;> simp [Cs_lt, Ms_lt]
-  · rw [Ms_rec hp]
-    simp [Finset.sum_filter, Fin.sum_univ_three, comp, stepc, e, lb, marks, hlb]
-    split_ifs <;> first | omega | ring_nf
-
-theorem eqM1 : PM 1 = X ^ 2 * PM 1 + X ^ 3 * PM 2 := by
-  ext p
-  simp only [PC, PM, map_add, coeff_mk, coeff_X_pow, mul_add, coeff_X_pow_mul_mk]
-  rcases Nat.lt_or_ge p 3 with hp | hp
-  · rw [Ms_lt hp]
-    interval_cases p <;> simp [Cs_lt, Ms_lt]
-  · rw [Ms_rec hp]
-    simp [Finset.sum_filter, Fin.sum_univ_three, comp, stepc, e, lb, marks, hlb]
-    split_ifs <;> first | omega | ring_nf
-
-theorem eqM2 : PM 2 = X ^ 4 + X ^ 4 + X ^ 3 * (PM 0 + PC 0) + X ^ 3 * (PM 1 + PC 1 + PC 1)
-    + X ^ 2 * (PM 2 + PC 2) := by
-  ext p
-  simp only [PC, PM, map_add, coeff_mk, coeff_X_pow, mul_add, coeff_X_pow_mul_mk]
-  rcases Nat.lt_or_ge p 3 with hp | hp
-  · rw [Ms_lt hp]
-    interval_cases p <;> simp [Cs_lt, Ms_lt]
-  · rw [Ms_rec hp]
-    simp [Finset.sum_filter, Fin.sum_univ_three, comp, stepc, e, lb, marks, hlb]
-    split_ifs <;> first | omega | ring_nf
-
-/-- generating function of placed, marked words by perimeter -/
-noncomputable def Y : PowerSeries ℤ := X * PM 0 + X * PM 1 + X ^ 2 * PM 2
-
-theorem Y_gf_mul :
-    Y * ((1 - 2 * X ^ 2) ^ 2 * (1 + X ^ 4) ^ 2) * (1 - X ^ 2) =
-      (2 * X ^ 4 - 3 * X ^ 6 + 9 * X ^ 8 - 7 * X ^ 10 + 3 * X ^ 12 - 3 * X ^ 14) * (1 - X ^ 2) := by
-  unfold Y
-  linear_combination
-    (-X^13 + 5*X^11 - 7*X^9 + 5*X^7 - 2*X^5 + X^3) * eqC0
-    + (-X^13 + X^11 - 3*X^9 + 2*X^5) * eqC1
-    + (-3*X^12 + 4*X^8 - 3*X^6 + 2*X^4) * eqC2
-    + (2*X^13 - 5*X^11 + 8*X^9 - 9*X^7 + 7*X^5 - 4*X^3 + X) * eqM0
-    + (2*X^13 - 5*X^11 + 8*X^9 - 9*X^7 + 7*X^5 - 4*X^3 + X) * eqM1
-    + (2*X^12 - X^10 - 2*X^4 + X^2) * eqM2
-
-theorem Y_gf :
-    Y * ((1 - 2 * X ^ 2) ^ 2 * (1 + X ^ 4) ^ 2) =
-      2 * X ^ 4 - 3 * X ^ 6 + 9 * X ^ 8 - 7 * X ^ 10 + 3 * X ^ 12 - 3 * X ^ 14 := by
-  have h := Y_gf_mul
-  have hne : (1 - X ^ 2 : PowerSeries ℤ) ≠ 0 := by
-    intro h0
-    have := congrArg (coeff 0) h0
-    simp at this
-  exact mul_right_cancel₀ hne h
 
 end SAWC
 
@@ -335,7 +239,6 @@ theorem Y1_gf :
 
 end SAWC
 
-
 /-! Part B1: generic graph lemmas — a cycle is fixed by its neighbour sets and its second vertex;
 walks and cycles from explicit vertex lists. -/
 
@@ -344,7 +247,6 @@ open SimpleGraph
 namespace SAWG
 
 variable {V : Type*} {G : SimpleGraph V}
-
 
 theorem cycle_three_le {u : V} {c : G.Walk u u} (hc : c.IsCycle) : 3 ≤ c.length := by
   rcases c with _ | ⟨h, p⟩
@@ -444,16 +346,6 @@ theorem length_walkOf (u : V) (l : List V) (w : V) (h : PL G u l w) :
   | nil => cases h; simp [walkOf]
   | cons v l ih => simp [walkOf, ih]
 
-theorem mem_pairsL {a b x : V} {l : List V} (h : s(a, b) ∈ pairsL x l) : a ∈ x :: l ∧ b ∈ x :: l := by
-  induction l generalizing x with
-  | nil => simp [pairsL] at h
-  | cons v l ih =>
-    simp only [pairsL, List.mem_cons] at h
-    rcases h with h | h
-    · rcases Sym2.eq_iff.mp h with ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ <;> simp
-    · obtain ⟨h1, h2⟩ := ih h
-      exact ⟨List.mem_cons_of_mem _ h1, List.mem_cons_of_mem _ h2⟩
-
 theorem PL_last {u w : V} {l : List V} (h : PL G u l w) (hl : l ≠ []) : l.getLast hl = w := by
   induction l generalizing u with
   | nil => exact absurd rfl hl
@@ -462,33 +354,7 @@ theorem PL_last {u w : V} {l : List V} (h : PL G u l w) (hl : l ≠ []) : l.getL
     | nil => simpa [PL] using h.2
     | cons x l => simpa using ih h.2 (by simp)
 
-/-- A closed chain through distinct vertices with at least three steps is a cycle. -/
-theorem isCycle_walkOf {u v : V} {l : List V} (h : PL G u (v :: l) u) (hnd : (v :: l).Nodup)
-    (hlen : 2 ≤ l.length) : (walkOf u (v :: l) u h).IsCycle := by
-  simp only [walkOf]
-  rw [Walk.cons_isCycle_iff]
-  refine ⟨Walk.IsPath.mk' (by rw [support_walkOf]; exact hnd), ?_⟩
-  rw [edges_walkOf]
-  cases l with
-  | nil => simp at hlen
-  | cons y l =>
-    simp only [pairsL, List.mem_cons, not_or]
-    have hlast : (y :: l).getLast (by simp) = u := PL_last h.2 (by simp)
-    have hl : l ≠ [] := by rintro rfl; simp at hlen
-    refine ⟨?_, ?_⟩
-    · intro heq
-      rcases Sym2.eq_iff.mp heq with ⟨_, h2⟩ | ⟨h1, _⟩
-      · exact (List.nodup_cons.mp hnd).1 (by rw [h2]; simp)
-      · -- `y = u` is both the second vertex and the last one
-        have hmem : (y :: l).getLast (by simp) ∈ l := by
-          rw [List.getLast_cons hl]; exact List.getLast_mem hl
-        rw [hlast, h1] at hmem
-        exact (List.nodup_cons.mp (List.nodup_cons.mp hnd).2).1 hmem
-    · intro hm
-      exact (List.nodup_cons.mp hnd).1 (mem_pairsL hm).2
-
 end SAWG
-
 
 open SimpleGraph
 
@@ -666,8 +532,6 @@ open SAWS SAWG
 theorem adj_vert (x : Fin 3) (y : ℤ) : strip.Adj (pt x y) (pt x (y + 1)) := by
   rw [adj_iff]; simp
 
-theorem adj_vert' (x : Fin 3) (y : ℤ) : strip.Adj (pt x (y + 1)) (pt x y) := (adj_vert x y).symm
-
 theorem adj_hor {x x' : Fin 3} (y : ℤ) (h : |((x : ℕ) : ℤ) - ((x' : ℕ) : ℤ)| = 1) :
     strip.Adj (pt x y) (pt x' y) := by
   rw [adj_iff]; simpa using h
@@ -690,12 +554,6 @@ def Step1 (f : Fin 3 → Fin 3) : Prop := ∀ a c, f a ≠ f c → |((f a : ℕ)
 
 theorem step1_xL : Step1 xL := by unfold Step1; decide
 theorem step1_xR : Step1 xR := by unfold Step1; decide
-
-theorem PL_append {u w : V} {l1 l2 : List V} {m : V} (h1 : PL strip u l1 m) (h2 : PL strip m l2 w) :
-    PL strip u (l1 ++ l2) w := by
-  induction l1 generalizing u with
-  | nil => simp only [PL] at h1; subst h1; simpa using h2
-  | cons v l ih => exact ⟨h1.1, ih h1.2⟩
 
 theorem PL_rt (f : Fin 3 → Fin 3) (hf : Step1 f) (a : Fin 3) (w : List (Fin 3)) (y : ℤ) :
     PL strip (pt (f a) y) (rt f a w y) (pt (f (lst a w)) (y + w.length + 1)) := by
@@ -925,8 +783,6 @@ theorem rt_length (f : Fin 3 → Fin 3) (a c : Fin 3) (w : List (Fin 3)) (y : �
   simp only [rt, List.length_append, List.length_cons]
   split_ifs <;> simp <;> ring
 
-theorem rt_length_nil (f : Fin 3 → Fin 3) (a : Fin 3) (y : ℤ) : (rt f a [] y).length = 1 := rfl
-
 theorem len_sides (a : Fin 3) (w : List (Fin 3)) (y : ℤ) (hv : Val a w) :
     (rt xR a w y).length + (rt xL a w y).length + SAWC.e (lst a w) = SAWC.cost (a :: w) := by
   induction w generalizing a y with
@@ -959,8 +815,6 @@ end SAWB
 namespace SAWB
 
 open SAWS SAWG
-
-theorem origin_eq : origin = pt 0 0 := rfl
 
 theorem xc_val (v : V) : (((xc v : Fin 3) : ℕ) : ℤ) = v.1.1 := by
   simp [xc, Int.toNat_of_nonneg (xbd v).1]
@@ -1238,19 +1092,6 @@ theorem poly_tail_perm (a : Fin 3) (w : List (Fin 3)) (y : ℤ) :
   simp only [List.count_append, List.count_cons, List.count_reverse, List.count_singleton, List.count_nil]
   omega
 
-theorem rt_y_level {f : Fin 3 → Fin 3} {a : Fin 3} {w : List (Fin 3)} {y : ℤ} {v : V}
-    (hv : v ∈ rt f a w y) : v.1.2 ≤ top w y := by
-  induction w generalizing a y with
-  | nil => simp [rt] at hv; subst hv; simp [top]
-  | cons c w ih =>
-    simp only [rt, List.mem_append, List.mem_cons] at hv
-    have h1 := @ih c (y + 1)
-    simp only [top, List.length_cons, Nat.cast_add, Nat.cast_one] at h1 ⊢
-    rcases hv with hv | rfl | hv
-    · split_ifs at hv <;> simp at hv; subst hv; simp; omega
-    · simp; omega
-    · have := h1 hv; omega
-
 theorem poly_isCycle (a : Fin 3) (w : List (Fin 3)) (y : ℤ) (hv : Val a w) : (poly a w y).IsCycle := by
   apply isCycle_of_tail_nodup
   · rw [(poly_tail_perm a w y).nodup_iff]
@@ -1318,7 +1159,6 @@ theorem poly_isCycle (a : Fin 3) (w : List (Fin 3)) (y : ℤ) (hv : Val a w) : (
     have := cost_ge a w
     omega
 
-
 end SAWB
 
 /-! Part B8: every cycle through the origin is a rotated polygon; the count. -/
@@ -1332,27 +1172,6 @@ theorem len_rotate {u v : V} (c : strip.Walk v v) (h : u ∈ c.support) : (c.rot
 
 theorem mem_edges_rotate {u v : V} (c : strip.Walk v v) (h : u ∈ c.support) (e : Sym2 V) :
     e ∈ (c.rotate u h).edges ↔ e ∈ c.edges := (Walk.rotate_edges c u h).mem_iff
-
-/-- a cycle through the origin uses a vertical edge at the origin -/
-theorem origin_vert {u : V} {d : strip.Walk u u} (hd : d.IsCycle) (h : origin ∈ d.support) :
-    vert 0 (0 - 1) ∈ d.edges ∨ vert 0 0 ∈ d.edges := by
-  have h2 : (d.toSubgraph.neighborSet (pt 0 0)).ncard = 2 := hd.ncard_neighborSet_toSubgraph_eq_two h
-  have hsub : d.toSubgraph.neighborSet (pt 0 0) ⊆
-      ↑({pt 0 (0 - 1), pt 0 (0 + 1), pt 1 0} : Finset V) := by
-    intro w hw
-    rcases nbr_cases (nbr_adj hw) with h | h | ⟨hy, h | h⟩
-    · simp [h]
-    · simp [h]
-    · have := xbd w; simp at h; omega
-    · rw [eq_pt w (x := 1) (by simpa using h) hy]; simp
-  rw [ncard_of_subset hsub, Finset.sum_insert (by simp only [Finset.mem_insert, Finset.mem_singleton, not_or]; exact ⟨pt_ne_y (by omega), pt_ne_y (by omega)⟩),
-    Finset.sum_insert (by simp only [Finset.mem_singleton]; exact pt_ne_y (by omega)),
-    Finset.sum_singleton] at h2
-  simp only [nbr_down, nbr_up, nbr_01] at h2
-  by_contra hn
-  push_neg at hn
-  rw [if_neg hn.1, if_neg (show vert 0 0 ∉ d.edges from by simpa using hn.2)] at h2
-  split_ifs at h2 <;> omega
 
 /-- the middle vertex of level 0 -/
 def o1 : V := pt 1 0

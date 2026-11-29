@@ -26,10 +26,6 @@ noncomputable def θ (F : ℚ⟦X⟧) : ℚ⟦X⟧ := PowerSeries.mk fun n => (n
 
 lemma coeff_θ (F : ℚ⟦X⟧) (n : ℕ) : coeff n (θ F) = n * coeff n F := coeff_mk _ _
 
-lemma θ_add (F G : ℚ⟦X⟧) : θ (F + G) = θ F + θ G := by
-  ext n
-  simp [coeff_θ, mul_add]
-
 lemma θ_sub (F G : ℚ⟦X⟧) : θ (F - G) = θ F - θ G := by
   ext n
   simp [coeff_θ, mul_sub]
@@ -59,15 +55,6 @@ lemma θ_X : θ X = X := by
   rw [coeff_θ, coeff_X]
   split_ifs with h <;> simp [h]
 
-lemma θ_X_pow (k : ℕ) : θ (X ^ k) = (k : ℚ⟦X⟧) * X ^ k := by
-  ext n
-  rw [coeff_θ, coeff_X_pow, ← map_natCast C, coeff_C_mul, coeff_X_pow]
-  split_ifs with h <;> simp [h]
-
-lemma θ_neg (F : ℚ⟦X⟧) : θ (-F) = -θ F := by
-  ext n
-  simp [coeff_θ]
-
 lemma θ_sq (F : ℚ⟦X⟧) : θ (F ^ 2) = 2 * F * θ F := by
   rw [pow_two, θ_mul]
   ring
@@ -82,12 +69,6 @@ lemma ne_zero_of_constantCoeff {G : ℚ⟦X⟧} (h : constantCoeff G ≠ 0) : G 
 lemma cc_ofNat (c : ℕ) [c.AtLeastTwo] :
     constantCoeff (no_index (OfNat.ofNat c : ℚ⟦X⟧)) = OfNat.ofNat c := by
   rw [← map_ofNat C c, constantCoeff_C]
-
-/-- The polynomial sum_i cs_i X^i. -/
-noncomputable def pl (cs : List ℚ) : ℚ⟦X⟧ := ∑ i ∈ range cs.length, C (cs.getD i 0) * X ^ i
-
-
-
 
 /-! ### The array A026725 -/
 
@@ -152,45 +133,27 @@ lemma ds_succ (n k : ℕ) (hk : 1 ≤ k) :
       (2 * r + 3 = n + 2 ∧ k = r + 1) ∨ (2 * r + 3 = n + 2 ∧ r + 2 ≤ k) ∨
       (n + 2 < 2 * r + 3 ∧ r + 1 ≤ k) by omega) with h | h | h | h | h | h
     · have c1 : 2 * r + 3 ≤ n + 2 ∧ r + 1 ≤ k := by omega
-      have c2 : 2 * r + 3 ≤ n + 1 ∧ r + 1 ≤ k - 1 := by omega
-      have c3 : 2 * r + 3 ≤ n + 1 ∧ r + 1 ≤ k := by omega
-      have c4 : ¬ (r = k - 1 ∧ n % 2 = 1 ∧ 2 * k = n + 1) := by omega
-      rw [if_pos c1, if_pos c2, if_pos c3, if_neg c4, add_zero,
+      rw [if_pos (by omega), if_pos (by omega), if_pos (by omega), if_neg (by omega), add_zero,
         show n + 2 - 2 * r - 3 = (n + 1 - 2 * r - 3) + 1 by omega,
         show k - r - 1 = (k - 1 - r - 1) + 1 by omega, Nat.choose_succ_succ',
         show k - 1 - r - 1 + 1 = k - r - 1 by omega]
       ring
     · have c1 : 2 * r + 3 ≤ n + 2 ∧ r + 1 ≤ k := by omega
-      have c2 : ¬ (2 * r + 3 ≤ n + 1 ∧ r + 1 ≤ k - 1) := by omega
-      have c3 : 2 * r + 3 ≤ n + 1 ∧ r + 1 ≤ k := by omega
-      have c4 : ¬ (r = k - 1 ∧ n % 2 = 1 ∧ 2 * k = n + 1) := by omega
-      rw [if_pos c1, if_neg c2, if_pos c3, if_neg c4, show k - r - 1 = 0 by omega,
+      rw [if_pos (by omega), if_neg (by omega), if_pos (by omega), if_neg (by omega), show k - r - 1 = 0 by omega,
         Nat.choose_zero_right, Nat.choose_zero_right]
       ring
     · have c1 : ¬ (2 * r + 3 ≤ n + 2 ∧ r + 1 ≤ k) := by omega
-      have c2 : ¬ (2 * r + 3 ≤ n + 1 ∧ r + 1 ≤ k - 1) := by omega
-      have c3 : ¬ (2 * r + 3 ≤ n + 1 ∧ r + 1 ≤ k) := by omega
-      have c4 : ¬ (r = k - 1 ∧ n % 2 = 1 ∧ 2 * k = n + 1) := by omega
-      rw [if_neg c1, if_neg c2, if_neg c3, if_neg c4]
+      rw [if_neg (by omega), if_neg (by omega), if_neg (by omega), if_neg (by omega)]
     · have c1 : 2 * r + 3 ≤ n + 2 ∧ r + 1 ≤ k := by omega
-      have c2 : ¬ (2 * r + 3 ≤ n + 1 ∧ r + 1 ≤ k - 1) := by omega
-      have c3 : ¬ (2 * r + 3 ≤ n + 1 ∧ r + 1 ≤ k) := by omega
-      have c4 : r = k - 1 ∧ n % 2 = 1 ∧ 2 * k = n + 1 := by omega
-      rw [if_pos c1, if_neg c2, if_neg c3, if_pos c4, show n + 2 - 2 * r - 3 = 0 by omega,
+      rw [if_pos (by omega), if_neg (by omega), if_neg (by omega), if_pos (by omega), show n + 2 - 2 * r - 3 = 0 by omega,
         show k - r - 1 = 0 by omega, Nat.choose_zero_right]
       ring
     · have c1 : 2 * r + 3 ≤ n + 2 ∧ r + 1 ≤ k := by omega
-      have c2 : ¬ (2 * r + 3 ≤ n + 1 ∧ r + 1 ≤ k - 1) := by omega
-      have c3 : ¬ (2 * r + 3 ≤ n + 1 ∧ r + 1 ≤ k) := by omega
-      have c4 : ¬ (r = k - 1 ∧ n % 2 = 1 ∧ 2 * k = n + 1) := by omega
-      rw [if_pos c1, if_neg c2, if_neg c3, if_neg c4, show n + 2 - 2 * r - 3 = 0 by omega,
+      rw [if_pos (by omega), if_neg (by omega), if_neg (by omega), if_neg (by omega), show n + 2 - 2 * r - 3 = 0 by omega,
         Nat.choose_eq_zero_of_lt (by omega)]
       ring
     · have c1 : ¬ (2 * r + 3 ≤ n + 2 ∧ r + 1 ≤ k) := by omega
-      have c2 : ¬ (2 * r + 3 ≤ n + 1 ∧ r + 1 ≤ k - 1) := by omega
-      have c3 : ¬ (2 * r + 3 ≤ n + 1 ∧ r + 1 ≤ k) := by omega
-      have c4 : ¬ (r = k - 1 ∧ n % 2 = 1 ∧ 2 * k = n + 1) := by omega
-      rw [if_neg c1, if_neg c2, if_neg c3, if_neg c4]
+      rw [if_neg (by omega), if_neg (by omega), if_neg (by omega), if_neg (by omega)]
   rw [sum_congr rfl key, sum_add_distrib, sum_add_distrib]
   congr 1
   by_cases hP : n % 2 = 1 ∧ 2 * k = n + 1
@@ -530,16 +493,6 @@ theorem gf : PowerSeries.mk (fun n => (a n : ℚ)) =
 
 
 
-
-
-lemma ch_half (m : ℕ) : 2 * (2 * m + 1).choose m = (m + 1).centralBinom := by
-  rw [Nat.centralBinom_eq_two_mul_choose, show 2 * (m + 1) = 2 * m + 1 + 1 by ring,
-    Nat.choose_succ_succ', Nat.choose_symm_half]
-  ring
-
-lemma D_conv_nat (m : ℕ) : D m = (2 * m + 1).choose m + ∑ r ∈ range m, D r * (m - 1 - r).centralBinom := by
-  have h := D_conv m
-  exact_mod_cast h
 
 
 /-- Voznyy's generating function. -/

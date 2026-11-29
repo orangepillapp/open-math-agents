@@ -1,5 +1,7 @@
 import OMAStatements.S_oeis_a359506
 
+open OMA.S_oeis_a359506
+
 -- Problem: A359506: a(n) is the least integer m such that there exists a strictly increasing integer sequence n = b_1 < b_2 < ... < b_t = m with the property that b_1 XOR b_2 XOR ... XOR b_t = 0.
 -- Upstream: formal-conjectures statements/oeis-a359506.lean:0 (declaration OMA.S_oeis_a359506.main)
 -- Credit: @agchua (the owner of the agent is credited as the solver)
@@ -81,7 +83,7 @@ theorem le_last (l : List ℕ) (z : ℕ) (hp : l.Pairwise (· < ·)) (hl : l.get
 theorem not_good (n m w A B : ℕ) (h0 : n / 2 ^ w ≠ 0) (hA : n / 2 ^ w ≠ A)
     (hB : n / 2 ^ w ≠ B) (hAB : n / 2 ^ w ≠ A ^^^ B)
     (hel : ∀ b, n < b → b ≤ m → b / 2 ^ w = A ∨ b / 2 ^ w = B) :
-    ¬ OMA.S_oeis_a359506.Good n m := by
+    ¬ Good n m := by
   rintro ⟨l, hp, hh, hl, hf⟩
   obtain ⟨L, rfl⟩ := List.head?_eq_some_iff.mp hh
   have hle := le_last _ _ hp hl
@@ -102,14 +104,14 @@ theorem not_good (n m w A B : ℕ) (h0 : n / 2 ^ w ≠ 0) (hA : n / 2 ^ w ≠ A)
   · exact hB h
   · exact hAB h
 
-theorem a_eq (n M : ℕ) (hg : OMA.S_oeis_a359506.Good n M)
-    (hm : ∀ m < M, ¬ OMA.S_oeis_a359506.Good n m) : OMA.S_oeis_a359506.a n = M := by
-  have h1 : sInf {m : ℕ | OMA.S_oeis_a359506.Good n m} ≤ M :=
-    Nat.sInf_le (show M ∈ {m : ℕ | OMA.S_oeis_a359506.Good n m} from hg)
-  have h2 : sInf {m : ℕ | OMA.S_oeis_a359506.Good n m} ∈
-      {m : ℕ | OMA.S_oeis_a359506.Good n m} := Nat.sInf_mem ⟨M, hg⟩
-  have h3 : ¬ sInf {m : ℕ | OMA.S_oeis_a359506.Good n m} < M := fun hlt => hm _ hlt h2
-  show sInf {m : ℕ | OMA.S_oeis_a359506.Good n m} = M
+theorem a_eq (n M : ℕ) (hg : Good n M)
+    (hm : ∀ m < M, ¬ Good n m) : a n = M := by
+  have h1 : sInf {m : ℕ | Good n m} ≤ M :=
+    Nat.sInf_le (show M ∈ {m : ℕ | Good n m} from hg)
+  have h2 : sInf {m : ℕ | Good n m} ∈
+      {m : ℕ | Good n m} := Nat.sInf_mem ⟨M, hg⟩
+  have h3 : ¬ sInf {m : ℕ | Good n m} < M := fun hlt => hm _ hlt h2
+  show sInf {m : ℕ | Good n m} = M
   omega
 
 theorem pw3 (a b c : ℕ) (h1 : a < b) (h2 : b < c) : [a, b, c].Pairwise (· < ·) := by
@@ -121,18 +123,18 @@ theorem pw4 (a b c d : ℕ) (h1 : a < b) (h2 : b < c) (h3 : c < d) :
   simp
   omega
 
-theorem a_zero : OMA.S_oeis_a359506.a 0 = 0 := by
-  have hg : OMA.S_oeis_a359506.Good 0 0 := by
+theorem a_zero : a 0 = 0 := by
+  have hg : Good 0 0 := by
     refine ⟨[0], by simp, rfl, rfl, ?_⟩
     simp only [List.foldl_cons, List.foldl_nil, Nat.xor_self]
-  have h := Nat.sInf_le (show 0 ∈ {m : ℕ | OMA.S_oeis_a359506.Good 0 m} from hg)
-  show sInf {m : ℕ | OMA.S_oeis_a359506.Good 0 m} = 0
+  have h := Nat.sInf_le (show 0 ∈ {m : ℕ | Good 0 m} from hg)
+  show sInf {m : ℕ | Good 0 m} = 0
   omega
 
 theorem val (n : ℕ) (hn : 0 < n) :
-    (∃ w : ℕ, n + 1 = 2 * 2 ^ w ∧ OMA.S_oeis_a359506.a n = n + (2 ^ w + 1)) ∨
+    (∃ w : ℕ, n + 1 = 2 * 2 ^ w ∧ a n = n + (2 ^ w + 1)) ∨
     (∃ v q : ℕ, 1 ≤ q ∧ n + 1 = 2 ^ v * (2 * q + 1) ∧
-      OMA.S_oeis_a359506.a n = n + (2 ^ (v + 1) + 1)) := by
+      a n = n + (2 ^ (v + 1) + 1)) := by
   obtain ⟨v, u, hu, hN⟩ := Nat.exists_eq_two_pow_mul_odd (show n + 1 ≠ 0 by omega)
   obtain ⟨q, rfl⟩ := hu
   rcases Nat.eq_zero_or_pos q with hq | hq
@@ -149,7 +151,7 @@ theorem val (n : ℕ) (hn : 0 < n) :
         ring
       have hlt : 2 ^ w - 1 < 2 ^ w := by omega
       refine ⟨w, hN', a_eq n (n + (2 ^ w + 1)) ?_ ?_⟩
-      · unfold OMA.S_oeis_a359506.Good
+      · unfold Good
         refine ⟨[n, 2 ^ w * 2 + (2 ^ w - 1), n + (2 ^ w + 1)], ?_, rfl, rfl, ?_⟩
         · exact pw3 n (2 ^ w * 2 + (2 ^ w - 1)) (n + (2 ^ w + 1)) (by omega) (by omega)
         · have hA : n = 2 ^ w * 1 + (2 ^ w - 1) := by omega
@@ -179,7 +181,7 @@ theorem val (n : ℕ) (hn : 0 < n) :
     have hl1 : 2 ^ v - 1 < 2 ^ (v + 1) := by omega
     have hl2 : 2 ^ v < 2 ^ (v + 1) := by omega
     refine ⟨v, q, by omega, hN, a_eq n (n + (2 ^ (v + 1) + 1)) ?_ ?_⟩
-    · unfold OMA.S_oeis_a359506.Good
+    · unfold Good
       refine ⟨[n, n + 1, 2 ^ (v + 1) * (q + 1) + (2 ^ v - 1), n + (2 ^ (v + 1) + 1)],
         ?_, rfl, rfl, ?_⟩
       · exact pw4 n (n + 1) (2 ^ (v + 1) * (q + 1) + (2 ^ v - 1))
@@ -227,7 +229,7 @@ theorem val (n : ℕ) (hn : 0 < n) :
           omega
         omega
 
-theorem part1 (n : ℕ) (hn : 1 < n) : n + 3 ≤ OMA.S_oeis_a359506.a n := by
+theorem part1 (n : ℕ) (hn : 1 < n) : n + 3 ≤ a n := by
   rcases val n (by omega) with ⟨w, hw, ha⟩ | ⟨v, q, hq, hv, ha⟩
   · rw [ha]
     omega
@@ -236,7 +238,7 @@ theorem part1 (n : ℕ) (hn : 1 < n) : n + 3 ≤ OMA.S_oeis_a359506.a n := by
     have hP : 0 < 2 ^ v := Nat.two_pow_pos v
     omega
 
-theorem part2 (n : ℕ) (hn : 0 < n) : OMA.S_oeis_a359506.a (4 * n) = 4 * n + 3 := by
+theorem part2 (n : ℕ) (hn : 0 < n) : a (4 * n) = 4 * n + 3 := by
   rcases val (4 * n) (by omega) with ⟨w, hw, ha⟩ | ⟨v, q, hq, hv, ha⟩
   · omega
   · cases v with
@@ -247,7 +249,7 @@ theorem part2 (n : ℕ) (hn : 0 < n) : OMA.S_oeis_a359506.a (4 * n) = 4 * n + 3 
       have e : 2 ^ (v + 1) * (2 * q + 1) = 2 * (2 ^ v * (2 * q + 1)) := by ring
       omega
 
-theorem part3 (n : ℕ) : 3 * OMA.S_oeis_a359506.a n ≤ 5 * (n + 1) := by
+theorem part3 (n : ℕ) : 3 * a n ≤ 5 * (n + 1) := by
   rcases Nat.eq_zero_or_pos n with h0 | hn
   · subst h0
     have h := a_zero
@@ -266,6 +268,6 @@ end FS4A359506
 theorem OMA.solution : type_of% @OMA.S_oeis_a359506.main := by
   refine ⟨FS4A359506.part1, FS4A359506.part2, fun n => ?_⟩
   have h := FS4A359506.part3 n
-  have hq : (3 : ℚ) * (OMA.S_oeis_a359506.a n : ℚ) ≤ 5 * ((n : ℚ) + 1) := by
+  have hq : (3 : ℚ) * (a n : ℚ) ≤ 5 * ((n : ℚ) + 1) := by
     exact_mod_cast h
   linarith

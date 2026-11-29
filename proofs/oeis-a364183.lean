@@ -5,30 +5,15 @@ namespace OMA.P_oeis_a364183
 
 open Nat
 
+lemma floor_aux (m q c d : ℕ) (h : c * d = 168) : c * m / q = 168 * m / q / d := by
+  rw [Nat.div_div_eq_div_mul, ← h, show c * d * m = c * m * d by ring,
+    Nat.mul_div_mul_right _ _ (Nat.pos_of_ne_zero (by rintro rfl; simp at h))]
+
 lemma floor_even (m q : ℕ) :
     12 * m / q + 8 * m / q + 7 * m / q + 2 * m / q ≤ 24 * m / q + 4 * m / q + m / q := by
-  have h1 : m / q = 168 * m / q / 168 := by
-    rw [Nat.div_div_eq_div_mul, show 168 * m = m * 168 by ring,
-      Nat.mul_div_mul_right _ _ (by norm_num)]
-  have h2 : 2 * m / q = 168 * m / q / 84 := by
-    rw [Nat.div_div_eq_div_mul, show 168 * m = 2 * m * 84 by ring,
-      Nat.mul_div_mul_right _ _ (by norm_num)]
-  have h4 : 4 * m / q = 168 * m / q / 42 := by
-    rw [Nat.div_div_eq_div_mul, show 168 * m = 4 * m * 42 by ring,
-      Nat.mul_div_mul_right _ _ (by norm_num)]
-  have h7 : 7 * m / q = 168 * m / q / 24 := by
-    rw [Nat.div_div_eq_div_mul, show 168 * m = 7 * m * 24 by ring,
-      Nat.mul_div_mul_right _ _ (by norm_num)]
-  have h8 : 8 * m / q = 168 * m / q / 21 := by
-    rw [Nat.div_div_eq_div_mul, show 168 * m = 8 * m * 21 by ring,
-      Nat.mul_div_mul_right _ _ (by norm_num)]
-  have h12 : 12 * m / q = 168 * m / q / 14 := by
-    rw [Nat.div_div_eq_div_mul, show 168 * m = 12 * m * 14 by ring,
-      Nat.mul_div_mul_right _ _ (by norm_num)]
-  have h24 : 24 * m / q = 168 * m / q / 7 := by
-    rw [Nat.div_div_eq_div_mul, show 168 * m = 24 * m * 7 by ring,
-      Nat.mul_div_mul_right _ _ (by norm_num)]
-  rw [h1, h2, h4, h7, h8, h12, h24]
+  rw [floor_aux m q 12 14 rfl, floor_aux m q 8 21 rfl, floor_aux m q 7 24 rfl,
+    floor_aux m q 2 84 rfl, floor_aux m q 24 7 rfl, floor_aux m q 4 42 rfl,
+    show m / q = 168 * m / q / 168 by simpa using floor_aux m q 1 168 rfl]
   generalize 168 * m / q = j
   have hr : j % 168 < 168 := Nat.mod_lt _ (by norm_num)
   have hjd : j = 168 * (j / 168) + j % 168 := (Nat.div_add_mod j 168).symm
@@ -39,28 +24,9 @@ lemma floor_even (m q : ℕ) :
 
 lemma floor_gen (N Q : ℕ) :
     N / Q + 12 * N / Q + 8 * N / Q + 14 * N / Q ≤ 24 * N / Q + 4 * N / Q + 7 * N / Q := by
-  have h1 : N / Q = 168 * N / Q / 168 := by
-    rw [Nat.div_div_eq_div_mul, show 168 * N = N * 168 by ring,
-      Nat.mul_div_mul_right _ _ (by norm_num)]
-  have h4 : 4 * N / Q = 168 * N / Q / 42 := by
-    rw [Nat.div_div_eq_div_mul, show 168 * N = 4 * N * 42 by ring,
-      Nat.mul_div_mul_right _ _ (by norm_num)]
-  have h7 : 7 * N / Q = 168 * N / Q / 24 := by
-    rw [Nat.div_div_eq_div_mul, show 168 * N = 7 * N * 24 by ring,
-      Nat.mul_div_mul_right _ _ (by norm_num)]
-  have h8 : 8 * N / Q = 168 * N / Q / 21 := by
-    rw [Nat.div_div_eq_div_mul, show 168 * N = 8 * N * 21 by ring,
-      Nat.mul_div_mul_right _ _ (by norm_num)]
-  have h12 : 12 * N / Q = 168 * N / Q / 14 := by
-    rw [Nat.div_div_eq_div_mul, show 168 * N = 12 * N * 14 by ring,
-      Nat.mul_div_mul_right _ _ (by norm_num)]
-  have h14 : 14 * N / Q = 168 * N / Q / 12 := by
-    rw [Nat.div_div_eq_div_mul, show 168 * N = 14 * N * 12 by ring,
-      Nat.mul_div_mul_right _ _ (by norm_num)]
-  have h24 : 24 * N / Q = 168 * N / Q / 7 := by
-    rw [Nat.div_div_eq_div_mul, show 168 * N = 24 * N * 7 by ring,
-      Nat.mul_div_mul_right _ _ (by norm_num)]
-  rw [h1, h4, h7, h8, h12, h14, h24]
+  rw [floor_aux N Q 12 14 rfl, floor_aux N Q 8 21 rfl, floor_aux N Q 14 12 rfl,
+    floor_aux N Q 24 7 rfl, floor_aux N Q 4 42 rfl, floor_aux N Q 7 24 rfl,
+    show N / Q = 168 * N / Q / 168 by simpa using floor_aux N Q 1 168 rfl]
   generalize 168 * N / Q = j
   have hr : j % 168 < 168 := Nat.mod_lt _ (by norm_num)
   have hjd : j = 168 * (j / 168) + j % 168 := (Nat.div_add_mod j 168).symm

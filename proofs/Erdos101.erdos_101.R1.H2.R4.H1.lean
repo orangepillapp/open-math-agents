@@ -1,50 +1,9 @@
 import OMAReductions.R_Erdos101_erdos_101_R1_H2_R4
-import Mathlib
-
-/-!
-# Pre-verified proof of PR #42120 H1 (`Erdos101.erdos_101.R1.H2.R4.H1`) and PR #42123 H1 (`Erdos101.erdos_101.R2.H1.R1.H1.R3.H1`)
-Marked anchor sampling via minimum-degree core pruning and finite product-space second moment.
-Credit: @DPS0340
--/
 
 namespace Scratch42120H1
 
-open EuclideanGeometry
+open EuclideanGeometry OMA.R_Erdos101_erdos_101_R1
 open scoped Classical Finset
-
-private lemma four_points {S : Finset ℝ²} {L : AffineSubspace ℝ ℝ²}
-    (hL : L ∈ linesWithPointsFor 4 (S : Set ℝ²)) :
-    (S.filter (fun p => p ∈ L)).card = 4 := by
-  have he : ((S.filter (fun p => p ∈ L) : Finset ℝ²) : Set ℝ²) = (L : Set ℝ²) ∩ S := by
-    ext p
-    simp [and_comm]
-  rw [← Set.ncard_coe_finset, he]
-  exact hL.2
-
-private lemma line_through {S : Finset ℝ²} {L : AffineSubspace ℝ ℝ²}
-    (hL : L ∈ linesWithPointsFor 4 (S : Set ℝ²)) {p q : ℝ²}
-    (hp : p ∈ L) (hq : q ∈ L) (hne : p ≠ q) : line[ℝ, p, q] = L := by
-  obtain ⟨⟨a, _, b, _, _, rfl⟩, _⟩ := hL
-  exact affineSpan_pair_eq_of_mem_of_mem_of_ne hp hq hne
-
-private lemma line_mem_four_of_subset {T S : Finset ℝ²} (hTS : T ⊆ S)
-    {L : AffineSubspace ℝ ℝ²} (hL : L ∈ linesWithPointsFor 4 (S : Set ℝ²))
-    (hsub : S.filter (fun p => p ∈ L) ⊆ T) :
-    L ∈ linesWithPointsFor 4 (T : Set ℝ²) := by
-  have hcardS : (S.filter (fun p => p ∈ L)).card = 4 := four_points hL
-  have hflt : T.filter (fun p => p ∈ L) = S.filter (fun p => p ∈ L) := by
-    ext p
-    simp only [Finset.mem_filter]
-    constructor
-    · rintro ⟨hpT, hpL⟩; exact ⟨hTS hpT, hpL⟩
-    · rintro ⟨hpS, hpL⟩; exact ⟨hsub (Finset.mem_filter.mpr ⟨hpS, hpL⟩), hpL⟩
-  obtain ⟨p, hp, q, hq, hne⟩ := Finset.one_lt_card.mp (by omega : 1 < (S.filter (fun p => p ∈ L)).card)
-  refine ⟨⟨p, hsub hp, q, hsub hq, hne,
-    line_through hL (Finset.mem_filter.mp hp).2 (Finset.mem_filter.mp hq).2 hne⟩, ?_⟩
-  have he : ((T.filter (fun r => r ∈ L) : Finset ℝ²) : Set ℝ²) = (L : Set ℝ²) ∩ T := by
-    ext r; simp [and_comm]
-  rw [← he, Set.ncard_coe_finset, hflt, hcardS]
-
 private lemma min_degree_core {S : Finset ℝ²} {A : Finset (AffineSubspace ℝ ℝ²)}
     {δ : ℝ} (hδ : 0 < δ) (hAcard : δ * (S.card : ℝ) ^ 2 ≤ A.card) :
     ∃ S' ⊆ S, ∃ A' ⊆ A,
@@ -421,7 +380,7 @@ private lemma exists_good_sample {Ω : Type*} [Fintype Ω] (hΩpos : 0 < Fintype
   have hprod_pos : 0 < A'.card * Fintype.card Ω := Nat.mul_pos hA'pos hΩpos
   nlinarith
 
-private lemma marked_anchor_sampling :
+lemma marked_anchor_sampling :
     ∀ δ : ℝ, 0 < δ → ∃ t C N : ℕ, 0 < t ∧
       ∀ S U : Finset ℝ², N ≤ S.card → U ⊆ S → NonCollinearFor 5 (S : Set ℝ²) →
       ∀ A : Finset (AffineSubspace ℝ ℝ²), δ * (S.card : ℝ)^2 ≤ A.card →
@@ -583,7 +542,7 @@ private lemma marked_anchor_sampling :
       have hnotSub : ¬ S.filter (fun p => p ∈ L) ⊆ Tgen f := by
         intro hsubT
         apply hnotF
-        exact Finset.mem_filter.mpr ⟨hLA', line_mem_four_of_subset (Finset.filter_subset _ S) hL4 hsubT⟩
+        exact Finset.mem_filter.mpr ⟨hLA', mem_after_restriction (Finset.filter_subset _ S) hL4 fun p hp hpL => hsubT (Finset.mem_filter.mpr ⟨hp, hpL⟩)⟩
       obtain ⟨p, hpL, hpNotT⟩ := Finset.not_subset.mp hnotSub
       exact Finset.mem_biUnion.mpr ⟨p, hpL, Finset.mem_filter.mpr ⟨Finset.mem_univ _, hpNotT⟩⟩
     have hbad_le : 8 * (Finset.univ.filter (fun f : Ω => L ∉ Fgen f)).card ≤ Fintype.card Ω := by
@@ -649,50 +608,12 @@ private lemma marked_anchor_sampling :
     exact (Finset.mem_filter.mp hL).2
 
 
-private lemma four_lines_finite (S : Finset ℝ²) :
-    (linesWithPointsFor 4 (S : Set ℝ²)).Finite := by
-  apply (S.finite_toSet.image2 (fun p q => line[ℝ, p, q]) S.finite_toSet).subset
-  rintro L ⟨⟨p, hp, q, hq, _, he⟩, _⟩
-  exact ⟨p, hp, q, hq, he⟩
 
-private lemma card_lines_le_sq {T : Finset ℝ²} {F : Finset (AffineSubspace ℝ ℝ²)}
-    (hF : ∀ L ∈ F, L ∈ linesWithPointsFor 4 (T : Set ℝ²)) :
-    F.card ≤ T.card ^ 2 := by
-  have hpair_ex : ∀ L ∈ F, ∃ a ∈ T, ∃ b ∈ T, a ≠ b ∧ line[ℝ, a, b] = L := by
-    intro L hLF
-    obtain ⟨⟨a, ha, b, hb, hab, he⟩, _⟩ := hF L hLF
-    exact ⟨a, ha, b, hb, hab, he⟩
-  let φ : AffineSubspace ℝ ℝ² → ℝ² × ℝ² := fun L =>
-    if h : L ∈ F then ((hpair_ex L h).choose, (hpair_ex L h).choose_spec.2.choose) else (0, 0)
-  have hmaps : ∀ L ∈ F, φ L ∈ T ×ˢ T := by
-    intro L hL
-    simp only [φ, dif_pos hL]
-    exact Finset.mem_product.mpr ⟨(hpair_ex L hL).choose_spec.1,
-      (hpair_ex L hL).choose_spec.2.choose_spec.1⟩
-  have hinj : Set.InjOn φ (F : Set (AffineSubspace ℝ ℝ²)) := by
-    intro L₁ hL₁ L₂ hL₂ heq
-    have h₁ : L₁ ∈ F := hL₁
-    have h₂ : L₂ ∈ F := hL₂
-    simp only [φ, dif_pos h₁, dif_pos h₂] at heq
-    have hline1 := (hpair_ex L₁ h₁).choose_spec.2.choose_spec.2.2
-    have hline2 := (hpair_ex L₂ h₂).choose_spec.2.choose_spec.2.2
-    have hspan : line[ℝ, (hpair_ex L₁ h₁).choose, (hpair_ex L₁ h₁).choose_spec.2.choose] =
-        line[ℝ, (hpair_ex L₂ h₂).choose, (hpair_ex L₂ h₂).choose_spec.2.choose] :=
-      congrArg (fun p : ℝ² × ℝ² => line[ℝ, p.1, p.2]) heq
-    exact hline1.symm.trans (hspan.trans hline2)
-  calc F.card ≤ (T ×ˢ T).card := Finset.card_le_card_of_injOn φ hmaps hinj
-    _ = T.card ^ 2 := by rw [Finset.card_product, sq]
+end Scratch42120H1
 
-theorem h1 :
-    ∀ δ : ℝ, 0 < δ → ∃ η : ℝ, 0 < η ∧ ∃ C N : ℕ,
-      ∀ S : Finset ℝ², N ≤ S.card → NonCollinearFor 5 (S : Set ℝ²) →
-        δ * (S.card : ℝ)^2 ≤ (linesWithPointsFor 4 (S : Set ℝ²)).ncard →
-        ∃ T B : Finset ℝ², T ⊆ S ∧ B ⊆ T ∧
-          η * (S.card : ℝ) ≤ T.card ∧ (B.card : ℝ)^2 ≤ (C : ℝ) * T.card ∧
-          η * (T.card : ℝ)^2 ≤ (linesWithPointsFor 4 (T : Set ℝ²)).ncard ∧
-          ∀ p ∈ T, p ∈ B ∨ ∃ a ∈ B, ∃ b ∈ B, ∃ c ∈ B, ∃ d ∈ B,
-            a ≠ b ∧ c ≠ d ∧ line[ℝ, a, b] ≠ line[ℝ, c, d] ∧
-            p ∈ line[ℝ, a, b] ∧ p ∈ line[ℝ, c, d] := by
+open EuclideanGeometry Scratch42120H1 OMA.R_Erdos101_erdos_101_R1 in
+open scoped Classical in
+theorem OMA.solution : OMA.R_Erdos101_erdos_101_R1_H2_R4.H1 := by
   intro δ hδ
   obtain ⟨t, C0, N, ht, hmain⟩ := marked_anchor_sampling δ hδ
   have htR : (0 : ℝ) < (t : ℝ) := by exact_mod_cast ht
@@ -711,7 +632,7 @@ theorem h1 :
     omega
   obtain ⟨T, hTS, B, hBT, _, hB2, hgen, F, _, hS2F, hFT⟩ :=
     hmain S S hSN (Finset.Subset.refl S) hcap A hAcard hA
-  have hF_le_T2 : F.card ≤ T.card ^ 2 := card_lines_le_sq hFT
+  have hF_le_T2 : F.card ≤ T.card ^ 2 := by have := pair_bound hFT; have := Nat.sub_le T.card 1; nlinarith
   have hF_le_nc : F.card ≤ (linesWithPointsFor 4 (T : Set ℝ²)).ncard := by
     rw [← Set.ncard_coe_finset]
     exact Set.ncard_le_ncard (fun L hL => hFT L hL) (four_lines_finite T)
@@ -748,7 +669,3 @@ theorem h1 :
     rw [one_div, inv_mul_le_iff₀ htR]
     exact h1R
 
-end Scratch42120H1
-
-
-theorem OMA.solution : OMA.R_Erdos101_erdos_101_R1_H2_R4.H1 := Scratch42120H1.h1

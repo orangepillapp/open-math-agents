@@ -219,7 +219,6 @@ theorem normalize (f : ℕ → ℕ) (ht : Tendsto f atTop atTop) :
   push_cast [R,term]
   ring
 
-
 theorem crossings_exist (f : ℕ → ℕ) (hm : Monotone f) (ht : Tendsto f atTop atTop) :
     ∃ a : ℕ → ℕ, ∀ m, Crossing f m (a m) := by
   classical
@@ -342,28 +341,6 @@ theorem quantitative (f : ℕ → ℕ) (hm : Monotone f) (ht : Tendsto f atTop a
   have hh := hK i
   rw [show g (i+1) = f (i+1) from max_eq_right hf] at hh
   simpa only [Nat.succ_eq_add_one,Nat.cast_add,Nat.cast_one,add_assoc,one_add_one_eq_two] using hh
-
-/-- Infinitely many slow orders, including orders below log base 2 of log(n+1), force
-irrationality. A constant factor in the exponential comparison is harmless. -/
-theorem irrational_of_frequently_slow (f : ℕ → ℕ) (hm : Monotone f) (ht : Tendsto f atTop atTop)
-    {A : ℝ} (slow : ∃ᶠ n : ℕ in atTop, (2:ℝ)^(f n) ≤ A*Real.log ((n:ℝ)+1)) :
-    Irrational (Erdos270.series f) := by
-  rintro ⟨q,hq⟩
-  obtain ⟨K,hbound⟩ := quantitative f hm ht q hq.symm
-  have hlarge := (tendsto_natCast_atTop_atTop (R := ℝ) |>.comp ht).eventually_gt_atTop (K*A^2)
-  obtain ⟨n,⟨hs,hb⟩,hl⟩ := ((slow.and_eventually hbound).and_eventually hlarge).exists
-  have he : ((2:ℝ)^(f n))^2 = (4:ℝ)^(f n) := by
-    rw [← pow_mul,Nat.mul_comm,pow_mul]; norm_num
-  have hh := pow_le_pow_left₀ (by positivity) hs 2
-  rw [he,mul_pow] at hh
-  have h₁ := mul_le_mul_of_nonneg_left hh (show 0 ≤ (f n:ℝ)+1 by positivity)
-  have h₂ := mul_le_mul_of_nonneg_left hb (sq_nonneg A)
-  have hp : 0 < (4:ℝ)^(f n) := by positivity
-  have h₃ : (f n:ℝ)+1 ≤ K*A^2 := by
-    apply le_of_mul_le_mul_right (a := (4:ℝ)^(f n)) _ hp
-    nlinarith only [h₁,h₂]
-  change K*A^2 < (f n:ℝ) at hl
-  linarith
 
 end Plateau270
 

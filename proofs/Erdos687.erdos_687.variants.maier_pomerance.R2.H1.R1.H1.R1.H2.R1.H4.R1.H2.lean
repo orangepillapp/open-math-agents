@@ -50,11 +50,6 @@ lemma bernoulliMass_nonneg (b : Bool) : 0 ≤ bernoulliMass p b := by
   · exact incrementProbability_nonneg (p := p)
 lemma jointMass_nonneg (s : Sample) : 0 ≤ jointMass p s :=
   mul_nonneg (bernoulliMass_nonneg hp s.1) (geometricMass_nonneg hp s.2)
-lemma eulerMass_nonneg (j : ℕ) : 0 ≤ eulerMass p j := by
-  cases j with
-  | zero => exact div_nonneg (by linarith) (by linarith)
-  | succ j => exact pow_nonneg (reciprocal_nonneg hp) _
-
 theorem geometricMass_hasSum : HasSum (geometricMass p) 1 := by
   have h := (hasSum_geometric_of_lt_one (reciprocal_nonneg hp)
     (reciprocal_lt_one hp)).mul_left (1 - 1 / p)
@@ -123,31 +118,6 @@ theorem upperExponent_marginal (j : ℕ) :
       simp only [Nat.add_left_inj, tsum_ite_eq]
       simpa only [add_comm] using succ_convolution hp j
 
-theorem eulerMass_hasSum : HasSum (eulerMass p) 1 := by
-  have ht : HasSum (fun j : ℕ => eulerMass p (j + 1))
-      ((1 - 1 / p)⁻¹ * (1 / p)) := by
-    simpa only [eulerMass, pow_succ] using
-      (hasSum_geometric_of_lt_one (reciprocal_nonneg hp)
-        (reciprocal_lt_one hp)).mul_right (1 / p)
-  have h := (hasSum_nat_add_iff 1).mp ht
-  convert! h using 1
-  have hp0 : p ≠ 0 := by linarith
-  have hp1 : p - 1 ≠ 0 := by linarith
-  simp only [Finset.sum_range_one, eulerMass]
-  field_simp
-  ring
-
-theorem bernoulli_marginal (b : Bool) :
-    (∑' s : Sample, if s.1 = b then jointMass p s else 0) = bernoulliMass p b := by
-  rw [(event_summable hp (fun s => s.1 = b)).tsum_prod]
-  have hi (a : Bool) :
-      (∑' j : ℕ, if a = b then jointMass p (a, j) else 0) =
-        if a = b then bernoulliMass p a else 0 := by
-    split_ifs with h
-    · simp only [jointMass, tsum_mul_left, (geometricMass_hasSum hp).tsum_eq, mul_one]
-    · simp only [tsum_zero]
-  simp only [hi, tsum_ite_eq]
-
 omit hp in
 
 lemma weighted_log_excess (s : Sample) :
@@ -183,11 +153,6 @@ omit hp in
 
 theorem lowerExponent_le_upperExponent (s : Sample) : lowerExponent s ≤ upperExponent s := by
   exact Nat.le_add_right _ _
-
-omit hp in
-
-theorem at_two : eulerMass 2 0 = 0 ∧ bernoulliMass 2 false = 0 ∧ bernoulliMass 2 true = 1 := by
-  norm_num [eulerMass, bernoulliMass, incrementProbability]
 
 end EulerPrimeLaw
 
@@ -243,27 +208,11 @@ theorem integerLogMoment_summable : Summable integerLogMoment := by
 
 noncomputable def uniformMomentBound : ℝ := 1 + ∑' n : ℕ, integerLogMoment n
 
-theorem uniformMomentBound_pos : 0 < uniformMomentBound := by
-  have h : 0 ≤ ∑' n : ℕ, integerLogMoment n := tsum_nonneg integerLogMoment_nonneg
-  unfold uniformMomentBound
-  linarith
-
 theorem finite_log_moment_le (E : Finset ℕ) :
     (∑ p ∈ E, Real.log (p : ℝ) / ((p : ℝ) - 1) ^ 2) ≤ uniformMomentBound := by
   have h := integerLogMoment_summable.sum_le_tsum E (fun n _ => integerLogMoment_nonneg n)
   change (∑ p ∈ E, integerLogMoment p) ≤ 1 + ∑' n : ℕ, integerLogMoment n
   linarith
-
-theorem finite_expected_log_excess_le (E : Finset ℕ) (hE : ∀ p ∈ E, 2 ≤ p) :
-    (∑ p ∈ E, ∑' s : Sample, jointMass (p : ℝ) s *
-      ((upperExponent s - lowerExponent s : ℕ) : ℝ) * Real.log (p : ℝ)) ≤
-        uniformMomentBound := by
-  calc
-    _ = ∑ p ∈ E, Real.log (p : ℝ) / ((p : ℝ) - 1) ^ 2 := by
-      apply Finset.sum_congr rfl
-      intro p hp
-      exact expected_log_excess (by exact_mod_cast hE p hp)
-    _ ≤ uniformMomentBound := finite_log_moment_le E
 
 end EulerPrimeLaw
 
@@ -508,11 +457,6 @@ theorem integerProduct_factorization (k : E → ℕ) (q : E) :
     rw [(hE p p.property).factorization_pow]
     simp only [Finsupp.single_apply, Subtype.val_inj]
   simp only [h, Finset.sum_ite_eq', Finset.mem_univ, ite_true]
-
-theorem integerProduct_injective : Function.Injective (integerProduct E) := by
-  intro a b hab
-  funext p
-  simpa only [integerProduct_factorization E hE] using congrArg (fun d : ℕ => d.factorization p) hab
 
 theorem integerProduct_factorization_outside (k : E → ℕ) {q : ℕ} (hq : q ∉ E) :
     (integerProduct E k).factorization q = 0 := by
@@ -1074,35 +1018,6 @@ lemma Lm_succ (n : ℕ) : Lm (n+1) = Lm n +
   split_ifs
   · rw [sum_insert (not_mem_filter n)]; push_cast; ring
   · simp
-
-lemma Qm_succ (n : ℕ) : Qm (n+1) = Qm n *
-    (if (n+1).Prime then (1 - 1 / ((n:ℝ)+1)) else 1) := by
-  unfold Qm
-  rw [filter_succ]
-  split_ifs
-  · rw [prod_insert (not_mem_filter n)]; push_cast; ring
-  · simp
-
-lemma Qm_nonneg (n : ℕ) : 0 ≤ Qm n := by
-  unfold Qm
-  apply prod_nonneg
-  intro p hp
-  have hp2 : (2:ℝ) ≤ p := by exact_mod_cast (mem_filter.mp hp).2.two_le
-  have : 1 / (p:ℝ) ≤ 1 := by rw [div_le_iff₀ (by linarith)]; linarith
-  linarith
-
-lemma Qm_anti (n : ℕ) : ∀ m, n ≤ m → Qm m ≤ Qm n := by
-  intro m hm
-  induction m, hm using Nat.le_induction with
-  | base => exact le_refl _
-  | succ m hm ih =>
-    rw [Qm_succ]
-    refine le_trans ?_ ih
-    split_ifs
-    · have h0 := Qm_nonneg m
-      have h1 : (0:ℝ) ≤ 1 / ((m:ℝ)+1) := by positivity
-      nlinarith
-    · simp
 
 lemma Qm_eq_exp (n : ℕ) : Qm n = Real.exp (- Lm n) := by
   unfold Qm Lm

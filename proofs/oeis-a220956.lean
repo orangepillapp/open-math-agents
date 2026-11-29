@@ -30,18 +30,9 @@ private theorem segmentedResidue_spec (m s : ℕ) :
 
 set_option maxRecDepth 60000 in
 set_option maxHeartbeats 2000000 in
-private theorem residue_one : segmentedResidue (16843^4) 1 = 57610133467800119 := by
+private theorem residue : segmentedResidue (16843^4) 1 = 57610133467800119 ∧
+    segmentedResidue (16843^4) 16844 = 57610133467800119 := by
   decide +kernel
-
-set_option maxRecDepth 60000 in
-set_option maxHeartbeats 2000000 in
-private theorem residue_shifted : segmentedResidue (16843^4) 16844 = 57610133467800119 := by
-  decide +kernel
-
-private theorem central_twice (k : ℕ) :
-    (k+1).centralBinom = 2 * (k+1+k).choose k := by
-  rw [Nat.centralBinom_eq_two_mul_choose, two_mul, ← add_assoc,
-      Nat.choose_succ_succ' (k+1+k) k, Nat.choose_symm_add, ← two_mul]
 
 private theorem central_from_residues (k m : ℕ) {a : ZMod m} (hu : IsUnit a)
     (hd : ((k.factorial : ℕ) : ZMod m) = a)
@@ -54,17 +45,13 @@ private theorem central_from_residues (k m : ℕ) {a : ZMod m} (hu : IsUnit a)
   have hc : ((k+1+k).choose k : ZMod m) = 1 := by
     apply hu.mul_left_cancel
     simpa only [mul_one] using he.symm
-  rw [central_twice, Nat.cast_mul, hc, mul_one, Nat.cast_ofNat]
+  rw [Nat.centralBinom_eq_two_mul_choose, two_mul, ← add_assoc,
+      Nat.choose_succ_succ' (k+1+k) k, Nat.choose_symm_add, ← two_mul, Nat.cast_mul, hc, mul_one, Nat.cast_ofNat]
 
 theorem finiteCentral : (Nat.centralBinom 16843 : ZMod (16843^4)) = 2 := by
-  let M := 16843^4
-  have hd : ((Nat.factorial 16842 : ℕ) : ZMod M) = (57610133467800119 : ℕ) := by
-    rw [← Nat.one_ascFactorial, ← segmentedResidue_spec, residue_one]
-  have hn : ((Nat.ascFactorial 16844 16842 : ℕ) : ZMod M) = (57610133467800119 : ℕ) := by
-    rw [← segmentedResidue_spec, residue_shifted]
-  have hu : IsUnit ((57610133467800119 : ℕ) : ZMod M) :=
-    (ZMod.isUnit_iff_coprime _ _).2 (by decide)
-  exact central_from_residues 16842 M hu hd hn
+  exact central_from_residues 16842 _ ((ZMod.isUnit_iff_coprime 57610133467800119 _).2 (by decide))
+    (by rw [← Nat.one_ascFactorial, ← segmentedResidue_spec, residue.1])
+    (by rw [← segmentedResidue_spec, residue.2])
 
 end A220956
 
@@ -186,31 +173,22 @@ theorem keptReflect (p n h : ℕ) (he : n = h+h+1) (hd : p ∣ n) :
   have := mem_range.mp hi
   exact keptPair p n (i+1) hd (by omega)
 
-theorem keptUnit (p m : ℕ) (hp : p.Prime) :
-    IsUnit (keptProd p 0 m : ZMod (p^4)) := by
-  rw [keptProd, Nat.cast_prod, IsUnit.prod_iff]
-  intro i _
-  by_cases h : p ∣ i+1
-  · simp [kept, h]
-  · simpa [kept, h] using (ZMod.isUnit_natCast_iff_not_dvd_pow (a := i+1) hp (by decide : 0 < 4)).mpr h
-
-
 theorem liftCentral (p h : ℕ) (hp : p.Prime) (hh : p*p = h+h+1) :
     (Nat.centralBinom (p*p) : ZMod ((p*p)^2)) = (Nat.centralBinom p : ℕ) := by
-  have hm : (p*p)^2 = p^4 := by ring
   have hu : IsUnit (keptProd p 0 (p*p) : ZMod ((p*p)^2)) := by
-    rw [hm]
-    exact keptUnit p (p*p) hp
+    rw [show (p*p)^2 = p^4 by ring, keptProd, Nat.cast_prod, IsUnit.prod_iff]
+    intro i _
+    by_cases h : p ∣ i+1
+    · simp [kept, h]
+    · simpa [kept, h] using (ZMod.isUnit_natCast_iff_not_dvd_pow (a := i+1) hp (by decide : 0 < 4)).mpr h
   apply hu.mul_right_cancel
-  have hs := congrArg (fun v : ℕ => (v : ZMod ((p*p)^2))) (chooseSplit p hp.pos)
-  simp only [Nat.cast_mul] at hs
-  rw [keptReflect p (p*p) h hh (dvd_mul_right p p)] at hs
-  exact hs
+  simpa only [Nat.cast_mul, keptReflect p (p*p) h hh (dvd_mul_right p p)] using
+    congrArg (Nat.cast : ℕ → ZMod ((p*p)^2)) (chooseSplit p hp.pos)
 
-theorem previousCentral (n : ℕ) (hn : 0 < n)
+theorem residueFromCentral (n : ℕ) (hn : 0 < n) (hb : n+2 < n^2)
     (htwo : IsUnit (2 : ZMod (n^2)))
     (hc : (Nat.centralBinom n : ZMod (n^2)) = 2) :
-    (Nat.centralBinom (n-1) : ZMod (n^2)) = -(n : ZMod (n^2)) := by
+    ((2*n).choose n - (2*n-2).choose (n-1)) % n^2 = n+2 := by
   have hprev : n-1+1 = n := by omega
   have hrec := Nat.succ_mul_centralBinom_succ (n-1)
   rw [hprev] at hrec
@@ -220,13 +198,8 @@ theorem previousCentral (n : ℕ) (hn : 0 < n)
     apply htwo.mul_left_cancel
     linear_combination e
   have hz : (n : ZMod (n^2))^2 = 0 := by simp [← Nat.cast_pow]
-  linear_combination (2*(n : ZMod (n^2))+1)*he + (4*(Nat.centralBinom (n-1) : ZMod (n^2))-2)*hz
-
-theorem residueFromCentral (n : ℕ) (hn : 0 < n) (hb : n+2 < n^2)
-    (htwo : IsUnit (2 : ZMod (n^2)))
-    (hc : (Nat.centralBinom n : ZMod (n^2)) = 2) :
-    ((2*n).choose n - (2*n-2).choose (n-1)) % n^2 = n+2 := by
-  have hp := previousCentral n hn htwo hc
+  have hp : (Nat.centralBinom (n-1) : ZMod (n^2)) = -n := by
+    linear_combination (2*(n : ZMod (n^2))+1)*he + (4*(Nat.centralBinom (n-1) : ZMod (n^2))-2)*hz
   have hl := Nat.centralBinom_strictMono.monotone (Nat.sub_le n 1)
   have eqn : 2*n-2 = 2*(n-1) := by omega
   rw [eqn]
@@ -236,23 +209,11 @@ theorem residueFromCentral (n : ℕ) (hn : 0 < n) (hb : n+2 < n^2)
     ring
   simpa only [Nat.mod_eq_of_lt hb] using (ZMod.natCast_eq_natCast_iff' _ _ _).mp he
 
-theorem atSquare (hc : (Nat.centralBinom 16843 : ZMod (16843^4)) = 2) :
-    ((2*283686649).choose 283686649 - (2*283686649-2).choose (283686649-1)) %
-      283686649^2 = 283686649+2 := by
-  apply residueFromCentral
-  · decide
-  · decide
-  · exact (ZMod.isUnit_iff_coprime 2 _).mpr (by decide)
-  · have h := liftCentral 16843 141843324 (by norm_num) (by decide)
-    exact h.trans hc
-
-theorem compositeSquare : ¬ Nat.Prime 283686649 := by
-  change ¬ Nat.Prime (16843*16843)
-  exact Nat.not_prime_mul (by decide) (by decide)
-
 end A220956
 
 theorem OMA.disproof : ¬ (type_of% @OMA.S_oeis_a220956.main) := by
   intro h
-  have hp := ((h 283686649 (by decide)).mp (A220956.atSquare A220956.finiteCentral)).1
-  exact A220956.compositeSquare hp
+  exact Nat.not_prime_mul (a := 16843) (b := 16843) (by decide) (by decide)
+    ((h 283686649 (by decide)).mp (A220956.residueFromCentral _ (by decide) (by decide)
+      ((ZMod.isUnit_iff_coprime 2 _).mpr (by decide))
+      ((A220956.liftCentral 16843 141843324 (by norm_num) (by decide)).trans A220956.finiteCentral))).1

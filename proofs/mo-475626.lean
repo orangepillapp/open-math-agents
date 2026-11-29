@@ -105,18 +105,8 @@ lemma shift_bijective_dvd_sum {n : ℕ} {b : Fin (n+1) → ℕ} (h : Function.Bi
   have hf (j : Fin (n+1)) : f (shift b j)=f j+(b j : ZMod (n+1)) := by
     simp [f,shift,ZMod.natCast_mod]
   simp only [hf,Finset.sum_add_distrib,add_eq_left] at hh
-  exact (ZMod.natCast_eq_zero_iff _ _).mp (by simpa using hh)
-
-lemma sum_contribution_eq_zero_of_not_dvd (n : ℕ) (a : Fin (n+1) → ℕ)
-    (h : ¬n+1 ∣ ∑ i, a i) : (∑ b ∈ arrangements a, contribution b) = 0 := by
-  classical
-  apply Finset.sum_eq_zero
-  intro b hb
-  obtain ⟨σ,_,rfl⟩ := Finset.mem_image.mp hb
-  have hs : ∑ i, (a ∘ σ) i = ∑ i, a i := Equiv.sum_comp σ a
-  have hn : ¬Function.Bijective (shift (a ∘ σ)) := fun hh => h (hs ▸ shift_bijective_dvd_sum hh)
-  unfold contribution
-  rw [dif_neg hn]
+  exact (ZMod.natCast_eq_zero_iff _ _).mp (by
+    simpa using hh)
 
 end OMA.S_mo_475626
 

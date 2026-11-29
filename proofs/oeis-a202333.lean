@@ -12,24 +12,16 @@ namespace OMA.S_oeis_a202333
 
 open PowerSeries
 
-
-
-
-
 def win (b0 b1 : Bool) : ℕ := 2 * b0.toNat + b1.toNat
-
 
 def windowsOK : List Bool → Bool
   | b0 :: b1 :: b2 :: rest => decide (win b0 b1 ≤ win b1 b2) && windowsOK (b1 :: b2 :: rest)
   | _ => true
 
-
 def good {r : ℕ} (x : Fin r → Fin 7 → Bool) : Bool :=
   decide (∀ i, windowsOK (List.ofFn (x i)) = true) && decide (∀ j, windowsOK (List.ofFn fun i => x i j) = true)
 
-
 def aB (n : ℕ) : ℕ := (Finset.univ.filter fun x : Fin (n + 1) → Fin 7 → Bool => good x = true).card
-
 
 theorem wOK_short : ∀ l : List Bool, l.length ≤ 2 → windowsOK l = true
   | [], _ => rfl
@@ -52,11 +44,9 @@ theorem wOK_cons (b : Bool) (l : List Bool) (hl : 2 ≤ l.length) :
 
 abbrev Row := Fin 7 → Bool
 
-
 def sub (s r : Row) : Prop := ∀ j, s j = true → r j = true
 
 instance (s r : Row) : Decidable (sub s r) := by unfold sub; infer_instance
-
 
 def Above (s : Row) {m : ℕ} (y : Fin m → Row) : Prop :=
   ∀ j, s j = true → ∀ x ∈ (List.ofFn fun i => y i j).take 2, x = true
@@ -96,7 +86,6 @@ theorem Above_cons {t : ℕ} (s r : Row) (y : Fin (t + 2) → Row) (h : Above r 
       rw [List.take_take]; rfl
     rw [this] at hx
     exact List.mem_of_mem_take hx
-
 
 def H (t : ℕ) (s : Row) : ℕ :=
   (Finset.univ.filter fun y : Fin (t + 2) → Row => good y = true ∧ Above s y).card
@@ -149,7 +138,6 @@ theorem H_zero (s : Row) :
   · intro h
     exact ⟨fun i => (h i).1, fun j hj i => (h i).2 j hj⟩
 
-
 def vr : Fin 9 → Row :=
   ![![false, false, false, false, false, false, false],
     ![false, false, false, false, false, false, true],
@@ -177,7 +165,6 @@ theorem sum_rows (f : Row → ℕ) (P : Row → Prop) [DecidablePred P] :
   ext r
   simp only [Finset.mem_filter, Finset.mem_univ, true_and, Finset.mem_image, rowE]
 
-
 def h (t : ℕ) (i : Fin 9) : ℕ := H t (vr i)
 
 theorem h_succ (t : ℕ) (i : Fin 9) :
@@ -199,30 +186,21 @@ theorem a_h (t : ℕ) : aB (t + 1) = h t 0 := by
   have hz : ∀ j, vr 0 j = false := by decide
   simp [Above, hz]
 
-
 def tb0 : Fin 9 → ℕ := ![81, 49, 49, 36, 25, 16, 9, 4, 1]
-
 
 def tb1 : Fin 9 → ℕ := ![270, 140, 140, 91, 55, 30, 14, 5, 1]
 
-
 def tb2 : Fin 9 → ℕ := ![746, 336, 336, 196, 105, 50, 20, 6, 1]
-
 
 def tb3 : Fin 9 → ℕ := ![1796, 714, 714, 378, 182, 77, 27, 7, 1]
 
-
 def tb4 : Fin 9 → ℕ := ![3896, 1386, 1386, 672, 294, 112, 35, 8, 1]
-
 
 def tb5 : Fin 9 → ℕ := ![7790, 2508, 2508, 1122, 450, 156, 44, 9, 1]
 
-
 def tb6 : Fin 9 → ℕ := ![14588, 4290, 4290, 1782, 660, 210, 54, 10, 1]
 
-
 def tb7 : Fin 9 → ℕ := ![25885, 7007, 7007, 2717, 935, 275, 65, 11, 1]
-
 
 def tb8 : Fin 9 → ℕ := ![43903, 11011, 11011, 4004, 1287, 352, 77, 12, 1]
 
@@ -316,28 +294,6 @@ theorem recurrence (n : ℕ) (hn : 8 < n) : (aB n : ℤ) = 8 * aB (n - 1) - 28 *
 
 theorem values : aB 1 = 81 ∧ aB 2 = 270 ∧ aB 3 = 746 ∧ aB 4 = 1796 ∧ aB 5 = 3896 ∧ aB 6 = 7790 ∧ aB 7 = 14588 ∧ aB 8 = 25885 :=
   ⟨by rw [a_h, hT0]; rfl, by rw [a_h, hT1]; rfl, by rw [a_h, hT2]; rfl, by rw [a_h, hT3]; rfl, by rw [a_h, hT4]; rfl, by rw [a_h, hT5]; rfl, by rw [a_h, hT6]; rfl, by rw [a_h, hT7]; rfl⟩
-
-theorem gf : PowerSeries.mk (fun n => if n = 0 then (0 : ℤ) else aB n) * (1 - X) ^ 8 =
-    X * (81 - 378 * X + 854 * X ^ 2 - 1148 * X ^ 3 + 966 * X ^ 4 - 502 * X ^ 5 + 148 * X ^ 6 - 19 * X ^ 7) := by
-  set A : ℤ⟦X⟧ := PowerSeries.mk (fun n => if n = 0 then (0 : ℤ) else aB n) with hA
-  have e1 : A * (1 - X) ^ 8 = A - C 8 * (A * X ^ 1) + C 28 * (A * X ^ 2) - C 56 * (A * X ^ 3) + C 70 * (A * X ^ 4) - C 56 * (A * X ^ 5) + C 28 * (A * X ^ 6) - C 8 * (A * X ^ 7) + (A * X ^ 8) := by
-    simp only [map_ofNat]; ring
-  have e2 : (X * (81 - 378 * X + 854 * X ^ 2 - 1148 * X ^ 3 + 966 * X ^ 4 - 502 * X ^ 5 + 148 * X ^ 6 - 19 * X ^ 7) : ℤ⟦X⟧) = X ^ 1 * C 81 - X ^ 2 * C 378 + X ^ 3 * C 854 - X ^ 4 * C 1148 + X ^ 5 * C 966 - X ^ 6 * C 502 + X ^ 7 * C 148 - X ^ 8 * C 19 := by
-    simp only [map_ofNat]; ring
-  rw [e1, e2]
-  ext n
-  have hc : ∀ k, coeff k A = if k = 0 then (0 : ℤ) else aB k := fun k => by rw [hA, coeff_mk]
-  simp only [map_add, map_sub, coeff_C_mul, coeff_mul_C, coeff_X_pow, coeff_mul_X_pow', hc]
-  have v := values
-  rcases Nat.lt_or_ge n 9 with hn | hn
-  · interval_cases n <;> simp_all
-  · obtain ⟨q, rfl⟩ : ∃ q, n = q + 9 := ⟨n - 9, by omega⟩
-    have hr := recurrence (q + 9) (by omega)
-    simp only [show q + 9 - 1 = q + 8 by omega, show q + 9 - 2 = q + 7 by omega, show q + 9 - 3 = q + 6 by omega, show q + 9 - 4 = q + 5 by omega, show q + 9 - 5 = q + 4 by omega, show q + 9 - 6 = q + 3 by omega, show q + 9 - 7 = q + 2 by omega, show q + 9 - 8 = q + 1 by omega] at hr ⊢
-    simp only [show ¬ q + 1 = 0 by omega, show ¬ q + 2 = 0 by omega, show ¬ q + 3 = 0 by omega, show ¬ q + 4 = 0 by omega, show ¬ q + 5 = 0 by omega, show ¬ q + 6 = 0 by omega, show ¬ q + 7 = 0 by omega, show ¬ q + 8 = 0 by omega, show ¬ q + 9 = 0 by omega, show 1 ≤ q + 9 by omega, show 2 ≤ q + 9 by omega, show 3 ≤ q + 9 by omega, show 4 ≤ q + 9 by omega, show 5 ≤ q + 9 by omega, show 6 ≤ q + 9 by omega, show 7 ≤ q + 9 by omega, show 8 ≤ q + 9 by omega, show ¬ q + 9 = 0 by omega, show ¬ q + 9 = 1 by omega, show ¬ q + 9 = 2 by omega, show ¬ q + 9 = 3 by omega, show ¬ q + 9 = 4 by omega, show ¬ q + 9 = 5 by omega, show ¬ q + 9 = 6 by omega, show ¬ q + 9 = 7 by omega, show ¬ q + 9 = 8 by omega, if_true, if_false]
-    rw [hr]
-    ring
-
 
 theorem wOK_idx : ∀ l : List Bool, windowsOK l = true ↔
     ∀ i (h : i + 2 < l.length), win l[i] l[i + 1] ≤ win l[i + 1] l[i + 2]

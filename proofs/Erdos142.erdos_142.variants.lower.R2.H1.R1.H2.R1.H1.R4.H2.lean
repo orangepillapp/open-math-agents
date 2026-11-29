@@ -25,9 +25,6 @@ https://github.com/lefttosolve2/open-math-agents/pull/36701
 section
 namespace OAI
 namespace Erdos3
-def HasAP (A : Set ℕ) (k : ℕ) : Prop :=
-  ∃ a d : ℕ, 0 < d ∧ ∀ i < k, a + i * d ∈ A
-def APFree (A : Set ℕ) (k : ℕ) : Prop := ¬ HasAP A k
 end Erdos3
 open scoped BigOperators
 end OAI
@@ -37,21 +34,6 @@ section
 namespace OAI
 section
 namespace Erdos3
-theorem HasAP.mono {A B : Set ℕ} {k : ℕ} (h : HasAP A k) (hAB : A ⊆ B) :
-    HasAP B k := by
-  obtain ⟨a, d, hd, h⟩ := h
-  exact ⟨a, d, hd, fun i hi ↦ hAB (h i hi)⟩
-theorem APFree.mono {A B : Set ℕ} {k : ℕ} (h : APFree B k) (hAB : A ⊆ B) :
-    APFree A k := fun hA ↦ h (hA.mono hAB)
-theorem HasAP.affine_image {A : Set ℕ} {k : ℕ} (h : HasAP A k)
-    (u v : ℕ) (hv : 0 < v) : HasAP ((fun n ↦ u + v * n) '' A) k := by
-  obtain ⟨a, d, hd, h⟩ := h
-  refine ⟨u + v * a, v * d, Nat.mul_pos hv hd, fun i hi ↦ ?_⟩
-  exact ⟨a + i * d, h i hi, by ring⟩
-theorem APFree.affine_preimage {A : Set ℕ} {k : ℕ} (h : APFree A k)
-    (u v : ℕ) (hv : 0 < v) : APFree ((fun n ↦ u + v * n) ⁻¹' A) k := by
-  intro hpre
-  exact h ((hpre.affine_image u v hv).mono (Set.image_preimage_subset _ _))
 end Erdos3
 end
 end OAI
@@ -62,198 +44,18 @@ namespace OAI
 section
 open Filter
 namespace Erdos3
-def amplificationGain (κ H₀ : ℝ) : ℕ → ℝ
-  | 0 => H₀
-  | j + 1 => κ * amplificationGain κ H₀ j ^ 2
-theorem amplificationGain_closed {κ : ℝ} (hκ : κ ≠ 0) (H₀ : ℝ) (j : ℕ) :
-    amplificationGain κ H₀ j = κ⁻¹ * (κ * H₀) ^ (2 ^ j) := by
-  induction j with
-  | zero => simp [amplificationGain, hκ]
-  | succ j ih =>
-    rw [amplificationGain, ih, show (2 : ℕ) ^ (j + 1) = 2 ^ j * 2 from pow_succ 2 j,
-      pow_mul]
-    field_simp
-theorem amplificationGain_pos {κ H₀ : ℝ} (hκ : 0 < κ) (hH : 0 < H₀) (j : ℕ) :
-    0 < amplificationGain κ H₀ j := by
-  rw [amplificationGain_closed hκ.ne']
-  positivity
-def amplificationResource (p : ℝ) (D K : ℕ) : ℕ → ℝ
-  | 0 => (2 + p) ^ D
-  | j + 1 => (2 + amplificationResource p D K j) ^ K
-theorem amplificationResource_ge_two {p : ℝ} {D K : ℕ}
-    (hp : 2 ≤ p) (hD : 1 ≤ D) (hK : 1 ≤ K) (j : ℕ) :
-    2 ≤ amplificationResource p D K j := by
-  induction j with
-  | zero =>
-    change 2 ≤ (2 + p) ^ D
-    have h := pow_le_pow_right₀ (show 1 ≤ 2 + p by linarith) hD
-    simp only [pow_one] at h
-    linarith
-  | succ j ih =>
-    change 2 ≤ (2 + amplificationResource p D K j) ^ K
-    have h := pow_le_pow_right₀ (show 1 ≤ 2 + amplificationResource p D K j by linarith) hK
-    simp only [pow_one] at h
-    linarith
-theorem amplificationResource_room {x : ℝ} (hx : 0 ≤ x) (E : ℕ) :
-    x + (2 + x) ^ E ≤ (2 + x) ^ (E + 1) := by
-  have hp : 1 ≤ (2 + x) ^ E := one_le_pow₀ (by linarith)
-  rw [pow_succ]
-  nlinarith
-theorem log_amplificationResource_le {p : ℝ} {D K : ℕ}
-    (hp : 2 ≤ p) (hD : 1 ≤ D) (hK : 2 ≤ K) (j : ℕ) :
-    Real.log (amplificationResource p D K j) ≤
-      (K : ℝ) ^ j * (D * Real.log (2 + p) + 2 * Real.log 2) := by
-  have hlog2 : 0 < Real.log 2 := Real.log_pos (by norm_num)
-  have hKreal : (2 : ℝ) ≤ K := by exact_mod_cast hK
-  have hmain : ∀ j : ℕ, Real.log (amplificationResource p D K j) + 2 * Real.log 2 ≤
-      (K : ℝ) ^ j * (D * Real.log (2 + p) + 2 * Real.log 2) := by
-    intro j
-    induction j with
-    | zero => simp [amplificationResource, Real.log_pow]
-    | succ j ih =>
-      have hx := amplificationResource_ge_two hp hD (by omega : 1 ≤ K) j
-      have hlog : Real.log (2 + amplificationResource p D K j) ≤
-          Real.log (amplificationResource p D K j) + Real.log 2 := by
-        calc
-          _ ≤ Real.log (amplificationResource p D K j * 2) :=
-            Real.log_le_log (by linarith) (by linarith)
-          _ = _ := Real.log_mul (by linarith) (by norm_num)
-      have hstep : Real.log (amplificationResource p D K (j + 1)) =
-          K * Real.log (2 + amplificationResource p D K j) := by
-        rw [amplificationResource, Real.log_pow]
-      rw [hstep, pow_succ]
-      have hlogK := mul_le_mul_of_nonneg_left hlog (show (0 : ℝ) ≤ K by positivity)
-      have hihK := mul_le_mul_of_nonneg_left ih (show (0 : ℝ) ≤ K by positivity)
-      nlinarith
-  exact (by linarith [hmain j])
 end Erdos3
 end
 section
 namespace Erdos3
-theorem pow_log_exchange {b p : ℝ} (hb : 0 < b) (hp : 0 < p) (t : ℝ) :
-    b ^ (t * Real.log p) = p ^ (t * Real.log b) := by
-  rw [Real.rpow_def_of_pos hb, Real.rpow_def_of_pos hp]
-  congr 1
-  ring
-theorem pow_floor_log_le {b p t : ℝ} (hb : 1 < b) (hp : 1 ≤ p) (ht : 0 ≤ t) :
-    b ^ ⌊t * Real.log p⌋₊ ≤ p ^ (t * Real.log b) := by
-  rw [← pow_log_exchange (by linarith : 0 < b) (by linarith : 0 < p) t,
-    ← Real.rpow_natCast]
-  apply Real.rpow_le_rpow_of_exponent_le hb.le
-  exact Nat.floor_le (mul_nonneg ht (Real.log_nonneg hp))
-theorem div_le_pow_floor_log {b p t : ℝ} (hb : 1 < b) (hp : 0 < p) :
-    p ^ (t * Real.log b) / b ≤ b ^ ⌊t * Real.log p⌋₊ := by
-  have hb0 : 0 < b := by linarith
-  apply (div_le_iff₀ hb0).mpr
-  calc
-    p ^ (t * Real.log b) = b ^ (t * Real.log p) := (pow_log_exchange hb0 hp t).symm
-    _ ≤ b ^ ((⌊t * Real.log p⌋₊ : ℝ) + 1) :=
-      Real.rpow_le_rpow_of_exponent_le hb.le (Nat.lt_floor_add_one _).le
-    _ = b ^ ⌊t * Real.log p⌋₊ * b := by
-      rw [Real.rpow_add hb0, Real.rpow_one, Real.rpow_natCast]
-noncomputable def levelCoefficient (K : ℝ) : ℝ := 1 / (4 * Real.log K)
-noncomputable def gainExponent (K : ℝ) : ℝ := levelCoefficient K * Real.log 2
-noncomputable def potentialExponent (K : ℝ) : ℝ := 1 - gainExponent K / 2
-theorem levelCoefficient_pos {K : ℝ} (hK : 1 < K) : 0 < levelCoefficient K := by
-  unfold levelCoefficient
-  exact one_div_pos.mpr (mul_pos (by norm_num) (Real.log_pos hK))
-theorem levelCoefficient_mul_log {K : ℝ} (hK : 1 < K) :
-    levelCoefficient K * Real.log K = 1 / 4 := by
-  unfold levelCoefficient
-  have hlog : Real.log K ≠ 0 := (Real.log_pos hK).ne'
-  field_simp
-theorem gainExponent_pos_le_quarter {K : ℝ} (hK : 2 ≤ K) :
-    0 < gainExponent K ∧ gainExponent K ≤ 1 / 4 := by
-  have hK1 : 1 < K := by linarith
-  have ht := levelCoefficient_pos hK1
-  constructor
-  · exact mul_pos ht (Real.log_pos (by norm_num))
-  · have hlog : Real.log 2 ≤ Real.log K := Real.log_le_log (by norm_num) hK
-    have h := mul_le_mul_of_nonneg_left hlog ht.le
-    rwa [levelCoefficient_mul_log hK1] at h
-theorem potentialExponent_bounds {K : ℝ} (hK : 2 ≤ K) :
-    1 / 4 < potentialExponent K ∧ potentialExponent K < 1 ∧
-      potentialExponent K + gainExponent K - 1 = gainExponent K / 2 := by
-  obtain ⟨hν0, hν1⟩ := gainExponent_pos_le_quarter hK
-  unfold potentialExponent
-  constructor
-  · linarith
-  constructor
-  · linarith
-  · ring
-theorem resource_base_at_selected_level {K p : ℝ} (hK : 1 < K) (hp : 1 ≤ p) :
-    K ^ ⌊levelCoefficient K * Real.log p⌋₊ ≤ p ^ (1 / 4 : ℝ) := by
-  have h := pow_floor_log_le hK hp (levelCoefficient_pos hK).le
-  rwa [levelCoefficient_mul_log hK] at h
-theorem gain_base_at_selected_level {K p : ℝ} (hK : 1 < K) (hp : 1 ≤ p) :
-    p ^ gainExponent K / 2 ≤ (2 : ℝ) ^ ⌊levelCoefficient K * Real.log p⌋₊ ∧
-      (2 : ℝ) ^ ⌊levelCoefficient K * Real.log p⌋₊ ≤ p ^ gainExponent K := by
-  constructor
-  · exact div_le_pow_floor_log (by norm_num) (by linarith)
-  · exact pow_floor_log_le (by norm_num) hp (levelCoefficient_pos hK).le
 end Erdos3
 end
 section
 namespace Erdos3
-theorem amplificationResource_add_two_le_succ {p : ℝ} {D K : ℕ}
-    (hp : 2 ≤ p) (hD : 1 ≤ D) (hK : 1 ≤ K) (j : ℕ) :
-    amplificationResource p D K j + 2 ≤ amplificationResource p D K (j + 1) := by
-  have hj := amplificationResource_ge_two hp hD hK j
-  have hpow := pow_le_pow_right₀
-    (show 1 ≤ 2 + amplificationResource p D K j by linarith) hK
-  simpa only [pow_one, amplificationResource, add_comm] using hpow
-theorem amplificationResource_strictMono {p : ℝ} {D K : ℕ}
-    (hp : 2 ≤ p) (hD : 1 ≤ D) (hK : 1 ≤ K) :
-    StrictMono (amplificationResource p D K) := by
-  apply strictMono_nat_of_lt_succ
-  intro j
-  have h := amplificationResource_add_two_le_succ hp hD hK j
-  linarith
-theorem amplificationResource_monotone {p : ℝ} {D K : ℕ}
-    (hp : 2 ≤ p) (hD : 1 ≤ D) (hK : 1 ≤ K) :
-    Monotone (amplificationResource p D K) :=
-  (amplificationResource_strictMono hp hD hK).monotone
-theorem amplificationResource_zero_le {p : ℝ} {D K : ℕ}
-    (hp : 2 ≤ p) (hD : 1 ≤ D) (hK : 1 ≤ K) (j : ℕ) :
-    amplificationResource p D K 0 ≤ amplificationResource p D K j :=
-  amplificationResource_monotone hp hD hK (Nat.zero_le j)
-theorem amplificationResource_parameter_le_zero {p : ℝ} {D K : ℕ}
-    (hp : 2 ≤ p) (hD : 1 ≤ D) : p ≤ amplificationResource p D K 0 := by
-  have hpow := pow_le_pow_right₀ (show 1 ≤ 2 + p by linarith) hD
-  simp only [pow_one] at hpow
-  change p ≤ (2 + p) ^ D
-  linarith
-theorem amplificationResource_parameter_le {p : ℝ} {D K : ℕ}
-    (hp : 2 ≤ p) (hD : 1 ≤ D) (hK : 1 ≤ K) (j : ℕ) :
-    p ≤ amplificationResource p D K j :=
-  (amplificationResource_parameter_le_zero hp hD).trans
-    (amplificationResource_zero_le hp hD hK j)
 end Erdos3
 end
 section
 namespace Erdos3
-theorem amplificationFinalCost_one_le {p : ℝ} {D K : ℕ}
-    (hp : 2 ≤ p) (hD : 1 ≤ D) (hK : 1 ≤ K) (E j : ℕ) :
-    1 ≤ (2 + amplificationResource p D K j) ^ E := by
-  apply one_le_pow₀
-  have h := amplificationResource_ge_two hp hD hK j
-  linarith
-theorem amplificationFinalCost_add_two_le {p : ℝ} {D K E : ℕ}
-    (hp : 2 ≤ p) (hD : 1 ≤ D) (hK : 1 ≤ K) (hE : 1 ≤ E) (j : ℕ) :
-    amplificationResource p D K j + 2 ≤ (2 + amplificationResource p D K j) ^ E := by
-  have h := amplificationResource_ge_two hp hD hK j
-  have hpow := pow_le_pow_right₀
-    (show 1 ≤ 2 + amplificationResource p D K j by linarith) hE
-  simpa only [pow_one, add_comm] using hpow
-theorem amplificationFinalCost_resource_le {p : ℝ} {D K E : ℕ}
-    (hp : 2 ≤ p) (hD : 1 ≤ D) (hK : 1 ≤ K) (hE : 1 ≤ E) (j : ℕ) :
-    amplificationResource p D K j ≤ (2 + amplificationResource p D K j) ^ E := by
-  have h := amplificationFinalCost_add_two_le hp hD hK hE j
-  linarith
-theorem amplificationFinalCost_pos {p : ℝ} {D K : ℕ}
-    (hp : 2 ≤ p) (hD : 1 ≤ D) (hK : 1 ≤ K) (E j : ℕ) :
-    0 < (2 + amplificationResource p D K j) ^ E :=
-  zero_lt_one.trans_le (amplificationFinalCost_one_le hp hD hK E j)
 end Erdos3
 end
 end OAI
@@ -278,38 +80,10 @@ namespace OAI
 section
 open scoped BigOperators
 namespace Erdos3
-theorem rpow_sub_rpow_ge_tangent {u v θ : ℝ} (hu : 0 < u) (hv : 0 ≤ v)
-    (hθ0 : 0 ≤ θ) (hθ1 : θ ≤ 1) :
-    θ * u ^ (θ - 1) * (u - v) ≤ u ^ θ - v ^ θ := by
-  have hratio : (v / u) ^ θ ≤ 1 + θ * (v / u - 1) := by
-    have h := rpow_one_add_le_one_add_mul_self
-      (s := v / u - 1) (by have := div_nonneg hv hu.le; linarith) hθ0 hθ1
-    simpa only [add_sub_cancel] using h
-  have hscaled := mul_le_mul_of_nonneg_left hratio (Real.rpow_nonneg hu.le θ)
-  have heq : u ^ θ * (v / u) ^ θ = v ^ θ := by
-    rw [Real.div_rpow hv hu.le]
-    field_simp
-  rw [heq] at hscaled
-  rw [Real.rpow_sub_one hu.ne']
-  calc
-    θ * (u ^ θ / u) * (u - v) =
-        u ^ θ - u ^ θ * (1 + θ * (v / u - 1)) := by field_simp; ring
-    _ ≤ _ := sub_le_sub_left hscaled _
 end Erdos3
 end
 section
 namespace Erdos3
-theorem concave_power_drop {p p' β ν c : ℝ} (hp : 0 < p) (hp' : 0 ≤ p')
-    (hβ0 : 0 ≤ β) (hβ1 : β ≤ 1) (hdrop : p' ≤ p - c * p ^ ν) :
-    β * c * p ^ (β + ν - 1) ≤ p ^ β - p' ^ β := by
-  have htangent := rpow_sub_rpow_ge_tangent hp hp' hβ0 hβ1
-  calc
-    β * c * p ^ (β + ν - 1) = β * p ^ (β - 1) * (c * p ^ ν) := by
-      rw [show β + ν - 1 = (β - 1) + ν by ring, Real.rpow_add hp]
-      ring
-    _ ≤ β * p ^ (β - 1) * (p - p') :=
-      mul_le_mul_of_nonneg_left (by linarith) (mul_nonneg hβ0 (Real.rpow_nonneg hp.le _))
-    _ ≤ _ := htangent
 end Erdos3
 end
 end OAI
@@ -319,66 +93,11 @@ section
 namespace OAI
 section
 namespace Erdos3
-theorem subquadratic_rank_exponents {K q : ℝ} (hK : 2 ≤ K)
-    (hq : 1 ≤ q) (hq2 : q < 2) :
-    let t := levelCoefficient K
-    let ν := gainExponent K
-    let μ := t * Real.log q
-    let β := 1 - (ν - μ) / 2
-    0 < t ∧ 0 < ν ∧ 0 ≤ μ ∧ μ < ν ∧ 1 / 4 < β ∧ β < 1 ∧ μ < β + ν - 1 := by
-  dsimp only
-  have ht := levelCoefficient_pos (show 1 < K by linarith)
-  obtain ⟨hν, hνq⟩ := gainExponent_pos_le_quarter hK
-  have hμ : 0 ≤ levelCoefficient K * Real.log q :=
-    mul_nonneg ht.le (Real.log_nonneg hq)
-  have hμν : levelCoefficient K * Real.log q < gainExponent K := by
-    exact mul_lt_mul_of_pos_left
-      (Real.log_lt_log (by linarith : 0 < q) hq2) ht
-  refine ⟨ht, hν, hμ, hμν, ?_, ?_, ?_⟩ <;> linarith
-theorem density_invariant_with_general_loss {p p' L L' A C₀ loss β ν c : ℝ}
-    (hp : 0 < p) (hp' : 0 ≤ p') (hβ0 : 0 ≤ β) (hβ1 : β ≤ 1) (hA : 0 ≤ A)
-    (hinvariant : A * p ^ β + C₀ ≤ L)
-    (hdrop : p' ≤ p - c * p ^ ν)
-    (hlength : L - loss ≤ L')
-    (hpayment : loss ≤ A * (β * c * p ^ (β + ν - 1))) :
-    A * p' ^ β + C₀ ≤ L' := by
-  have hpotential := mul_le_mul_of_nonneg_left
-    (concave_power_drop hp hp' hβ0 hβ1 hdrop) hA
-  linarith
 end Erdos3
 end
 section
 namespace Erdos3
 open Filter
-theorem eventually_rpow_log_le {μ δ A B : ℝ}
-    (hgap : μ < δ) (hA : 0 < A) (hB : 0 < B) :
-    ∀ᶠ p : ℝ in atTop, B * p ^ μ * Real.log (2 + p) ≤ A * p ^ δ := by
-  have heps : 0 < A / (2 * B) := div_pos hA (by positivity)
-  have hsmall := (isLittleO_log_rpow_atTop (sub_pos.mpr hgap)).bound heps
-  filter_upwards [hsmall, eventually_ge_atTop (2 : ℝ)] with p hsmall hp
-  have hp0 : 0 < p := by linarith
-  have hlog0 : 0 ≤ Real.log p := Real.log_nonneg (by linarith)
-  have hpow0 : 0 ≤ p ^ (δ - μ) := Real.rpow_nonneg hp0.le _
-  simp only [Real.norm_of_nonneg hlog0, Real.norm_of_nonneg hpow0] at hsmall
-  have hlog : Real.log (2 + p) ≤ 2 * Real.log p := by
-    rw [show 2 * Real.log p = Real.log (p * p) by rw [Real.log_mul hp0.ne' hp0.ne']; ring]
-    apply Real.log_le_log (by linarith)
-    nlinarith
-  have hco : 0 ≤ B * p ^ μ := mul_nonneg hB.le (Real.rpow_nonneg hp0.le _)
-  calc
-    B * p ^ μ * Real.log (2 + p) ≤ B * p ^ μ * (2 * Real.log p) :=
-      mul_le_mul_of_nonneg_left hlog hco
-    _ = (2 * B * p ^ μ) * Real.log p := by ring
-    _ ≤ (2 * B * p ^ μ) * (A / (2 * B) * p ^ (δ - μ)) :=
-      mul_le_mul_of_nonneg_left hsmall (by positivity)
-    _ = A * p ^ δ := by
-      have hpow : p ^ μ * p ^ (δ - μ) = p ^ δ := by
-        rw [← Real.rpow_add hp0]
-        congr 1
-        ring
-      calc
-        _ = A * (p ^ μ * p ^ (δ - μ)) := by field_simp
-        _ = _ := by rw [hpow]
 end Erdos3
 end
 end OAI
@@ -7942,49 +7661,6 @@ end
 section
 namespace Erdos3
 open Filter
-theorem eventually_two_resource_costs_fit {μ γ β A B D : ℝ}
-    (hμ : μ < β) (hγ : γ < β) (hA : 0 < A) (hB : 0 < B) (hD : 0 < D) :
-    ∀ᶠ p : ℝ in atTop,
-      B * p ^ μ * Real.log (2 + p) + D * p ^ γ * Real.log (2 + p) ≤ A * p ^ β := by
-  have hfirst := eventually_rpow_log_le hμ (by linarith : 0 < A / 2) hB
-  have hsecond := eventually_rpow_log_le hγ (by linarith : 0 < A / 2) hD
-  filter_upwards [hfirst, hsecond] with p hp hq
-  linarith
-theorem eventually_constant_add_rank_loss_paid {μ δ A B L₀ : ℝ}
-    (hμ : 0 ≤ μ) (hgap : μ < δ) (hA : 0 < A) (hB : 0 ≤ B) (hL : 0 ≤ L₀) :
-    ∀ᶠ p : ℝ in atTop, L₀ + B * p ^ μ * Real.log (2 + p) ≤ A * p ^ δ := by
-  have hlarge := eventually_rpow_log_le hgap hA (by linarith : 0 < B + L₀ + 1)
-  filter_upwards [hlarge, eventually_ge_atTop (1 : ℝ), eventually_ge_atTop (Real.exp 1)] with
-    p hlarge hp he
-  have hpow : 1 ≤ p ^ μ := Real.one_le_rpow hp hμ
-  have hlog : 1 ≤ Real.log (2 + p) :=
-    (Real.le_log_iff_exp_le (by linarith)).mpr (by linarith)
-  have hprod : 1 ≤ p ^ μ * Real.log (2 + p) := one_le_mul_of_one_le_of_one_le hpow hlog
-  have hconstant := mul_le_mul_of_nonneg_left hprod hL
-  nlinarith
-theorem subquadratic_patch_iteration_budgets {K q A c B D L₀ : ℝ}
-    (hK : 2 ≤ K) (hq : 1 ≤ q) (hq2 : q < 2) (hA : 0 < A) (hc : 0 < c)
-    (hB : 0 < B) (hD : 0 < D) (hL : 0 ≤ L₀) (a : ℕ) :
-    let μ := levelCoefficient K * Real.log q
-    let ν := gainExponent K
-    let β := 1 - (ν - μ) / 2
-    ∀ᶠ p : ℝ in atTop,
-      ((a + 1 : ℕ) * B * p ^ μ * Real.log (2 + p) +
-        D * p ^ (1 / 4 : ℝ) * Real.log (2 + p) ≤ A * p ^ β) ∧
-      (L₀ + (a : ℝ) * B * p ^ μ * Real.log (2 + p) ≤
-        A * (β * c * p ^ (β + ν - 1))) := by
-  dsimp only
-  obtain ⟨_, _, hμ, hμν, hβ, _, hgap⟩ := subquadratic_rank_exponents hK hq hq2
-  have hν4 := (gainExponent_pos_le_quarter hK).2
-  have hfit := eventually_two_resource_costs_fit
-    (by linarith : levelCoefficient K * Real.log q < 1 - (gainExponent K - levelCoefficient K * Real.log q) / 2)
-    hβ hA (by positivity : 0 < (a + 1 : ℕ) * B) hD
-  have hco : 0 < A * ((1 - (gainExponent K - levelCoefficient K * Real.log q) / 2) * c) :=
-    mul_pos hA (mul_pos (by linarith) hc)
-  have hpaid := eventually_constant_add_rank_loss_paid hμ hgap hco
-    (by positivity : 0 ≤ (a : ℝ) * B) hL
-  filter_upwards [hfit, hpaid] with p hfit hpaid
-  exact ⟨hfit, by simpa only [mul_assoc] using hpaid⟩
 end Erdos3
 end
 end OAI
@@ -8156,7 +7832,6 @@ namespace OAI
 section
 namespace Erdos3
 noncomputable def densityParameter (α : ℝ) : ℝ := max 2 (Real.log (2 / α))
-theorem densityParameter_ge_two (α : ℝ) : 2 ≤ densityParameter α := le_max_left _ _
 theorem densityParameter_drop {α α' G p δ : ℝ}
     (hα : 0 < α) (hG : 0 < G) (hgain : G * α ≤ α')
     (hp : Real.log (2 / α) ≤ p) (hδ : δ ≤ Real.log G) (hroom : 2 ≤ p - δ) :
@@ -8171,20 +7846,6 @@ theorem densityParameter_drop {α α' G p δ : ℝ}
       Real.log_mul hG.ne' hα.ne', Real.log_div (by norm_num) hα.ne']
     ring
   rw [heq] at hlog
-  linarith
-theorem selected_amplification_log_gain {κ H₀ K p : ℝ}
-    (hκ : 0 < κ) (hH : 1 < κ * H₀) (hK : 1 < K) (hp : 1 ≤ p) :
-    p ^ gainExponent K * (Real.log (κ * H₀) / 2) - Real.log 2 ≤
-      Real.log (κ * amplificationGain κ H₀ ⌊levelCoefficient K * Real.log p⌋₊ / 2) := by
-  have hbase : 0 < κ * H₀ := by linarith
-  have hid : κ * amplificationGain κ H₀ ⌊levelCoefficient K * Real.log p⌋₊ =
-      (κ * H₀) ^ (2 ^ ⌊levelCoefficient K * Real.log p⌋₊) := by
-    rw [amplificationGain_closed hκ.ne']
-    field_simp
-  rw [Real.log_div (by rw [hid]; positivity) (by norm_num), hid, Real.log_pow]
-  have hlow := mul_le_mul_of_nonneg_right (gain_base_at_selected_level hK hp).1
-    (Real.log_nonneg hH.le)
-  norm_cast at hlow ⊢
   linarith
 end Erdos3
 end
@@ -8211,18 +7872,10 @@ theorem mean_intervalIndicator {N : ℕ} {S : Finset ℕ} (hS : S ⊆ Finset.ran
       nsmul_eq_mul, mul_one, hfilter]
   rw [hsum]
   rfl
-theorem intervalDensity_pos {N : ℕ} {S : Finset ℕ} (hN : 0 < N) (hS : S.Nonempty) :
-    0 < intervalDensity N S :=
-  div_pos (by exact_mod_cast Finset.card_pos.mpr hS) (by exact_mod_cast hN)
 def progressionPreimage (S : Finset ℕ) (a q M : ℕ) : Finset ℕ :=
   (Finset.range M).filter fun n => a + q * n ∈ S
 theorem progressionPreimage_subset (S : Finset ℕ) (a q M : ℕ) :
     progressionPreimage S a q M ⊆ Finset.range M := Finset.filter_subset _ _
-theorem APFree.progressionPreimage {S : Finset ℕ} {k : ℕ} (hS : APFree (S : Set ℕ) k)
-    (a q M : ℕ) (hq : 0 < q) : APFree (progressionPreimage S a q M : Set ℕ) k := by
-  apply (hS.affine_preimage a q hq).mono
-  intro n hn
-  exact (Finset.mem_filter.mp hn).2
 theorem mean_progression_indicator (S : Finset ℕ) (a q M : ℕ) :
     (𝔼 n : Fin M, intervalIndicator S (a + q * n.val)) =
       intervalDensity M (progressionPreimage S a q M) := by
@@ -8231,96 +7884,23 @@ theorem mean_progression_indicator (S : Finset ℕ) (a q M : ℕ) :
   intro n _
   simp only [intervalIndicator, progressionPreimage, Finset.mem_filter, Finset.mem_range,
     n.isLt, true_and]
-theorem intervalDensity_pos_iff {N : ℕ} {S : Finset ℕ} (hN : 0 < N) :
-    0 < intervalDensity N S ↔ S.Nonempty := by
-  constructor
-  · intro h
-    by_contra hn
-    have he : S = ∅ := Finset.not_nonempty_iff_eq_empty.mp hn
-    simp [he, intervalDensity] at h
-  · exact intervalDensity_pos hN
 end Erdos3
 end
 section
 namespace Erdos3
 open Filter
-theorem eventually_sublinear_drop_room {ν c : ℝ} (hν : ν < 1) :
-    ∀ᶠ p : ℝ in atTop, 2 ≤ p - c * p ^ ν := by
-  have hgrowth := (tendsto_rpow_atTop (sub_pos.mpr hν)).eventually_ge_atTop (2 * c)
-  filter_upwards [hgrowth, eventually_ge_atTop (4 : ℝ)] with p hp hp4
-  have hp0 : 0 < p := by linarith
-  have hmul := mul_le_mul_of_nonneg_right hp (Real.rpow_nonneg hp0.le ν)
-  have heq : p ^ (1 - ν) * p ^ ν = p := by
-    rw [← Real.rpow_add hp0, sub_add_cancel, Real.rpow_one]
-  rw [heq] at hmul
-  linarith
-theorem exists_selected_density_drop {κ H₀ K : ℝ}
-    (hκ : 0 < κ) (hH : 1 < κ * H₀) (hK : 2 ≤ K) :
-    ∃ c : ℝ, 0 < c ∧ ∀ᶠ p : ℝ in atTop,
-      c * p ^ gainExponent K ≤
-        Real.log (κ * amplificationGain κ H₀ ⌊levelCoefficient K * Real.log p⌋₊ / 2) ∧
-      2 ≤ p - c * p ^ gainExponent K := by
-  let c := Real.log (κ * H₀) / 4
-  have hc : 0 < c := div_pos (Real.log_pos hH) (by norm_num)
-  obtain ⟨hν, hν4⟩ := gainExponent_pos_le_quarter hK
-  have hroom := eventually_sublinear_drop_room (c := c) (by linarith : gainExponent K < 1)
-  have hlarge := (tendsto_rpow_atTop hν).eventually_ge_atTop (Real.log 2 / c)
-  refine ⟨c, hc, ?_⟩
-  filter_upwards [hroom, hlarge, eventually_ge_atTop (1 : ℝ)] with p hroom hlarge hp
-  refine ⟨?_, hroom⟩
-  have hgain := selected_amplification_log_gain hκ hH (by linarith : 1 < K) hp
-  have hlog2 : Real.log 2 ≤ c * p ^ gainExponent K := by
-    have h := (div_le_iff₀ hc).mp hlarge
-    simpa only [mul_comm] using h
-  dsimp only [c] at hlog2 ⊢
-  nlinarith
 end Erdos3
 end
 section
 namespace Erdos3
-structure APFreeInterval (k : ℕ) where
-  length : ℕ
-  length_gt_one : 1 < length
-  points : Finset ℕ
-  subset : points ⊆ Finset.range length
-  nonempty : points.Nonempty
-  free : APFree (points : Set ℕ) k
 namespace APFreeInterval
 variable {k : ℕ}
-noncomputable def density (S : APFreeInterval k) : ℝ := intervalDensity S.length S.points
-noncomputable def parameter (S : APFreeInterval k) : ℝ := densityParameter S.density
-theorem density_pos (S : APFreeInterval k) : 0 < S.density :=
-  intervalDensity_pos (by have := S.length_gt_one; omega) S.nonempty
-theorem parameter_ge_two (S : APFreeInterval k) : 2 ≤ S.parameter := densityParameter_ge_two _
-def reindex (S : APFreeInterval k) (a q len : ℕ) (hq : 0 < q) (hlen : 1 < len)
-    (hpos : 0 < intervalDensity len (progressionPreimage S.points a q len)) : APFreeInterval k where
-  length := len
-  length_gt_one := hlen
-  points := progressionPreimage S.points a q len
-  subset := progressionPreimage_subset _ _ _ _
-  nonempty := (intervalDensity_pos_iff (by omega)).mp hpos
-  free := S.free.progressionPreimage a q len hq
 end APFreeInterval
 end Erdos3
 end
 section
 namespace Erdos3
-theorem densityParameter_eq_log_of_two_lt {α : ℝ}
-    (hp : 2 < densityParameter α) :
-    densityParameter α = Real.log (2 / α) := by
-  have hlog : 2 < Real.log (2 / α) :=
-    (lt_max_iff.mp hp).resolve_left (lt_irrefl 2)
-  exact max_eq_right hlog.le
-theorem exp_neg_densityParameter_eq_half {α : ℝ}
-    (hα : 0 < α) (hp : 2 < densityParameter α) :
-    Real.exp (-densityParameter α) = α / 2 := by
-  rw [densityParameter_eq_log_of_two_lt hp, Real.exp_neg,
-    Real.exp_log (div_pos (by norm_num) hα)]
-  simp only [inv_div]
 namespace APFreeInterval
-theorem exp_neg_parameter_eq_half {k : ℕ} (S : APFreeInterval k)
-    (hp : 2 < S.parameter) : Real.exp (-S.parameter) = S.density / 2 :=
-  exp_neg_densityParameter_eq_half S.density_pos hp
 end APFreeInterval
 end Erdos3
 end

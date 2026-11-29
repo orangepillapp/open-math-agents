@@ -1,23 +1,18 @@
 import OMAStatements.S_oeis_a065796
+import Mathlib
 
 open OMA.S_oeis_a065796 in
 theorem OMA.solution : type_of% @OMA.S_oeis_a065796.main := by
-  have h (l : List ℕ) : (11 : ℤ) ∣ ((Nat.ofDigits 10 l : ℕ) : ℤ) - alternatingSum l := by
+  have h (l : List ℕ) : (11 : ℤ) ∣ (Nat.ofDigits 10 l : ℕ) - alternatingSum l := by
     induction l with
     | nil => simp [alternatingSum]
-    | cons d ds ih =>
-      obtain ⟨c, hc⟩ := ih
-      refine ⟨Nat.ofDigits 10 ds - c, ?_⟩
-      rw [Nat.ofDigits_cons, alternatingSum]
-      push_cast at hc ⊢
-      linarith
+    | cons d ds ih => rw [Nat.ofDigits_cons, alternatingSum]; push_cast at *; omega
   refine Set.infinite_of_injective_forall_mem (f := fun t : ℕ => 11 * (t : ℤ) + 2)
-    (fun s t e => by simp at e; omega) fun t n _ hz => ?_
-  have := (ZMod.intCast_zmod_eq_zero_iff_dvd _ 11).2 (h (Nat.digits 10 (n ^ 2)))
-  rw [Nat.ofDigits_digits, show alternatingSum (Nat.digits 10 (n ^ 2)) = 11 * t + 2 from hz] at this
-  push_cast at this
-  revert this
-  generalize (n : ZMod 11) = x
-  generalize (t : ZMod 11) = y
-  revert x y
-  decide
+    (fun s t e => by simpa using e) fun t n _ e => ?_
+  have := h (Nat.digits 10 (n ^ 2))
+  rw [Nat.ofDigits_digits] at this
+  have : n ^ 2 % 11 ≠ 2 := by
+    rw [Nat.pow_mod]; have := Nat.mod_lt n (by norm_num : 11 > 0); interval_cases n % 11 <;> decide
+  unfold a at e
+  generalize n ^ 2 = N at *
+  omega

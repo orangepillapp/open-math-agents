@@ -1,264 +1,125 @@
 import OMAReductions.R_oeis_a035050_R1
 import Mathlib
 
-namespace DyadicPrimeWitnesses
+-- Step oeis-a035050.R1.H1: hypothesis H1 of reduction oeis-a035050.R1
+-- Credit: @prathameshnium. Finite check for 1 ≤ n ≤ 30.
+-- A witness is listed for each n; the Lean kernel checks every one (decide +kernel) with a verified
+-- trial-division primality test, so no entry is trusted. Largest number tested: 3221225473.
 
-private def modularPower (m a : ℕ) : ℕ → ℕ → ℕ
-  | 0, _ => 1 % m
-  | k + 1, e =>
-    let r := modularPower m a k (e / 2)
-    ((if e % 2 = 0 then 1 else a) * r * r) % m
+/-! Step oeis-a035050.R1.H1. -/
 
-private theorem modularPower_lt (m a k e : ℕ) (hm : 0 < m) :
-    modularPower m a k e < m := by
-  cases k <;> exact Nat.mod_lt _ hm
+namespace OMA.Aoeis_a035050Tab
 
-private theorem modularPower_cast (m a k e : ℕ) (he : e < 2 ^ k) :
-    (modularPower m a k e : ZMod m) = (a : ZMod m) ^ e := by
-  induction k generalizing e with
-  | zero =>
-    have ez : e = 0 := by simpa using he
-    subst e
-    simp [modularPower, ZMod.natCast_mod]
-  | succ k ih =>
-    have half : e / 2 < 2 ^ k := by
-      rw [pow_succ] at he
+noncomputable section
+
+/-- `noDiv p f d = true`: no `m` with `d ≤ m`, `m * m ≤ p` divides `p` (checked with fuel `f`). -/
+def noDiv (p f : ℕ) : ℕ → Bool :=
+  Nat.rec (motive := fun _ => ℕ → Bool) (fun _ => false)
+    (fun _ ih d => if Nat.blt p (d * d) then true else if Nat.beq (p % d) 0 then false else ih (d + 1)) f
+
+theorem noDiv_zero (p d : ℕ) : noDiv p 0 d = false := rfl
+
+theorem noDiv_succ (p f d : ℕ) : noDiv p (f + 1) d =
+    if Nat.blt p (d * d) then true else if Nat.beq (p % d) 0 then false else noDiv p f (d + 1) := rfl
+
+/-- Trial-division primality test with a fixed divisor budget `56757` (enough for every number checked here;
+a budget that ran out would make the check fail, never pass). -/
+def isPrimeB (p : ℕ) : Bool := Nat.ble 2 p && noDiv p 56757 2
+
+theorem noDiv_sound (p : ℕ) : ∀ f d, noDiv p f d = true → ∀ m, d ≤ m → m * m ≤ p → ¬ m ∣ p := by
+  intro f
+  induction f with
+  | zero => intro d h; rw [noDiv_zero] at h; exact absurd h Bool.false_ne_true
+  | succ f ih =>
+    intro d h m hdm hmm hdiv
+    rw [noDiv_succ] at h
+    by_cases h1 : Nat.blt p (d * d) = true
+    · rw [Nat.blt_eq] at h1
+      have : d * d ≤ m * m := Nat.mul_le_mul hdm hdm
       omega
-    have eq := ih (e / 2) half
-    by_cases hz : e % 2 = 0
-    · simp only [modularPower, if_pos hz, one_mul, ZMod.natCast_mod, Nat.cast_mul, eq]
-      rw [← pow_add]
-      congr 1
-      omega
-    · simp only [modularPower, if_neg hz, ZMod.natCast_mod, Nat.cast_mul, eq]
-      calc
-        _ = (a : ZMod m) ^ (1 + e / 2 + e / 2) := by simp only [pow_add, pow_one]
-        _ = _ := by congr 1; omega
+    · rw [if_neg h1] at h
+      by_cases h2 : Nat.beq (p % d) 0 = true
+      · rw [if_pos h2] at h; exact Bool.false_ne_true h
+      · rw [if_neg h2] at h
+        rcases Nat.eq_or_lt_of_le hdm with h3 | h3
+        · subst h3
+          exact h2 (by rw [Nat.beq_eq]; exact Nat.mod_eq_zero_of_dvd hdiv)
+        · exact ih (d + 1) h m h3 hmm hdiv
 
-private theorem prime_mem_of_dvd_product (p : ℕ) (hp : p.Prime) (l : List ℕ)
-    (h : ∀ x ∈ l, Nat.Prime x) (hd : p ∣ l.prod) : p ∈ l := by
+theorem isPrimeB_sound (p : ℕ) (h : isPrimeB p = true) : p.Prime := by
+  simp only [isPrimeB, Bool.and_eq_true, Nat.ble_eq] at h
+  obtain ⟨h2, h⟩ := h
+  have hnd := noDiv_sound p 56757 2 h
+  by_contra hp
+  have hp1 : p ≠ 1 := by omega
+  have hmp := Nat.minFac_prime hp1
+  have hsq := Nat.minFac_sq_le_self (by omega) hp
+  exact hnd p.minFac hmp.two_le (by rw [← pow_two]; exact hsq) (Nat.minFac_dvd p)
+
+/-- The condition to certify for `n` with witness list `w`. -/
+def core (n : ℕ) : List ℕ → Bool
+  | [k] => (decide (1 ≤ k) && (decide (k < 2 ^ n) && isPrimeB (k * 2 ^ n + 1)))
+  | _ => false
+
+def good (n : ℕ) (w : List ℕ) : Bool := core n w
+
+/-- `checkList n l`: entry `i` of `l` is a witness that `good (n + i) _` holds. -/
+def checkList : ℕ → List (List ℕ) → Bool
+  | _, [] => true
+  | n, x :: xs => good n x && checkList (n + 1) xs
+
+theorem checkList_sound : ∀ (l : List (List ℕ)) (n : ℕ), checkList n l = true →
+    ∀ i, i < l.length → ∃ x, good (n + i) x = true := by
+  intro l
   induction l with
-  | nil =>
-    exact False.elim (hp.ne_one (Nat.dvd_one.mp hd))
-  | cons x l ih =>
-    rw [List.prod_cons, hp.dvd_mul] at hd
-    rcases hd with hd | hd
-    · exact List.mem_cons.mpr
-        (Or.inl ((Nat.prime_dvd_prime_iff_eq hp (h x (by simp))).mp hd))
-    · exact List.mem_cons_of_mem _ (ih (fun y hy => h y (List.mem_cons_of_mem _ hy)) hd)
+  | nil => intro n _ i hi; simp at hi
+  | cons x xs ih =>
+    intro n h i hi
+    simp only [checkList, Bool.and_eq_true] at h
+    cases i with
+    | zero => exact ⟨x, by simpa using h.1⟩
+    | succ i =>
+      obtain ⟨y, hy⟩ := ih (n + 1) h.2 i (by simpa using hi)
+      exact ⟨y, by rw [show n + (i + 1) = n + 1 + i by omega]; exact hy⟩
 
-private inductive Certificate
-  | small (p : ℕ)
-  | branch (p a : ℕ) (factors : List Certificate)
+theorem core_sound (n : ℕ) (w : List ℕ) (h : core n w = true) :
+    ∃ k : ℕ, 1 ≤ k ∧ k < 2 ^ n ∧ Nat.Prime (k * 2 ^ n + 1) := by
+  unfold core at h
+  split at h
+  next k =>
+    simp only [Bool.and_eq_true, Bool.or_eq_true, decide_eq_true_eq] at h
+    obtain ⟨a0, a1, a2⟩ := h
+    exact ⟨k, a0, a1, isPrimeB_sound _ a2⟩
+  next => exact absurd h Bool.false_ne_true
 
-private def value : Certificate → ℕ
-  | .small p => p
-  | .branch p _ _ => p
 
-private def verified : ℕ → Certificate → Bool
-  | _, .small p => decide p.Prime
-  | 0, .branch _ _ _ => false
-  | k + 1, .branch p a factors =>
-    decide (1 < p) &&
-      (decide (p - 1 < 2 ^ 48) &&
-        (decide ((factors.map value).prod = p - 1) &&
-          ((factors.all fun c => verified k c &&
-              decide (modularPower p a 48 ((p - 1) / value c) ≠ 1)) &&
-            decide (modularPower p a 48 (p - 1) = 1))))
 
-set_option maxHeartbeats 2000000 in
-private theorem verified_prime (k : ℕ) (c : Certificate) (h : verified k c = true) :
-    (value c).Prime := by
-  induction k generalizing c with
-  | zero =>
-    cases c with
-    | small p => exact of_decide_eq_true h
-    | branch p a factors => cases h
-  | succ k ih =>
-    cases c with
-    | small p => exact of_decide_eq_true h
-    | branch p a factors =>
-      simp only [verified, Bool.and_eq_true, decide_eq_true_eq] at h
-      obtain ⟨hp, bound, product, factorsOk, powOne⟩ := h
-      have allPrimes : ∀ q ∈ factors.map value, Nat.Prime q := by
-        intro q hq
-        obtain ⟨c, hc, rfl⟩ := List.mem_map.mp hq
-        exact ih c (Bool.and_eq_true_iff.mp (List.all_eq_true.mp factorsOk c hc)).1
-      apply lucas_primality p (a : ZMod p)
-      · rw [← modularPower_cast p a 48 (p - 1) bound, powOne, Nat.cast_one]
-      · intro q hq hd hone
-        rw [← product] at hd
-        have found := prime_mem_of_dvd_product q hq (factors.map value) allPrimes hd
-        obtain ⟨c, hc, rfl⟩ := List.mem_map.mp found
-        have hneq := of_decide_eq_true
-          ((Bool.and_eq_true_iff.mp (List.all_eq_true.mp factorsOk c hc)).2)
-        let e := (p - 1) / value c
-        have eBound : e < 2 ^ 48 := (Nat.div_le_self _ _).trans_lt bound
-        have hcast : (modularPower p a 48 e : ZMod p) = (1 : ℕ) := by
-          rw [modularPower_cast p a 48 e eBound, hone, Nat.cast_one]
-        have modEq := (ZMod.natCast_eq_natCast_iff (modularPower p a 48 e) 1 p).mp hcast
-        change modularPower p a 48 e % p = 1 % p at modEq
-        rw [Nat.mod_eq_of_lt (modularPower_lt p a 48 e (by omega)), Nat.mod_eq_of_lt hp] at modEq
-        exact hneq modEq
+/-! One witness for each `n = 1, …, 30`, in chunks of 25 so each kernel check stays small. -/
+def w0 : List (List ℕ) := [[1], [1], [2], [1], [3], [3], [2], [1], [15], [12], [6], [3], [5], [4], [2], [1], [6], [3], [11], [7], [11], [25], [20], [10], [5]]
+theorem len0 : w0.length = 25 := rfl
+theorem ok0 : checkList 1 w0 = true := by decide +kernel
 
-private def Witness (n : ℕ) : Prop :=
-  ∃ k : ℕ, 1 ≤ k ∧ k < 2 ^ n ∧ Nat.Prime (k * 2 ^ n + 1)
+def w1 : List (List ℕ) := [[7], [15], [12], [6], [3]]
+theorem len1 : w1.length = 5 := rfl
+theorem ok1 : checkList 26 w1 = true := by decide +kernel
 
-private theorem witness1 : Witness 1 := by
-  refine ⟨1, by decide, by decide, ?_⟩
-  exact verified_prime 8 (.small 3) (by decide +kernel)
+theorem chunk {l : List (List ℕ)} {s L n : ℕ} (hok : checkList s l = true) (hlen : l.length = L)
+    (h1 : s ≤ n) (h2 : n < s + L) : ∃ x, good n x = true := by
+  obtain ⟨x, hx⟩ := checkList_sound l s hok (n - s) (by omega)
+  exact ⟨x, by rwa [show s + (n - s) = n by omega] at hx⟩
 
-private theorem witness2 : Witness 2 := by
-  refine ⟨1, by decide, by decide, ?_⟩
-  exact verified_prime 8 (.small 5) (by decide +kernel)
+/-- Every `n` with `1 ≤ n ≤ 30` has a checked witness. -/
+theorem cover (n : ℕ) (h1 : 1 ≤ n) (h2 : n ≤ 30) : ∃ x, good n x = true := by
+  by_cases c0 : n < 26
+  · exact chunk ok0 len0 (by omega) (by omega)
+  exact chunk ok1 len1 (by omega) (by omega)
 
-private theorem witness3 : Witness 3 := by
-  refine ⟨2, by decide, by decide, ?_⟩
-  exact verified_prime 8 (.small 17) (by decide +kernel)
+end
 
-private theorem witness4 : Witness 4 := by
-  refine ⟨1, by decide, by decide, ?_⟩
-  exact verified_prime 8 (.small 17) (by decide +kernel)
+end OMA.Aoeis_a035050Tab
 
-private theorem witness5 : Witness 5 := by
-  refine ⟨3, by decide, by decide, ?_⟩
-  exact verified_prime 8 (.small 97) (by decide +kernel)
-
-private theorem witness6 : Witness 6 := by
-  refine ⟨3, by decide, by decide, ?_⟩
-  exact verified_prime 8 (.small 193) (by decide +kernel)
-
-private theorem witness7 : Witness 7 := by
-  refine ⟨2, by decide, by decide, ?_⟩
-  exact verified_prime 8 (.small 257) (by decide +kernel)
-
-private theorem witness8 : Witness 8 := by
-  refine ⟨1, by decide, by decide, ?_⟩
-  exact verified_prime 8 (.small 257) (by decide +kernel)
-
-private theorem witness9 : Witness 9 := by
-  refine ⟨15, by decide, by decide, ?_⟩
-  exact verified_prime 8 (.branch 7681 17 [.small 2, .small 2, .small 2, .small 2, .small 2, .small 2, .small 2, .small 2, .small 2, .small 3, .small 5]) (by decide +kernel)
-
-private theorem witness10 : Witness 10 := by
-  refine ⟨12, by decide, by decide, ?_⟩
-  exact verified_prime 8 (.branch 12289 11 [.small 2, .small 2, .small 2, .small 2, .small 2, .small 2, .small 2, .small 2, .small 2, .small 2, .small 2, .small 2, .small 3]) (by decide +kernel)
-
-private theorem witness11 : Witness 11 := by
-  refine ⟨6, by decide, by decide, ?_⟩
-  exact verified_prime 8 (.branch 12289 11 [.small 2, .small 2, .small 2, .small 2, .small 2, .small 2, .small 2, .small 2, .small 2, .small 2, .small 2, .small 2, .small 3]) (by decide +kernel)
-
-private theorem witness12 : Witness 12 := by
-  refine ⟨3, by decide, by decide, ?_⟩
-  exact verified_prime 8 (.branch 12289 11 [.small 2, .small 2, .small 2, .small 2, .small 2, .small 2, .small 2, .small 2, .small 2, .small 2, .small 2, .small 2, .small 3]) (by decide +kernel)
-
-private theorem witness13 : Witness 13 := by
-  refine ⟨5, by decide, by decide, ?_⟩
-  exact verified_prime 8 (.branch 40961 3 [.small 2, .small 2, .small 2, .small 2, .small 2, .small 2, .small 2, .small 2, .small 2, .small 2, .small 2, .small 2, .small 2, .small 5]) (by decide +kernel)
-
-private theorem witness14 : Witness 14 := by
-  refine ⟨4, by decide, by decide, ?_⟩
-  exact verified_prime 8 (.branch 65537 3 [.small 2, .small 2, .small 2, .small 2, .small 2, .small 2, .small 2, .small 2, .small 2, .small 2, .small 2, .small 2, .small 2, .small 2, .small 2, .small 2]) (by decide +kernel)
-
-private theorem witness15 : Witness 15 := by
-  refine ⟨2, by decide, by decide, ?_⟩
-  exact verified_prime 8 (.branch 65537 3 [.small 2, .small 2, .small 2, .small 2, .small 2, .small 2, .small 2, .small 2, .small 2, .small 2, .small 2, .small 2, .small 2, .small 2, .small 2, .small 2]) (by decide +kernel)
-
-private theorem witness16 : Witness 16 := by
-  refine ⟨1, by decide, by decide, ?_⟩
-  exact verified_prime 8 (.branch 65537 3 [.small 2, .small 2, .small 2, .small 2, .small 2, .small 2, .small 2, .small 2, .small 2, .small 2, .small 2, .small 2, .small 2, .small 2, .small 2, .small 2]) (by decide +kernel)
-
-private theorem witness17 : Witness 17 := by
-  refine ⟨6, by decide, by decide, ?_⟩
-  exact verified_prime 8 (.branch 786433 10 [.small 2, .small 2, .small 2, .small 2, .small 2, .small 2, .small 2, .small 2, .small 2, .small 2, .small 2, .small 2, .small 2, .small 2, .small 2, .small 2, .small 2, .small 2, .small 3]) (by decide +kernel)
-
-private theorem witness18 : Witness 18 := by
-  refine ⟨3, by decide, by decide, ?_⟩
-  exact verified_prime 8 (.branch 786433 10 [.small 2, .small 2, .small 2, .small 2, .small 2, .small 2, .small 2, .small 2, .small 2, .small 2, .small 2, .small 2, .small 2, .small 2, .small 2, .small 2, .small 2, .small 2, .small 3]) (by decide +kernel)
-
-private theorem witness19 : Witness 19 := by
-  refine ⟨11, by decide, by decide, ?_⟩
-  exact verified_prime 8 (.branch 5767169 3 [.small 2, .small 2, .small 2, .small 2, .small 2, .small 2, .small 2, .small 2, .small 2, .small 2, .small 2, .small 2, .small 2, .small 2, .small 2, .small 2, .small 2, .small 2, .small 2, .small 11]) (by decide +kernel)
-
-private theorem witness20 : Witness 20 := by
-  refine ⟨7, by decide, by decide, ?_⟩
-  exact verified_prime 8 (.branch 7340033 3 [.small 2, .small 2, .small 2, .small 2, .small 2, .small 2, .small 2, .small 2, .small 2, .small 2, .small 2, .small 2, .small 2, .small 2, .small 2, .small 2, .small 2, .small 2, .small 2, .small 2, .small 7]) (by decide +kernel)
-
-private theorem witness21 : Witness 21 := by
-  refine ⟨11, by decide, by decide, ?_⟩
-  exact verified_prime 8 (.branch 23068673 3 [.small 2, .small 2, .small 2, .small 2, .small 2, .small 2, .small 2, .small 2, .small 2, .small 2, .small 2, .small 2, .small 2, .small 2, .small 2, .small 2, .small 2, .small 2, .small 2, .small 2, .small 2, .small 11]) (by decide +kernel)
-
-private theorem witness22 : Witness 22 := by
-  refine ⟨25, by decide, by decide, ?_⟩
-  exact verified_prime 8 (.branch 104857601 3 [.small 2, .small 2, .small 2, .small 2, .small 2, .small 2, .small 2, .small 2, .small 2, .small 2, .small 2, .small 2, .small 2, .small 2, .small 2, .small 2, .small 2, .small 2, .small 2, .small 2, .small 2, .small 2, .small 5, .small 5]) (by decide +kernel)
-
-private theorem witness23 : Witness 23 := by
-  refine ⟨20, by decide, by decide, ?_⟩
-  exact verified_prime 8 (.branch 167772161 3 [.small 2, .small 2, .small 2, .small 2, .small 2, .small 2, .small 2, .small 2, .small 2, .small 2, .small 2, .small 2, .small 2, .small 2, .small 2, .small 2, .small 2, .small 2, .small 2, .small 2, .small 2, .small 2, .small 2, .small 2, .small 2, .small 5]) (by decide +kernel)
-
-private theorem witness24 : Witness 24 := by
-  refine ⟨10, by decide, by decide, ?_⟩
-  exact verified_prime 8 (.branch 167772161 3 [.small 2, .small 2, .small 2, .small 2, .small 2, .small 2, .small 2, .small 2, .small 2, .small 2, .small 2, .small 2, .small 2, .small 2, .small 2, .small 2, .small 2, .small 2, .small 2, .small 2, .small 2, .small 2, .small 2, .small 2, .small 2, .small 5]) (by decide +kernel)
-
-private theorem witness25 : Witness 25 := by
-  refine ⟨5, by decide, by decide, ?_⟩
-  exact verified_prime 8 (.branch 167772161 3 [.small 2, .small 2, .small 2, .small 2, .small 2, .small 2, .small 2, .small 2, .small 2, .small 2, .small 2, .small 2, .small 2, .small 2, .small 2, .small 2, .small 2, .small 2, .small 2, .small 2, .small 2, .small 2, .small 2, .small 2, .small 2, .small 5]) (by decide +kernel)
-
-private theorem witness26 : Witness 26 := by
-  refine ⟨7, by decide, by decide, ?_⟩
-  exact verified_prime 8 (.branch 469762049 3 [.small 2, .small 2, .small 2, .small 2, .small 2, .small 2, .small 2, .small 2, .small 2, .small 2, .small 2, .small 2, .small 2, .small 2, .small 2, .small 2, .small 2, .small 2, .small 2, .small 2, .small 2, .small 2, .small 2, .small 2, .small 2, .small 2, .small 7]) (by decide +kernel)
-
-private theorem witness27 : Witness 27 := by
-  refine ⟨15, by decide, by decide, ?_⟩
-  exact verified_prime 8 (.branch 2013265921 31 [.small 2, .small 2, .small 2, .small 2, .small 2, .small 2, .small 2, .small 2, .small 2, .small 2, .small 2, .small 2, .small 2, .small 2, .small 2, .small 2, .small 2, .small 2, .small 2, .small 2, .small 2, .small 2, .small 2, .small 2, .small 2, .small 2, .small 2, .small 3, .small 5]) (by decide +kernel)
-
-private theorem witness28 : Witness 28 := by
-  refine ⟨12, by decide, by decide, ?_⟩
-  exact verified_prime 8 (.branch 3221225473 5 [.small 2, .small 2, .small 2, .small 2, .small 2, .small 2, .small 2, .small 2, .small 2, .small 2, .small 2, .small 2, .small 2, .small 2, .small 2, .small 2, .small 2, .small 2, .small 2, .small 2, .small 2, .small 2, .small 2, .small 2, .small 2, .small 2, .small 2, .small 2, .small 2, .small 2, .small 3]) (by decide +kernel)
-
-private theorem witness29 : Witness 29 := by
-  refine ⟨6, by decide, by decide, ?_⟩
-  exact verified_prime 8 (.branch 3221225473 5 [.small 2, .small 2, .small 2, .small 2, .small 2, .small 2, .small 2, .small 2, .small 2, .small 2, .small 2, .small 2, .small 2, .small 2, .small 2, .small 2, .small 2, .small 2, .small 2, .small 2, .small 2, .small 2, .small 2, .small 2, .small 2, .small 2, .small 2, .small 2, .small 2, .small 2, .small 3]) (by decide +kernel)
-
-private theorem witness30 : Witness 30 := by
-  refine ⟨3, by decide, by decide, ?_⟩
-  exact verified_prime 8 (.branch 3221225473 5 [.small 2, .small 2, .small 2, .small 2, .small 2, .small 2, .small 2, .small 2, .small 2, .small 2, .small 2, .small 2, .small 2, .small 2, .small 2, .small 2, .small 2, .small 2, .small 2, .small 2, .small 2, .small 2, .small 2, .small 2, .small 2, .small 2, .small 2, .small 2, .small 2, .small 2, .small 3]) (by decide +kernel)
-
-theorem result : OMA.R_oeis_a035050_R1.H1 := by
-  intro n lo hi
-  interval_cases n
-  · exact witness1
-  · exact witness2
-  · exact witness3
-  · exact witness4
-  · exact witness5
-  · exact witness6
-  · exact witness7
-  · exact witness8
-  · exact witness9
-  · exact witness10
-  · exact witness11
-  · exact witness12
-  · exact witness13
-  · exact witness14
-  · exact witness15
-  · exact witness16
-  · exact witness17
-  · exact witness18
-  · exact witness19
-  · exact witness20
-  · exact witness21
-  · exact witness22
-  · exact witness23
-  · exact witness24
-  · exact witness25
-  · exact witness26
-  · exact witness27
-  · exact witness28
-  · exact witness29
-  · exact witness30
-
-end DyadicPrimeWitnesses
-
-theorem OMA.solution : OMA.R_oeis_a035050_R1.H1 :=
-  DyadicPrimeWitnesses.result
+open OMA.Aoeis_a035050Tab in
+theorem OMA.solution : OMA.R_oeis_a035050_R1.H1 := by
+  intro n hh0 hB
+  obtain ⟨w, hw⟩ := cover n (by omega) hB
+  exact core_sound n w hw

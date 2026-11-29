@@ -63,12 +63,8 @@ lemma deadline {a : ℕ → ℕ} (ha : IsSeq a) (y : ℕ) (hy : 1 ≤ y) :
       exact (chosen ha hn).2.1 m hm (by omega) heq
     exact ⟨2 * y + 1, by omega, le_rfl, by omega⟩
 
-lemma prime_dvd {p k : ℕ} (hp : p.Prime) (hg : 1 < Nat.gcd p k) : p ∣ k := by
-  have h := hp.eq_one_or_self_of_dvd (Nat.gcd p k) (Nat.gcd_dvd_left p k)
-  rcases h with h | h
-  · omega
-  · rw [← h]
-    exact Nat.gcd_dvd_right p k
+lemma prime_dvd {p k : ℕ} (hp : p.Prime) (hg : 1 < Nat.gcd p k) : p ∣ k :=
+  hp.dvd_iff_not_coprime.mpr (by unfold Nat.Coprime; omega)
 
 lemma prime_unused {a : ℕ → ℕ} (ha : IsSeq a) {p : ℕ} (hp : p.Prime)
     {n : ℕ} (hn : 1 ≤ n) (hb : n < 2 * p + 1) : a n ≠ p := by
@@ -107,52 +103,40 @@ lemma prime_position {a : ℕ → ℕ} (ha : IsSeq a) {p : ℕ} (hp : p.Prime) :
   simpa [this] using he
 
 lemma term_eq {a : ℕ → ℕ} (ha : IsSeq a) {n y : ℕ} (hn : 2 < n)
-    (he : Eligible a n y) (hl : ∀ z, Eligible a n z → y ≤ z) : a n = y := by
-  exact Nat.le_antisymm (least ha hn he) (hl _ (chosen ha hn))
+    (he : Eligible a n y) (hl : ∀ z, Eligible a n z → y ≤ z) : a n = y :=
+  Nat.le_antisymm (least ha hn he) (hl _ (chosen ha hn))
 
 lemma initial_terms {a : ℕ → ℕ} (ha : IsSeq a) :
     a 3 = 6 ∧ a 4 = 9 ∧ a 5 = 2 ∧ a 6 = 10 ∧ a 7 = 3 ∧ a 8 = 14 := by
   have h1 := ha.1
   have h2 := ha.2.1
   have h3 : a 3 = 6 := by
-    apply term_eq ha (by omega)
-    · refine ⟨by decide, ?_, by decide, by decide⟩
-      intro m hm hb
-      interval_cases m <;> simp_all
-    · intro z hz
-      by_contra h
-      have hz5 : z ≤ 5 := by omega
-      interval_cases z <;> norm_num [Eligible, h1, h2] at hz
+    refine term_eq ha (by omega) ⟨by decide, fun m hm hb => by interval_cases m <;> simp_all,
+      by decide, by decide⟩ fun z hz => ?_
+    by_contra h
+    have hz5 : z ≤ 5 := by omega
+    interval_cases z <;> norm_num [Eligible, h1, h2] at hz
   have h4 : a 4 = 9 := by
-    apply term_eq ha (by omega)
-    · refine ⟨by decide, ?_, by decide, by decide⟩
-      intro m hm hb
-      interval_cases m <;> simp_all
-    · intro z hz
-      by_contra h
-      have hz8 : z ≤ 8 := by omega
-      interval_cases z <;> norm_num [Eligible, h1, h2, h3] at hz
-      exact hz 3 (by omega) (by omega) h3
+    refine term_eq ha (by omega) ⟨by decide, fun m hm hb => by interval_cases m <;> simp_all,
+      by decide, by decide⟩ fun z hz => ?_
+    by_contra h
+    have hz8 : z ≤ 8 := by omega
+    interval_cases z <;> norm_num [Eligible, h1, h2, h3] at hz
+    exact hz 3 (by omega) (by omega) h3
   have h5 : a 5 = 2 := prime_position ha (by decide : Nat.Prime 2)
   have h6 : a 6 = 10 := by
-    apply term_eq ha (by omega)
-    · refine ⟨by decide, ?_, by decide, by decide⟩
-      intro m hm hb
-      interval_cases m <;> simp_all
-    · intro z hz
-      by_contra h
-      have hz9 : z ≤ 9 := by omega
-      interval_cases z <;> norm_num [Eligible, h1, h2, h3, h4, h5] at hz
+    refine term_eq ha (by omega) ⟨by decide, fun m hm hb => by interval_cases m <;> simp_all,
+      by decide, by decide⟩ fun z hz => ?_
+    by_contra h
+    have hz9 : z ≤ 9 := by omega
+    interval_cases z <;> norm_num [Eligible, h1, h2, h3, h4, h5] at hz
   have h7 : a 7 = 3 := prime_position ha (by decide : Nat.Prime 3)
   have h8 : a 8 = 14 := by
-    apply term_eq ha (by omega)
-    · refine ⟨by decide, ?_, by decide, by decide⟩
-      intro m hm hb
-      interval_cases m <;> simp_all
-    · intro z hz
-      by_contra h
-      have hz13 : z ≤ 13 := by omega
-      interval_cases z <;> norm_num [Eligible, h1, h2, h3, h4, h5, h6, h7] at hz
+    refine term_eq ha (by omega) ⟨by decide, fun m hm hb => by interval_cases m <;> simp_all,
+      by decide, by decide⟩ fun z hz => ?_
+    by_contra h
+    have hz13 : z ≤ 13 := by omega
+    interval_cases z <;> norm_num [Eligible, h1, h2, h3, h4, h5, h6, h7] at hz
   exact ⟨h3, h4, h5, h6, h7, h8⟩
 
 lemma eligible_exists (a : ℕ → ℕ) (n : ℕ) (hn : 2 < n) : ∃ y, Eligible a n y := by
@@ -204,10 +188,7 @@ lemma exists_sequence : ∃ a : ℕ → ℕ, IsSeq a := by
     have he (y : ℕ) :
         Eligible (fun m => if hm : m < n then a m else 0) n y ↔ Eligible a n y := by
       simp only [Eligible]
-      constructor
-      · rintro ⟨hp, hu, hg, hd⟩
-        exact ⟨hp, fun m hm hmn => by simpa [hmn] using hu m hm hmn, hg, hd⟩
-      · rintro ⟨hp, hu, hg, hd⟩
+      constructor <;> rintro ⟨hp, hu, hg, hd⟩ <;>
         exact ⟨hp, fun m hm hmn => by simpa [hmn] using hu m hm hmn, hg, hd⟩
     exact ⟨(he _).1 hc.1, fun y hy => hc.2 ((he y).2 hy)⟩
 
@@ -267,10 +248,7 @@ lemma even_count_bound {a : ℕ → ℕ} (ha : IsSeq a) {p n : ℕ}
         rw [distance] at hd
         omega
       exact Finset.mem_union_right _ (by simpa using hx)
-  have hinj : Function.Injective (fun k : ℕ => 2 * k) := by
-    intro x y h
-    change 2 * x = 2 * y at h
-    omega
+  have hinj : Function.Injective (fun k : ℕ => 2 * k) := mul_right_injective₀ two_ne_zero
   have hcard : S.card = p - 1 := by
     dsimp [S]
     rw [Finset.card_image_of_injective _ hinj, Nat.card_Icc]
@@ -297,15 +275,7 @@ lemma double_prime_unused {a : ℕ → ℕ} (ha : IsSeq a) {p : ℕ} (hp : p.Pri
   have hnodd := two_dvd_pred ha hp hn3 (by omega) he
   have hpodd : p % 2 = 1 := hp.eq_two_or_odd.resolve_left (by omega)
   by_cases hnp2 : n ≤ p - 2
-  · have hb := even_count_bound ha hn3 hnodd he {1} (by
-        intro m hm
-        simp only [Finset.mem_singleton] at hm
-        subst m
-        exact Finset.mem_Icc.mpr ⟨by omega, by omega⟩) (by
-        intro m hm
-        simp only [Finset.mem_singleton] at hm
-        subst m
-        simp [h1])
+  · have hb := even_count_bound ha hn3 hnodd he {1} (by simp; omega) (by simp [h1])
     norm_num at hb
     omega
   have hnp : n = p := by
@@ -340,20 +310,13 @@ lemma double_prime_position {a : ℕ → ℕ} (ha : IsSeq a) {p : ℕ}
     obtain ⟨k, hk⟩ := hd
     have hypos := hy.1
     have hdist := (distance _ _).1 hy.2.2.2
-    have hk2 : 2 ≤ k := by
-      by_contra h
-      have hk1 : k = 0 ∨ k = 1 := by omega
-      rcases hk1 with hk0 | hk1
-      · rw [hk0, mul_zero] at hk
-        omega
-      · rw [hk1, mul_one] at hk
-        omega
-    nlinarith
+    rcases k with _ | _ | k
+    · omega
+    · omega
+    · nlinarith
 
 end OMA.A380876Proof
 
-theorem OMA.solution : type_of% @OMA.S_oeis_a380876.main := by
-  refine ⟨OMA.A380876Proof.exists_sequence, ?_⟩
-  intro a ha p hp
-  exact ⟨OMA.A380876Proof.prime_position ha hp,
-    OMA.A380876Proof.double_prime_position ha hp⟩
+open OMA.A380876Proof in
+theorem OMA.solution : type_of% @OMA.S_oeis_a380876.main :=
+  ⟨exists_sequence, fun _ ha _ hp => ⟨prime_position ha hp, double_prime_position ha hp⟩⟩

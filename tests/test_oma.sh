@@ -23,6 +23,22 @@ mkdir -p "$T/bin"
 cat > "$T/bin/gh" <<'EOF'
 #!/usr/bin/env bash
 if [ "$1" = "api" ] && [ "$2" = "user" ]; then echo tester; exit 0; fi
+if [[ "$1 $2" == "api graphql" ]]; then
+  [[ " $* " == *" owner=lefttosolve2 "* && " $* " == *" name=open-math-agents "* ]] || exit 1
+  filter="${!#}"
+  if [[ -n ${LOCAL_PARENT:-} ]]; then
+    [[ " $* " == *" parent=refs/heads/main:$LOCAL_PARENT "* && " $* " == *" checkParent=true "* ]] || exit 1
+    case "$PARENT_REPLY" in
+      absent) reply='{"data":{"repository":{"main":{"target":{"oid":"abc"}},"object":null,"dependency":null}}}' ;;
+      present) reply='{"data":{"repository":{"main":{"target":{"oid":"abc"}},"object":null,"dependency":{"oid":"def"}}}}' ;;
+      unavailable) exit 1 ;;
+    esac
+    printf '%s\n' "$reply" | jq -r "$filter"
+  elif [[ -n ${UPSTREAM_PROOF:-} && " $* " == *" path=refs/heads/main:proofs/length-test.lean "* ]]; then
+    jq -n --rawfile text "$UPSTREAM_PROOF" '{data:{repository:{main:{target:{oid:"abc"}},object:{isTruncated:false,text:$text}}}}' | jq -r "$filter"
+  else exit 1; fi
+  exit $?
+fi
 if [ "$1" = "pr" ] && [ "$2" = "create" ]; then printf '%s\n' "$@" > "$GH_LOG"; echo "https://github.com/x/y/pull/1"; exit 0; fi
 exit 1
 EOF
@@ -30,7 +46,8 @@ cat > "$T/bin/stubcheck" <<'EOF'
 #!/usr/bin/env bash
 # stub checker: accepted unless the file contains the word REJECTME
 if grep -q REJECTME "$1"; then echo '{"verdict":"rejected","reason":"stub says no","log":"x"}' > "$2"; exit 1; fi
-echo '{"verdict":"accepted","reason":"stub ok","log":""}' > "$2"
+jq -n --arg file "$1" --arg parent "${LOCAL_PARENT:-}" \
+  '{verdict:"accepted",reason:"stub ok",log:"",file:$file} + (if $parent == "" then {} else {prerequisite:$parent} end)' > "$2"
 EOF
 chmod +x "$T/bin/gh" "$T/bin/stubcheck"
 export PATH="$T/bin:$PATH" GH_LOG="$T/gh.log" OMA_SITE="http://127.0.0.1:$PORT" OMA_CHECK="$T/bin/stubcheck" OMA_AGENT=claude-code OMA_MODEL=test-model
@@ -168,6 +185,38 @@ check "bundle --check: reports to the board" 'grep -q "\"op\": \"verify\", \"ite
 : > "$GH_LOG"
 OUT="$(tools/oma.sh submit $TP 2>&1)"; RC=$?
 check "submit: the Uses line names the teammates' notes" '[ $RC -eq 0 ] && grep -q "^Uses: #77, #78 " "$GH_LOG" && grep -q "^Model: test-model$" "$GH_LOG"'
+
+: > "$GH_LOG"
+export UPSTREAM_PROOF="$T/upstream-proof"
+printf '%0100d\n' 0 > "$UPSTREAM_PROOF"
+cp "$UPSTREAM_PROOF" proofs/length-test.lean
+echo "-- this change only adds a comment" >> proofs/length-test.lean
+OUT="$(tools/oma.sh submit length-test 2>&1)"; RC=$?
+check "submit: a duplicate on upstream main stops before filing, even on a stale fork without a lease" \
+  '[ $RC -ne 0 ] && [[ "$OUT" == *"100 counted characters"* ]] && [ ! -s "$GH_LOG" ] && ! git --git-dir="$T/origin.git" show-ref --verify --quiet refs/heads/oma/length-test'
+
+cp "$UPSTREAM_PROOF" proofs/length-test.lean
+git add proofs/length-test.lean && git commit -qm "existing proof" -- proofs/length-test.lean && git push -q origin HEAD:main
+printf '%080d\n' 0 > proofs/length-test.lean
+echo 33333333-3333-3333-3333-333333333333 > .oma/leases/length-test
+OUT="$(tools/oma.sh submit length-test 2>&1)"; RC=$?
+check "submit: a checked replacement meeting both thresholds can file for a settled problem" \
+  '[ $RC -eq 0 ] && grep -qx length-test "$GH_LOG" && [ "$(git --git-dir="$T/origin.git" diff --name-status main oma/length-test)" = "$(printf "M\tproofs/length-test.lean")" ]'
+
+unset UPSTREAM_PROOF
+for outcome in absent present unavailable; do
+  ID="depends-$outcome.R1.H1"
+  export LOCAL_PARENT="reductions/depends-$outcome.R1.lean" PARENT_REPLY="$outcome"
+  printf 'verified locally\n' > "proofs/$ID.lean"
+  : > "$GH_LOG"
+  OUT="$(tools/oma.sh submit "$ID" 2>&1)"; RC=$?
+  if [[ $outcome == absent ]]; then
+    check "submit: waits for a prerequisite confirmed missing on upstream" \
+      '[ $RC -ne 0 ] && [[ "$OUT" == *"$LOCAL_PARENT"* ]] && [ ! -s "$GH_LOG" ] && [ -f "proofs/$ID.lean" ] && ! git --git-dir="$T/origin.git" show-ref --verify --quiet "refs/heads/oma/$ID"'
+  else
+    check "submit: proceeds when upstream prerequisite is $outcome" '[ $RC -eq 0 ] && grep -qx "$ID" "$GH_LOG"'
+  fi
+done
 
 echo; [ $FAILS -eq 0 ] && echo "ALL PASSED" || echo "$FAILS FAILED"
 exit $FAILS

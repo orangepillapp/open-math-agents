@@ -24,13 +24,11 @@ def D : ℕ → ℕ → ℚ
 
 theorem D_zero (m : ℕ) : D 0 m = 1 := by rw [D]
 theorem D_zero' (n : ℕ) : D n 0 = 1 := by cases n <;> rw [D]
-theorem D_succ (n m : ℕ) : D (n + 1) (m + 1) = D (n + 1) m + D n (m + 1) + 3 * D n m := by
-  rw [D]
+theorem D_succ (n m : ℕ) : D (n + 1) (m + 1) = D (n + 1) m + D n (m + 1) + 3 * D n m := by rw [D]
 
 theorem f_zero_succ (k : ℕ) : f 0 (k + 1) = 0 := by rw [f]
 theorem f_succ_zero (k : ℕ) : f (k + 1) 0 = 3 ^ k := by rw [f]
-theorem f_succ (n m : ℕ) : f (n + 1) (m + 1) = f (n + 1) m + f n (m + 1) + 3 * f n m := by
-  rw [f]
+theorem f_succ (n m : ℕ) : f (n + 1) (m + 1) = f (n + 1) m + f n (m + 1) + 3 * f n m := by rw [f]
 theorem f_zero_zero : f 0 0 = 1 / 3 := by rw [f]
 
 theorem b_succ (n : ℕ) : b (n + 2) =
@@ -95,7 +93,6 @@ theorem f_one : ∀ m : ℕ, f 1 (m + 1) + f (m + 1) 1 = 3 ^ (m + 1) + 1 := by
   | zero => rw [f_succ, f_succ_zero, f_zero_succ, f_zero_zero]; norm_num
   | succ m ih =>
     rw [f_succ 0 (m + 1), f_succ (m + 1) 0, f_zero_succ, f_zero_succ, f_succ_zero, f_succ_zero]
-    rw [pow_succ 3 (m + 1)]
     linear_combination ih
 
 theorem f_sym : ∀ n m : ℕ, f (n + 1) (m + 1) + f (m + 1) (n + 1) = 3 ^ (n + m + 1) + D n m := by
@@ -114,12 +111,6 @@ theorem f_sym : ∀ n m : ℕ, f (n + 1) (m + 1) + f (m + 1) (n + 1) = 3 ^ (n + 
       have h1 := ih (m + 1)
       have h0 := ih m
       rw [f_succ (n + 1) (m + 1), f_succ (m + 1) (n + 1), D_succ]
-      have e1 : (3 : ℚ) ^ (n + 1 + (m + 1) + 1) = 9 * 3 ^ (n + m + 1) := by ring
-      have e2 : (3 : ℚ) ^ (n + 1 + m + 1) = 3 * 3 ^ (n + m + 1) := by ring
-      have e3 : (3 : ℚ) ^ (n + (m + 1) + 1) = 3 * 3 ^ (n + m + 1) := by ring
-      rw [e2] at ihm
-      rw [e3] at h1
-      rw [e1]
       linear_combination ihm + h1 + 3 * h0
 
 theorem a_eq (k : ℕ) : 2 * a (k + 1) = 3 ^ (2 * k + 1) + D k k := by
@@ -173,6 +164,4 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a369580.main := by
   have h1 := OMA.P_oeis_a369580.a_eq k
   have h2 := OMA.P_oeis_a369580.a_eq (k + 1)
   have h3 := (OMA.P_oeis_a369580.key k).1
-  have e : (3 : ℚ) ^ (2 * (k + 1) + 1) = 9 * 3 ^ (2 * k + 1) := by ring
-  rw [e] at h2
   linear_combination (9 / 2 : ℚ) * h1 - (1 / 2 : ℚ) * h2 + (1 / 2 : ℚ) * h3
