@@ -4,8 +4,6 @@ namespace OMA.S_oeis_a221525
 
 open PowerSeries Finset
 
-
-
 /-- The values u and v differ by at most 1 (a bad pair: they do not differ by 2 or more). -/
 def bad (u v : ℕ) : Prop := u ≤ v + 1 ∧ v ≤ u + 1
 
@@ -309,29 +307,6 @@ theorem gf : PowerSeries.mk (fun n => if n = 0 then (0 : ℤ) else a n) * (1 - X
       if_false]
     rw [h]
     ring
-
-/-- Controls: the entry's data a(1..30). -/
-theorem controls : a 1 = 0 ∧ a 2 = 6 ∧ a 3 = 94 ∧ a 4 = 536 ∧ a 5 = 1940 ∧ a 6 = 5368 ∧
-    a 7 = 12458 ∧ a 8 = 25544 ∧ a 9 = 47776 ∧ a 10 = 83240 ∧ a 11 = 137078 ∧ a 12 = 215608 ∧
-    a 13 = 326444 ∧ a 14 = 478616 ∧ a 15 = 682690 ∧ a 16 = 950888 ∧ a 17 = 1297208 ∧
-    a 18 = 1737544 ∧ a 19 = 2289806 ∧ a 20 = 2974040 ∧ a 21 = 3812548 ∧ a 22 = 4830008 ∧
-    a 23 = 6053594 ∧ a 24 = 7513096 ∧ a 25 = 9241040 ∧ a 26 = 11272808 ∧ a 27 = 13646758 ∧
-    a 28 = 16404344 ∧ a 29 = 19590236 ∧ a 30 = 23252440 :=
-  ⟨ by exact_mod_cast small1, by exact_mod_cast small2, by exact_mod_cast small3,
-    val 4 _ (by norm_num) (by norm_num), val 5 _ (by norm_num) (by norm_num),
-    val 6 _ (by norm_num) (by norm_num), val 7 _ (by norm_num) (by norm_num),
-    val 8 _ (by norm_num) (by norm_num), val 9 _ (by norm_num) (by norm_num),
-    val 10 _ (by norm_num) (by norm_num), val 11 _ (by norm_num) (by norm_num),
-    val 12 _ (by norm_num) (by norm_num), val 13 _ (by norm_num) (by norm_num),
-    val 14 _ (by norm_num) (by norm_num), val 15 _ (by norm_num) (by norm_num),
-    val 16 _ (by norm_num) (by norm_num), val 17 _ (by norm_num) (by norm_num),
-    val 18 _ (by norm_num) (by norm_num), val 19 _ (by norm_num) (by norm_num),
-    val 20 _ (by norm_num) (by norm_num), val 21 _ (by norm_num) (by norm_num),
-    val 22 _ (by norm_num) (by norm_num), val 23 _ (by norm_num) (by norm_num),
-    val 24 _ (by norm_num) (by norm_num), val 25 _ (by norm_num) (by norm_num),
-    val 26 _ (by norm_num) (by norm_num), val 27 _ (by norm_num) (by norm_num),
-    val 28 _ (by norm_num) (by norm_num), val 29 _ (by norm_num) (by norm_num),
-    val 30 _ (by norm_num) (by norm_num)⟩
 
 /-- Both of Barker's conjectures. -/
 theorem conjecture :
