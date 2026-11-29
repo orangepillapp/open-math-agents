@@ -31,7 +31,7 @@ lemma K (n : ℕ) (hn : 1 < n) :
     2 * (a n : ℤ) = n ^ 2 + 4 * n - (-1) ^ n * (n - 3) - 3 := by
   induction n, hn using Nat.le_induction with
   | base => simp [a, sum_range_succ, show black 0 = 1 by decide, show black 1 = 2 by decide,
-    show black 2 = 2 by decide] <;> norm_num
+    show black 2 = 2 by decide]
   | succ n hn ih =>
     have e : a (n + 1) = a n + black (n + 1) := sum_range_succ _ _
     rw [e]
@@ -52,8 +52,7 @@ lemma R (n : ℕ) (hn : 6 < n) :
   obtain ⟨m, rfl⟩ : ∃ m, n = m + 7 := ⟨n - 7, by omega⟩
   have := K (m + 7) (by omega); have := K (m + 6) (by omega); have := K (m + 5) (by omega)
   have := K (m + 4) (by omega); have := K (m + 3) (by omega); have := K (m + 2) (by omega)
-  simp only [pow_add, show m + 7 - 1 = m + 6 by omega, show m + 7 - 2 = m + 5 by omega,
-    show m + 7 - 3 = m + 4 by omega, show m + 7 - 4 = m + 3 by omega, show m + 7 - 5 = m + 2 by omega] at *
+  simp only [pow_add, Nat.reduceSubDiff] at *
   push_cast at *
   linarith
 
@@ -70,6 +69,6 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a267047.main := by
   ext n
   simp only [map_add, map_sub, map_zsmul, coeff_mul_X_pow', F, coeff_mk, coeff_X_pow, smul_eq_mul]
   rcases Nat.lt_or_ge n 7 with h | h
-  · interval_cases n <;> simp [v.1, v.2.1, v.2.2.1, v.2.2.2.1, v.2.2.2.2.1, v.2.2.2.2.2.1, v.2.2.2.2.2.2]
+  · interval_cases n <;> simp [v]
   · have := R n (by omega)
-    split_ifs <;> first | omega | linarith
+    split_ifs <;> omega
