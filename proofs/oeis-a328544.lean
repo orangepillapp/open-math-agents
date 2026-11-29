@@ -97,23 +97,11 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a328544.main := by
   constructor
   · intro hg
     by_cases hk : k < 1000
-    · rcases small_case k hk hg with h | h | h | h | h | h
-      · exact Or.inl h
-      · exact Or.inr (Or.inr (Or.inr ⟨1, le_refl _, by rw [h]; decide⟩))
-      · exact Or.inr (Or.inl h)
-      · exact Or.inr (Or.inr (Or.inl h))
-      · exact Or.inr (Or.inr (Or.inr ⟨2, by norm_num, by rw [h]; decide⟩))
-      · exact Or.inr (Or.inr (Or.inr ⟨3, by norm_num, by rw [h]; decide⟩))
+    · rcases small_case k hk hg with rfl | rfl | rfl | rfl | rfl | rfl <;> simp
+      exacts [⟨1, by norm_num, by decide⟩, ⟨2, by norm_num, by decide⟩, ⟨3, by norm_num, by decide⟩]
     · have h1 := big_case hg (by omega)
-      refine Or.inr (Or.inr (Or.inr ⟨(Nat.digits 10 k).length, ?_, ?_⟩))
-      · have : Nat.digits 10 k ≠ [] := Nat.digits_ne_nil_iff_ne_zero.2 (by omega)
-        exact List.length_pos_iff.2 this
-      · have hrep : Nat.digits 10 k = List.replicate (Nat.digits 10 k).length 1 :=
-          List.eq_replicate_iff.2 ⟨rfl, h1⟩
-        unfold repunit
-        rw [← hrep, Nat.ofDigits_digits]
-  · rintro (h | h | h | ⟨m, hm, rfl⟩)
-    · subst h; unfold good; decide
-    · subst h; unfold good; decide
-    · subst h; unfold good; decide
-    · exact repunit_good m hm
+      refine .inr (.inr (.inr ⟨(Nat.digits 10 k).length, List.length_pos_iff.2
+        (Nat.digits_ne_nil_iff_ne_zero.2 (by omega)), ?_⟩))
+      unfold repunit
+      rw [← List.eq_replicate_iff.2 ⟨rfl, h1⟩, Nat.ofDigits_digits]
+  · rintro (rfl | rfl | rfl | ⟨m, hm, rfl⟩) <;> first | exact repunit_good m hm | (unfold good; decide)

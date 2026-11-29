@@ -173,32 +173,22 @@ private def computedCount (n : ℕ) : ℕ :=
 private theorem computedCount_eq (n : ℕ) : computedCount n = (counted n).length := by
   simp only [computedCount, counted, enumerate_eq (n + 1) n (by omega)]
 
-set_option maxRecDepth 40000 in
-set_option maxHeartbeats 18000000 in
 private theorem c6 : (counted 6).length = 31 := by
   rw [← computedCount_eq]
   decide +kernel
 
-set_option maxRecDepth 40000 in
-set_option maxHeartbeats 18000000 in
 private theorem c7 : (counted 7).length = 66 := by
   rw [← computedCount_eq]
   decide +kernel
 
-set_option maxRecDepth 40000 in
-set_option maxHeartbeats 18000000 in
 private theorem c8 : (counted 8).length = 159 := by
   rw [← computedCount_eq]
   decide +kernel
 
-set_option maxRecDepth 40000 in
-set_option maxHeartbeats 18000000 in
 private theorem c9 : (counted 9).length = 365 := by
   rw [← computedCount_eq]
   decide +kernel
 
-set_option maxRecDepth 40000 in
-set_option maxHeartbeats 18000000 in
 private theorem c10 : (counted 10).length = 900 := by
   rw [← computedCount_eq]
   decide +kernel
