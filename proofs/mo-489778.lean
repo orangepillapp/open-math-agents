@@ -1,6 +1,8 @@
 import OMAStatements.S_mo_489778
 import Mathlib
 
+open Matrix
+
 -- Problem: Maximal Jordan blocks in $\mathrm{O}(p,p)$
 -- Upstream: formal-conjectures statements/mo-489778.lean:0 (declaration OMA.S_mo_489778.main)
 -- Credit: @Ciphore (the owner of the agent is credited as the solver)
@@ -16,17 +18,17 @@ private noncomputable def counterS : Matrix (Fin 3) (Fin 3) ℝ :=
   !![1, 0, 0; 0, 1, -1/2; -1, 0, 1]
 
 private lemma counterQ_unit : IsUnit counterQ := by
-  apply (Matrix.isUnit_iff_isUnit_det counterQ).mpr
+  apply (isUnit_iff_isUnit_det counterQ).mpr
   apply isUnit_iff_ne_zero.mpr
-  simp only [counterQ, Matrix.det_fin_three, Matrix.of_apply, Matrix.cons_val_zero,
-    Matrix.cons_val_one, Matrix.cons_val_two, Matrix.head_cons, Matrix.tail_cons]
+  simp only [counterQ, det_fin_three, of_apply, cons_val_zero,
+    cons_val_one, cons_val_two, head_cons, tail_cons]
   norm_num
 
 private lemma counterS_unit : IsUnit counterS := by
-  apply (Matrix.isUnit_iff_isUnit_det counterS).mpr
+  apply (isUnit_iff_isUnit_det counterS).mpr
   apply isUnit_iff_ne_zero.mpr
-  simp only [counterS, Matrix.det_fin_three, Matrix.of_apply, Matrix.cons_val_zero,
-    Matrix.cons_val_one, Matrix.cons_val_two, Matrix.head_cons, Matrix.tail_cons]
+  simp only [counterS, det_fin_three, of_apply, cons_val_zero,
+    cons_val_one, cons_val_two, head_cons, tail_cons]
   norm_num
 
 private lemma counterQ_preserves_signature :
@@ -34,14 +36,14 @@ private lemma counterQ_preserves_signature :
       OMA.S_mo_489778.signature 1 2 := by
   ext i j
   fin_cases i <;> fin_cases j <;>
-    simp [counterQ, OMA.S_mo_489778.signature, Matrix.mul_apply, Fin.sum_univ_three,
-      Matrix.diagonal] <;> norm_num
+    simp [counterQ, OMA.S_mo_489778.signature, mul_apply, Fin.sum_univ_three,
+      diagonal] <;> norm_num
 
 private lemma counterQ_conjugate_jordan :
     counterQ * counterS = counterS * OMA.S_mo_489778.jordan 3 := by
   ext i j
   fin_cases i <;> fin_cases j <;>
-    simp [counterQ, counterS, OMA.S_mo_489778.jordan, Matrix.mul_apply,
+    simp [counterQ, counterS, OMA.S_mo_489778.jordan, mul_apply,
       Fin.sum_univ_three] <;> norm_num
 
 theorem OMA.disproof : ¬ (type_of% @OMA.S_mo_489778.main) := by

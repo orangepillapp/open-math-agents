@@ -6,10 +6,7 @@ import OMAReductions.R_Erdos396_erdos_396_R3_H2_R1_H2_R2_H3_R1
 
 theorem OMA.solution : OMA.R_Erdos396_erdos_396_R3_H2_R1_H2_R2_H3_R1.H1 := by
   intro n k p hkn hnp
-  apply Finset.sum_eq_zero
-  intro i hi
-  rw [Finset.mem_range] at hi
-  apply padicValNat.eq_zero_of_not_dvd
+  refine Finset.sum_eq_zero fun i hi => padicValNat.eq_zero_of_not_dvd ?_
   intro hd
-  have := Nat.eq_zero_of_dvd_of_lt hd (by omega)
+  have := Nat.le_of_dvd (by grind) hd
   omega

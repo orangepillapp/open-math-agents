@@ -41,8 +41,7 @@ def Pall (l : List R) : Prop := (∀ r ∈ l, rowOK r) ∧ l.IsChain adj
 
 lemma isSol_iff (l : List R) : IsSolution l ↔ Pall l := by
   unfold IsSolution Pall rowOK adj
-  first | exact Iff.rfl | simp only [Fin.forall_fin_succ, Fin.forall_fin_one, IsEmpty.forall_iff, Fin.succ_zero_eq_one,
-    Fin.castSucc_zero, Fin.succ_one_eq_two, Fin.castSucc_one, Fin.reduceSucc, Fin.reduceCastSucc]
+  first | exact Iff.rfl
 
 lemma pall_cons_nil (r : R) : Pall [r] ↔ rowOK r := by
   simp [Pall]
@@ -116,7 +115,7 @@ theorem f_closed (n : ℕ) : ∀ (i0 i1 i2 i3 : Fin 2), (f n ![i0, i1, i2, i3] :
   induction n with
   | zero =>
     intro i0 i1 i2 i3; rw [f_zero]
-    fin_cases i0 <;> fin_cases i1 <;> fin_cases i2 <;> fin_cases i3 <;> simp +decide [T, rowOK] <;> norm_num
+    fin_cases i0 <;> fin_cases i1 <;> fin_cases i2 <;> fin_cases i3 <;> simp +decide [T, rowOK]
   | succ n ih =>
     intro i0 i1 i2 i3; rw [f_succ]; push_cast
     rw [sumk]
@@ -149,15 +148,15 @@ theorem full :
         PowerSeries.mk (fun n => (a n : ℚ)) + C (-5 : ℚ) * (PowerSeries.mk (fun n => (a n : ℚ)) * X ^ 1) + C (10 : ℚ) * (PowerSeries.mk (fun n => (a n : ℚ)) * X ^ 2) + C (-10 : ℚ) * (PowerSeries.mk (fun n => (a n : ℚ)) * X ^ 3) + C (5 : ℚ) * (PowerSeries.mk (fun n => (a n : ℚ)) * X ^ 4) + C (-1 : ℚ) * (PowerSeries.mk (fun n => (a n : ℚ)) * X ^ 5) := by
       simp only [map_neg, map_ofNat, map_one, neg_mul, one_mul]; ring
     rw [hX, show (1 - 6 * X ^ 2 + 11 * X ^ 3 - 7 * X ^ 4 + 2 * X ^ 5 : PowerSeries ℚ) = C (1 : ℚ) * X ^ 0 + C (-6 : ℚ) * X ^ 2 + C (11 : ℚ) * X ^ 3 + C (-7 : ℚ) * X ^ 4 + C (2 : ℚ) * X ^ 5 by
-      simp only [map_neg, map_ofNat, map_one, neg_mul, one_mul, pow_zero, mul_one]; ring]
+      simp only [map_neg, map_ofNat, map_one, neg_mul, pow_zero, mul_one]; ring]
     ext c
-    simp only [map_add, coeff_C_mul, coeff_mul_X_pow', coeff_mk, coeff_C_mul_X_pow]
+    simp only [map_add, coeff_C_mul, coeff_mul_X_pow', coeff_mk]
     rcases Nat.lt_or_ge c 6 with h | h
     · interval_cases c <;> simp [av, a_zero] <;> norm_num
     · obtain ⟨m, rfl⟩ : ∃ m, c = m + 6 := ⟨c - 6, by omega⟩
-      simp only [show m + 6 - 1 = m + 5 by omega, show m + 6 - 2 = m + 4 by omega, show m + 6 - 3 = m + 3 by omega, show m + 6 - 4 = m + 2 by omega, show m + 6 - 5 = m + 1 by omega, show 1 ≤ m + 6 by omega, show 2 ≤ m + 6 by omega, show 3 ≤ m + 6 by omega, show 4 ≤ m + 6 by omega, show 5 ≤ m + 6 by omega, if_true, show m + 6 ≠ 0 by omega, show m + 6 ≠ 1 by omega, show m + 6 ≠ 2 by omega, show m + 6 ≠ 3 by omega, show m + 6 ≠ 4 by omega, show m + 6 ≠ 5 by omega, if_false, coeff_C]
+      simp only [show m + 6 - 1 = m + 5 by omega, show m + 6 - 2 = m + 4 by omega, show m + 6 - 3 = m + 3 by omega, show m + 6 - 4 = m + 2 by omega, show m + 6 - 5 = m + 1 by omega, show 1 ≤ m + 6 by omega, show 2 ≤ m + 6 by omega, show 3 ≤ m + 6 by omega, show 4 ≤ m + 6 by omega, show 5 ≤ m + 6 by omega, if_true, coeff_C]
       simp only [show m + 6 = (m + 5) + 1 by omega, show m + 5 = (m + 4) + 1 by omega, show m + 4 = (m + 3) + 1 by omega, show m + 3 = (m + 2) + 1 by omega, show m + 2 = (m + 1) + 1 by omega, show m + 1 = (m + 0) + 1 by omega, av]
-      first | (push_cast; ring) | (simp; push_cast; ring) | simp
+      first | (push_cast; ring)
   · obtain ⟨m, rfl⟩ : ∃ m, n = m + 6 := ⟨n - 6, by omega⟩
     simp only [show m + 6 - 1 = m + 4 + 1 by omega, show m + 6 - 2 = m + 3 + 1 by omega, show m + 6 - 3 = m + 2 + 1 by omega, show m + 6 - 4 = m + 1 + 1 by omega, show m + 6 - 5 = m + 0 + 1 by omega, show m + 6 = m + 5 + 1 by omega]
     qify

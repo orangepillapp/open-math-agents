@@ -187,132 +187,68 @@ private def totals : ℕ → ℕ
   | 31 => 319947
   | _ => 0
 
-set_option maxRecDepth 28000 in
-set_option maxHeartbeats 0 in
 private theorem chunk0 : chunk 0 = totals 0 := by decide +kernel
 
-set_option maxRecDepth 28000 in
-set_option maxHeartbeats 0 in
 private theorem chunk1 : chunk 1 = totals 1 := by decide +kernel
 
-set_option maxRecDepth 28000 in
-set_option maxHeartbeats 0 in
 private theorem chunk2 : chunk 2 = totals 2 := by decide +kernel
 
-set_option maxRecDepth 28000 in
-set_option maxHeartbeats 0 in
 private theorem chunk3 : chunk 3 = totals 3 := by decide +kernel
 
-set_option maxRecDepth 28000 in
-set_option maxHeartbeats 0 in
 private theorem chunk4 : chunk 4 = totals 4 := by decide +kernel
 
-set_option maxRecDepth 28000 in
-set_option maxHeartbeats 0 in
 private theorem chunk5 : chunk 5 = totals 5 := by decide +kernel
 
-set_option maxRecDepth 28000 in
-set_option maxHeartbeats 0 in
 private theorem chunk6 : chunk 6 = totals 6 := by decide +kernel
 
-set_option maxRecDepth 28000 in
-set_option maxHeartbeats 0 in
 private theorem chunk7 : chunk 7 = totals 7 := by decide +kernel
 
-set_option maxRecDepth 28000 in
-set_option maxHeartbeats 0 in
 private theorem chunk8 : chunk 8 = totals 8 := by decide +kernel
 
-set_option maxRecDepth 28000 in
-set_option maxHeartbeats 0 in
 private theorem chunk9 : chunk 9 = totals 9 := by decide +kernel
 
-set_option maxRecDepth 28000 in
-set_option maxHeartbeats 0 in
 private theorem chunk10 : chunk 10 = totals 10 := by decide +kernel
 
-set_option maxRecDepth 28000 in
-set_option maxHeartbeats 0 in
 private theorem chunk11 : chunk 11 = totals 11 := by decide +kernel
 
-set_option maxRecDepth 28000 in
-set_option maxHeartbeats 0 in
 private theorem chunk12 : chunk 12 = totals 12 := by decide +kernel
 
-set_option maxRecDepth 28000 in
-set_option maxHeartbeats 0 in
 private theorem chunk13 : chunk 13 = totals 13 := by decide +kernel
 
-set_option maxRecDepth 28000 in
-set_option maxHeartbeats 0 in
 private theorem chunk14 : chunk 14 = totals 14 := by decide +kernel
 
-set_option maxRecDepth 28000 in
-set_option maxHeartbeats 0 in
 private theorem chunk15 : chunk 15 = totals 15 := by decide +kernel
 
-set_option maxRecDepth 28000 in
-set_option maxHeartbeats 0 in
 private theorem chunk16 : chunk 16 = totals 16 := by decide +kernel
 
-set_option maxRecDepth 28000 in
-set_option maxHeartbeats 0 in
 private theorem chunk17 : chunk 17 = totals 17 := by decide +kernel
 
-set_option maxRecDepth 28000 in
-set_option maxHeartbeats 0 in
 private theorem chunk18 : chunk 18 = totals 18 := by decide +kernel
 
-set_option maxRecDepth 28000 in
-set_option maxHeartbeats 0 in
 private theorem chunk19 : chunk 19 = totals 19 := by decide +kernel
 
-set_option maxRecDepth 28000 in
-set_option maxHeartbeats 0 in
 private theorem chunk20 : chunk 20 = totals 20 := by decide +kernel
 
-set_option maxRecDepth 28000 in
-set_option maxHeartbeats 0 in
 private theorem chunk21 : chunk 21 = totals 21 := by decide +kernel
 
-set_option maxRecDepth 28000 in
-set_option maxHeartbeats 0 in
 private theorem chunk22 : chunk 22 = totals 22 := by decide +kernel
 
-set_option maxRecDepth 28000 in
-set_option maxHeartbeats 0 in
 private theorem chunk23 : chunk 23 = totals 23 := by decide +kernel
 
-set_option maxRecDepth 28000 in
-set_option maxHeartbeats 0 in
 private theorem chunk24 : chunk 24 = totals 24 := by decide +kernel
 
-set_option maxRecDepth 28000 in
-set_option maxHeartbeats 0 in
 private theorem chunk25 : chunk 25 = totals 25 := by decide +kernel
 
-set_option maxRecDepth 28000 in
-set_option maxHeartbeats 0 in
 private theorem chunk26 : chunk 26 = totals 26 := by decide +kernel
 
-set_option maxRecDepth 28000 in
-set_option maxHeartbeats 0 in
 private theorem chunk27 : chunk 27 = totals 27 := by decide +kernel
 
-set_option maxRecDepth 28000 in
-set_option maxHeartbeats 0 in
 private theorem chunk28 : chunk 28 = totals 28 := by decide +kernel
 
-set_option maxRecDepth 28000 in
-set_option maxHeartbeats 0 in
 private theorem chunk29 : chunk 29 = totals 29 := by decide +kernel
 
-set_option maxRecDepth 28000 in
-set_option maxHeartbeats 0 in
 private theorem chunk30 : chunk 30 = totals 30 := by decide +kernel
 
-set_option maxRecDepth 28000 in
-set_option maxHeartbeats 0 in
 private theorem chunk31 : chunk 31 = totals 31 := by decide +kernel
 
 private theorem checked (i : ℕ) (hi : i < 32) : chunk i = totals i := by

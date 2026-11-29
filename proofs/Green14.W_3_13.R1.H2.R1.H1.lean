@@ -2422,6217 +2422,2081 @@ private def s2069 := right s2013 66
 private def s2070 := right s1776 88
 set_option maxRecDepth 8000 in
 set_option maxHeartbeats 0 in
+section
+
 private def h4 : {s : St // Closed s} := ⟨s4, checked rule28 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h6 : {s : St // Closed s} := ⟨s6, checked rule28 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h8 : {s : St // Closed s} := ⟨s8, checked rule26 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h10 : {s : St // Closed s} := ⟨s10, checked rule26 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h13 : {s : St // Closed s} := ⟨s13, checked rule27 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h15 : {s : St // Closed s} := ⟨s15, checked rule30 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h16 : {s : St // Closed s} := ⟨s16, checked rule30 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h17 : {s : St // Closed s} := ⟨s17, checked rule45 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h20 : {s : St // Closed s} := ⟨s20, checked rule27 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h22 : {s : St // Closed s} := ⟨s22, checked rule26 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h24 : {s : St // Closed s} := ⟨s24, checked rule27 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h26 : {s : St // Closed s} := ⟨s26, checked rule28 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h27 : {s : St // Closed s} := ⟨s27, checked rule25 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h30 : {s : St // Closed s} := ⟨s30, checked rule27 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h32 : {s : St // Closed s} := ⟨s32, checked rule26 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h34 : {s : St // Closed s} := ⟨s34, checked rule28 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h35 : {s : St // Closed s} := ⟨s35, checked rule26 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h38 : {s : St // Closed s} := ⟨s38, checked rule26 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h40 : {s : St // Closed s} := ⟨s40, checked rule28 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h43 : {s : St // Closed s} := ⟨s43, checked rule31 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h44 : {s : St // Closed s} := ⟨s44, checked rule26 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h45 : {s : St // Closed s} := ⟨s45, checked rule26 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h48 : {s : St // Closed s} := ⟨s48, checked rule26 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h50 : {s : St // Closed s} := ⟨s50, checked rule26 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h52 : {s : St // Closed s} := ⟨s52, checked rule25 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h54 : {s : St // Closed s} := ⟨s54, checked rule25 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h55 : {s : St // Closed s} := ⟨s55, checked rule26 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h58 : {s : St // Closed s} := ⟨s58, checked rule28 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h60 : {s : St // Closed s} := ⟨s60, checked rule45 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h63 : {s : St // Closed s} := ⟨s63, checked rule26 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h64 : {s : St // Closed s} := ⟨s64, checked rule46 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h65 : {s : St // Closed s} := ⟨s65, checked rule44 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h69 : {s : St // Closed s} := ⟨s69, checked rule25 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h71 : {s : St // Closed s} := ⟨s71, checked rule26 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h72 : {s : St // Closed s} := ⟨s72, checked rule27 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h74 : {s : St // Closed s} := ⟨s74, checked rule27 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h75 : {s : St // Closed s} := ⟨s75, checked rule26 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h78 : {s : St // Closed s} := ⟨s78, checked rule27 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h80 : {s : St // Closed s} := ⟨s80, checked rule25 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h81 : {s : St // Closed s} := ⟨s81, checked rule26 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h84 : {s : St // Closed s} := ⟨s84, checked rule46 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h86 : {s : St // Closed s} := ⟨s86, checked rule46 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h88 : {s : St // Closed s} := ⟨s88, checked rule49 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h89 : {s : St // Closed s} := ⟨s89, checked rule28 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h90 : {s : St // Closed s} := ⟨s90, checked rule1 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h95 : {s : St // Closed s} := ⟨s95, checked rule28 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h97 : {s : St // Closed s} := ⟨s97, checked rule26 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h98 : {s : St // Closed s} := ⟨s98, checked rule29 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h100 : {s : St // Closed s} := ⟨s100, checked rule27 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h102 : {s : St // Closed s} := ⟨s102, checked rule43 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h104 : {s : St // Closed s} := ⟨s104, checked rule28 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h106 : {s : St // Closed s} := ⟨s106, checked rule27 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h107 : {s : St // Closed s} := ⟨s107, checked rule26 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h110 : {s : St // Closed s} := ⟨s110, checked rule26 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h112 : {s : St // Closed s} := ⟨s112, checked rule46 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h113 : {s : St // Closed s} := ⟨s113, checked rule26 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h116 : {s : St // Closed s} := ⟨s116, checked rule26 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h118 : {s : St // Closed s} := ⟨s118, checked rule26 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h120 : {s : St // Closed s} := ⟨s120, checked rule26 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h122 : {s : St // Closed s} := ⟨s122, checked rule27 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h123 : {s : St // Closed s} := ⟨s123, checked rule27 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h126 : {s : St // Closed s} := ⟨s126, checked rule26 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h128 : {s : St // Closed s} := ⟨s128, checked rule26 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h129 : {s : St // Closed s} := ⟨s129, checked rule26 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h132 : {s : St // Closed s} := ⟨s132, checked rule27 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h135 : {s : St // Closed s} := ⟨s135, checked rule45 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h136 : {s : St // Closed s} := ⟨s136, checked rule43 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h137 : {s : St // Closed s} := ⟨s137, checked rule29 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h141 : {s : St // Closed s} := ⟨s141, checked rule48 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h142 : {s : St // Closed s} := ⟨s142, checked rule26 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h143 : {s : St // Closed s} := ⟨s143, checked rule25 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h144 : {s : St // Closed s} := ⟨s144, checked rule27 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h148 : {s : St // Closed s} := ⟨s148, checked rule26 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h150 : {s : St // Closed s} := ⟨s150, checked rule29 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h152 : {s : St // Closed s} := ⟨s152, checked rule41 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h154 : {s : St // Closed s} := ⟨s154, checked rule26 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h155 : {s : St // Closed s} := ⟨s155, checked rule26 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h159 : {s : St // Closed s} := ⟨s159, checked rule30 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h161 : {s : St // Closed s} := ⟨s161, checked rule27 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h162 : {s : St // Closed s} := ⟨s162, checked rule26 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h164 : {s : St // Closed s} := ⟨s164, checked rule25 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h166 : {s : St // Closed s} := ⟨s166, checked rule32 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h167 : {s : St // Closed s} := ⟨s167, checked rule26 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h170 : {s : St // Closed s} := ⟨s170, checked rule30 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h172 : {s : St // Closed s} := ⟨s172, checked rule43 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h174 : {s : St // Closed s} := ⟨s174, checked rule27 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h176 : {s : St // Closed s} := ⟨s176, checked rule26 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h177 : {s : St // Closed s} := ⟨s177, checked rule25 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h180 : {s : St // Closed s} := ⟨s180, checked rule28 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h182 : {s : St // Closed s} := ⟨s182, checked rule41 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h183 : {s : St // Closed s} := ⟨s183, checked rule26 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h186 : {s : St // Closed s} := ⟨s186, checked rule26 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h187 : {s : St // Closed s} := ⟨s187, checked rule30 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h188 : {s : St // Closed s} := ⟨s188, checked rule25 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h192 : {s : St // Closed s} := ⟨s192, checked rule26 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h194 : {s : St // Closed s} := ⟨s194, checked rule26 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h196 : {s : St // Closed s} := ⟨s196, checked rule26 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h198 : {s : St // Closed s} := ⟨s198, checked rule26 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h200 : {s : St // Closed s} := ⟨s200, checked rule25 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h201 : {s : St // Closed s} := ⟨s201, checked rule23 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h204 : {s : St // Closed s} := ⟨s204, checked rule25 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h206 : {s : St // Closed s} := ⟨s206, checked rule23 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h208 : {s : St // Closed s} := ⟨s208, checked rule26 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h209 : {s : St // Closed s} := ⟨s209, checked rule26 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h212 : {s : St // Closed s} := ⟨s212, checked rule41 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h214 : {s : St // Closed s} := ⟨s214, checked rule31 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h216 : {s : St // Closed s} := ⟨s216, checked rule41 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h218 : {s : St // Closed s} := ⟨s218, checked rule41 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h219 : {s : St // Closed s} := ⟨s219, checked rule26 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h222 : {s : St // Closed s} := ⟨s222, checked rule27 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h224 : {s : St // Closed s} := ⟨s224, checked rule27 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h226 : {s : St // Closed s} := ⟨s226, checked rule30 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h228 : {s : St // Closed s} := ⟨s228, checked rule27 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h229 : {s : St // Closed s} := ⟨s229, checked rule27 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h232 : {s : St // Closed s} := ⟨s232, checked rule25 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h234 : {s : St // Closed s} := ⟨s234, checked rule26 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h237 : {s : St // Closed s} := ⟨s237, checked rule27 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h238 : {s : St // Closed s} := ⟨s238, checked rule26 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h240 : {s : St // Closed s} := ⟨s240, checked rule26 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h242 : {s : St // Closed s} := ⟨s242, checked rule44 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h244 : {s : St // Closed s} := ⟨s244, checked rule41 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h245 : {s : St // Closed s} := ⟨s245, checked rule27 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h248 : {s : St // Closed s} := ⟨s248, checked rule41 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h250 : {s : St // Closed s} := ⟨s250, checked rule27 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h252 : {s : St // Closed s} := ⟨s252, checked rule27 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h253 : {s : St // Closed s} := ⟨s253, checked rule26 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h256 : {s : St // Closed s} := ⟨s256, checked rule46 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h258 : {s : St // Closed s} := ⟨s258, checked rule27 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h260 : {s : St // Closed s} := ⟨s260, checked rule27 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h261 : {s : St // Closed s} := ⟨s261, checked rule27 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h264 : {s : St // Closed s} := ⟨s264, checked rule26 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h266 : {s : St // Closed s} := ⟨s266, checked rule27 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h268 : {s : St // Closed s} := ⟨s268, checked rule27 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h270 : {s : St // Closed s} := ⟨s270, checked rule27 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h272 : {s : St // Closed s} := ⟨s272, checked rule27 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h273 : {s : St // Closed s} := ⟨s273, checked rule26 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h274 : {s : St // Closed s} := ⟨s274, checked rule1 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h279 : {s : St // Closed s} := ⟨s279, checked rule25 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h280 : {s : St // Closed s} := ⟨s280, checked rule30 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h282 : {s : St // Closed s} := ⟨s282, checked rule41 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h284 : {s : St // Closed s} := ⟨s284, checked rule41 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h286 : {s : St // Closed s} := ⟨s286, checked rule27 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h288 : {s : St // Closed s} := ⟨s288, checked rule41 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h290 : {s : St // Closed s} := ⟨s290, checked rule41 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h291 : {s : St // Closed s} := ⟨s291, checked rule26 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h294 : {s : St // Closed s} := ⟨s294, checked rule26 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h296 : {s : St // Closed s} := ⟨s296, checked rule26 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h298 : {s : St // Closed s} := ⟨s298, checked rule28 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h299 : {s : St // Closed s} := ⟨s299, checked rule27 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h302 : {s : St // Closed s} := ⟨s302, checked rule41 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h304 : {s : St // Closed s} := ⟨s304, checked rule41 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h306 : {s : St // Closed s} := ⟨s306, checked rule41 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h307 : {s : St // Closed s} := ⟨s307, checked rule26 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h309 : {s : St // Closed s} := ⟨s309, checked rule45 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h312 : {s : St // Closed s} := ⟨s312, checked rule26 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h313 : {s : St // Closed s} := ⟨s313, checked rule41 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h314 : {s : St // Closed s} := ⟨s314, checked rule1 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h318 : {s : St // Closed s} := ⟨s318, checked rule26 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h320 : {s : St // Closed s} := ⟨s320, checked rule41 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h321 : {s : St // Closed s} := ⟨s321, checked rule43 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h324 : {s : St // Closed s} := ⟨s324, checked rule26 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h326 : {s : St // Closed s} := ⟨s326, checked rule43 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h328 : {s : St // Closed s} := ⟨s328, checked rule25 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h329 : {s : St // Closed s} := ⟨s329, checked rule26 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h332 : {s : St // Closed s} := ⟨s332, checked rule25 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h334 : {s : St // Closed s} := ⟨s334, checked rule29 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h336 : {s : St // Closed s} := ⟨s336, checked rule45 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h339 : {s : St // Closed s} := ⟨s339, checked rule31 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h340 : {s : St // Closed s} := ⟨s340, checked rule28 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h341 : {s : St // Closed s} := ⟨s341, checked rule27 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h344 : {s : St // Closed s} := ⟨s344, checked rule28 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h346 : {s : St // Closed s} := ⟨s346, checked rule41 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h347 : {s : St // Closed s} := ⟨s347, checked rule25 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h350 : {s : St // Closed s} := ⟨s350, checked rule26 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h352 : {s : St // Closed s} := ⟨s352, checked rule26 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h355 : {s : St // Closed s} := ⟨s355, checked rule30 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h357 : {s : St // Closed s} := ⟨s357, checked rule27 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h358 : {s : St // Closed s} := ⟨s358, checked rule26 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h359 : {s : St // Closed s} := ⟨s359, checked rule1 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h360 : {s : St // Closed s} := ⟨s360, checked rule26 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h364 : {s : St // Closed s} := ⟨s364, checked rule1 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h367 : {s : St // Closed s} := ⟨s367, checked rule30 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h368 : {s : St // Closed s} := ⟨s368, checked rule41 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h370 : {s : St // Closed s} := ⟨s370, checked rule26 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h372 : {s : St // Closed s} := ⟨s372, checked rule23 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h373 : {s : St // Closed s} := ⟨s373, checked rule29 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h376 : {s : St // Closed s} := ⟨s376, checked rule26 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h378 : {s : St // Closed s} := ⟨s378, checked rule25 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h379 : {s : St // Closed s} := ⟨s379, checked rule29 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h383 : {s : St // Closed s} := ⟨s383, checked rule27 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h385 : {s : St // Closed s} := ⟨s385, checked rule27 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h386 : {s : St // Closed s} := ⟨s386, checked rule28 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h388 : {s : St // Closed s} := ⟨s388, checked rule27 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h389 : {s : St // Closed s} := ⟨s389, checked rule41 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h392 : {s : St // Closed s} := ⟨s392, checked rule44 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h393 : {s : St // Closed s} := ⟨s393, checked rule41 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h396 : {s : St // Closed s} := ⟨s396, checked rule25 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h398 : {s : St // Closed s} := ⟨s398, checked rule27 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h401 : {s : St // Closed s} := ⟨s401, checked rule27 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h402 : {s : St // Closed s} := ⟨s402, checked rule41 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h403 : {s : St // Closed s} := ⟨s403, checked rule29 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h404 : {s : St // Closed s} := ⟨s404, checked rule1 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h408 : {s : St // Closed s} := ⟨s408, checked rule26 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h410 : {s : St // Closed s} := ⟨s410, checked rule27 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h411 : {s : St // Closed s} := ⟨s411, checked rule28 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h414 : {s : St // Closed s} := ⟨s414, checked rule30 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h416 : {s : St // Closed s} := ⟨s416, checked rule23 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h417 : {s : St // Closed s} := ⟨s417, checked rule28 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h419 : {s : St // Closed s} := ⟨s419, checked rule27 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h422 : {s : St // Closed s} := ⟨s422, checked rule26 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h424 : {s : St // Closed s} := ⟨s424, checked rule26 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h425 : {s : St // Closed s} := ⟨s425, checked rule25 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h426 : {s : St // Closed s} := ⟨s426, checked rule26 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h430 : {s : St // Closed s} := ⟨s430, checked rule45 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h432 : {s : St // Closed s} := ⟨s432, checked rule41 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h433 : {s : St // Closed s} := ⟨s433, checked rule26 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h435 : {s : St // Closed s} := ⟨s435, checked rule25 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h438 : {s : St // Closed s} := ⟨s438, checked rule27 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h440 : {s : St // Closed s} := ⟨s440, checked rule29 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h441 : {s : St // Closed s} := ⟨s441, checked rule41 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h443 : {s : St // Closed s} := ⟨s443, checked rule27 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h446 : {s : St // Closed s} := ⟨s446, checked rule27 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h447 : {s : St // Closed s} := ⟨s447, checked rule25 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h448 : {s : St // Closed s} := ⟨s448, checked rule1 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h449 : {s : St // Closed s} := ⟨s449, checked rule1 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h455 : {s : St // Closed s} := ⟨s455, checked rule26 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h456 : {s : St // Closed s} := ⟨s456, checked rule29 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h459 : {s : St // Closed s} := ⟨s459, checked rule27 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h460 : {s : St // Closed s} := ⟨s460, checked rule27 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h462 : {s : St // Closed s} := ⟨s462, checked rule27 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h464 : {s : St // Closed s} := ⟨s464, checked rule26 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h465 : {s : St // Closed s} := ⟨s465, checked rule25 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h468 : {s : St // Closed s} := ⟨s468, checked rule45 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h470 : {s : St // Closed s} := ⟨s470, checked rule28 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h472 : {s : St // Closed s} := ⟨s472, checked rule26 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h474 : {s : St // Closed s} := ⟨s474, checked rule27 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h476 : {s : St // Closed s} := ⟨s476, checked rule1 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h478 : {s : St // Closed s} := ⟨s478, checked rule26 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h479 : {s : St // Closed s} := ⟨s479, checked rule25 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h482 : {s : St // Closed s} := ⟨s482, checked rule26 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h484 : {s : St // Closed s} := ⟨s484, checked rule41 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h486 : {s : St // Closed s} := ⟨s486, checked rule26 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h488 : {s : St // Closed s} := ⟨s488, checked rule26 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h489 : {s : St // Closed s} := ⟨s489, checked rule41 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h492 : {s : St // Closed s} := ⟨s492, checked rule29 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h493 : {s : St // Closed s} := ⟨s493, checked rule26 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h496 : {s : St // Closed s} := ⟨s496, checked rule25 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h498 : {s : St // Closed s} := ⟨s498, checked rule25 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h499 : {s : St // Closed s} := ⟨s499, checked rule45 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h502 : {s : St // Closed s} := ⟨s502, checked rule44 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h504 : {s : St // Closed s} := ⟨s504, checked rule26 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h505 : {s : St // Closed s} := ⟨s505, checked rule26 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h506 : {s : St // Closed s} := ⟨s506, checked rule25 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h510 : {s : St // Closed s} := ⟨s510, checked rule27 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h512 : {s : St // Closed s} := ⟨s512, checked rule26 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h514 : {s : St // Closed s} := ⟨s514, checked rule27 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h516 : {s : St // Closed s} := ⟨s516, checked rule27 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h517 : {s : St // Closed s} := ⟨s517, checked rule43 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h520 : {s : St // Closed s} := ⟨s520, checked rule26 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h522 : {s : St // Closed s} := ⟨s522, checked rule30 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h523 : {s : St // Closed s} := ⟨s523, checked rule26 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h526 : {s : St // Closed s} := ⟨s526, checked rule26 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h528 : {s : St // Closed s} := ⟨s528, checked rule27 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h531 : {s : St // Closed s} := ⟨s531, checked rule26 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h532 : {s : St // Closed s} := ⟨s532, checked rule46 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h533 : {s : St // Closed s} := ⟨s533, checked rule26 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h536 : {s : St // Closed s} := ⟨s536, checked rule43 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h537 : {s : St // Closed s} := ⟨s537, checked rule27 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h540 : {s : St // Closed s} := ⟨s540, checked rule45 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h542 : {s : St // Closed s} := ⟨s542, checked rule25 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h544 : {s : St // Closed s} := ⟨s544, checked rule27 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h546 : {s : St // Closed s} := ⟨s546, checked rule25 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h547 : {s : St // Closed s} := ⟨s547, checked rule27 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h550 : {s : St // Closed s} := ⟨s550, checked rule44 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h552 : {s : St // Closed s} := ⟨s552, checked rule27 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h554 : {s : St // Closed s} := ⟨s554, checked rule26 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h555 : {s : St // Closed s} := ⟨s555, checked rule27 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h558 : {s : St // Closed s} := ⟨s558, checked rule27 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h560 : {s : St // Closed s} := ⟨s560, checked rule27 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h562 : {s : St // Closed s} := ⟨s562, checked rule43 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h563 : {s : St // Closed s} := ⟨s563, checked rule27 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h566 : {s : St // Closed s} := ⟨s566, checked rule27 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h568 : {s : St // Closed s} := ⟨s568, checked rule47 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h569 : {s : St // Closed s} := ⟨s569, checked rule43 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h570 : {s : St // Closed s} := ⟨s570, checked rule1 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h574 : {s : St // Closed s} := ⟨s574, checked rule1 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h576 : {s : St // Closed s} := ⟨s576, checked rule27 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h578 : {s : St // Closed s} := ⟨s578, checked rule27 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h580 : {s : St // Closed s} := ⟨s580, checked rule27 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h582 : {s : St // Closed s} := ⟨s582, checked rule27 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h583 : {s : St // Closed s} := ⟨s583, checked rule28 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h586 : {s : St // Closed s} := ⟨s586, checked rule41 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h588 : {s : St // Closed s} := ⟨s588, checked rule43 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h590 : {s : St // Closed s} := ⟨s590, checked rule26 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h592 : {s : St // Closed s} := ⟨s592, checked rule25 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h593 : {s : St // Closed s} := ⟨s593, checked rule26 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h596 : {s : St // Closed s} := ⟨s596, checked rule27 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h598 : {s : St // Closed s} := ⟨s598, checked rule25 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h600 : {s : St // Closed s} := ⟨s600, checked rule25 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h601 : {s : St // Closed s} := ⟨s601, checked rule1 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h603 : {s : St // Closed s} := ⟨s603, checked rule28 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h606 : {s : St // Closed s} := ⟨s606, checked rule28 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h607 : {s : St // Closed s} := ⟨s607, checked rule26 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h610 : {s : St // Closed s} := ⟨s610, checked rule26 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h612 : {s : St // Closed s} := ⟨s612, checked rule26 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h613 : {s : St // Closed s} := ⟨s613, checked rule27 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h614 : {s : St // Closed s} := ⟨s614, checked rule30 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h619 : {s : St // Closed s} := ⟨s619, checked rule30 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h621 : {s : St // Closed s} := ⟨s621, checked rule26 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h622 : {s : St // Closed s} := ⟨s622, checked rule26 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h624 : {s : St // Closed s} := ⟨s624, checked rule27 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h625 : {s : St // Closed s} := ⟨s625, checked rule43 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h628 : {s : St // Closed s} := ⟨s628, checked rule27 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h630 : {s : St // Closed s} := ⟨s630, checked rule28 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h631 : {s : St // Closed s} := ⟨s631, checked rule28 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h634 : {s : St // Closed s} := ⟨s634, checked rule23 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h635 : {s : St // Closed s} := ⟨s635, checked rule25 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h638 : {s : St // Closed s} := ⟨s638, checked rule28 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h640 : {s : St // Closed s} := ⟨s640, checked rule30 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h641 : {s : St // Closed s} := ⟨s641, checked rule41 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h644 : {s : St // Closed s} := ⟨s644, checked rule25 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h645 : {s : St // Closed s} := ⟨s645, checked rule28 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h646 : {s : St // Closed s} := ⟨s646, checked rule25 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h650 : {s : St // Closed s} := ⟨s650, checked rule25 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h652 : {s : St // Closed s} := ⟨s652, checked rule26 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h653 : {s : St // Closed s} := ⟨s653, checked rule44 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h656 : {s : St // Closed s} := ⟨s656, checked rule43 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h659 : {s : St // Closed s} := ⟨s659, checked rule41 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h660 : {s : St // Closed s} := ⟨s660, checked rule28 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h661 : {s : St // Closed s} := ⟨s661, checked rule28 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h665 : {s : St // Closed s} := ⟨s665, checked rule26 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h666 : {s : St // Closed s} := ⟨s666, checked rule26 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h667 : {s : St // Closed s} := ⟨s667, checked rule29 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h670 : {s : St // Closed s} := ⟨s670, checked rule46 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h671 : {s : St // Closed s} := ⟨s671, checked rule28 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h672 : {s : St // Closed s} := ⟨s672, checked rule1 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h676 : {s : St // Closed s} := ⟨s676, checked rule26 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h678 : {s : St // Closed s} := ⟨s678, checked rule26 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h679 : {s : St // Closed s} := ⟨s679, checked rule27 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h682 : {s : St // Closed s} := ⟨s682, checked rule26 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h683 : {s : St // Closed s} := ⟨s683, checked rule26 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h686 : {s : St // Closed s} := ⟨s686, checked rule26 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h688 : {s : St // Closed s} := ⟨s688, checked rule27 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h690 : {s : St // Closed s} := ⟨s690, checked rule30 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h691 : {s : St // Closed s} := ⟨s691, checked rule26 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h692 : {s : St // Closed s} := ⟨s692, checked rule29 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h696 : {s : St // Closed s} := ⟨s696, checked rule26 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h697 : {s : St // Closed s} := ⟨s697, checked rule43 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h698 : {s : St // Closed s} := ⟨s698, checked rule25 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h702 : {s : St // Closed s} := ⟨s702, checked rule41 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h704 : {s : St // Closed s} := ⟨s704, checked rule25 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h705 : {s : St // Closed s} := ⟨s705, checked rule27 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h708 : {s : St // Closed s} := ⟨s708, checked rule26 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h709 : {s : St // Closed s} := ⟨s709, checked rule26 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h710 : {s : St // Closed s} := ⟨s710, checked rule1 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h711 : {s : St // Closed s} := ⟨s711, checked rule1 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h716 : {s : St // Closed s} := ⟨s716, checked rule41 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h718 : {s : St // Closed s} := ⟨s718, checked rule46 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h720 : {s : St // Closed s} := ⟨s720, checked rule41 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h722 : {s : St // Closed s} := ⟨s722, checked rule25 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h724 : {s : St // Closed s} := ⟨s724, checked rule27 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h725 : {s : St // Closed s} := ⟨s725, checked rule27 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h728 : {s : St // Closed s} := ⟨s728, checked rule1 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h730 : {s : St // Closed s} := ⟨s730, checked rule26 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h732 : {s : St // Closed s} := ⟨s732, checked rule25 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h734 : {s : St // Closed s} := ⟨s734, checked rule25 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h737 : {s : St // Closed s} := ⟨s737, checked rule25 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h739 : {s : St // Closed s} := ⟨s739, checked rule1 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h740 : {s : St // Closed s} := ⟨s740, checked rule26 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h741 : {s : St // Closed s} := ⟨s741, checked rule26 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h744 : {s : St // Closed s} := ⟨s744, checked rule25 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h746 : {s : St // Closed s} := ⟨s746, checked rule27 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h748 : {s : St // Closed s} := ⟨s748, checked rule26 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h750 : {s : St // Closed s} := ⟨s750, checked rule29 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h751 : {s : St // Closed s} := ⟨s751, checked rule27 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h754 : {s : St // Closed s} := ⟨s754, checked rule30 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h756 : {s : St // Closed s} := ⟨s756, checked rule43 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h758 : {s : St // Closed s} := ⟨s758, checked rule25 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h759 : {s : St // Closed s} := ⟨s759, checked rule29 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h762 : {s : St // Closed s} := ⟨s762, checked rule26 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h765 : {s : St // Closed s} := ⟨s765, checked rule31 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h766 : {s : St // Closed s} := ⟨s766, checked rule41 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h767 : {s : St // Closed s} := ⟨s767, checked rule25 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h770 : {s : St // Closed s} := ⟨s770, checked rule44 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h772 : {s : St // Closed s} := ⟨s772, checked rule41 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h773 : {s : St // Closed s} := ⟨s773, checked rule45 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h774 : {s : St // Closed s} := ⟨s774, checked rule25 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h778 : {s : St // Closed s} := ⟨s778, checked rule30 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h780 : {s : St // Closed s} := ⟨s780, checked rule26 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h782 : {s : St // Closed s} := ⟨s782, checked rule28 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h784 : {s : St // Closed s} := ⟨s784, checked rule26 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h786 : {s : St // Closed s} := ⟨s786, checked rule46 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h787 : {s : St // Closed s} := ⟨s787, checked rule26 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h790 : {s : St // Closed s} := ⟨s790, checked rule31 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h792 : {s : St // Closed s} := ⟨s792, checked rule27 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h794 : {s : St // Closed s} := ⟨s794, checked rule26 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h795 : {s : St // Closed s} := ⟨s795, checked rule44 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h799 : {s : St // Closed s} := ⟨s799, checked rule31 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h800 : {s : St // Closed s} := ⟨s800, checked rule26 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h802 : {s : St // Closed s} := ⟨s802, checked rule41 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h804 : {s : St // Closed s} := ⟨s804, checked rule25 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h806 : {s : St // Closed s} := ⟨s806, checked rule27 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h807 : {s : St // Closed s} := ⟨s807, checked rule46 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h810 : {s : St // Closed s} := ⟨s810, checked rule28 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h812 : {s : St // Closed s} := ⟨s812, checked rule26 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h814 : {s : St // Closed s} := ⟨s814, checked rule27 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h816 : {s : St // Closed s} := ⟨s816, checked rule46 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h817 : {s : St // Closed s} := ⟨s817, checked rule26 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h820 : {s : St // Closed s} := ⟨s820, checked rule27 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h822 : {s : St // Closed s} := ⟨s822, checked rule47 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h823 : {s : St // Closed s} := ⟨s823, checked rule26 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h826 : {s : St // Closed s} := ⟨s826, checked rule25 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h829 : {s : St // Closed s} := ⟨s829, checked rule27 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h830 : {s : St // Closed s} := ⟨s830, checked rule26 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h833 : {s : St // Closed s} := ⟨s833, checked rule30 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h834 : {s : St // Closed s} := ⟨s834, checked rule26 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h836 : {s : St // Closed s} := ⟨s836, checked rule46 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h837 : {s : St // Closed s} := ⟨s837, checked rule30 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h839 : {s : St // Closed s} := ⟨s839, checked rule27 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h842 : {s : St // Closed s} := ⟨s842, checked rule26 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h844 : {s : St // Closed s} := ⟨s844, checked rule31 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h845 : {s : St // Closed s} := ⟨s845, checked rule29 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h846 : {s : St // Closed s} := ⟨s846, checked rule1 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h850 : {s : St // Closed s} := ⟨s850, checked rule26 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h852 : {s : St // Closed s} := ⟨s852, checked rule26 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h854 : {s : St // Closed s} := ⟨s854, checked rule26 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h855 : {s : St // Closed s} := ⟨s855, checked rule27 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h859 : {s : St // Closed s} := ⟨s859, checked rule26 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h860 : {s : St // Closed s} := ⟨s860, checked rule26 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h862 : {s : St // Closed s} := ⟨s862, checked rule25 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h864 : {s : St // Closed s} := ⟨s864, checked rule43 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h866 : {s : St // Closed s} := ⟨s866, checked rule41 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h869 : {s : St // Closed s} := ⟨s869, checked rule26 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h870 : {s : St // Closed s} := ⟨s870, checked rule26 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h871 : {s : St // Closed s} := ⟨s871, checked rule1 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h874 : {s : St // Closed s} := ⟨s874, checked rule26 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h876 : {s : St // Closed s} := ⟨s876, checked rule26 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h877 : {s : St // Closed s} := ⟨s877, checked rule28 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h880 : {s : St // Closed s} := ⟨s880, checked rule26 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h881 : {s : St // Closed s} := ⟨s881, checked rule27 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h884 : {s : St // Closed s} := ⟨s884, checked rule25 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h885 : {s : St // Closed s} := ⟨s885, checked rule41 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h886 : {s : St // Closed s} := ⟨s886, checked rule44 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h889 : {s : St // Closed s} := ⟨s889, checked rule44 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h892 : {s : St // Closed s} := ⟨s892, checked rule26 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h895 : {s : St // Closed s} := ⟨s895, checked rule41 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h896 : {s : St // Closed s} := ⟨s896, checked rule26 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h898 : {s : St // Closed s} := ⟨s898, checked rule28 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h899 : {s : St // Closed s} := ⟨s899, checked rule26 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h902 : {s : St // Closed s} := ⟨s902, checked rule27 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h903 : {s : St // Closed s} := ⟨s903, checked rule27 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h906 : {s : St // Closed s} := ⟨s906, checked rule25 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h909 : {s : St // Closed s} := ⟨s909, checked rule31 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h911 : {s : St // Closed s} := ⟨s911, checked rule26 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h913 : {s : St // Closed s} := ⟨s913, checked rule29 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h916 : {s : St // Closed s} := ⟨s916, checked rule28 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h917 : {s : St // Closed s} := ⟨s917, checked rule41 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h918 : {s : St // Closed s} := ⟨s918, checked rule1 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h919 : {s : St // Closed s} := ⟨s919, checked rule44 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h921 : {s : St // Closed s} := ⟨s921, checked rule28 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h922 : {s : St // Closed s} := ⟨s922, checked rule28 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h926 : {s : St // Closed s} := ⟨s926, checked rule45 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h928 : {s : St // Closed s} := ⟨s928, checked rule27 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h930 : {s : St // Closed s} := ⟨s930, checked rule46 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h933 : {s : St // Closed s} := ⟨s933, checked rule27 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h934 : {s : St // Closed s} := ⟨s934, checked rule27 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h935 : {s : St // Closed s} := ⟨s935, checked rule28 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h938 : {s : St // Closed s} := ⟨s938, checked rule25 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h941 : {s : St // Closed s} := ⟨s941, checked rule26 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h942 : {s : St // Closed s} := ⟨s942, checked rule29 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h944 : {s : St // Closed s} := ⟨s944, checked rule26 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h946 : {s : St // Closed s} := ⟨s946, checked rule26 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h949 : {s : St // Closed s} := ⟨s949, checked rule25 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h950 : {s : St // Closed s} := ⟨s950, checked rule30 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h953 : {s : St // Closed s} := ⟨s953, checked rule28 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h954 : {s : St // Closed s} := ⟨s954, checked rule27 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h955 : {s : St // Closed s} := ⟨s955, checked rule1 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h958 : {s : St // Closed s} := ⟨s958, checked rule43 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h960 : {s : St // Closed s} := ⟨s960, checked rule25 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h962 : {s : St // Closed s} := ⟨s962, checked rule30 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h963 : {s : St // Closed s} := ⟨s963, checked rule27 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h966 : {s : St // Closed s} := ⟨s966, checked rule44 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h969 : {s : St // Closed s} := ⟨s969, checked rule25 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h970 : {s : St // Closed s} := ⟨s970, checked rule26 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h972 : {s : St // Closed s} := ⟨s972, checked rule46 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h975 : {s : St // Closed s} := ⟨s975, checked rule30 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h976 : {s : St // Closed s} := ⟨s976, checked rule46 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h977 : {s : St // Closed s} := ⟨s977, checked rule1 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h980 : {s : St // Closed s} := ⟨s980, checked rule44 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h983 : {s : St // Closed s} := ⟨s983, checked rule30 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h984 : {s : St // Closed s} := ⟨s984, checked rule30 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h985 : {s : St // Closed s} := ⟨s985, checked rule45 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h986 : {s : St // Closed s} := ⟨s986, checked rule27 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h989 : {s : St // Closed s} := ⟨s989, checked rule26 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h992 : {s : St // Closed s} := ⟨s992, checked rule26 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h994 : {s : St // Closed s} := ⟨s994, checked rule26 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h995 : {s : St // Closed s} := ⟨s995, checked rule26 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h998 : {s : St // Closed s} := ⟨s998, checked rule41 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h999 : {s : St // Closed s} := ⟨s999, checked rule25 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h1002 : {s : St // Closed s} := ⟨s1002, checked rule25 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h1004 : {s : St // Closed s} := ⟨s1004, checked rule28 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h1005 : {s : St // Closed s} := ⟨s1005, checked rule25 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h1006 : {s : St // Closed s} := ⟨s1006, checked rule25 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h1010 : {s : St // Closed s} := ⟨s1010, checked rule25 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h1011 : {s : St // Closed s} := ⟨s1011, checked rule26 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h1014 : {s : St // Closed s} := ⟨s1014, checked rule26 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h1015 : {s : St // Closed s} := ⟨s1015, checked rule29 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h1018 : {s : St // Closed s} := ⟨s1018, checked rule44 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h1019 : {s : St // Closed s} := ⟨s1019, checked rule26 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h1021 : {s : St // Closed s} := ⟨s1021, checked rule25 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h1024 : {s : St // Closed s} := ⟨s1024, checked rule27 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h1026 : {s : St // Closed s} := ⟨s1026, checked rule30 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h1028 : {s : St // Closed s} := ⟨s1028, checked rule32 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h1029 : {s : St // Closed s} := ⟨s1029, checked rule25 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h1030 : {s : St // Closed s} := ⟨s1030, checked rule1 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h1033 : {s : St // Closed s} := ⟨s1033, checked rule26 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h1035 : {s : St // Closed s} := ⟨s1035, checked rule28 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h1037 : {s : St // Closed s} := ⟨s1037, checked rule43 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h1038 : {s : St // Closed s} := ⟨s1038, checked rule26 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h1039 : {s : St // Closed s} := ⟨s1039, checked rule1 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h1044 : {s : St // Closed s} := ⟨s1044, checked rule27 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h1047 : {s : St // Closed s} := ⟨s1047, checked rule26 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h1049 : {s : St // Closed s} := ⟨s1049, checked rule41 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h1050 : {s : St // Closed s} := ⟨s1050, checked rule25 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h1052 : {s : St // Closed s} := ⟨s1052, checked rule26 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h1054 : {s : St // Closed s} := ⟨s1054, checked rule43 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h1056 : {s : St // Closed s} := ⟨s1056, checked rule26 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h1058 : {s : St // Closed s} := ⟨s1058, checked rule30 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h1059 : {s : St // Closed s} := ⟨s1059, checked rule26 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h1062 : {s : St // Closed s} := ⟨s1062, checked rule26 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h1065 : {s : St // Closed s} := ⟨s1065, checked rule43 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h1067 : {s : St // Closed s} := ⟨s1067, checked rule27 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h1068 : {s : St // Closed s} := ⟨s1068, checked rule43 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h1070 : {s : St // Closed s} := ⟨s1070, checked rule27 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h1072 : {s : St // Closed s} := ⟨s1072, checked rule26 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h1075 : {s : St // Closed s} := ⟨s1075, checked rule47 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h1076 : {s : St // Closed s} := ⟨s1076, checked rule30 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h1078 : {s : St // Closed s} := ⟨s1078, checked rule43 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h1079 : {s : St // Closed s} := ⟨s1079, checked rule43 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h1082 : {s : St // Closed s} := ⟨s1082, checked rule25 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h1084 : {s : St // Closed s} := ⟨s1084, checked rule44 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h1086 : {s : St // Closed s} := ⟨s1086, checked rule26 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h1088 : {s : St // Closed s} := ⟨s1088, checked rule26 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h1089 : {s : St // Closed s} := ⟨s1089, checked rule26 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h1093 : {s : St // Closed s} := ⟨s1093, checked rule26 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h1094 : {s : St // Closed s} := ⟨s1094, checked rule27 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h1096 : {s : St // Closed s} := ⟨s1096, checked rule29 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h1098 : {s : St // Closed s} := ⟨s1098, checked rule26 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h1101 : {s : St // Closed s} := ⟨s1101, checked rule25 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h1102 : {s : St // Closed s} := ⟨s1102, checked rule26 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h1104 : {s : St // Closed s} := ⟨s1104, checked rule26 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h1106 : {s : St // Closed s} := ⟨s1106, checked rule27 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h1107 : {s : St // Closed s} := ⟨s1107, checked rule45 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h1110 : {s : St // Closed s} := ⟨s1110, checked rule31 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h1112 : {s : St // Closed s} := ⟨s1112, checked rule27 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h1114 : {s : St // Closed s} := ⟨s1114, checked rule27 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h1116 : {s : St // Closed s} := ⟨s1116, checked rule28 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h1117 : {s : St // Closed s} := ⟨s1117, checked rule27 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h1120 : {s : St // Closed s} := ⟨s1120, checked rule28 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h1122 : {s : St // Closed s} := ⟨s1122, checked rule25 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h1124 : {s : St // Closed s} := ⟨s1124, checked rule26 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h1125 : {s : St // Closed s} := ⟨s1125, checked rule31 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h1128 : {s : St // Closed s} := ⟨s1128, checked rule26 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h1130 : {s : St // Closed s} := ⟨s1130, checked rule26 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h1131 : {s : St // Closed s} := ⟨s1131, checked rule26 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h1132 : {s : St // Closed s} := ⟨s1132, checked rule1 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h1136 : {s : St // Closed s} := ⟨s1136, checked rule26 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h1138 : {s : St // Closed s} := ⟨s1138, checked rule46 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h1140 : {s : St // Closed s} := ⟨s1140, checked rule25 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h1142 : {s : St // Closed s} := ⟨s1142, checked rule28 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h1144 : {s : St // Closed s} := ⟨s1144, checked rule27 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h1145 : {s : St // Closed s} := ⟨s1145, checked rule30 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h1149 : {s : St // Closed s} := ⟨s1149, checked rule41 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h1151 : {s : St // Closed s} := ⟨s1151, checked rule26 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h1153 : {s : St // Closed s} := ⟨s1153, checked rule26 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h1154 : {s : St // Closed s} := ⟨s1154, checked rule47 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h1156 : {s : St // Closed s} := ⟨s1156, checked rule30 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h1158 : {s : St // Closed s} := ⟨s1158, checked rule27 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h1160 : {s : St // Closed s} := ⟨s1160, checked rule41 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h1163 : {s : St // Closed s} := ⟨s1163, checked rule25 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h1164 : {s : St // Closed s} := ⟨s1164, checked rule26 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h1165 : {s : St // Closed s} := ⟨s1165, checked rule45 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h1169 : {s : St // Closed s} := ⟨s1169, checked rule27 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h1171 : {s : St // Closed s} := ⟨s1171, checked rule26 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h1172 : {s : St // Closed s} := ⟨s1172, checked rule27 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h1174 : {s : St // Closed s} := ⟨s1174, checked rule41 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h1177 : {s : St // Closed s} := ⟨s1177, checked rule25 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h1179 : {s : St // Closed s} := ⟨s1179, checked rule26 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h1180 : {s : St // Closed s} := ⟨s1180, checked rule26 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h1182 : {s : St // Closed s} := ⟨s1182, checked rule27 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h1184 : {s : St // Closed s} := ⟨s1184, checked rule27 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h1186 : {s : St // Closed s} := ⟨s1186, checked rule26 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h1187 : {s : St // Closed s} := ⟨s1187, checked rule27 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h1190 : {s : St // Closed s} := ⟨s1190, checked rule46 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h1192 : {s : St // Closed s} := ⟨s1192, checked rule27 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h1194 : {s : St // Closed s} := ⟨s1194, checked rule47 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h1195 : {s : St // Closed s} := ⟨s1195, checked rule27 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h1198 : {s : St // Closed s} := ⟨s1198, checked rule25 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h1200 : {s : St // Closed s} := ⟨s1200, checked rule25 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h1202 : {s : St // Closed s} := ⟨s1202, checked rule26 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h1204 : {s : St // Closed s} := ⟨s1204, checked rule26 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h1205 : {s : St // Closed s} := ⟨s1205, checked rule27 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h1208 : {s : St // Closed s} := ⟨s1208, checked rule41 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h1211 : {s : St // Closed s} := ⟨s1211, checked rule29 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h1213 : {s : St // Closed s} := ⟨s1213, checked rule41 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h1214 : {s : St // Closed s} := ⟨s1214, checked rule26 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h1216 : {s : St // Closed s} := ⟨s1216, checked rule28 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h1217 : {s : St // Closed s} := ⟨s1217, checked rule45 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h1220 : {s : St // Closed s} := ⟨s1220, checked rule27 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h1222 : {s : St // Closed s} := ⟨s1222, checked rule27 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h1224 : {s : St // Closed s} := ⟨s1224, checked rule29 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h1226 : {s : St // Closed s} := ⟨s1226, checked rule47 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h1227 : {s : St // Closed s} := ⟨s1227, checked rule46 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h1228 : {s : St // Closed s} := ⟨s1228, checked rule1 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h1232 : {s : St // Closed s} := ⟨s1232, checked rule29 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h1234 : {s : St // Closed s} := ⟨s1234, checked rule26 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h1236 : {s : St // Closed s} := ⟨s1236, checked rule26 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h1238 : {s : St // Closed s} := ⟨s1238, checked rule26 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h1239 : {s : St // Closed s} := ⟨s1239, checked rule27 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h1242 : {s : St // Closed s} := ⟨s1242, checked rule25 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h1244 : {s : St // Closed s} := ⟨s1244, checked rule27 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h1246 : {s : St // Closed s} := ⟨s1246, checked rule26 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h1248 : {s : St // Closed s} := ⟨s1248, checked rule27 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h1250 : {s : St // Closed s} := ⟨s1250, checked rule25 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h1251 : {s : St // Closed s} := ⟨s1251, checked rule27 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h1254 : {s : St // Closed s} := ⟨s1254, checked rule25 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h1256 : {s : St // Closed s} := ⟨s1256, checked rule27 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h1258 : {s : St // Closed s} := ⟨s1258, checked rule28 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h1259 : {s : St // Closed s} := ⟨s1259, checked rule27 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h1261 : {s : St // Closed s} := ⟨s1261, checked rule26 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h1264 : {s : St // Closed s} := ⟨s1264, checked rule25 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h1266 : {s : St // Closed s} := ⟨s1266, checked rule26 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h1267 : {s : St // Closed s} := ⟨s1267, checked rule28 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h1268 : {s : St // Closed s} := ⟨s1268, checked rule26 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h1272 : {s : St // Closed s} := ⟨s1272, checked rule30 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h1274 : {s : St // Closed s} := ⟨s1274, checked rule26 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h1276 : {s : St // Closed s} := ⟨s1276, checked rule27 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h1277 : {s : St // Closed s} := ⟨s1277, checked rule26 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h1280 : {s : St // Closed s} := ⟨s1280, checked rule25 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h1282 : {s : St // Closed s} := ⟨s1282, checked rule26 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h1284 : {s : St // Closed s} := ⟨s1284, checked rule26 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h1286 : {s : St // Closed s} := ⟨s1286, checked rule28 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h1287 : {s : St // Closed s} := ⟨s1287, checked rule26 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h1290 : {s : St // Closed s} := ⟨s1290, checked rule30 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h1292 : {s : St // Closed s} := ⟨s1292, checked rule31 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h1293 : {s : St // Closed s} := ⟨s1293, checked rule26 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h1295 : {s : St // Closed s} := ⟨s1295, checked rule26 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h1296 : {s : St // Closed s} := ⟨s1296, checked rule27 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h1300 : {s : St // Closed s} := ⟨s1300, checked rule43 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h1302 : {s : St // Closed s} := ⟨s1302, checked rule25 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h1304 : {s : St // Closed s} := ⟨s1304, checked rule25 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h1305 : {s : St // Closed s} := ⟨s1305, checked rule26 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h1307 : {s : St // Closed s} := ⟨s1307, checked rule46 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h1308 : {s : St // Closed s} := ⟨s1308, checked rule26 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h1313 : {s : St // Closed s} := ⟨s1313, checked rule29 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h1314 : {s : St // Closed s} := ⟨s1314, checked rule26 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h1315 : {s : St // Closed s} := ⟨s1315, checked rule27 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h1318 : {s : St // Closed s} := ⟨s1318, checked rule26 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h1319 : {s : St // Closed s} := ⟨s1319, checked rule25 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h1322 : {s : St // Closed s} := ⟨s1322, checked rule27 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h1323 : {s : St // Closed s} := ⟨s1323, checked rule27 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h1324 : {s : St // Closed s} := ⟨s1324, checked rule1 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h1328 : {s : St // Closed s} := ⟨s1328, checked rule26 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h1330 : {s : St // Closed s} := ⟨s1330, checked rule25 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h1332 : {s : St // Closed s} := ⟨s1332, checked rule25 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h1333 : {s : St // Closed s} := ⟨s1333, checked rule27 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h1336 : {s : St // Closed s} := ⟨s1336, checked rule47 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h1338 : {s : St // Closed s} := ⟨s1338, checked rule29 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h1339 : {s : St // Closed s} := ⟨s1339, checked rule26 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h1341 : {s : St // Closed s} := ⟨s1341, checked rule45 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h1344 : {s : St // Closed s} := ⟨s1344, checked rule43 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h1346 : {s : St // Closed s} := ⟨s1346, checked rule25 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h1348 : {s : St // Closed s} := ⟨s1348, checked rule1 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h1349 : {s : St // Closed s} := ⟨s1349, checked rule26 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h1350 : {s : St // Closed s} := ⟨s1350, checked rule1 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h1354 : {s : St // Closed s} := ⟨s1354, checked rule26 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h1356 : {s : St // Closed s} := ⟨s1356, checked rule32 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h1357 : {s : St // Closed s} := ⟨s1357, checked rule27 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h1358 : {s : St // Closed s} := ⟨s1358, checked rule1 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h1359 : {s : St // Closed s} := ⟨s1359, checked rule1 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h1364 : {s : St // Closed s} := ⟨s1364, checked rule1 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h1366 : {s : St // Closed s} := ⟨s1366, checked rule26 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h1368 : {s : St // Closed s} := ⟨s1368, checked rule29 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h1370 : {s : St // Closed s} := ⟨s1370, checked rule26 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h1372 : {s : St // Closed s} := ⟨s1372, checked rule27 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h1373 : {s : St // Closed s} := ⟨s1373, checked rule26 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h1376 : {s : St // Closed s} := ⟨s1376, checked rule27 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h1378 : {s : St // Closed s} := ⟨s1378, checked rule27 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h1380 : {s : St // Closed s} := ⟨s1380, checked rule46 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h1381 : {s : St // Closed s} := ⟨s1381, checked rule26 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h1384 : {s : St // Closed s} := ⟨s1384, checked rule25 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h1386 : {s : St // Closed s} := ⟨s1386, checked rule28 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h1388 : {s : St // Closed s} := ⟨s1388, checked rule27 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h1389 : {s : St // Closed s} := ⟨s1389, checked rule43 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h1391 : {s : St // Closed s} := ⟨s1391, checked rule27 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h1394 : {s : St // Closed s} := ⟨s1394, checked rule27 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h1395 : {s : St // Closed s} := ⟨s1395, checked rule27 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h1396 : {s : St // Closed s} := ⟨s1396, checked rule44 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h1400 : {s : St // Closed s} := ⟨s1400, checked rule26 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h1403 : {s : St // Closed s} := ⟨s1403, checked rule44 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h1405 : {s : St // Closed s} := ⟨s1405, checked rule27 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h1406 : {s : St // Closed s} := ⟨s1406, checked rule27 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h1408 : {s : St // Closed s} := ⟨s1408, checked rule25 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h1410 : {s : St // Closed s} := ⟨s1410, checked rule27 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h1413 : {s : St // Closed s} := ⟨s1413, checked rule27 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h1415 : {s : St // Closed s} := ⟨s1415, checked rule30 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h1416 : {s : St // Closed s} := ⟨s1416, checked rule29 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h1417 : {s : St // Closed s} := ⟨s1417, checked rule29 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h1421 : {s : St // Closed s} := ⟨s1421, checked rule26 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h1423 : {s : St // Closed s} := ⟨s1423, checked rule25 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h1424 : {s : St // Closed s} := ⟨s1424, checked rule26 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h1426 : {s : St // Closed s} := ⟨s1426, checked rule29 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h1427 : {s : St // Closed s} := ⟨s1427, checked rule25 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h1430 : {s : St // Closed s} := ⟨s1430, checked rule26 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h1431 : {s : St // Closed s} := ⟨s1431, checked rule26 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h1434 : {s : St // Closed s} := ⟨s1434, checked rule26 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h1436 : {s : St // Closed s} := ⟨s1436, checked rule26 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h1438 : {s : St // Closed s} := ⟨s1438, checked rule27 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h1439 : {s : St // Closed s} := ⟨s1439, checked rule25 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h1442 : {s : St // Closed s} := ⟨s1442, checked rule27 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h1444 : {s : St // Closed s} := ⟨s1444, checked rule26 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h1445 : {s : St // Closed s} := ⟨s1445, checked rule27 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h1448 : {s : St // Closed s} := ⟨s1448, checked rule27 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h1449 : {s : St // Closed s} := ⟨s1449, checked rule26 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h1450 : {s : St // Closed s} := ⟨s1450, checked rule1 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h1454 : {s : St // Closed s} := ⟨s1454, checked rule31 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h1456 : {s : St // Closed s} := ⟨s1456, checked rule26 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h1458 : {s : St // Closed s} := ⟨s1458, checked rule27 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h1459 : {s : St // Closed s} := ⟨s1459, checked rule27 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h1462 : {s : St // Closed s} := ⟨s1462, checked rule27 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h1464 : {s : St // Closed s} := ⟨s1464, checked rule26 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h1466 : {s : St // Closed s} := ⟨s1466, checked rule47 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h1467 : {s : St // Closed s} := ⟨s1467, checked rule25 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h1470 : {s : St // Closed s} := ⟨s1470, checked rule28 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h1471 : {s : St // Closed s} := ⟨s1471, checked rule41 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h1474 : {s : St // Closed s} := ⟨s1474, checked rule26 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h1476 : {s : St // Closed s} := ⟨s1476, checked rule26 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h1478 : {s : St // Closed s} := ⟨s1478, checked rule27 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h1480 : {s : St // Closed s} := ⟨s1480, checked rule28 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h1481 : {s : St // Closed s} := ⟨s1481, checked rule27 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h1484 : {s : St // Closed s} := ⟨s1484, checked rule27 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h1486 : {s : St // Closed s} := ⟨s1486, checked rule26 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h1488 : {s : St // Closed s} := ⟨s1488, checked rule31 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h1489 : {s : St // Closed s} := ⟨s1489, checked rule27 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h1492 : {s : St // Closed s} := ⟨s1492, checked rule26 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h1494 : {s : St // Closed s} := ⟨s1494, checked rule26 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h1495 : {s : St // Closed s} := ⟨s1495, checked rule27 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h1498 : {s : St // Closed s} := ⟨s1498, checked rule26 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h1499 : {s : St // Closed s} := ⟨s1499, checked rule41 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h1500 : {s : St // Closed s} := ⟨s1500, checked rule1 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h1504 : {s : St // Closed s} := ⟨s1504, checked rule26 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h1506 : {s : St // Closed s} := ⟨s1506, checked rule41 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h1508 : {s : St // Closed s} := ⟨s1508, checked rule26 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h1510 : {s : St // Closed s} := ⟨s1510, checked rule41 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h1513 : {s : St // Closed s} := ⟨s1513, checked rule25 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h1514 : {s : St // Closed s} := ⟨s1514, checked rule27 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h1515 : {s : St // Closed s} := ⟨s1515, checked rule31 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h1518 : {s : St // Closed s} := ⟨s1518, checked rule25 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h1519 : {s : St // Closed s} := ⟨s1519, checked rule25 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h1522 : {s : St // Closed s} := ⟨s1522, checked rule28 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h1524 : {s : St // Closed s} := ⟨s1524, checked rule1 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h1526 : {s : St // Closed s} := ⟨s1526, checked rule27 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h1527 : {s : St // Closed s} := ⟨s1527, checked rule25 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h1530 : {s : St // Closed s} := ⟨s1530, checked rule41 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h1531 : {s : St // Closed s} := ⟨s1531, checked rule26 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h1534 : {s : St // Closed s} := ⟨s1534, checked rule23 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h1535 : {s : St // Closed s} := ⟨s1535, checked rule27 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h1536 : {s : St // Closed s} := ⟨s1536, checked rule1 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h1541 : {s : St // Closed s} := ⟨s1541, checked rule46 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h1542 : {s : St // Closed s} := ⟨s1542, checked rule26 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h1544 : {s : St // Closed s} := ⟨s1544, checked rule29 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h1546 : {s : St // Closed s} := ⟨s1546, checked rule27 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h1547 : {s : St // Closed s} := ⟨s1547, checked rule26 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h1550 : {s : St // Closed s} := ⟨s1550, checked rule26 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h1552 : {s : St // Closed s} := ⟨s1552, checked rule26 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h1553 : {s : St // Closed s} := ⟨s1553, checked rule26 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h1556 : {s : St // Closed s} := ⟨s1556, checked rule25 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h1557 : {s : St // Closed s} := ⟨s1557, checked rule46 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h1560 : {s : St // Closed s} := ⟨s1560, checked rule26 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h1561 : {s : St // Closed s} := ⟨s1561, checked rule41 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h1562 : {s : St // Closed s} := ⟨s1562, checked rule26 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h1566 : {s : St // Closed s} := ⟨s1566, checked rule26 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h1569 : {s : St // Closed s} := ⟨s1569, checked rule28 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h1570 : {s : St // Closed s} := ⟨s1570, checked rule27 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h1572 : {s : St // Closed s} := ⟨s1572, checked rule26 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h1574 : {s : St // Closed s} := ⟨s1574, checked rule26 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h1575 : {s : St // Closed s} := ⟨s1575, checked rule26 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h1578 : {s : St // Closed s} := ⟨s1578, checked rule30 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h1579 : {s : St // Closed s} := ⟨s1579, checked rule26 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h1582 : {s : St // Closed s} := ⟨s1582, checked rule26 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h1584 : {s : St // Closed s} := ⟨s1584, checked rule43 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h1586 : {s : St // Closed s} := ⟨s1586, checked rule26 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h1587 : {s : St // Closed s} := ⟨s1587, checked rule26 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h1589 : {s : St // Closed s} := ⟨s1589, checked rule26 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h1592 : {s : St // Closed s} := ⟨s1592, checked rule26 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h1594 : {s : St // Closed s} := ⟨s1594, checked rule45 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h1595 : {s : St // Closed s} := ⟨s1595, checked rule29 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h1596 : {s : St // Closed s} := ⟨s1596, checked rule26 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h1600 : {s : St // Closed s} := ⟨s1600, checked rule26 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h1602 : {s : St // Closed s} := ⟨s1602, checked rule25 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h1603 : {s : St // Closed s} := ⟨s1603, checked rule27 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h1605 : {s : St // Closed s} := ⟨s1605, checked rule26 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h1607 : {s : St // Closed s} := ⟨s1607, checked rule25 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h1609 : {s : St // Closed s} := ⟨s1609, checked rule1 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h1610 : {s : St // Closed s} := ⟨s1610, checked rule27 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h1611 : {s : St // Closed s} := ⟨s1611, checked rule1 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h1617 : {s : St // Closed s} := ⟨s1617, checked rule26 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h1619 : {s : St // Closed s} := ⟨s1619, checked rule43 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h1620 : {s : St // Closed s} := ⟨s1620, checked rule1 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h1623 : {s : St // Closed s} := ⟨s1623, checked rule25 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h1624 : {s : St // Closed s} := ⟨s1624, checked rule45 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h1626 : {s : St // Closed s} := ⟨s1626, checked rule43 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h1628 : {s : St // Closed s} := ⟨s1628, checked rule28 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h1629 : {s : St // Closed s} := ⟨s1629, checked rule26 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h1632 : {s : St // Closed s} := ⟨s1632, checked rule27 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h1633 : {s : St // Closed s} := ⟨s1633, checked rule28 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h1636 : {s : St // Closed s} := ⟨s1636, checked rule25 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h1638 : {s : St // Closed s} := ⟨s1638, checked rule44 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h1639 : {s : St // Closed s} := ⟨s1639, checked rule26 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h1642 : {s : St // Closed s} := ⟨s1642, checked rule29 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h1644 : {s : St // Closed s} := ⟨s1644, checked rule28 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h1646 : {s : St // Closed s} := ⟨s1646, checked rule26 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h1647 : {s : St // Closed s} := ⟨s1647, checked rule27 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h1650 : {s : St // Closed s} := ⟨s1650, checked rule25 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h1653 : {s : St // Closed s} := ⟨s1653, checked rule31 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h1655 : {s : St // Closed s} := ⟨s1655, checked rule26 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h1656 : {s : St // Closed s} := ⟨s1656, checked rule47 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h1658 : {s : St // Closed s} := ⟨s1658, checked rule27 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h1659 : {s : St // Closed s} := ⟨s1659, checked rule46 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h1662 : {s : St // Closed s} := ⟨s1662, checked rule26 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h1663 : {s : St // Closed s} := ⟨s1663, checked rule27 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h1664 : {s : St // Closed s} := ⟨s1664, checked rule1 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h1668 : {s : St // Closed s} := ⟨s1668, checked rule26 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h1670 : {s : St // Closed s} := ⟨s1670, checked rule26 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h1671 : {s : St // Closed s} := ⟨s1671, checked rule28 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h1673 : {s : St // Closed s} := ⟨s1673, checked rule26 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h1676 : {s : St // Closed s} := ⟨s1676, checked rule47 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h1678 : {s : St // Closed s} := ⟨s1678, checked rule27 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h1680 : {s : St // Closed s} := ⟨s1680, checked rule29 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h1681 : {s : St // Closed s} := ⟨s1681, checked rule27 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h1684 : {s : St // Closed s} := ⟨s1684, checked rule27 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h1686 : {s : St // Closed s} := ⟨s1686, checked rule43 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h1687 : {s : St // Closed s} := ⟨s1687, checked rule43 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h1689 : {s : St // Closed s} := ⟨s1689, checked rule27 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h1692 : {s : St // Closed s} := ⟨s1692, checked rule46 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h1694 : {s : St // Closed s} := ⟨s1694, checked rule28 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h1696 : {s : St // Closed s} := ⟨s1696, checked rule1 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h1697 : {s : St // Closed s} := ⟨s1697, checked rule27 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h1698 : {s : St // Closed s} := ⟨s1698, checked rule1 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h1701 : {s : St // Closed s} := ⟨s1701, checked rule29 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h1704 : {s : St // Closed s} := ⟨s1704, checked rule26 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h1706 : {s : St // Closed s} := ⟨s1706, checked rule27 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h1708 : {s : St // Closed s} := ⟨s1708, checked rule26 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h1709 : {s : St // Closed s} := ⟨s1709, checked rule47 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h1712 : {s : St // Closed s} := ⟨s1712, checked rule23 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h1714 : {s : St // Closed s} := ⟨s1714, checked rule27 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h1715 : {s : St // Closed s} := ⟨s1715, checked rule30 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h1718 : {s : St // Closed s} := ⟨s1718, checked rule46 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h1719 : {s : St // Closed s} := ⟨s1719, checked rule26 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h1720 : {s : St // Closed s} := ⟨s1720, checked rule46 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h1723 : {s : St // Closed s} := ⟨s1723, checked rule26 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h1725 : {s : St // Closed s} := ⟨s1725, checked rule26 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h1728 : {s : St // Closed s} := ⟨s1728, checked rule44 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h1729 : {s : St // Closed s} := ⟨s1729, checked rule29 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h1731 : {s : St // Closed s} := ⟨s1731, checked rule26 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h1733 : {s : St // Closed s} := ⟨s1733, checked rule28 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h1736 : {s : St // Closed s} := ⟨s1736, checked rule43 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h1737 : {s : St // Closed s} := ⟨s1737, checked rule27 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h1738 : {s : St // Closed s} := ⟨s1738, checked rule1 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h1741 : {s : St // Closed s} := ⟨s1741, checked rule27 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h1742 : {s : St // Closed s} := ⟨s1742, checked rule26 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h1746 : {s : St // Closed s} := ⟨s1746, checked rule28 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h1748 : {s : St // Closed s} := ⟨s1748, checked rule29 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h1749 : {s : St // Closed s} := ⟨s1749, checked rule29 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h1751 : {s : St // Closed s} := ⟨s1751, checked rule27 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h1754 : {s : St // Closed s} := ⟨s1754, checked rule27 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h1755 : {s : St // Closed s} := ⟨s1755, checked rule26 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h1756 : {s : St // Closed s} := ⟨s1756, checked rule1 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h1760 : {s : St // Closed s} := ⟨s1760, checked rule26 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h1763 : {s : St // Closed s} := ⟨s1763, checked rule26 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h1764 : {s : St // Closed s} := ⟨s1764, checked rule26 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h1766 : {s : St // Closed s} := ⟨s1766, checked rule29 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h1767 : {s : St // Closed s} := ⟨s1767, checked rule27 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h1769 : {s : St // Closed s} := ⟨s1769, checked rule27 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h1772 : {s : St // Closed s} := ⟨s1772, checked rule28 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h1773 : {s : St // Closed s} := ⟨s1773, checked rule27 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h1774 : {s : St // Closed s} := ⟨s1774, checked rule1 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h1775 : {s : St // Closed s} := ⟨s1775, checked rule1 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h1781 : {s : St // Closed s} := ⟨s1781, checked rule43 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h1783 : {s : St // Closed s} := ⟨s1783, checked rule26 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h1784 : {s : St // Closed s} := ⟨s1784, checked rule25 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h1786 : {s : St // Closed s} := ⟨s1786, checked rule46 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h1788 : {s : St // Closed s} := ⟨s1788, checked rule25 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h1790 : {s : St // Closed s} := ⟨s1790, checked rule25 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h1792 : {s : St // Closed s} := ⟨s1792, checked rule28 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h1793 : {s : St // Closed s} := ⟨s1793, checked rule43 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h1796 : {s : St // Closed s} := ⟨s1796, checked rule26 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h1798 : {s : St // Closed s} := ⟨s1798, checked rule46 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h1800 : {s : St // Closed s} := ⟨s1800, checked rule46 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h1802 : {s : St // Closed s} := ⟨s1802, checked rule27 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h1804 : {s : St // Closed s} := ⟨s1804, checked rule27 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h1805 : {s : St // Closed s} := ⟨s1805, checked rule43 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h1808 : {s : St // Closed s} := ⟨s1808, checked rule27 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h1810 : {s : St // Closed s} := ⟨s1810, checked rule27 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h1812 : {s : St // Closed s} := ⟨s1812, checked rule27 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h1814 : {s : St // Closed s} := ⟨s1814, checked rule26 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h1815 : {s : St // Closed s} := ⟨s1815, checked rule43 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h1819 : {s : St // Closed s} := ⟨s1819, checked rule28 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h1820 : {s : St // Closed s} := ⟨s1820, checked rule26 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h1823 : {s : St // Closed s} := ⟨s1823, checked rule25 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h1825 : {s : St // Closed s} := ⟨s1825, checked rule30 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h1826 : {s : St // Closed s} := ⟨s1826, checked rule26 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h1828 : {s : St // Closed s} := ⟨s1828, checked rule41 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h1829 : {s : St // Closed s} := ⟨s1829, checked rule28 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h1832 : {s : St // Closed s} := ⟨s1832, checked rule27 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h1834 : {s : St // Closed s} := ⟨s1834, checked rule31 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h1836 : {s : St // Closed s} := ⟨s1836, checked rule47 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h1839 : {s : St // Closed s} := ⟨s1839, checked rule27 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h1841 : {s : St // Closed s} := ⟨s1841, checked rule25 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h1843 : {s : St // Closed s} := ⟨s1843, checked rule28 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h1844 : {s : St // Closed s} := ⟨s1844, checked rule25 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h1847 : {s : St // Closed s} := ⟨s1847, checked rule27 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h1849 : {s : St // Closed s} := ⟨s1849, checked rule25 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h1850 : {s : St // Closed s} := ⟨s1850, checked rule27 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h1853 : {s : St // Closed s} := ⟨s1853, checked rule26 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h1854 : {s : St // Closed s} := ⟨s1854, checked rule30 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h1855 : {s : St // Closed s} := ⟨s1855, checked rule1 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h1858 : {s : St // Closed s} := ⟨s1858, checked rule25 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h1860 : {s : St // Closed s} := ⟨s1860, checked rule46 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h1862 : {s : St // Closed s} := ⟨s1862, checked rule26 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h1863 : {s : St // Closed s} := ⟨s1863, checked rule43 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h1864 : {s : St // Closed s} := ⟨s1864, checked rule1 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h1868 : {s : St // Closed s} := ⟨s1868, checked rule41 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h1871 : {s : St // Closed s} := ⟨s1871, checked rule23 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h1873 : {s : St // Closed s} := ⟨s1873, checked rule26 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h1874 : {s : St // Closed s} := ⟨s1874, checked rule25 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h1876 : {s : St // Closed s} := ⟨s1876, checked rule25 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h1878 : {s : St // Closed s} := ⟨s1878, checked rule25 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h1880 : {s : St // Closed s} := ⟨s1880, checked rule29 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h1881 : {s : St // Closed s} := ⟨s1881, checked rule26 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h1884 : {s : St // Closed s} := ⟨s1884, checked rule27 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h1886 : {s : St // Closed s} := ⟨s1886, checked rule27 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h1888 : {s : St // Closed s} := ⟨s1888, checked rule29 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h1889 : {s : St // Closed s} := ⟨s1889, checked rule26 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h1892 : {s : St // Closed s} := ⟨s1892, checked rule43 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h1894 : {s : St // Closed s} := ⟨s1894, checked rule45 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h1896 : {s : St // Closed s} := ⟨s1896, checked rule43 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h1898 : {s : St // Closed s} := ⟨s1898, checked rule26 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h1901 : {s : St // Closed s} := ⟨s1901, checked rule41 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h1902 : {s : St // Closed s} := ⟨s1902, checked rule29 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h1903 : {s : St // Closed s} := ⟨s1903, checked rule1 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h1906 : {s : St // Closed s} := ⟨s1906, checked rule26 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h1908 : {s : St // Closed s} := ⟨s1908, checked rule27 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h1910 : {s : St // Closed s} := ⟨s1910, checked rule43 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h1912 : {s : St // Closed s} := ⟨s1912, checked rule43 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h1913 : {s : St // Closed s} := ⟨s1913, checked rule29 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h1917 : {s : St // Closed s} := ⟨s1917, checked rule46 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h1919 : {s : St // Closed s} := ⟨s1919, checked rule29 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h1920 : {s : St // Closed s} := ⟨s1920, checked rule25 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h1922 : {s : St // Closed s} := ⟨s1922, checked rule27 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h1924 : {s : St // Closed s} := ⟨s1924, checked rule46 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h1926 : {s : St // Closed s} := ⟨s1926, checked rule27 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h1929 : {s : St // Closed s} := ⟨s1929, checked rule26 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h1930 : {s : St // Closed s} := ⟨s1930, checked rule25 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h1931 : {s : St // Closed s} := ⟨s1931, checked rule1 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h1934 : {s : St // Closed s} := ⟨s1934, checked rule27 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h1936 : {s : St // Closed s} := ⟨s1936, checked rule26 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h1937 : {s : St // Closed s} := ⟨s1937, checked rule26 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h1938 : {s : St // Closed s} := ⟨s1938, checked rule1 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h1942 : {s : St // Closed s} := ⟨s1942, checked rule26 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h1944 : {s : St // Closed s} := ⟨s1944, checked rule25 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h1946 : {s : St // Closed s} := ⟨s1946, checked rule44 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h1947 : {s : St // Closed s} := ⟨s1947, checked rule27 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h1950 : {s : St // Closed s} := ⟨s1950, checked rule26 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h1952 : {s : St // Closed s} := ⟨s1952, checked rule27 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h1954 : {s : St // Closed s} := ⟨s1954, checked rule25 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h1955 : {s : St // Closed s} := ⟨s1955, checked rule31 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h1958 : {s : St // Closed s} := ⟨s1958, checked rule25 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h1960 : {s : St // Closed s} := ⟨s1960, checked rule27 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h1961 : {s : St // Closed s} := ⟨s1961, checked rule28 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h1963 : {s : St // Closed s} := ⟨s1963, checked rule27 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h1964 : {s : St // Closed s} := ⟨s1964, checked rule27 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h1968 : {s : St // Closed s} := ⟨s1968, checked rule26 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h1969 : {s : St // Closed s} := ⟨s1969, checked rule26 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h1972 : {s : St // Closed s} := ⟨s1972, checked rule27 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h1973 : {s : St // Closed s} := ⟨s1973, checked rule26 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h1976 : {s : St // Closed s} := ⟨s1976, checked rule25 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h1977 : {s : St // Closed s} := ⟨s1977, checked rule43 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h1978 : {s : St // Closed s} := ⟨s1978, checked rule27 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h1982 : {s : St // Closed s} := ⟨s1982, checked rule29 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h1985 : {s : St // Closed s} := ⟨s1985, checked rule25 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h1987 : {s : St // Closed s} := ⟨s1987, checked rule30 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h1988 : {s : St // Closed s} := ⟨s1988, checked rule26 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h1989 : {s : St // Closed s} := ⟨s1989, checked rule27 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h1992 : {s : St // Closed s} := ⟨s1992, checked rule27 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h1993 : {s : St // Closed s} := ⟨s1993, checked rule27 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h1996 : {s : St // Closed s} := ⟨s1996, checked rule25 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h1998 : {s : St // Closed s} := ⟨s1998, checked rule29 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h1999 : {s : St // Closed s} := ⟨s1999, checked rule29 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h2002 : {s : St // Closed s} := ⟨s2002, checked rule43 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h2004 : {s : St // Closed s} := ⟨s2004, checked rule27 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h2005 : {s : St // Closed s} := ⟨s2005, checked rule27 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h2009 : {s : St // Closed s} := ⟨s2009, checked rule28 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h2010 : {s : St // Closed s} := ⟨s2010, checked rule25 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h2011 : {s : St // Closed s} := ⟨s2011, checked rule1 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h2012 : {s : St // Closed s} := ⟨s2012, checked rule1 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h2017 : {s : St // Closed s} := ⟨s2017, checked rule25 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h2019 : {s : St // Closed s} := ⟨s2019, checked rule29 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h2020 : {s : St // Closed s} := ⟨s2020, checked rule25 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h2023 : {s : St // Closed s} := ⟨s2023, checked rule23 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h2024 : {s : St // Closed s} := ⟨s2024, checked rule26 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h2027 : {s : St // Closed s} := ⟨s2027, checked rule26 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h2028 : {s : St // Closed s} := ⟨s2028, checked rule26 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h2030 : {s : St // Closed s} := ⟨s2030, checked rule29 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h2033 : {s : St // Closed s} := ⟨s2033, checked rule26 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h2034 : {s : St // Closed s} := ⟨s2034, checked rule41 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h2035 : {s : St // Closed s} := ⟨s2035, checked rule30 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h2038 : {s : St // Closed s} := ⟨s2038, checked rule43 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h2040 : {s : St // Closed s} := ⟨s2040, checked rule26 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h2041 : {s : St // Closed s} := ⟨s2041, checked rule28 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h2044 : {s : St // Closed s} := ⟨s2044, checked rule26 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h2046 : {s : St // Closed s} := ⟨s2046, checked rule47 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h2048 : {s : St // Closed s} := ⟨s2048, checked rule47 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h2049 : {s : St // Closed s} := ⟨s2049, checked rule43 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h2052 : {s : St // Closed s} := ⟨s2052, checked rule26 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h2054 : {s : St // Closed s} := ⟨s2054, checked rule26 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h2056 : {s : St // Closed s} := ⟨s2056, checked rule27 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h2057 : {s : St // Closed s} := ⟨s2057, checked rule47 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h2060 : {s : St // Closed s} := ⟨s2060, checked rule25 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h2062 : {s : St // Closed s} := ⟨s2062, checked rule23 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h2063 : {s : St // Closed s} := ⟨s2063, checked rule25 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h2066 : {s : St // Closed s} := ⟨s2066, checked rule26 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h2067 : {s : St // Closed s} := ⟨s2067, checked rule43 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h2068 : {s : St // Closed s} := ⟨s2068, checked rule1 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h2069 : {s : St // Closed s} := ⟨s2069, checked rule1 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private def h2070 : {s : St // Closed s} := ⟨s2070, checked rule1 70 _ (by decide +kernel)⟩
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h2065 : Closed s2065 := bb 71 h2066.2 h2067.2
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h2064 : Closed s2064 := bb 99 h2065 h2068.2
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h2061 : Closed s2061 := bb 65 h2062.2 h2063.2
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h2059 : Closed s2059 := bb 71 h2060.2 h2061
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h2058 : Closed s2058 := bb 97 h2059 h2064
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h2055 : Closed s2055 := bb 56 h2056.2 h2057.2
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h2053 : Closed s2053 := bb 65 h2054.2 h2055
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h2051 : Closed s2051 := bb 71 h2052.2 h2053
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h2050 : Closed s2050 := bb 95 h2051 h2058
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h2047 : Closed s2047 := bb 92 h2048.2 h2049.2
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h2045 : Closed s2045 := bb 65 h2046.2 h2047
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h2043 : Closed s2043 := bb 71 h2044.2 h2045
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h2042 : Closed s2042 := bb 93 h2043 h2050
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h2039 : Closed s2039 := bb 65 h2040.2 h2041.2
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h2037 : Closed s2037 := bb 71 h2038.2 h2039
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h2036 : Closed s2036 := bb 91 h2037 h2042
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h2032 : Closed s2032 := bb 52 h2033.2 h2034.2
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h2031 : Closed s2031 := bb 49 h2032 h2035.2
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h2029 : Closed s2029 := bb 58 h2030.2 h2031
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h2026 : Closed s2026 := bb 71 h2027.2 h2028.2
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h2025 : Closed s2025 := bb 55 h2026 h2029
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h2022 : Closed s2022 := bb 56 h2023.2 h2024.2
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h2021 : Closed s2021 := bb 67 h2022 h2025
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h2018 : Closed s2018 := bb 56 h2019.2 h2020.2
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h2016 : Closed s2016 := bb 65 h2017.2 h2018
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h2015 : Closed s2015 := bb 73 h2016 h2021
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h2014 : Closed s2014 := bb 89 h2015 h2036
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h2013 : Closed s2013 := bb 66 h2014 h2069.2
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h2008 : Closed s2008 := bb 73 h2009.2 h2010.2
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h2007 : Closed s2007 := bb 89 h2008 h2011.2
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h2006 : Closed s2006 := bb 50 h2007 h2012.2
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h2003 : Closed s2003 := bb 92 h2004.2 h2005.2
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h2001 : Closed s2001 := bb 89 h2002.2 h2003
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h2000 : Closed s2000 := bb 59 h2001 h2006
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h1997 : Closed s1997 := bb 92 h1998.2 h1999.2
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h1995 : Closed s1995 := bb 89 h1996.2 h1997
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h1994 : Closed s1994 := bb 56 h1995 h2000
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h1991 : Closed s1991 := bb 89 h1992.2 h1993.2
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h1990 : Closed s1990 := bb 65 h1991 h1994
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h1986 : Closed s1986 := bb 47 h1987.2 h1988.2
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h1984 : Closed s1984 := bb 52 h1985.2 h1986
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h1983 : Closed s1983 := bb 97 h1984 h1989.2
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h1981 : Closed s1981 := bb 92 h1982.2 h1983
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h1980 : Closed s1980 := bb 71 h1981 h1990
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h1979 : Closed s1979 := bb 64 h1980 h2013
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h1975 : Closed s1975 := bb 89 h1976.2 h1977.2
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h1974 : Closed s1974 := bb 59 h1975 h1978.2
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h1971 : Closed s1971 := bb 89 h1972.2 h1973.2
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h1970 : Closed s1970 := bb 65 h1971 h1974
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h1967 : Closed s1967 := bb 89 h1968.2 h1969.2
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h1966 : Closed s1966 := bb 71 h1967 h1970
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h1965 : Closed s1965 := bb 72 h1966 h1979
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h1962 : Closed s1962 := bb 50 h1963.2 h1964.2
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h1959 : Closed s1959 := bb 92 h1960.2 h1961.2
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h1957 : Closed s1957 := bb 89 h1958.2 h1959
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h1956 : Closed s1956 := bb 59 h1957 h1962
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h1953 : Closed s1953 := bb 95 h1954.2 h1955.2
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h1951 : Closed s1951 := bb 92 h1952.2 h1953
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h1949 : Closed s1949 := bb 89 h1950.2 h1951
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h1948 : Closed s1948 := bb 56 h1949 h1956
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h1945 : Closed s1945 := bb 93 h1946.2 h1947.2
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h1943 : Closed s1943 := bb 61 h1944.2 h1945
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h1941 : Closed s1941 := bb 89 h1942.2 h1943
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h1940 : Closed s1940 := bb 71 h1941 h1948
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h1939 : Closed s1939 := bb 70 h1940 h1965
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h1935 : Closed s1935 := bb 98 h1936.2 h1937.2
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h1933 : Closed s1933 := bb 92 h1934.2 h1935
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h1932 : Closed s1932 := bb 99 h1933 h1938.2
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h1928 : Closed s1928 := bb 45 h1929.2 h1930.2
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h1927 : Closed s1927 := bb 107 h1928 h1931.2
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h1925 : Closed s1925 := bb 104 h1926.2 h1927
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h1923 : Closed s1923 := bb 98 h1924.2 h1925
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h1921 : Closed s1921 := bb 92 h1922.2 h1923
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h1918 : Closed s1918 := bb 57 h1919.2 h1920.2
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h1916 : Closed s1916 := bb 69 h1917.2 h1918
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h1915 : Closed s1915 := bb 71 h1916 h1921
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h1914 : Closed s1914 := bb 97 h1915 h1932
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h1911 : Closed s1911 := bb 105 h1912.2 h1913.2
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h1909 : Closed s1909 := bb 99 h1910.2 h1911
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h1907 : Closed s1907 := bb 96 h1908.2 h1909
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h1905 : Closed s1905 := bb 90 h1906.2 h1907
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h1904 : Closed s1904 := bb 95 h1905 h1914
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h1900 : Closed s1900 := bb 66 h1901.2 h1902.2
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h1899 : Closed s1899 := bb 107 h1900 h1903.2
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h1897 : Closed s1897 := bb 104 h1898.2 h1899
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h1895 : Closed s1895 := bb 95 h1896.2 h1897
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h1893 : Closed s1893 := bb 92 h1894.2 h1895
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h1891 : Closed s1891 := bb 71 h1892.2 h1893
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h1890 : Closed s1890 := bb 93 h1891 h1904
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h1887 : Closed s1887 := bb 95 h1888.2 h1889.2
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h1885 : Closed s1885 := bb 92 h1886.2 h1887
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h1883 : Closed s1883 := bb 71 h1884.2 h1885
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h1882 : Closed s1882 := bb 91 h1883 h1890
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h1879 : Closed s1879 := bb 102 h1880.2 h1881.2
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h1877 : Closed s1877 := bb 98 h1878.2 h1879
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h1875 : Closed s1875 := bb 94 h1876.2 h1877
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h1872 : Closed s1872 := bb 55 h1873.2 h1874.2
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h1870 : Closed s1870 := bb 73 h1871.2 h1872
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h1869 : Closed s1869 := bb 66 h1870 h1875
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h1867 : Closed s1867 := bb 70 h1868.2 h1869
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h1866 : Closed s1866 := bb 89 h1867 h1882
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h1865 : Closed s1865 := bb 68 h1866 h1939
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h1861 : Closed s1861 := bb 104 h1862.2 h1863.2
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h1859 : Closed s1859 := bb 98 h1860.2 h1861
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h1857 : Closed s1857 := bb 92 h1858.2 h1859
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h1856 : Closed s1856 := bb 99 h1857 h1864.2
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h1852 : Closed s1852 := bb 99 h1853.2 h1854.2
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h1851 : Closed s1851 := bb 113 h1852 h1855.2
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h1848 : Closed s1848 := bb 111 h1849.2 h1850.2
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h1846 : Closed s1846 := bb 103 h1847.2 h1848
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h1845 : Closed s1845 := bb 110 h1846 h1851
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h1842 : Closed s1842 := bb 57 h1843.2 h1844.2
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h1840 : Closed s1840 := bb 65 h1841.2 h1842
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h1838 : Closed s1838 := bb 61 h1839.2 h1840
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h1837 : Closed s1837 := bb 107 h1838 h1845
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h1835 : Closed s1835 := bb 104 h1836.2 h1837
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h1833 : Closed s1833 := bb 98 h1834.2 h1835
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h1831 : Closed s1831 := bb 92 h1832.2 h1833
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h1830 : Closed s1830 := bb 97 h1831 h1856
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h1827 : Closed s1827 := bb 65 h1828.2 h1829.2
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h1824 : Closed s1824 := bb 97 h1825.2 h1826.2
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h1822 : Closed s1822 := bb 65 h1823.2 h1824
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h1821 : Closed s1821 := bb 61 h1822 h1827
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h1818 : Closed s1818 := bb 97 h1819.2 h1820.2
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h1817 : Closed s1817 := bb 69 h1818 h1821
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h1816 : Closed s1816 := bb 95 h1817 h1830
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h1813 : Closed s1813 := bb 107 h1814.2 h1815.2
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h1811 : Closed s1811 := bb 104 h1812.2 h1813
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h1809 : Closed s1809 := bb 95 h1810.2 h1811
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h1807 : Closed s1807 := bb 92 h1808.2 h1809
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h1806 : Closed s1806 := bb 93 h1807 h1816
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h1803 : Closed s1803 := bb 110 h1804.2 h1805.2
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h1801 : Closed s1801 := bb 104 h1802.2 h1803
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h1799 : Closed s1799 := bb 98 h1800.2 h1801
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h1797 : Closed s1797 := bb 95 h1798.2 h1799
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h1795 : Closed s1795 := bb 92 h1796.2 h1797
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h1794 : Closed s1794 := bb 91 h1795 h1806
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h1791 : Closed s1791 := bb 58 h1792.2 h1793.2
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h1789 : Closed s1789 := bb 55 h1790.2 h1791
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h1787 : Closed s1787 := bb 64 h1788.2 h1789
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h1785 : Closed s1785 := bb 70 h1786.2 h1787
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h1782 : Closed s1782 := bb 96 h1783.2 h1784.2
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h1780 : Closed s1780 := bb 93 h1781.2 h1782
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h1779 : Closed s1779 := bb 67 h1780 h1785
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h1778 : Closed s1778 := bb 89 h1779 h1794
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h1777 : Closed s1777 := bb 74 h1778 h1865
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h1776 : Closed s1776 := bb 88 h1777 h2070.2
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h1771 : Closed s1771 := bb 73 h1772.2 h1773.2
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h1770 : Closed s1770 := bb 92 h1771 h1774.2
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h1768 : Closed s1768 := bb 90 h1769.2 h1770
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h1765 : Closed s1765 := bb 56 h1766.2 h1767.2
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h1762 : Closed s1762 := bb 92 h1763.2 h1764.2
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h1761 : Closed s1761 := bb 65 h1762 h1765
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h1759 : Closed s1759 := bb 71 h1760.2 h1761
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h1758 : Closed s1758 := bb 88 h1759 h1768
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h1757 : Closed s1757 := bb 66 h1758 h1775.2
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h1753 : Closed s1753 := bb 71 h1754.2 h1755.2
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h1752 : Closed s1752 := bb 90 h1753 h1756.2
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h1750 : Closed s1750 := bb 66 h1751.2 h1752
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h1747 : Closed s1747 := bb 65 h1748.2 h1749.2
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h1745 : Closed s1745 := bb 71 h1746.2 h1747
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h1744 : Closed s1744 := bb 88 h1745 h1750
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h1743 : Closed s1743 := bb 64 h1744 h1757
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h1740 : Closed s1740 := bb 64 h1741.2 h1742.2
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h1739 : Closed s1739 := bb 62 h1740 h1743
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h1735 : Closed s1735 := bb 62 h1736.2 h1737.2
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h1734 : Closed s1734 := bb 98 h1735 h1738.2
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h1732 : Closed s1732 := bb 96 h1733.2 h1734
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h1730 : Closed s1730 := bb 94 h1731.2 h1732
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h1727 : Closed s1727 := bb 73 h1728.2 h1729.2
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h1726 : Closed s1726 := bb 92 h1727 h1730
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h1724 : Closed s1724 := bb 90 h1725.2 h1726
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h1722 : Closed s1722 := bb 88 h1723.2 h1724
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h1721 : Closed s1721 := bb 72 h1722 h1739
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h1717 : Closed s1717 := bb 89 h1718.2 h1719.2
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h1716 : Closed s1716 := bb 59 h1717 h1720.2
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h1713 : Closed s1713 := bb 92 h1714.2 h1715.2
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h1711 : Closed s1711 := bb 89 h1712.2 h1713
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h1710 : Closed s1710 := bb 56 h1711 h1716
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h1707 : Closed s1707 := bb 92 h1708.2 h1709.2
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h1705 : Closed s1705 := bb 90 h1706.2 h1707
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h1703 : Closed s1703 := bb 72 h1704.2 h1705
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h1702 : Closed s1702 := bb 62 h1703 h1710
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h1700 : Closed s1700 := bb 71 h1701.2 h1702
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h1699 : Closed s1699 := bb 70 h1700 h1721
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h1695 : Closed s1695 := bb 64 h1696.2 h1697.2
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h1693 : Closed s1693 := bb 67 h1694.2 h1695
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h1691 : Closed s1691 := bb 73 h1692.2 h1693
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h1690 : Closed s1690 := bb 94 h1691 h1698.2
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h1688 : Closed s1688 := bb 92 h1689.2 h1690
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h1685 : Closed s1685 := bb 67 h1686.2 h1687.2
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h1683 : Closed s1683 := bb 73 h1684.2 h1685
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h1682 : Closed s1682 := bb 90 h1683 h1688
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h1679 : Closed s1679 := bb 64 h1680.2 h1681.2
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h1677 : Closed s1677 := bb 67 h1678.2 h1679
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h1675 : Closed s1675 := bb 73 h1676.2 h1677
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h1674 : Closed s1674 := bb 88 h1675 h1682
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h1672 : Closed s1672 := bb 72 h1673.2 h1674
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h1669 : Closed s1669 := bb 90 h1670.2 h1671.2
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h1667 : Closed s1667 := bb 88 h1668.2 h1669
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h1666 : Closed s1666 := bb 70 h1667 h1672
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h1665 : Closed s1665 := bb 68 h1666 h1699
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h1661 : Closed s1661 := bb 91 h1662.2 h1663.2
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h1660 : Closed s1660 := bb 98 h1661 h1664.2
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h1657 : Closed s1657 := bb 64 h1658.2 h1659.2
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h1654 : Closed s1654 := bb 97 h1655.2 h1656.2
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h1652 : Closed s1652 := bb 91 h1653.2 h1654
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h1651 : Closed s1651 := bb 70 h1652 h1657
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h1649 : Closed s1649 := bb 67 h1650.2 h1651
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h1648 : Closed s1648 := bb 96 h1649 h1660
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h1645 : Closed s1645 := bb 64 h1646.2 h1647.2
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h1643 : Closed s1643 := bb 70 h1644.2 h1645
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h1641 : Closed s1641 := bb 67 h1642.2 h1643
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h1640 : Closed s1640 := bb 94 h1641 h1648
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h1637 : Closed s1637 := bb 94 h1638.2 h1639.2
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h1635 : Closed s1635 := bb 91 h1636.2 h1637
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h1634 : Closed s1634 := bb 92 h1635 h1640
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h1631 : Closed s1631 := bb 67 h1632.2 h1633.2
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h1630 : Closed s1630 := bb 90 h1631 h1634
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h1627 : Closed s1627 := bb 57 h1628.2 h1629.2
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h1625 : Closed s1625 := bb 93 h1626.2 h1627
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h1622 : Closed s1622 := bb 67 h1623.2 h1624.2
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h1621 : Closed s1621 := bb 65 h1622 h1625
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h1618 : Closed s1618 := bb 70 h1619.2 h1620.2
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h1616 : Closed s1616 := bb 67 h1617.2 h1618
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h1615 : Closed s1615 := bb 69 h1616 h1621
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h1614 : Closed s1614 := bb 88 h1615 h1630
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h1613 : Closed s1613 := bb 74 h1614 h1665
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h1612 : Closed s1612 := bb 87 h1613 h1776
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h1608 : Closed s1608 := bb 63 h1609.2 h1610.2
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h1606 : Closed s1606 := bb 71 h1607.2 h1608
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h1604 : Closed s1604 := bb 69 h1605.2 h1606
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h1601 : Closed s1601 := bb 56 h1602.2 h1603.2
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h1599 : Closed s1599 := bb 65 h1600.2 h1601
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h1598 : Closed s1598 := bb 67 h1599 h1604
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h1597 : Closed s1597 := bb 60 h1598 h1611.2
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h1593 : Closed s1593 := bb 58 h1594.2 h1595.2
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h1591 : Closed s1591 := bb 55 h1592.2 h1593
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h1590 : Closed s1590 := bb 91 h1591 h1596.2
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h1588 : Closed s1588 := bb 61 h1589.2 h1590
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h1585 : Closed s1585 := bb 93 h1586.2 h1587.2
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h1583 : Closed s1583 := bb 91 h1584.2 h1585
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h1581 : Closed s1581 := bb 89 h1582.2 h1583
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h1580 : Closed s1580 := bb 88 h1581 h1588
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h1577 : Closed s1577 := bb 56 h1578.2 h1579.2
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h1576 : Closed s1576 := bb 67 h1577 h1580
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h1573 : Closed s1573 := bb 53 h1574.2 h1575.2
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h1571 : Closed s1571 := bb 50 h1572.2 h1573
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h1568 : Closed s1568 := bb 69 h1569.2 h1570.2
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h1567 : Closed s1567 := bb 56 h1568 h1571
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h1565 : Closed s1565 := bb 65 h1566.2 h1567
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h1564 : Closed s1564 := bb 73 h1565 h1576
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h1563 : Closed s1563 := bb 66 h1564 h1597
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h1559 : Closed s1559 := bb 55 h1560.2 h1561.2
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h1558 : Closed s1558 := bb 91 h1559 h1562.2
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h1555 : Closed s1555 := bb 91 h1556.2 h1557.2
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h1554 : Closed s1554 := bb 61 h1555 h1558
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h1551 : Closed s1551 := bb 94 h1552.2 h1553.2
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h1549 : Closed s1549 := bb 91 h1550.2 h1551
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h1548 : Closed s1548 := bb 67 h1549 h1554
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h1545 : Closed s1545 := bb 44 h1546.2 h1547.2
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h1543 : Closed s1543 := bb 52 h1544.2 h1545
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h1540 : Closed s1540 := bb 69 h1541.2 h1542.2
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h1539 : Closed s1539 := bb 56 h1540 h1543
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h1538 : Closed s1538 := bb 73 h1539 h1548
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h1537 : Closed s1537 := bb 62 h1538 h1563
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h1533 : Closed s1533 := bb 61 h1534.2 h1535.2
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h1532 : Closed s1532 := bb 94 h1533 h1536.2
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h1529 : Closed s1529 := bb 61 h1530.2 h1531.2
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h1528 : Closed s1528 := bb 91 h1529 h1532
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h1525 : Closed s1525 := bb 49 h1526.2 h1527.2
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h1523 : Closed s1523 := bb 55 h1524.2 h1525
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h1521 : Closed s1521 := bb 61 h1522.2 h1523
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h1520 : Closed s1520 := bb 88 h1521 h1528
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h1517 : Closed s1517 := bb 65 h1518.2 h1519.2
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h1516 : Closed s1516 := bb 67 h1517 h1520
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h1512 : Closed s1512 := bb 94 h1513.2 h1514.2
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h1511 : Closed s1511 := bb 95 h1512 h1515.2
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h1509 : Closed s1509 := bb 93 h1510.2 h1511
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h1507 : Closed s1507 := bb 91 h1508.2 h1509
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h1505 : Closed s1505 := bb 89 h1506.2 h1507
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h1503 : Closed s1503 := bb 87 h1504.2 h1505
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h1502 : Closed s1502 := bb 73 h1503 h1516
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h1501 : Closed s1501 := bb 72 h1502 h1537
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h1497 : Closed s1497 := bb 69 h1498.2 h1499.2
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h1496 : Closed s1496 := bb 101 h1497 h1500.2
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h1493 : Closed s1493 := bb 61 h1494.2 h1495.2
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h1491 : Closed s1491 := bb 69 h1492.2 h1493
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h1490 : Closed s1490 := bb 99 h1491 h1496
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h1487 : Closed s1487 := bb 61 h1488.2 h1489.2
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h1485 : Closed s1485 := bb 69 h1486.2 h1487
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h1483 : Closed s1483 := bb 73 h1484.2 h1485
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h1482 : Closed s1482 := bb 95 h1483 h1490
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h1479 : Closed s1479 := bb 59 h1480.2 h1481.2
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h1477 : Closed s1477 := bb 56 h1478.2 h1479
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h1475 : Closed s1475 := bb 62 h1476.2 h1477
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h1473 : Closed s1473 := bb 71 h1474.2 h1475
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h1472 : Closed s1472 := bb 93 h1473 h1482
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h1469 : Closed s1469 := bb 69 h1470.2 h1471.2
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h1468 : Closed s1468 := bb 91 h1469 h1472
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h1465 : Closed s1465 := bb 60 h1466.2 h1467.2
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h1463 : Closed s1463 := bb 88 h1464.2 h1465
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h1461 : Closed s1461 := bb 72 h1462.2 h1463
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h1460 : Closed s1460 := bb 89 h1461 h1468
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h1457 : Closed s1457 := bb 56 h1458.2 h1459.2
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h1455 : Closed s1455 := bb 62 h1456.2 h1457
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h1453 : Closed s1453 := bb 71 h1454.2 h1455
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h1452 : Closed s1452 := bb 87 h1453 h1460
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h1451 : Closed s1451 := bb 70 h1452 h1501
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h1447 : Closed s1447 := bb 55 h1448.2 h1449.2
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h1446 : Closed s1446 := bb 94 h1447 h1450.2
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h1443 : Closed s1443 := bb 58 h1444.2 h1445.2
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h1441 : Closed s1441 := bb 55 h1442.2 h1443
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h1440 : Closed s1440 := bb 91 h1441 h1446
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h1437 : Closed s1437 := bb 49 h1438.2 h1439.2
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h1435 : Closed s1435 := bb 58 h1436.2 h1437
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h1433 : Closed s1433 := bb 55 h1434.2 h1435
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h1432 : Closed s1432 := bb 88 h1433 h1440
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h1429 : Closed s1429 := bb 89 h1430.2 h1431.2
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h1428 : Closed s1428 := bb 70 h1429 h1432
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h1425 : Closed s1425 := bb 65 h1426.2 h1427.2
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h1422 : Closed s1422 := bb 88 h1423.2 h1424.2
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h1420 : Closed s1420 := bb 70 h1421.2 h1422
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h1419 : Closed s1419 := bb 89 h1420 h1425
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h1418 : Closed s1418 := bb 67 h1419 h1428
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h1414 : Closed s1414 := bb 105 h1415.2 h1416.2
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h1412 : Closed s1412 := bb 101 h1413.2 h1414
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h1411 : Closed s1411 := bb 95 h1412 h1417.2
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h1409 : Closed s1409 := bb 93 h1410.2 h1411
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h1407 : Closed s1407 := bb 91 h1408.2 h1409
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h1404 : Closed s1404 := bb 36 h1405.2 h1406.2
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h1402 : Closed s1402 := bb 43 h1403.2 h1404
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h1401 : Closed s1401 := bb 89 h1402 h1407
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h1399 : Closed s1399 := bb 87 h1400.2 h1401
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h1398 : Closed s1398 := bb 73 h1399 h1418
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h1397 : Closed s1397 := bb 68 h1398 h1451
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h1393 : Closed s1393 := bb 55 h1394.2 h1395.2
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h1392 : Closed s1392 := bb 91 h1393 h1396.2
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h1390 : Closed s1390 := bb 61 h1391.2 h1392
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h1387 : Closed s1387 := bb 93 h1388.2 h1389.2
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h1385 : Closed s1385 := bb 91 h1386.2 h1387
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h1383 : Closed s1383 := bb 89 h1384.2 h1385
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h1382 : Closed s1382 := bb 88 h1383 h1390
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h1379 : Closed s1379 := bb 57 h1380.2 h1381.2
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h1377 : Closed s1377 := bb 92 h1378.2 h1379
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h1375 : Closed s1375 := bb 87 h1376.2 h1377
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h1374 : Closed s1374 := bb 70 h1375 h1382
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h1371 : Closed s1371 := bb 95 h1372.2 h1373.2
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h1369 : Closed s1369 := bb 93 h1370.2 h1371
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h1367 : Closed s1367 := bb 91 h1368.2 h1369
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h1365 : Closed s1365 := bb 89 h1366.2 h1367
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h1363 : Closed s1363 := bb 87 h1364.2 h1365
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h1362 : Closed s1362 := bb 67 h1363 h1374
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h1361 : Closed s1361 := bb 74 h1362 h1397
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h1360 : Closed s1360 := bb 86 h1361 h1612
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h1355 : Closed s1355 := bb 69 h1356.2 h1357.2
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h1353 : Closed s1353 := bb 67 h1354.2 h1355
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h1352 : Closed s1352 := bb 86 h1353 h1358.2
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h1351 : Closed s1351 := bb 60 h1352 h1359.2
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h1347 : Closed s1347 := bb 59 h1348.2 h1349.2
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h1345 : Closed s1345 := bb 56 h1346.2 h1347
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h1343 : Closed s1343 := bb 71 h1344.2 h1345
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h1342 : Closed s1342 := bb 92 h1343 h1350.2
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h1340 : Closed s1340 := bb 90 h1341.2 h1342
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h1337 : Closed s1337 := bb 89 h1338.2 h1339.2
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h1335 : Closed s1335 := bb 71 h1336.2 h1337
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h1334 : Closed s1334 := bb 88 h1335 h1340
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h1331 : Closed s1331 := bb 59 h1332.2 h1333.2
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h1329 : Closed s1329 := bb 56 h1330.2 h1331
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h1327 : Closed s1327 := bb 71 h1328.2 h1329
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h1326 : Closed s1326 := bb 86 h1327 h1334
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h1325 : Closed s1325 := bb 66 h1326 h1351
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h1321 : Closed s1321 := bb 71 h1322.2 h1323.2
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h1320 : Closed s1320 := bb 90 h1321 h1324.2
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h1317 : Closed s1317 := bb 90 h1318.2 h1319.2
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h1316 : Closed s1316 := bb 66 h1317 h1320
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h1312 : Closed s1312 := bb 89 h1313.2 h1314.2
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h1311 : Closed s1311 := bb 71 h1312 h1315.2
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h1310 : Closed s1310 := bb 88 h1311 h1316
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h1309 : Closed s1309 := bb 64 h1310 h1325
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h1306 : Closed s1306 := bb 64 h1307.2 h1308.2
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h1303 : Closed s1303 := bb 96 h1304.2 h1305.2
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h1301 : Closed s1301 := bb 60 h1302.2 h1303
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h1299 : Closed s1299 := bb 92 h1300.2 h1301
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h1298 : Closed s1298 := bb 86 h1299 h1306
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h1297 : Closed s1297 := bb 62 h1298 h1309
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h1294 : Closed s1294 := bb 62 h1295.2 h1296.2
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h1291 : Closed s1291 := bb 56 h1292.2 h1293.2
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h1289 : Closed s1289 := bb 62 h1290.2 h1291
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h1288 : Closed s1288 := bb 89 h1289 h1294
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h1285 : Closed s1285 := bb 53 h1286.2 h1287.2
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h1283 : Closed s1283 := bb 50 h1284.2 h1285
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h1281 : Closed s1281 := bb 56 h1282.2 h1283
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h1279 : Closed s1279 := bb 62 h1280.2 h1281
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h1278 : Closed s1278 := bb 86 h1279 h1288
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h1275 : Closed s1275 := bb 90 h1276.2 h1277.2
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h1273 : Closed s1273 := bb 88 h1274.2 h1275
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h1271 : Closed s1271 := bb 86 h1272.2 h1273
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h1270 : Closed s1270 := bb 71 h1271 h1278
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h1269 : Closed s1269 := bb 72 h1270 h1297
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h1265 : Closed s1265 := bb 59 h1266.2 h1267.2
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h1263 : Closed s1263 := bb 56 h1264.2 h1265
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h1262 : Closed s1262 := bb 92 h1263 h1268.2
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h1260 : Closed s1260 := bb 62 h1261.2 h1262
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h1257 : Closed s1257 := bb 59 h1258.2 h1259.2
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h1255 : Closed s1255 := bb 56 h1256.2 h1257
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h1253 : Closed s1253 := bb 62 h1254.2 h1255
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h1252 : Closed s1252 := bb 89 h1253 h1260
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h1249 : Closed s1249 := bb 53 h1250.2 h1251.2
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h1247 : Closed s1247 := bb 50 h1248.2 h1249
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h1245 : Closed s1245 := bb 59 h1246.2 h1247
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h1243 : Closed s1243 := bb 56 h1244.2 h1245
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h1241 : Closed s1241 := bb 62 h1242.2 h1243
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h1240 : Closed s1240 := bb 86 h1241 h1252
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h1237 : Closed s1237 := bb 92 h1238.2 h1239.2
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h1235 : Closed s1235 := bb 90 h1236.2 h1237
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h1233 : Closed s1233 := bb 88 h1234.2 h1235
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h1231 : Closed s1231 := bb 86 h1232.2 h1233
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h1230 : Closed s1230 := bb 71 h1231 h1240
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h1229 : Closed s1229 := bb 70 h1230 h1269
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h1225 : Closed s1225 := bb 101 h1226.2 h1227.2
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h1223 : Closed s1223 := bb 98 h1224.2 h1225
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h1221 : Closed s1221 := bb 89 h1222.2 h1223
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h1219 : Closed s1219 := bb 71 h1220.2 h1221
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h1218 : Closed s1218 := bb 94 h1219 h1228.2
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h1215 : Closed s1215 := bb 94 h1216.2 h1217.2
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h1212 : Closed s1212 := bb 55 h1213.2 h1214.2
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h1210 : Closed s1210 := bb 73 h1211.2 h1212
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h1209 : Closed s1209 := bb 66 h1210 h1215
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h1207 : Closed s1207 := bb 62 h1208.2 h1209
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h1206 : Closed s1206 := bb 92 h1207 h1218
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h1203 : Closed s1203 := bb 32 h1204.2 h1205.2
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h1201 : Closed s1201 := bb 39 h1202.2 h1203
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h1199 : Closed s1199 := bb 53 h1200.2 h1201
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h1197 : Closed s1197 := bb 67 h1198.2 h1199
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h1196 : Closed s1196 := bb 90 h1197 h1206
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h1193 : Closed s1193 := bb 92 h1194.2 h1195.2
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h1191 : Closed s1191 := bb 89 h1192.2 h1193
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h1189 : Closed s1189 := bb 71 h1190.2 h1191
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h1188 : Closed s1188 := bb 88 h1189 h1196
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h1185 : Closed s1185 := bb 52 h1186.2 h1187.2
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h1183 : Closed s1183 := bb 49 h1184.2 h1185
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h1181 : Closed s1181 := bb 58 h1182.2 h1183
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h1178 : Closed s1178 := bb 92 h1179.2 h1180.2
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h1176 : Closed s1176 := bb 62 h1177.2 h1178
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h1175 : Closed s1175 := bb 55 h1176 h1181
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h1173 : Closed s1173 := bb 67 h1174.2 h1175
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h1170 : Closed s1170 := bb 93 h1171.2 h1172.2
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h1168 : Closed s1168 := bb 90 h1169.2 h1170
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h1167 : Closed s1167 := bb 73 h1168 h1173
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h1166 : Closed s1166 := bb 86 h1167 h1188
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h1162 : Closed s1162 := bb 71 h1163.2 h1164.2
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h1161 : Closed s1161 := bb 94 h1162 h1165.2
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h1159 : Closed s1159 := bb 92 h1160.2 h1161
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h1157 : Closed s1157 := bb 90 h1158.2 h1159
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h1155 : Closed s1155 := bb 88 h1156.2 h1157
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h1152 : Closed s1152 := bb 55 h1153.2 h1154.2
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h1150 : Closed s1150 := bb 67 h1151.2 h1152
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h1148 : Closed s1148 := bb 73 h1149.2 h1150
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h1147 : Closed s1147 := bb 86 h1148 h1155
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h1146 : Closed s1146 := bb 72 h1147 h1166
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h1143 : Closed s1143 := bb 94 h1144.2 h1145.2
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h1141 : Closed s1141 := bb 92 h1142.2 h1143
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h1139 : Closed s1139 := bb 90 h1140.2 h1141
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h1137 : Closed s1137 := bb 88 h1138.2 h1139
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h1135 : Closed s1135 := bb 86 h1136.2 h1137
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h1134 : Closed s1134 := bb 70 h1135 h1146
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h1133 : Closed s1133 := bb 68 h1134 h1229
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h1129 : Closed s1129 := bb 91 h1130.2 h1131.2
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h1127 : Closed s1127 := bb 89 h1128.2 h1129
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h1126 : Closed s1126 := bb 100 h1127 h1132.2
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h1123 : Closed s1123 := bb 56 h1124.2 h1125.2
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h1121 : Closed s1121 := bb 64 h1122.2 h1123
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h1119 : Closed s1119 := bb 68 h1120.2 h1121
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h1118 : Closed s1118 := bb 98 h1119 h1126
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h1115 : Closed s1115 := bb 104 h1116.2 h1117.2
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h1113 : Closed s1113 := bb 101 h1114.2 h1115
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h1111 : Closed s1111 := bb 98 h1112.2 h1113
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h1109 : Closed s1109 := bb 89 h1110.2 h1111
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h1108 : Closed s1108 := bb 94 h1109 h1118
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h1105 : Closed s1105 := bb 111 h1106.2 h1107.2
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h1103 : Closed s1103 := bb 108 h1104.2 h1105
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h1100 : Closed s1100 := bb 68 h1101.2 h1102.2
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h1099 : Closed s1099 := bb 105 h1100 h1103
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h1097 : Closed s1097 := bb 102 h1098.2 h1099
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h1095 : Closed s1095 := bb 93 h1096.2 h1097
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h1092 : Closed s1092 := bb 67 h1093.2 h1094.2
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h1091 : Closed s1091 := bb 87 h1092 h1095
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h1090 : Closed s1090 := bb 92 h1091 h1108
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h1087 : Closed s1087 := bb 92 h1088.2 h1089.2
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h1085 : Closed s1085 := bb 64 h1086.2 h1087
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h1083 : Closed s1083 := bb 72 h1084.2 h1085
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h1081 : Closed s1081 := bb 68 h1082.2 h1083
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h1080 : Closed s1080 := bb 90 h1081 h1090
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h1077 : Closed s1077 := bb 110 h1078.2 h1079.2
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h1074 : Closed s1074 := bb 90 h1075.2 h1076.2
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h1073 : Closed s1073 := bb 107 h1074 h1077
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h1071 : Closed s1071 := bb 104 h1072.2 h1073
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h1069 : Closed s1069 := bb 98 h1070.2 h1071
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h1066 : Closed s1066 := bb 93 h1067.2 h1068.2
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h1064 : Closed s1064 := bb 87 h1065.2 h1066
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h1063 : Closed s1063 := bb 92 h1064 h1069
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h1061 : Closed s1061 := bb 89 h1062.2 h1063
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h1060 : Closed s1060 := bb 88 h1061 h1080
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h1057 : Closed s1057 := bb 72 h1058.2 h1059.2
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h1055 : Closed s1055 := bb 71 h1056.2 h1057
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h1053 : Closed s1053 := bb 70 h1054.2 h1055
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h1051 : Closed s1051 := bb 69 h1052.2 h1053
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h1048 : Closed s1048 := bb 55 h1049.2 h1050.2
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h1046 : Closed s1046 := bb 69 h1047.2 h1048
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h1045 : Closed s1045 := bb 68 h1046 h1051
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h1043 : Closed s1043 := bb 67 h1044.2 h1045
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h1042 : Closed s1042 := bb 86 h1043 h1060
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h1041 : Closed s1041 := bb 74 h1042 h1133
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h1040 : Closed s1040 := bb 85 h1041 h1360
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h1036 : Closed s1036 := bb 54 h1037.2 h1038.2
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h1034 : Closed s1034 := bb 50 h1035.2 h1036
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h1032 : Closed s1032 := bb 86 h1033.2 h1034
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h1031 : Closed s1031 := bb 60 h1032 h1039.2
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h1027 : Closed s1027 := bb 91 h1028.2 h1029.2
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h1025 : Closed s1025 := bb 61 h1026.2 h1027
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h1023 : Closed s1023 := bb 88 h1024.2 h1025
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h1022 : Closed s1022 := bb 65 h1023 h1030.2
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h1020 : Closed s1020 := bb 63 h1021.2 h1022
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h1017 : Closed s1017 := bb 65 h1018.2 h1019.2
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h1016 : Closed s1016 := bb 69 h1017 h1020
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h1013 : Closed s1013 := bb 65 h1014.2 h1015.2
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h1012 : Closed s1012 := bb 67 h1013 h1016
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h1009 : Closed s1009 := bb 86 h1010.2 h1011.2
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h1008 : Closed s1008 := bb 73 h1009 h1012
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h1007 : Closed s1007 := bb 58 h1008 h1031
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h1003 : Closed s1003 := bb 92 h1004.2 h1005.2
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h1001 : Closed s1001 := bb 89 h1002.2 h1003
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h1000 : Closed s1000 := bb 59 h1001 h1006.2
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h997 : Closed s997 := bb 89 h998.2 h999.2
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h996 : Closed s996 := bb 56 h997 h1000
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h993 : Closed s993 := bb 92 h994.2 h995.2
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h991 : Closed s991 := bb 89 h992.2 h993
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h990 : Closed s990 := bb 65 h991 h996
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h988 : Closed s988 := bb 71 h989.2 h990
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h987 : Closed s987 := bb 64 h988 h1007
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h982 : Closed s982 := bb 87 h983.2 h984.2
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h981 : Closed s981 := bb 61 h982 h985.2
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h979 : Closed s979 := bb 67 h980.2 h981
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h978 : Closed s978 := bb 100 h979 h986.2
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h974 : Closed s974 := bb 90 h975.2 h976.2
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h973 : Closed s973 := bb 58 h974 h977.2
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h971 : Closed s971 := bb 64 h972.2 h973
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h968 : Closed s968 := bb 90 h969.2 h970.2
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h967 : Closed s967 := bb 61 h968 h971
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h965 : Closed s965 := bb 67 h966.2 h967
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h964 : Closed s964 := bb 97 h965 h978
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h961 : Closed s961 := bb 97 h962.2 h963.2
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h959 : Closed s959 := bb 95 h960.2 h961
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h957 : Closed s957 := bb 87 h958.2 h959
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h956 : Closed s956 := bb 94 h957 h964
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h952 : Closed s952 := bb 69 h953.2 h954.2
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h951 : Closed s951 := bb 52 h952 h955.2
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h948 : Closed s948 := bb 86 h949.2 h950.2
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h947 : Closed s947 := bb 58 h948 h951
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h945 : Closed s945 := bb 55 h946.2 h947
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h943 : Closed s943 := bb 64 h944.2 h945
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h940 : Closed s940 := bb 58 h941.2 h942.2
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h939 : Closed s939 := bb 61 h940 h943
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h937 : Closed s937 := bb 67 h938.2 h939
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h936 : Closed s936 := bb 91 h937 h956
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h932 : Closed s932 := bb 61 h933.2 h934.2
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h931 : Closed s931 := bb 98 h932 h935.2
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h929 : Closed s929 := bb 92 h930.2 h931
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h927 : Closed s927 := bb 89 h928.2 h929
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h925 : Closed s925 := bb 71 h926.2 h927
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h924 : Closed s924 := bb 85 h925 h936
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h923 : Closed s923 := bb 62 h924 h987
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h920 : Closed s920 := bb 64 h921.2 h922.2
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h915 : Closed s915 := bb 114 h916.2 h917.2
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h914 : Closed s914 := bb 102 h915 h918.2
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h912 : Closed s912 := bb 98 h913.2 h914
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h910 : Closed s910 := bb 90 h911.2 h912
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h908 : Closed s908 := bb 86 h909.2 h910
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h907 : Closed s907 := bb 50 h908 h919.2
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h905 : Closed s905 := bb 58 h906.2 h907
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h904 : Closed s904 := bb 63 h905 h920
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h901 : Closed s901 := bb 64 h902.2 h903.2
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h900 : Closed s900 := bb 62 h901 h904
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h897 : Closed s897 := bb 65 h898.2 h899.2
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h894 : Closed s894 := bb 58 h895.2 h896.2
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h893 : Closed s893 := bb 62 h894 h897
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h891 : Closed s891 := bb 71 h892.2 h893
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h890 : Closed s890 := bb 61 h891 h900
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h888 : Closed s888 := bb 67 h889.2 h890
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h887 : Closed s887 := bb 72 h888 h923
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h883 : Closed s883 := bb 86 h884.2 h885.2
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h882 : Closed s882 := bb 53 h883 h886.2
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h879 : Closed s879 := bb 86 h880.2 h881.2
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h878 : Closed s878 := bb 50 h879 h882
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h875 : Closed s875 := bb 89 h876.2 h877.2
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h873 : Closed s873 := bb 86 h874.2 h875
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h872 : Closed s872 := bb 59 h873 h878
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h868 : Closed s868 := bb 63 h869.2 h870.2
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h867 : Closed s867 := bb 101 h868 h871.2
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h865 : Closed s865 := bb 95 h866.2 h867
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h863 : Closed s863 := bb 92 h864.2 h865
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h861 : Closed s861 := bb 89 h862.2 h863
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h858 : Closed s858 := bb 91 h859.2 h860.2
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h857 : Closed s857 := bb 86 h858 h861
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h856 : Closed s856 := bb 62 h857 h872
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h853 : Closed s853 := bb 61 h854.2 h855.2
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h851 : Closed s851 := bb 89 h852.2 h853
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h849 : Closed s849 := bb 85 h850.2 h851
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h848 : Closed s848 := bb 71 h849 h856
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h847 : Closed s847 := bb 70 h848 h887
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h843 : Closed s843 := bb 70 h844.2 h845.2
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h841 : Closed s841 := bb 73 h842.2 h843
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h840 : Closed s840 := bb 101 h841 h846.2
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h838 : Closed s838 := bb 99 h839.2 h840
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h835 : Closed s835 := bb 104 h836.2 h837.2
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h832 : Closed s832 := bb 73 h833.2 h834.2
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h831 : Closed s831 := bb 101 h832 h835
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h828 : Closed s828 := bb 101 h829.2 h830.2
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h827 : Closed s827 := bb 98 h828 h831
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h825 : Closed s825 := bb 92 h826.2 h827
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h824 : Closed s824 := bb 97 h825 h838
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h821 : Closed s821 := bb 70 h822.2 h823.2
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h819 : Closed s819 := bb 67 h820.2 h821
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h818 : Closed s818 := bb 95 h819 h824
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h815 : Closed s815 := bb 95 h816.2 h817.2
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h813 : Closed s813 := bb 92 h814.2 h815
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h811 : Closed s811 := bb 86 h812.2 h813
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h809 : Closed s809 := bb 71 h810.2 h811
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h808 : Closed s808 := bb 91 h809 h818
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h805 : Closed s805 := bb 88 h806.2 h807.2
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h803 : Closed s803 := bb 70 h804.2 h805
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h801 : Closed s801 := bb 67 h802.2 h803
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h798 : Closed s798 := bb 88 h799.2 h800.2
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h797 : Closed s797 := bb 73 h798 h801
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h796 : Closed s796 := bb 89 h797 h808
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h793 : Closed s793 := bb 70 h794.2 h795.2
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h791 : Closed s791 := bb 67 h792.2 h793
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h789 : Closed s789 := bb 73 h790.2 h791
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h788 : Closed s788 := bb 87 h789 h796
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h785 : Closed s785 := bb 101 h786.2 h787.2
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h783 : Closed s783 := bb 98 h784.2 h785
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h781 : Closed s781 := bb 92 h782.2 h783
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h779 : Closed s779 := bb 89 h780.2 h781
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h777 : Closed s777 := bb 71 h778.2 h779
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h776 : Closed s776 := bb 85 h777 h788
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h775 : Closed s775 := bb 68 h776 h847
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h771 : Closed s771 := bb 58 h772.2 h773.2
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h769 : Closed s769 := bb 55 h770.2 h771
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h768 : Closed s768 := bb 91 h769 h774.2
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h764 : Closed s764 := bb 63 h765.2 h766.2
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h763 : Closed s763 := bb 97 h764 h767.2
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h761 : Closed s761 := bb 91 h762.2 h763
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h760 : Closed s760 := bb 61 h761 h768
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h757 : Closed s757 := bb 58 h758.2 h759.2
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h755 : Closed s755 := bb 55 h756.2 h757
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h753 : Closed s753 := bb 61 h754.2 h755
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h752 : Closed s752 := bb 88 h753 h760
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h749 : Closed s749 := bb 72 h750.2 h751.2
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h747 : Closed s747 := bb 71 h748.2 h749
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h745 : Closed s745 := bb 69 h746.2 h747
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h743 : Closed s743 := bb 68 h744.2 h745
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h742 : Closed s742 := bb 85 h743 h752
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h738 : Closed s738 := bb 60 h739.2 h740.2
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h736 : Closed s736 := bb 68 h737.2 h738
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h735 : Closed s735 := bb 57 h736 h741.2
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h733 : Closed s733 := bb 55 h734.2 h735
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h731 : Closed s731 := bb 63 h732.2 h733
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h729 : Closed s729 := bb 62 h730.2 h731
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h727 : Closed s727 := bb 61 h728.2 h729
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h726 : Closed s726 := bb 70 h727 h742
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h723 : Closed s723 := bb 95 h724.2 h725.2
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h721 : Closed s721 := bb 91 h722.2 h723
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h719 : Closed s719 := bb 89 h720.2 h721
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h717 : Closed s717 := bb 87 h718.2 h719
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h715 : Closed s715 := bb 85 h716.2 h717
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h714 : Closed s714 := bb 67 h715 h726
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h713 : Closed s713 := bb 74 h714 h775
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h712 : Closed s712 := bb 84 h713 h1040
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h707 : Closed s707 := bb 74 h708.2 h709.2
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h706 : Closed s706 := bb 97 h707 h710.2
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h703 : Closed s703 := bb 68 h704.2 h705.2
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h701 : Closed s701 := bb 74 h702.2 h703
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h700 : Closed s700 := bb 94 h701 h706
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h699 : Closed s699 := bb 58 h700 h711.2
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h695 : Closed s695 := bb 68 h696.2 h697.2
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h694 : Closed s694 := bb 94 h695 h698.2
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h693 : Closed s693 := bb 55 h694 h699
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h689 : Closed s689 := bb 72 h690.2 h691.2
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h687 : Closed s687 := bb 68 h688.2 h689
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h685 : Closed s685 := bb 74 h686.2 h687
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h684 : Closed s684 := bb 100 h685 h692.2
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h681 : Closed s681 := bb 74 h682.2 h683.2
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h680 : Closed s680 := bb 97 h681 h684
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h677 : Closed s677 := bb 68 h678.2 h679.2
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h675 : Closed s675 := bb 74 h676.2 h677
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h674 : Closed s674 := bb 94 h675 h680
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h673 : Closed s673 := bb 64 h674 h693
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h669 : Closed s669 := bb 74 h670.2 h671.2
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h668 : Closed s668 := bb 100 h669 h672.2
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h664 : Closed s664 := bb 84 h665.2 h666.2
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h663 : Closed s663 := bb 74 h664 h667.2
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h662 : Closed s662 := bb 97 h663 h668
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h658 : Closed s658 := bb 62 h659.2 h660.2
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h657 : Closed s657 := bb 84 h658 h661.2
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h655 : Closed s655 := bb 74 h656.2 h657
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h654 : Closed s654 := bb 94 h655 h662
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h651 : Closed s651 := bb 84 h652.2 h653.2
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h649 : Closed s649 := bb 74 h650.2 h651
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h648 : Closed s648 := bb 64 h649 h654
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h647 : Closed s647 := bb 61 h648 h673
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h643 : Closed s643 := bb 74 h644.2 h645.2
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h642 : Closed s642 := bb 49 h643 h646.2
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h639 : Closed s639 := bb 68 h640.2 h641.2
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h637 : Closed s637 := bb 74 h638.2 h639
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h636 : Closed s636 := bb 58 h637 h642
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h633 : Closed s633 := bb 89 h634.2 h635.2
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h632 : Closed s632 := bb 55 h633 h636
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h629 : Closed s629 := bb 89 h630.2 h631.2
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h627 : Closed s627 := bb 69 h628.2 h629
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h626 : Closed s626 := bb 64 h627 h632
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h623 : Closed s623 := bb 64 h624.2 h625.2
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h620 : Closed s620 := bb 97 h621.2 h622.2
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h618 : Closed s618 := bb 69 h619.2 h620
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h617 : Closed s617 := bb 74 h618 h623
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h616 : Closed s616 := bb 61 h617 h626
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h615 : Closed s615 := bb 88 h616 h647
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h611 : Closed s611 := bb 88 h612.2 h613.2
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h609 : Closed s609 := bb 86 h610.2 h611
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h608 : Closed s608 := bb 66 h609 h614.2
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h605 : Closed s605 := bb 88 h606.2 h607.2
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h604 : Closed s604 := bb 64 h605 h608
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h602 : Closed s602 := bb 62 h603.2 h604
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h599 : Closed s599 := bb 90 h600.2 h601.2
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h597 : Closed s597 := bb 88 h598.2 h599
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h595 : Closed s595 := bb 86 h596.2 h597
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h594 : Closed s594 := bb 72 h595 h602
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h591 : Closed s591 := bb 90 h592.2 h593.2
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h589 : Closed s589 := bb 88 h590.2 h591
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h587 : Closed s587 := bb 86 h588.2 h589
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h585 : Closed s585 := bb 72 h586.2 h587
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h584 : Closed s584 := bb 68 h585 h594
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h581 : Closed s581 := bb 98 h582.2 h583.2
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h579 : Closed s579 := bb 94 h580.2 h581
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h577 : Closed s577 := bb 90 h578.2 h579
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h575 : Closed s575 := bb 88 h576.2 h577
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h573 : Closed s573 := bb 86 h574.2 h575
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h572 : Closed s572 := bb 74 h573 h584
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h571 : Closed s571 := bb 85 h572 h615
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h567 : Closed s567 := bb 64 h568.2 h569.2
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h565 : Closed s565 := bb 68 h566.2 h567
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h564 : Closed s564 := bb 94 h565 h570.2
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h561 : Closed s561 := bb 97 h562.2 h563.2
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h559 : Closed s559 := bb 94 h560.2 h561
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h557 : Closed s557 := bb 85 h558.2 h559
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h556 : Closed s556 := bb 92 h557 h564
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h553 : Closed s553 := bb 100 h554.2 h555.2
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h551 : Closed s551 := bb 94 h552.2 h553
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h549 : Closed s549 := bb 85 h550.2 h551
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h548 : Closed s548 := bb 90 h549 h556
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h545 : Closed s545 := bb 61 h546.2 h547.2
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h543 : Closed s543 := bb 89 h544.2 h545
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h541 : Closed s541 := bb 85 h542.2 h543
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h539 : Closed s539 := bb 69 h540.2 h541
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h538 : Closed s538 := bb 88 h539 h548
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h535 : Closed s535 := bb 69 h536.2 h537.2
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h534 : Closed s534 := bb 86 h535 h538
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h530 : Closed s530 := bb 97 h531.2 h532.2
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h529 : Closed s529 := bb 61 h530 h533.2
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h527 : Closed s527 := bb 89 h528.2 h529
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h525 : Closed s525 := bb 69 h526.2 h527
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h524 : Closed s524 := bb 84 h525 h534
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h521 : Closed s521 := bb 55 h522.2 h523.2
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h519 : Closed s519 := bb 63 h520.2 h521
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h518 : Closed s518 := bb 72 h519 h524
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h515 : Closed s515 := bb 90 h516.2 h517.2
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h513 : Closed s513 := bb 88 h514.2 h515
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h511 : Closed s511 := bb 86 h512.2 h513
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h509 : Closed s509 := bb 84 h510.2 h511
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h508 : Closed s508 := bb 74 h509 h518
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h507 : Closed s507 := bb 70 h508 h571
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h503 : Closed s503 := bb 88 h504.2 h505.2
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h501 : Closed s501 := bb 86 h502.2 h503
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h500 : Closed s500 := bb 66 h501 h506.2
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h497 : Closed s497 := bb 88 h498.2 h499.2
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h495 : Closed s495 := bb 84 h496.2 h497
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h494 : Closed s494 := bb 64 h495 h500
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h491 : Closed s491 := bb 86 h492.2 h493.2
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h490 : Closed s490 := bb 62 h491 h494
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h487 : Closed s487 := bb 66 h488.2 h489.2
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h485 : Closed s485 := bb 65 h486.2 h487
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h483 : Closed s483 := bb 64 h484.2 h485
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h481 : Closed s481 := bb 62 h482.2 h483
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h480 : Closed s480 := bb 72 h481 h490
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h477 : Closed s477 := bb 92 h478.2 h479.2
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h475 : Closed s475 := bb 90 h476.2 h477
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h473 : Closed s473 := bb 88 h474.2 h475
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h471 : Closed s471 := bb 86 h472.2 h473
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h469 : Closed s469 := bb 84 h470.2 h471
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h467 : Closed s467 := bb 72 h468.2 h469
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h466 : Closed s466 := bb 70 h467 h480
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h463 : Closed s463 := bb 90 h464.2 h465.2
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h461 : Closed s461 := bb 88 h462.2 h463
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h458 : Closed s458 := bb 69 h459.2 h460.2
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h457 : Closed s457 := bb 86 h458 h461
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h454 : Closed s454 := bb 88 h455.2 h456.2
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h453 : Closed s453 := bb 84 h454 h457
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h452 : Closed s452 := bb 68 h453 h466
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h451 : Closed s451 := bb 73 h452 h507
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h450 : Closed s450 := bb 83 h451 h712
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h445 : Closed s445 := bb 61 h446.2 h447.2
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h444 : Closed s444 := bb 65 h445 h448.2
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h442 : Closed s442 := bb 63 h443.2 h444
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h439 : Closed s439 := bb 86 h440.2 h441.2
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h437 : Closed s437 := bb 83 h438.2 h439
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h436 : Closed s436 := bb 69 h437 h442
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h434 : Closed s434 := bb 67 h435.2 h436
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h431 : Closed s431 := bb 65 h432.2 h433.2
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h429 : Closed s429 := bb 83 h430.2 h431
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h428 : Closed s428 := bb 73 h429 h434
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h427 : Closed s427 := bb 60 h428 h449.2
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h423 : Closed s423 := bb 98 h424.2 h425.2
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h421 : Closed s421 := bb 95 h422.2 h423
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h420 : Closed s420 := bb 65 h421 h426.2
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h418 : Closed s418 := bb 86 h419.2 h420
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h415 : Closed s415 := bb 52 h416.2 h417.2
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h413 : Closed s413 := bb 88 h414.2 h415
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h412 : Closed s412 := bb 71 h413 h418
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h409 : Closed s409 := bb 69 h410.2 h411.2
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h407 : Closed s407 := bb 73 h408.2 h409
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h406 : Closed s406 := bb 83 h407 h412
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h405 : Closed s405 := bb 58 h406 h427
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h400 : Closed s400 := bb 50 h401.2 h402.2
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h399 : Closed s399 := bb 49 h400 h403.2
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h397 : Closed s397 := bb 58 h398.2 h399
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h395 : Closed s395 := bb 61 h396.2 h397
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h394 : Closed s394 := bb 65 h395 h404.2
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h391 : Closed s391 := bb 84 h392.2 h393.2
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h390 : Closed s390 := bb 63 h391 h394
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h387 : Closed s387 := bb 63 h388.2 h389.2
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h384 : Closed s384 := bb 88 h385.2 h386.2
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h382 : Closed s382 := bb 84 h383.2 h384
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h381 : Closed s381 := bb 61 h382 h387
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h380 : Closed s380 := bb 71 h381 h390
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h377 : Closed s377 := bb 65 h378.2 h379.2
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h375 : Closed s375 := bb 86 h376.2 h377
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h374 : Closed s374 := bb 67 h375 h380
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h371 : Closed s371 := bb 65 h372.2 h373.2
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h369 : Closed s369 := bb 63 h370.2 h371
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h366 : Closed s366 := bb 84 h367.2 h368.2
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h365 : Closed s365 := bb 61 h366 h369
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h363 : Closed s363 := bb 67 h364.2 h365
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h362 : Closed s362 := bb 73 h363 h374
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h361 : Closed s361 := bb 56 h362 h405
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h356 : Closed s356 := bb 52 h357.2 h358.2
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h354 : Closed s354 := bb 60 h355.2 h356
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h353 : Closed s353 := bb 53 h354 h359.2
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h351 : Closed s351 := bb 59 h352.2 h353
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h349 : Closed s349 := bb 56 h350.2 h351
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h348 : Closed s348 := bb 92 h349 h360.2
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h345 : Closed s345 := bb 95 h346.2 h347.2
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h343 : Closed s343 := bb 92 h344.2 h345
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h342 : Closed s342 := bb 65 h343 h348
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h338 : Closed s338 := bb 60 h339.2 h340.2
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h337 : Closed s337 := bb 53 h338 h341.2
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h335 : Closed s335 := bb 59 h336.2 h337
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h333 : Closed s333 := bb 56 h334.2 h335
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h331 : Closed s331 := bb 65 h332.2 h333
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h330 : Closed s330 := bb 86 h331 h342
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h327 : Closed s327 := bb 49 h328.2 h329.2
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h325 : Closed s325 := bb 58 h326.2 h327
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h323 : Closed s323 := bb 55 h324.2 h325
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h322 : Closed s322 := bb 71 h323 h330
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h319 : Closed s319 := bb 92 h320.2 h321.2
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h317 : Closed s317 := bb 88 h318.2 h319
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h316 : Closed s316 := bb 83 h317 h322
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h315 : Closed s315 := bb 66 h316 h361
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h311 : Closed s311 := bb 92 h312.2 h313.2
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h310 : Closed s310 := bb 59 h311 h314.2
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h308 : Closed s308 := bb 56 h309.2 h310
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h305 : Closed s305 := bb 98 h306.2 h307.2
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h303 : Closed s303 := bb 95 h304.2 h305
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h301 : Closed s301 := bb 92 h302.2 h303
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h300 : Closed s300 := bb 65 h301 h308
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h297 : Closed s297 := bb 61 h298.2 h299.2
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h295 : Closed s295 := bb 85 h296.2 h297
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h293 : Closed s293 := bb 69 h294.2 h295
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h292 : Closed s292 := bb 71 h293 h300
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h289 : Closed s289 := bb 44 h290.2 h291.2
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h287 : Closed s287 := bb 50 h288.2 h289
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h285 : Closed s285 := bb 59 h286.2 h287
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h283 : Closed s283 := bb 56 h284.2 h285
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h281 : Closed s281 := bb 65 h282.2 h283
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h278 : Closed s278 := bb 69 h279.2 h280.2
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h277 : Closed s277 := bb 71 h278 h281
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h276 : Closed s276 := bb 83 h277 h292
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h275 : Closed s275 := bb 64 h276 h315
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h271 : Closed s271 := bb 35 h272.2 h273.2
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h269 : Closed s269 := bb 41 h270.2 h271
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h267 : Closed s267 := bb 47 h268.2 h269
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h265 : Closed s265 := bb 53 h266.2 h267
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h263 : Closed s263 := bb 59 h264.2 h265
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h262 : Closed s262 := bb 101 h263 h274.2
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h259 : Closed s259 := bb 87 h260.2 h261.2
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h257 : Closed s257 := bb 85 h258.2 h259
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h255 : Closed s255 := bb 84 h256.2 h257
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h254 : Closed s254 := bb 98 h255 h262
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h251 : Closed s251 := bb 57 h252.2 h253.2
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h249 : Closed s249 := bb 61 h250.2 h251
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h247 : Closed s247 := bb 73 h248.2 h249
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h246 : Closed s246 := bb 95 h247 h254
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h243 : Closed s243 := bb 99 h244.2 h245.2
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h241 : Closed s241 := bb 97 h242.2 h243
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h239 : Closed s239 := bb 95 h240.2 h241
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h236 : Closed s236 := bb 69 h237.2 h238.2
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h235 : Closed s235 := bb 93 h236 h239
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h233 : Closed s233 := bb 91 h234.2 h235
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h231 : Closed s231 := bb 85 h232.2 h233
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h230 : Closed s230 := bb 92 h231 h246
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h227 : Closed s227 := bb 101 h228.2 h229.2
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h225 : Closed s225 := bb 98 h226.2 h227
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h223 : Closed s223 := bb 95 h224.2 h225
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h221 : Closed s221 := bb 92 h222.2 h223
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h220 : Closed s220 := bb 65 h221 h230
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h217 : Closed s217 := bb 44 h218.2 h219.2
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h215 : Closed s215 := bb 52 h216.2 h217
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h213 : Closed s213 := bb 60 h214.2 h215
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h211 : Closed s211 := bb 56 h212.2 h213
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h210 : Closed s210 := bb 86 h211 h220
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h207 : Closed s207 := bb 61 h208.2 h209.2
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h205 : Closed s205 := bb 85 h206.2 h207
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h203 : Closed s203 := bb 69 h204.2 h205
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h202 : Closed s202 := bb 71 h203 h210
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h199 : Closed s199 := bb 96 h200.2 h201.2
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h197 : Closed s197 := bb 60 h198.2 h199
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h195 : Closed s195 := bb 56 h196.2 h197
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h193 : Closed s193 := bb 92 h194.2 h195
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h191 : Closed s191 := bb 64 h192.2 h193
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h190 : Closed s190 := bb 83 h191 h202
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h189 : Closed s189 := bb 62 h190 h275
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h185 : Closed s185 := bb 95 h186.2 h187.2
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h184 : Closed s184 := bb 56 h185 h188.2
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h181 : Closed s181 := bb 98 h182.2 h183.2
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h179 : Closed s179 := bb 95 h180.2 h181
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h178 : Closed s178 := bb 65 h179 h184
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h175 : Closed s175 := bb 50 h176.2 h177.2
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h173 : Closed s173 := bb 59 h174.2 h175
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h171 : Closed s171 := bb 56 h172.2 h173
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h169 : Closed s169 := bb 65 h170.2 h171
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h168 : Closed s168 := bb 86 h169 h178
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h165 : Closed s165 := bb 64 h166.2 h167.2
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h163 : Closed s163 := bb 63 h164.2 h165
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h160 : Closed s160 := bb 56 h161.2 h162.2
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h158 : Closed s158 := bb 64 h159.2 h160
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h157 : Closed s157 := bb 61 h158 h163
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h156 : Closed s156 := bb 71 h157 h168
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h153 : Closed s153 := bb 66 h154.2 h155.2
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h151 : Closed s151 := bb 65 h152.2 h153
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h149 : Closed s149 := bb 64 h150.2 h151
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h147 : Closed s147 := bb 63 h148.2 h149
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h146 : Closed s146 := bb 83 h147 h156
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h145 : Closed s145 := bb 72 h146 h189
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h140 : Closed s140 := bb 85 h141.2 h142.2
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h139 : Closed s139 := bb 92 h140 h143.2
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h138 : Closed s138 := bb 59 h139 h144.2
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h134 : Closed s134 := bb 73 h135.2 h136.2
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h133 : Closed s133 := bb 95 h134 h137.2
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h131 : Closed s131 := bb 92 h132.2 h133
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h130 : Closed s130 := bb 56 h131 h138
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h127 : Closed s127 := bb 95 h128.2 h129.2
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h125 : Closed s125 := bb 92 h126.2 h127
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h124 : Closed s124 := bb 62 h125 h130
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h121 : Closed s121 := bb 50 h122.2 h123.2
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h119 : Closed s119 := bb 59 h120.2 h121
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h117 : Closed s117 := bb 56 h118.2 h119
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h115 : Closed s115 := bb 62 h116.2 h117
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h114 : Closed s114 := bb 86 h115 h124
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h111 : Closed s111 := bb 61 h112.2 h113.2
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h109 : Closed s109 := bb 85 h110.2 h111
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h108 : Closed s108 := bb 71 h109 h114
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h105 : Closed s105 := bb 66 h106.2 h107.2
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h103 : Closed s103 := bb 64 h104.2 h105
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h101 : Closed s101 := bb 63 h102.2 h103
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h99 : Closed s99 := bb 62 h100.2 h101
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h96 : Closed s96 := bb 56 h97.2 h98.2
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h94 : Closed s94 := bb 64 h95.2 h96
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h93 : Closed s93 := bb 61 h94 h99
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h92 : Closed s92 := bb 83 h93 h108
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h91 : Closed s91 := bb 70 h92 h145
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h87 : Closed s87 := bb 92 h88.2 h89.2
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h85 : Closed s85 := bb 86 h86.2 h87
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h83 : Closed s83 := bb 84 h84.2 h85
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h82 : Closed s82 := bb 101 h83 h90.2
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h79 : Closed s79 := bb 61 h80.2 h81.2
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h77 : Closed s77 := bb 69 h78.2 h79
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h76 : Closed s76 := bb 99 h77 h82
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h73 : Closed s73 := bb 88 h74.2 h75.2
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h70 : Closed s70 := bb 98 h71.2 h72.2
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h68 : Closed s68 := bb 92 h69.2 h70
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h67 : Closed s67 := bb 84 h68 h73
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h66 : Closed s66 := bb 97 h67 h76
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h62 : Closed s62 := bb 97 h63.2 h64.2
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h61 : Closed s61 := bb 57 h62 h65.2
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h59 : Closed s59 := bb 65 h60.2 h61
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h57 : Closed s57 := bb 61 h58.2 h59
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h56 : Closed s56 := bb 95 h57 h66
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h53 : Closed s53 := bb 49 h54.2 h55.2
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h51 : Closed s51 := bb 65 h52.2 h53
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h49 : Closed s49 := bb 61 h50.2 h51
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h47 : Closed s47 := bb 69 h48.2 h49
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h46 : Closed s46 := bb 93 h47 h56
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h42 : Closed s42 := bb 93 h43.2 h44.2
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h41 : Closed s41 := bb 65 h42 h45.2
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h39 : Closed s39 := bb 61 h40.2 h41
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h37 : Closed s37 := bb 69 h38.2 h39
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h36 : Closed s36 := bb 91 h37 h46
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h33 : Closed s33 := bb 57 h34.2 h35.2
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h31 : Closed s31 := bb 65 h32.2 h33
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h29 : Closed s29 := bb 69 h30.2 h31
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h28 : Closed s28 := bb 87 h29 h36
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h25 : Closed s25 := bb 48 h26.2 h27.2
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h23 : Closed s23 := bb 43 h24.2 h25
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h21 : Closed s21 := bb 53 h22.2 h23
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h19 : Closed s19 := bb 58 h20.2 h21
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h18 : Closed s18 := bb 85 h19 h28
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h14 : Closed s14 := bb 56 h15.2 h16.2
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h12 : Closed s12 := bb 64 h13.2 h14
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h11 : Closed s11 := bb 61 h12 h17.2
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h9 : Closed s9 := bb 72 h10.2 h11
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h7 : Closed s7 := bb 71 h8.2 h9
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h5 : Closed s5 := bb 70 h6.2 h7
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h3 : Closed s3 := bb 69 h4.2 h5
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h2 : Closed s2 := bb 83 h3 h18
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h1 : Closed s1 := bb 74 h2 h91
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
 private theorem h0 : Closed s0 := bb 82 h1 h450
+
+end
 
 end OMA.EndpointRed
 

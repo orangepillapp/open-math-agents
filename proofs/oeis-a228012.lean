@@ -70,48 +70,16 @@ theorem closedC (n : ℕ) (hn : 5 ≤ n) : (a n : ℂ) = (1 - (-1) ^ n + Complex
   generalize Complex.I ^ n = v at hI ⊢
   linear_combination (1 / 8 : ℂ) * hc - (1 / 8 : ℂ) * hI
 
-theorem S1 (m : ℕ) : S (m + 1) = -S m := by unfold S; split_ifs <;> omega
-theorem E2 (m : ℕ) : E (m + 2) = -E m := by unfold E; split_ifs <;> omega
 
 theorem rec12 (m : ℕ) : -(a (m + 12) : ℤ) + a (m + 11) + a (m + 10) - a (m + 9) + a (m + 8) -
     a (m + 7) - a (m + 6) + a (m + 5) = 0 := by
-  have h0 := closedZ (m + 5) (by omega)
-  have h1 := closedZ (m + 5 + 1) (by omega)
-  have h2 := closedZ (m + 5 + 2) (by omega)
-  have h3 := closedZ (m + 5 + 1 + 2) (by omega)
-  have h4 := closedZ (m + 5 + 2 + 2) (by omega)
-  have h5 := closedZ (m + 5 + 1 + 2 + 2) (by omega)
-  have h6 := closedZ (m + 5 + 2 + 2 + 2) (by omega)
-  have h7 := closedZ (m + 5 + 1 + 2 + 2 + 2) (by omega)
-  have s1 := S1 (m + 5)
-  rw [E2 (m + 5 + 2 + 2), E2 (m + 5 + 2), E2 (m + 5)] at h6
-  rw [E2 (m + 5 + 2), E2 (m + 5)] at h4
-  rw [E2 (m + 5)] at h2
-  rw [E2 (m + 5 + 1 + 2 + 2), E2 (m + 5 + 1 + 2), E2 (m + 5 + 1)] at h7
-  rw [E2 (m + 5 + 1 + 2), E2 (m + 5 + 1)] at h5
-  rw [E2 (m + 5 + 1)] at h3
-  have sA : ∀ j : ℕ, S (m + 5 + j) = (-1) ^ j * S (m + 5) := by
-    intro j
-    induction j with
-    | zero => simp
-    | succ j ih => rw [← add_assoc, S1, ih, pow_succ]; ring
-  rw [show m + 5 + 1 = m + 5 + 1 by rfl, sA 1] at h1
-  rw [sA 2] at h2
-  rw [show m + 5 + 1 + 2 = m + 5 + 3 by ring, sA 3] at h3
-  rw [show m + 5 + 2 + 2 = m + 5 + 4 by ring, sA 4] at h4
-  rw [show m + 5 + 1 + 2 + 2 = m + 5 + 5 by ring, sA 5] at h5
-  rw [show m + 5 + 2 + 2 + 2 = m + 5 + 6 by ring, sA 6] at h6
-  rw [show m + 5 + 1 + 2 + 2 + 2 = m + 5 + 7 by ring, sA 7] at h7
-  rw [show m + 5 + 2 = m + 5 + 2 by rfl] at h2
-  push_cast at h0 h1 h2 h3 h4 h5 h6 h7
-  rw [show m + 12 = m + 5 + 7 by ring, show m + 11 = m + 5 + 6 by ring,
-    show m + 10 = m + 5 + 5 by ring, show m + 9 = m + 5 + 4 by ring, show m + 8 = m + 5 + 3 by ring,
-    show m + 7 = m + 5 + 2 by ring, show m + 6 = m + 5 + 1 by ring]
-  have : 8 * (-(a (m + 5 + 7) : ℤ) + a (m + 5 + 6) + a (m + 5 + 5) - a (m + 5 + 4) + a (m + 5 + 3) -
-      a (m + 5 + 2) - a (m + 5 + 1) + a (m + 5)) = 0 := by
-    linear_combination -h7 + h6 + h5 - h4 + h3 - h2 - h1 + h0
-  omega
-
+  have h := fun j => closedZ (m + 5 + j) (by omega)
+  have h0 := h 0; have h1 := h 1; have h2 := h 2; have h3 := h 3
+  have h4 := h 4; have h5 := h 5; have h6 := h 6; have h7 := h 7
+  obtain ⟨q, rfl | rfl | rfl | rfl⟩ : ∃ q, m = 4 * q ∨ m = 4 * q + 1 ∨ m = 4 * q + 2 ∨ m = 4 * q + 3 :=
+    ⟨m / 4, by omega⟩ <;> simp [S, E, add_assoc, show ∀ k j, (4 * k + j) % 2 = j % 2 by omega,
+      show ∀ k j, (4 * k + j) % 4 = j % 4 by omega] at h0 h1 h2 h3 h4 h5 h6 h7 ⊢ <;>
+    linarith
 theorem tab : a 0 = 0 ∧ a 1 = 0 ∧ a 2 = 1 ∧ a 3 = 4 ∧ a 4 = 5 ∧ a 5 = 8 ∧ a 6 = 9 ∧ a 7 = 14 ∧
     a 8 = 16 ∧ a 9 = 23 ∧ a 10 = 25 ∧ a 11 = 33 := by decide
 
@@ -132,16 +100,7 @@ theorem gf : mk (fun n => (a n : ℤ)) * ((X - 1) ^ 3 * (X + 1) ^ 2 * (X ^ 2 + 1
   rcases Nat.lt_or_ge 11 n with hn | hn
   · obtain ⟨m, rfl⟩ : ∃ m, n = m + 12 := ⟨n - 12, by omega⟩
     have h := rec12 m
-    simp only [show m + 12 ≠ 2 by omega, show m + 12 ≠ 3 by omega, show m + 12 ≠ 6 by omega,
-      show m + 12 ≠ 7 by omega, show m + 12 ≠ 8 by omega, show m + 12 ≠ 9 by omega,
-      show m + 12 ≠ 11 by omega, if_false,
-      show 0 ≤ m + 12 by omega, show 1 ≤ m + 12 by omega, show 2 ≤ m + 12 by omega,
-      show 3 ≤ m + 12 by omega, show 4 ≤ m + 12 by omega, show 5 ≤ m + 12 by omega,
-      show 6 ≤ m + 12 by omega, show 7 ≤ m + 12 by omega, if_true,
-      show m + 12 - 0 = m + 12 by omega, show m + 12 - 1 = m + 11 by omega,
-      show m + 12 - 2 = m + 10 by omega, show m + 12 - 3 = m + 9 by omega,
-      show m + 12 - 4 = m + 8 by omega, show m + 12 - 5 = m + 7 by omega,
-      show m + 12 - 6 = m + 6 by omega, show m + 12 - 7 = m + 5 by omega]
+    simp
     linarith
   · obtain ⟨t0, t1, t2, t3, t4, t5, t6, t7, t8, t9, t10, t11⟩ := tab
     interval_cases n <;> simp [t0, t1, t2, t3, t4, t5, t6, t7, t8, t9, t10, t11]

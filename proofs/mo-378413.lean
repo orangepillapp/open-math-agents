@@ -80,12 +80,8 @@ theorem OMA.disproof : ¬ (type_of% @OMA.S_mo_378413.main) := by
     change (‖x‖ ∈ Icc (1 : ℝ) 2 ∧ ¬ ‖x‖ ∈ Ioo (1 : ℝ) 2) ↔
       x ∈ sphere (0 : Plane) 1 ∪ sphere (0 : Plane) 2
     simp only [mem_Icc, mem_Ioo, mem_union, mem_sphere, dist_zero_right]
-    constructor
-    · intro z
-      rcases lt_or_eq_of_le z.1.1 with h₁ | h₁
-      · exact Or.inr (le_antisymm z.1.2 (le_of_not_gt fun h₂ => z.2 ⟨h₁, h₂⟩))
-      · exact Or.inl h₁.symm
-    · rintro (e | e) <;> rw [e] <;> norm_num
+    generalize ‖x‖ = r
+    grind
   have hfU : frontier U = S := by
     rw [frontier, hU.interior_eq]
     dsimp only [U, B]
@@ -95,14 +91,8 @@ theorem OMA.disproof : ¬ (type_of% @OMA.S_mo_378413.main) := by
       ¬ (‖x‖ ∈ Ioo (1 : ℝ) 2 ∨ x ∈ ball (0 : Plane) 1)) ↔
       x ∈ sphere (0 : Plane) 1 ∪ sphere (0 : Plane) 2
     simp only [mem_Icc, mem_Ioo, mem_closedBall, mem_ball, mem_union, mem_sphere, dist_zero_right]
-    constructor
-    · intro z
-      have hlo : 1 ≤ ‖x‖ := le_of_not_gt (fun e => z.2 (Or.inr e))
-      have hhi : ‖x‖ ≤ 2 := z.1.elim And.right (fun e => e.trans (by norm_num))
-      rcases lt_or_eq_of_le hlo with h₁ | h₁
-      · exact Or.inr (le_antisymm hhi (le_of_not_gt fun h₂ => z.2 (Or.inl ⟨h₁, h₂⟩)))
-      · exact Or.inl h₁.symm
-    · rintro (e | e) <;> rw [e] <;> norm_num
+    generalize ‖x‖ = r
+    grind
   have hlpc : LocallyPathConnectedSpace (frontier annulus) := hfA.symm ▸ boundaryLPC
   have he := h annulus U hA hU hAb hUb (hfA.trans hfU.symm) hlpc
   have hz : (0 : Plane) ∈ U := Or.inr (by simp [B, mem_ball])

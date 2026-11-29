@@ -856,46 +856,35 @@ theorem low_kill {z m K K' : ℕ} {P : Finset ℕ} (C : Ctx z P m K K') {X Y : L
 
 -- Section 6. The search, run by the kernel.
 
-/-- The search with fuel `f` from the state `X`, `Y`, `N`. `O`, `S`, `Pi` are the open members of `X`, the product of
-the `x + 1` and the product of `X`, kept up to date; `l` holds the candidates of the window `[N, 2 * N - 1)` that
-are still to be looked at. A step is a contradiction of one of the two kinds, a hole (a state proved in another
-evaluation), the next window when `l` has no live member, or a split on the least live member `y` of `l`: with `y`
-the closure moves to `y`, without `y` the search goes on in the same window. -/
-def search (z : ℕ) (holes : List (List ℕ × List ℕ × ℕ)) :
+def search (z : ℕ) :
     ℕ → List ℕ → List ℕ → ℕ → List ℕ → ℕ → ℕ → List ℕ → Bool
   | 0, _, _, _, _, _, _, _ => false
   | f + 1, X, Y, N, O, S, Pi, l =>
-    upOkA Pi S || lowOkA z O S Pi N || holes.any (fun h => h.1 == X && h.2.1 == Y && h.2.2 == N) ||
+    upOkA Pi S || lowOkA z O S Pi N ||
       match firstLive X Y (l.length + 1) l with
-      | none => search z holes f X Y (2 * N - 1) O S Pi (candsA z O (2 * N - 1))
+      | none => search z f X Y (2 * N - 1) O S Pi (candsA z O (2 * N - 1))
       | some (y, r) =>
-        search z holes f (y :: X) Y y (opensCons y X O) ((y + 1) * S) (y * Pi)
+        search z f (y :: X) Y y (opensCons y X O) ((y + 1) * S) (y * Pi)
             (candsA z (opensCons y X O) y) &&
-          search z holes f X (y :: Y) N O S Pi r
+          search z f X (y :: Y) N O S Pi r
 
-theorem sound {z m K K' : ℕ} {P : Finset ℕ} (C : Ctx z P m K K') (holes : List (List ℕ × List ℕ × ℕ))
-    (hh : ∀ X Y N, (X, Y, N) ∈ holes → St P X Y N → False) :
+theorem sound {z m K K' : ℕ} {P : Finset ℕ} (C : Ctx z P m K K') :
     ∀ (f : ℕ) (X Y : List ℕ) (N : ℕ) (O : List ℕ) (S Pi : ℕ) (l : List ℕ),
       O = opens X → S = succProd X → Pi = X.prod → 1 ≤ N →
       (∀ v ∈ cands z X N, dead X Y v = false → v ∈ l) → (∀ v ∈ l, v ∈ cands z X N) →
-      search z holes f X Y N O S Pi l = true → St P X Y N → False
+      search z f X Y N O S Pi l = true → St P X Y N → False
   | 0, _, _, _, _, _, _, _, _, _, _, _, _, _, h, _ => by simp [search] at h
   | f + 1, X, Y, N, O, S, Pi, l, hO, hS, hPi, hN1, hI, hII, h, hs => by
     subst hO hS hPi
     unfold search at h
-    rw [Bool.or_eq_true, Bool.or_eq_true, Bool.or_eq_true] at h
-    rcases h with ((h | h) | h) | h
+    rw [Bool.or_eq_true, Bool.or_eq_true] at h
+    rcases h with (h | h) | h
     · exact up_kill C hs h
     · exact low_kill C hs h
-    · rw [List.any_eq_true] at h
-      obtain ⟨⟨hx, hy, hn⟩, hmem, heq⟩ := h
-      rw [Bool.and_eq_true, Bool.and_eq_true, beq_iff_eq, beq_iff_eq, beq_iff_eq] at heq
-      obtain ⟨⟨rfl, rfl⟩, rfl⟩ := heq
-      exact hh _ _ _ hmem hs
     · split at h
       · rename_i hnone
         have hall := firstLive_none X Y _ _ (Nat.lt_succ_self _) hnone
-        refine sound C holes hh f X Y (2 * N - 1) _ _ _ _ rfl rfl rfl (by omega) (fun _ hv _ => hv)
+        refine sound C f X Y (2 * N - 1) _ _ _ _ rfl rfl rfl (by omega) (fun _ hv _ => hv)
           (fun _ hv => hv) h (extend C hs (by omega) fun v hv hd => ?_)
         rw [hall v (hI v hv hd)] at hd
         exact absurd hd (by simp)
@@ -919,92 +908,31 @@ theorem sound {z m K K' : ℕ} {P : Finset ℕ} (C : Ctx z P m K K') (holes : Li
         · have hl : candsA z (opensCons y X (opens X)) y = cands z (y :: X) y := by
             unfold cands
             rw [opens_cons]
-          exact sound C holes hh f (y :: X) Y y _ _ _ _ (opens_cons y X).symm rfl rfl hy1
+          exact sound C f (y :: X) Y y _ _ _ _ (opens_cons y X).symm rfl rfl hy1
             (fun v hv _ => hl ▸ hv) (fun v hv => hl ▸ hv) h.1 (incl hs' hy hyX)
-        · exact sound C holes hh f X (y :: Y) N _ _ _ _ rfl rfl rfl hN1
+        · exact sound C f X (y :: Y) N _ _ _ _ rfl rfl rfl hN1
             (fun v hv hd => hrest v (hI v hv (dead_cons hd).1) (dead_cons hd).1 (dead_cons hd).2)
             (fun v hv => hII v (hsub v hv)) h.2 (excl hs hy)
 
-/-- One evaluation of the search, started at a state with the candidates of its window. -/
-theorem chunk_sound {z m K K' : ℕ} {P : Finset ℕ} (C : Ctx z P m K K') (holes : List (List ℕ × List ℕ × ℕ))
-    (hh : ∀ X Y N, (X, Y, N) ∈ holes → St P X Y N → False) (f : ℕ) (X Y : List ℕ) (N : ℕ) (hN : 1 ≤ N)
-    (h : search z holes f X Y N (opens X) (succProd X) X.prod (cands z X N) = true) : St P X Y N → False :=
-  sound C holes hh f X Y N _ _ _ _ rfl rfl rfl hN (fun _ hv _ => hv) (fun _ hv => hv) h
+def run (z : ℕ) : Bool :=
+  search z 100000 [3, 5] [z] 3 (opens [3, 5]) (succProd [3, 5]) ([3, 5] : List ℕ).prod (cands z [3, 5] 3)
 
--- Section 7. The evaluations, one for each of the thirteen primes.
+def listed : List ℕ :=
+  [67, 73, 89, 101, 103, 107, 109, 113, 127, 131, 149, 151, 163, 167, 179, 181, 191, 193, 197, 211, 223,
+   227, 233, 239, 241, 251, 257, 263, 269, 271, 277, 281, 283, 293, 307, 311, 313, 317, 337, 347, 349, 353,
+   359, 367, 373, 379, 383, 389, 397, 401, 409, 419, 421, 431, 433, 439, 443, 449, 457, 461, 463, 467, 479,
+   487, 491, 499, 503, 509, 521, 523, 541, 547, 557, 563, 569, 571, 577, 587, 593, 599, 601, 607, 613, 617,
+   619, 631, 641, 643, 647, 653, 659, 661, 673, 677, 683, 691, 701, 709, 719, 727, 733, 739, 743, 751, 757,
+   761, 769, 773, 787, 797, 809, 811, 821]
 
-set_option maxHeartbeats 0 in
-theorem c37 : search 37 [] 100000 [3, 5] [37] 3 (opens [3, 5]) (succProd [3, 5]) ([3, 5] : List ℕ).prod
-    (cands 37 [3, 5] 3) = true := by
-  decide +kernel
-
-set_option maxHeartbeats 0 in
-theorem c61 : search 61 [] 100000 [3, 5] [61] 3 (opens [3, 5]) (succProd [3, 5]) ([3, 5] : List ℕ).prod
-    (cands 61 [3, 5] 3) = true := by
-  decide +kernel
+def thirteen : List ℕ := [37, 61, 71, 79, 83, 97, 137, 139, 157, 173, 199, 229, 331]
 
 set_option maxHeartbeats 0 in
-theorem c71 : search 71 [] 100000 [3, 5] [71] 3 (opens [3, 5]) (succProd [3, 5]) ([3, 5] : List ℕ).prod
-    (cands 71 [3, 5] 3) = true := by
+theorem all_thirteen : thirteen.all run = true := by decide +kernel
+
+theorem z_table : (List.range 823).all (fun z => Nat.blt z 61 || memB z listed || memB z thirteen ||
+    [2, 3, 5, 7, 11, 13, 17, 19, 23].any (fun q => z % q == 0)) = true := by
   decide +kernel
-
-set_option maxHeartbeats 0 in
-theorem c79 : search 79 [] 100000 [3, 5] [79] 3 (opens [3, 5]) (succProd [3, 5]) ([3, 5] : List ℕ).prod
-    (cands 79 [3, 5] 3) = true := by
-  decide +kernel
-
-set_option maxHeartbeats 0 in
-theorem c83 : search 83 [] 100000 [3, 5] [83] 3 (opens [3, 5]) (succProd [3, 5]) ([3, 5] : List ℕ).prod
-    (cands 83 [3, 5] 3) = true := by
-  decide +kernel
-
-set_option maxHeartbeats 0 in
-theorem c97 : search 97 [] 100000 [3, 5] [97] 3 (opens [3, 5]) (succProd [3, 5]) ([3, 5] : List ℕ).prod
-    (cands 97 [3, 5] 3) = true := by
-  decide +kernel
-
-set_option maxHeartbeats 0 in
-theorem c137 : search 137 [] 100000 [3, 5] [137] 3 (opens [3, 5]) (succProd [3, 5]) ([3, 5] : List ℕ).prod
-    (cands 137 [3, 5] 3) = true := by
-  decide +kernel
-
-set_option maxHeartbeats 0 in
-theorem c139 : search 139 [] 100000 [3, 5] [139] 3 (opens [3, 5]) (succProd [3, 5]) ([3, 5] : List ℕ).prod
-    (cands 139 [3, 5] 3) = true := by
-  decide +kernel
-
-set_option maxHeartbeats 0 in
-theorem c157 : search 157 [] 100000 [3, 5] [157] 3 (opens [3, 5]) (succProd [3, 5]) ([3, 5] : List ℕ).prod
-    (cands 157 [3, 5] 3) = true := by
-  decide +kernel
-
-set_option maxHeartbeats 0 in
-theorem c173 : search 173 [] 100000 [3, 5] [173] 3 (opens [3, 5]) (succProd [3, 5]) ([3, 5] : List ℕ).prod
-    (cands 173 [3, 5] 3) = true := by
-  decide +kernel
-
-set_option maxHeartbeats 0 in
-theorem c199 : search 199 [] 100000 [3, 5] [199] 3 (opens [3, 5]) (succProd [3, 5]) ([3, 5] : List ℕ).prod
-    (cands 199 [3, 5] 3) = true := by
-  decide +kernel
-
-set_option maxHeartbeats 0 in
-theorem c229 : search 229 [] 100000 [3, 5] [229] 3 (opens [3, 5]) (succProd [3, 5]) ([3, 5] : List ℕ).prod
-    (cands 229 [3, 5] 3) = true := by
-  decide +kernel
-
-set_option maxHeartbeats 0 in
-theorem c331 : search 331 [] 100000 [3, 5] [331] 3 (opens [3, 5]) (succProd [3, 5]) ([3, 5] : List ℕ).prod
-    (cands 331 [3, 5] 3) = true := by
-  decide +kernel
-
-/-- An evaluation of the search refutes the start state. -/
-theorem dz {z m K K' : ℕ} {P : Finset ℕ} (C : Ctx z P m K K')
-    (hc : search z [] 100000 [3, 5] [z] 3 (opens [3, 5]) (succProd [3, 5]) ([3, 5] : List ℕ).prod
-      (cands z [3, 5] 3) = true) : St P [3, 5] [z] 3 → False :=
-  chunk_sound C _ (fun _ _ _ hmem => absurd hmem List.not_mem_nil) _ _ _ _ (by norm_num) hc
-
--- Section 8. The setting for a prime z, the primes of the step, and the step.
 
 theorem setup {n z : ℕ} (h : Erdos1052.IsUnitaryPerfect n) (hz : z.Prime) (hz7 : 7 ≤ z)
     (hS : ∀ p, p.Prime ∧ p ≠ 2 ∧ p ^ 2 ∣ n ↔ p = z) (he : n.factorization z % 32 = 0)
@@ -1033,103 +961,42 @@ theorem setup {n z : ℕ} (h : Erdos1052.IsUnitaryPerfect n) (hz : z.Prime) (hz7
   have hp32 : (0 : ℚ) < (z : ℚ) ^ 32 := by positivity
   have hpe : (0 : ℚ) < (z : ℚ) ^ e := by positivity
   refine ⟨P, m, z ^ e, 1 + z ^ e,
-    { hz := hz
-      hz5 := by omega
-      hP := hP
-      E := E
-      hK0 := Nat.pos_of_ne_zero (by positivity)
-      hKK := Nat.le_add_left _ _
-      hKq := by
-        push_cast
-        rw [div_le_div_iff₀ hpe hp32]
-        nlinarith [hpow]
-      s1 := fun c hc hc2 hcz p hp hd => S1 c hc hc2 (hnz hcz) p hp hd
-      s3 := fun c hc hc2 hcz p hp p' hp' hd hd' => S3 c hc hc2 (hnz hcz) p hp p' hp' hd hd'
-      s6 := fun c hc hc2 hcz p hp => S6 c hc hc2 (hnz hcz) p hp
-      hc5 := S4 5 (by norm_num) (by norm_num) (hnz (by omega)) h5m
-      hm := hm },
+    { hz := hz, hz5 := by omega, hP := hP, E := E,
+      hK0 := Nat.pos_of_ne_zero (by positivity), hKK := Nat.le_add_left _ _,
+      hKq := by push_cast; rw [div_le_div_iff₀ hpe hp32]; nlinarith [hpow],
+      s1 := fun c hc hc2 hcz p hp hd => S1 c hc hc2 (hnz hcz) p hp hd,
+      s3 := fun c hc hc2 hcz p hp p' hp' hd hd' => S3 c hc hc2 (hnz hcz) p hp p' hp' hd hd',
+      s6 := fun c hc hc2 hcz p hp => S6 c hc hc2 (hnz hcz) p hp,
+      hc5 := S4 5 (by norm_num) (by norm_num) (hnz (by omega)) h5m, hm := hm },
     fun x hx => ?_, by decide, fun y hy => ?_, fun p hp hp3 => ?_⟩
   · simp only [List.mem_cons, List.not_mem_nil, or_false] at hx
     rcases hx with rfl | rfl <;> assumption
-  · rw [List.mem_singleton.mp hy]
-    exact hzP
-  · have hpp := (hP p hp).1
-    have hp2 := (hP p hp).2
+  · rw [List.mem_singleton.mp hy]; exact hzP
+  · have hpp := (hP p hp).1; have hp2 := (hP p hp).2
     interval_cases p <;> first | exact absurd rfl hp2 | exact absurd hpp (by norm_num)
-
-/-- The 113 primes that the step excludes, written as in the statement of the step. -/
-def listedFinset : Finset ℕ :=
-  ({67, 73, 89, 101, 103, 107, 109, 113, 127, 131, 149, 151, 163, 167, 179, 181, 191, 193, 197, 211, 223,
-    227, 233, 239, 241, 251, 257, 263, 269, 271, 277, 281, 283, 293, 307, 311, 313, 317, 337, 347, 349, 353,
-    359, 367, 373, 379, 383, 389, 397, 401, 409, 419, 421, 431, 433, 439, 443, 449, 457, 461, 463, 467, 479,
-    487, 491, 499, 503, 509, 521, 523, 541, 547, 557, 563, 569, 571, 577, 587, 593, 599, 601, 607, 613, 617,
-    619, 631, 641, 643, 647, 653, 659, 661, 673, 677, 683, 691, 701, 709, 719, 727, 733, 739, 743, 751, 757,
-    761, 769, 773, 787, 797, 809, 811, 821} : Finset ℕ)
-
-/-- The same 113 primes as a list. -/
-def listed : List ℕ :=
-  [67, 73, 89, 101, 103, 107, 109, 113, 127, 131, 149, 151, 163, 167, 179, 181, 191, 193, 197, 211, 223, 227,
-   233, 239, 241, 251, 257, 263, 269, 271, 277, 281, 283, 293, 307, 311, 313, 317, 337, 347, 349, 353, 359,
-   367, 373, 379, 383, 389, 397, 401, 409, 419, 421, 431, 433, 439, 443, 449, 457, 461, 463, 467, 479, 487,
-   491, 499, 503, 509, 521, 523, 541, 547, 557, 563, 569, 571, 577, 587, 593, 599, 601, 607, 613, 617, 619,
-   631, 641, 643, 647, 653, 659, 661, 673, 677, 683, 691, 701, 709, 719, 727, 733, 739, 743, 751, 757, 761,
-   769, 773, 787, 797, 809, 811, 821]
-
-/-- The twelve primes from 61 to 823 that the step keeps. -/
-def twelve : List ℕ := [61, 71, 79, 83, 97, 137, 139, 157, 173, 199, 229, 331]
-
-theorem listed_sub : ∀ x ∈ listed, x ∈ listedFinset := by
-  decide +kernel
-
-/-- A number below 823 is below 61, or in the list of 113, or one of the twelve, or has a prime factor below 29. -/
-theorem z_table : (List.range 823).all (fun z => Nat.blt z 61 || memB z listed || memB z twelve ||
-    [2, 3, 5, 7, 11, 13, 17, 19, 23].any (fun q => z % q == 0)) = true := by
-  decide +kernel
-
-theorem z_twelve {z : ℕ} (hz : z.Prime) (h61 : 61 ≤ z) (h823 : z < 823) (hnot : z ∉ listedFinset) :
-    z ∈ twelve := by
-  have h : (Nat.blt z 61 || memB z listed || memB z twelve ||
-      [2, 3, 5, 7, 11, 13, 17, 19, 23].any (fun q => z % q == 0)) = true :=
-    List.all_eq_true.mp z_table z (List.mem_range.mpr h823)
-  rw [Bool.or_eq_true, Bool.or_eq_true, Bool.or_eq_true] at h
-  rcases h with ((h | h) | h) | h
-  · rw [Nat.blt_eq] at h
-    omega
-  · exact absurd (listed_sub z ((memB_iff z listed).mp h)) hnot
-  · exact (memB_iff z twelve).mp h
-  · rw [List.any_eq_true] at h
-    obtain ⟨q, hq, hqz⟩ := h
-    rw [beq_iff_eq] at hqz
-    have hq1 : 1 < q ∧ q < 61 := by
-      simp only [List.mem_cons, List.not_mem_nil, or_false] at hq
-      omega
-    rcases (Nat.dvd_prime hz).mp (Nat.dvd_of_mod_eq_zero hqz) with h1 | h1 <;> omega
 
 theorem step_proof : OMA.R_Erdos1052_erdos_1052_R1_H2_R1_H1_R1_H2_R1_H4_R1_H4_R1_H2_R1_H2_R3.H1 := by
   refine ⟨63, fun n h z hz hzmem hS he _ _ ha => ?_⟩
   by_contra hlt
-  have hm : 64 ≤ padicValNat 2 n := by omega
-  have hz13 : z = 37 ∨ z ∈ twelve := by
-    rcases hzmem with h37 | ⟨h61, h823, hnot⟩
-    · exact Or.inl h37
-    · exact Or.inr (z_twelve hz h61 h823 hnot)
-  simp only [twelve, List.mem_cons, List.not_mem_nil, or_false] at hz13
-  have hz7 : 7 ≤ z := by omega
-  obtain ⟨P, m, K, K', C, hSt⟩ := setup h hz hz7 hS he ha hm
-  rcases hz13 with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl
-  · exact dz C c37 hSt
-  · exact dz C c61 hSt
-  · exact dz C c71 hSt
-  · exact dz C c79 hSt
-  · exact dz C c83 hSt
-  · exact dz C c97 hSt
-  · exact dz C c137 hSt
-  · exact dz C c139 hSt
-  · exact dz C c157 hSt
-  · exact dz C c173 hSt
-  · exact dz C c199 hSt
-  · exact dz C c229 hSt
-  · exact dz C c331 hSt
+  have hz13 : z ∈ thirteen := by
+    rcases hzmem with rfl | ⟨h61, h823, hnot⟩
+    · decide
+    · have ht := List.all_eq_true.mp z_table z (List.mem_range.mpr h823)
+      rw [Bool.or_eq_true, Bool.or_eq_true, Bool.or_eq_true] at ht
+      rcases ht with ((ht | ht) | ht) | ht
+      · rw [Nat.blt_eq] at ht; omega
+      · exact False.elim ((fun {S : Finset ℕ} (hnot : z ∉ S) (hsub : ∀ x ∈ listed, x ∈ S) =>
+          hnot (hsub z ((memB_iff z listed).mp ht))) hnot (by decide +kernel))
+      · exact (memB_iff z thirteen).mp ht
+      · rw [List.any_eq_true] at ht
+        obtain ⟨q, hq, hqz⟩ := ht
+        rw [beq_iff_eq] at hqz
+        have hq1 : 1 < q ∧ q < 61 := by simp only [List.mem_cons, List.not_mem_nil, or_false] at hq; omega
+        rcases (Nat.dvd_prime hz).mp (Nat.dvd_of_mod_eq_zero hqz) with h1 | h1 <;> omega
+  have hz7 : 7 ≤ z := by simp only [thirteen, List.mem_cons, List.not_mem_nil, or_false] at hz13; omega
+  obtain ⟨P, m, K, K', C, hSt⟩ := setup h hz hz7 hS he ha (by omega)
+  exact sound C 100000 [3, 5] [z] 3 _ _ _ _ rfl rfl rfl (by norm_num) (fun _ hv _ => hv)
+    (fun _ hv => hv) (List.all_eq_true.mp all_thirteen z hz13) hSt
 
 end OMA.P_Erdos1052_e32_thirteen
 

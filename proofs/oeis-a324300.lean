@@ -22,14 +22,10 @@ open OMA.S_oeis_a324300 PowerSeries
 abbrev S := DualNumber (ZMod 2)
 
 lemma add_self (s : S) : s + s = 0 := by
-  apply TrivSqZeroExt.ext
-  · simp [CharTwo.add_self_eq_zero]
-  · simp [CharTwo.add_self_eq_zero]
+  apply TrivSqZeroExt.ext <;> simp [CharTwo.add_self_eq_zero]
 
 lemma eq_of_add_eq_zero {s t : S} (h : s + t = 0) : s = t := by
-  have h2 := add_self t
-  have : s + t = t + t := by rw [h, h2]
-  exact add_right_cancel this
+  exact add_right_cancel (h.trans (add_self t).symm)
 
 noncomputable def iota : S := 1 + DualNumber.eps
 
@@ -44,11 +40,7 @@ lemma iota_pow (k : ℕ) : iota ^ k = if k % 2 = 0 then 1 else iota := by
   | zero => simp
   | succ k ih =>
     rw [pow_succ, ih]
-    by_cases hk : k % 2 = 0
-    · have hk1 : ¬ (k + 1) % 2 = 0 := by omega
-      rw [if_pos hk, if_neg hk1, one_mul]
-    · have hk1 : (k + 1) % 2 = 0 := by omega
-      rw [if_neg hk, if_pos hk1, iota_mul_iota]
+    split_ifs <;> first | omega | simp [iota_mul_iota]
 
 noncomputable def phi : GaussianInt →+* S :=
   Zsqrtd.lift ⟨iota, by
@@ -153,21 +145,14 @@ lemma coeff_T (n j : ℕ) :
       · rw [if_pos hd, if_pos (hdvd.mpr hd)]
         obtain ⟨e, he⟩ := hd
         have he2 : 2 ≤ e := by
-          rcases Nat.lt_or_ge e 2 with h2 | h2
-          · have : e = 0 ∨ e = 1 := by omega
-            rcases this with rfl | rfl
-            · omega
-            · omega
-          · exact h2
+          by_contra h2
+          interval_cases e <;> omega
         have q1 : (j + 1) / (n + 1) = e := by
           rw [he]
           exact Nat.mul_div_cancel_left e (Nat.succ_pos n)
         have q2 : (j - (n + 1) + 1) / (n + 1) = e - 1 := by
           have : j - (n + 1) + 1 = (n + 1) * (e - 1) := by
-            have h3 : (n + 1) * (e - 1) + (n + 1) = (n + 1) * e := by
-              obtain ⟨e', rfl⟩ : ∃ e', e = e' + 1 := ⟨e - 1, by omega⟩
-              simp only [Nat.add_sub_cancel]
-              ring
+            rw [Nat.mul_sub_one]
             omega
           rw [this]
           exact Nat.mul_div_cancel_left (e - 1) (Nat.succ_pos n)
@@ -223,11 +208,9 @@ lemma count_mod2 (N : ℕ) (hN : 0 < N) :
       intro hsq
       apply hd.2
       have hmul := Nat.mul_div_cancel' hd.1.1
-      have hpos : 0 < N / d := by
-        rcases Nat.eq_zero_or_pos (N / d) with h0 | h0
-        · rw [h0] at hsq
-          omega
-        · exact h0
+      have hpos : 0 < N / d := Nat.pos_of_ne_zero fun h0 => by
+        rw [h0] at hsq
+        omega
       have hdd : d = N / d := by
         apply Nat.eq_of_mul_eq_mul_right hpos
         rw [hmul, hsq]
@@ -240,11 +223,7 @@ lemma count_mod2 (N : ℕ) (hN : 0 < N) :
   by_cases hsq : IsSquare N
   · obtain ⟨r, rfl⟩ := hsq
     rw [if_pos ⟨r, rfl⟩]
-    have hr : 0 < r := by
-      rcases Nat.eq_zero_or_pos r with h0 | h0
-      · subst h0
-        omega
-      · exact h0
+    have hr : 0 < r := Nat.pos_of_ne_zero (by rintro rfl; omega)
     have hset : (r * r).divisors.filter (fun d => d * d = r * r) = {r} := by
       ext d
       simp only [Finset.mem_filter, Nat.mem_divisors, Finset.mem_singleton]
@@ -257,12 +236,7 @@ lemma count_mod2 (N : ℕ) (hN : 0 < N) :
     have : (r + r) % 2 = 0 := by omega
     rw [if_pos this]
   · rw [if_neg hsq]
-    have hset : N.divisors.filter (fun d => d * d = N) = ∅ := by
-      ext d
-      simp only [Finset.mem_filter, Finset.notMem_empty, iff_false, not_and]
-      intro _ h
-      exact hsq ⟨d, h.symm⟩
-    rw [hset]
+    rw [Finset.filter_false_of_mem fun d _ h => hsq ⟨d, h.symm⟩]
     simp
 
 lemma cast_a (m : ℕ) : ((a m : ℤ) : ZMod 2) = if IsSquare (m + 1) then 1 else 0 := by
@@ -295,11 +269,7 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a324300.main := by
   · intro h
     by_cases hsq : IsSquare (m + 1)
     · obtain ⟨r, hr⟩ := hsq
-      have hr1 : 1 ≤ r := by
-        rcases Nat.eq_zero_or_pos r with h0 | h0
-        · subst h0
-          simp at hr
-        · exact h0
+      have hr1 : 1 ≤ r := Nat.pos_of_ne_zero (by rintro rfl; simp at hr)
       obtain ⟨k, rfl⟩ : ∃ k, r = k + 1 := ⟨r - 1, by omega⟩
       refine ⟨k, ?_⟩
       have e : (k + 1) * (k + 1) = k * (k + 2) + 1 := by ring

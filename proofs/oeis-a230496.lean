@@ -167,14 +167,6 @@ theorem coeff_support {m n i : ℕ} {r : Fin m → Fin (n+1)} (h : coeff i r ≠
   by_contra! hz
   exact h (by simp [coeff,hz.not_ge])
 
-theorem coeff_le_total {m n i : ℕ} (hi : i ≤ n) (r : Fin m → Fin (n+1)) :
-    coeff i r ≤ (m+1)^i := by
-  have h := power_expand n m 1 i hi
-  simp only [one_pow, mul_one, sum_const, card_univ, Fintype.card_fin, smul_eq_mul] at h
-  have h' : coeff i r ≤ ∑ t : Fin m → Fin (n+1), coeff i t :=
-    single_le_sum (fun t _ => Nat.zero_le (coeff i t)) (mem_univ r)
-  simpa [add_comm] using h'.trans_eq h.symm
-
 theorem coeff_const_eq_zero {m n i : ℕ} (hi : i < m) (c : Fin (n+1)) (hc : c ≠ 0) :
     coeff i (fun _ : Fin m => c) = 0 := by
   by_contra h
@@ -265,23 +257,6 @@ theorem cyclic_weight_mod_two {α : Type*} [Fintype α] (a₀ : α) (h : ℕ)
   simp only [Fintype.card_fin, Nat.card_fin,Nat.ModEq] at hc
   convert! hc
 
-theorem odd_weight_sum (h n i : ℕ) (hi : i < 2^h)
-    (w : (Fin (2^h) → Fin (n+1)) → ℕ)
-    (rot : ∀ r, w (fun j => r (j+1)) = w r) :
-    (∑ r : Fin (2^h) → Fin (n+1), if (∑ j, (r j).val) ≤ i then w r else 0) % 2 =
-      w (fun _ => 0) % 2 := by
-  let f (r : Fin (2^h) → Fin (n+1)) := if (∑ j, (r j).val) ≤ i then w r else 0
-  have hr (r : Fin (2^h) → Fin (n+1)) : f (fun j => r (j+1)) = f r := by
-    have ss := Equiv.sum_comp (Equiv.addRight (1 : Fin (2^h))) (fun j => (r j).val)
-    change (∑ j, (r (j+1)).val) = _ at ss
-    simp only [f,ss,rot]
-  have hc (a : Fin (n+1)) (ha : a ≠ 0) : f (fun _ => a) = 0 := by
-    have apos : 0 < a.val := by exact Nat.pos_of_ne_zero (fun e => ha (Fin.ext e))
-    have bound : i < 2^h * a.val := hi.trans_le (by simpa only [Nat.mul_one] using Nat.mul_le_mul_left (2^h) apos)
-    simp [f,bound.not_ge]
-  apply (cyclic_weight_mod_two (0 : Fin (n+1)) h f hr hc).trans
-  simp [f]
-
 end Odious230
 
 namespace Odious230
@@ -346,12 +321,6 @@ theorem pack_sum {α : Type*} (s : Finset α) (e c : α → ℕ) (L : ℕ)
         omega
       obtain ⟨hv, hw⟩ := ih t ht he
       exact ⟨hv.trans_le (Nat.pow_le_pow_right (by positivity) (by omega)), hw⟩
-
-/-- Evaluate a natural polynomial in disjoint binary blocks. -/
-theorem pack_eval (P : Polynomial ℕ) (L : ℕ) (h : ∀ j ∈ P.support, P.coeff j < 2^L) :
-    (Nat.digits 2 (P.eval (2^L))).count 1 = ∑ j ∈ P.support, (Nat.digits 2 (P.coeff j)).count 1 := by
-  rw [Polynomial.eval_eq_sum, Polynomial.sum_def]
-  exact pack_sum P.support id P.coeff L Function.injective_id.injOn h
 
 end Odious230
 
@@ -606,35 +575,9 @@ theorem progression_weight_residues (n A d q M H : ℕ) (hq : 0 < q) (hH : 0 < H
     change (Nat.digits 2 (scaledBlock (a t) d q (0 : Fin m → Fin (n+1)))).count 1 % H = _
     rw [scaled_zero]
 
-theorem simultaneous_progression (n A d q M : ℕ) (hq : 0 < q) (a : Fin A → Fin (n+1) → ℕ) :
-    ∃ x : ℕ, M < x ∧ x ≡ d [MOD q] ∧ ∀ t : Fin A,
-      (Nat.digits 2 (∑ i : Fin (n+1), a t i*x^i.val)).count 1 % 2 =
-      (Nat.digits 2 (∑ i : Fin (n+1), a t i*d^i.val)).count 1 % 2 :=
-  progression_weight_residues n A d q M 2 hq (by decide) a
-
 end Odious230
 
 namespace Odious230
-
-/-- Every finite tuple of polynomial binary-weight residues attained at `d` occurs
-arbitrarily far along every arithmetic progression through `d`. -/
-theorem polynomial_weight_recurrence
-    {ι : Type*} [Fintype ι] (P : ι → Polynomial ℕ) (d q M H : ℕ) (hq : 0 < q) (hH : 0 < H) :
-    ∃ x > M, x ≡ d [MOD q] ∧ ∀ u : ι,
-      (Nat.digits 2 ((P u).eval x)).count 1 % H =
-      (Nat.digits 2 ((P u).eval d)).count 1 % H := by
-  classical
-  let n := Finset.univ.sup fun u => (P u).natDegree
-  let e := Fintype.equivFin ι
-  let a (v : Fin (Fintype.card ι)) (i : Fin (n+1)) := (P (e.symm v)).coeff i.val
-  obtain ⟨x,hx,hmod,hw⟩ := progression_weight_residues n (Fintype.card ι) d q M H hq hH a
-  refine ⟨x,hx,hmod,?_⟩
-  intro u
-  have hdeg : (P u).natDegree < n+1 :=
-    Nat.lt_succ_of_le (Finset.le_sup (f := fun v => (P v).natDegree) (Finset.mem_univ u))
-  rw [Polynomial.eval_eq_sum_range' hdeg x, Polynomial.eval_eq_sum_range' hdeg d,
-    ← Fin.sum_univ_eq_sum_range, ← Fin.sum_univ_eq_sum_range]
-  simpa only [a, Equiv.symm_apply_apply] using hw (e u)
 
 end Odious230
 

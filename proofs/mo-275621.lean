@@ -35,14 +35,6 @@ lemma G_insert {a : ι} {s : Finset ι} (ha : a ∉ s) (p : ι → ℝ) (P : ℕ
       sdiff_insert_of_notMem ha]
     split_ifs <;> ring
 
-lemma G_nonneg (s : Finset ι) (p : ι → ℝ) (h0 : ∀ i, 0 ≤ p i) (h1 : ∀ i, p i ≤ 1)
-    (P : ℕ → Prop) [DecidablePred P] : 0 ≤ G s p P := by
-  unfold G
-  refine sum_nonneg fun S _ => ?_
-  split_ifs
-  · exact mul_nonneg (prod_nonneg fun i _ => h0 i) (prod_nonneg fun i _ => by linarith [h1 i])
-  · exact le_rfl
-
 lemma G_mono_pred (s : Finset ι) (p : ι → ℝ) (h0 : ∀ i, 0 ≤ p i) (h1 : ∀ i, p i ≤ 1)
     (P Q : ℕ → Prop) [DecidablePred P] [DecidablePred Q] (hPQ : ∀ n, P n → Q n) :
     G s p P ≤ G s p Q := by
