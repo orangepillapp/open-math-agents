@@ -11,12 +11,8 @@ private lemma flow_right (A : Mat I) (t : ℝ) : HasDerivAt (flow A) (flow A t *
   hasDerivAt_exp_smul_const A t
 private lemma dIntegral (A B : Mat I) (t : ℝ) :
     HasDerivAt (integrated A B) (flow A t * flow B t) t := by
-  have h (A : Mat I) : Continuous (flow A) := continuous_iff_continuousAt.mpr fun t =>
-    (flow_left A t).continuousAt
-  let : TopologicalSpace.PseudoMetrizableSpace (Mat I) := inferInstanceAs (TopologicalSpace.PseudoMetrizableSpace (I → I → ℝ))
-  have hc := (h A).mul (h B)
-  exact intervalIntegral.integral_hasDerivAt_right (hc.intervalIntegrable _ _)
-    hc.aestronglyMeasurable.stronglyMeasurableAtFilter hc.continuousAt
+  have h (A : Mat I) : Continuous (flow A) := by unfold flow; fun_prop
+  exact ((h A).mul (h B)).integral_hasStrictDerivAt 0 t |>.hasDerivAt
 
 private lemma flow_cancel (A : Mat I) (t : ℝ) : flow (-A) t * flow A t = 1 := by
   unfold flow
@@ -69,12 +65,11 @@ lemma block_formula (A B : Mat I) (t : ℝ) :
   change flow (-K) t * G t = flow (-K) 0 * G 0 at he
   have h0 : G 0 = 1 := by simp [G,flow0,integral0,fromBlocks_one]
   rw [h0,flow0,one_mul] at he
-  have hc (J : Mat I) : flow J t * flow (-J) t = 1 := by simpa using flow_cancel (-J) t
-  have hk : flow K t * flow (-K) t = 1 := by simpa using flow_cancel (-K) t
   have eq := congrArg (flow K t * ·) he
-  simp only [← mul_assoc,hk,one_mul,mul_one] at eq
+  simp only [← mul_assoc,by simpa using flow_cancel (-K) t,one_mul,mul_one] at eq
   have h12 := congrArg Matrix.toBlocks₁₂ eq
   change flow (-A) t * integrated A B t = (flow K t).toBlocks₁₂ at h12
+  have hc : flow A t * flow (-A) t = 1 := by simpa using flow_cancel (-A) t
   rw [← h12,← mul_assoc,hc,one_mul]
 end OMA.S_mo_246858
 
@@ -87,34 +82,20 @@ lemma first_root (A B : Mat I) :
     (∃ ε : ℝ, 0<ε ∧ ∀ t : ℝ, 0<t → t<ε → (integrated A B t).det ≠ 0) ∧
     ((∃ t : ℝ, 0<t ∧ (integrated A B t).det=0) →
       ∃ t : ℝ, IsLeast {s : ℝ | 0<s ∧ (integrated A B s).det=0} t) := by
-  have hsl := (dIntegral A B 0).tendsto_slope
-  have hlim : Tendsto (fun t : ℝ => t⁻¹ • integrated A B t) (𝓝[≠] (0:ℝ)) (𝓝 (1:Mat I)) := by
-    have hg (t : ℝ) : slope (integrated A B) 0 t = t⁻¹ • integrated A B t := by
-      rw [slope_def_module,sub_zero,integral0,sub_zero]
-    simp only [funext hg,flow0,mul_one] at hsl
-    exact hsl
-  have hdet : Tendsto (fun t : ℝ => (t⁻¹ • integrated A B t).det) (𝓝[≠] (0:ℝ)) (𝓝 1) := by
-    have hD : Continuous (fun M : Mat I => M.det) := continuous_id.matrix_det
-    simpa only [Function.comp_def,Matrix.det_one] using hD.continuousAt.tendsto.comp hlim
+  have hlim := (dIntegral A B 0).tendsto_slope
+  simp [slope_fun_def,integral0,flow0] at hlim
   have he : ∀ᶠ t in 𝓝[≠] (0:ℝ), (integrated A B t).det ≠ 0 := by
-    filter_upwards [hdet.eventually_ne (by norm_num : (1:ℝ)≠0)] with t ht
-    intro hz
+    filter_upwards [((continuous_id.matrix_det.tendsto 1).comp hlim).eventually_ne (b₂ := 0) (by simp)] with t ht hz
     exact ht (by simp [hz])
   obtain ⟨ε,hε,hh⟩ := Metric.eventually_nhds_iff.mp (eventually_nhdsWithin_iff.mp he)
   have hnear (t : ℝ) (ht : 0<t) (hl : t<ε) : (integrated A B t).det ≠ 0 :=
     hh (by simpa [Real.dist_eq,abs_of_pos ht] using hl) ht.ne'
   refine ⟨⟨ε,hε,hnear⟩,?_⟩
   rintro ⟨t,ht,hz⟩
-  have hc : Continuous (integrated A B) := continuous_iff_continuousAt.mpr fun s =>
-    (dIntegral A B s).continuousAt
-  let S := {s : ℝ | ε ≤ s ∧ (integrated A B s).det = 0}
-  have hclosed : IsClosed S := isClosed_Ici.inter (isClosed_eq hc.matrix_det continuous_const)
-  have hn : S.Nonempty := ⟨t,le_of_not_gt fun h => hnear t ht h hz,hz⟩
-  have hb : BddBelow S := ⟨ε,fun _ hh => hh.1⟩
-  have hm := hclosed.isLeast_csInf hn hb
-  refine ⟨sInf S,⟨hε.trans_le hm.1.1,hm.1.2⟩,?_⟩
-  rintro s ⟨hs,hzs⟩
-  exact hm.2 ⟨le_of_not_gt fun h => hnear s hs h hzs,hzs⟩
+  have hm := (isClosed_Ici.inter (isClosed_eq (continuous_iff_continuousAt.mpr fun s =>
+    (dIntegral A B s).continuousAt).matrix_det continuous_const)).isLeast_csInf
+    (s := {s : ℝ | ε ≤ s ∧ (integrated A B s).det = 0}) ⟨t,le_of_not_gt fun h => hnear t ht h hz,hz⟩ ⟨ε,fun _ hh => hh.1⟩
+  exact ⟨_,⟨hε.trans_le hm.1.1,hm.1.2⟩,fun s ⟨hs,hzs⟩ => hm.2 ⟨le_of_not_gt fun h => hnear s hs h hzs,hzs⟩⟩
 end OMA.S_mo_246858
 
 namespace OMA.S_mo_246858

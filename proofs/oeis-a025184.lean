@@ -31,9 +31,7 @@ private lemma T_eq_coeff (m : ℕ) (hm : 1 ≤ m) (k : ℕ) :
     unfold T
     by_cases h0 : k = 0
     · subst h0; simp
-    · by_cases h2 : k = 2
-      · subst h2; simp
-      · simp [h0, h2]
+    · omega
   | succ m hm ih =>
     obtain ⟨m', rfl⟩ : ∃ m', m = m' + 1 := ⟨m - 1, by omega⟩
     have hpow : Q ^ (m' + 1 + 1 - 1) * (1 + X ^ 2) =
@@ -73,9 +71,7 @@ private lemma coeff_X_mul_derivative_sub (G : Polynomial ℤ) (n : ℕ) :
     push_cast
     ring
 
-private lemma derivative_Q : derivative Q = 1 + 2 * X := by
-  unfold Q
-  simp [derivative_add, derivative_pow]
+private lemma derivative_Q : derivative Q = 1 + 2 * X := by simp
 
 private def P0 (n : ℤ) : ℤ := 33 * n * (3 * n - 1) * (3 * n - 2)
 private def P1 (n : ℤ) : ℤ := 11 * (2047 * n ^ 3 - 10725 * n ^ 2 + 17192 * n - 8520)
@@ -149,8 +145,7 @@ private lemma recurrence_ge5 (n : ℕ) (hn : 5 ≤ n) :
     rw [← pow_add, show 2 * n - 9 + 4 = 2 * (n - 2) - 1 by omega]
   have hQ3 : Q ^ (2 * n - 9) * Q ^ 2 = Q ^ (2 * (n - 3) - 1) := by
     rw [← pow_add, show 2 * n - 9 + 2 = 2 * (n - 3) - 1 by omega]
-  have hQ4 : Q ^ (2 * n - 9) = Q ^ (2 * (n - 4) - 1) := by
-    congr 1; omega
+  have hQ4 : Q ^ (2 * n - 9) = Q ^ (2 * (n - 4) - 1) := by grind
   have hexpand :
       Q ^ (2 * n - 9) *
         (C (P0 n) * (Q ^ 8 * (1 + X ^ 2)) +
@@ -178,12 +173,10 @@ private lemma recurrence_4 :
     P0 4 * a 4 + P1 4 * a 3 + P2 4 * a 2 + P3 4 * a 1 + P4 4 * a 0 = 0 := by
   decide
 
-theorem main_proof : ∀ n : ℕ, 4 ≤ n →
-    33 * (n : ℤ) * (3 * (n : ℤ) - 1) * (3 * (n : ℤ) - 2) * a n
-      + 11 * (2047 * (n : ℤ) ^ 3 - 10725 * (n : ℤ) ^ 2 + 17192 * (n : ℤ) - 8520) * a (n - 1)
-      + 9 * (-4397 * (n : ℤ) ^ 3 - 10169 * (n : ℤ) ^ 2 + 110500 * (n : ℤ) - 145368) * a (n - 2)
-      - 54 * (2 * (n : ℤ) - 5) * (5353 * (n : ℤ) ^ 2 - 33313 * (n : ℤ) + 53904) * a (n - 3)
-      - 115668 * (2 * (n : ℤ) - 5) * (2 * (n : ℤ) - 7) * ((n : ℤ) - 4) * a (n - 4) = 0 := by
+end A025184Proof
+
+open A025184Proof OMA.S_oeis_a025184 Polynomial in
+theorem OMA.solution : type_of% @OMA.S_oeis_a025184.main := by
   intro n hn
   have h : P0 n * a n + P1 n * a (n - 1) + P2 n * a (n - 2) + P3 n * a (n - 3) + P4 n * a (n - 4) = 0 := by
     by_cases h5 : 5 ≤ n
@@ -193,8 +186,3 @@ theorem main_proof : ∀ n : ℕ, 4 ≤ n →
       exact recurrence_4
   unfold P0 P1 P2 P3 P4 at h
   linarith
-
-end A025184Proof
-
-theorem OMA.solution : type_of% @OMA.S_oeis_a025184.main :=
-  A025184Proof.main_proof

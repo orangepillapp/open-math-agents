@@ -17,13 +17,30 @@ these examples exhaust the possible nonzero final digits.
 -/
 namespace OMA.S_oeis_a061341
 
-/-- Both concatenations are checked digit by digit against the cubes. -/
-theorem witnesses : member 376560000000001569 ∧ member 338904000000000000523 := by
-  constructor
-  · exact ⟨by decide, [37656,18828,0,3,2,1,0,0,6,4,2,0,0,0,1569],
-      by decide, by decide +kernel⟩
-  · exact ⟨by decide, [338904,56484,0,0,0,3,2,1,0,0,6,4,2,0,0,0,0,0,0,523],
-      by decide, by decide +kernel⟩
+-- The root and its cube decomposition for each last digit, in order from 1 to 9.
+private def samples : Fin 9 → ℕ × List ℕ :=
+  ![⟨6001, [6,1,0,2,0,1,2,0,0,1]⟩,
+    ⟨22, [1,0,4,2]⟩,
+    ⟨338904000000000000523, [338904,56484,0,0,0,3,2,1,0,0,6,4,2,0,0,0,0,0,0,523]⟩,
+    ⟨50024, [5,1,2,0,0,2,4,24]⟩,
+    ⟨50015, [5,1,5,15,15]⟩,
+    ⟨1006, [1,0,1,2,1,0,2,6]⟩,
+    ⟨19985748375000000000000000000000137,
+      [19985748375,54755475] ++ List.replicate 8 0 ++ [1,5,15,15,1,5] ++ List.replicate 17 0 ++ [137]⟩,
+    ⟨9414000000003138, [9414,9414,3,2,1,0,0,6,4,2,0,3138]⟩,
+    ⟨376560000000001569, [37656,18828,0,3,2,1,0,0,6,4,2,0,0,0,1569]⟩]
+
+private theorem sample (i : Fin 9) : member (samples i).1 ∧ (samples i).1 % 10 = i.val + 1 := by
+  have h : ∀ j : Fin 9, (samples j).1 % 10 = j.val + 1 ∧
+      2 ≤ (samples j).2.length ∧
+      (samples j).2.flatMap (fun r => decimal (r^3)) = decimal ((samples j).1^3) := by
+    decide +kernel
+  obtain ⟨hd, hs⟩ := h i
+  exact ⟨⟨by rw [hd]; omega, (samples i).2, hs⟩, hd⟩
+
+/-- The roots ending in nine and three that refute the two claims. -/
+theorem witnesses : member 376560000000001569 ∧ member 338904000000000000523 :=
+  ⟨(sample 8).1, (sample 2).1⟩
 
 /-- A number of the proposed special form ends in 03, whereas this one ends in 23. -/
 theorem exceptional_three : ¬ ∃ k : ℕ, 2 ≤ k ∧ 338904000000000000523 = 3*10^k+3 := by
@@ -37,33 +54,14 @@ theorem final_digits (d : ℕ) :
     (∃ n : ℕ, member n ∧ n % 10 = d) ↔ 1 ≤ d ∧ d ≤ 9 := by
   constructor
   · rintro ⟨n, hn, rfl⟩
-    have hn' := hn.1
+    have := hn.1
     omega
   · rintro ⟨h₁,h₂⟩
-    interval_cases d
-    · refine ⟨6001, ⟨by decide,
-        [6,1,0,2,0,1,2,0,0,1], by decide, ?_⟩, by decide⟩
-      decide +kernel
-    · refine ⟨22, ⟨by decide,
-        [1,0,4,2], by decide, ?_⟩, by decide⟩
-      decide +kernel
-    · exact ⟨338904000000000000523, witnesses.2, by decide⟩
-    · refine ⟨50024, ⟨by decide,
-        [5,1,2,0,0,2,4,24], by decide, ?_⟩, by decide⟩
-      decide +kernel
-    · refine ⟨50015, ⟨by decide,
-        [5,1,5,15,15], by decide, ?_⟩, by decide⟩
-      decide +kernel
-    · refine ⟨1006, ⟨by decide,
-        [1,0,1,2,1,0,2,6], by decide, ?_⟩, by decide⟩
-      decide +kernel
-    · refine ⟨19985748375000000000000000000000137, ⟨by decide,
-        [19985748375,54755475] ++ List.replicate 8 0 ++ [1,5,15,15,1,5] ++ List.replicate 17 0 ++ [137], by decide, ?_⟩, by decide⟩
-      decide +kernel
-    · refine ⟨9414000000003138, ⟨by decide,
-        [9414,9414,3,2,1,0,0,6,4,2,0,3138], by decide, ?_⟩, by decide⟩
-      decide +kernel
-    · exact ⟨376560000000001569, witnesses.1, by decide⟩
+    let i : Fin 9 := ⟨d - 1, by omega⟩
+    refine ⟨(samples i).1, (sample i).1, ?_⟩
+    rw [(sample i).2]
+    dsimp [i]
+    omega
 
 end OMA.S_oeis_a061341
 

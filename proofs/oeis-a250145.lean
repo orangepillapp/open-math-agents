@@ -4,10 +4,6 @@ namespace OMA.S_oeis_a250145
 
 open PowerSeries
 
-
-
-
-
 section Patterns
 
 variable {k : ℕ} (P : (Fin k → ℕ) → Prop) [DecidablePred P]
@@ -148,10 +144,6 @@ def pcs (j : ℕ) (v : Fin j) : ℕ :=
     Function.Surjective (Fin.cons v h : Fin (k + 1) → Fin j) ∧
       P (fun i => ((Fin.cons v h : Fin (k + 1) → Fin j) i : ℕ)))).card
 
-theorem pc_succ (j : ℕ) : pc P j = ∑ v : Fin j, pcs P j v := by
-  unfold pc pcs
-  exact card_by_head (fun g : Fin (k + 1) → Fin j => Function.Surjective g ∧ P (fun i => (g i : ℕ)))
-
 end Head
 
 lemma ch2 (n : ℕ) : ((n + 1).choose 2 : ℚ) = (n + 1) * n / 2 := by
@@ -280,23 +272,6 @@ theorem dp3_eq (WN : ℕ → ℕ → ℕ → Bool) (N : ℕ) : ∀ (L : ℕ) (a 
       rintro h - hc
       simp only [chain3, Fin.cons_zero, Bool.and_eq_true] at hc
       exact hW hc.1
-
-/-- The arrays counted by a window property of three, through dp3, split by the first two
-entries. -/
-theorem count_eq_dp3 {k : ℕ} (P : (Fin (k + 2) → ℕ) → Prop) [DecidablePred P]
-    (WN : ℕ → ℕ → ℕ → Bool) (hP : ∀ x, P x ↔ wins3 WN (List.ofFn x) = true) (n : ℕ) :
-    (Finset.univ.filter (fun x : Fin (k + 2) → Fin (n + 1) => P (fun i => (x i : ℕ)))).card =
-      ∑ v : Fin (n + 1), ∑ w : Fin (n + 1), dp3 WN (n + 1) k v w := by
-  rw [card_by_head]
-  refine Finset.sum_congr rfl (fun v _ => ?_)
-  rw [card_by_head]
-  refine Finset.sum_congr rfl (fun w _ => ?_)
-  rw [dp3_eq]
-  congr 1
-  ext h
-  simp only [Finset.mem_filter, Finset.mem_univ, true_and]
-  rw [hP, chain3_wins, List.ofFn_succ, List.ofFn_succ]
-  simp only [Fin.cons_zero, Fin.cons_succ]
 
 /-- Windows of four. -/
 def wins4 (WN : ℕ → ℕ → ℕ → ℕ → Bool) : List ℕ → Bool
@@ -511,17 +486,6 @@ theorem gf : PowerSeries.mk (fun n => if n = 0 then (0 : ℤ) else a n) * (1 - X
 theorem empirical (n : ℕ) : (a n : ℚ) = (1 / 12) * n ^ 8 + (1487 / 1260) * n ^ 7 + (4757 / 720) * n ^ 6 + (13757 / 720) * n ^ 5 + (4519 / 144) * n ^ 4 + (21611 / 720) * n ^ 3 + (2957 / 180) * n ^ 2 + (2183 / 420) * n + 1 := by
   rw [a_eq]
   ring
-
-/-- Controls: the entry's data a(1..23). -/
-theorem controls : a 1 = 111 ∧ a 2 = 2026 ∧ a 3 = 16104 ∧ a 4 = 81664 ∧ a 5 = 311498 ∧
-    a 6 = 974944 ∧ a 7 = 2637228 ∧ a 8 = 6376143 ∧ a 9 = 14100493 ∧ a 10 = 28998090 ∧
-    a 11 = 56144452 ∧ a 12 = 103306710 ∧ a 13 = 181980592 ∧ a 14 = 308701712 ∧ a 15 = 506675752 ∧
-    a 16 = 807775485 ∧ a 17 = 1254955947 ∧ a 18 = 1905142426 ∧ a 19 = 2832649296 ∧
-    a 20 = 4133191084 ∧ a 21 = 5928550518 ∧ a 22 = 8371971664 ∧ a 23 = 11654349620 := by
-  refine ⟨?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_,
-    ?_⟩ <;>
-  · rw [← Nat.cast_inj (R := ℚ), a_eq]
-    norm_num
 
 /-- Both of Barker's conjectures. -/
 theorem conjecture :

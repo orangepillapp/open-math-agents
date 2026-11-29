@@ -70,136 +70,70 @@ private theorem excluded (n : ℕ)
     rw [if_neg he, e, algebra, square_passes] at two
     exact Bool.false_ne_true two.2
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 private theorem check106_0 : block 106 0 = true := by decide +kernel
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 private theorem check744_0 : block 744 0 = true := by decide +kernel
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 private theorem check744_1 : block 744 1 = true := by decide +kernel
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 private theorem check5469_0 : block 5469 0 = true := by decide +kernel
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 private theorem check5469_1 : block 5469 1 = true := by decide +kernel
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 private theorem check5469_2 : block 5469 2 = true := by decide +kernel
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 private theorem check5469_3 : block 5469 3 = true := by decide +kernel
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 private theorem check331269_0 : block 331269 0 = true := by decide +kernel
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 private theorem check331269_1 : block 331269 1 = true := by decide +kernel
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 private theorem check331269_2 : block 331269 2 = true := by decide +kernel
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 private theorem check331269_3 : block 331269 3 = true := by decide +kernel
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 private theorem check331269_4 : block 331269 4 = true := by decide +kernel
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 private theorem check331269_5 : block 331269 5 = true := by decide +kernel
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 private theorem check331269_6 : block 331269 6 = true := by decide +kernel
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 private theorem check331269_7 : block 331269 7 = true := by decide +kernel
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 private theorem check331269_8 : block 331269 8 = true := by decide +kernel
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 private theorem check331269_9 : block 331269 9 = true := by decide +kernel
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 private theorem check331269_10 : block 331269 10 = true := by decide +kernel
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 private theorem check331269_11 : block 331269 11 = true := by decide +kernel
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 private theorem check331269_12 : block 331269 12 = true := by decide +kernel
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 private theorem check331269_13 : block 331269 13 = true := by decide +kernel
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 private theorem check331269_14 : block 331269 14 = true := by decide +kernel
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 private theorem check331269_15 : block 331269 15 = true := by decide +kernel
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 private theorem check331269_16 : block 331269 16 = true := by decide +kernel
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 private theorem check331269_17 : block 331269 17 = true := by decide +kernel
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 private theorem check331269_18 : block 331269 18 = true := by decide +kernel
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 private theorem check331269_19 : block 331269 19 = true := by decide +kernel
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 private theorem check331269_20 : block 331269 20 = true := by decide +kernel
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 private theorem check331269_21 : block 331269 21 = true := by decide +kernel
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 private theorem check331269_22 : block 331269 22 = true := by decide +kernel
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 private theorem check331269_23 : block 331269 23 = true := by decide +kernel
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 private theorem check331269_24 : block 331269 24 = true := by decide +kernel
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 private theorem check331269_25 : block 331269 25 = true := by decide +kernel
 
 private theorem all106 (q : ℕ) (hq : q ≤ (106 / 2).sqrt / 16) : block 106 q = true := by

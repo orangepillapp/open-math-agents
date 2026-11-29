@@ -1,8 +1,6 @@
 import OMAStatements.S_mo_128755
 import Mathlib
 
-
-
 open Finset Polynomial
 open scoped BigOperators Classical
 
@@ -76,17 +74,6 @@ theorem polynomial_tail_coeff (n r h : ℕ) (hhn : h ≤ n) (hr : 1 ≤ r)
   change (∑ d ∈ Icc r n, (((1 : ℚ[X])-X)*Q).coeff d) = -Q.coeff (r-1)
   linarith
 
-theorem signed_tail_telescope (n r h : ℕ) (hhn : h ≤ n) (hr : 1 ≤ r)
-    (hrn : r ≤ n) (hh : 0 < h) :
-    (∑ d ∈ Icc r n, ∑ j ∈ range (d+1),
-      (-1 : ℚ)^j * (h.choose j : ℚ) * ((n-h).choose (d-j) : ℚ)) =
-      -(∑ j ∈ range r, (-1 : ℚ)^j * ((h-1).choose j : ℚ) *
-        ((n-h).choose (r-1-j) : ℚ)) := by
-  have hp := polynomial_tail_coeff n r h hhn hr hrn hh
-  simp_rw [coeff_signed_product] at hp
-  have he : r-1+1 = r := by omega
-  simpa only [he] using hp
-
 theorem polynomial_tail_coeff_zero (n r : ℕ) :
     (∑ d ∈ Icc r n, (((1 : ℚ[X])-X)^0 * (1+X)^(n-0)).coeff d) =
       ∑ d ∈ Icc r n, (n.choose d : ℚ) := by
@@ -114,7 +101,6 @@ theorem polynomial_tail_eq_ite (n r h : ℕ) (hhn : h ≤ n) (hr : 1 ≤ r)
     exact polynomial_tail_eq_neg_binomial n r h hhn hr hrn (Nat.pos_of_ne_zero hh)
 
 end HammingSignedTailTelescoping
-
 
 namespace HammingWindowWalshCoefficient
 
@@ -208,7 +194,6 @@ theorem walsh_tail_coefficient (n r : ℕ) (S : Finset (Fin n))
 
 end HammingWindowWalshCoefficient
 
-
 namespace HammingRowWalsh
 
 /-- Partition an arbitrary finite coordinate product into row products. -/
@@ -292,7 +277,6 @@ theorem row_subset_card {I J : Type*} [Fintype J]
 
 end HammingRowWalsh
 
-
 namespace HammingProductWalshCoefficient
 
 /-- The exact matrix Walsh coefficient is the product of the original
@@ -340,7 +324,6 @@ theorem product_tail_coefficient (n k r : ℕ) (e : Finset (Fin k × Fin n))
         rfl
 
 end HammingProductWalshCoefficient
-
 
 open scoped BigOperators
 open Finset
@@ -431,7 +414,6 @@ theorem average_reconstruction {ι Ω : Type*} [Fintype ι] [DecidableEq ι] [Fi
 
 end HammingBooleanFourier
 
-
 /-! PRIVATE Boolean Fourier orthogonality for finite bipartite graphs.
 All signs use ℚ. No probabilistic independence or Fourier identity is assumed. -/
 
@@ -439,29 +421,10 @@ open scoped BigOperators
 
 namespace HammingEvenEdgeOrthogonality
 
-lemma prod_sign_eq_neg_one_pow_card
-    {E : Type*} (s : Finset E) (p : E → Prop) [DecidablePred p] :
-    (∏ e ∈ s, (if p e then (-1 : ℚ) else 1)) =
-      (-1 : ℚ) ^ (s.filter p).card := by
-  rw [Finset.prod_ite]
-  simp
-
 lemma xor_sign (a b : Bool) :
     (if Bool.xor a b then (-1 : ℚ) else 1) =
       (if a then (-1 : ℚ) else 1) * (if b then (-1 : ℚ) else 1) := by
   cases a <;> cases b <;> norm_num
-
-lemma prod_xor_sign_eq_neg_one_pow_card
-    {E : Type*} (s : Finset E) (a b : E → Bool) :
-    (∏ e ∈ s, (if Bool.xor (a e) (b e) then (-1 : ℚ) else 1)) =
-      (-1 : ℚ) ^ (s.filter (fun e => a e ≠ b e)).card := by
-  classical
-  calc
-    _ = ∏ e ∈ s, (if a e ≠ b e then (-1 : ℚ) else 1) := by
-      apply Finset.prod_congr rfl
-      intro e _
-      cases ha : a e <;> cases hb : b e <;> norm_num [ha, hb]
-    _ = _ := prod_sign_eq_neg_one_pow_card s _
 
 lemma sum_bool_sign_pow (m : ℕ) :
     (∑ b : Bool, (if b then (-1 : ℚ) else 1) ^ m) =
@@ -527,21 +490,6 @@ theorem sum_bipartite_edge_character
       by_cases hu : ∀ j : V, (s.filter (fun e => u e = j)).card % 2 = 0
       <;> by_cases hv : ∀ j : W, (s.filter (fun e => v e = j)).card % 2 = 0
       <;> simp [hu, hv, pow_add]
-
-/-- The normalized expectation is exactly the even-degree indicator. -/
-theorem average_bipartite_edge_character
-    {E V W : Type*} [Fintype V] [Fintype W] [DecidableEq V] [DecidableEq W]
-    (s : Finset E) (u : E → V) (v : E → W) :
-    (∑ a : V → Bool, ∑ b : W → Bool,
-      ∏ e ∈ s, (if Bool.xor (a (u e)) (b (v e)) then (-1 : ℚ) else 1)) /
-        (2 : ℚ) ^ (Fintype.card V + Fintype.card W) =
-      if (∀ j : V, (s.filter (fun e => u e = j)).card % 2 = 0) ∧
-          (∀ j : W, (s.filter (fun e => v e = j)).card % 2 = 0)
-      then 1 else 0 := by
-  classical
-  rw [sum_bipartite_edge_character]
-  split_ifs <;> simp
-
 
 /-- Actual unnormalized orthogonality for the original window graph. The
 conditional text lookup is literally the lookup used by `windowWeight`. -/
@@ -659,7 +607,6 @@ lemma threshold_probability_fourier (n k r : ℕ) :
   simp_rw [average_edge_character] at h
   simpa only [hleft, hcard, mul_ite, mul_one, mul_zero, Finset.sum_ite_mem_eq] using h
 
-
 lemma tailProduct_coefficient (n k r : ℕ) (e : Finset (Fin k × Fin n))
     (hr : 1 ≤ r) (hrn : r ≤ n) :
     HammingBooleanFourier.coefficient (tailProduct n k r) e =
@@ -688,7 +635,6 @@ theorem threshold_probability_eq (n k r : ℕ) (hr : 1 ≤ r) (hrn : r ≤ n) :
   exact tailProduct_coefficient n k r e hr hrn
 
 end HammingThresholdFormula
-
 
 open scoped BigOperators
 
