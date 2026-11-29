@@ -4,35 +4,29 @@ namespace OMA.P_arxiv_2101_11233
 
 open OMA.S_arxiv_2101_11233 SimpleGraph
 
-private def c4 (e : Sym2 (Fin 4)) : ℤ :=
+def c4 (e : Sym2 (Fin 4)) : ℤ :=
   if (0 : Fin 4) ∈ e then 1 else -1
 
-private def P4 : SimpleGraph (Fin 4) where
+def P4 : SimpleGraph (Fin 4) where
   Adj u v := u.val + 1 = v.val ∨ v.val + 1 = u.val
   symm := ⟨fun _ _ h => Or.symm h⟩
   loopless := ⟨fun u h => by omega⟩
 
-private instance : DecidableRel P4.Adj :=
+instance : DecidableRel P4.Adj :=
   fun u v => inferInstanceAs (Decidable (u.val + 1 = v.val ∨ v.val + 1 = u.val))
 
-private lemma c4_pm1 : ∀ e ∈ (⊤ : SimpleGraph (Fin 4)).edgeFinset, c4 e = 1 ∨ c4 e = -1 := by
-  intro e _
-  unfold c4
-  split_ifs <;> simp
+lemma c4_pm1 : ∀ e ∈ (⊤ : SimpleGraph (Fin 4)).edgeFinset, c4 e = 1 ∨ c4 e = -1 := by decide
 
-private lemma c4_zero_sum : (∑ e ∈ (⊤ : SimpleGraph (Fin 4)).edgeFinset, c4 e) = 0 := by
-  decide
+lemma c4_zero_sum : (∑ e ∈ (⊤ : SimpleGraph (Fin 4)).edgeFinset, c4 e) = 0 := by tauto
 
-private lemma P4_edgeFinset_card : P4.edgeFinset.card = 3 := by
-  decide
+lemma P4_edgeFinset_card : P4.edgeFinset.card = 3 := by tauto
 
-private lemma P4_maxDegree : P4.maxDegree = 2 := by
-  decide
+lemma P4_maxDegree : P4.maxDegree = 2 := by tauto
 
-private lemma P4_deg_0 : P4.degree (0 : Fin 4) = 1 := by decide
-private lemma P4_deg_3 : P4.degree (3 : Fin 4) = 1 := by decide
+lemma P4_deg_0 : P4.degree (0 : Fin 4) = 1 := by decide
+lemma P4_deg_3 : P4.degree (3 : Fin 4) = 1 := by decide
 
-private lemma P4_isAcyclic : P4.IsAcyclic := by
+lemma P4_isAcyclic : P4.IsAcyclic := by
   intro v p hp
   have hlen3 : 3 ≤ p.length := hp.three_le_length
   have hnd : p.support.tail.Nodup := hp.support_nodup
@@ -67,12 +61,8 @@ private lemma P4_isAcyclic : P4.IsAcyclic := by
               have hmem_last : s(w, u1) ∈ r.edges := by
                 have hrev_eq_edges : q.edges.reverse = q.reverse.edges := (Walk.edges_reverse q).symm
                 rw [hq_edges, List.reverse_cons] at hrev_eq_edges
-                have hr_ne : r.edges ≠ [] := by
-                  rw [hr_eq]; simp
-                have hlast_eq : (r.edges.reverse ++ [s(w, u1)]).head? = r.edges.reverse.head? := by
-                  cases hrr : r.edges.reverse with
-                  | nil => exact absurd (List.reverse_eq_nil_iff.mp hrr) hr_ne
-                  | cons a l => rfl
+                have hr_ne : r.edges ≠ [] := by aesop
+                have hlast_eq : (r.edges.reverse ++ [s(w, u1)]).head? = r.edges.reverse.head? := by grind
                 have hhead1 : q.reverse.edges.head? = some s(w, u1) := by rw [hrev_edges]; rfl
                 rw [← hrev_eq_edges, hlast_eq] at hhead1
                 have hmem_rev : s(w, u1) ∈ r.edges.reverse := List.mem_of_head? hhead1
@@ -103,12 +93,10 @@ private lemma P4_isAcyclic : P4.IsAcyclic := by
   have hcard2 : p.support.tail.toFinset.card ≤ 2 := by
     calc p.support.tail.toFinset.card ≤ ({1, 2} : Finset (Fin 4)).card := Finset.card_le_card hsub_tail
       _ = 2 := by decide
-  have hlen_tail : p.support.tail.length = p.length := by
-    rw [List.length_tail, Walk.length_support]
-    omega
+  have hlen_tail : p.support.tail.length = p.length := by simp
   omega
 
-private lemma odd_sum_pm1 {α : Type*} [DecidableEq α] (s : Finset α) (f : α → ℤ)
+lemma odd_sum_pm1 {α : Type*} [DecidableEq α] (s : Finset α) (f : α → ℤ)
     (hf : ∀ x ∈ s, f x = 1 ∨ f x = -1) (hodd : Odd s.card) :
     Odd (∑ x ∈ s, f x) := by
   have hpar : ∃ k : ℤ, (∑ x ∈ s, f x) = 2 * k + (s.card : ℤ) := by
@@ -125,7 +113,7 @@ private lemma odd_sum_pm1 {α : Type*} [DecidableEq α] (s : Finset α) (f : α 
   obtain ⟨m, hm⟩ := hodd
   exact ⟨k + (m : ℤ), by rw [hk, hm]; push_cast; ring⟩
 
-private theorem main_disproof : ¬ (type_of% @OMA.S_arxiv_2101_11233.main) := by
+theorem main_disproof : ¬ (type_of% @OMA.S_arxiv_2101_11233.main) := by
   intro h
   obtain ⟨F', inst', ⟨iso⟩, hle⟩ := h 4 (by omega) c4 c4_pm1 c4_zero_sum P4 P4_isAcyclic (by rw [P4_maxDegree]; omega)
   rw [P4_maxDegree] at hle
@@ -133,9 +121,7 @@ private theorem main_disproof : ¬ (type_of% @OMA.S_arxiv_2101_11233.main) := by
     have h1 : F'.edgeFinset.card = Fintype.card F'.edgeSet := by
       rw [← Set.toFinset_card]
       congr 1
-    have h2 : P4.edgeFinset.card = Fintype.card P4.edgeSet := by
-      rw [← Set.toFinset_card]
-      congr 1
+    have h2 : P4.edgeFinset.card = Fintype.card P4.edgeSet := by tauto
     have hbij : P4.edgeSet ≃ F'.edgeSet := iso.mapEdgeSet
     rw [h1, ← Fintype.card_congr hbij, ← h2, P4_edgeFinset_card]
   have hf_pm1 : ∀ e ∈ F'.edgeFinset, c4 e = 1 ∨ c4 e = -1 := by
@@ -144,14 +130,8 @@ private theorem main_disproof : ¬ (type_of% @OMA.S_arxiv_2101_11233.main) := by
     split_ifs <;> simp
   have hodd : Odd (∑ e ∈ F'.edgeFinset, c4 e) :=
     odd_sum_pm1 F'.edgeFinset c4 hf_pm1 (by rw [hcard]; exact ⟨1, by norm_num⟩)
-  have hne0 : (∑ e ∈ F'.edgeFinset, c4 e) ≠ 0 := by
-    intro hz
-    rw [hz] at hodd
-    obtain ⟨k, hk⟩ := hodd
-    omega
-  have habs_ge1 : (1 : ℤ) ≤ |∑ e ∈ F'.edgeFinset, c4 e| := by
-    have : 0 < |∑ e ∈ F'.edgeFinset, c4 e| := abs_pos.mpr hne0
-    omega
+  have hne0 : (∑ e ∈ F'.edgeFinset, c4 e) ≠ 0 := by grind
+  have habs_ge1 : (1 : ℤ) ≤ |∑ e ∈ F'.edgeFinset, c4 e| := by grind
   have habs_real : (1 : ℝ) ≤ (|∑ e ∈ F'.edgeFinset, c4 e| : ℝ) := by exact_mod_cast habs_ge1
   norm_num at hle
   linarith

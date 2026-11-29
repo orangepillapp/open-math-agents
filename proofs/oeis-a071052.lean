@@ -24,8 +24,7 @@ lemma xor_cancel : ∀ a b c d e : Bool,
 /-- Two time steps have spatial offsets 4, 2 and 0. -/
 lemma two_steps (n : Nat) (i : Int) :
     cell (n+2) i = xor (xor (cell n (i-4)) (cell n (i-2))) (cell n i) := by
-  simp only [cell, show i-2-2 = i-4 by omega, show i-2-1 = i-3 by omega,
-    show i-1-2 = i-3 by omega, show i-1-1 = i-2 by omega]
+  simp only [cell, Int.sub_sub]
   exact xor_cancel _ _ _ _ _
 
 /-- Time doubling preserves even-position cells and turns all odd positions OFF. -/
@@ -34,13 +33,7 @@ lemma doubled (n : Nat) :
     (∀ i : Int, cell (2*n) (2*i+1) = false) := by
   induction n with
   | zero =>
-    constructor
-    · intro i
-      simp only [cell]
-      congr 1
-      exact propext (by omega)
-    · intro i
-      simp [cell, show 2*i+1 ≠ 0 by omega]
+    constructor <;> intro i <;> simp [cell] <;> omega
   | succ n ih =>
     constructor <;> intro i <;>
       rw [show 2*(n+1) = 2*n+2 by omega, two_steps]

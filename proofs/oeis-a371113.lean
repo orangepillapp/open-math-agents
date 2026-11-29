@@ -62,8 +62,6 @@ private def bits256 : ℕ :=
     ||| (1 <<< 35925) ||| (1 <<< 35135) ||| (1 <<< 35335) ||| (1 <<< 35535)
     ||| (1 <<< 35735)
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 200000 in
 private theorem check256 : run 48511 256 (0,bits0) = (539,bits256) := by
   decide +kernel
 
@@ -96,8 +94,6 @@ private def bits512 : ℕ :=
     ||| (1 <<< 39439) ||| (1 <<< 39639) ||| (1 <<< 39839) ||| (1 <<< 9569)
     ||| (1 <<< 9679) ||| (1 <<< 9899)
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 200000 in
 private theorem check512 : run 48511 256 (539,bits256) = (1072,bits512) := by
   decide +kernel
 
@@ -115,8 +111,6 @@ private def bits768 : ℕ :=
     ||| (1 <<< 14151) ||| (1 <<< 14251) ||| (1 <<< 14351) ||| (1 <<< 14451)
     ||| (1 <<< 14551) ||| (1 <<< 14651) ||| (1 <<< 14751) ||| (1 <<< 14851)
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 200000 in
 private theorem check768 : run 48511 256 (1072,bits512) = (1586,bits768) := by
   decide +kernel
 
@@ -133,8 +127,6 @@ private def bits1024 : ℕ :=
     ||| (1 <<< 17781) ||| (1 <<< 17881) ||| (1 <<< 17981) ||| (1 <<< 29991)
     ||| (1 <<< 29002)
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 200000 in
 private theorem check1024 : run 48511 256 (1586,bits768) = (2100,bits1024) := by
   decide +kernel
 
@@ -152,8 +144,6 @@ private def bits1280 : ℕ :=
     ||| (1 <<< 24152) ||| (1 <<< 24252) ||| (1 <<< 24352) ||| (1 <<< 24452)
     ||| (1 <<< 24552) ||| (1 <<< 25062)
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 200000 in
 private theorem check1280 : run 48511 256 (2100,bits1024) = (2615,bits1280) := by
   decide +kernel
 
@@ -172,8 +162,6 @@ private def bits1536 : ℕ :=
     ||| (1 <<< 28892) ||| (1 <<< 28992) ||| (1 <<< 30013) ||| (1 <<< 30113)
     ||| (1 <<< 30213)
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 200000 in
 private theorem check1536 : run 48511 256 (2615,bits1280) = (3128,bits1536) := by
   decide +kernel
 
@@ -191,8 +179,6 @@ private def bits1792 : ℕ :=
     ||| (1 <<< 34253) ||| (1 <<< 34353) ||| (1 <<< 34453) ||| (1 <<< 34553)
     ||| (1 <<< 34653) ||| (1 <<< 34753) ||| (1 <<< 34853) ||| (1 <<< 34953)
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 200000 in
 private theorem check1792 : run 48511 256 (3128,bits1536) = (3642,bits1792) := by
   decide +kernel
 
@@ -206,8 +192,6 @@ private def bits2048 : ℕ :=
     ||| (1 <<< 36973) ||| (1 <<< 37983) ||| (1 <<< 38993) ||| (1 <<< 40014)
     ||| (1 <<< 40114) ||| (1 <<< 40214)
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 200000 in
 private theorem check2048 : run 48511 256 (3642,bits1792) = (4159,bits2048) := by
   decide +kernel
 
@@ -224,8 +208,6 @@ private def bits2304 : ℕ :=
     ||| (1 <<< 44254) ||| (1 <<< 44354) ||| (1 <<< 44454) ||| (1 <<< 44554)
     ||| (1 <<< 44654) ||| (1 <<< 44754) ||| (1 <<< 44854) ||| (1 <<< 44954)
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 200000 in
 private theorem check2304 : run 48511 256 (4159,bits2048) = (4672,bits2304) := by
   decide +kernel
 
@@ -239,8 +221,6 @@ private def bits2560 : ℕ :=
     ||| (1 <<< 46974) ||| (1 <<< 48094) ||| (1 <<< 48194) ||| (1 <<< 48294)
     ||| (1 <<< 48394) ||| (1 <<< 48494)
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 200000 in
 private theorem check2560 : run 48511 256 (4672,bits2304) = (5187,bits2560) := by
   decide +kernel
 
@@ -250,8 +230,6 @@ private theorem state2560 : run 48511 2560 (0,0) = (5187,bits2560) :=
 
 private def bits2816 : ℕ := bits2560
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 200000 in
 private theorem check2816 : run 48511 256 (5187,bits2560) = (5700,bits2816) := by
   decide +kernel
 
@@ -261,8 +239,6 @@ private theorem state2816 : run 48511 2816 (0,0) = (5700,bits2816) :=
 
 private def bits3072 : ℕ := bits2816
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 200000 in
 private theorem check3072 : run 48511 256 (5700,bits2816) = (6214,bits3072) := by
   decide +kernel
 
@@ -272,8 +248,6 @@ private theorem state3072 : run 48511 3072 (0,0) = (6214,bits3072) :=
 
 private def bits3328 : ℕ := bits3072
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 200000 in
 private theorem check3328 : run 48511 256 (6214,bits3072) = (6728,bits3328) := by
   decide +kernel
 
@@ -283,8 +257,6 @@ private theorem state3328 : run 48511 3328 (0,0) = (6728,bits3328) :=
 
 private def bits3584 : ℕ := bits3328
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 200000 in
 private theorem check3584 : run 48511 256 (6728,bits3328) = (7245,bits3584) := by
   decide +kernel
 
@@ -294,8 +266,6 @@ private theorem state3584 : run 48511 3584 (0,0) = (7245,bits3584) :=
 
 private def bits3840 : ℕ := bits3584
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 200000 in
 private theorem check3840 : run 48511 256 (7245,bits3584) = (7759,bits3840) := by
   decide +kernel
 
@@ -305,8 +275,6 @@ private theorem state3840 : run 48511 3840 (0,0) = (7759,bits3840) :=
 
 private def bits4096 : ℕ := bits3840
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 200000 in
 private theorem check4096 : run 48511 256 (7759,bits3840) = (8272,bits4096) := by
   decide +kernel
 
@@ -316,8 +284,6 @@ private theorem state4096 : run 48511 4096 (0,0) = (8272,bits4096) :=
 
 private def bits4352 : ℕ := bits4096
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 200000 in
 private theorem check4352 : run 48511 256 (8272,bits4096) = (8786,bits4352) := by
   decide +kernel
 
@@ -327,8 +293,6 @@ private theorem state4352 : run 48511 4352 (0,0) = (8786,bits4352) :=
 
 private def bits4608 : ℕ := bits4352
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 200000 in
 private theorem check4608 : run 48511 256 (8786,bits4352) = (9302,bits4608) := by
   decide +kernel
 
@@ -338,8 +302,6 @@ private theorem state4608 : run 48511 4608 (0,0) = (9302,bits4608) :=
 
 private def bits4864 : ℕ := bits4608
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 200000 in
 private theorem check4864 : run 48511 256 (9302,bits4608) = (9816,bits4864) := by
   decide +kernel
 
@@ -351,8 +313,6 @@ private def bits5120 : ℕ :=
   bits4864
     ||| (1 <<< 19999)
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 200000 in
 private theorem check5120 : run 48511 256 (9816,bits4864) = (10333,bits5120) := by
   decide +kernel
 
@@ -362,8 +322,6 @@ private theorem state5120 : run 48511 5120 (0,0) = (10333,bits5120) :=
 
 private def bits5376 : ℕ := bits5120
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 200000 in
 private theorem check5376 : run 48511 256 (10333,bits5120) = (10850,bits5376) := by
   decide +kernel
 
@@ -373,8 +331,6 @@ private theorem state5376 : run 48511 5376 (0,0) = (10850,bits5376) :=
 
 private def bits5632 : ℕ := bits5376
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 200000 in
 private theorem check5632 : run 48511 256 (10850,bits5376) = (11364,bits5632) := by
   decide +kernel
 
@@ -384,8 +340,6 @@ private theorem state5632 : run 48511 5632 (0,0) = (11364,bits5632) :=
 
 private def bits5888 : ℕ := bits5632
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 200000 in
 private theorem check5888 : run 48511 256 (11364,bits5632) = (11879,bits5888) := by
   decide +kernel
 
@@ -395,8 +349,6 @@ private theorem state5888 : run 48511 5888 (0,0) = (11879,bits5888) :=
 
 private def bits6144 : ℕ := bits5888
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 200000 in
 private theorem check6144 : run 48511 256 (11879,bits5888) = (12397,bits6144) := by
   decide +kernel
 
@@ -406,8 +358,6 @@ private theorem state6144 : run 48511 6144 (0,0) = (12397,bits6144) :=
 
 private def bits6400 : ℕ := bits6144
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 200000 in
 private theorem check6400 : run 48511 256 (12397,bits6144) = (12911,bits6400) := by
   decide +kernel
 
@@ -417,8 +367,6 @@ private theorem state6400 : run 48511 6400 (0,0) = (12911,bits6400) :=
 
 private def bits6656 : ℕ := bits6400
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 200000 in
 private theorem check6656 : run 48511 256 (12911,bits6400) = (13429,bits6656) := by
   decide +kernel
 
@@ -428,8 +376,6 @@ private theorem state6656 : run 48511 6656 (0,0) = (13429,bits6656) :=
 
 private def bits6912 : ℕ := bits6656
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 200000 in
 private theorem check6912 : run 48511 256 (13429,bits6656) = (13945,bits6912) := by
   decide +kernel
 
@@ -439,8 +385,6 @@ private theorem state6912 : run 48511 6912 (0,0) = (13945,bits6912) :=
 
 private def bits7168 : ℕ := bits6912
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 200000 in
 private theorem check7168 : run 48511 256 (13945,bits6912) = (14464,bits7168) := by
   decide +kernel
 
@@ -450,8 +394,6 @@ private theorem state7168 : run 48511 7168 (0,0) = (14464,bits7168) :=
 
 private def bits7424 : ℕ := bits7168
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 200000 in
 private theorem check7424 : run 48511 256 (14464,bits7168) = (14984,bits7424) := by
   decide +kernel
 
@@ -461,8 +403,6 @@ private theorem state7424 : run 48511 7424 (0,0) = (14984,bits7424) :=
 
 private def bits7680 : ℕ := bits7424
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 200000 in
 private theorem check7680 : run 48511 256 (14984,bits7424) = (15498,bits7680) := by
   decide +kernel
 
@@ -472,8 +412,6 @@ private theorem state7680 : run 48511 7680 (0,0) = (15498,bits7680) :=
 
 private def bits7936 : ℕ := bits7680
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 200000 in
 private theorem check7936 : run 48511 256 (15498,bits7680) = (16012,bits7936) := by
   decide +kernel
 
@@ -483,8 +421,6 @@ private theorem state7936 : run 48511 7936 (0,0) = (16012,bits7936) :=
 
 private def bits8192 : ℕ := bits7936
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 200000 in
 private theorem check8192 : run 48511 256 (16012,bits7936) = (16532,bits8192) := by
   decide +kernel
 
@@ -494,8 +430,6 @@ private theorem state8192 : run 48511 8192 (0,0) = (16532,bits8192) :=
 
 private def bits8448 : ℕ := bits8192
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 200000 in
 private theorem check8448 : run 48511 256 (16532,bits8192) = (17049,bits8448) := by
   decide +kernel
 
@@ -505,8 +439,6 @@ private theorem state8448 : run 48511 8448 (0,0) = (17049,bits8448) :=
 
 private def bits8704 : ℕ := bits8448
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 200000 in
 private theorem check8704 : run 48511 256 (17049,bits8448) = (17568,bits8704) := by
   decide +kernel
 
@@ -516,8 +448,6 @@ private theorem state8704 : run 48511 8704 (0,0) = (17568,bits8704) :=
 
 private def bits8960 : ℕ := bits8704
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 200000 in
 private theorem check8960 : run 48511 256 (17568,bits8704) = (18086,bits8960) := by
   decide +kernel
 
@@ -527,8 +457,6 @@ private theorem state8960 : run 48511 8960 (0,0) = (18086,bits8960) :=
 
 private def bits9216 : ℕ := bits8960
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 200000 in
 private theorem check9216 : run 48511 256 (18086,bits8960) = (18600,bits9216) := by
   decide +kernel
 
@@ -538,8 +466,6 @@ private theorem state9216 : run 48511 9216 (0,0) = (18600,bits9216) :=
 
 private def bits9472 : ℕ := bits9216
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 200000 in
 private theorem check9472 : run 48511 256 (18600,bits9216) = (19114,bits9472) := by
   decide +kernel
 
@@ -549,8 +475,6 @@ private theorem state9472 : run 48511 9472 (0,0) = (19114,bits9472) :=
 
 private def bits9728 : ℕ := bits9472
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 200000 in
 private theorem check9728 : run 48511 256 (19114,bits9472) = (19629,bits9728) := by
   decide +kernel
 
@@ -560,8 +484,6 @@ private theorem state9728 : run 48511 9728 (0,0) = (19629,bits9728) :=
 
 private def bits9984 : ℕ := bits9728
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 200000 in
 private theorem check9984 : run 48511 256 (19629,bits9728) = (20146,bits9984) := by
   decide +kernel
 
@@ -571,8 +493,6 @@ private theorem state9984 : run 48511 9984 (0,0) = (20146,bits9984) :=
 
 private def bits10240 : ℕ := bits9984
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 200000 in
 private theorem check10240 : run 48511 256 (20146,bits9984) = (20662,bits10240) := by
   decide +kernel
 
@@ -582,8 +502,6 @@ private theorem state10240 : run 48511 10240 (0,0) = (20662,bits10240) :=
 
 private def bits10496 : ℕ := bits10240
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 200000 in
 private theorem check10496 : run 48511 256 (20662,bits10240) = (21178,bits10496) := by
   decide +kernel
 
@@ -593,8 +511,6 @@ private theorem state10496 : run 48511 10496 (0,0) = (21178,bits10496) :=
 
 private def bits10752 : ℕ := bits10496
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 200000 in
 private theorem check10752 : run 48511 256 (21178,bits10496) = (21693,bits10752) := by
   decide +kernel
 
@@ -604,8 +520,6 @@ private theorem state10752 : run 48511 10752 (0,0) = (21693,bits10752) :=
 
 private def bits11008 : ℕ := bits10752
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 200000 in
 private theorem check11008 : run 48511 256 (21693,bits10752) = (22208,bits11008) := by
   decide +kernel
 
@@ -615,8 +529,6 @@ private theorem state11008 : run 48511 11008 (0,0) = (22208,bits11008) :=
 
 private def bits11264 : ℕ := bits11008
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 200000 in
 private theorem check11264 : run 48511 256 (22208,bits11008) = (22728,bits11264) := by
   decide +kernel
 
@@ -626,8 +538,6 @@ private theorem state11264 : run 48511 11264 (0,0) = (22728,bits11264) :=
 
 private def bits11520 : ℕ := bits11264
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 200000 in
 private theorem check11520 : run 48511 256 (22728,bits11264) = (23246,bits11520) := by
   decide +kernel
 
@@ -637,8 +547,6 @@ private theorem state11520 : run 48511 11520 (0,0) = (23246,bits11520) :=
 
 private def bits11776 : ℕ := bits11520
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 200000 in
 private theorem check11776 : run 48511 256 (23246,bits11520) = (23760,bits11776) := by
   decide +kernel
 
@@ -648,8 +556,6 @@ private theorem state11776 : run 48511 11776 (0,0) = (23760,bits11776) :=
 
 private def bits12032 : ℕ := bits11776
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 200000 in
 private theorem check12032 : run 48511 256 (23760,bits11776) = (24276,bits12032) := by
   decide +kernel
 
@@ -659,8 +565,6 @@ private theorem state12032 : run 48511 12032 (0,0) = (24276,bits12032) :=
 
 private def bits12288 : ℕ := bits12032
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 200000 in
 private theorem check12288 : run 48511 256 (24276,bits12032) = (24793,bits12288) := by
   decide +kernel
 
@@ -670,8 +574,6 @@ private theorem state12288 : run 48511 12288 (0,0) = (24793,bits12288) :=
 
 private def bits12544 : ℕ := bits12288
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 200000 in
 private theorem check12544 : run 48511 256 (24793,bits12288) = (25312,bits12544) := by
   decide +kernel
 
@@ -681,8 +583,6 @@ private theorem state12544 : run 48511 12544 (0,0) = (25312,bits12544) :=
 
 private def bits12800 : ℕ := bits12544
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 200000 in
 private theorem check12800 : run 48511 256 (25312,bits12544) = (25830,bits12800) := by
   decide +kernel
 
@@ -692,8 +592,6 @@ private theorem state12800 : run 48511 12800 (0,0) = (25830,bits12800) :=
 
 private def bits13056 : ℕ := bits12800
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 200000 in
 private theorem check13056 : run 48511 256 (25830,bits12800) = (26347,bits13056) := by
   decide +kernel
 
@@ -703,8 +601,6 @@ private theorem state13056 : run 48511 13056 (0,0) = (26347,bits13056) :=
 
 private def bits13312 : ℕ := bits13056
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 200000 in
 private theorem check13312 : run 48511 256 (26347,bits13056) = (26867,bits13312) := by
   decide +kernel
 
@@ -714,8 +610,6 @@ private theorem state13312 : run 48511 13312 (0,0) = (26867,bits13312) :=
 
 private def bits13568 : ℕ := bits13312
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 200000 in
 private theorem check13568 : run 48511 256 (26867,bits13312) = (27382,bits13568) := by
   decide +kernel
 
@@ -725,8 +619,6 @@ private theorem state13568 : run 48511 13568 (0,0) = (27382,bits13568) :=
 
 private def bits13824 : ℕ := bits13568
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 200000 in
 private theorem check13824 : run 48511 256 (27382,bits13568) = (27896,bits13824) := by
   decide +kernel
 
@@ -736,8 +628,6 @@ private theorem state13824 : run 48511 13824 (0,0) = (27896,bits13824) :=
 
 private def bits14080 : ℕ := bits13824
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 200000 in
 private theorem check14080 : run 48511 256 (27896,bits13824) = (28415,bits14080) := by
   decide +kernel
 
@@ -747,8 +637,6 @@ private theorem state14080 : run 48511 14080 (0,0) = (28415,bits14080) :=
 
 private def bits14336 : ℕ := bits14080
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 200000 in
 private theorem check14336 : run 48511 256 (28415,bits14080) = (28934,bits14336) := by
   decide +kernel
 
@@ -758,8 +646,6 @@ private theorem state14336 : run 48511 14336 (0,0) = (28934,bits14336) :=
 
 private def bits14592 : ℕ := bits14336
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 200000 in
 private theorem check14592 : run 48511 256 (28934,bits14336) = (29449,bits14592) := by
   decide +kernel
 
@@ -769,8 +655,6 @@ private theorem state14592 : run 48511 14592 (0,0) = (29449,bits14592) :=
 
 private def bits14848 : ℕ := bits14592
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 200000 in
 private theorem check14848 : run 48511 256 (29449,bits14592) = (29964,bits14848) := by
   decide +kernel
 
@@ -780,8 +664,6 @@ private theorem state14848 : run 48511 14848 (0,0) = (29964,bits14848) :=
 
 private def bits15104 : ℕ := bits14848
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 200000 in
 private theorem check15104 : run 48511 256 (29964,bits14848) = (30482,bits15104) := by
   decide +kernel
 
@@ -791,8 +673,6 @@ private theorem state15104 : run 48511 15104 (0,0) = (30482,bits15104) :=
 
 private def bits15360 : ℕ := bits15104
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 200000 in
 private theorem check15360 : run 48511 256 (30482,bits15104) = (30999,bits15360) := by
   decide +kernel
 
@@ -802,8 +682,6 @@ private theorem state15360 : run 48511 15360 (0,0) = (30999,bits15360) :=
 
 private def bits15616 : ℕ := bits15360
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 200000 in
 private theorem check15616 : run 48511 256 (30999,bits15360) = (31514,bits15616) := by
   decide +kernel
 
@@ -813,8 +691,6 @@ private theorem state15616 : run 48511 15616 (0,0) = (31514,bits15616) :=
 
 private def bits15872 : ℕ := bits15616
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 200000 in
 private theorem check15872 : run 48511 256 (31514,bits15616) = (32028,bits15872) := by
   decide +kernel
 
@@ -824,8 +700,6 @@ private theorem state15872 : run 48511 15872 (0,0) = (32028,bits15872) :=
 
 private def bits16128 : ℕ := bits15872
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 200000 in
 private theorem check16128 : run 48511 256 (32028,bits15872) = (32547,bits16128) := by
   decide +kernel
 
@@ -835,8 +709,6 @@ private theorem state16128 : run 48511 16128 (0,0) = (32547,bits16128) :=
 
 private def bits16170 : ℕ := bits16128
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 200000 in
 private theorem check16170 : run 48511 42 (32547,bits16128) = (32631,bits16170) := by
   decide +kernel
 
@@ -851,8 +723,6 @@ private theorem pair_of_state (k a used : ℕ)
   dsimp only
   rw [h]
 
-set_option maxRecDepth 200000 in
-set_option maxHeartbeats 0 in
 private theorem witness : firstPair 16170 = (32631,32634) :=
   (pair_of_state 16170 32631 bits16170 state16170).trans (by decide +kernel)
 
