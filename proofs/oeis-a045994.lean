@@ -40,16 +40,15 @@ lemma hQM : X ^ 2 * Ms ^ 2 + (X - 1) * Ms + 1 = 0 := by
   · simp [M]
   · simp [M]
   · rw [M_rec, ← coeff_Ms_sq]
-    simp only [show 2 ≤ n + 2 by omega, show 1 ≤ n + 2 by omega, if_true,
-      show n + 2 - 2 = n by omega, show n + 2 - 1 = n + 1 by omega, show n + 2 ≠ 0 by omega,
-      if_false]
+    simp only [if_true,
+      if_false, Nat.reduceLeDiff, Nat.reduceSubDiff, Nat.reduceEqDiff]
     ring
 
 lemma sum_Icc (n : ℕ) :
     ∑ k ∈ Finset.Icc 1 n, M k * a (n - k) =
       ∑ k ∈ Finset.range (n + 1), M k * a (n - k) - a n := by
   rw [Finset.sum_range_succ', ← Finset.Ico_add_one_right_eq_Icc, Finset.sum_Ico_eq_sum_range]
-  simp only [show n + 1 - 1 = n by omega, Nat.sub_zero]
+  simp only [Nat.sub_zero, Nat.reduceSubDiff]
   rw [show M 0 = 1 by simp [M]]
   simp only [one_mul, add_sub_cancel_right]
   refine Finset.sum_congr rfl fun k _ => ?_
@@ -134,15 +133,8 @@ theorem recurrence : ∀ n : ℕ, 5 ≤ n →
   have h := congrArg (coeff (m + 5)) ode
   rw [e, eB] at h
   simp only [map_add, map_sub, map_neg, coeff_C_mul, coeff_mul_X_pow', coeff_C, coeff_X_pow,
-    coeff_one, coeff_A, coeff_T, show 1 ≤ m + 5 by omega, show 2 ≤ m + 5 by omega,
-    show 3 ≤ m + 5 by omega, show 4 ≤ m + 5 by omega, show 5 ≤ m + 5 by omega, if_true,
-    show m + 5 ≠ 0 by omega, show m + 5 ≠ 1 by omega, show m + 5 ≠ 2 by omega, if_false,
-    show m + 5 - 1 = m + 4 by omega, show m + 5 - 2 = m + 3 by omega,
-    show m + 5 - 3 = m + 2 by omega, show m + 5 - 4 = m + 1 by omega,
-    show m + 5 - 5 = m by omega, show m + 4 ≠ 0 by omega] at h
-  rw [show m + 5 - 1 = m + 4 by omega, show m + 5 - 2 = m + 3 by omega,
-    show m + 5 - 3 = m + 2 by omega, show m + 5 - 4 = m + 1 by omega,
-    show m + 5 - 5 = m by omega]
+    coeff_one, coeff_A, coeff_T, if_true, show m + 5 ≠ 1 by omega, show m + 5 ≠ 2 by omega, if_false, Nat.reduceLeDiff, Nat.reduceEqDiff, Nat.reduceSubDiff] at h
+  simp only [Nat.reduceSubDiff]
   push_cast at h ⊢
   linear_combination h
 

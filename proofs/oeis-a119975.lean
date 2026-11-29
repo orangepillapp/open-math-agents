@@ -7,7 +7,7 @@ open PowerSeries OMA.S_oeis_a119975
 /-- The coefficient of x^n in the sum of the two Bessel series. -/
 def bb (n : ℕ) : ℚ := b0 n + b1 n
 
-lemma mk_bb : PowerSeries.mk b0 + PowerSeries.mk b1 = PowerSeries.mk bb := by
+lemma mk_bb : mk b0 + mk b1 = mk bb := by
   ext n
   simp [bb]
 
@@ -36,10 +36,10 @@ lemma fact_ne (k : ℕ) : (k.factorial : ℚ) ≠ 0 := by
 
 /-- The coefficients of the differential expression for a general power series. -/
 lemma coefB (s : ℕ → ℚ) (m : ℕ) :
-    coeff (m + 3) (C (2 : ℚ) * (X * (X * d⁄dX ℚ (X * d⁄dX ℚ (PowerSeries.mk s))))
-      + C (8 : ℚ) * (X * (X * PowerSeries.mk s)) + C (2 : ℚ) * (X * PowerSeries.mk s)
-      - (X * d⁄dX ℚ (X * d⁄dX ℚ (PowerSeries.mk s)) + X * d⁄dX ℚ (PowerSeries.mk s)
-        + C (16 : ℚ) * (X * (X * (X * PowerSeries.mk s)))))
+    coeff (m + 3) (C (2 : ℚ) * (X * (X * d⁄dX ℚ (X * d⁄dX ℚ (mk s))))
+      + C (8 : ℚ) * (X * (X * mk s)) + C (2 : ℚ) * (X * mk s)
+      - (X * d⁄dX ℚ (X * d⁄dX ℚ (mk s)) + X * d⁄dX ℚ (mk s)
+        + C (16 : ℚ) * (X * (X * (X * mk s)))))
     = 2 * ((m : ℚ) + 2) ^ 2 * s (m + 2) + 8 * s (m + 1) + 2 * s (m + 2)
       - ((m : ℚ) + 3) ^ 2 * s (m + 3) - ((m : ℚ) + 3) * s (m + 3) - 16 * s m := by
   simp only [map_add, map_sub, coeff_C_mul, coeff_succ_X_mul, coeff_derivative, coeff_mk]
@@ -47,10 +47,10 @@ lemma coefB (s : ℕ → ℚ) (m : ℕ) :
   ring
 
 /-- The differential equation of the sum of the two Bessel series. -/
-lemma odeB : C (2 : ℚ) * (X * (X * d⁄dX ℚ (X * d⁄dX ℚ (PowerSeries.mk bb))))
-      + C (8 : ℚ) * (X * (X * PowerSeries.mk bb)) + C (2 : ℚ) * (X * PowerSeries.mk bb)
-      - (X * d⁄dX ℚ (X * d⁄dX ℚ (PowerSeries.mk bb)) + X * d⁄dX ℚ (PowerSeries.mk bb)
-        + C (16 : ℚ) * (X * (X * (X * PowerSeries.mk bb)))) = 0 := by
+lemma odeB : C (2 : ℚ) * (X * (X * d⁄dX ℚ (X * d⁄dX ℚ (mk bb))))
+      + C (8 : ℚ) * (X * (X * mk bb)) + C (2 : ℚ) * (X * mk bb)
+      - (X * d⁄dX ℚ (X * d⁄dX ℚ (mk bb)) + X * d⁄dX ℚ (mk bb)
+        + C (16 : ℚ) * (X * (X * (X * mk bb)))) = 0 := by
   have v0 : bb 0 = 1 := by
     have h := bb_even 0
     norm_num at h
@@ -98,21 +98,21 @@ lemma odeB : C (2 : ℚ) * (X * (X * d⁄dX ℚ (X * d⁄dX ℚ (PowerSeries.mk 
       ring
 
 /-- The differential equation of the exponential generating function. -/
-lemma odeA : C (2 : ℚ) * (X * (X * d⁄dX ℚ (X * d⁄dX ℚ (exp ℚ * PowerSeries.mk bb))))
-      + C (2 : ℚ) * (X * (X * d⁄dX ℚ (exp ℚ * PowerSeries.mk bb)))
-      + C (4 : ℚ) * (X * (exp ℚ * PowerSeries.mk bb))
-      + C (5 : ℚ) * (X * (X * (exp ℚ * PowerSeries.mk bb)))
-      - (X * d⁄dX ℚ (X * d⁄dX ℚ (exp ℚ * PowerSeries.mk bb))
-        + X * d⁄dX ℚ (exp ℚ * PowerSeries.mk bb)
-        + C (4 : ℚ) * (X * (X * (X * d⁄dX ℚ (exp ℚ * PowerSeries.mk bb))))
-        + C (14 : ℚ) * (X * (X * (X * (exp ℚ * PowerSeries.mk bb))))) = 0 := by
+lemma odeA : C (2 : ℚ) * (X * (X * d⁄dX ℚ (X * d⁄dX ℚ (exp ℚ * mk bb))))
+      + C (2 : ℚ) * (X * (X * d⁄dX ℚ (exp ℚ * mk bb)))
+      + C (4 : ℚ) * (X * (exp ℚ * mk bb))
+      + C (5 : ℚ) * (X * (X * (exp ℚ * mk bb)))
+      - (X * d⁄dX ℚ (X * d⁄dX ℚ (exp ℚ * mk bb))
+        + X * d⁄dX ℚ (exp ℚ * mk bb)
+        + C (4 : ℚ) * (X * (X * (X * d⁄dX ℚ (exp ℚ * mk bb))))
+        + C (14 : ℚ) * (X * (X * (X * (exp ℚ * mk bb))))) = 0 := by
   have hB := odeB
   have hE : d⁄dX ℚ (exp ℚ) = exp ℚ := derivative_exp ℚ
   simp only [Derivation.leibniz, derivative_X, smul_eq_mul, hE, map_add, map_ofNat] at hB ⊢
   linear_combination exp ℚ * hB
 
 /-- The coefficients of the exponential generating function divided by n!. -/
-noncomputable def c (m : ℕ) : ℚ := coeff m (exp ℚ * PowerSeries.mk bb)
+noncomputable def c (m : ℕ) : ℚ := coeff m (exp ℚ * mk bb)
 
 lemma recC (k : ℕ) :
     -(((k : ℚ) + 3) * ((k : ℚ) + 4)) * c (k + 3)
@@ -129,7 +129,7 @@ lemma rec1 : c 1 = 2 * c 0 := by
   simp only [map_add, map_sub, map_zero, coeff_C_mul, coeff_succ_X_mul, coeff_zero_X_mul,
     coeff_derivative] at hc
   norm_num at hc
-  have e : coeff 0 (exp ℚ * PowerSeries.mk bb) = bb 0 := by norm_num
+  have e : coeff 0 (exp ℚ * mk bb) = bb 0 := by norm_num
   unfold c
   rw [e]
   linear_combination (-1 / 2 : ℚ) * hc
@@ -139,7 +139,7 @@ lemma rec2 : 6 * c 2 = 8 * c 1 + 5 * c 0 := by
   simp only [map_add, map_sub, map_zero, coeff_C_mul, coeff_succ_X_mul, coeff_zero_X_mul,
     coeff_derivative] at hc
   norm_num at hc
-  have e : coeff 0 (exp ℚ * PowerSeries.mk bb) = bb 0 := by norm_num
+  have e : coeff 0 (exp ℚ * mk bb) = bb 0 := by norm_num
   unfold c
   rw [e]
   linear_combination (-1 : ℚ) * hc

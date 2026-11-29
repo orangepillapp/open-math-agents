@@ -5,6 +5,8 @@ import Mathlib.Tactic.NormNum
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Ring
 
+open Complex (I im mul_im mul_re re)
+
 /-!
 # A five-dimensional real Hermitian subspace with no rank-one matrix
 
@@ -23,10 +25,10 @@ namespace HermitianSubspace
 
 /-- A real five-parameter family of Hermitian matrices. -/
 def matrix (c : Fin 5 → ℝ) : Matrix (Fin 3) (Fin 3) ℂ :=
-  !![(c 0 : ℂ), 0, (c 1 : ℂ) + (c 2 : ℂ) * Complex.I;
-    0, (c 0 : ℂ), (c 3 : ℂ) + (c 4 : ℂ) * Complex.I;
-    (c 1 : ℂ) - (c 2 : ℂ) * Complex.I,
-      (c 3 : ℂ) - (c 4 : ℂ) * Complex.I, (c 0 : ℂ)]
+  !![(c 0 : ℂ), 0, (c 1 : ℂ) + (c 2 : ℂ) * I;
+    0, (c 0 : ℂ), (c 3 : ℂ) + (c 4 : ℂ) * I;
+    (c 1 : ℂ) - (c 2 : ℂ) * I,
+      (c 3 : ℂ) - (c 4 : ℂ) * I, (c 0 : ℂ)]
 
 
 def linearMap : (Fin 5 → ℝ) →ₗ[ℝ] Matrix (Fin 3) (Fin 3) ℂ where
@@ -46,11 +48,11 @@ lemma linearMap_injective : Function.Injective linearMap := by
   have hget (i j : Fin 3) : matrix c i j = matrix d i j := congrFun (congrFun h i) j
   funext i
   fin_cases i
-  · simpa [matrix] using congrArg Complex.re (hget 0 0)
-  · simpa [matrix] using congrArg Complex.re (hget 0 2)
-  · simpa [matrix] using congrArg Complex.im (hget 0 2)
-  · simpa [matrix] using congrArg Complex.re (hget 1 2)
-  · simpa [matrix] using congrArg Complex.im (hget 1 2)
+  · simpa [matrix] using congrArg re (hget 0 0)
+  · simpa [matrix] using congrArg re (hget 0 2)
+  · simpa [matrix] using congrArg im (hget 0 2)
+  · simpa [matrix] using congrArg re (hget 1 2)
+  · simpa [matrix] using congrArg im (hget 1 2)
 
 def space : Submodule ℝ (Matrix (Fin 3) (Fin 3) ℂ) := LinearMap.range linearMap
 
@@ -62,8 +64,8 @@ lemma one_mem_space : (1 : Matrix (Fin 3) (Fin 3) ℂ) ∈ space := by
   refine ⟨![1, 0, 0, 0, 0], ?_⟩
   ext i j
   fin_cases i <;> fin_cases j <;>
-    norm_num [linearMap, matrix, Matrix.one_apply,
-      Matrix.cons_val_two, Matrix.cons_val_three, Matrix.cons_val_four]
+    norm_num [linearMap, matrix, one_apply,
+      cons_val_two, cons_val_three, cons_val_four]
 
 lemma matrix_isHermitian (c : Fin 5 → ℝ) : (matrix c).IsHermitian := by
   apply Matrix.IsHermitian.ext
@@ -82,7 +84,7 @@ theorem rank_one_principal_minor_zero
     (f : Fin 2 → Fin 3) : (M.submatrix f f).det = 0 := by
   by_contra hdet
   have hr : (M.submatrix f f).rank = 2 := by
-    simpa only [Fintype.card_fin] using Matrix.rank_of_det_ne_zero hdet
+    simpa only [Fintype.card_fin] using rank_of_det_ne_zero hdet
   have hle := M.rank_submatrix_le f f
   rw [hM, hr] at hle
   norm_num at hle
@@ -90,27 +92,27 @@ theorem rank_one_principal_minor_zero
 
 theorem matrix_rank_ne_one (c : Fin 5 → ℝ) : (matrix c).rank ≠ 1 := by
   intro hr
-  have h01 := congrArg Complex.re
+  have h01 := congrArg re
     (rank_one_principal_minor_zero (matrix c) hr ![0, 1])
-  rw [Matrix.det_fin_two] at h01
-  norm_num [matrix, Matrix.submatrix_apply,
-    Matrix.cons_val_two, Matrix.vecHead, Matrix.vecTail, Fin.succ,
-    Complex.mul_re] at h01
+  rw [det_fin_two] at h01
+  norm_num [matrix, submatrix_apply,
+    cons_val_two, vecHead, vecTail, Fin.succ,
+    mul_re] at h01
   have h0 : c 0 = 0 := by nlinarith [sq_nonneg (c 0)]
-  have h02 := congrArg Complex.re
+  have h02 := congrArg re
     (rank_one_principal_minor_zero (matrix c) hr ![0, 2])
-  rw [Matrix.det_fin_two] at h02
-  norm_num [matrix, Matrix.submatrix_apply, h0,
-    Matrix.cons_val_two, Matrix.vecHead, Matrix.vecTail, Fin.succ,
-    Complex.mul_re, Complex.mul_im] at h02
+  rw [det_fin_two] at h02
+  norm_num [matrix, submatrix_apply, h0,
+    cons_val_two, vecHead, vecTail, Fin.succ,
+    mul_re, mul_im] at h02
   have h1 : c 1 = 0 := by nlinarith [sq_nonneg (c 1), sq_nonneg (c 2)]
   have h2 : c 2 = 0 := by nlinarith [sq_nonneg (c 1), sq_nonneg (c 2)]
-  have h12 := congrArg Complex.re
+  have h12 := congrArg re
     (rank_one_principal_minor_zero (matrix c) hr ![1, 2])
-  rw [Matrix.det_fin_two] at h12
-  norm_num [matrix, Matrix.submatrix_apply, h0,
-    Matrix.cons_val_two, Matrix.vecHead, Matrix.vecTail, Fin.succ,
-    Complex.mul_re, Complex.mul_im] at h12
+  rw [det_fin_two] at h12
+  norm_num [matrix, submatrix_apply, h0,
+    cons_val_two, vecHead, vecTail, Fin.succ,
+    mul_re, mul_im] at h12
   have h3 : c 3 = 0 := by nlinarith [sq_nonneg (c 3), sq_nonneg (c 4)]
   have h4 : c 4 = 0 := by nlinarith [sq_nonneg (c 3), sq_nonneg (c 4)]
   have hzero : matrix c = 0 := by

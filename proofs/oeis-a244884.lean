@@ -2,15 +2,13 @@ import OMAStatements.S_oeis_a244884
 
 open PowerSeries
 
-private noncomputable def euler (f : ℚ⟦X⟧) : ℚ⟦X⟧ := X * d⁄dX ℚ f
-
-private theorem coeff_euler (n : ℕ) (f : ℚ⟦X⟧) :
-    coeff n (euler f) = coeff n f * (n : ℚ) := by
+noncomputable def Z1 (f : ℚ⟦X⟧) : ℚ⟦X⟧ := X * d⁄dX ℚ f
+lemma Z2 (n : ℕ) (f : ℚ⟦X⟧) :
+    coeff n (Z1 f) = coeff n f * (n : ℚ) := by
   cases n with
-  | zero => simp [euler, coeff_zero_X_mul]
-  | succ n => simp [euler, coeff_derivative, Nat.cast_succ]
-
-private theorem coeff_shift (n k : ℕ) (h : k ≤ n) (f : ℚ⟦X⟧) :
+  | zero => simp [Z1, coeff_zero_X_mul]
+  | succ n => simp [Z1, coeff_derivative, Nat.cast_succ]
+lemma Z3 (n k : ℕ) (h : k ≤ n) (f : ℚ⟦X⟧) :
     coeff n (X ^ k * f) = coeff (n - k) f := by
   conv_lhs => rw [← Nat.sub_add_cancel h]
   exact coeff_X_pow_mul f k (n - k)
@@ -54,29 +52,17 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a244884.main := by
       2 * (1 - 3 * X ^ 2) * hH - (1 - X) ^ 2 * hQS
 
   have odeG :
-      euler G + 2 * G + X ^ 1 * (-3 * euler G - 4 * G) + X ^ 2 * (-1 * euler G - 2 * G) +
-        X ^ 3 * (3 * euler G) =
+      Z1 G + 2 * G + X ^ 1 * (-3 * Z1 G - 4 * G) + X ^ 2 * (-1 * Z1 G - 2 * G) +
+        X ^ 3 * (3 * Z1 G) =
       2 - X - 5 * X ^ 2 - 3 * X ^ 3 + 3 * X ^ 4 := by
-    simp only [euler]
+    simp only [Z1]
     linear_combination ode
 
   have hc := congrArg (coeff n) odeG
-  have shift1 := coeff_shift n 1 (by omega)
-  have shift2 := coeff_shift n 2 (by omega)
-  have shift3 := coeff_shift n 3 (by omega)
-  have hn0 : n ≠ 0 := by omega
-  have hn1 : n ≠ 1 := by omega
-  have hn2 : n ≠ 2 := by omega
-  have hn3 : n ≠ 3 := by omega
-  have hn4 : n ≠ 4 := by omega
-  simp only [map_add, map_sub, shift1, shift2, shift3, map_neg, neg_mul, one_mul,
-    ← map_ofNat C, coeff_C_mul, coeff_C, coeff_euler, coeff_X, coeff_X_pow, if_neg hn0,
-    if_neg hn1, if_neg hn2, if_neg hn3, if_neg hn4, mul_zero, add_zero, sub_zero] at hc
-  have cast1 : ((n - 1 : ℕ) : ℚ) = (n : ℚ) - 1 := by
-    rw [Nat.cast_sub (by omega : 1 ≤ n), Nat.cast_one]
-  have cast2 : ((n - 2 : ℕ) : ℚ) = (n : ℚ) - 2 := by
-    rw [Nat.cast_sub (by omega : 2 ≤ n), Nat.cast_ofNat]
-  have cast3 : ((n - 3 : ℕ) : ℚ) = (n : ℚ) - 3 := by
-    rw [Nat.cast_sub (by omega : 3 ≤ n), Nat.cast_ofNat]
-  rw [cast1, cast2, cast3] at hc
+  simp only [map_add, map_sub, Z3 n 1 (by omega), Z3 n 2 (by omega), Z3 n 3 (by omega), map_neg, neg_mul,
+    one_mul, ← map_ofNat C, coeff_C_mul, coeff_C, Z2, coeff_X, coeff_X_pow, if_neg (by omega : n ≠ 0),
+    if_neg (by omega : n ≠ 1), if_neg (by omega : n ≠ 2), if_neg (by omega : n ≠ 3),
+    if_neg (by omega : n ≠ 4), mul_zero, add_zero, sub_zero] at hc
+  rw [Nat.cast_sub (by omega : 1 ≤ n), Nat.cast_sub (by omega : 2 ≤ n), Nat.cast_sub (by omega : 3 ≤ n)] at hc
+  push_cast at hc
   linear_combination hc

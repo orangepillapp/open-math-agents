@@ -189,42 +189,6 @@ theorem extension_family_encoding {I : Type*}
       have hh := congrArg (fun z => (z : Subgroup.center N).val) (congrFun hij (h,k))
       exact mul_left_cancel hh
     exact ⟨⟨code, hinj⟩⟩
-
-theorem extension_count_fixed_outer_action {I : Type*} [Finite N] [Finite H]
-    {D : I → Type*} [∀ i, Group (D i)] (S : ∀ i, GroupExtension N (D i) H)
-    (action : H → MulAut N)
-    (outer : ∀ i h, ∃ e : D i, ∃ n : N, (S i).rightHom e = h ∧
-      MulAut.conj n * (S i).conjAct e = action h)
-    (distinct : ∀ i j, Nonempty ((S i).Equiv (S j)) → i = j) :
-    Nat.card I ≤ Nat.card (Subgroup.center N) ^ (Nat.card H ^ 2) := by
-  obtain ⟨f⟩ := extension_family_encoding S action outer distinct
-  calc
-    Nat.card I ≤ Nat.card (H × H → Subgroup.center N) := Nat.card_le_card_of_injective f f.injective
-    _ = _ := by rw [Nat.card_fun, Nat.card_prod, pow_two]
-
-/-- Aplicação ao núcleo de Sylow: para tipos de núcleo e quociente e uma ação
-externa fixados, o logaritmo na base dois do número de extensões cresce no
-máximo linearmente em a. A constante explícita depende somente de q. -/
-theorem extension_count_at_fixed_cofactor {I : Type*} [Finite N] [Finite H]
-    {D : I → Type*} [∀ i, Group (D i)] (S : ∀ i, GroupExtension N (D i) H)
-    (action : H → MulAut N)
-    (outer : ∀ i h, ∃ e : D i, ∃ n : N, (S i).rightHom e = h ∧
-      MulAut.conj n * (S i).conjAct e = action h)
-    (distinct : ∀ i j, Nonempty ((S i).Equiv (S j)) → i = j)
-    {a q : ℕ} (hN : Nat.card N ≤ 2 ^ a) (hH : Nat.card H ∣ q.factorial) :
-    Nat.card I ≤ 2 ^ (a * q.factorial ^ 2) := by
-  have hc : Nat.card (Subgroup.center N) ≤ 2 ^ a :=
-    (Nat.card_le_card_of_injective (fun z : Subgroup.center N => (z : N))
-      Subtype.val_injective).trans hN
-  calc
-    Nat.card I ≤ Nat.card (Subgroup.center N) ^ (Nat.card H ^ 2) :=
-      extension_count_fixed_outer_action S action outer distinct
-    _ ≤ (2 ^ a) ^ (Nat.card H ^ 2) := Nat.pow_le_pow_left hc _
-    _ = 2 ^ (a * Nat.card H ^ 2) := (pow_mul _ _ _).symm
-    _ ≤ 2 ^ (a * q.factorial ^ 2) :=
-      Nat.pow_le_pow_right (by decide) (Nat.mul_le_mul_left a
-        (Nat.pow_le_pow_left (Nat.le_of_dvd (Nat.factorial_pos _) hH) 2))
-
 private instance inner_normal (K : Type*) [Group K] :
     (MulAut.conj : K →* MulAut K).range.Normal where
   conj_mem := by
@@ -269,41 +233,6 @@ private theorem card_by_labels {I L A : Type*} [Finite L] [Finite A] (f : I → 
     _ ≤ ∑ _l : L, Nat.card A :=
       Finset.sum_le_sum fun l _ => Nat.card_le_card_of_injective _ (encode l).some.injective
     _ = _ := by rw [Finset.sum_const, Finset.card_univ, ← Nat.card_eq_fintype_card, smul_eq_mul]
-
-/-- Sem fixar a ação externa: basta especificar seus valores em um conjunto
-gerador de H. A fibra de cada escolha tem a cota do lema 8.8. -/
-theorem extension_count_from_generators {I : Type*} [Finite N] [Finite H]
-    {D : I → Type*} [∀ i, Group (D i)] (S : ∀ i, GroupExtension N (D i) H)
-    (distinct : ∀ i j, Nonempty ((S i).Equiv (S j)) → i = j)
-    (T : Finset H) (hT : Subgroup.closure (T : Set H) = ⊤) :
-    Nat.card I ≤ Nat.card (OuterAut N) ^ T.card * Nat.card (Subgroup.center N) ^ (Nat.card H ^ 2) := by
-  classical
-  let s (i : I) := (S i).surjInvRightHom
-  let out (i : I) := outerActionOfSection (S i) (s i)
-  let label (i : I) (t : ↥T) : OuterAut N := out i t.val
-  let L := ↥T → OuterAut N
-  let F (l : L) := {i : I // label i = l}
-  have emb (l : L) : Nonempty (F l ↪ (H × H → Subgroup.center N)) := by
-    cases isEmpty_or_nonempty (F l) with
-    | inl h => let _ := h; exact ⟨⟨isEmptyElim, fun i => isEmptyElim i⟩⟩
-    | inr h =>
-      obtain ⟨i₀⟩ := h
-      apply extension_family_encoding (fun i : F l => S i.val) (fun h => (S i₀.val).conjAct (s i₀.val h))
-      · intro i h
-        have he : out i₀.val = out i.val := by
-          apply MonoidHom.eq_of_eqOn_dense hT
-          intro x hx
-          exact congrFun (i₀.property.trans i.property.symm) ⟨x,hx⟩
-        have hp := DFunLike.congr_fun he h
-        change outerProjection ((S i₀.val).conjAct (s i₀.val h)) =
-          outerProjection ((S i.val).conjAct (s i.val h)) at hp
-        obtain ⟨n, hn⟩ := (equal_outer_iff _ _).mp hp
-        exact ⟨s i.val h, n, (s i.val).rightHom_section h, hn⟩
-      · intro i j h
-        exact Subtype.ext (distinct _ _ h)
-  simpa only [Nat.card_fun, Nat.card_prod, Nat.card_eq_fintype_card (α := ↥T),
-    Fintype.card_coe, pow_two] using card_by_labels label emb
-
 end Extensions
 
 section Actions
@@ -348,55 +277,6 @@ theorem generators_above_subgroup [Finite H] (P : Subgroup H) :
       have split := (Nat.perm_primeFactorsList_mul hrel0 (Subgroup.index_ne_zero_of_finite (H := B))).length_eq
       rw [Subgroup.relIndex_mul_index hlt.le, List.length_append] at split
       exact (Finset.card_insert_le x T).trans (by omega)
-
-/-- Contagem das ações externas antes da escolha dos fatores centrais. Se x
-e T geram H, usa-se uma classe de conjugação para a imagem de x e um elemento
-de K para cada gerador restante. Este é o passo de contagem do lema 8.7. -/
-theorem hom_classes_le_of_generators {I J : Type*} [Finite J]
-    (f : I → H →* K) (x : H) (T : Finset H)
-    (hgen : Subgroup.closure (insert x (T : Set H)) = ⊤)
-    (rep : J → K) (cover : ∀ i, ∃ j a, MulAut.conj a (f i x) = rep j)
-    (distinct : ∀ i j, (∃ a : K, ∀ h, MulAut.conj a (f i h) = f j h) → i = j) :
-    Nat.card I ≤ Nat.card J * Nat.card K ^ T.card := by
-  classical
-  choose label a ha using cover
-  let normalized (i : I) := (MulAut.conj (a i)).toMonoidHom.comp (f i)
-  let code (i : I) : J × (↥T → K) := (label i, fun t => normalized i t.val)
-  have hinj : Function.Injective code := by
-    intro i j he
-    have hl : label i = label j := congrArg Prod.fst he
-    have hnorm : normalized i = normalized j := by
-      apply MonoidHom.eq_of_eqOn_dense hgen
-      intro h hh
-      rcases hh with h | ht
-      · subst h
-        exact (ha i).trans ((congrArg rep hl).trans (ha j).symm)
-      · exact congrFun (congrArg Prod.snd he) ⟨h,ht⟩
-    apply distinct i j
-    refine ⟨(a j)⁻¹ * a i, fun h => ?_⟩
-    have hval := DFunLike.congr_fun hnorm h
-    change MulAut.conj (a i) (f i h) = MulAut.conj (a j) (f j h) at hval
-    rw [map_mul, MulAut.mul_apply, hval, map_inv]
-    exact MulAut.inv_apply_self K (MulAut.conj (a j)) (f j h)
-  calc
-    Nat.card I ≤ Nat.card (J × (↥T → K)) := Nat.card_le_card_of_injective code hinj
-    _ = _ := by rw [Nat.card_prod, Nat.card_fun, Nat.card_eq_fintype_card (α := ↥T), Fintype.card_coe]
-
-/-- Ao fixar a imagem de x até conjugação, o expoente é o número de fatores
-primos de [H : ⟨x⟩], com multiplicidade. Para x de ordem prima, isso poupa
-um gerador em relação ao limite obtido de |H|. -/
-theorem hom_classes_le_from_element [Finite H] {I J : Type*} [Finite J]
-    (f : I → H →* K) (x : H) (rep : J → K)
-    (cover : ∀ i, ∃ j a, MulAut.conj a (f i x) = rep j)
-    (distinct : ∀ i j, (∃ a : K, ∀ h, MulAut.conj a (f i h) = f j h) → i = j) :
-    Nat.card I ≤ Nat.card J * Nat.card K ^ (Subgroup.zpowers x).index.primeFactorsList.length := by
-  obtain ⟨T, hgen, hcard⟩ := generators_above_subgroup (Subgroup.zpowers x)
-  have hg : Subgroup.closure (insert x (T : Set H)) = ⊤ := by
-    rw [← Set.singleton_union, Subgroup.closure_union, ← Subgroup.zpowers_eq_closure]
-    exact hgen
-  exact (hom_classes_le_of_generators f x T hg rep cover distinct).trans
-    (Nat.mul_le_mul_left _ (Nat.pow_le_pow_right Nat.card_pos hcard))
-
 end Actions
 
 section MiddleGroups

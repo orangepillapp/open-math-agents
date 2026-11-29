@@ -1,7 +1,7 @@
 import OMAStatements.S_oeis_a256012
 
-/-! Shorter proof: every `n > 23` is a sum of two distinct non-squarefree numbers, chosen by
-`n % 4` (multiples of `4` or `9`); `27 = 9 + 18`. -/
+-- Builds on the AlphaProof Nexus construction documented on OEIS and
+-- the Lean proofs by @ceejcake (#25436) and @nikkkitp (#48682).
 
 namespace OMA.P_oeis_a256012
 
@@ -18,10 +18,10 @@ end OMA.P_oeis_a256012
 open OMA.P_oeis_a256012 in
 theorem OMA.solution : type_of% @OMA.S_oeis_a256012.main := by
   intro n hn
-  rcases (by omega : n % 4 = 0 ∨ n % 4 = 1 ∨ n % 4 = 2 ∨ n = 27 ∨ n % 4 = 3 ∧ n ≠ 27) with
-    h | h | h | rfl | h
-  exacts [w 4 (n - 4) (ns 2 (by norm_num)) (ns 2 (by omega)),
-    w 9 (n - 9) (ns 3 (by norm_num)) (ns 2 (by omega)),
-    w 18 (n - 18) (ns 3 (by norm_num)) (ns 2 (by omega)),
-    w 9 18 (ns 3 (by norm_num)) (ns 3 (by norm_num)),
-    w 27 (n - 27) (ns 3 (by norm_num)) (ns 2 (by omega))]
+  by_cases h : n % 4 = 0
+  · exact w 4 (n - 4) (ns 2 (by norm_num)) (ns 2 (by omega))
+  by_cases h27 : n = 27
+  · subst n
+    exact w 9 18 (ns 3 (by norm_num)) (ns 3 (by norm_num))
+  exact w (9 * (n % 4)) (n - 9 * (n % 4))
+    (ns 3 (dvd_mul_right 9 _)) (ns 2 (by omega))

@@ -12,32 +12,17 @@ theorem mem_T {m x : ℕ} :
   Iff.rfl
 
 theorem seq_zero : seq 0 = some 1 := by
-  first
-  | (rw [seq, Nat.strongRecOn, WellFounded.fix_eq] <;> rfl)
-  | (unfold seq Nat.strongRecOn; rw [WellFounded.fix_eq] <;> rfl)
-  | (simp only [seq, Nat.strongRecOn]; rw [WellFounded.fix_eq] <;> rfl)
+  rw [seq, Nat.strongRecOn, WellFounded.fix_eq]
 
 theorem seq_succ_pos (m : ℕ) (h : (∀ k, k < m + 1 → (seq k).isSome) ∧ (T m).Nonempty) :
     seq (m + 1) = some (sInf (T m)) := by
-  first
-  | rw [seq, Nat.strongRecOn, WellFounded.fix_eq]
-  | (unfold seq Nat.strongRecOn; rw [WellFounded.fix_eq])
-  | (simp only [seq, Nat.strongRecOn]; rw [WellFounded.fix_eq])
-  first
-  | exact if_pos h
-  | (dsimp only; split_ifs with hc <;> first | rfl | exact absurd h hc)
-  | (simp only []; split_ifs with hc <;> first | rfl | exact absurd h hc)
+  rw [seq, Nat.strongRecOn, WellFounded.fix_eq]
+  exact if_pos h
 
 theorem seq_succ_neg (m : ℕ) (h : ¬ ((∀ k, k < m + 1 → (seq k).isSome) ∧ (T m).Nonempty)) :
     seq (m + 1) = none := by
-  first
-  | rw [seq, Nat.strongRecOn, WellFounded.fix_eq]
-  | (unfold seq Nat.strongRecOn; rw [WellFounded.fix_eq])
-  | (simp only [seq, Nat.strongRecOn]; rw [WellFounded.fix_eq])
-  first
-  | exact if_neg h
-  | (dsimp only; split_ifs with hc <;> first | rfl | exact absurd hc h)
-  | (simp only []; split_ifs with hc <;> first | rfl | exact absurd hc h)
+  rw [seq, Nat.strongRecOn, WellFounded.fix_eq]
+  exact if_neg h
 
 theorem get_val {k v c : ℕ} (hc : seq k = some c) (hv : seq k = some v) : v = c := by
   rw [hc] at hv
@@ -93,9 +78,7 @@ theorem low0 : ∀ x, x ∈ T 0 → 3 ≤ x := by
   exact npp_one h0.2
 
 theorem inf0 : sInf (T 0) = 3 := by
-  first
-  | exact le_antisymm (Nat.sInf_le mem0) (low0 _ (Nat.sInf_mem ⟨3, mem0⟩))
-  | exact IsLeast.csInf_eq ⟨mem0, fun x hx => low0 x hx⟩
+  exact le_antisymm (Nat.sInf_le mem0) (low0 _ (Nat.sInf_mem ⟨3, mem0⟩))
 
 theorem seq_one : seq 1 = some 3 := by
   have h := seq_succ_pos 0 ⟨all0, 3, mem0⟩
@@ -128,9 +111,7 @@ theorem low1 : ∀ x, x ∈ T 1 → 5 ≤ x := by
   exact npp_one h1.2
 
 theorem inf1 : sInf (T 1) = 5 := by
-  first
-  | exact le_antisymm (Nat.sInf_le mem1) (low1 _ (Nat.sInf_mem ⟨5, mem1⟩))
-  | exact IsLeast.csInf_eq ⟨mem1, fun x hx => low1 x hx⟩
+  exact le_antisymm (Nat.sInf_le mem1) (low1 _ (Nat.sInf_mem ⟨5, mem1⟩))
 
 theorem seq_two : seq 2 = some 5 := by
   have h := seq_succ_pos 1 ⟨all1, 5, mem1⟩
@@ -168,9 +149,7 @@ theorem low2 : ∀ x, x ∈ T 2 → 8 ≤ x := by
   · exact npp_six h0.2
 
 theorem inf2 : sInf (T 2) = 8 := by
-  first
-  | exact le_antisymm (Nat.sInf_le mem2) (low2 _ (Nat.sInf_mem ⟨8, mem2⟩))
-  | exact IsLeast.csInf_eq ⟨mem2, fun x hx => low2 x hx⟩
+  exact le_antisymm (Nat.sInf_le mem2) (low2 _ (Nat.sInf_mem ⟨8, mem2⟩))
 
 theorem seq_three : seq 3 = some 8 := by
   have h := seq_succ_pos 2 ⟨all2, 8, mem2⟩
@@ -210,9 +189,7 @@ theorem low3 : ∀ x, x ∈ T 3 → 10 ≤ x := by
   exact npp_six h1.2
 
 theorem inf3 : sInf (T 3) = 10 := by
-  first
-  | exact le_antisymm (Nat.sInf_le mem3) (low3 _ (Nat.sInf_mem ⟨10, mem3⟩))
-  | exact IsLeast.csInf_eq ⟨mem3, fun x hx => low3 x hx⟩
+  exact le_antisymm (Nat.sInf_le mem3) (low3 _ (Nat.sInf_mem ⟨10, mem3⟩))
 
 theorem seq_four : seq 4 = some 10 := by
   have h := seq_succ_pos 3 ⟨all3, 10, mem3⟩
@@ -255,9 +232,7 @@ theorem low4 : ∀ x, x ∈ T 4 → 12 ≤ x := by
   exact npp_ten h0.2
 
 theorem inf4 : sInf (T 4) = 12 := by
-  first
-  | exact le_antisymm (Nat.sInf_le mem4) (low4 _ (Nat.sInf_mem ⟨12, mem4⟩))
-  | exact IsLeast.csInf_eq ⟨mem4, fun x hx => low4 x hx⟩
+  exact le_antisymm (Nat.sInf_le mem4) (low4 _ (Nat.sInf_mem ⟨12, mem4⟩))
 
 theorem seq_five : seq 5 = some 12 := by
   have h := seq_succ_pos 4 ⟨all4, 12, mem4⟩

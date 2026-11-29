@@ -30,8 +30,7 @@ lemma hQR : X * R ^ 2 + (X - 1) * R + 1 = 0 := by
   simp only [map_add, map_sub, coeff_mul_X_pow', coeff_one, map_zero]
   rcases n with _ | n
   · simp [coeff_R]
-  · simp only [show 1 ≤ n + 1 by omega, if_true, show n + 1 - 1 = n by omega,
-      show n + 1 ≠ 0 by omega, if_false, coeff_R]
+  · simp only [if_true, if_false, coeff_R, Nat.reduceLeDiff, Nat.reduceSubDiff, Nat.reduceEqDiff]
     rw [r_succ, coeff_R_sq]
     ring
 
@@ -147,16 +146,8 @@ theorem recurrence : ∀ n : ℕ, 5 ≤ n →
   have h := congrArg (coeff (m + 5)) ode
   rw [e, eB] at h
   simp only [map_add, map_sub, map_neg, coeff_C_mul, coeff_mul_X_pow', coeff_C, coeff_X_pow,
-    coeff_one, coeff_A, coeff_T, show 1 ≤ m + 5 by omega, show 2 ≤ m + 5 by omega,
-    show 3 ≤ m + 5 by omega, show 4 ≤ m + 5 by omega, show 5 ≤ m + 5 by omega, if_true,
-    show m + 5 ≠ 0 by omega, if_false,
-    show m + 5 - 1 = m + 4 by omega, show m + 5 - 2 = m + 3 by omega,
-    show m + 5 - 3 = m + 2 by omega, show m + 5 - 4 = m + 1 by omega,
-    show m + 5 - 5 = m by omega, show m + 4 ≠ 0 by omega, show m + 3 ≠ 0 by omega,
-    show m + 2 ≠ 0 by omega] at h
-  rw [show m + 5 - 1 = m + 4 by omega, show m + 5 - 2 = m + 3 by omega,
-    show m + 5 - 3 = m + 2 by omega, show m + 5 - 4 = m + 1 by omega,
-    show m + 5 - 5 = m by omega]
+    coeff_one, coeff_A, coeff_T, if_true, if_false, Nat.reduceLeDiff, Nat.reduceEqDiff, Nat.reduceSubDiff] at h
+  simp only [Nat.reduceSubDiff]
   push_cast at h ⊢
   linear_combination h
 

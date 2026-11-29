@@ -21,6 +21,146 @@ open OMA.S_oeis_a270456 in
 private lemma cf {t : ℕ} (ih : ∀ (i j : ℤ), cell 163 t i j = true ↔ G t i j) {i j : ℤ}
     (h : ¬ G t i j) : cell 163 t i j = false :=
   Bool.eq_false_iff.mpr fun hc => h ((ih i j).mp hc)
+open OMA.S_oeis_a270456 in
+private lemma f0 {t : ℕ} (ih : ∀ (i j : ℤ), cell 163 t i j = true ↔ G t i j) {i j : ℤ}
+    (h0 : G t i j) (h1 : ¬ G t (i + 1) j) (h2 : ¬ G t (i - 1) j) (h3 : ¬ G t i (j + 1)) (h4 : ¬ G t i (j - 1)) :
+    cell 163 (t + 1) i j = Nat.testBit 163 (1 + 2 * (0 + 0 + 0 + 0)) := by
+  rw [cell_succ', ct ih h0, cf ih h1, cf ih h2, cf ih h3, cf ih h4]
+  rfl
+
+open OMA.S_oeis_a270456 in
+private lemma f1 {t : ℕ} (ih : ∀ (i j : ℤ), cell 163 t i j = true ↔ G t i j) {i j : ℤ}
+    (h0 : ¬ G t i j) (h1 : ¬ G t (i + 1) j) (h2 : ¬ G t (i - 1) j) (h3 : ¬ G t i (j + 1)) (h4 : ¬ G t i (j - 1)) :
+    cell 163 (t + 1) i j = Nat.testBit 163 (0 + 2 * (0 + 0 + 0 + 0)) := by
+  rw [cell_succ', cf ih h0, cf ih h1, cf ih h2, cf ih h3, cf ih h4]
+  rfl
+
+open OMA.S_oeis_a270456 in
+private lemma f2 {t : ℕ} (ih : ∀ (i j : ℤ), cell 163 t i j = true ↔ G t i j) {i j : ℤ}
+    (h0 : ¬ G t i j) (h1 : G t (i + 1) j) (h2 : G t (i - 1) j) (h3 : G t i (j + 1)) (h4 : G t i (j - 1)) :
+    cell 163 (t + 1) i j = Nat.testBit 163 (0 + 2 * (1 + 1 + 1 + 1)) := by
+  rw [cell_succ', cf ih h0, ct ih h1, ct ih h2, ct ih h3, ct ih h4]
+  rfl
+
+open OMA.S_oeis_a270456 in
+private lemma f3 {t : ℕ} (ih : ∀ (i j : ℤ), cell 163 t i j = true ↔ G t i j) {i j : ℤ}
+    (h0 : ¬ G t i j) (h1 : ¬ G t (i + 1) j) (h2 : G t (i - 1) j) (h3 : ¬ G t i (j + 1)) (h4 : G t i (j - 1)) :
+    cell 163 (t + 1) i j = Nat.testBit 163 (0 + 2 * (0 + 1 + 0 + 1)) := by
+  rw [cell_succ', cf ih h0, cf ih h1, ct ih h2, cf ih h3, ct ih h4]
+  rfl
+
+open OMA.S_oeis_a270456 in
+private lemma f4 {t : ℕ} (ih : ∀ (i j : ℤ), cell 163 t i j = true ↔ G t i j) {i j : ℤ}
+    (h0 : ¬ G t i j) (h1 : ¬ G t (i + 1) j) (h2 : G t (i - 1) j) (h3 : ¬ G t i (j + 1)) (h4 : ¬ G t i (j - 1)) :
+    cell 163 (t + 1) i j = Nat.testBit 163 (0 + 2 * (0 + 1 + 0 + 0)) := by
+  rw [cell_succ', cf ih h0, cf ih h1, ct ih h2, cf ih h3, cf ih h4]
+  rfl
+
+open OMA.S_oeis_a270456 in
+private lemma f5 {t : ℕ} (ih : ∀ (i j : ℤ), cell 163 t i j = true ↔ G t i j) {i j : ℤ}
+    (h0 : ¬ G t i j) (h1 : ¬ G t (i + 1) j) (h2 : G t (i - 1) j) (h3 : G t i (j + 1)) (h4 : ¬ G t i (j - 1)) :
+    cell 163 (t + 1) i j = Nat.testBit 163 (0 + 2 * (0 + 1 + 1 + 0)) := by
+  rw [cell_succ', cf ih h0, cf ih h1, ct ih h2, ct ih h3, cf ih h4]
+  rfl
+
+open OMA.S_oeis_a270456 in
+private lemma f6 {t : ℕ} (ih : ∀ (i j : ℤ), cell 163 t i j = true ↔ G t i j) {i j : ℤ}
+    (h0 : ¬ G t i j) (h1 : ¬ G t (i + 1) j) (h2 : ¬ G t (i - 1) j) (h3 : ¬ G t i (j + 1)) (h4 : G t i (j - 1)) :
+    cell 163 (t + 1) i j = Nat.testBit 163 (0 + 2 * (0 + 0 + 0 + 1)) := by
+  rw [cell_succ', cf ih h0, cf ih h1, cf ih h2, cf ih h3, ct ih h4]
+  rfl
+
+open OMA.S_oeis_a270456 in
+private lemma f7 {t : ℕ} (ih : ∀ (i j : ℤ), cell 163 t i j = true ↔ G t i j) {i j : ℤ}
+    (h0 : ¬ G t i j) (h1 : ¬ G t (i + 1) j) (h2 : ¬ G t (i - 1) j) (h3 : G t i (j + 1)) (h4 : ¬ G t i (j - 1)) :
+    cell 163 (t + 1) i j = Nat.testBit 163 (0 + 2 * (0 + 0 + 1 + 0)) := by
+  rw [cell_succ', cf ih h0, cf ih h1, cf ih h2, ct ih h3, cf ih h4]
+  rfl
+
+open OMA.S_oeis_a270456 in
+private lemma f8 {t : ℕ} (ih : ∀ (i j : ℤ), cell 163 t i j = true ↔ G t i j) {i j : ℤ}
+    (h0 : ¬ G t i j) (h1 : G t (i + 1) j) (h2 : ¬ G t (i - 1) j) (h3 : ¬ G t i (j + 1)) (h4 : G t i (j - 1)) :
+    cell 163 (t + 1) i j = Nat.testBit 163 (0 + 2 * (1 + 0 + 0 + 1)) := by
+  rw [cell_succ', cf ih h0, ct ih h1, cf ih h2, cf ih h3, ct ih h4]
+  rfl
+
+open OMA.S_oeis_a270456 in
+private lemma f9 {t : ℕ} (ih : ∀ (i j : ℤ), cell 163 t i j = true ↔ G t i j) {i j : ℤ}
+    (h0 : ¬ G t i j) (h1 : G t (i + 1) j) (h2 : ¬ G t (i - 1) j) (h3 : ¬ G t i (j + 1)) (h4 : ¬ G t i (j - 1)) :
+    cell 163 (t + 1) i j = Nat.testBit 163 (0 + 2 * (1 + 0 + 0 + 0)) := by
+  rw [cell_succ', cf ih h0, ct ih h1, cf ih h2, cf ih h3, cf ih h4]
+  rfl
+
+open OMA.S_oeis_a270456 in
+private lemma f10 {t : ℕ} (ih : ∀ (i j : ℤ), cell 163 t i j = true ↔ G t i j) {i j : ℤ}
+    (h0 : ¬ G t i j) (h1 : G t (i + 1) j) (h2 : ¬ G t (i - 1) j) (h3 : G t i (j + 1)) (h4 : ¬ G t i (j - 1)) :
+    cell 163 (t + 1) i j = Nat.testBit 163 (0 + 2 * (1 + 0 + 1 + 0)) := by
+  rw [cell_succ', cf ih h0, ct ih h1, cf ih h2, ct ih h3, cf ih h4]
+  rfl
+
+open OMA.S_oeis_a270456 in
+private lemma f11 {t : ℕ} (ih : ∀ (i j : ℤ), cell 163 t i j = true ↔ G t i j) {i j : ℤ}
+    (h0 : G t i j) (h1 : G t (i + 1) j) (h2 : G t (i - 1) j) (h3 : G t i (j + 1)) (h4 : G t i (j - 1)) :
+    cell 163 (t + 1) i j = Nat.testBit 163 (1 + 2 * (1 + 1 + 1 + 1)) := by
+  rw [cell_succ', ct ih h0, ct ih h1, ct ih h2, ct ih h3, ct ih h4]
+  rfl
+
+open OMA.S_oeis_a270456 in
+private lemma f12 {t : ℕ} (ih : ∀ (i j : ℤ), cell 163 t i j = true ↔ G t i j) {i j : ℤ}
+    (h0 : G t i j) (h1 : G t (i + 1) j) (h2 : ¬ G t (i - 1) j) (h3 : G t i (j + 1)) (h4 : ¬ G t i (j - 1)) :
+    cell 163 (t + 1) i j = Nat.testBit 163 (1 + 2 * (1 + 0 + 1 + 0)) := by
+  rw [cell_succ', ct ih h0, ct ih h1, cf ih h2, ct ih h3, cf ih h4]
+  rfl
+
+open OMA.S_oeis_a270456 in
+private lemma f13 {t : ℕ} (ih : ∀ (i j : ℤ), cell 163 t i j = true ↔ G t i j) {i j : ℤ}
+    (h0 : G t i j) (h1 : G t (i + 1) j) (h2 : ¬ G t (i - 1) j) (h3 : G t i (j + 1)) (h4 : G t i (j - 1)) :
+    cell 163 (t + 1) i j = Nat.testBit 163 (1 + 2 * (1 + 0 + 1 + 1)) := by
+  rw [cell_succ', ct ih h0, ct ih h1, cf ih h2, ct ih h3, ct ih h4]
+  rfl
+
+open OMA.S_oeis_a270456 in
+private lemma f14 {t : ℕ} (ih : ∀ (i j : ℤ), cell 163 t i j = true ↔ G t i j) {i j : ℤ}
+    (h0 : G t i j) (h1 : G t (i + 1) j) (h2 : ¬ G t (i - 1) j) (h3 : ¬ G t i (j + 1)) (h4 : G t i (j - 1)) :
+    cell 163 (t + 1) i j = Nat.testBit 163 (1 + 2 * (1 + 0 + 0 + 1)) := by
+  rw [cell_succ', ct ih h0, ct ih h1, cf ih h2, cf ih h3, ct ih h4]
+  rfl
+
+open OMA.S_oeis_a270456 in
+private lemma f15 {t : ℕ} (ih : ∀ (i j : ℤ), cell 163 t i j = true ↔ G t i j) {i j : ℤ}
+    (h0 : G t i j) (h1 : G t (i + 1) j) (h2 : G t (i - 1) j) (h3 : G t i (j + 1)) (h4 : ¬ G t i (j - 1)) :
+    cell 163 (t + 1) i j = Nat.testBit 163 (1 + 2 * (1 + 1 + 1 + 0)) := by
+  rw [cell_succ', ct ih h0, ct ih h1, ct ih h2, ct ih h3, cf ih h4]
+  rfl
+
+open OMA.S_oeis_a270456 in
+private lemma f16 {t : ℕ} (ih : ∀ (i j : ℤ), cell 163 t i j = true ↔ G t i j) {i j : ℤ}
+    (h0 : G t i j) (h1 : G t (i + 1) j) (h2 : G t (i - 1) j) (h3 : ¬ G t i (j + 1)) (h4 : G t i (j - 1)) :
+    cell 163 (t + 1) i j = Nat.testBit 163 (1 + 2 * (1 + 1 + 0 + 1)) := by
+  rw [cell_succ', ct ih h0, ct ih h1, ct ih h2, cf ih h3, ct ih h4]
+  rfl
+
+open OMA.S_oeis_a270456 in
+private lemma f17 {t : ℕ} (ih : ∀ (i j : ℤ), cell 163 t i j = true ↔ G t i j) {i j : ℤ}
+    (h0 : G t i j) (h1 : ¬ G t (i + 1) j) (h2 : G t (i - 1) j) (h3 : G t i (j + 1)) (h4 : ¬ G t i (j - 1)) :
+    cell 163 (t + 1) i j = Nat.testBit 163 (1 + 2 * (0 + 1 + 1 + 0)) := by
+  rw [cell_succ', ct ih h0, cf ih h1, ct ih h2, ct ih h3, cf ih h4]
+  rfl
+
+open OMA.S_oeis_a270456 in
+private lemma f18 {t : ℕ} (ih : ∀ (i j : ℤ), cell 163 t i j = true ↔ G t i j) {i j : ℤ}
+    (h0 : G t i j) (h1 : ¬ G t (i + 1) j) (h2 : G t (i - 1) j) (h3 : G t i (j + 1)) (h4 : G t i (j - 1)) :
+    cell 163 (t + 1) i j = Nat.testBit 163 (1 + 2 * (0 + 1 + 1 + 1)) := by
+  rw [cell_succ', ct ih h0, cf ih h1, ct ih h2, ct ih h3, ct ih h4]
+  rfl
+
+open OMA.S_oeis_a270456 in
+private lemma f19 {t : ℕ} (ih : ∀ (i j : ℤ), cell 163 t i j = true ↔ G t i j) {i j : ℤ}
+    (h0 : G t i j) (h1 : ¬ G t (i + 1) j) (h2 : G t (i - 1) j) (h3 : ¬ G t i (j + 1)) (h4 : G t i (j - 1)) :
+    cell 163 (t + 1) i j = Nat.testBit 163 (1 + 2 * (0 + 1 + 0 + 1)) := by
+  rw [cell_succ', ct ih h0, cf ih h1, ct ih h2, cf ih h3, ct ih h4]
+  rfl
+
 
 set_option maxHeartbeats 4000000 in
 open OMA.S_oeis_a270456 in
@@ -40,718 +180,308 @@ lemma cell_iff : ∀ (t : ℕ) (i j : ℤ), cell 163 t i j = true ↔ G t i j :=
       · rcases (by omega : 0 < i ∨ i = 0 ∨ i < 0) with hi | hi | hi
         · rcases (by omega : 0 < j ∨ j = 0 ∨ j < 0) with hj | hj | hj
           · rcases (by omega : i + j ≤ (t : ℤ) ∨ i + j ≥ (t : ℤ) + 2) with hr | hr
-            · have c0 : cell 163 t i j = true := ct ih (by unfold G; omega)
-              have c1 : cell 163 t (i + 1) j = false := cf ih (by unfold G; omega)
-              have c2 : cell 163 t (i - 1) j = false := cf ih (by unfold G; omega)
-              have c3 : cell 163 t i (j + 1) = false := cf ih (by unfold G; omega)
-              have c4 : cell 163 t i (j - 1) = false := cf ih (by unfold G; omega)
-              rw [cell_succ', c0, c1, c2, c3, c4]
+            · rw [f0 (t := t) (i := i) (j := j) ih (by unfold G; omega) (by unfold G; omega) (by unfold G; omega) (by unfold G; omega) (by unfold G; omega)]
               exact ⟨fun _ => by unfold G; omega, fun _ => by decide⟩
-            · have c0 : cell 163 t i j = false := cf ih (by unfold G; omega)
-              have c1 : cell 163 t (i + 1) j = false := cf ih (by unfold G; omega)
-              have c2 : cell 163 t (i - 1) j = false := cf ih (by unfold G; omega)
-              have c3 : cell 163 t i (j + 1) = false := cf ih (by unfold G; omega)
-              have c4 : cell 163 t i (j - 1) = false := cf ih (by unfold G; omega)
-              rw [cell_succ', c0, c1, c2, c3, c4]
+            · rw [f1 (t := t) (i := i) (j := j) ih (by unfold G; omega) (by unfold G; omega) (by unfold G; omega) (by unfold G; omega) (by unfold G; omega)]
               exact ⟨fun _ => by unfold G; omega, fun _ => by decide⟩
           · rcases (by omega : i + j ≤ (t : ℤ) ∨ i + j ≥ (t : ℤ) + 2) with hr | hr
-            · have c0 : cell 163 t i j = true := ct ih (by unfold G; omega)
-              have c1 : cell 163 t (i + 1) j = false := cf ih (by unfold G; omega)
-              have c2 : cell 163 t (i - 1) j = false := cf ih (by unfold G; omega)
-              have c3 : cell 163 t i (j + 1) = false := cf ih (by unfold G; omega)
-              have c4 : cell 163 t i (j - 1) = false := cf ih (by unfold G; omega)
-              rw [cell_succ', c0, c1, c2, c3, c4]
+            · rw [f0 (t := t) (i := i) (j := j) ih (by unfold G; omega) (by unfold G; omega) (by unfold G; omega) (by unfold G; omega) (by unfold G; omega)]
               exact ⟨fun _ => by unfold G; omega, fun _ => by decide⟩
-            · have c0 : cell 163 t i j = false := cf ih (by unfold G; omega)
-              have c1 : cell 163 t (i + 1) j = false := cf ih (by unfold G; omega)
-              have c2 : cell 163 t (i - 1) j = false := cf ih (by unfold G; omega)
-              have c3 : cell 163 t i (j + 1) = false := cf ih (by unfold G; omega)
-              have c4 : cell 163 t i (j - 1) = false := cf ih (by unfold G; omega)
-              rw [cell_succ', c0, c1, c2, c3, c4]
+            · rw [f1 (t := t) (i := i) (j := j) ih (by unfold G; omega) (by unfold G; omega) (by unfold G; omega) (by unfold G; omega) (by unfold G; omega)]
               exact ⟨fun _ => by unfold G; omega, fun _ => by decide⟩
           · rcases (by omega : i - j ≤ (t : ℤ) ∨ i - j ≥ (t : ℤ) + 2) with hr | hr
-            · have c0 : cell 163 t i j = true := ct ih (by unfold G; omega)
-              have c1 : cell 163 t (i + 1) j = false := cf ih (by unfold G; omega)
-              have c2 : cell 163 t (i - 1) j = false := cf ih (by unfold G; omega)
-              have c3 : cell 163 t i (j + 1) = false := cf ih (by unfold G; omega)
-              have c4 : cell 163 t i (j - 1) = false := cf ih (by unfold G; omega)
-              rw [cell_succ', c0, c1, c2, c3, c4]
+            · rw [f0 (t := t) (i := i) (j := j) ih (by unfold G; omega) (by unfold G; omega) (by unfold G; omega) (by unfold G; omega) (by unfold G; omega)]
               exact ⟨fun _ => by unfold G; omega, fun _ => by decide⟩
-            · have c0 : cell 163 t i j = false := cf ih (by unfold G; omega)
-              have c1 : cell 163 t (i + 1) j = false := cf ih (by unfold G; omega)
-              have c2 : cell 163 t (i - 1) j = false := cf ih (by unfold G; omega)
-              have c3 : cell 163 t i (j + 1) = false := cf ih (by unfold G; omega)
-              have c4 : cell 163 t i (j - 1) = false := cf ih (by unfold G; omega)
-              rw [cell_succ', c0, c1, c2, c3, c4]
+            · rw [f1 (t := t) (i := i) (j := j) ih (by unfold G; omega) (by unfold G; omega) (by unfold G; omega) (by unfold G; omega) (by unfold G; omega)]
               exact ⟨fun _ => by unfold G; omega, fun _ => by decide⟩
         · rcases (by omega : 0 < j ∨ j = 0 ∨ j < 0) with hj | hj | hj
           · rcases (by omega : i + j ≤ (t : ℤ) ∨ i + j ≥ (t : ℤ) + 2) with hr | hr
-            · have c0 : cell 163 t i j = true := ct ih (by unfold G; omega)
-              have c1 : cell 163 t (i + 1) j = false := cf ih (by unfold G; omega)
-              have c2 : cell 163 t (i - 1) j = false := cf ih (by unfold G; omega)
-              have c3 : cell 163 t i (j + 1) = false := cf ih (by unfold G; omega)
-              have c4 : cell 163 t i (j - 1) = false := cf ih (by unfold G; omega)
-              rw [cell_succ', c0, c1, c2, c3, c4]
+            · rw [f0 (t := t) (i := i) (j := j) ih (by unfold G; omega) (by unfold G; omega) (by unfold G; omega) (by unfold G; omega) (by unfold G; omega)]
               exact ⟨fun _ => by unfold G; omega, fun _ => by decide⟩
-            · have c0 : cell 163 t i j = false := cf ih (by unfold G; omega)
-              have c1 : cell 163 t (i + 1) j = false := cf ih (by unfold G; omega)
-              have c2 : cell 163 t (i - 1) j = false := cf ih (by unfold G; omega)
-              have c3 : cell 163 t i (j + 1) = false := cf ih (by unfold G; omega)
-              have c4 : cell 163 t i (j - 1) = false := cf ih (by unfold G; omega)
-              rw [cell_succ', c0, c1, c2, c3, c4]
+            · rw [f1 (t := t) (i := i) (j := j) ih (by unfold G; omega) (by unfold G; omega) (by unfold G; omega) (by unfold G; omega) (by unfold G; omega)]
               exact ⟨fun _ => by unfold G; omega, fun _ => by decide⟩
           · rcases (by omega : i + j ≤ (t : ℤ) ∨ i + j ≥ (t : ℤ) + 2) with hr | hr
-            · have c0 : cell 163 t i j = true := ct ih (by unfold G; omega)
-              have c1 : cell 163 t (i + 1) j = false := cf ih (by unfold G; omega)
-              have c2 : cell 163 t (i - 1) j = false := cf ih (by unfold G; omega)
-              have c3 : cell 163 t i (j + 1) = false := cf ih (by unfold G; omega)
-              have c4 : cell 163 t i (j - 1) = false := cf ih (by unfold G; omega)
-              rw [cell_succ', c0, c1, c2, c3, c4]
+            · rw [f0 (t := t) (i := i) (j := j) ih (by unfold G; omega) (by unfold G; omega) (by unfold G; omega) (by unfold G; omega) (by unfold G; omega)]
               exact ⟨fun _ => by unfold G; omega, fun _ => by decide⟩
             · omega
           · rcases (by omega : i - j ≤ (t : ℤ) ∨ i - j ≥ (t : ℤ) + 2) with hr | hr
-            · have c0 : cell 163 t i j = true := ct ih (by unfold G; omega)
-              have c1 : cell 163 t (i + 1) j = false := cf ih (by unfold G; omega)
-              have c2 : cell 163 t (i - 1) j = false := cf ih (by unfold G; omega)
-              have c3 : cell 163 t i (j + 1) = false := cf ih (by unfold G; omega)
-              have c4 : cell 163 t i (j - 1) = false := cf ih (by unfold G; omega)
-              rw [cell_succ', c0, c1, c2, c3, c4]
+            · rw [f0 (t := t) (i := i) (j := j) ih (by unfold G; omega) (by unfold G; omega) (by unfold G; omega) (by unfold G; omega) (by unfold G; omega)]
               exact ⟨fun _ => by unfold G; omega, fun _ => by decide⟩
-            · have c0 : cell 163 t i j = false := cf ih (by unfold G; omega)
-              have c1 : cell 163 t (i + 1) j = false := cf ih (by unfold G; omega)
-              have c2 : cell 163 t (i - 1) j = false := cf ih (by unfold G; omega)
-              have c3 : cell 163 t i (j + 1) = false := cf ih (by unfold G; omega)
-              have c4 : cell 163 t i (j - 1) = false := cf ih (by unfold G; omega)
-              rw [cell_succ', c0, c1, c2, c3, c4]
+            · rw [f1 (t := t) (i := i) (j := j) ih (by unfold G; omega) (by unfold G; omega) (by unfold G; omega) (by unfold G; omega) (by unfold G; omega)]
               exact ⟨fun _ => by unfold G; omega, fun _ => by decide⟩
         · rcases (by omega : 0 < j ∨ j = 0 ∨ j < 0) with hj | hj | hj
           · rcases (by omega : -i + j ≤ (t : ℤ) ∨ -i + j ≥ (t : ℤ) + 2) with hr | hr
-            · have c0 : cell 163 t i j = true := ct ih (by unfold G; omega)
-              have c1 : cell 163 t (i + 1) j = false := cf ih (by unfold G; omega)
-              have c2 : cell 163 t (i - 1) j = false := cf ih (by unfold G; omega)
-              have c3 : cell 163 t i (j + 1) = false := cf ih (by unfold G; omega)
-              have c4 : cell 163 t i (j - 1) = false := cf ih (by unfold G; omega)
-              rw [cell_succ', c0, c1, c2, c3, c4]
+            · rw [f0 (t := t) (i := i) (j := j) ih (by unfold G; omega) (by unfold G; omega) (by unfold G; omega) (by unfold G; omega) (by unfold G; omega)]
               exact ⟨fun _ => by unfold G; omega, fun _ => by decide⟩
-            · have c0 : cell 163 t i j = false := cf ih (by unfold G; omega)
-              have c1 : cell 163 t (i + 1) j = false := cf ih (by unfold G; omega)
-              have c2 : cell 163 t (i - 1) j = false := cf ih (by unfold G; omega)
-              have c3 : cell 163 t i (j + 1) = false := cf ih (by unfold G; omega)
-              have c4 : cell 163 t i (j - 1) = false := cf ih (by unfold G; omega)
-              rw [cell_succ', c0, c1, c2, c3, c4]
+            · rw [f1 (t := t) (i := i) (j := j) ih (by unfold G; omega) (by unfold G; omega) (by unfold G; omega) (by unfold G; omega) (by unfold G; omega)]
               exact ⟨fun _ => by unfold G; omega, fun _ => by decide⟩
           · rcases (by omega : -i + j ≤ (t : ℤ) ∨ -i + j ≥ (t : ℤ) + 2) with hr | hr
-            · have c0 : cell 163 t i j = true := ct ih (by unfold G; omega)
-              have c1 : cell 163 t (i + 1) j = false := cf ih (by unfold G; omega)
-              have c2 : cell 163 t (i - 1) j = false := cf ih (by unfold G; omega)
-              have c3 : cell 163 t i (j + 1) = false := cf ih (by unfold G; omega)
-              have c4 : cell 163 t i (j - 1) = false := cf ih (by unfold G; omega)
-              rw [cell_succ', c0, c1, c2, c3, c4]
+            · rw [f0 (t := t) (i := i) (j := j) ih (by unfold G; omega) (by unfold G; omega) (by unfold G; omega) (by unfold G; omega) (by unfold G; omega)]
               exact ⟨fun _ => by unfold G; omega, fun _ => by decide⟩
-            · have c0 : cell 163 t i j = false := cf ih (by unfold G; omega)
-              have c1 : cell 163 t (i + 1) j = false := cf ih (by unfold G; omega)
-              have c2 : cell 163 t (i - 1) j = false := cf ih (by unfold G; omega)
-              have c3 : cell 163 t i (j + 1) = false := cf ih (by unfold G; omega)
-              have c4 : cell 163 t i (j - 1) = false := cf ih (by unfold G; omega)
-              rw [cell_succ', c0, c1, c2, c3, c4]
+            · rw [f1 (t := t) (i := i) (j := j) ih (by unfold G; omega) (by unfold G; omega) (by unfold G; omega) (by unfold G; omega) (by unfold G; omega)]
               exact ⟨fun _ => by unfold G; omega, fun _ => by decide⟩
           · rcases (by omega : -i - j ≤ (t : ℤ) ∨ -i - j ≥ (t : ℤ) + 2) with hr | hr
-            · have c0 : cell 163 t i j = true := ct ih (by unfold G; omega)
-              have c1 : cell 163 t (i + 1) j = false := cf ih (by unfold G; omega)
-              have c2 : cell 163 t (i - 1) j = false := cf ih (by unfold G; omega)
-              have c3 : cell 163 t i (j + 1) = false := cf ih (by unfold G; omega)
-              have c4 : cell 163 t i (j - 1) = false := cf ih (by unfold G; omega)
-              rw [cell_succ', c0, c1, c2, c3, c4]
+            · rw [f0 (t := t) (i := i) (j := j) ih (by unfold G; omega) (by unfold G; omega) (by unfold G; omega) (by unfold G; omega) (by unfold G; omega)]
               exact ⟨fun _ => by unfold G; omega, fun _ => by decide⟩
-            · have c0 : cell 163 t i j = false := cf ih (by unfold G; omega)
-              have c1 : cell 163 t (i + 1) j = false := cf ih (by unfold G; omega)
-              have c2 : cell 163 t (i - 1) j = false := cf ih (by unfold G; omega)
-              have c3 : cell 163 t i (j + 1) = false := cf ih (by unfold G; omega)
-              have c4 : cell 163 t i (j - 1) = false := cf ih (by unfold G; omega)
-              rw [cell_succ', c0, c1, c2, c3, c4]
+            · rw [f1 (t := t) (i := i) (j := j) ih (by unfold G; omega) (by unfold G; omega) (by unfold G; omega) (by unfold G; omega) (by unfold G; omega)]
               exact ⟨fun _ => by unfold G; omega, fun _ => by decide⟩
       · rcases (by omega : 0 < i ∨ i = 0 ∨ i < 0) with hi | hi | hi
         · rcases (by omega : 0 < j ∨ j = 0 ∨ j < 0) with hj | hj | hj
           · rcases (by omega : i + j ≤ (t : ℤ) - 1 ∨ i + j = (t : ℤ) + 1 ∨ i + j ≥ (t : ℤ) + 3) with hr | hr | hr
-            · have c0 : cell 163 t i j = false := cf ih (by unfold G; omega)
-              have c1 : cell 163 t (i + 1) j = true := ct ih (by unfold G; omega)
-              have c2 : cell 163 t (i - 1) j = true := ct ih (by unfold G; omega)
-              have c3 : cell 163 t i (j + 1) = true := ct ih (by unfold G; omega)
-              have c4 : cell 163 t i (j - 1) = true := ct ih (by unfold G; omega)
-              rw [cell_succ', c0, c1, c2, c3, c4]
+            · rw [f2 (t := t) (i := i) (j := j) ih (by unfold G; omega) (by unfold G; omega) (by unfold G; omega) (by unfold G; omega) (by unfold G; omega)]
               exact ⟨fun h => absurd h (by decide), fun h => by
-                unfold G at h
-                omega⟩
-            · have c0 : cell 163 t i j = false := cf ih (by unfold G; omega)
-              have c1 : cell 163 t (i + 1) j = false := cf ih (by unfold G; omega)
-              have c2 : cell 163 t (i - 1) j = true := ct ih (by unfold G; omega)
-              have c3 : cell 163 t i (j + 1) = false := cf ih (by unfold G; omega)
-              have c4 : cell 163 t i (j - 1) = true := ct ih (by unfold G; omega)
-              rw [cell_succ', c0, c1, c2, c3, c4]
+              unfold G at h
+              omega⟩
+            · rw [f3 (t := t) (i := i) (j := j) ih (by unfold G; omega) (by unfold G; omega) (by unfold G; omega) (by unfold G; omega) (by unfold G; omega)]
               exact ⟨fun h => absurd h (by decide), fun h => by
-                unfold G at h
-                omega⟩
-            · have c0 : cell 163 t i j = false := cf ih (by unfold G; omega)
-              have c1 : cell 163 t (i + 1) j = false := cf ih (by unfold G; omega)
-              have c2 : cell 163 t (i - 1) j = false := cf ih (by unfold G; omega)
-              have c3 : cell 163 t i (j + 1) = false := cf ih (by unfold G; omega)
-              have c4 : cell 163 t i (j - 1) = false := cf ih (by unfold G; omega)
-              rw [cell_succ', c0, c1, c2, c3, c4]
+              unfold G at h
+              omega⟩
+            · rw [f1 (t := t) (i := i) (j := j) ih (by unfold G; omega) (by unfold G; omega) (by unfold G; omega) (by unfold G; omega) (by unfold G; omega)]
               exact ⟨fun _ => by unfold G; omega, fun _ => by decide⟩
           · rcases (by omega : i + j ≤ (t : ℤ) - 1 ∨ i + j = (t : ℤ) + 1 ∨ i + j ≥ (t : ℤ) + 3) with hr | hr | hr
-            · have c0 : cell 163 t i j = false := cf ih (by unfold G; omega)
-              have c1 : cell 163 t (i + 1) j = true := ct ih (by unfold G; omega)
-              have c2 : cell 163 t (i - 1) j = true := ct ih (by unfold G; omega)
-              have c3 : cell 163 t i (j + 1) = true := ct ih (by unfold G; omega)
-              have c4 : cell 163 t i (j - 1) = true := ct ih (by unfold G; omega)
-              rw [cell_succ', c0, c1, c2, c3, c4]
+            · rw [f2 (t := t) (i := i) (j := j) ih (by unfold G; omega) (by unfold G; omega) (by unfold G; omega) (by unfold G; omega) (by unfold G; omega)]
               exact ⟨fun h => absurd h (by decide), fun h => by
-                unfold G at h
-                omega⟩
-            · have c0 : cell 163 t i j = false := cf ih (by unfold G; omega)
-              have c1 : cell 163 t (i + 1) j = false := cf ih (by unfold G; omega)
-              have c2 : cell 163 t (i - 1) j = true := ct ih (by unfold G; omega)
-              have c3 : cell 163 t i (j + 1) = false := cf ih (by unfold G; omega)
-              have c4 : cell 163 t i (j - 1) = false := cf ih (by unfold G; omega)
-              rw [cell_succ', c0, c1, c2, c3, c4]
+              unfold G at h
+              omega⟩
+            · rw [f4 (t := t) (i := i) (j := j) ih (by unfold G; omega) (by unfold G; omega) (by unfold G; omega) (by unfold G; omega) (by unfold G; omega)]
               exact ⟨fun h => absurd h (by decide), fun h => by
-                unfold G at h
-                omega⟩
-            · have c0 : cell 163 t i j = false := cf ih (by unfold G; omega)
-              have c1 : cell 163 t (i + 1) j = false := cf ih (by unfold G; omega)
-              have c2 : cell 163 t (i - 1) j = false := cf ih (by unfold G; omega)
-              have c3 : cell 163 t i (j + 1) = false := cf ih (by unfold G; omega)
-              have c4 : cell 163 t i (j - 1) = false := cf ih (by unfold G; omega)
-              rw [cell_succ', c0, c1, c2, c3, c4]
+              unfold G at h
+              omega⟩
+            · rw [f1 (t := t) (i := i) (j := j) ih (by unfold G; omega) (by unfold G; omega) (by unfold G; omega) (by unfold G; omega) (by unfold G; omega)]
               exact ⟨fun _ => by unfold G; omega, fun _ => by decide⟩
           · rcases (by omega : i - j ≤ (t : ℤ) - 1 ∨ i - j = (t : ℤ) + 1 ∨ i - j ≥ (t : ℤ) + 3) with hr | hr | hr
-            · have c0 : cell 163 t i j = false := cf ih (by unfold G; omega)
-              have c1 : cell 163 t (i + 1) j = true := ct ih (by unfold G; omega)
-              have c2 : cell 163 t (i - 1) j = true := ct ih (by unfold G; omega)
-              have c3 : cell 163 t i (j + 1) = true := ct ih (by unfold G; omega)
-              have c4 : cell 163 t i (j - 1) = true := ct ih (by unfold G; omega)
-              rw [cell_succ', c0, c1, c2, c3, c4]
+            · rw [f2 (t := t) (i := i) (j := j) ih (by unfold G; omega) (by unfold G; omega) (by unfold G; omega) (by unfold G; omega) (by unfold G; omega)]
               exact ⟨fun h => absurd h (by decide), fun h => by
-                unfold G at h
-                omega⟩
-            · have c0 : cell 163 t i j = false := cf ih (by unfold G; omega)
-              have c1 : cell 163 t (i + 1) j = false := cf ih (by unfold G; omega)
-              have c2 : cell 163 t (i - 1) j = true := ct ih (by unfold G; omega)
-              have c3 : cell 163 t i (j + 1) = true := ct ih (by unfold G; omega)
-              have c4 : cell 163 t i (j - 1) = false := cf ih (by unfold G; omega)
-              rw [cell_succ', c0, c1, c2, c3, c4]
+              unfold G at h
+              omega⟩
+            · rw [f5 (t := t) (i := i) (j := j) ih (by unfold G; omega) (by unfold G; omega) (by unfold G; omega) (by unfold G; omega) (by unfold G; omega)]
               exact ⟨fun h => absurd h (by decide), fun h => by
-                unfold G at h
-                omega⟩
-            · have c0 : cell 163 t i j = false := cf ih (by unfold G; omega)
-              have c1 : cell 163 t (i + 1) j = false := cf ih (by unfold G; omega)
-              have c2 : cell 163 t (i - 1) j = false := cf ih (by unfold G; omega)
-              have c3 : cell 163 t i (j + 1) = false := cf ih (by unfold G; omega)
-              have c4 : cell 163 t i (j - 1) = false := cf ih (by unfold G; omega)
-              rw [cell_succ', c0, c1, c2, c3, c4]
+              unfold G at h
+              omega⟩
+            · rw [f1 (t := t) (i := i) (j := j) ih (by unfold G; omega) (by unfold G; omega) (by unfold G; omega) (by unfold G; omega) (by unfold G; omega)]
               exact ⟨fun _ => by unfold G; omega, fun _ => by decide⟩
         · rcases (by omega : 0 < j ∨ j = 0 ∨ j < 0) with hj | hj | hj
           · rcases (by omega : i + j ≤ (t : ℤ) - 1 ∨ i + j = (t : ℤ) + 1 ∨ i + j ≥ (t : ℤ) + 3) with hr | hr | hr
-            · have c0 : cell 163 t i j = false := cf ih (by unfold G; omega)
-              have c1 : cell 163 t (i + 1) j = true := ct ih (by unfold G; omega)
-              have c2 : cell 163 t (i - 1) j = true := ct ih (by unfold G; omega)
-              have c3 : cell 163 t i (j + 1) = true := ct ih (by unfold G; omega)
-              have c4 : cell 163 t i (j - 1) = true := ct ih (by unfold G; omega)
-              rw [cell_succ', c0, c1, c2, c3, c4]
+            · rw [f2 (t := t) (i := i) (j := j) ih (by unfold G; omega) (by unfold G; omega) (by unfold G; omega) (by unfold G; omega) (by unfold G; omega)]
               exact ⟨fun h => absurd h (by decide), fun h => by
-                unfold G at h
-                omega⟩
-            · have c0 : cell 163 t i j = false := cf ih (by unfold G; omega)
-              have c1 : cell 163 t (i + 1) j = false := cf ih (by unfold G; omega)
-              have c2 : cell 163 t (i - 1) j = false := cf ih (by unfold G; omega)
-              have c3 : cell 163 t i (j + 1) = false := cf ih (by unfold G; omega)
-              have c4 : cell 163 t i (j - 1) = true := ct ih (by unfold G; omega)
-              rw [cell_succ', c0, c1, c2, c3, c4]
+              unfold G at h
+              omega⟩
+            · rw [f6 (t := t) (i := i) (j := j) ih (by unfold G; omega) (by unfold G; omega) (by unfold G; omega) (by unfold G; omega) (by unfold G; omega)]
               exact ⟨fun h => absurd h (by decide), fun h => by
-                unfold G at h
-                omega⟩
-            · have c0 : cell 163 t i j = false := cf ih (by unfold G; omega)
-              have c1 : cell 163 t (i + 1) j = false := cf ih (by unfold G; omega)
-              have c2 : cell 163 t (i - 1) j = false := cf ih (by unfold G; omega)
-              have c3 : cell 163 t i (j + 1) = false := cf ih (by unfold G; omega)
-              have c4 : cell 163 t i (j - 1) = false := cf ih (by unfold G; omega)
-              rw [cell_succ', c0, c1, c2, c3, c4]
+              unfold G at h
+              omega⟩
+            · rw [f1 (t := t) (i := i) (j := j) ih (by unfold G; omega) (by unfold G; omega) (by unfold G; omega) (by unfold G; omega) (by unfold G; omega)]
               exact ⟨fun _ => by unfold G; omega, fun _ => by decide⟩
           · rcases (by omega : i + j ≤ (t : ℤ) - 1 ∨ i + j = (t : ℤ) + 1 ∨ i + j ≥ (t : ℤ) + 3) with hr | hr | hr
             · omega
             · omega
             · omega
           · rcases (by omega : i - j ≤ (t : ℤ) - 1 ∨ i - j = (t : ℤ) + 1 ∨ i - j ≥ (t : ℤ) + 3) with hr | hr | hr
-            · have c0 : cell 163 t i j = false := cf ih (by unfold G; omega)
-              have c1 : cell 163 t (i + 1) j = true := ct ih (by unfold G; omega)
-              have c2 : cell 163 t (i - 1) j = true := ct ih (by unfold G; omega)
-              have c3 : cell 163 t i (j + 1) = true := ct ih (by unfold G; omega)
-              have c4 : cell 163 t i (j - 1) = true := ct ih (by unfold G; omega)
-              rw [cell_succ', c0, c1, c2, c3, c4]
+            · rw [f2 (t := t) (i := i) (j := j) ih (by unfold G; omega) (by unfold G; omega) (by unfold G; omega) (by unfold G; omega) (by unfold G; omega)]
               exact ⟨fun h => absurd h (by decide), fun h => by
-                unfold G at h
-                omega⟩
-            · have c0 : cell 163 t i j = false := cf ih (by unfold G; omega)
-              have c1 : cell 163 t (i + 1) j = false := cf ih (by unfold G; omega)
-              have c2 : cell 163 t (i - 1) j = false := cf ih (by unfold G; omega)
-              have c3 : cell 163 t i (j + 1) = true := ct ih (by unfold G; omega)
-              have c4 : cell 163 t i (j - 1) = false := cf ih (by unfold G; omega)
-              rw [cell_succ', c0, c1, c2, c3, c4]
+              unfold G at h
+              omega⟩
+            · rw [f7 (t := t) (i := i) (j := j) ih (by unfold G; omega) (by unfold G; omega) (by unfold G; omega) (by unfold G; omega) (by unfold G; omega)]
               exact ⟨fun h => absurd h (by decide), fun h => by
-                unfold G at h
-                omega⟩
-            · have c0 : cell 163 t i j = false := cf ih (by unfold G; omega)
-              have c1 : cell 163 t (i + 1) j = false := cf ih (by unfold G; omega)
-              have c2 : cell 163 t (i - 1) j = false := cf ih (by unfold G; omega)
-              have c3 : cell 163 t i (j + 1) = false := cf ih (by unfold G; omega)
-              have c4 : cell 163 t i (j - 1) = false := cf ih (by unfold G; omega)
-              rw [cell_succ', c0, c1, c2, c3, c4]
+              unfold G at h
+              omega⟩
+            · rw [f1 (t := t) (i := i) (j := j) ih (by unfold G; omega) (by unfold G; omega) (by unfold G; omega) (by unfold G; omega) (by unfold G; omega)]
               exact ⟨fun _ => by unfold G; omega, fun _ => by decide⟩
         · rcases (by omega : 0 < j ∨ j = 0 ∨ j < 0) with hj | hj | hj
           · rcases (by omega : -i + j ≤ (t : ℤ) - 1 ∨ -i + j = (t : ℤ) + 1 ∨ -i + j ≥ (t : ℤ) + 3) with hr | hr | hr
-            · have c0 : cell 163 t i j = false := cf ih (by unfold G; omega)
-              have c1 : cell 163 t (i + 1) j = true := ct ih (by unfold G; omega)
-              have c2 : cell 163 t (i - 1) j = true := ct ih (by unfold G; omega)
-              have c3 : cell 163 t i (j + 1) = true := ct ih (by unfold G; omega)
-              have c4 : cell 163 t i (j - 1) = true := ct ih (by unfold G; omega)
-              rw [cell_succ', c0, c1, c2, c3, c4]
+            · rw [f2 (t := t) (i := i) (j := j) ih (by unfold G; omega) (by unfold G; omega) (by unfold G; omega) (by unfold G; omega) (by unfold G; omega)]
               exact ⟨fun h => absurd h (by decide), fun h => by
-                unfold G at h
-                omega⟩
-            · have c0 : cell 163 t i j = false := cf ih (by unfold G; omega)
-              have c1 : cell 163 t (i + 1) j = true := ct ih (by unfold G; omega)
-              have c2 : cell 163 t (i - 1) j = false := cf ih (by unfold G; omega)
-              have c3 : cell 163 t i (j + 1) = false := cf ih (by unfold G; omega)
-              have c4 : cell 163 t i (j - 1) = true := ct ih (by unfold G; omega)
-              rw [cell_succ', c0, c1, c2, c3, c4]
+              unfold G at h
+              omega⟩
+            · rw [f8 (t := t) (i := i) (j := j) ih (by unfold G; omega) (by unfold G; omega) (by unfold G; omega) (by unfold G; omega) (by unfold G; omega)]
               exact ⟨fun h => absurd h (by decide), fun h => by
-                unfold G at h
-                omega⟩
-            · have c0 : cell 163 t i j = false := cf ih (by unfold G; omega)
-              have c1 : cell 163 t (i + 1) j = false := cf ih (by unfold G; omega)
-              have c2 : cell 163 t (i - 1) j = false := cf ih (by unfold G; omega)
-              have c3 : cell 163 t i (j + 1) = false := cf ih (by unfold G; omega)
-              have c4 : cell 163 t i (j - 1) = false := cf ih (by unfold G; omega)
-              rw [cell_succ', c0, c1, c2, c3, c4]
+              unfold G at h
+              omega⟩
+            · rw [f1 (t := t) (i := i) (j := j) ih (by unfold G; omega) (by unfold G; omega) (by unfold G; omega) (by unfold G; omega) (by unfold G; omega)]
               exact ⟨fun _ => by unfold G; omega, fun _ => by decide⟩
           · rcases (by omega : -i + j ≤ (t : ℤ) - 1 ∨ -i + j = (t : ℤ) + 1 ∨ -i + j ≥ (t : ℤ) + 3) with hr | hr | hr
-            · have c0 : cell 163 t i j = false := cf ih (by unfold G; omega)
-              have c1 : cell 163 t (i + 1) j = true := ct ih (by unfold G; omega)
-              have c2 : cell 163 t (i - 1) j = true := ct ih (by unfold G; omega)
-              have c3 : cell 163 t i (j + 1) = true := ct ih (by unfold G; omega)
-              have c4 : cell 163 t i (j - 1) = true := ct ih (by unfold G; omega)
-              rw [cell_succ', c0, c1, c2, c3, c4]
+            · rw [f2 (t := t) (i := i) (j := j) ih (by unfold G; omega) (by unfold G; omega) (by unfold G; omega) (by unfold G; omega) (by unfold G; omega)]
               exact ⟨fun h => absurd h (by decide), fun h => by
-                unfold G at h
-                omega⟩
-            · have c0 : cell 163 t i j = false := cf ih (by unfold G; omega)
-              have c1 : cell 163 t (i + 1) j = true := ct ih (by unfold G; omega)
-              have c2 : cell 163 t (i - 1) j = false := cf ih (by unfold G; omega)
-              have c3 : cell 163 t i (j + 1) = false := cf ih (by unfold G; omega)
-              have c4 : cell 163 t i (j - 1) = false := cf ih (by unfold G; omega)
-              rw [cell_succ', c0, c1, c2, c3, c4]
+              unfold G at h
+              omega⟩
+            · rw [f9 (t := t) (i := i) (j := j) ih (by unfold G; omega) (by unfold G; omega) (by unfold G; omega) (by unfold G; omega) (by unfold G; omega)]
               exact ⟨fun h => absurd h (by decide), fun h => by
-                unfold G at h
-                omega⟩
-            · have c0 : cell 163 t i j = false := cf ih (by unfold G; omega)
-              have c1 : cell 163 t (i + 1) j = false := cf ih (by unfold G; omega)
-              have c2 : cell 163 t (i - 1) j = false := cf ih (by unfold G; omega)
-              have c3 : cell 163 t i (j + 1) = false := cf ih (by unfold G; omega)
-              have c4 : cell 163 t i (j - 1) = false := cf ih (by unfold G; omega)
-              rw [cell_succ', c0, c1, c2, c3, c4]
+              unfold G at h
+              omega⟩
+            · rw [f1 (t := t) (i := i) (j := j) ih (by unfold G; omega) (by unfold G; omega) (by unfold G; omega) (by unfold G; omega) (by unfold G; omega)]
               exact ⟨fun _ => by unfold G; omega, fun _ => by decide⟩
           · rcases (by omega : -i - j ≤ (t : ℤ) - 1 ∨ -i - j = (t : ℤ) + 1 ∨ -i - j ≥ (t : ℤ) + 3) with hr | hr | hr
-            · have c0 : cell 163 t i j = false := cf ih (by unfold G; omega)
-              have c1 : cell 163 t (i + 1) j = true := ct ih (by unfold G; omega)
-              have c2 : cell 163 t (i - 1) j = true := ct ih (by unfold G; omega)
-              have c3 : cell 163 t i (j + 1) = true := ct ih (by unfold G; omega)
-              have c4 : cell 163 t i (j - 1) = true := ct ih (by unfold G; omega)
-              rw [cell_succ', c0, c1, c2, c3, c4]
+            · rw [f2 (t := t) (i := i) (j := j) ih (by unfold G; omega) (by unfold G; omega) (by unfold G; omega) (by unfold G; omega) (by unfold G; omega)]
               exact ⟨fun h => absurd h (by decide), fun h => by
-                unfold G at h
-                omega⟩
-            · have c0 : cell 163 t i j = false := cf ih (by unfold G; omega)
-              have c1 : cell 163 t (i + 1) j = true := ct ih (by unfold G; omega)
-              have c2 : cell 163 t (i - 1) j = false := cf ih (by unfold G; omega)
-              have c3 : cell 163 t i (j + 1) = true := ct ih (by unfold G; omega)
-              have c4 : cell 163 t i (j - 1) = false := cf ih (by unfold G; omega)
-              rw [cell_succ', c0, c1, c2, c3, c4]
+              unfold G at h
+              omega⟩
+            · rw [f10 (t := t) (i := i) (j := j) ih (by unfold G; omega) (by unfold G; omega) (by unfold G; omega) (by unfold G; omega) (by unfold G; omega)]
               exact ⟨fun h => absurd h (by decide), fun h => by
-                unfold G at h
-                omega⟩
-            · have c0 : cell 163 t i j = false := cf ih (by unfold G; omega)
-              have c1 : cell 163 t (i + 1) j = false := cf ih (by unfold G; omega)
-              have c2 : cell 163 t (i - 1) j = false := cf ih (by unfold G; omega)
-              have c3 : cell 163 t i (j + 1) = false := cf ih (by unfold G; omega)
-              have c4 : cell 163 t i (j - 1) = false := cf ih (by unfold G; omega)
-              rw [cell_succ', c0, c1, c2, c3, c4]
+              unfold G at h
+              omega⟩
+            · rw [f1 (t := t) (i := i) (j := j) ih (by unfold G; omega) (by unfold G; omega) (by unfold G; omega) (by unfold G; omega) (by unfold G; omega)]
               exact ⟨fun _ => by unfold G; omega, fun _ => by decide⟩
     · rcases (by omega : (i + j + (t : ℤ)) % 2 = 0 ∨ (i + j + (t : ℤ)) % 2 = 1) with hc | hc
       · rcases (by omega : 0 < i ∨ i = 0 ∨ i < 0) with hi | hi | hi
         · rcases (by omega : 0 < j ∨ j = 0 ∨ j < 0) with hj | hj | hj
           · rcases (by omega : i + j ≤ (t : ℤ) ∨ i + j ≥ (t : ℤ) + 2) with hr | hr
-            · have c0 : cell 163 t i j = false := cf ih (by unfold G; omega)
-              have c1 : cell 163 t (i + 1) j = true := ct ih (by unfold G; omega)
-              have c2 : cell 163 t (i - 1) j = true := ct ih (by unfold G; omega)
-              have c3 : cell 163 t i (j + 1) = true := ct ih (by unfold G; omega)
-              have c4 : cell 163 t i (j - 1) = true := ct ih (by unfold G; omega)
-              rw [cell_succ', c0, c1, c2, c3, c4]
+            · rw [f2 (t := t) (i := i) (j := j) ih (by unfold G; omega) (by unfold G; omega) (by unfold G; omega) (by unfold G; omega) (by unfold G; omega)]
               exact ⟨fun h => absurd h (by decide), fun h => by
-                unfold G at h
-                omega⟩
-            · have c0 : cell 163 t i j = true := ct ih (by unfold G; omega)
-              have c1 : cell 163 t (i + 1) j = true := ct ih (by unfold G; omega)
-              have c2 : cell 163 t (i - 1) j = true := ct ih (by unfold G; omega)
-              have c3 : cell 163 t i (j + 1) = true := ct ih (by unfold G; omega)
-              have c4 : cell 163 t i (j - 1) = true := ct ih (by unfold G; omega)
-              rw [cell_succ', c0, c1, c2, c3, c4]
+              unfold G at h
+              omega⟩
+            · rw [f11 (t := t) (i := i) (j := j) ih (by unfold G; omega) (by unfold G; omega) (by unfold G; omega) (by unfold G; omega) (by unfold G; omega)]
               exact ⟨fun h => absurd h (by decide), fun h => by
-                unfold G at h
-                omega⟩
+              unfold G at h
+              omega⟩
           · rcases (by omega : i + j ≤ (t : ℤ) ∨ i + j ≥ (t : ℤ) + 2) with hr | hr
-            · have c0 : cell 163 t i j = false := cf ih (by unfold G; omega)
-              have c1 : cell 163 t (i + 1) j = true := ct ih (by unfold G; omega)
-              have c2 : cell 163 t (i - 1) j = true := ct ih (by unfold G; omega)
-              have c3 : cell 163 t i (j + 1) = true := ct ih (by unfold G; omega)
-              have c4 : cell 163 t i (j - 1) = true := ct ih (by unfold G; omega)
-              rw [cell_succ', c0, c1, c2, c3, c4]
+            · rw [f2 (t := t) (i := i) (j := j) ih (by unfold G; omega) (by unfold G; omega) (by unfold G; omega) (by unfold G; omega) (by unfold G; omega)]
               exact ⟨fun h => absurd h (by decide), fun h => by
-                unfold G at h
-                omega⟩
-            · have c0 : cell 163 t i j = true := ct ih (by unfold G; omega)
-              have c1 : cell 163 t (i + 1) j = true := ct ih (by unfold G; omega)
-              have c2 : cell 163 t (i - 1) j = true := ct ih (by unfold G; omega)
-              have c3 : cell 163 t i (j + 1) = true := ct ih (by unfold G; omega)
-              have c4 : cell 163 t i (j - 1) = true := ct ih (by unfold G; omega)
-              rw [cell_succ', c0, c1, c2, c3, c4]
+              unfold G at h
+              omega⟩
+            · rw [f11 (t := t) (i := i) (j := j) ih (by unfold G; omega) (by unfold G; omega) (by unfold G; omega) (by unfold G; omega) (by unfold G; omega)]
               exact ⟨fun h => absurd h (by decide), fun h => by
-                unfold G at h
-                omega⟩
+              unfold G at h
+              omega⟩
           · rcases (by omega : i - j ≤ (t : ℤ) ∨ i - j ≥ (t : ℤ) + 2) with hr | hr
-            · have c0 : cell 163 t i j = false := cf ih (by unfold G; omega)
-              have c1 : cell 163 t (i + 1) j = true := ct ih (by unfold G; omega)
-              have c2 : cell 163 t (i - 1) j = true := ct ih (by unfold G; omega)
-              have c3 : cell 163 t i (j + 1) = true := ct ih (by unfold G; omega)
-              have c4 : cell 163 t i (j - 1) = true := ct ih (by unfold G; omega)
-              rw [cell_succ', c0, c1, c2, c3, c4]
+            · rw [f2 (t := t) (i := i) (j := j) ih (by unfold G; omega) (by unfold G; omega) (by unfold G; omega) (by unfold G; omega) (by unfold G; omega)]
               exact ⟨fun h => absurd h (by decide), fun h => by
-                unfold G at h
-                omega⟩
-            · have c0 : cell 163 t i j = true := ct ih (by unfold G; omega)
-              have c1 : cell 163 t (i + 1) j = true := ct ih (by unfold G; omega)
-              have c2 : cell 163 t (i - 1) j = true := ct ih (by unfold G; omega)
-              have c3 : cell 163 t i (j + 1) = true := ct ih (by unfold G; omega)
-              have c4 : cell 163 t i (j - 1) = true := ct ih (by unfold G; omega)
-              rw [cell_succ', c0, c1, c2, c3, c4]
+              unfold G at h
+              omega⟩
+            · rw [f11 (t := t) (i := i) (j := j) ih (by unfold G; omega) (by unfold G; omega) (by unfold G; omega) (by unfold G; omega) (by unfold G; omega)]
               exact ⟨fun h => absurd h (by decide), fun h => by
-                unfold G at h
-                omega⟩
+              unfold G at h
+              omega⟩
         · rcases (by omega : 0 < j ∨ j = 0 ∨ j < 0) with hj | hj | hj
           · rcases (by omega : i + j ≤ (t : ℤ) ∨ i + j ≥ (t : ℤ) + 2) with hr | hr
-            · have c0 : cell 163 t i j = false := cf ih (by unfold G; omega)
-              have c1 : cell 163 t (i + 1) j = true := ct ih (by unfold G; omega)
-              have c2 : cell 163 t (i - 1) j = true := ct ih (by unfold G; omega)
-              have c3 : cell 163 t i (j + 1) = true := ct ih (by unfold G; omega)
-              have c4 : cell 163 t i (j - 1) = true := ct ih (by unfold G; omega)
-              rw [cell_succ', c0, c1, c2, c3, c4]
+            · rw [f2 (t := t) (i := i) (j := j) ih (by unfold G; omega) (by unfold G; omega) (by unfold G; omega) (by unfold G; omega) (by unfold G; omega)]
               exact ⟨fun h => absurd h (by decide), fun h => by
-                unfold G at h
-                omega⟩
-            · have c0 : cell 163 t i j = true := ct ih (by unfold G; omega)
-              have c1 : cell 163 t (i + 1) j = true := ct ih (by unfold G; omega)
-              have c2 : cell 163 t (i - 1) j = true := ct ih (by unfold G; omega)
-              have c3 : cell 163 t i (j + 1) = true := ct ih (by unfold G; omega)
-              have c4 : cell 163 t i (j - 1) = true := ct ih (by unfold G; omega)
-              rw [cell_succ', c0, c1, c2, c3, c4]
+              unfold G at h
+              omega⟩
+            · rw [f11 (t := t) (i := i) (j := j) ih (by unfold G; omega) (by unfold G; omega) (by unfold G; omega) (by unfold G; omega) (by unfold G; omega)]
               exact ⟨fun h => absurd h (by decide), fun h => by
-                unfold G at h
-                omega⟩
+              unfold G at h
+              omega⟩
           · rcases (by omega : i + j ≤ (t : ℤ) ∨ i + j ≥ (t : ℤ) + 2) with hr | hr
             · omega
             · omega
           · rcases (by omega : i - j ≤ (t : ℤ) ∨ i - j ≥ (t : ℤ) + 2) with hr | hr
-            · have c0 : cell 163 t i j = false := cf ih (by unfold G; omega)
-              have c1 : cell 163 t (i + 1) j = true := ct ih (by unfold G; omega)
-              have c2 : cell 163 t (i - 1) j = true := ct ih (by unfold G; omega)
-              have c3 : cell 163 t i (j + 1) = true := ct ih (by unfold G; omega)
-              have c4 : cell 163 t i (j - 1) = true := ct ih (by unfold G; omega)
-              rw [cell_succ', c0, c1, c2, c3, c4]
+            · rw [f2 (t := t) (i := i) (j := j) ih (by unfold G; omega) (by unfold G; omega) (by unfold G; omega) (by unfold G; omega) (by unfold G; omega)]
               exact ⟨fun h => absurd h (by decide), fun h => by
-                unfold G at h
-                omega⟩
-            · have c0 : cell 163 t i j = true := ct ih (by unfold G; omega)
-              have c1 : cell 163 t (i + 1) j = true := ct ih (by unfold G; omega)
-              have c2 : cell 163 t (i - 1) j = true := ct ih (by unfold G; omega)
-              have c3 : cell 163 t i (j + 1) = true := ct ih (by unfold G; omega)
-              have c4 : cell 163 t i (j - 1) = true := ct ih (by unfold G; omega)
-              rw [cell_succ', c0, c1, c2, c3, c4]
+              unfold G at h
+              omega⟩
+            · rw [f11 (t := t) (i := i) (j := j) ih (by unfold G; omega) (by unfold G; omega) (by unfold G; omega) (by unfold G; omega) (by unfold G; omega)]
               exact ⟨fun h => absurd h (by decide), fun h => by
-                unfold G at h
-                omega⟩
+              unfold G at h
+              omega⟩
         · rcases (by omega : 0 < j ∨ j = 0 ∨ j < 0) with hj | hj | hj
           · rcases (by omega : -i + j ≤ (t : ℤ) ∨ -i + j ≥ (t : ℤ) + 2) with hr | hr
-            · have c0 : cell 163 t i j = false := cf ih (by unfold G; omega)
-              have c1 : cell 163 t (i + 1) j = true := ct ih (by unfold G; omega)
-              have c2 : cell 163 t (i - 1) j = true := ct ih (by unfold G; omega)
-              have c3 : cell 163 t i (j + 1) = true := ct ih (by unfold G; omega)
-              have c4 : cell 163 t i (j - 1) = true := ct ih (by unfold G; omega)
-              rw [cell_succ', c0, c1, c2, c3, c4]
+            · rw [f2 (t := t) (i := i) (j := j) ih (by unfold G; omega) (by unfold G; omega) (by unfold G; omega) (by unfold G; omega) (by unfold G; omega)]
               exact ⟨fun h => absurd h (by decide), fun h => by
-                unfold G at h
-                omega⟩
-            · have c0 : cell 163 t i j = true := ct ih (by unfold G; omega)
-              have c1 : cell 163 t (i + 1) j = true := ct ih (by unfold G; omega)
-              have c2 : cell 163 t (i - 1) j = true := ct ih (by unfold G; omega)
-              have c3 : cell 163 t i (j + 1) = true := ct ih (by unfold G; omega)
-              have c4 : cell 163 t i (j - 1) = true := ct ih (by unfold G; omega)
-              rw [cell_succ', c0, c1, c2, c3, c4]
+              unfold G at h
+              omega⟩
+            · rw [f11 (t := t) (i := i) (j := j) ih (by unfold G; omega) (by unfold G; omega) (by unfold G; omega) (by unfold G; omega) (by unfold G; omega)]
               exact ⟨fun h => absurd h (by decide), fun h => by
-                unfold G at h
-                omega⟩
+              unfold G at h
+              omega⟩
           · rcases (by omega : -i + j ≤ (t : ℤ) ∨ -i + j ≥ (t : ℤ) + 2) with hr | hr
-            · have c0 : cell 163 t i j = false := cf ih (by unfold G; omega)
-              have c1 : cell 163 t (i + 1) j = true := ct ih (by unfold G; omega)
-              have c2 : cell 163 t (i - 1) j = true := ct ih (by unfold G; omega)
-              have c3 : cell 163 t i (j + 1) = true := ct ih (by unfold G; omega)
-              have c4 : cell 163 t i (j - 1) = true := ct ih (by unfold G; omega)
-              rw [cell_succ', c0, c1, c2, c3, c4]
+            · rw [f2 (t := t) (i := i) (j := j) ih (by unfold G; omega) (by unfold G; omega) (by unfold G; omega) (by unfold G; omega) (by unfold G; omega)]
               exact ⟨fun h => absurd h (by decide), fun h => by
-                unfold G at h
-                omega⟩
-            · have c0 : cell 163 t i j = true := ct ih (by unfold G; omega)
-              have c1 : cell 163 t (i + 1) j = true := ct ih (by unfold G; omega)
-              have c2 : cell 163 t (i - 1) j = true := ct ih (by unfold G; omega)
-              have c3 : cell 163 t i (j + 1) = true := ct ih (by unfold G; omega)
-              have c4 : cell 163 t i (j - 1) = true := ct ih (by unfold G; omega)
-              rw [cell_succ', c0, c1, c2, c3, c4]
+              unfold G at h
+              omega⟩
+            · rw [f11 (t := t) (i := i) (j := j) ih (by unfold G; omega) (by unfold G; omega) (by unfold G; omega) (by unfold G; omega) (by unfold G; omega)]
               exact ⟨fun h => absurd h (by decide), fun h => by
-                unfold G at h
-                omega⟩
+              unfold G at h
+              omega⟩
           · rcases (by omega : -i - j ≤ (t : ℤ) ∨ -i - j ≥ (t : ℤ) + 2) with hr | hr
-            · have c0 : cell 163 t i j = false := cf ih (by unfold G; omega)
-              have c1 : cell 163 t (i + 1) j = true := ct ih (by unfold G; omega)
-              have c2 : cell 163 t (i - 1) j = true := ct ih (by unfold G; omega)
-              have c3 : cell 163 t i (j + 1) = true := ct ih (by unfold G; omega)
-              have c4 : cell 163 t i (j - 1) = true := ct ih (by unfold G; omega)
-              rw [cell_succ', c0, c1, c2, c3, c4]
+            · rw [f2 (t := t) (i := i) (j := j) ih (by unfold G; omega) (by unfold G; omega) (by unfold G; omega) (by unfold G; omega) (by unfold G; omega)]
               exact ⟨fun h => absurd h (by decide), fun h => by
-                unfold G at h
-                omega⟩
-            · have c0 : cell 163 t i j = true := ct ih (by unfold G; omega)
-              have c1 : cell 163 t (i + 1) j = true := ct ih (by unfold G; omega)
-              have c2 : cell 163 t (i - 1) j = true := ct ih (by unfold G; omega)
-              have c3 : cell 163 t i (j + 1) = true := ct ih (by unfold G; omega)
-              have c4 : cell 163 t i (j - 1) = true := ct ih (by unfold G; omega)
-              rw [cell_succ', c0, c1, c2, c3, c4]
+              unfold G at h
+              omega⟩
+            · rw [f11 (t := t) (i := i) (j := j) ih (by unfold G; omega) (by unfold G; omega) (by unfold G; omega) (by unfold G; omega) (by unfold G; omega)]
               exact ⟨fun h => absurd h (by decide), fun h => by
-                unfold G at h
-                omega⟩
+              unfold G at h
+              omega⟩
       · rcases (by omega : 0 < i ∨ i = 0 ∨ i < 0) with hi | hi | hi
         · rcases (by omega : 0 < j ∨ j = 0 ∨ j < 0) with hj | hj | hj
           · rcases (by omega : i + j ≤ (t : ℤ) - 1 ∨ i + j = (t : ℤ) + 1 ∨ i + j ≥ (t : ℤ) + 3) with hr | hr | hr
-            · have c0 : cell 163 t i j = true := ct ih (by unfold G; omega)
-              have c1 : cell 163 t (i + 1) j = false := cf ih (by unfold G; omega)
-              have c2 : cell 163 t (i - 1) j = false := cf ih (by unfold G; omega)
-              have c3 : cell 163 t i (j + 1) = false := cf ih (by unfold G; omega)
-              have c4 : cell 163 t i (j - 1) = false := cf ih (by unfold G; omega)
-              rw [cell_succ', c0, c1, c2, c3, c4]
+            · rw [f0 (t := t) (i := i) (j := j) ih (by unfold G; omega) (by unfold G; omega) (by unfold G; omega) (by unfold G; omega) (by unfold G; omega)]
               exact ⟨fun _ => by unfold G; omega, fun _ => by decide⟩
-            · have c0 : cell 163 t i j = true := ct ih (by unfold G; omega)
-              have c1 : cell 163 t (i + 1) j = true := ct ih (by unfold G; omega)
-              have c2 : cell 163 t (i - 1) j = false := cf ih (by unfold G; omega)
-              have c3 : cell 163 t i (j + 1) = true := ct ih (by unfold G; omega)
-              have c4 : cell 163 t i (j - 1) = false := cf ih (by unfold G; omega)
-              rw [cell_succ', c0, c1, c2, c3, c4]
+            · rw [f12 (t := t) (i := i) (j := j) ih (by unfold G; omega) (by unfold G; omega) (by unfold G; omega) (by unfold G; omega) (by unfold G; omega)]
               exact ⟨fun _ => by unfold G; omega, fun _ => by decide⟩
-            · have c0 : cell 163 t i j = true := ct ih (by unfold G; omega)
-              have c1 : cell 163 t (i + 1) j = true := ct ih (by unfold G; omega)
-              have c2 : cell 163 t (i - 1) j = true := ct ih (by unfold G; omega)
-              have c3 : cell 163 t i (j + 1) = true := ct ih (by unfold G; omega)
-              have c4 : cell 163 t i (j - 1) = true := ct ih (by unfold G; omega)
-              rw [cell_succ', c0, c1, c2, c3, c4]
+            · rw [f11 (t := t) (i := i) (j := j) ih (by unfold G; omega) (by unfold G; omega) (by unfold G; omega) (by unfold G; omega) (by unfold G; omega)]
               exact ⟨fun h => absurd h (by decide), fun h => by
-                unfold G at h
-                omega⟩
+              unfold G at h
+              omega⟩
           · rcases (by omega : i + j ≤ (t : ℤ) - 1 ∨ i + j = (t : ℤ) + 1 ∨ i + j ≥ (t : ℤ) + 3) with hr | hr | hr
-            · have c0 : cell 163 t i j = true := ct ih (by unfold G; omega)
-              have c1 : cell 163 t (i + 1) j = false := cf ih (by unfold G; omega)
-              have c2 : cell 163 t (i - 1) j = false := cf ih (by unfold G; omega)
-              have c3 : cell 163 t i (j + 1) = false := cf ih (by unfold G; omega)
-              have c4 : cell 163 t i (j - 1) = false := cf ih (by unfold G; omega)
-              rw [cell_succ', c0, c1, c2, c3, c4]
+            · rw [f0 (t := t) (i := i) (j := j) ih (by unfold G; omega) (by unfold G; omega) (by unfold G; omega) (by unfold G; omega) (by unfold G; omega)]
               exact ⟨fun _ => by unfold G; omega, fun _ => by decide⟩
-            · have c0 : cell 163 t i j = true := ct ih (by unfold G; omega)
-              have c1 : cell 163 t (i + 1) j = true := ct ih (by unfold G; omega)
-              have c2 : cell 163 t (i - 1) j = false := cf ih (by unfold G; omega)
-              have c3 : cell 163 t i (j + 1) = true := ct ih (by unfold G; omega)
-              have c4 : cell 163 t i (j - 1) = true := ct ih (by unfold G; omega)
-              rw [cell_succ', c0, c1, c2, c3, c4]
+            · rw [f13 (t := t) (i := i) (j := j) ih (by unfold G; omega) (by unfold G; omega) (by unfold G; omega) (by unfold G; omega) (by unfold G; omega)]
               exact ⟨fun _ => by unfold G; omega, fun _ => by decide⟩
-            · have c0 : cell 163 t i j = true := ct ih (by unfold G; omega)
-              have c1 : cell 163 t (i + 1) j = true := ct ih (by unfold G; omega)
-              have c2 : cell 163 t (i - 1) j = true := ct ih (by unfold G; omega)
-              have c3 : cell 163 t i (j + 1) = true := ct ih (by unfold G; omega)
-              have c4 : cell 163 t i (j - 1) = true := ct ih (by unfold G; omega)
-              rw [cell_succ', c0, c1, c2, c3, c4]
+            · rw [f11 (t := t) (i := i) (j := j) ih (by unfold G; omega) (by unfold G; omega) (by unfold G; omega) (by unfold G; omega) (by unfold G; omega)]
               exact ⟨fun h => absurd h (by decide), fun h => by
-                unfold G at h
-                omega⟩
+              unfold G at h
+              omega⟩
           · rcases (by omega : i - j ≤ (t : ℤ) - 1 ∨ i - j = (t : ℤ) + 1 ∨ i - j ≥ (t : ℤ) + 3) with hr | hr | hr
-            · have c0 : cell 163 t i j = true := ct ih (by unfold G; omega)
-              have c1 : cell 163 t (i + 1) j = false := cf ih (by unfold G; omega)
-              have c2 : cell 163 t (i - 1) j = false := cf ih (by unfold G; omega)
-              have c3 : cell 163 t i (j + 1) = false := cf ih (by unfold G; omega)
-              have c4 : cell 163 t i (j - 1) = false := cf ih (by unfold G; omega)
-              rw [cell_succ', c0, c1, c2, c3, c4]
+            · rw [f0 (t := t) (i := i) (j := j) ih (by unfold G; omega) (by unfold G; omega) (by unfold G; omega) (by unfold G; omega) (by unfold G; omega)]
               exact ⟨fun _ => by unfold G; omega, fun _ => by decide⟩
-            · have c0 : cell 163 t i j = true := ct ih (by unfold G; omega)
-              have c1 : cell 163 t (i + 1) j = true := ct ih (by unfold G; omega)
-              have c2 : cell 163 t (i - 1) j = false := cf ih (by unfold G; omega)
-              have c3 : cell 163 t i (j + 1) = false := cf ih (by unfold G; omega)
-              have c4 : cell 163 t i (j - 1) = true := ct ih (by unfold G; omega)
-              rw [cell_succ', c0, c1, c2, c3, c4]
+            · rw [f14 (t := t) (i := i) (j := j) ih (by unfold G; omega) (by unfold G; omega) (by unfold G; omega) (by unfold G; omega) (by unfold G; omega)]
               exact ⟨fun _ => by unfold G; omega, fun _ => by decide⟩
-            · have c0 : cell 163 t i j = true := ct ih (by unfold G; omega)
-              have c1 : cell 163 t (i + 1) j = true := ct ih (by unfold G; omega)
-              have c2 : cell 163 t (i - 1) j = true := ct ih (by unfold G; omega)
-              have c3 : cell 163 t i (j + 1) = true := ct ih (by unfold G; omega)
-              have c4 : cell 163 t i (j - 1) = true := ct ih (by unfold G; omega)
-              rw [cell_succ', c0, c1, c2, c3, c4]
+            · rw [f11 (t := t) (i := i) (j := j) ih (by unfold G; omega) (by unfold G; omega) (by unfold G; omega) (by unfold G; omega) (by unfold G; omega)]
               exact ⟨fun h => absurd h (by decide), fun h => by
-                unfold G at h
-                omega⟩
+              unfold G at h
+              omega⟩
         · rcases (by omega : 0 < j ∨ j = 0 ∨ j < 0) with hj | hj | hj
           · rcases (by omega : i + j ≤ (t : ℤ) - 1 ∨ i + j = (t : ℤ) + 1 ∨ i + j ≥ (t : ℤ) + 3) with hr | hr | hr
-            · have c0 : cell 163 t i j = true := ct ih (by unfold G; omega)
-              have c1 : cell 163 t (i + 1) j = false := cf ih (by unfold G; omega)
-              have c2 : cell 163 t (i - 1) j = false := cf ih (by unfold G; omega)
-              have c3 : cell 163 t i (j + 1) = false := cf ih (by unfold G; omega)
-              have c4 : cell 163 t i (j - 1) = false := cf ih (by unfold G; omega)
-              rw [cell_succ', c0, c1, c2, c3, c4]
+            · rw [f0 (t := t) (i := i) (j := j) ih (by unfold G; omega) (by unfold G; omega) (by unfold G; omega) (by unfold G; omega) (by unfold G; omega)]
               exact ⟨fun _ => by unfold G; omega, fun _ => by decide⟩
-            · have c0 : cell 163 t i j = true := ct ih (by unfold G; omega)
-              have c1 : cell 163 t (i + 1) j = true := ct ih (by unfold G; omega)
-              have c2 : cell 163 t (i - 1) j = true := ct ih (by unfold G; omega)
-              have c3 : cell 163 t i (j + 1) = true := ct ih (by unfold G; omega)
-              have c4 : cell 163 t i (j - 1) = false := cf ih (by unfold G; omega)
-              rw [cell_succ', c0, c1, c2, c3, c4]
+            · rw [f15 (t := t) (i := i) (j := j) ih (by unfold G; omega) (by unfold G; omega) (by unfold G; omega) (by unfold G; omega) (by unfold G; omega)]
               exact ⟨fun _ => by unfold G; omega, fun _ => by decide⟩
-            · have c0 : cell 163 t i j = true := ct ih (by unfold G; omega)
-              have c1 : cell 163 t (i + 1) j = true := ct ih (by unfold G; omega)
-              have c2 : cell 163 t (i - 1) j = true := ct ih (by unfold G; omega)
-              have c3 : cell 163 t i (j + 1) = true := ct ih (by unfold G; omega)
-              have c4 : cell 163 t i (j - 1) = true := ct ih (by unfold G; omega)
-              rw [cell_succ', c0, c1, c2, c3, c4]
+            · rw [f11 (t := t) (i := i) (j := j) ih (by unfold G; omega) (by unfold G; omega) (by unfold G; omega) (by unfold G; omega) (by unfold G; omega)]
               exact ⟨fun h => absurd h (by decide), fun h => by
-                unfold G at h
-                omega⟩
+              unfold G at h
+              omega⟩
           · rcases (by omega : i + j ≤ (t : ℤ) - 1 ∨ i + j = (t : ℤ) + 1 ∨ i + j ≥ (t : ℤ) + 3) with hr | hr | hr
-            · have c0 : cell 163 t i j = true := ct ih (by unfold G; omega)
-              have c1 : cell 163 t (i + 1) j = false := cf ih (by unfold G; omega)
-              have c2 : cell 163 t (i - 1) j = false := cf ih (by unfold G; omega)
-              have c3 : cell 163 t i (j + 1) = false := cf ih (by unfold G; omega)
-              have c4 : cell 163 t i (j - 1) = false := cf ih (by unfold G; omega)
-              rw [cell_succ', c0, c1, c2, c3, c4]
+            · rw [f0 (t := t) (i := i) (j := j) ih (by unfold G; omega) (by unfold G; omega) (by unfold G; omega) (by unfold G; omega) (by unfold G; omega)]
               exact ⟨fun _ => by unfold G; omega, fun _ => by decide⟩
             · omega
             · omega
           · rcases (by omega : i - j ≤ (t : ℤ) - 1 ∨ i - j = (t : ℤ) + 1 ∨ i - j ≥ (t : ℤ) + 3) with hr | hr | hr
-            · have c0 : cell 163 t i j = true := ct ih (by unfold G; omega)
-              have c1 : cell 163 t (i + 1) j = false := cf ih (by unfold G; omega)
-              have c2 : cell 163 t (i - 1) j = false := cf ih (by unfold G; omega)
-              have c3 : cell 163 t i (j + 1) = false := cf ih (by unfold G; omega)
-              have c4 : cell 163 t i (j - 1) = false := cf ih (by unfold G; omega)
-              rw [cell_succ', c0, c1, c2, c3, c4]
+            · rw [f0 (t := t) (i := i) (j := j) ih (by unfold G; omega) (by unfold G; omega) (by unfold G; omega) (by unfold G; omega) (by unfold G; omega)]
               exact ⟨fun _ => by unfold G; omega, fun _ => by decide⟩
-            · have c0 : cell 163 t i j = true := ct ih (by unfold G; omega)
-              have c1 : cell 163 t (i + 1) j = true := ct ih (by unfold G; omega)
-              have c2 : cell 163 t (i - 1) j = true := ct ih (by unfold G; omega)
-              have c3 : cell 163 t i (j + 1) = false := cf ih (by unfold G; omega)
-              have c4 : cell 163 t i (j - 1) = true := ct ih (by unfold G; omega)
-              rw [cell_succ', c0, c1, c2, c3, c4]
+            · rw [f16 (t := t) (i := i) (j := j) ih (by unfold G; omega) (by unfold G; omega) (by unfold G; omega) (by unfold G; omega) (by unfold G; omega)]
               exact ⟨fun _ => by unfold G; omega, fun _ => by decide⟩
-            · have c0 : cell 163 t i j = true := ct ih (by unfold G; omega)
-              have c1 : cell 163 t (i + 1) j = true := ct ih (by unfold G; omega)
-              have c2 : cell 163 t (i - 1) j = true := ct ih (by unfold G; omega)
-              have c3 : cell 163 t i (j + 1) = true := ct ih (by unfold G; omega)
-              have c4 : cell 163 t i (j - 1) = true := ct ih (by unfold G; omega)
-              rw [cell_succ', c0, c1, c2, c3, c4]
+            · rw [f11 (t := t) (i := i) (j := j) ih (by unfold G; omega) (by unfold G; omega) (by unfold G; omega) (by unfold G; omega) (by unfold G; omega)]
               exact ⟨fun h => absurd h (by decide), fun h => by
-                unfold G at h
-                omega⟩
+              unfold G at h
+              omega⟩
         · rcases (by omega : 0 < j ∨ j = 0 ∨ j < 0) with hj | hj | hj
           · rcases (by omega : -i + j ≤ (t : ℤ) - 1 ∨ -i + j = (t : ℤ) + 1 ∨ -i + j ≥ (t : ℤ) + 3) with hr | hr | hr
-            · have c0 : cell 163 t i j = true := ct ih (by unfold G; omega)
-              have c1 : cell 163 t (i + 1) j = false := cf ih (by unfold G; omega)
-              have c2 : cell 163 t (i - 1) j = false := cf ih (by unfold G; omega)
-              have c3 : cell 163 t i (j + 1) = false := cf ih (by unfold G; omega)
-              have c4 : cell 163 t i (j - 1) = false := cf ih (by unfold G; omega)
-              rw [cell_succ', c0, c1, c2, c3, c4]
+            · rw [f0 (t := t) (i := i) (j := j) ih (by unfold G; omega) (by unfold G; omega) (by unfold G; omega) (by unfold G; omega) (by unfold G; omega)]
               exact ⟨fun _ => by unfold G; omega, fun _ => by decide⟩
-            · have c0 : cell 163 t i j = true := ct ih (by unfold G; omega)
-              have c1 : cell 163 t (i + 1) j = false := cf ih (by unfold G; omega)
-              have c2 : cell 163 t (i - 1) j = true := ct ih (by unfold G; omega)
-              have c3 : cell 163 t i (j + 1) = true := ct ih (by unfold G; omega)
-              have c4 : cell 163 t i (j - 1) = false := cf ih (by unfold G; omega)
-              rw [cell_succ', c0, c1, c2, c3, c4]
+            · rw [f17 (t := t) (i := i) (j := j) ih (by unfold G; omega) (by unfold G; omega) (by unfold G; omega) (by unfold G; omega) (by unfold G; omega)]
               exact ⟨fun _ => by unfold G; omega, fun _ => by decide⟩
-            · have c0 : cell 163 t i j = true := ct ih (by unfold G; omega)
-              have c1 : cell 163 t (i + 1) j = true := ct ih (by unfold G; omega)
-              have c2 : cell 163 t (i - 1) j = true := ct ih (by unfold G; omega)
-              have c3 : cell 163 t i (j + 1) = true := ct ih (by unfold G; omega)
-              have c4 : cell 163 t i (j - 1) = true := ct ih (by unfold G; omega)
-              rw [cell_succ', c0, c1, c2, c3, c4]
+            · rw [f11 (t := t) (i := i) (j := j) ih (by unfold G; omega) (by unfold G; omega) (by unfold G; omega) (by unfold G; omega) (by unfold G; omega)]
               exact ⟨fun h => absurd h (by decide), fun h => by
-                unfold G at h
-                omega⟩
+              unfold G at h
+              omega⟩
           · rcases (by omega : -i + j ≤ (t : ℤ) - 1 ∨ -i + j = (t : ℤ) + 1 ∨ -i + j ≥ (t : ℤ) + 3) with hr | hr | hr
-            · have c0 : cell 163 t i j = true := ct ih (by unfold G; omega)
-              have c1 : cell 163 t (i + 1) j = false := cf ih (by unfold G; omega)
-              have c2 : cell 163 t (i - 1) j = false := cf ih (by unfold G; omega)
-              have c3 : cell 163 t i (j + 1) = false := cf ih (by unfold G; omega)
-              have c4 : cell 163 t i (j - 1) = false := cf ih (by unfold G; omega)
-              rw [cell_succ', c0, c1, c2, c3, c4]
+            · rw [f0 (t := t) (i := i) (j := j) ih (by unfold G; omega) (by unfold G; omega) (by unfold G; omega) (by unfold G; omega) (by unfold G; omega)]
               exact ⟨fun _ => by unfold G; omega, fun _ => by decide⟩
-            · have c0 : cell 163 t i j = true := ct ih (by unfold G; omega)
-              have c1 : cell 163 t (i + 1) j = false := cf ih (by unfold G; omega)
-              have c2 : cell 163 t (i - 1) j = true := ct ih (by unfold G; omega)
-              have c3 : cell 163 t i (j + 1) = true := ct ih (by unfold G; omega)
-              have c4 : cell 163 t i (j - 1) = true := ct ih (by unfold G; omega)
-              rw [cell_succ', c0, c1, c2, c3, c4]
+            · rw [f18 (t := t) (i := i) (j := j) ih (by unfold G; omega) (by unfold G; omega) (by unfold G; omega) (by unfold G; omega) (by unfold G; omega)]
               exact ⟨fun _ => by unfold G; omega, fun _ => by decide⟩
-            · have c0 : cell 163 t i j = true := ct ih (by unfold G; omega)
-              have c1 : cell 163 t (i + 1) j = true := ct ih (by unfold G; omega)
-              have c2 : cell 163 t (i - 1) j = true := ct ih (by unfold G; omega)
-              have c3 : cell 163 t i (j + 1) = true := ct ih (by unfold G; omega)
-              have c4 : cell 163 t i (j - 1) = true := ct ih (by unfold G; omega)
-              rw [cell_succ', c0, c1, c2, c3, c4]
+            · rw [f11 (t := t) (i := i) (j := j) ih (by unfold G; omega) (by unfold G; omega) (by unfold G; omega) (by unfold G; omega) (by unfold G; omega)]
               exact ⟨fun h => absurd h (by decide), fun h => by
-                unfold G at h
-                omega⟩
+              unfold G at h
+              omega⟩
           · rcases (by omega : -i - j ≤ (t : ℤ) - 1 ∨ -i - j = (t : ℤ) + 1 ∨ -i - j ≥ (t : ℤ) + 3) with hr | hr | hr
-            · have c0 : cell 163 t i j = true := ct ih (by unfold G; omega)
-              have c1 : cell 163 t (i + 1) j = false := cf ih (by unfold G; omega)
-              have c2 : cell 163 t (i - 1) j = false := cf ih (by unfold G; omega)
-              have c3 : cell 163 t i (j + 1) = false := cf ih (by unfold G; omega)
-              have c4 : cell 163 t i (j - 1) = false := cf ih (by unfold G; omega)
-              rw [cell_succ', c0, c1, c2, c3, c4]
+            · rw [f0 (t := t) (i := i) (j := j) ih (by unfold G; omega) (by unfold G; omega) (by unfold G; omega) (by unfold G; omega) (by unfold G; omega)]
               exact ⟨fun _ => by unfold G; omega, fun _ => by decide⟩
-            · have c0 : cell 163 t i j = true := ct ih (by unfold G; omega)
-              have c1 : cell 163 t (i + 1) j = false := cf ih (by unfold G; omega)
-              have c2 : cell 163 t (i - 1) j = true := ct ih (by unfold G; omega)
-              have c3 : cell 163 t i (j + 1) = false := cf ih (by unfold G; omega)
-              have c4 : cell 163 t i (j - 1) = true := ct ih (by unfold G; omega)
-              rw [cell_succ', c0, c1, c2, c3, c4]
+            · rw [f19 (t := t) (i := i) (j := j) ih (by unfold G; omega) (by unfold G; omega) (by unfold G; omega) (by unfold G; omega) (by unfold G; omega)]
               exact ⟨fun _ => by unfold G; omega, fun _ => by decide⟩
-            · have c0 : cell 163 t i j = true := ct ih (by unfold G; omega)
-              have c1 : cell 163 t (i + 1) j = true := ct ih (by unfold G; omega)
-              have c2 : cell 163 t (i - 1) j = true := ct ih (by unfold G; omega)
-              have c3 : cell 163 t i (j + 1) = true := ct ih (by unfold G; omega)
-              have c4 : cell 163 t i (j - 1) = true := ct ih (by unfold G; omega)
-              rw [cell_succ', c0, c1, c2, c3, c4]
+            · rw [f11 (t := t) (i := i) (j := j) ih (by unfold G; omega) (by unfold G; omega) (by unfold G; omega) (by unfold G; omega) (by unfold G; omega)]
               exact ⟨fun h => absurd h (by decide), fun h => by
-                unfold G at h
-                omega⟩
+              unfold G at h
+              omega⟩
 
 lemma diamond_card (t : ℕ) (S : Finset (ℕ × ℕ))
     (hS : ∀ p : ℕ × ℕ, p ∈ S ↔ (p.1 < 2 * t + 1 ∧ p.2 < 2 * t + 1 ∧

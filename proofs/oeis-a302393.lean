@@ -1,6 +1,8 @@
 import OMAStatements.S_oeis_a302393
 import Mathlib
 
+open Finset
+
 /-!
 # A302393: Barker's recurrence
 
@@ -18,14 +20,14 @@ annihilate it.
 namespace PA302393
 
 theorem icc_range (m : ℕ) (f : ℕ → ℕ) :
-    ∑ k ∈ Finset.Icc 1 m, f k = ∑ t ∈ Finset.range m, f (t + 1) := by
+    ∑ k ∈ Icc 1 m, f k = ∑ t ∈ range m, f (t + 1) := by
   induction m with
   | zero => simp
-  | succ m ih => rw [Finset.sum_Icc_succ_top (by omega), ih, Finset.sum_range_succ]
+  | succ m ih => rw [sum_Icc_succ_top (by omega), ih, sum_range_succ]
 
 theorem icc_range' (k X : ℕ) (f : ℕ → ℕ) :
-    ∑ i ∈ Finset.Icc k X, f i = ∑ j ∈ Finset.range (X + 1 - k), f (k + j) := by
-  rw [← Finset.Ico_add_one_right_eq_Icc, Finset.sum_Ico_eq_sum_range]
+    ∑ i ∈ Icc k X, f i = ∑ j ∈ range (X + 1 - k), f (k + j) := by
+  rw [← Ico_add_one_right_eq_Icc, sum_Ico_eq_sum_range]
 
 /-- Number of odd parts among `x, y, z`. -/
 def wo (x y z : ℕ) : ℕ := x % 2 + y % 2 + z % 2
@@ -34,51 +36,51 @@ def wo (x y z : ℕ) : ℕ := x % 2 + y % 2 + z % 2
 def we (x y z : ℕ) : ℕ := (x + 1) % 2 + (y + 1) % 2 + (z + 1) % 2
 
 def GO (m k : ℕ) : ℕ :=
-  ∑ j ∈ Finset.range ((m - k) / 2 + 1 - k), wo k (k + j) (m - (k + j) - k)
+  ∑ j ∈ range ((m - k) / 2 + 1 - k), wo k (k + j) (m - (k + j) - k)
 
 def GE (m k : ℕ) : ℕ :=
-  ∑ j ∈ Finset.range ((m - k) / 2 + 1 - k), we k (k + j) (m - (k + j) - k)
+  ∑ j ∈ range ((m - k) / 2 + 1 - k), we k (k + j) (m - (k + j) - k)
 
-def FO (m : ℕ) : ℕ := ∑ t ∈ Finset.range (m / 3), GO m (t + 1)
+def FO (m : ℕ) : ℕ := ∑ t ∈ range (m / 3), GO m (t + 1)
 
-def FE (m : ℕ) : ℕ := ∑ t ∈ Finset.range (m / 3), GE m (t + 1)
+def FE (m : ℕ) : ℕ := ∑ t ∈ range (m / 3), GE m (t + 1)
 
 def u (n : ℕ) : ℕ := GE (3 * n + 6) 1 + GO (3 * n + 3) 1
 
 theorem a_eq (n : ℕ) : OMA.S_oeis_a302393.a n = FE (3 * n) := by
   unfold OMA.S_oeis_a302393.a FE
   rw [show 3 * n / 3 = n by omega, icc_range]
-  refine Finset.sum_congr rfl fun t _ => ?_
+  refine sum_congr rfl fun t _ => ?_
   rw [icc_range']
   rfl
 
 theorem GO_shift (m t : ℕ) : GO (m + 3) (t + 2) = GE m (t + 1) := by
   unfold GO GE
   rw [show (m + 3 - (t + 2)) / 2 + 1 - (t + 2) = (m - (t + 1)) / 2 + 1 - (t + 1) by omega]
-  refine Finset.sum_congr rfl fun j hj => ?_
-  rw [Finset.mem_range] at hj
+  refine sum_congr rfl fun j hj => ?_
+  rw [mem_range] at hj
   unfold wo we
   omega
 
 theorem GE_shift (m t : ℕ) : GE (m + 3) (t + 2) = GO m (t + 1) := by
   unfold GO GE
   rw [show (m + 3 - (t + 2)) / 2 + 1 - (t + 2) = (m - (t + 1)) / 2 + 1 - (t + 1) by omega]
-  refine Finset.sum_congr rfl fun j hj => ?_
-  rw [Finset.mem_range] at hj
+  refine sum_congr rfl fun j hj => ?_
+  rw [mem_range] at hj
   unfold wo we
   omega
 
 theorem FO_succ (m : ℕ) : FO (m + 3) = GO (m + 3) 1 + FE m := by
   unfold FO FE
-  rw [show (m + 3) / 3 = m / 3 + 1 by omega, Finset.sum_range_succ', add_comm]
+  rw [show (m + 3) / 3 = m / 3 + 1 by omega, sum_range_succ', add_comm]
   congr 1
-  exact Finset.sum_congr rfl fun t _ => GO_shift m t
+  exact sum_congr rfl fun t _ => GO_shift m t
 
 theorem FE_succ (m : ℕ) : FE (m + 3) = GE (m + 3) 1 + FO m := by
   unfold FO FE
-  rw [show (m + 3) / 3 = m / 3 + 1 by omega, Finset.sum_range_succ', add_comm]
+  rw [show (m + 3) / 3 = m / 3 + 1 by omega, sum_range_succ', add_comm]
   congr 1
-  exact Finset.sum_congr rfl fun t _ => GE_shift m t
+  exact sum_congr rfl fun t _ => GE_shift m t
 
 theorem step (n : ℕ) : FE (3 * n + 6) = FE (3 * n) + u n := by
   rw [show 3 * n + 6 = 3 * n + 3 + 3 by omega, FE_succ, FO_succ]
@@ -89,12 +91,12 @@ theorem step (n : ℕ) : FE (3 * n + 6) = FE (3 * n) + u n := by
 theorem GO_twelve (m : ℕ) (hm : 1 ≤ m) : GO (m + 12) 1 = GO m 1 + 12 := by
   unfold GO
   rw [show (m + 12 - 1) / 2 + 1 - 1 = (m - 1) / 2 + 1 - 1 + 6 by omega]
-  rw [Finset.sum_range_succ, Finset.sum_range_succ, Finset.sum_range_succ, Finset.sum_range_succ,
-    Finset.sum_range_succ, Finset.sum_range_succ]
-  have hs : ∑ x ∈ Finset.range ((m - 1) / 2 + 1 - 1), wo 1 (1 + x) (m + 12 - (1 + x) - 1) =
-      ∑ x ∈ Finset.range ((m - 1) / 2 + 1 - 1), wo 1 (1 + x) (m - (1 + x) - 1) :=
-    Finset.sum_congr rfl fun x hx => by
-      rw [Finset.mem_range] at hx
+  rw [sum_range_succ, sum_range_succ, sum_range_succ, sum_range_succ,
+    sum_range_succ, sum_range_succ]
+  have hs : ∑ x ∈ range ((m - 1) / 2 + 1 - 1), wo 1 (1 + x) (m + 12 - (1 + x) - 1) =
+      ∑ x ∈ range ((m - 1) / 2 + 1 - 1), wo 1 (1 + x) (m - (1 + x) - 1) :=
+    sum_congr rfl fun x hx => by
+      rw [mem_range] at hx
       unfold wo
       omega
   rw [hs]
@@ -104,12 +106,12 @@ theorem GO_twelve (m : ℕ) (hm : 1 ≤ m) : GO (m + 12) 1 = GO m 1 + 12 := by
 theorem GE_twelve (m : ℕ) (hm : 1 ≤ m) : GE (m + 12) 1 = GE m 1 + 6 := by
   unfold GE
   rw [show (m + 12 - 1) / 2 + 1 - 1 = (m - 1) / 2 + 1 - 1 + 6 by omega]
-  rw [Finset.sum_range_succ, Finset.sum_range_succ, Finset.sum_range_succ, Finset.sum_range_succ,
-    Finset.sum_range_succ, Finset.sum_range_succ]
-  have hs : ∑ x ∈ Finset.range ((m - 1) / 2 + 1 - 1), we 1 (1 + x) (m + 12 - (1 + x) - 1) =
-      ∑ x ∈ Finset.range ((m - 1) / 2 + 1 - 1), we 1 (1 + x) (m - (1 + x) - 1) :=
-    Finset.sum_congr rfl fun x hx => by
-      rw [Finset.mem_range] at hx
+  rw [sum_range_succ, sum_range_succ, sum_range_succ, sum_range_succ,
+    sum_range_succ, sum_range_succ]
+  have hs : ∑ x ∈ range ((m - 1) / 2 + 1 - 1), we 1 (1 + x) (m + 12 - (1 + x) - 1) =
+      ∑ x ∈ range ((m - 1) / 2 + 1 - 1), we 1 (1 + x) (m - (1 + x) - 1) :=
+    sum_congr rfl fun x hx => by
+      rw [mem_range] at hx
       unfold we
       omega
   rw [hs]
@@ -132,7 +134,7 @@ end PA302393
 
 theorem OMA.solution : type_of% @OMA.S_oeis_a302393.main := by
   intro n hn
-  obtain ⟨m, rfl⟩ : ∃ m, n = m + 8 := ⟨n - 8, by omega⟩
+  obtain ⟨m, rfl⟩ := Nat.exists_eq_add_of_le' (by omega : 8 ≤ n)
   simp only [show m + 8 - 1 = m + 7 by omega, show m + 8 - 2 = m + 6 by omega,
     show m + 8 - 3 = m + 5 by omega, show m + 8 - 4 = m + 4 by omega,
     show m + 8 - 5 = m + 3 by omega, show m + 8 - 6 = m + 2 by omega,

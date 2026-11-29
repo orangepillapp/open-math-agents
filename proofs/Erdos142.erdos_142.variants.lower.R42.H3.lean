@@ -1,104 +1,47 @@
 import OMAReductions.R_Erdos142_erdos_142_variants_lower_R42
-import Mathlib
-
-namespace OMA.S18f
-open Erdos142
-
-theorem free_explicit {k : ℕ} (hk : 2 ≤ k) {S : Set ℕ} (hS : S.IsAPOfLengthFree k) :
-    ¬ ∃ a d : ℕ, 0 < d ∧ ∀ i < k, a + i * d ∈ S := by
-  rintro ⟨a, d, hd, h⟩
-  have hinj : Function.Injective (fun n : ℕ => a + n * d) := by
-    intro x y hxy
-    have : x * d = y * d := by simpa using hxy
-    exact Nat.eq_of_mul_eq_mul_right hd this
-  have hset : {x | ∃ (n : ℕ) (_ : (n : ℕ∞) < (k : ℕ∞)), a + n • d = x} =
-      ((Finset.range k).image (fun n : ℕ => a + n * d) : Set ℕ) := by
-    ext x
-    simp only [Set.mem_setOf_eq, Finset.coe_image, Finset.coe_range, Set.mem_image, Set.mem_Iio,
-      Nat.cast_lt, exists_prop, smul_eq_mul]
-  have h1 := hS {x | ∃ (n : ℕ) (_ : (n : ℕ∞) < (k : ℕ∞)), a + n • d = x} (by
-    rintro x ⟨n, hn, rfl⟩
-    exact h n (by exact_mod_cast hn)) ⟨a, d, by
-      show Set.encard _ = _
-      rw [hset, Set.encard_coe_eq_coe_finsetCard, Finset.card_image_of_injective _ hinj,
-        Finset.card_range], rfl⟩
-  have : k ≤ 1 := by exact_mod_cast h1
-  omega
-
-theorem explicit_free {k : ℕ} {S : Set ℕ}
-    (h : ¬ ∃ a d : ℕ, 0 < d ∧ ∀ i < k, a + i * d ∈ S) : S.IsAPOfLengthFree k := by
-  rintro t ht ⟨a, d, hcard, heq⟩
-  by_contra hk
-  have hk1 : (1 : ℕ∞) < (k : ℕ∞) := not_le.mp hk
-  have hk2 : 1 < k := by exact_mod_cast hk1
-  rcases Nat.eq_zero_or_pos d with rfl | hd
-  · have ht1 : t = {a} := by
-      rw [heq]
-      ext x
-      simp only [Set.mem_setOf_eq, smul_zero, add_zero, Set.mem_singleton_iff, exists_prop]
-      constructor
-      · rintro ⟨n, hn, rfl⟩; rfl
-      · rintro rfl; exact ⟨0, by exact_mod_cast (by omega : 0 < k), rfl⟩
-    have h1 : Set.encard t = 1 := by rw [ht1]; simp
-    have h2 : Set.encard t = (k : ℕ∞) := hcard
-    rw [h1] at h2
-    have : (1 : ℕ) = k := by exact_mod_cast h2
-    omega
-  · refine h ⟨a, d, hd, fun i hi => ht ?_⟩
-    rw [heq]
-    exact ⟨i, by exact_mod_cast hi, by simp⟩
-
-theorem bdd (k N : ℕ) : BddAbove {n | ∃ S : Finset ℕ, ∃ _ : S ⊆ Finset.Icc 1 N,
-    ∃ _ : (S : Set ℕ).IsAPOfLengthFree k, S.card = n} := by
-  refine ⟨N, ?_⟩
-  rintro n ⟨S, hS, -, rfl⟩
-  simpa using Finset.card_le_card hS
-
-theorem le_r {k N : ℕ} {S : Finset ℕ} (hS : S ⊆ Finset.Icc 1 N)
-    (hf : (S : Set ℕ).IsAPOfLengthFree k) : S.card ≤ r k N :=
-  le_csSup (bdd k N) ⟨S, hS, hf, rfl⟩
-
-end OMA.S18f
-
-
-open Erdos142 Filter Asymptotics Real in
-theorem OMA.solution : OMA.R_Erdos142_erdos_142_variants_lower_R42.H3 := by
-  have hr : ∀ N : ℕ, r 2 N ≤ 1 := by
-    intro N
-    have hne : {n | ∃ S : Finset ℕ, ∃ _ : S ⊆ Finset.Icc 1 N,
-        ∃ _ : (S : Set ℕ).IsAPOfLengthFree 2, S.card = n}.Nonempty := by
-      refine ⟨0, ∅, by simp, ?_, by simp⟩
-      refine OMA.S18f.explicit_free ?_
-      rintro ⟨a, d, -, h⟩
-      simpa using h 0 Nat.zero_lt_two
-    refine csSup_le hne ?_
-    rintro n ⟨S, hS, hf, rfl⟩
-    rw [Finset.card_le_one]
-    intro a ha b hb
-    by_contra hne'
-    have key : ∀ x y : ℕ, x ∈ S → y ∈ S → x < y → False := by
-      intro x y hx hy hxy
-      refine OMA.S18f.free_explicit le_rfl hf ⟨x, y - x, by omega, fun i hi => ?_⟩
-      have hi' : i = 0 ∨ i = 1 := by omega
-      rcases hi' with rfl | rfl
-      · simpa using hx
-      · have : x + 1 * (y - x) = y := by omega
-        rw [this]; exact Finset.mem_coe.mpr hy
-    rcases Nat.lt_or_gt_of_ne hne' with h | h
-    · exact key a b ha hb h
-    · exact key b a hb ha h
-  show (fun N : ℕ => (r 2 N : ℝ)) =o[atTop] (fun N : ℕ => (N : ℝ) / (N : ℝ).log)
+open Asymptotics Erdos142 Filter Real
+open scoped Topology
+private lemma card_two_le_one : ∀ N : ℕ, r 2 N ≤ 1 := by
+  intro N
+  apply csSup_le'
+  rintro _ ⟨S, _, hf, rfl⟩
+  apply Finset.card_le_one.mpr
+  intro a ha b hb
+  have no {x y : ℕ} (hx : x ∈ S) (hy : y ∈ S) (h : x < y) : False :=
+    (by decide : ¬(2 : ℕ∞) ≤ 1) (hf _ (Set.pair_subset hx hy) (Nat.isAPOfLength_pair h))
+  exact le_antisymm (le_of_not_gt (no hb ha)) (le_of_not_gt (no ha hb))
+private lemma one_isLittleO : (fun _ : ℕ => (1 : ℝ)) =o[atTop]
+    (fun N : ℕ => (N : ℝ) / Real.log (N : ℝ)) := by
+  have hlog : (fun n : ℕ => Real.log (n : ℝ)) =o[atTop] (fun n : ℕ => (n : ℝ)) :=
+    Real.isLittleO_log_id_atTop.comp_tendsto tendsto_natCast_atTop_atTop
+  have hquot : Tendsto (fun n : ℕ => Real.log (n : ℝ) / (n : ℝ)) atTop (𝓝 0) :=
+    hlog.tendsto_div_nhds_zero
   rw [isLittleO_iff]
   intro c hc
-  have h1 := (Real.isLittleO_log_id_atTop.comp_tendsto tendsto_natCast_atTop_atTop).bound hc
-  filter_upwards [h1, eventually_ge_atTop 3] with N hN hN3
-  simp only [Function.comp_apply, id_eq] at hN
-  have hN1 : (1 : ℝ) < N := by exact_mod_cast (by omega : 1 < N)
-  have hlog : 0 < log (N : ℝ) := Real.log_pos hN1
-  rw [Real.norm_of_nonneg hlog.le, Real.norm_of_nonneg (by positivity)] at hN
-  rw [Real.norm_of_nonneg (by positivity), Real.norm_of_nonneg (by positivity)]
-  have h2 : (r 2 N : ℝ) ≤ 1 := by exact_mod_cast hr N
-  have h3 : 1 ≤ c * ((N : ℝ) / log (N : ℝ)) := by
-    rw [← mul_div_assoc, le_div_iff₀ hlog]
+  filter_upwards [hquot.eventually (eventually_lt_nhds hc), eventually_ge_atTop 2]
+    with n hn hn2
+  have hnpos : (0 : ℝ) < (n : ℝ) := by
+    have : (0 : ℕ) < n := by omega
+    exact_mod_cast this
+  have hlogpos : 0 < Real.log (n : ℝ) := Real.log_pos (by exact_mod_cast hn2)
+  have hden : 0 < (n : ℝ) / Real.log (n : ℝ) := div_pos hnpos hlogpos
+  have hbound : Real.log (n : ℝ) < c * (n : ℝ) := by
+    have := (div_lt_iff₀ hnpos).mp hn
     linarith
-  linarith
+  have h1 : 1 < c * ‖(n : ℝ) / Real.log (n : ℝ)‖ := by
+    rw [Real.norm_eq_abs, abs_of_pos hden]
+    have h2 : (1 : ℝ) < c * (n : ℝ) / Real.log (n : ℝ) :=
+      (lt_div_iff₀ hlogpos).mpr (by simpa using hbound)
+    calc (1 : ℝ) < c * (n : ℝ) / Real.log (n : ℝ) := h2
+      _ = c * ((n : ℝ) / Real.log (n : ℝ)) := by ring
+  simpa using le_of_lt h1
+theorem OMA.solution : OMA.R_Erdos142_erdos_142_variants_lower_R42.H3 := by
+  have hBigO : (fun N : ℕ => (r 2 N : ℝ)) =O[atTop] (fun _ : ℕ => (1 : ℝ)) := by
+    apply IsBigO.of_bound 1
+    filter_upwards with N
+    have h := card_two_le_one N
+    rw [Real.norm_eq_abs, Real.norm_eq_abs, abs_one,
+      abs_of_nonneg (by positivity : (0 : ℝ) ≤ (r 2 N : ℝ))]
+    have : (r 2 N : ℝ) ≤ 1 := by exact_mod_cast h
+    simpa using this
+  exact hBigO.trans_isLittleO one_isLittleO

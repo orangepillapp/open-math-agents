@@ -1,19 +1,12 @@
 import OMAReductions.R_Erdos142_erdos_142_variants_lower_R31
-import Mathlib
 
-
-theorem OMA.maxCard_mono (k : ℕ) {M N : ℕ} (hMN : M ≤ N) :
-    Set.IsAPOfLengthFree.maxCard k M ≤ Set.IsAPOfLengthFree.maxCard k N := by
-  unfold Set.IsAPOfLengthFree.maxCard
-  apply csSup_le'
-  rintro _ ⟨S, hS, hfree, rfl⟩
-  apply le_csSup
-  · refine ⟨N, ?_⟩
-    rintro _ ⟨U, hU, _, rfl⟩
-    exact (Finset.card_mono hU).trans_eq (Nat.card_Icc 1 N)
-  · exact ⟨S, hS.trans (Finset.Icc_subset_Icc_right hMN), hfree, rfl⟩
-
+-- Step Erdos142.erdos_142.variants.lower.R31.H3: hypothesis H3 of reduction Erdos142.erdos_142.variants.lower.R31
+-- Shorter proof (the first solve keeps its credit). Credit: @harrisonsmoove
+-- A k-AP-free subset of {1, ..., M} is also one of {1, ..., N} when M <= N, so the supremum for M is at most the one for N.
 
 theorem OMA.solution : OMA.R_Erdos142_erdos_142_variants_lower_R31.H3 := by
-  intro k _ M N hMN
-  exact OMA.maxCard_mono k hMN
+  intro k _ M N h
+  refine csSup_le' ?_
+  rintro _ ⟨S, hS, f, rfl⟩
+  exact le_csSup ⟨N, by rintro _ ⟨T, hT, -, rfl⟩; simpa using Finset.card_le_card hT⟩
+    ⟨S, hS.trans (Finset.Icc_subset_Icc_right h), f, rfl⟩

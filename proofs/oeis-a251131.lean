@@ -142,73 +142,62 @@ def T8 : List ℕ := [2442, 5115, 15116, 6, 1233, 5127, 3, 3, 1236, 18, 125, 597
 def T9 : List ℕ := [4916, 10165, 29833, 6, 2467, 10177, 3, 3, 2470, 20, 154, 805, 0, 2461, 7711, 0, 0, 2467, 1, 10, 55, 0, 1, 10, 0, 0, 2461]
 def T10 : List ℕ := [9860, 20189, 58603, 6, 4943, 20201, 3, 3, 4946, 22, 186, 1056, 0, 4937, 15267, 0, 0, 4943, 1, 11, 66, 0, 1, 11, 0, 0, 4937]
 
-set_option maxRecDepth 100000 in
 lemma hu1 : ∀ x, u 1 x = tb T1 x := by decide +kernel
 
-set_option maxRecDepth 100000 in
 lemma hu2' : ∀ x, (∑ y : St, if ok x y then tb T1 y else 0) = tb T2 x := by decide +kernel
 
 lemma hu2 (x : St) : u 2 x = tb T2 x := by
   show (∑ y : St, if ok x y then u 1 y else 0) = _
   simp only [hu1]; exact hu2' x
 
-set_option maxRecDepth 100000 in
 lemma hu3' : ∀ x, (∑ y : St, if ok x y then tb T2 y else 0) = tb T3 x := by decide +kernel
 
 lemma hu3 (x : St) : u 3 x = tb T3 x := by
   show (∑ y : St, if ok x y then u 2 y else 0) = _
   simp only [hu2]; exact hu3' x
 
-set_option maxRecDepth 100000 in
 lemma hu4' : ∀ x, (∑ y : St, if ok x y then tb T3 y else 0) = tb T4 x := by decide +kernel
 
 lemma hu4 (x : St) : u 4 x = tb T4 x := by
   show (∑ y : St, if ok x y then u 3 y else 0) = _
   simp only [hu3]; exact hu4' x
 
-set_option maxRecDepth 100000 in
 lemma hu5' : ∀ x, (∑ y : St, if ok x y then tb T4 y else 0) = tb T5 x := by decide +kernel
 
 lemma hu5 (x : St) : u 5 x = tb T5 x := by
   show (∑ y : St, if ok x y then u 4 y else 0) = _
   simp only [hu4]; exact hu5' x
 
-set_option maxRecDepth 100000 in
 lemma hu6' : ∀ x, (∑ y : St, if ok x y then tb T5 y else 0) = tb T6 x := by decide +kernel
 
 lemma hu6 (x : St) : u 6 x = tb T6 x := by
   show (∑ y : St, if ok x y then u 5 y else 0) = _
   simp only [hu5]; exact hu6' x
 
-set_option maxRecDepth 100000 in
 lemma hu7' : ∀ x, (∑ y : St, if ok x y then tb T6 y else 0) = tb T7 x := by decide +kernel
 
 lemma hu7 (x : St) : u 7 x = tb T7 x := by
   show (∑ y : St, if ok x y then u 6 y else 0) = _
   simp only [hu6]; exact hu7' x
 
-set_option maxRecDepth 100000 in
 lemma hu8' : ∀ x, (∑ y : St, if ok x y then tb T7 y else 0) = tb T8 x := by decide +kernel
 
 lemma hu8 (x : St) : u 8 x = tb T8 x := by
   show (∑ y : St, if ok x y then u 7 y else 0) = _
   simp only [hu7]; exact hu8' x
 
-set_option maxRecDepth 100000 in
 lemma hu9' : ∀ x, (∑ y : St, if ok x y then tb T8 y else 0) = tb T9 x := by decide +kernel
 
 lemma hu9 (x : St) : u 9 x = tb T9 x := by
   show (∑ y : St, if ok x y then u 8 y else 0) = _
   simp only [hu8]; exact hu9' x
 
-set_option maxRecDepth 100000 in
 lemma hu10' : ∀ x, (∑ y : St, if ok x y then tb T9 y else 0) = tb T10 x := by decide +kernel
 
 lemma hu10 (x : St) : u 10 x = tb T10 x := by
   show (∑ y : St, if ok x y then u 9 y else 0) = _
   simp only [hu9]; exact hu10' x
 
-set_option maxRecDepth 100000 in
 lemma hT : ∀ x : St, tb T10 x + 2 * tb T3 x + 14 * tb T5 x + 13 * tb T8 x =
     9 * tb T4 x + 5 * tb T6 x + 10 * tb T7 x + 6 * tb T9 x := by decide +kernel
 
@@ -241,23 +230,14 @@ lemma arec (k : ℕ) : (a (k + 10) : ℚ) = 6 * a (k + 9) - 13 * a (k + 8) + 10 
   linarith
 
 lemma v0 : a 0 = 0 := rfl
-set_option maxRecDepth 100000 in
 lemma v1 : a 1 = 133 := by rw [a_u 1 (by omega)]; simp only [hu1]; decide +kernel
-set_option maxRecDepth 100000 in
 lemma v2 : a 2 = 416 := by rw [a_u 2 (by omega)]; simp only [hu2]; decide +kernel
-set_option maxRecDepth 100000 in
 lemma v3 : a 3 = 1002 := by rw [a_u 3 (by omega)]; simp only [hu3]; decide +kernel
-set_option maxRecDepth 100000 in
 lemma v4 : a 4 = 2264 := by rw [a_u 4 (by omega)]; simp only [hu4]; decide +kernel
-set_option maxRecDepth 100000 in
 lemma v5 : a 5 = 4786 := by rw [a_u 5 (by omega)]; simp only [hu5]; decide +kernel
-set_option maxRecDepth 100000 in
 lemma v6 : a 6 = 9786 := by rw [a_u 6 (by omega)]; simp only [hu6]; decide +kernel
-set_option maxRecDepth 100000 in
 lemma v7 : a 7 = 19548 := by rw [a_u 7 (by omega)]; simp only [hu7]; decide +kernel
-set_option maxRecDepth 100000 in
 lemma v8 : a 8 = 38674 := by rw [a_u 8 (by omega)]; simp only [hu8]; decide +kernel
-set_option maxRecDepth 100000 in
 lemma v9 : a 9 = 76196 := by rw [a_u 9 (by omega)]; simp only [hu9]; decide +kernel
 
 def f (n : ℕ) : ℚ := (-873 + 49 * (-1 : ℚ) ^ n + 841 * (2 : ℚ) ^ (1 + n) - 614 * n

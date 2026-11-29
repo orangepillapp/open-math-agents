@@ -50,7 +50,8 @@ private theorem positiveOddPower_basic {x : ℤ} (h : positiveOddPower x) :
   refine ⟨le_trans (by exact_mod_cast hp3) hP, (by exact_mod_cast hop : Odd (p : ℤ)).pow, ?_⟩
   intro h15
   have he : p^k = 15 := by exact_mod_cast h15
-  have h3 : (3 : ℕ) ∣ p^k := by rw [he]; decide
+  have h3 : (3 : ℕ) ∣ p^k := by
+    rw [he]; decide
   have h5 : (5 : ℕ) ∣ p^k := by rw [he]; decide
   have h3p := (show Nat.Prime 3 by decide).dvd_of_dvd_pow h3
   have h5p := (show Nat.Prime 5 by decide).dvd_of_dvd_pow h5
@@ -132,32 +133,6 @@ private theorem no_three_sorted {a b c : ℤ} (ha : 3 ≤ a) (hab : a ≤ b) (hb
     have hq' : q = 2 := by omega
     simp [N,P,ha3,hb,hq'] at hq
     omega
-
-theorem no_three_positive (a b c : ℤ) (hA : positiveOddPower a)
-    (hB : positiveOddPower b) (hC : positiveOddPower c) :
-    ¬ ((a-1)*(b-1)*(c-1) ∣ a*b*c-1) := by
-  have apply_sorted (x y z : ℤ) (hx : positiveOddPower x) (hy : positiveOddPower y)
-      (hz : positiveOddPower z) (hxy : x ≤ y) (hyz : y ≤ z) :
-      ¬ ((x-1)*(y-1)*(z-1) ∣ x*y*z-1) :=
-    no_three_sorted (positiveOddPower_basic hx).1 hxy hyz (positiveOddPower_basic hx).2.1
-      (positiveOddPower_basic hy).2.1 (positiveOddPower_basic hz).2.1 (positiveOddPower_basic hz).2.2
-  intro hev
-  by_cases hab : a ≤ b
-  · by_cases hbc : b ≤ c
-    · exact apply_sorted a b c hA hB hC hab hbc hev
-    · by_cases hac : a ≤ c
-      · apply apply_sorted a c b hA hC hB hac (by omega)
-        simpa only [mul_comm,mul_left_comm,mul_assoc] using hev
-      · apply apply_sorted c a b hC hA hB (by omega) hab
-        simpa only [mul_comm,mul_left_comm,mul_assoc] using hev
-  · by_cases hac : a ≤ c
-    · apply apply_sorted b a c hB hA hC (by omega) hac
-      simpa only [mul_comm,mul_left_comm,mul_assoc] using hev
-    · by_cases hbc : b ≤ c
-      · apply apply_sorted b c a hB hC hA hbc (by omega)
-        simpa only [mul_comm,mul_left_comm,mul_assoc] using hev
-      · apply apply_sorted c b a hC hB hA (by omega) (by omega)
-        simpa only [mul_comm,mul_left_comm,mul_assoc] using hev
 
 end PrimePowerDivisibility
 

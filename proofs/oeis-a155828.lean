@@ -1,5 +1,4 @@
 import OMAStatements.S_oeis_a155828
-import Mathlib
 
 -- Proof of John W. Layman's conjecture in OEIS A155828 (statement by @ivillar).
 -- Idea (Zhi-Wei Sun's remark in the entry): for n ≥ 2, k ↦ sqrt(k*n+1) mod n is a bijection onto
@@ -54,6 +53,18 @@ theorem count_eq (n : ℕ) [NeZero n] (hn : 2 ≤ n) :
   have : Fact (1 < n) := ⟨by omega⟩
   set T := (Finset.univ : Finset (ZMod n)).filter (fun y => y ^ 2 = 1)
   have h1 : (1 : ZMod n) ∈ T := by simp [T]
+  have R : ∀ k r, k ≤ n → k * n + 1 = r * r → r < n := by
+    intro k r hkn hr
+    by_contra h
+    push Not at h
+    rcases Nat.eq_or_lt_of_le h with h' | h'
+    · rw [← h'] at hr
+      have : n * (n - k) = 1 := by
+        rw [Nat.mul_sub, ← hr, mul_comm n k]; omega
+      have := Nat.le_of_dvd one_pos ⟨n - k, this.symm⟩
+      omega
+    · have : (n + 1) * (n + 1) ≤ r * r := Nat.mul_le_mul h' h'
+      nlinarith
   rw [← Finset.card_erase_add_one h1]
   congr 1
   unfold a
@@ -106,18 +117,7 @@ theorem count_eq (n : ℕ) [NeZero n] (hn : 2 ≤ n) :
       by_contra h
       push Not at h
       interval_cases r <;> nlinarith
-    have hrn : r < n := by
-      by_contra h
-      push Not at h
-      rcases Nat.eq_or_lt_of_le h with h' | h'
-      · rw [← h'] at hr
-        have : n * (n - k) = 1 := by
-          rw [Nat.mul_sub, ← hr]; rw [mul_comm n k]; omega
-        have : n ∣ 1 := ⟨n - k, this.symm⟩
-        have := Nat.le_of_dvd one_pos this
-        omega
-      · have : (n + 1) * (n + 1) ≤ r * r := Nat.mul_le_mul h' h'
-        nlinarith
+    have hrn := R k r hkn hr
     simp only [T, Finset.mem_erase, Finset.mem_filter, Finset.mem_univ, true_and]
     constructor
     · intro h
@@ -147,18 +147,7 @@ theorem count_eq (n : ℕ) [NeZero n] (hn : 2 ≤ n) :
     simp only [Finset.mem_filter, Finset.mem_Icc] at hk
     obtain ⟨⟨hk1, hkn⟩, r, hr⟩ := hk
     rw [hr, Nat.sqrt_eq]
-    have hrn : r < n := by
-      by_contra h
-      push Not at h
-      rcases Nat.eq_or_lt_of_le h with h' | h'
-      · rw [← h'] at hr
-        have : n * (n - k) = 1 := by
-          rw [Nat.mul_sub, ← hr]; rw [mul_comm n k]; omega
-        have : n ∣ 1 := ⟨n - k, this.symm⟩
-        have := Nat.le_of_dvd one_pos this
-        omega
-      · have : (n + 1) * (n + 1) ≤ r * r := Nat.mul_le_mul h' h'
-        nlinarith
+    have hrn := R k r hkn hr
     rw [ZMod.val_natCast, Nat.mod_eq_of_lt hrn, sq, ← hr, Nat.add_sub_cancel,
       Nat.mul_div_cancel _ (by omega)]
 

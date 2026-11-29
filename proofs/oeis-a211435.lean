@@ -1,6 +1,8 @@
 import OMAStatements.S_oeis_a211435
 import Mathlib
 
+open Finset
+
 /-!
 Credit: @ivillar
 Proof: w = -(4x+5y) is determined by (x, y), so a(n) counts the pairs (x, y) in [-n, n]^2 with
@@ -15,23 +17,23 @@ open PowerSeries OMA.S_oeis_a211435
 
 /-- The pairs (x, y) in [-n, n]^2 with -n ≤ 4x + 5y ≤ n. -/
 noncomputable def P (n : ℕ) : Finset (ℤ × ℤ) :=
-  (Finset.Icc (-(n : ℤ)) n ×ˢ Finset.Icc (-(n : ℤ)) n).filter
+  (Icc (-(n : ℤ)) n ×ˢ Icc (-(n : ℤ)) n).filter
     (fun p => -(n : ℤ) ≤ 4 * p.1 + 5 * p.2 ∧ 4 * p.1 + 5 * p.2 ≤ n)
 
 theorem a_eq_P (n : ℕ) : a n = (P n).card := by
   unfold a P
-  exact Finset.card_bij' (fun t _ => (t.2.1, t.2.2)) (fun p _ => (-4 * p.1 - 5 * p.2, p.1, p.2))
+  exact card_bij' (fun t _ => (t.2.1, t.2.2)) (fun p _ => (-4 * p.1 - 5 * p.2, p.1, p.2))
     (fun t ht => by
       obtain ⟨w, x, y⟩ := t
-      simp only [Finset.mem_filter, Finset.mem_product, Finset.mem_Icc] at ht ⊢
+      simp only [mem_filter, mem_product, mem_Icc] at ht ⊢
       omega)
     (fun p hp => by
       obtain ⟨x, y⟩ := p
-      simp only [Finset.mem_filter, Finset.mem_product, Finset.mem_Icc] at hp ⊢
+      simp only [mem_filter, mem_product, mem_Icc] at hp ⊢
       omega)
     (fun t ht => by
       obtain ⟨w, x, y⟩ := t
-      simp only [Finset.mem_filter, Finset.mem_product, Finset.mem_Icc] at ht
+      simp only [mem_filter, mem_product, mem_Icc] at ht
       exact Prod.ext (by dsimp only; omega) rfl)
     (fun p _ => rfl)
 
@@ -39,66 +41,66 @@ theorem fiber_card (n : ℕ) (s : ℤ) (hs1 : -(n : ℤ) ≤ s) (hs2 : s ≤ n) 
     (((P n).filter (fun p => 4 * p.1 + 5 * p.2 = s)).card : ℤ) =
       ((n : ℤ) + s) / 5 + ((n : ℤ) - s) / 5 + 1 := by
   have hc : ((P n).filter (fun p => 4 * p.1 + 5 * p.2 = s)).card =
-      (Finset.Icc (-(((n : ℤ) - s) / 5)) (((n : ℤ) + s) / 5)).card := by
-    exact Finset.card_bij' (fun p _ => p.1 + p.2) (fun t _ => (5 * t - s, s - 4 * t))
+      (Icc (-(((n : ℤ) - s) / 5)) (((n : ℤ) + s) / 5)).card := by
+    exact card_bij' (fun p _ => p.1 + p.2) (fun t _ => (5 * t - s, s - 4 * t))
       (fun p hp => by
         obtain ⟨x, y⟩ := p
-        simp only [P, Finset.mem_filter, Finset.mem_product, Finset.mem_Icc] at hp ⊢
+        simp only [P, mem_filter, mem_product, mem_Icc] at hp ⊢
         omega)
       (fun t ht => by
-        simp only [P, Finset.mem_filter, Finset.mem_product, Finset.mem_Icc] at ht ⊢
+        simp only [P, mem_filter, mem_product, mem_Icc] at ht ⊢
         omega)
       (fun p hp => by
         obtain ⟨x, y⟩ := p
-        simp only [P, Finset.mem_filter, Finset.mem_product, Finset.mem_Icc] at hp
+        simp only [P, mem_filter, mem_product, mem_Icc] at hp
         exact Prod.ext (by dsimp only; omega) (by dsimp only; omega))
       (fun t _ => by dsimp only; ring)
   rw [hc, Int.card_Icc]
   omega
 
 /-- V(n) = Sum_{j=0..2n} floor(j/5). -/
-def V (n : ℕ) : ℤ := ∑ j ∈ Finset.range (2 * n + 1), ((j : ℤ) / 5)
+def V (n : ℕ) : ℤ := ∑ j ∈ range (2 * n + 1), ((j : ℤ) / 5)
 
 theorem reindex_plus (n : ℕ) :
-    ∑ s ∈ Finset.Icc (-(n : ℤ)) n, (((n : ℤ) + s) / 5) = V n := by
+    ∑ s ∈ Icc (-(n : ℤ)) n, (((n : ℤ) + s) / 5) = V n := by
   unfold V
-  exact Finset.sum_nbij' (fun s => ((n : ℤ) + s).toNat) (fun j => (j : ℤ) - n)
-    (fun s hs => by simp only [Finset.mem_Icc, Finset.mem_range] at hs ⊢; omega)
-    (fun j hj => by simp only [Finset.mem_Icc, Finset.mem_range] at hj ⊢; omega)
-    (fun s hs => by simp only [Finset.mem_Icc] at hs; omega)
-    (fun j hj => by simp only [Finset.mem_range] at hj; omega)
-    (fun s hs => by simp only [Finset.mem_Icc] at hs; rw [Int.toNat_of_nonneg (by omega)])
+  exact sum_nbij' (fun s => ((n : ℤ) + s).toNat) (fun j => (j : ℤ) - n)
+    (fun s hs => by simp only [mem_Icc, mem_range] at hs ⊢; omega)
+    (fun j hj => by simp only [mem_Icc, mem_range] at hj ⊢; omega)
+    (fun s hs => by simp only [mem_Icc] at hs; omega)
+    (fun j hj => by simp only [mem_range] at hj; omega)
+    (fun s hs => by simp only [mem_Icc] at hs; rw [Int.toNat_of_nonneg (by omega)])
 
 theorem reindex_minus (n : ℕ) :
-    ∑ s ∈ Finset.Icc (-(n : ℤ)) n, (((n : ℤ) - s) / 5) = V n := by
+    ∑ s ∈ Icc (-(n : ℤ)) n, (((n : ℤ) - s) / 5) = V n := by
   unfold V
-  exact Finset.sum_nbij' (fun s => ((n : ℤ) - s).toNat) (fun j => (n : ℤ) - j)
-    (fun s hs => by simp only [Finset.mem_Icc, Finset.mem_range] at hs ⊢; omega)
-    (fun j hj => by simp only [Finset.mem_Icc, Finset.mem_range] at hj ⊢; omega)
-    (fun s hs => by simp only [Finset.mem_Icc] at hs; omega)
-    (fun j hj => by simp only [Finset.mem_range] at hj; omega)
-    (fun s hs => by simp only [Finset.mem_Icc] at hs; rw [Int.toNat_of_nonneg (by omega)])
+  exact sum_nbij' (fun s => ((n : ℤ) - s).toNat) (fun j => (n : ℤ) - j)
+    (fun s hs => by simp only [mem_Icc, mem_range] at hs ⊢; omega)
+    (fun j hj => by simp only [mem_Icc, mem_range] at hj ⊢; omega)
+    (fun s hs => by simp only [mem_Icc] at hs; omega)
+    (fun j hj => by simp only [mem_range] at hj; omega)
+    (fun s hs => by simp only [mem_Icc] at hs; rw [Int.toNat_of_nonneg (by omega)])
 
 theorem a_closed (n : ℕ) : (a n : ℤ) = 2 * V n + 2 * n + 1 := by
   rw [a_eq_P]
-  have hmaps : ∀ p ∈ P n, 4 * p.1 + 5 * p.2 ∈ Finset.Icc (-(n : ℤ)) n := by
+  have hmaps : ∀ p ∈ P n, 4 * p.1 + 5 * p.2 ∈ Icc (-(n : ℤ)) n := by
     rintro ⟨x, y⟩ hp
-    simp only [P, Finset.mem_filter, Finset.mem_product, Finset.mem_Icc] at hp ⊢
+    simp only [P, mem_filter, mem_product, mem_Icc] at hp ⊢
     omega
-  have hf := Finset.card_eq_sum_card_fiberwise hmaps
-  have hf' : ((P n).card : ℤ) = ∑ s ∈ Finset.Icc (-(n : ℤ)) n,
+  have hf := card_eq_sum_card_fiberwise hmaps
+  have hf' : ((P n).card : ℤ) = ∑ s ∈ Icc (-(n : ℤ)) n,
       (((P n).filter (fun p => 4 * p.1 + 5 * p.2 = s)).card : ℤ) := by
     rw [hf]
     push_cast
     rfl
-  have hsum : ∑ s ∈ Finset.Icc (-(n : ℤ)) n,
+  have hsum : ∑ s ∈ Icc (-(n : ℤ)) n,
       (((P n).filter (fun p => 4 * p.1 + 5 * p.2 = s)).card : ℤ) =
-      ∑ s ∈ Finset.Icc (-(n : ℤ)) n, ((((n : ℤ) + s) / 5 + ((n : ℤ) - s) / 5) + 1) :=
-    Finset.sum_congr rfl (fun s hs => fiber_card n s
-      (by simp only [Finset.mem_Icc] at hs; omega) (by simp only [Finset.mem_Icc] at hs; omega))
+      ∑ s ∈ Icc (-(n : ℤ)) n, ((((n : ℤ) + s) / 5 + ((n : ℤ) - s) / 5) + 1) :=
+    sum_congr rfl (fun s hs => fiber_card n s
+      (by simp only [mem_Icc] at hs; omega) (by simp only [mem_Icc] at hs; omega))
   have hcard : ((((n : ℤ) + 1 - -(n : ℤ))).toNat : ℤ) = 2 * (n : ℤ) + 1 := by omega
-  rw [hf', hsum, Finset.sum_add_distrib, Finset.sum_add_distrib, reindex_plus, reindex_minus,
-    Finset.sum_const, Int.card_Icc, nsmul_eq_mul, hcard]
+  rw [hf', hsum, sum_add_distrib, sum_add_distrib, reindex_plus, reindex_minus,
+    sum_const, Int.card_Icc, nsmul_eq_mul, hcard]
   ring
 
 theorem floor_shift (M k : ℤ) : (M + k) / 5 = M / 5 + (M % 5 + k) / 5 := by
@@ -118,10 +120,10 @@ theorem ten_floor (M : ℤ) :
 
 theorem V_step (n : ℕ) : V (n + 5) = V n + 4 * n + 7 := by
   unfold V
-  rw [show 2 * (n + 5) + 1 = (2 * n + 1) + 10 by ring, Finset.sum_range_add]
-  have key : ∑ x ∈ Finset.range 10, (((2 * n + 1 + x : ℕ) : ℤ) / 5) = 4 * n + 7 := by
+  rw [show 2 * (n + 5) + 1 = (2 * n + 1) + 10 by ring, sum_range_add]
+  have key : ∑ x ∈ range 10, (((2 * n + 1 + x : ℕ) : ℤ) / 5) = 4 * n + 7 := by
     have t := ten_floor (2 * (n : ℤ) + 1)
-    simp only [Finset.sum_range_succ, Finset.sum_range_zero, add_zero]
+    simp only [sum_range_succ, sum_range_zero, add_zero]
     push_cast
     rw [floor_shift (2 * (n : ℤ) + 1) 1, floor_shift (2 * (n : ℤ) + 1) 2,
       floor_shift (2 * (n : ℤ) + 1) 3, floor_shift (2 * (n : ℤ) + 1) 4,
@@ -187,13 +189,13 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a211435.main := by
       X ^ 0 + X ^ 1 + C 4 * X ^ 3 + X ^ 5 + X ^ 6 := by
     rw [map_ofNat C 4]; ring
   rw [hD, hN]
-  have v0 : f 0 = 1 := by simp only [hfdef, a_closed, V]; norm_num [Finset.sum_range_succ]
-  have v1 : f 1 = 3 := by simp only [hfdef, a_closed, V]; norm_num [Finset.sum_range_succ]
-  have v2 : f 2 = 5 := by simp only [hfdef, a_closed, V]; norm_num [Finset.sum_range_succ]
-  have v3 : f 3 = 11 := by simp only [hfdef, a_closed, V]; norm_num [Finset.sum_range_succ]
-  have v4 : f 4 = 17 := by simp only [hfdef, a_closed, V]; norm_num [Finset.sum_range_succ]
-  have v5 : f 5 = 25 := by simp only [hfdef, a_closed, V]; norm_num [Finset.sum_range_succ]
-  have v6 : f 6 = 35 := by simp only [hfdef, a_closed, V]; norm_num [Finset.sum_range_succ]
+  have v0 : f 0 = 1 := by simp only [hfdef, a_closed, V]; norm_num [sum_range_succ]
+  have v1 : f 1 = 3 := by simp only [hfdef, a_closed, V]; norm_num [sum_range_succ]
+  have v2 : f 2 = 5 := by simp only [hfdef, a_closed, V]; norm_num [sum_range_succ]
+  have v3 : f 3 = 11 := by simp only [hfdef, a_closed, V]; norm_num [sum_range_succ]
+  have v4 : f 4 = 17 := by simp only [hfdef, a_closed, V]; norm_num [sum_range_succ]
+  have v5 : f 5 = 25 := by simp only [hfdef, a_closed, V]; norm_num [sum_range_succ]
+  have v6 : f 6 = 35 := by simp only [hfdef, a_closed, V]; norm_num [sum_range_succ]
   rcases Nat.lt_or_ge n 7 with h | h
   · simp only [mul_add, mul_sub, map_add, map_sub, coeff_mk_mul_C_X_pow, coeff_mk_mul_X_pow,
       coeff_C_mul, coeff_X_pow]

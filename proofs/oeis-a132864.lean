@@ -20,7 +20,6 @@ theorem dnum (n : ℕ) [n.AtLeastTwo] : derivative ℚ (OfNat.ofNat n : ℚ⟦X�
   rw [← Nat.cast_ofNat (R := ℚ⟦X⟧)]
   exact Derivation.map_natCast _ n
 
-set_option maxHeartbeats 4000000 in
 theorem key (S G : ℚ⟦X⟧) (hS : S ^ 2 = 1 - 20 * X)
     (hG : G * (3 + (2) * S) = 5 + (0) * S) :
     (-100 + 400 * X + 32000 * X ^ 2) * derivative ℚ G + (-2600 + 16000 * X) * G = -3000 := by
@@ -51,7 +50,6 @@ theorem key (S G : ℚ⟦X⟧) (hS : S ^ 2 = 1 - 20 * X)
   linear_combination (-10) ^ 2 * S * hdS - 2 * (-10) ^ 2 * derivative ℚ S * hS -
       (2 * (0) * (1 - 20 * X) + (-10) * (-20)) * hk + 2 * (-10) * (1 - 20 * X) * hdk
 
-set_option maxHeartbeats 4000000 in
 theorem keyC (S G : ℚ⟦X⟧) (hS : S ^ 2 = 1 - 20 * X)
     (hG : G * (3 + (2) * S) = 5 + (0) * S) :
     derivative ℚ G * C (-100) + derivative ℚ G * X * C 400 +
@@ -62,7 +60,6 @@ theorem keyC (S G : ℚ⟦X⟧) (hS : S ^ 2 = 1 - 20 * X)
   simp only [map_ofNat, map_neg]
   linear_combination h
 
-set_option maxHeartbeats 4000000 in
 theorem rel (S G : ℚ⟦X⟧) (hS : S ^ 2 = 1 - 20 * X)
     (hG : G * (3 + (2) * S) = 5 + (0) * S) (m : ℕ) :
     (-100) * ((m : ℚ) + 3) * coeff (m + 1 + 1 + 1) G + 400 * ((m : ℚ) + 2) * coeff (m + 1 + 1) G +
@@ -74,7 +71,6 @@ theorem rel (S G : ℚ⟦X⟧) (hS : S ^ 2 = 1 - 20 * X)
   push_cast at h
   linear_combination h
 
-set_option maxHeartbeats 4000000 in
 theorem relE0 (S G : ℚ⟦X⟧) (hS : S ^ 2 = 1 - 20 * X)
     (hG : G * (3 + (2) * S) = 5 + (0) * S) :
     (-200) * coeff (0 + 1 + 1) G + 400 * coeff (0 + 1) G +
@@ -87,7 +83,6 @@ theorem relE0 (S G : ℚ⟦X⟧) (hS : S ^ 2 = 1 - 20 * X)
 
 end A132864Aux
 
-set_option maxHeartbeats 4000000 in
 theorem OMA.solution : type_of% @OMA.S_oeis_a132864.main := by
   intro S c G hS _ hc hG n hn
   obtain ⟨m, rfl⟩ : ∃ m, n = m + 1 + 1 := ⟨n - 2, by omega⟩

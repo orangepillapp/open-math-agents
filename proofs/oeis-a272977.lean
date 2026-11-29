@@ -49,358 +49,240 @@ def chk (x : ℕ) : Bool :=
     f1 x (x % 2 + 2 * j) (x % 2 + 2 * i)
       (x * x + (x % 2 + 2 * j) * (x % 2 + 2 * j) + (x % 2 + 2 * i) * (x % 2 + 2 * i))
 
-set_option maxRecDepth 100000 in
 lemma c_x0 : chk 0 = true := by decide +kernel
 
-set_option maxRecDepth 100000 in
 lemma c_x1 : chk 1 = true := by decide +kernel
 
-set_option maxRecDepth 100000 in
 lemma c_x2 : chk 2 = true := by decide +kernel
 
-set_option maxRecDepth 100000 in
 lemma c_x3 : chk 3 = true := by decide +kernel
 
-set_option maxRecDepth 100000 in
 lemma c_x4 : chk 4 = true := by decide +kernel
 
-set_option maxRecDepth 100000 in
 lemma c_x5 : chk 5 = true := by decide +kernel
 
-set_option maxRecDepth 100000 in
 lemma c_x6 : chk 6 = true := by decide +kernel
 
-set_option maxRecDepth 100000 in
 lemma c_x7 : chk 7 = true := by decide +kernel
 
-set_option maxRecDepth 100000 in
 lemma c_x8 : chk 8 = true := by decide +kernel
 
-set_option maxRecDepth 100000 in
 lemma c_x9 : chk 9 = true := by decide +kernel
 
-set_option maxRecDepth 100000 in
 lemma c_x10 : chk 10 = true := by decide +kernel
 
-set_option maxRecDepth 100000 in
 lemma c_x11 : chk 11 = true := by decide +kernel
 
-set_option maxRecDepth 100000 in
 lemma c_x12 : chk 12 = true := by decide +kernel
 
-set_option maxRecDepth 100000 in
 lemma c_x13 : chk 13 = true := by decide +kernel
 
-set_option maxRecDepth 100000 in
 lemma c_x14 : chk 14 = true := by decide +kernel
 
-set_option maxRecDepth 100000 in
 lemma c_x15 : chk 15 = true := by decide +kernel
 
-set_option maxRecDepth 100000 in
 lemma c_x16 : chk 16 = true := by decide +kernel
 
-set_option maxRecDepth 100000 in
 lemma c_x17 : chk 17 = true := by decide +kernel
 
-set_option maxRecDepth 100000 in
 lemma c_x18 : chk 18 = true := by decide +kernel
 
-set_option maxRecDepth 100000 in
 lemma c_x19 : chk 19 = true := by decide +kernel
 
-set_option maxRecDepth 100000 in
 lemma c_x20 : chk 20 = true := by decide +kernel
 
-set_option maxRecDepth 100000 in
 lemma c_x21 : chk 21 = true := by decide +kernel
 
-set_option maxRecDepth 100000 in
 lemma c_x22 : chk 22 = true := by decide +kernel
 
-set_option maxRecDepth 100000 in
 lemma c_x23 : chk 23 = true := by decide +kernel
 
-set_option maxRecDepth 100000 in
 lemma c_x24 : chk 24 = true := by decide +kernel
 
-set_option maxRecDepth 100000 in
 lemma c_x25 : chk 25 = true := by decide +kernel
 
-set_option maxRecDepth 100000 in
 lemma c_x26 : chk 26 = true := by decide +kernel
 
-set_option maxRecDepth 100000 in
 lemma c_x27 : chk 27 = true := by decide +kernel
 
-set_option maxRecDepth 100000 in
 lemma c_x28 : chk 28 = true := by decide +kernel
 
-set_option maxRecDepth 100000 in
 lemma c_x29 : chk 29 = true := by decide +kernel
 
-set_option maxRecDepth 100000 in
 lemma c_x30 : chk 30 = true := by decide +kernel
 
-set_option maxRecDepth 100000 in
 lemma c_x31 : chk 31 = true := by decide +kernel
 
-set_option maxRecDepth 100000 in
 lemma c_x32 : chk 32 = true := by decide +kernel
 
-set_option maxRecDepth 100000 in
 lemma c_x33 : chk 33 = true := by decide +kernel
 
-set_option maxRecDepth 100000 in
 lemma c_x34 : chk 34 = true := by decide +kernel
 
-set_option maxRecDepth 100000 in
 lemma c_x35 : chk 35 = true := by decide +kernel
 
-set_option maxRecDepth 100000 in
 lemma c_x36 : chk 36 = true := by decide +kernel
 
-set_option maxRecDepth 100000 in
 lemma c_x37 : chk 37 = true := by decide +kernel
 
-set_option maxRecDepth 100000 in
 lemma c_x38 : chk 38 = true := by decide +kernel
 
-set_option maxRecDepth 100000 in
 lemma c_x39 : chk 39 = true := by decide +kernel
 
-set_option maxRecDepth 100000 in
 lemma c_x40 : chk 40 = true := by decide +kernel
 
-set_option maxRecDepth 100000 in
 lemma c_x41 : chk 41 = true := by decide +kernel
 
-set_option maxRecDepth 100000 in
 lemma c_x42 : chk 42 = true := by decide +kernel
 
-set_option maxRecDepth 100000 in
 lemma c_x43 : chk 43 = true := by decide +kernel
 
-set_option maxRecDepth 100000 in
 lemma c_x44 : chk 44 = true := by decide +kernel
 
-set_option maxRecDepth 100000 in
 lemma c_x45 : chk 45 = true := by decide +kernel
 
-set_option maxRecDepth 100000 in
 lemma c_x46 : chk 46 = true := by decide +kernel
 
-set_option maxRecDepth 100000 in
 lemma c_x47 : chk 47 = true := by decide +kernel
 
-set_option maxRecDepth 100000 in
 lemma c_x48 : chk 48 = true := by decide +kernel
 
-set_option maxRecDepth 100000 in
 lemma c_x49 : chk 49 = true := by decide +kernel
 
-set_option maxRecDepth 100000 in
 lemma c_x50 : chk 50 = true := by decide +kernel
 
-set_option maxRecDepth 100000 in
 lemma c_x51 : chk 51 = true := by decide +kernel
 
-set_option maxRecDepth 100000 in
 lemma c_x52 : chk 52 = true := by decide +kernel
 
-set_option maxRecDepth 100000 in
 lemma c_x53 : chk 53 = true := by decide +kernel
 
-set_option maxRecDepth 100000 in
 lemma c_x54 : chk 54 = true := by decide +kernel
 
-set_option maxRecDepth 100000 in
 lemma c_x55 : chk 55 = true := by decide +kernel
 
-set_option maxRecDepth 100000 in
 lemma c_x56 : chk 56 = true := by decide +kernel
 
-set_option maxRecDepth 100000 in
 lemma c_x57 : chk 57 = true := by decide +kernel
 
-set_option maxRecDepth 100000 in
 lemma c_x58 : chk 58 = true := by decide +kernel
 
-set_option maxRecDepth 100000 in
 lemma c_x59 : chk 59 = true := by decide +kernel
 
-set_option maxRecDepth 100000 in
 lemma c_x60 : chk 60 = true := by decide +kernel
 
-set_option maxRecDepth 100000 in
 lemma c_x61 : chk 61 = true := by decide +kernel
 
-set_option maxRecDepth 100000 in
 lemma c_x62 : chk 62 = true := by decide +kernel
 
-set_option maxRecDepth 100000 in
 lemma c_x63 : chk 63 = true := by decide +kernel
 
-set_option maxRecDepth 100000 in
 lemma c_x64 : chk 64 = true := by decide +kernel
 
-set_option maxRecDepth 100000 in
 lemma c_x65 : chk 65 = true := by decide +kernel
 
-set_option maxRecDepth 100000 in
 lemma c_x66 : chk 66 = true := by decide +kernel
 
-set_option maxRecDepth 100000 in
 lemma c_x67 : chk 67 = true := by decide +kernel
 
-set_option maxRecDepth 100000 in
 lemma c_x68 : chk 68 = true := by decide +kernel
 
-set_option maxRecDepth 100000 in
 lemma c_x69 : chk 69 = true := by decide +kernel
 
-set_option maxRecDepth 100000 in
 lemma c_x70 : chk 70 = true := by decide +kernel
 
-set_option maxRecDepth 100000 in
 lemma c_x71 : chk 71 = true := by decide +kernel
 
-set_option maxRecDepth 100000 in
 lemma c_x72 : chk 72 = true := by decide +kernel
 
-set_option maxRecDepth 100000 in
 lemma c_x73 : chk 73 = true := by decide +kernel
 
-set_option maxRecDepth 100000 in
 lemma c_x74 : chk 74 = true := by decide +kernel
 
-set_option maxRecDepth 100000 in
 lemma c_x75 : chk 75 = true := by decide +kernel
 
-set_option maxRecDepth 100000 in
 lemma c_x76 : chk 76 = true := by decide +kernel
 
-set_option maxRecDepth 100000 in
 lemma c_x77 : chk 77 = true := by decide +kernel
 
-set_option maxRecDepth 100000 in
 lemma c_x78 : chk 78 = true := by decide +kernel
 
-set_option maxRecDepth 100000 in
 lemma c_x79 : chk 79 = true := by decide +kernel
 
-set_option maxRecDepth 100000 in
 lemma c_x80 : chk 80 = true := by decide +kernel
 
-set_option maxRecDepth 100000 in
 lemma c_x81 : chk 81 = true := by decide +kernel
 
-set_option maxRecDepth 100000 in
 lemma c_x82 : chk 82 = true := by decide +kernel
 
-set_option maxRecDepth 100000 in
 lemma c_x83 : chk 83 = true := by decide +kernel
 
-set_option maxRecDepth 100000 in
 lemma c_x84 : chk 84 = true := by decide +kernel
 
-set_option maxRecDepth 100000 in
 lemma c_x85 : chk 85 = true := by decide +kernel
 
-set_option maxRecDepth 100000 in
 lemma c_x86 : chk 86 = true := by decide +kernel
 
-set_option maxRecDepth 100000 in
 lemma c_x87 : chk 87 = true := by decide +kernel
 
-set_option maxRecDepth 100000 in
 lemma c_x88 : chk 88 = true := by decide +kernel
 
-set_option maxRecDepth 100000 in
 lemma c_x89 : chk 89 = true := by decide +kernel
 
-set_option maxRecDepth 100000 in
 lemma c_x90 : chk 90 = true := by decide +kernel
 
-set_option maxRecDepth 100000 in
 lemma c_x91 : chk 91 = true := by decide +kernel
 
-set_option maxRecDepth 100000 in
 lemma c_x92 : chk 92 = true := by decide +kernel
 
-set_option maxRecDepth 100000 in
 lemma c_x93 : chk 93 = true := by decide +kernel
 
-set_option maxRecDepth 100000 in
 lemma c_x94 : chk 94 = true := by decide +kernel
 
-set_option maxRecDepth 100000 in
 lemma c_x95 : chk 95 = true := by decide +kernel
 
-set_option maxRecDepth 100000 in
 lemma c_x96 : chk 96 = true := by decide +kernel
 
-set_option maxRecDepth 100000 in
 lemma c_x97 : chk 97 = true := by decide +kernel
 
-set_option maxRecDepth 100000 in
 lemma c_x98 : chk 98 = true := by decide +kernel
 
-set_option maxRecDepth 100000 in
 lemma c_x99 : chk 99 = true := by decide +kernel
 
-set_option maxRecDepth 100000 in
 lemma c_x100 : chk 100 = true := by decide +kernel
 
-set_option maxRecDepth 100000 in
 lemma c_x101 : chk 101 = true := by decide +kernel
 
-set_option maxRecDepth 100000 in
 lemma c_x102 : chk 102 = true := by decide +kernel
 
-set_option maxRecDepth 100000 in
 lemma c_x103 : chk 103 = true := by decide +kernel
 
-set_option maxRecDepth 100000 in
 lemma c_x104 : chk 104 = true := by decide +kernel
 
-set_option maxRecDepth 100000 in
 lemma c_x105 : chk 105 = true := by decide +kernel
 
-set_option maxRecDepth 100000 in
 lemma c_x106 : chk 106 = true := by decide +kernel
 
-set_option maxRecDepth 100000 in
 lemma c_x107 : chk 107 = true := by decide +kernel
 
-set_option maxRecDepth 100000 in
 lemma c_x108 : chk 108 = true := by decide +kernel
 
-set_option maxRecDepth 100000 in
 lemma c_x109 : chk 109 = true := by decide +kernel
 
-set_option maxRecDepth 100000 in
 lemma c_x110 : chk 110 = true := by decide +kernel
 
-set_option maxRecDepth 100000 in
 lemma c_x111 : chk 111 = true := by decide +kernel
 
-set_option maxRecDepth 100000 in
 lemma c_x112 : chk 112 = true := by decide +kernel
 
-set_option maxRecDepth 100000 in
 lemma c_x113 : chk 113 = true := by decide +kernel
 
-set_option maxRecDepth 100000 in
 lemma c_x114 : chk 114 = true := by decide +kernel
 
-set_option maxRecDepth 100000 in
 lemma c_x115 : chk 115 = true := by decide +kernel
 
-set_option maxRecDepth 100000 in
 lemma c_x116 : chk 116 = true := by decide +kernel
 
-set_option maxRecDepth 100000 in
 lemma c_x117 : chk 117 = true := by decide +kernel
 
 lemma c_lt_0 : ∀ x < 0 + 1, chk x = true := by

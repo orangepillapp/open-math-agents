@@ -1,5 +1,7 @@
 import OMAStatements.S_oeis_a232921
 
+open Real (sqrt)
+
 namespace OMA.S_oeis_a232921
 
 open PowerSeries Finset
@@ -50,18 +52,18 @@ lemma valid_cons {n : ℕ} (x : Fin 3 × Fin 3) (g : Fin (n + 1) → Fin 3 × Fi
 lemma a_succ (n : ℕ) : a (n + 1) = ∑ c : Fin 3 × Fin 3, W n c := by
   rw [a_eq]
   unfold W
-  rw [Finset.card_eq_sum_card_fiberwise (f := fun f => f 0) (t := univ) (by simp)]
-  refine Finset.sum_congr rfl (fun c _ => ?_)
+  rw [card_eq_sum_card_fiberwise (f := fun f => f 0) (t := univ) (by simp)]
+  refine sum_congr rfl (fun c _ => ?_)
   congr 1
   ext f
   simp
 
 lemma W_zero (c : Fin 3 × Fin 3) : W 0 c = 1 := by
   unfold W
-  rw [Finset.card_eq_one]
+  rw [card_eq_one]
   refine ⟨fun _ => c, ?_⟩
   ext f
-  simp only [Finset.mem_filter, Finset.mem_univ, true_and, Finset.mem_singleton]
+  simp only [mem_filter, mem_univ, true_and, mem_singleton]
   constructor
   · rintro ⟨_, hf⟩
     funext i
@@ -90,7 +92,7 @@ lemma W_succ (n : ℕ) (c : Fin 3 × Fin 3) :
       (((univ : Finset (Fin (n + 1) → Fin 3 × Fin 3)).filter (fun g => ok c (g 0) ∧ Valid g)).map
         (consEmb n c)) := by
     ext f
-    simp only [Finset.mem_filter, Finset.mem_univ, true_and, Finset.mem_map, consEmb_apply]
+    simp only [mem_filter, mem_univ, true_and, mem_map, consEmb_apply]
     constructor
     · rintro ⟨hv, h0⟩
       refine ⟨Fin.tail f, ?_, ?_⟩
@@ -102,21 +104,21 @@ lemma W_succ (n : ℕ) (c : Fin 3 × Fin 3) :
     · rintro ⟨g, hg, rfl⟩
       exact ⟨(valid_cons c g).2 hg, by simp⟩
   unfold W
-  rw [e, Finset.card_map]
-  rw [Finset.card_eq_sum_card_fiberwise (f := fun g => g 0) (t := univ) (by simp)]
-  refine Finset.sum_congr rfl (fun d _ => ?_)
+  rw [e, card_map]
+  rw [card_eq_sum_card_fiberwise (f := fun g => g 0) (t := univ) (by simp)]
+  refine sum_congr rfl (fun d _ => ?_)
   split_ifs with hcd
   · congr 1
     ext g
-    simp only [Finset.mem_filter, Finset.mem_univ, true_and]
+    simp only [mem_filter, mem_univ, true_and]
     constructor
     · rintro ⟨⟨_, hg⟩, h0⟩
       exact ⟨hg, h0⟩
     · rintro ⟨hg, h0⟩
       exact ⟨⟨h0 ▸ hcd, hg⟩, h0⟩
-  · rw [Finset.card_eq_zero]
+  · rw [card_eq_zero]
     ext g
-    simp only [Finset.mem_filter, Finset.mem_univ, true_and, Finset.notMem_empty, iff_false]
+    simp only [mem_filter, mem_univ, true_and, notMem_empty, iff_false]
     rintro ⟨⟨hok, _⟩, h0⟩
     exact hcd (h0 ▸ hok)
 
@@ -129,15 +131,15 @@ lemma W_rec (n : ℕ) (c : Fin 3 × Fin 3) : W (n + 2) c = 2 * W (n + 1) c + 2 *
     decide
   | succ n ih =>
     rw [W_succ (n + 2), W_succ (n + 1), W_succ n]
-    rw [Finset.mul_sum, Finset.mul_sum, ← Finset.sum_add_distrib]
-    refine Finset.sum_congr rfl (fun d _ => ?_)
+    rw [mul_sum, mul_sum, ← sum_add_distrib]
+    refine sum_congr rfl (fun d _ => ?_)
     split_ifs
     · exact ih d
     · simp
 
 lemma a_rec (n : ℕ) : a (n + 3) = 2 * a (n + 2) + 2 * a (n + 1) := by
-  rw [a_succ, a_succ, a_succ, Finset.mul_sum, Finset.mul_sum, ← Finset.sum_add_distrib]
-  exact Finset.sum_congr rfl (fun c _ => W_rec n c)
+  rw [a_succ, a_succ, a_succ, mul_sum, mul_sum, ← sum_add_distrib]
+  exact sum_congr rfl (fun c _ => W_rec n c)
 
 lemma a_one : a 1 = 9 := by
   rw [a_succ]
@@ -149,9 +151,9 @@ lemma a_two : a 2 = 18 := by
   decide
 
 /-- Barker's g.f.: Sum_{n >= 1} a(n) x^n = 9x/(1 - 2x - 2x^2). -/
-theorem gf : PowerSeries.mk (fun n => if n = 0 then (0 : ℚ) else (a n : ℚ)) * (1 - 2 * X - 2 * X ^ 2) =
+theorem gf : mk (fun n => if n = 0 then (0 : ℚ) else (a n : ℚ)) * (1 - 2 * X - 2 * X ^ 2) =
     9 * X := by
-  set A := PowerSeries.mk (fun n => if n = 0 then (0 : ℚ) else (a n : ℚ)) with hA
+  set A := mk (fun n => if n = 0 then (0 : ℚ) else (a n : ℚ)) with hA
   have e1 : A * (1 - 2 * X - 2 * X ^ 2) = A - A * X ^ 1 * C 2 - A * X ^ 2 * C 2 := by
     rw [show (2 : ℚ⟦X⟧) = C 2 from (map_ofNat C 2).symm]
     ring
@@ -177,10 +179,10 @@ theorem gf : PowerSeries.mk (fun n => if n = 0 then (0 : ℚ) else (a n : ℚ)) 
 
 /-- Barker's closed form, for n >= 1. -/
 theorem closed_form : ∀ n : ℕ, 1 ≤ n → (a n : ℝ) =
-    (-3) * (Real.sqrt 3 * ((1 - Real.sqrt 3) ^ n - (1 + Real.sqrt 3) ^ n)) / 2 := by
-  have s3 : Real.sqrt 3 ^ 2 = 3 := Real.sq_sqrt (by norm_num)
+    (-3) * (sqrt 3 * ((1 - sqrt 3) ^ n - (1 + sqrt 3) ^ n)) / 2 := by
+  have s3 : sqrt 3 ^ 2 = 3 := Real.sq_sqrt (by norm_num)
   set F : ℕ → ℝ := fun n =>
-    (-3) * (Real.sqrt 3 * ((1 - Real.sqrt 3) ^ n - (1 + Real.sqrt 3) ^ n)) / 2 with hF
+    (-3) * (sqrt 3 * ((1 - sqrt 3) ^ n - (1 + sqrt 3) ^ n)) / 2 with hF
   have F1 : F 1 = 9 := by
     simp only [hF]
     nlinarith [s3]
@@ -190,16 +192,16 @@ theorem closed_form : ∀ n : ℕ, 1 ≤ n → (a n : ℝ) =
   have Frec : ∀ n, F (n + 3) = 2 * F (n + 2) + 2 * F (n + 1) := by
     intro n
     simp only [hF]
-    have r1 : (1 - Real.sqrt 3) ^ (n + 3) =
-        2 * (1 - Real.sqrt 3) ^ (n + 2) + 2 * (1 - Real.sqrt 3) ^ (n + 1) := by
-      have : (1 - Real.sqrt 3) ^ 2 = 2 * (1 - Real.sqrt 3) + 2 := by nlinarith [s3]
-      calc (1 - Real.sqrt 3) ^ (n + 3) = (1 - Real.sqrt 3) ^ (n + 1) * (1 - Real.sqrt 3) ^ 2 := by
+    have r1 : (1 - sqrt 3) ^ (n + 3) =
+        2 * (1 - sqrt 3) ^ (n + 2) + 2 * (1 - sqrt 3) ^ (n + 1) := by
+      have : (1 - sqrt 3) ^ 2 = 2 * (1 - sqrt 3) + 2 := by nlinarith [s3]
+      calc (1 - sqrt 3) ^ (n + 3) = (1 - sqrt 3) ^ (n + 1) * (1 - sqrt 3) ^ 2 := by
             ring
         _ = _ := by rw [this]; ring
-    have r2 : (1 + Real.sqrt 3) ^ (n + 3) =
-        2 * (1 + Real.sqrt 3) ^ (n + 2) + 2 * (1 + Real.sqrt 3) ^ (n + 1) := by
-      have : (1 + Real.sqrt 3) ^ 2 = 2 * (1 + Real.sqrt 3) + 2 := by nlinarith [s3]
-      calc (1 + Real.sqrt 3) ^ (n + 3) = (1 + Real.sqrt 3) ^ (n + 1) * (1 + Real.sqrt 3) ^ 2 := by
+    have r2 : (1 + sqrt 3) ^ (n + 3) =
+        2 * (1 + sqrt 3) ^ (n + 2) + 2 * (1 + sqrt 3) ^ (n + 1) := by
+      have : (1 + sqrt 3) ^ 2 = 2 * (1 + sqrt 3) + 2 := by nlinarith [s3]
+      calc (1 + sqrt 3) ^ (n + 3) = (1 + sqrt 3) ^ (n + 1) * (1 + sqrt 3) ^ 2 := by
             ring
         _ = _ := by rw [this]; ring
     rw [r1, r2]
@@ -219,10 +221,10 @@ theorem closed_form : ∀ n : ℕ, 1 ≤ n → (a n : ℝ) =
 
 /-- Both of Barker's conjectures. -/
 theorem conjecture :
-    PowerSeries.mk (fun n => if n = 0 then (0 : ℚ) else (a n : ℚ)) * (1 - 2 * X - 2 * X ^ 2) =
+    mk (fun n => if n = 0 then (0 : ℚ) else (a n : ℚ)) * (1 - 2 * X - 2 * X ^ 2) =
       9 * X ∧
     ∀ n : ℕ, 1 ≤ n → (a n : ℝ) =
-      (-3) * (Real.sqrt 3 * ((1 - Real.sqrt 3) ^ n - (1 + Real.sqrt 3) ^ n)) / 2 :=
+      (-3) * (sqrt 3 * ((1 - sqrt 3) ^ n - (1 + sqrt 3) ^ n)) / 2 :=
   ⟨gf, closed_form⟩
 
 end OMA.S_oeis_a232921

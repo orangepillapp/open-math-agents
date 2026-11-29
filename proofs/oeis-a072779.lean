@@ -1,5 +1,4 @@
 import OMAStatements.S_oeis_a072779
-import Mathlib
 
 /-!
 The divisor-sum and totient factors are multiplicative. Track their excess over
@@ -10,26 +9,26 @@ the recurrence identifies both equality cases exactly.
 
 open Finset OMA.S_oeis_a072779
 
-private def sigU (n : ℕ) : ℤ := sigma 2 n
-private def sigV (n : ℕ) : ℤ := (n.totient : ℤ) * sigma 1 n
-private def sigD (n : ℕ) : ℤ := sigU n + sigV n - 2 * (n : ℤ)^2
+def sigU (n : ℕ) : ℤ := sigma 2 n
+def sigV (n : ℕ) : ℤ := (n.totient : ℤ) * sigma 1 n
+def sigD (n : ℕ) : ℤ := sigU n + sigV n - 2 * (n : ℤ)^2
 
-private lemma sigma_mul {k n m : ℕ} (h : n.Coprime m) :
+lemma sigma_mul {k n m : ℕ} (h : n.Coprime m) :
     sigma k (n*m) = sigma k n * sigma k m := by
   change ArithmeticFunction.sigma k (n*m) = ArithmeticFunction.sigma k n * ArithmeticFunction.sigma k m
   exact ArithmeticFunction.isMultiplicative_sigma.map_mul_of_coprime h
 
-private lemma sigU_mul {n m : ℕ} (h : n.Coprime m) : sigU (n*m) = sigU n * sigU m := by
+lemma sigU_mul {n m : ℕ} (h : n.Coprime m) : sigU (n*m) = sigU n * sigU m := by
   unfold sigU
   exact_mod_cast sigma_mul h
 
-private lemma sigV_mul {n m : ℕ} (h : n.Coprime m) : sigV (n*m) = sigV n * sigV m := by
+lemma sigV_mul {n m : ℕ} (h : n.Coprime m) : sigV (n*m) = sigV n * sigV m := by
   unfold sigV
   rw [Nat.totient_mul h, sigma_mul h]
   push_cast
   ring
 
-private lemma sigU_pos (n : ℕ) (hn : 0 < n) : 0 < sigU n := by
+lemma sigU_pos (n : ℕ) (hn : 0 < n) : 0 < sigU n := by
   change (0 : ℤ) < (ArithmeticFunction.sigma 2 n : ℕ)
   positivity
 
@@ -54,9 +53,7 @@ lemma factor (p e : ℕ) (hp : p.Prime) (he : 0 < e) :
       _ = p^k * ((∑ j ∈ range (k+2), p^j) * (p-1) + 1) := by ring
       _ = p^k * p^(k+2) := by rw [geom]
       _ = _ := by simp only [pow_succ]; ring
-  have one (h : k + 1 = 1) : b = 1 ∧ p^k = 1 := by
-    have hk : k = 0 := by omega
-    simp [b, hk]
+  have one (h : k + 1 = 1) : b = 1 ∧ p^k = 1 := by aesop
   have big (hk : 2 ≤ k+1) : p^k+3 ≤ b := by
     have low : 1 ≤ ∑ j ∈ range k, p^(j*2) := by
       have h := single_le_sum (f := fun j => p^(j*2)) (fun _ _ => Nat.zero_le _)
@@ -71,8 +68,7 @@ lemma factor (p e : ℕ) (hp : p.Prime) (he : 0 < e) :
   refine ⟨b, p^k, sq, tot, pow_pos hp.pos _, ?_, one, big⟩
   by_cases h : k+1 = 1
   · simp [(one h).1, (one h).2]
-  · have hbound := big (by omega)
-    omega
+  · omega
 
 end A072779Power
 
@@ -81,11 +77,8 @@ lemma oma_sigma_gap_step {U V W u b c : ℤ} (hU : 0 < U) (hV : 0 ≤ V)
     (u-c)*V ≤ (u+b)*U ∧
     u*(U+V-2*W) + (b-c) + (U-V) ≤ (u+b)*U + (u-c)*V - 2*(u*W) := by
   constructor
-  · nlinarith only [mul_nonneg hu.le (sub_nonneg.mpr hUV),
-      mul_nonneg (show 0 ≤ b by omega) hU.le,
-      mul_nonneg (show 0 ≤ c by omega) hV]
-  · nlinarith only [mul_nonneg (sub_nonneg.mpr hb) (show 0 ≤ U-1 by omega),
-      mul_nonneg (show 0 ≤ c-1 by omega) (sub_nonneg.mpr hUV)]
+  · nlinarith
+  · nlinarith
 
 lemma oma_sigma_gap_one (U V W u : ℤ) :
     (u+1)*U + (u-1)*V - 2*(u*W) = u*(U+V-2*W) + (U-V) := by
@@ -96,11 +89,9 @@ lemma oma_sigma_prime_class {m p e : ℕ} (hp : p.Prime) (he : 0 < e) :
   constructor
   · intro h
     rcases Nat.prime_mul_iff.mp h with ⟨_,hpow⟩ | ⟨hpow,hm⟩
-    · have lt : 1 < p^e := one_lt_pow₀ hp.one_lt (by omega)
-      omega
+    · aesop
     · exact ⟨hm,(hpow.pow_eq_iff.mp (rfl : p^e = p^e)).2⟩
-  · rintro ⟨rfl,rfl⟩
-    simpa using hp
+  · aesop
 
 lemma oma_sigma_distinct_class {m p e : ℕ} (hp : p.Prime) (he : 0 < e) (hc : m.Coprime p) :
     IsProductOfTwoDistinctPrimes (m * p^e) ↔ m.Prime ∧ e = 1 := by
@@ -130,11 +121,11 @@ lemma oma_sigma_distinct_class {m p e : ℕ} (hp : p.Prime) (he : 0 < e) (hc : m
     rintro rfl
     exact hm.ne_one (by simpa using hc)
 
-private def sigmaInvariant (n : ℕ) : Prop :=
+def sigmaInvariant (n : ℕ) : Prop :=
   sigV n ≤ sigU n ∧ 0 ≤ sigD n ∧ (sigD n = 0 ↔ n = 1 ∨ n.Prime) ∧
     (sigD n = 2 ↔ IsProductOfTwoDistinctPrimes n)
 
-private lemma sigma_induction
+lemma sigma_induction
     (oneDiff : sigU 1 - sigV 1 = 0)
     (primeDiff : ∀ p : ℕ, p.Prime → sigU p - sigV p = 2) :
     ∀ n, 0 < n → sigmaInvariant n := by
@@ -181,9 +172,7 @@ private lemma sigma_induction
   change u * sigD m + ((b:ℤ)-c) + (sigU m-sigV m) ≤ _ at hD'
   rw [← hDeq] at hD'
   have hprod := mul_nonneg (by omega : 0 ≤ u) hD
-  have hn1 : m*p^e ≠ 1 := by
-    have hle := Nat.le_mul_of_pos_left (p^e) hm
-    omega
+  have hn1 : m*p^e ≠ 1 := by nlinarith
   refine ⟨by rwa [hUeq,hVeq], by omega, ?_⟩
   rw [oma_sigma_prime_class hp he, oma_sigma_distinct_class hp he hcop]
   simp only [hn1, false_or]
@@ -193,53 +182,34 @@ private lemma sigma_induction
       simpa only [Nat.cast_one, sigD] using hDeq.trans (oma_sigma_gap_one _ _ _ _)
     simp only [he1, and_true] at hrec ⊢
     by_cases hm1 : m = 1
-    · have hdz := hD0.mpr (Or.inl hm1)
-      subst m
-      rw [hdz,mul_zero,zero_add,oneDiff] at hrec
-      rw [hrec]
-      norm_num
+    · grind
     by_cases hprime : m.Prime
-    · have hdz := hD0.mpr (Or.inr hprime)
-      rw [hdz,mul_zero,zero_add,primeDiff m hprime] at hrec
-      rw [hrec]
-      simp [hm1,hprime]
+    · grind
     · have hne : sigD m ≠ 0 := fun h => (hD0.mp h).elim hm1 hprime
       have hmul := mul_le_mul_of_nonneg_left (show (1:ℤ) ≤ sigD m by omega) (show 0 ≤ u by omega)
       simp only [mul_one] at hmul
       simp only [hm1,hprime,iff_false]
       omega
-  · have hb3 := hebig (by omega)
-    have hb3z : (c:ℤ) + 3 ≤ b := by exact_mod_cast hb3
-    simp only [he1, and_false, iff_false]
-    omega
+  · omega
 
-private lemma sig_diff_one : sigU 1 - sigV 1 = 0 := by
-  simp [sigU, sigV, sigma]
+lemma sig_diff_one : sigU 1 - sigV 1 = 0 := by tauto
 
-private lemma sig_diff_prime {p : ℕ} (hp : p.Prime) : sigU p - sigV p = 2 := by
+lemma sig_diff_prime {p : ℕ} (hp : p.Prime) : sigU p - sigV p = 2 := by
   have divs : p.divisors = {1,p} := by
     ext x
     simp [Nat.mem_divisors, hp.ne_zero, Nat.dvd_prime hp]
   simp [sigU, sigV, sigma, divs, hp.ne_one.symm, Nat.totient_prime hp, Nat.cast_sub hp.one_le]
   ring
 
-private lemma oma_sigma_finish
+lemma oma_sigma_finish
     (inv : ∀ n : ℕ, 0 < n → sigV n ≤ sigU n ∧ 0 ≤ sigD n ∧
       (sigD n = 0 ↔ n = 1 ∨ n.Prime) ∧
       (sigD n = 2 ↔ IsProductOfTwoDistinctPrimes n)) :
     type_of% @OMA.S_oeis_a072779.main := by
-  have gap (n : ℕ) : sigD n = (a n : ℤ) - ((2*n^2 : ℕ) : ℤ) := by
-    simp [sigD,sigU,sigV,a]
+  have gap (n : ℕ) : sigD n = (a n : ℤ) - ((2*n^2 : ℕ) : ℤ) := by tauto
   constructor
-  · intro n hn
-    obtain ⟨_,hpos,hzero,_⟩ := inv n hn
-    rw [gap] at hpos hzero
-    refine ⟨by omega,?_⟩
-    exact (show a n = 2*n^2 ↔ (a n : ℤ) - ((2*n^2 : ℕ) : ℤ) = 0 by omega).trans hzero
-  · intro n hn
-    have htwo := (inv n hn).2.2.2
-    rw [gap] at htwo
-    exact (show a n = 2+2*n^2 ↔ (a n : ℤ) - ((2*n^2 : ℕ) : ℤ) = 2 by omega).trans htwo
+  · grind
+  · grind
 
 theorem OMA.solution : type_of% @OMA.S_oeis_a072779.main :=
   oma_sigma_finish (sigma_induction sig_diff_one (fun _ => sig_diff_prime))

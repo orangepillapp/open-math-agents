@@ -25,7 +25,7 @@ theorem OMA.solution : OMA.R_Green100_green_100_variants_operator_norm_R1_H3_R1.
     simp
   have yx := finite _ _ xy
   rw [add_mul,mul_add,mul_add,ba,proj,mul_sub,sub_mul,bq,qa] at yx
-  simp only [mul_one,one_mul,sub_self,add_zero,zero_add] at yx
+  simp at yx
   calc
     p = (p+(1-q))-(1-q) := by abel
     _ = 1-(1-q) := by rw [yx]

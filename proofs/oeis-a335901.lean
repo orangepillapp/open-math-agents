@@ -1,5 +1,4 @@
 import OMAStatements.S_oeis_a335901
-import Mathlib
 
 /-!
 # OEIS A335901: the least index where each power of two appears is A117261
@@ -19,16 +18,12 @@ arithmetic facts link the two sequences: `C s < 2^s * D (s+1)` and
 
 open OMA.S_oeis_a335901
 
-namespace OMA.A335901Proof
+namespace P
 
 abbrev D := A117261
 
 lemma D_zero : D 0 = 1 := by
   norm_num [D, A117261]
-
-lemma triangle_mono {k j : ℕ} (h : k ≤ j) :
-    k * (k - 1) / 2 ≤ j * (j - 1) / 2 := by
-  exact Nat.div_le_div_right (Nat.mul_le_mul h (Nat.sub_le_sub_right h 1))
 
 lemma D_succ (j : ℕ) : D (j + 1) = 2 ^ j * D j + 1 := by
   unfold D A117261
@@ -39,18 +34,11 @@ lemma D_succ (j : ℕ) : D (j + 1) = 2 ^ j * D j + 1 := by
   apply Finset.sum_congr rfl
   intro k hk
   have hkj : k ≤ j := by simpa using hk
-  have ht := triangle_mono hkj
+  have ht := Nat.div_le_div_right (c := 2) (Nat.mul_le_mul hkj (Nat.sub_le_sub_right hkj 1))
   rw [Nat.triangle_succ]
   have he : j * (j - 1) / 2 + j - k * (k - 1) / 2 =
       j + (j * (j - 1) / 2 - k * (k - 1) / 2) := by omega
   rw [he, pow_add]
-
-lemma pow_pos (j : ℕ) : 0 < (2 : ℕ) ^ j := by positivity
-
-lemma pow_step_lt (j : ℕ) : (2 : ℕ) ^ j < 2 ^ (j + 1) := by
-  rw [pow_succ]
-  have := pow_pos j
-  omega
 
 lemma D_pos (j : ℕ) : 1 ≤ D j := by
   cases j with
@@ -61,7 +49,7 @@ lemma D_strict : StrictMono D := by
   apply strictMono_nat_of_lt_succ
   intro j
   rw [D_succ]
-  have := pow_pos j
+  have := Nat.two_pow_pos j
   nlinarith
 
 lemma D_pow_lower (j : ℕ) : 2 ^ j ≤ D j := by
@@ -83,42 +71,38 @@ def C : ℕ → ℕ
   | 0 => 1
   | i + 1 => 2 ^ (i + 2) * (C i + 1)
 
-lemma C_zero : C 0 = 1 := rfl
-
-lemma C_succ (i : ℕ) : C (i + 1) = 2 ^ (i + 2) * (C i + 1) := rfl
-
 lemma C_strict : StrictMono C := by
   apply strictMono_nat_of_lt_succ
   intro i
-  rw [C_succ]
-  have := pow_pos (i + 2)
+  rw [C]
+  have := Nat.two_pow_pos (i + 2)
   nlinarith
 
 lemma C_pos (i : ℕ) : 1 ≤ C i := by
   have := C_strict.monotone (Nat.zero_le i)
-  simpa only [C_zero] using this
+  simpa only [C] using this
 
 lemma C_lt (s : ℕ) : C s < 2 ^ s * D (s + 1) := by
   induction s with
-  | zero => norm_num [C_zero, D_succ, D_zero]
+  | zero => norm_num [C, D_succ, D_zero]
   | succ s ih =>
     have hc : C s + 1 ≤ 2 ^ s * D (s + 1) := by omega
     have hm := Nat.mul_le_mul_left (2 ^ (s + 2)) hc
     change C (s + 1) < 2 ^ (s + 1) * D ((s + 1) + 1)
-    rw [C_succ, D_succ]
+    rw [C, D_succ]
     simp only [pow_succ] at hm ⊢
-    have := pow_pos s
+    have := Nat.two_pow_pos s
     nlinarith
 
 lemma D_C_bound (s : ℕ) : 2 ^ (s + 3) * (C s + 1) + 3 ≤ D (s + 3) := by
   induction s with
-  | zero => norm_num [C_zero, D_succ, D_zero]
+  | zero => norm_num [C, D_succ, D_zero]
   | succ s ih =>
     have hm := Nat.mul_le_mul_left (2 ^ (s + 3)) ih
     change 2 ^ (s + 1 + 3) * (C (s + 1) + 1) + 3 ≤ D ((s + 3) + 1)
-    rw [C_succ, D_succ]
+    rw [C, D_succ]
     simp only [pow_succ] at hm ⊢
-    have := pow_pos s
+    have := Nat.two_pow_pos s
     nlinarith
 
 lemma a_one : a 1 = 1 := by rw [a]
@@ -135,7 +119,7 @@ lemma index_lower (m s : ℕ) (hm : 1 ≤ m) (ha : a m = 2 ^ s)
   | succ s =>
     by_contra h
     have hb := hu s (by omega)
-    have hp := pow_step_lt s
+    have hp : 2 ^ s < 2 ^ (s + 1) := Nat.pow_lt_pow_succ (by omega)
     rw [ha] at hb
     omega
 
@@ -156,7 +140,7 @@ theorem inv : ∀ n : ℕ, 1 ≤ n →
         rw [a_one]
         refine ⟨⟨0, by norm_num⟩, ?_, ?_⟩
         · intro j hj
-          exact pow_pos j
+          exact Nat.two_pow_pos j
         · intro i hi
           have := C_pos i
           omega
@@ -168,20 +152,17 @@ theorem inv : ∀ n : ℕ, 1 ≤ n →
         have hmC : m + 1 ≤ C s := by
           by_contra h
           have hb := hm.2.2 s (by omega)
-          have hp := pow_step_lt s
+          have hp : 2 ^ s < 2 ^ (s + 1) := Nat.pow_lt_pow_succ (by omega)
           rw [hs] at hb
           omega
         let q := (m + 1) / 2 ^ s
-        have hqpos : 1 ≤ q := Nat.div_pos hpm (pow_pos s)
+        have hqpos : 1 ≤ q := Nat.div_pos hpm (Nat.two_pow_pos s)
         have hqlt : q < m + 2 := by
           have h : q ≤ m + 1 := Nat.div_le_self _ _
           omega
         have hq := ih q hqlt hqpos
         have ha : a (m + 2) = 2 * a q := by
           rw [a_succ (m + 1) (by omega), hs]
-        change (∃ r, a (m + 2) = 2 ^ r) ∧
-          (∀ j, m + 2 < D (j + 1) → a (m + 2) ≤ 2 ^ j) ∧
-          (∀ i, C i < m + 2 → 2 ^ (i + 1) ≤ a (m + 2))
         rw [ha]
         refine ⟨?_, ?_, ?_⟩
         · obtain ⟨r, hr⟩ := hq.1
@@ -194,7 +175,7 @@ theorem inv : ∀ n : ℕ, 1 ≤ n →
           | zero => norm_num [D_zero] at hprod
           | succ j =>
             have hqD : q < D (j + 1) := by
-              apply (Nat.div_lt_iff_lt_mul (pow_pos s)).2
+              apply (Nat.div_lt_iff_lt_mul (Nat.two_pow_pos s)).2
               by_cases hsj : j + 1 ≤ s
               · have hp : 2 ^ (j + 1) ≤ 2 ^ s := Nat.pow_le_pow_right (by omega) hsj
                 have hm := Nat.mul_le_mul_right (D (j + 1)) hp
@@ -211,7 +192,7 @@ theorem inv : ∀ n : ℕ, 1 ≤ n →
           cases i with
           | zero =>
             obtain ⟨r, hr⟩ := hq.1
-            have hp := pow_pos r
+            have hp := Nat.two_pow_pos r
             rw [hr]
             norm_num
             omega
@@ -219,7 +200,7 @@ theorem inv : ∀ n : ℕ, 1 ≤ n →
             have hmul : (C i + 1) * 2 ^ s ≤ m + 1 := by
               by_cases hsi : s ≤ i + 2
               · have hc : 2 ^ (i + 2) * (C i + 1) ≤ m + 1 := by
-                  rw [C_succ] at hi
+                  rw [C] at hi
                   omega
                 have hp : 2 ^ s ≤ 2 ^ (i + 2) := Nat.pow_le_pow_right (by omega) hsi
                 have hm := Nat.mul_le_mul_right (C i + 1) hp
@@ -231,7 +212,7 @@ theorem inv : ∀ n : ℕ, 1 ≤ n →
                 have hc := C_strict.monotone (show i ≤ s - 3 by omega)
                 have hm := Nat.mul_le_mul_left (2 ^ s) (Nat.add_le_add_right hc 1)
                 nlinarith
-            have hdiv : C i + 1 ≤ q := (Nat.le_div_iff_mul_le (pow_pos s)).2 hmul
+            have hdiv : C i + 1 ≤ q := (Nat.le_div_iff_mul_le (Nat.two_pow_pos s)).2 hmul
             have hb := hq.2.2 i (by omega)
             change 2 ^ ((i + 1) + 1) ≤ 2 * a q
             rw [pow_succ]
@@ -245,7 +226,7 @@ lemma at_D (j : ℕ) : a (D j) = 2 ^ j := by
     have hm : 1 ≤ m := by
       dsimp [m]
       have := D_pos j
-      have := pow_pos j
+      have := Nat.two_pow_pos j
       nlinarith
     have hmD : m < D (j + 1) := by
       rw [D_succ]
@@ -258,11 +239,11 @@ lemma at_D (j : ℕ) : a (D j) = 2 ^ j := by
       | zero =>
         obtain ⟨r, hr⟩ := hinv.1
         rw [hr]
-        exact pow_pos r
+        exact Nat.two_pow_pos r
       | succ j =>
         apply hinv.2.2 j
         have hc := C_lt j
-        have hp := pow_pos j
+        have hp := Nat.two_pow_pos j
         have hd := D_pos (j + 1)
         dsimp [m]
         rw [pow_succ]
@@ -270,18 +251,14 @@ lemma at_D (j : ℕ) : a (D j) = 2 ^ j := by
     have ham : a m = 2 ^ j := le_antisymm hupper hlower
     have hdiv : m / a m = D j := by
       rw [ham]
-      exact Nat.mul_div_cancel_left _ (pow_pos j)
+      exact Nat.mul_div_cancel_left _ (Nat.two_pow_pos j)
     calc
       a (D (j + 1)) = a (m + 1) := by rw [D_succ]
       _ = 2 * a (m / a m) := a_succ m hm
       _ = 2 ^ (j + 1) := by rw [hdiv, ih, pow_succ, Nat.mul_comm]
 
-end OMA.A335901Proof
+end P
 
-theorem OMA.solution : type_of% @OMA.S_oeis_a335901.main := by
-  intro n
-  change IsLeast {k : ℕ | 1 ≤ k ∧ a k = 2 ^ n} (OMA.A335901Proof.D n)
-  constructor
-  · exact ⟨OMA.A335901Proof.D_pos n, OMA.A335901Proof.at_D n⟩
-  · intro k hk
-    exact OMA.A335901Proof.index_lower k n hk.1 hk.2 (OMA.A335901Proof.inv k hk.1).2.1
+open P in
+theorem OMA.solution : type_of% @OMA.S_oeis_a335901.main := fun n =>
+  ⟨⟨D_pos n, at_D n⟩, fun k hk => index_lower k n hk.1 hk.2 (inv k hk.1).2.1⟩

@@ -116,17 +116,6 @@ private lemma recurrence (n : ℕ) (hn : 5 < n) :
   push_cast
   linear_combination hc
 
-/-- The entry's first nineteen terms. -/
-example : a 1 = 2 ∧ a 2 = 4 ∧ a 3 = 8 ∧ a 4 = 14 ∧ a 5 = 23 ∧ a 6 = 36 ∧ a 7 = 54 ∧ a 8 = 78 ∧
-    a 9 = 109 ∧ a 10 = 148 ∧ a 11 = 196 ∧ a 12 = 254 ∧ a 13 = 323 ∧ a 14 = 404 ∧ a 15 = 498 ∧
-    a 16 = 606 ∧ a 17 = 729 ∧ a 18 = 868 ∧ a 19 = 1024 := by
-  refine ⟨a_one, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩ <;>
-    exact (a_two _).trans (by decide)
-
-set_option maxRecDepth 20000 in
-/-- Direct enumeration of the 256 arrays with four rows. -/
-example : a 4 = 14 := by decide
-
 end OMA.S_oeis_a201347
 
 open OMA.S_oeis_a201347 PowerSeries in

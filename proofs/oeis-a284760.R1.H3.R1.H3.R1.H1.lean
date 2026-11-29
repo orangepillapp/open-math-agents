@@ -4,8 +4,6 @@ namespace OMA.A284760
 
 open Finset
 
-set_option maxHeartbeats 1000000 in
-set_option maxRecDepth 5000 in
 /-- An even exponent with (p mid r+3) has the form (p(2k+1)-3). -/
 private theorem checkCandidates :
     ∀ p : Fin 59, p.val.Prime → 5 ≤ p.val → ∀ k : Fin 29,
