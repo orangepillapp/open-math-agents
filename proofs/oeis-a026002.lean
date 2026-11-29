@@ -38,8 +38,8 @@ lemma key : ∀ i j : ℕ, 2 * mm i j = D i (j+2) + D (i+2) j
     have h1 := key (i+1) j
     have h2 := key i j
     have h3 := key i (j+1)
-    have e1 : D (i+1) (j+1+2) = D i (j+3) + D i (j+2) + D (i+1) (j+2) := D_succ i (j+2)
-    have e2 : D (i+1+2) (j+1) = D (i+2) (j+1) + D (i+2) j + D (i+3) j := D_succ (i+2) j
+    have e1 := D_succ i (j+2)
+    have e2 := D_succ (i+2) j
     rw [e1, e2]
     linear_combination h1 + h2 + h3
 

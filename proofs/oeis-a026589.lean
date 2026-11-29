@@ -22,7 +22,6 @@ namespace OMA.S_oeis_a026589
 
 open Finset PowerSeries
 
-
 /-! ### The operator θ = X d/dX on rational power series -/
 
 /-- θ multiplies the n-th coefficient by n. -/
@@ -155,11 +154,6 @@ lemma W_sub_one_ne : W - 1 ≠ 0 := by
   norm_num at h2
 
 /-! ### The array A026584 -/
-
-lemma T_big (i j : ℕ) (h : 2 * i < j) : T i j = 0 := by
-  cases i with
-  | zero => simp only [T]; rw [if_neg (by omega)]
-  | succ i => rw [T, if_pos h]
 
 lemma T_zero (i : ℕ) : T i 0 = 1 := by
   cases i with
@@ -543,154 +537,6 @@ theorem recur : ∀ n : ℕ, 9 ≤ n →
   have goal : -((n : ℚ) + 4) * (65 * (n : ℚ) - 269) * (a n : ℚ) + (-65 * (n : ℚ) ^ 2 + 140 * (n : ℚ) + 1933) * (a (n - 1) : ℚ) + (809 * (n : ℚ) ^ 2 - 2431 * (n : ℚ) - 4514) * (a (n - 2) : ℚ) + (-123 * (n : ℚ) ^ 2 + 2496 * (n : ℚ) - 205) * (a (n - 3) : ℚ) + 2 * (-726 * (n : ℚ) ^ 2 + 3737 * (n : ℚ) - 4395) * (a (n - 4) : ℚ) + 8 * (56 * (n : ℚ) - 215) * (2 * (n : ℚ) - 9) * (a (n - 5) : ℚ) = 0 := by
     linear_combination h
   exact_mod_cast goal
-
-/-- Controls: the entry's listed terms, a(4) to a(30). -/
-theorem controls :
-    a 4 = 1 ∧ a 5 = 2 ∧ a 6 = 9 ∧ a 7 = 22 ∧
-    a 8 = 69 ∧ a 9 = 178 ∧ a 10 = 497 ∧ a 11 = 1294 ∧
-    a 12 = 3452 ∧ a 13 = 8964 ∧ a 14 = 23430 ∧ a 15 = 60556 ∧
-    a 16 = 156663 ∧ a 17 = 403214 ∧ a 18 = 1037191 ∧ a 19 = 2660978 ∧
-    a 20 = 6821200 ∧ a 21 = 17459732 ∧ a 22 = 44657246 ∧ a 23 = 114117628 ∧
-    a 24 = 291449047 ∧ a 25 = 743904326 ∧ a 26 = 1897956899 ∧ a 27 = 4840429962 ∧
-    a 28 = 12340947855 ∧ a 29 = 31455453822 ∧ a 30 = 80158533099 := by
-  have v4 : a 4 = 1 := by decide +kernel
-  have v5 : a 5 = 2 := by decide +kernel
-  have v6 : a 6 = 9 := by decide +kernel
-  have v7 : a 7 = 22 := by decide +kernel
-  have v8 : a 8 = 69 := by decide +kernel
-  have v9 : a 9 = 178 := by
-    have h := recur 9 (by norm_num)
-    rw [show (9 : ℕ) - 1 = 8 from rfl, show (9 : ℕ) - 2 = 7 from rfl, show (9 : ℕ) - 3 = 6 from rfl, show (9 : ℕ) - 4 = 5 from rfl, show (9 : ℕ) - 5 = 4 from rfl, v8, v7, v6, v5, v4] at h
-    generalize a 9 = x at h ⊢
-    push_cast at h
-    omega
-  have v10 : a 10 = 497 := by
-    have h := recur 10 (by norm_num)
-    rw [show (10 : ℕ) - 1 = 9 from rfl, show (10 : ℕ) - 2 = 8 from rfl, show (10 : ℕ) - 3 = 7 from rfl, show (10 : ℕ) - 4 = 6 from rfl, show (10 : ℕ) - 5 = 5 from rfl, v9, v8, v7, v6, v5] at h
-    generalize a 10 = x at h ⊢
-    push_cast at h
-    omega
-  have v11 : a 11 = 1294 := by
-    have h := recur 11 (by norm_num)
-    rw [show (11 : ℕ) - 1 = 10 from rfl, show (11 : ℕ) - 2 = 9 from rfl, show (11 : ℕ) - 3 = 8 from rfl, show (11 : ℕ) - 4 = 7 from rfl, show (11 : ℕ) - 5 = 6 from rfl, v10, v9, v8, v7, v6] at h
-    generalize a 11 = x at h ⊢
-    push_cast at h
-    omega
-  have v12 : a 12 = 3452 := by
-    have h := recur 12 (by norm_num)
-    rw [show (12 : ℕ) - 1 = 11 from rfl, show (12 : ℕ) - 2 = 10 from rfl, show (12 : ℕ) - 3 = 9 from rfl, show (12 : ℕ) - 4 = 8 from rfl, show (12 : ℕ) - 5 = 7 from rfl, v11, v10, v9, v8, v7] at h
-    generalize a 12 = x at h ⊢
-    push_cast at h
-    omega
-  have v13 : a 13 = 8964 := by
-    have h := recur 13 (by norm_num)
-    rw [show (13 : ℕ) - 1 = 12 from rfl, show (13 : ℕ) - 2 = 11 from rfl, show (13 : ℕ) - 3 = 10 from rfl, show (13 : ℕ) - 4 = 9 from rfl, show (13 : ℕ) - 5 = 8 from rfl, v12, v11, v10, v9, v8] at h
-    generalize a 13 = x at h ⊢
-    push_cast at h
-    omega
-  have v14 : a 14 = 23430 := by
-    have h := recur 14 (by norm_num)
-    rw [show (14 : ℕ) - 1 = 13 from rfl, show (14 : ℕ) - 2 = 12 from rfl, show (14 : ℕ) - 3 = 11 from rfl, show (14 : ℕ) - 4 = 10 from rfl, show (14 : ℕ) - 5 = 9 from rfl, v13, v12, v11, v10, v9] at h
-    generalize a 14 = x at h ⊢
-    push_cast at h
-    omega
-  have v15 : a 15 = 60556 := by
-    have h := recur 15 (by norm_num)
-    rw [show (15 : ℕ) - 1 = 14 from rfl, show (15 : ℕ) - 2 = 13 from rfl, show (15 : ℕ) - 3 = 12 from rfl, show (15 : ℕ) - 4 = 11 from rfl, show (15 : ℕ) - 5 = 10 from rfl, v14, v13, v12, v11, v10] at h
-    generalize a 15 = x at h ⊢
-    push_cast at h
-    omega
-  have v16 : a 16 = 156663 := by
-    have h := recur 16 (by norm_num)
-    rw [show (16 : ℕ) - 1 = 15 from rfl, show (16 : ℕ) - 2 = 14 from rfl, show (16 : ℕ) - 3 = 13 from rfl, show (16 : ℕ) - 4 = 12 from rfl, show (16 : ℕ) - 5 = 11 from rfl, v15, v14, v13, v12, v11] at h
-    generalize a 16 = x at h ⊢
-    push_cast at h
-    omega
-  have v17 : a 17 = 403214 := by
-    have h := recur 17 (by norm_num)
-    rw [show (17 : ℕ) - 1 = 16 from rfl, show (17 : ℕ) - 2 = 15 from rfl, show (17 : ℕ) - 3 = 14 from rfl, show (17 : ℕ) - 4 = 13 from rfl, show (17 : ℕ) - 5 = 12 from rfl, v16, v15, v14, v13, v12] at h
-    generalize a 17 = x at h ⊢
-    push_cast at h
-    omega
-  have v18 : a 18 = 1037191 := by
-    have h := recur 18 (by norm_num)
-    rw [show (18 : ℕ) - 1 = 17 from rfl, show (18 : ℕ) - 2 = 16 from rfl, show (18 : ℕ) - 3 = 15 from rfl, show (18 : ℕ) - 4 = 14 from rfl, show (18 : ℕ) - 5 = 13 from rfl, v17, v16, v15, v14, v13] at h
-    generalize a 18 = x at h ⊢
-    push_cast at h
-    omega
-  have v19 : a 19 = 2660978 := by
-    have h := recur 19 (by norm_num)
-    rw [show (19 : ℕ) - 1 = 18 from rfl, show (19 : ℕ) - 2 = 17 from rfl, show (19 : ℕ) - 3 = 16 from rfl, show (19 : ℕ) - 4 = 15 from rfl, show (19 : ℕ) - 5 = 14 from rfl, v18, v17, v16, v15, v14] at h
-    generalize a 19 = x at h ⊢
-    push_cast at h
-    omega
-  have v20 : a 20 = 6821200 := by
-    have h := recur 20 (by norm_num)
-    rw [show (20 : ℕ) - 1 = 19 from rfl, show (20 : ℕ) - 2 = 18 from rfl, show (20 : ℕ) - 3 = 17 from rfl, show (20 : ℕ) - 4 = 16 from rfl, show (20 : ℕ) - 5 = 15 from rfl, v19, v18, v17, v16, v15] at h
-    generalize a 20 = x at h ⊢
-    push_cast at h
-    omega
-  have v21 : a 21 = 17459732 := by
-    have h := recur 21 (by norm_num)
-    rw [show (21 : ℕ) - 1 = 20 from rfl, show (21 : ℕ) - 2 = 19 from rfl, show (21 : ℕ) - 3 = 18 from rfl, show (21 : ℕ) - 4 = 17 from rfl, show (21 : ℕ) - 5 = 16 from rfl, v20, v19, v18, v17, v16] at h
-    generalize a 21 = x at h ⊢
-    push_cast at h
-    omega
-  have v22 : a 22 = 44657246 := by
-    have h := recur 22 (by norm_num)
-    rw [show (22 : ℕ) - 1 = 21 from rfl, show (22 : ℕ) - 2 = 20 from rfl, show (22 : ℕ) - 3 = 19 from rfl, show (22 : ℕ) - 4 = 18 from rfl, show (22 : ℕ) - 5 = 17 from rfl, v21, v20, v19, v18, v17] at h
-    generalize a 22 = x at h ⊢
-    push_cast at h
-    omega
-  have v23 : a 23 = 114117628 := by
-    have h := recur 23 (by norm_num)
-    rw [show (23 : ℕ) - 1 = 22 from rfl, show (23 : ℕ) - 2 = 21 from rfl, show (23 : ℕ) - 3 = 20 from rfl, show (23 : ℕ) - 4 = 19 from rfl, show (23 : ℕ) - 5 = 18 from rfl, v22, v21, v20, v19, v18] at h
-    generalize a 23 = x at h ⊢
-    push_cast at h
-    omega
-  have v24 : a 24 = 291449047 := by
-    have h := recur 24 (by norm_num)
-    rw [show (24 : ℕ) - 1 = 23 from rfl, show (24 : ℕ) - 2 = 22 from rfl, show (24 : ℕ) - 3 = 21 from rfl, show (24 : ℕ) - 4 = 20 from rfl, show (24 : ℕ) - 5 = 19 from rfl, v23, v22, v21, v20, v19] at h
-    generalize a 24 = x at h ⊢
-    push_cast at h
-    omega
-  have v25 : a 25 = 743904326 := by
-    have h := recur 25 (by norm_num)
-    rw [show (25 : ℕ) - 1 = 24 from rfl, show (25 : ℕ) - 2 = 23 from rfl, show (25 : ℕ) - 3 = 22 from rfl, show (25 : ℕ) - 4 = 21 from rfl, show (25 : ℕ) - 5 = 20 from rfl, v24, v23, v22, v21, v20] at h
-    generalize a 25 = x at h ⊢
-    push_cast at h
-    omega
-  have v26 : a 26 = 1897956899 := by
-    have h := recur 26 (by norm_num)
-    rw [show (26 : ℕ) - 1 = 25 from rfl, show (26 : ℕ) - 2 = 24 from rfl, show (26 : ℕ) - 3 = 23 from rfl, show (26 : ℕ) - 4 = 22 from rfl, show (26 : ℕ) - 5 = 21 from rfl, v25, v24, v23, v22, v21] at h
-    generalize a 26 = x at h ⊢
-    push_cast at h
-    omega
-  have v27 : a 27 = 4840429962 := by
-    have h := recur 27 (by norm_num)
-    rw [show (27 : ℕ) - 1 = 26 from rfl, show (27 : ℕ) - 2 = 25 from rfl, show (27 : ℕ) - 3 = 24 from rfl, show (27 : ℕ) - 4 = 23 from rfl, show (27 : ℕ) - 5 = 22 from rfl, v26, v25, v24, v23, v22] at h
-    generalize a 27 = x at h ⊢
-    push_cast at h
-    omega
-  have v28 : a 28 = 12340947855 := by
-    have h := recur 28 (by norm_num)
-    rw [show (28 : ℕ) - 1 = 27 from rfl, show (28 : ℕ) - 2 = 26 from rfl, show (28 : ℕ) - 3 = 25 from rfl, show (28 : ℕ) - 4 = 24 from rfl, show (28 : ℕ) - 5 = 23 from rfl, v27, v26, v25, v24, v23] at h
-    generalize a 28 = x at h ⊢
-    push_cast at h
-    omega
-  have v29 : a 29 = 31455453822 := by
-    have h := recur 29 (by norm_num)
-    rw [show (29 : ℕ) - 1 = 28 from rfl, show (29 : ℕ) - 2 = 27 from rfl, show (29 : ℕ) - 3 = 26 from rfl, show (29 : ℕ) - 4 = 25 from rfl, show (29 : ℕ) - 5 = 24 from rfl, v28, v27, v26, v25, v24] at h
-    generalize a 29 = x at h ⊢
-    push_cast at h
-    omega
-  have v30 : a 30 = 80158533099 := by
-    have h := recur 30 (by norm_num)
-    rw [show (30 : ℕ) - 1 = 29 from rfl, show (30 : ℕ) - 2 = 28 from rfl, show (30 : ℕ) - 3 = 27 from rfl, show (30 : ℕ) - 4 = 26 from rfl, show (30 : ℕ) - 5 = 25 from rfl, v29, v28, v27, v26, v25] at h
-    generalize a 30 = x at h ⊢
-    push_cast at h
-    omega
-  exact ⟨v4, v5, v6, v7, v8, v9, v10, v11, v12, v13, v14, v15, v16, v17, v18, v19, v20, v21, v22, v23, v24, v25, v26, v27, v28, v29, v30⟩
 
 /-- Mathar's conjecture. -/
 theorem conjecture : ∀ n : ℕ, 9 ≤ n →

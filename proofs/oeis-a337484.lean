@@ -8,7 +8,7 @@ import OMAStatements.S_oeis_a337484
 -- the strictly increasing and strictly decreasing ones, a(m) + inc(m) + dec(m) = comp(m), and
 -- dec(m) = inc(m) by reversing the triple. Splitting off the triples with first part 1 gives
 -- comp(m) = comp(m-1) + (m-2) (subtract 1 from the first part) and inc(m) = inc(m-3) + floor((m-4)/2)
--- (subtract 1 from every part). These four facts at the indices n-6, ..., n give the recurrence.
+-- (subtract 1 from every part). These facts at the indices n-6, ..., n give the recurrence.
 
 open OMA.S_oeis_a337484 in
 theorem OMA.solution : type_of% @OMA.S_oeis_a337484.main := by
@@ -20,211 +20,69 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a337484.main := by
   obtain ⟨inc, hinc⟩ : ∃ f : ℕ → ℕ, ∀ m,
       f m = ((B m).filter (fun t : ℕ × ℕ × ℕ =>
         t.1 + t.2.1 + t.2.2 = m ∧ t.1 < t.2.1 ∧ t.2.1 < t.2.2)).card := ⟨_, fun _ => rfl⟩
-  obtain ⟨dec, hdec⟩ : ∃ f : ℕ → ℕ, ∀ m,
-      f m = ((B m).filter (fun t : ℕ × ℕ × ℕ =>
-        t.1 + t.2.1 + t.2.2 = m ∧ t.1 > t.2.1 ∧ t.2.1 > t.2.2)).card := ⟨_, fun _ => rfl⟩
-  have memP : ∀ m x y z : ℕ,
-      (x, y, z) ∈ (B m).filter (fun t : ℕ × ℕ × ℕ => t.1 + t.2.1 + t.2.2 = m) ↔
-        1 ≤ x ∧ 1 ≤ y ∧ 1 ≤ z ∧ x + y + z = m := by
-    intro m x y z
-    simp only [hB, Finset.mem_filter, Finset.mem_product, Finset.mem_Icc]
-    omega
-  have memI : ∀ m x y z : ℕ,
-      (x, y, z) ∈ (B m).filter (fun t : ℕ × ℕ × ℕ =>
-        t.1 + t.2.1 + t.2.2 = m ∧ t.1 < t.2.1 ∧ t.2.1 < t.2.2) ↔
-        1 ≤ x ∧ x < y ∧ y < z ∧ x + y + z = m := by
-    intro m x y z
-    simp only [hB, Finset.mem_filter, Finset.mem_product, Finset.mem_Icc]
-    omega
-  have memD : ∀ m x y z : ℕ,
-      (x, y, z) ∈ (B m).filter (fun t : ℕ × ℕ × ℕ =>
-        t.1 + t.2.1 + t.2.2 = m ∧ t.1 > t.2.1 ∧ t.2.1 > t.2.2) ↔
-        1 ≤ z ∧ z < y ∧ y < x ∧ x + y + z = m := by
-    intro m x y z
-    simp only [hB, Finset.mem_filter, Finset.mem_product, Finset.mem_Icc]
-    omega
-  have memF : ∀ (S : Finset (ℕ × ℕ × ℕ)) (x y z : ℕ),
-      (x, y, z) ∈ S.filter (fun t => t.1 = 1) ↔ (x, y, z) ∈ S ∧ x = 1 :=
-    fun _ _ _ _ => Finset.mem_filter
-  have memG : ∀ (S : Finset (ℕ × ℕ × ℕ)) (x y z : ℕ),
-      (x, y, z) ∈ S.filter (fun t => ¬ t.1 = 1) ↔ (x, y, z) ∈ S ∧ ¬ x = 1 :=
-    fun _ _ _ _ => Finset.mem_filter
-  have split : ∀ S : Finset (ℕ × ℕ × ℕ),
-      S.card = (S.filter (fun t => t.1 = 1)).card + (S.filter (fun t => ¬ t.1 = 1)).card :=
-    fun _ => (Finset.card_filter_add_card_filter_not (fun t : ℕ × ℕ × ℕ => t.1 = 1)).symm
-  -- a(m) + inc(m) + dec(m) = comp(m)
-  have L1 : ∀ m, a m + inc m + dec m = comp m := by
+  have L1 : ∀ m, a m + 2 * inc m = comp m := by
     intro m
-    rw [hcomp, hinc, hdec, hB]
+    have : ((B m).filter (fun t : ℕ × ℕ × ℕ =>
+        t.1 + t.2.1 + t.2.2 = m ∧ t.1 > t.2.1 ∧ t.2.1 > t.2.2)).card = inc m := by
+      rw [hinc]
+      apply Finset.card_nbij' (fun t => (t.2.2, t.2.1, t.1)) (fun t => (t.2.2, t.2.1, t.1)) <;>
+        intro x hx <;> simp only [Finset.coe_filter, Set.mem_ofPred_eq, hB, Finset.mem_product,
+          Finset.mem_Icc] at hx ⊢ <;> omega
+    rw [hcomp, two_mul]
+    nth_rw 2 [← this]
+    rw [hinc, hB]
     unfold a
-    simp only [Finset.card_filter]
-    rw [← Finset.sum_add_distrib, ← Finset.sum_add_distrib]
+    simp only [Finset.card_filter, ← Finset.sum_add_distrib]
     apply Finset.sum_congr rfl
     intro t _
     split_ifs <;> omega
-  -- dec(m) = inc(m): reverse the triple
-  have L2 : ∀ m, dec m = inc m := by
-    intro m
-    rw [hdec, hinc]
-    apply Finset.card_nbij' (fun t : ℕ × ℕ × ℕ => (t.2.2, t.2.1, t.1))
-      (fun t : ℕ × ℕ × ℕ => (t.2.2, t.2.1, t.1))
-    · rintro ⟨x, y, z⟩ ht
-      rw [Finset.mem_coe, memD] at ht
-      rw [Finset.mem_coe]
-      show (z, y, x) ∈ _
-      rw [memI]
-      omega
-    · rintro ⟨x, y, z⟩ ht
-      rw [Finset.mem_coe, memI] at ht
-      rw [Finset.mem_coe]
-      show (z, y, x) ∈ _
-      rw [memD]
-      omega
-    · rintro ⟨x, y, z⟩ _
-      rfl
-    · rintro ⟨x, y, z⟩ _
-      rfl
-  -- comp(p+1) = comp(p) + (p+1-2)
-  have L3 : ∀ m p : ℕ, p + 1 = m → 2 ≤ m → comp m = comp p + (m - 2) := by
-    intro m p hp hm
-    subst hp
-    have e1 : (((B (p + 1)).filter (fun t : ℕ × ℕ × ℕ => t.1 + t.2.1 + t.2.2 = p + 1)).filter
-        (fun t => t.1 = 1)).card = (Finset.Icc 1 (p - 1)).card := by
-      apply Finset.card_nbij' (fun t : ℕ × ℕ × ℕ => t.2.1) (fun y => (1, y, p - y))
-      · rintro ⟨x, y, z⟩ ht
-        rw [Finset.mem_coe, memF, memP] at ht
-        rw [Finset.mem_coe]
-        show y ∈ Finset.Icc 1 (p - 1)
-        rw [Finset.mem_Icc]
-        omega
-      · intro y hy
-        rw [Finset.mem_coe, Finset.mem_Icc] at hy
-        rw [Finset.mem_coe]
-        show (1, y, p - y) ∈ _
-        rw [memF, memP]
-        omega
-      · rintro ⟨x, y, z⟩ ht
-        rw [Finset.mem_coe, memF, memP] at ht
-        show (1, y, p - y) = (x, y, z)
-        rw [Prod.mk.injEq, Prod.mk.injEq]
-        omega
-      · intro y _
-        rfl
-    have e2 : (((B (p + 1)).filter (fun t : ℕ × ℕ × ℕ => t.1 + t.2.1 + t.2.2 = p + 1)).filter
-        (fun t => ¬ t.1 = 1)).card =
-        ((B p).filter (fun t : ℕ × ℕ × ℕ => t.1 + t.2.1 + t.2.2 = p)).card := by
-      apply Finset.card_nbij' (fun t : ℕ × ℕ × ℕ => (t.1 - 1, t.2.1, t.2.2))
-        (fun t : ℕ × ℕ × ℕ => (t.1 + 1, t.2.1, t.2.2))
-      · rintro ⟨x, y, z⟩ ht
-        rw [Finset.mem_coe, memG, memP] at ht
-        rw [Finset.mem_coe]
-        show (x - 1, y, z) ∈ _
-        rw [memP]
-        omega
-      · rintro ⟨x, y, z⟩ ht
-        rw [Finset.mem_coe, memP] at ht
-        rw [Finset.mem_coe]
-        show (x + 1, y, z) ∈ _
-        rw [memG, memP]
-        omega
-      · rintro ⟨x, y, z⟩ ht
-        rw [Finset.mem_coe, memG, memP] at ht
-        show (x - 1 + 1, y, z) = (x, y, z)
-        rw [Prod.mk.injEq, Prod.mk.injEq]
-        omega
-      · rintro ⟨x, y, z⟩ _
-        show (x + 1 - 1, y, z) = (x, y, z)
-        rw [Prod.mk.injEq, Prod.mk.injEq]
-        omega
-    rw [hcomp (p + 1), hcomp p,
-      split ((B (p + 1)).filter (fun t : ℕ × ℕ × ℕ => t.1 + t.2.1 + t.2.2 = p + 1)),
-      e1, e2, Nat.card_Icc]
-    omega
-  -- inc(p+3) = inc(p) + floor((p+3-4)/2)
-  have L4 : ∀ m p : ℕ, p + 3 = m → inc m = inc p + (m - 4) / 2 := by
-    intro m p hp
-    subst hp
-    have e1 : (((B (p + 3)).filter (fun t : ℕ × ℕ × ℕ =>
-        t.1 + t.2.1 + t.2.2 = p + 3 ∧ t.1 < t.2.1 ∧ t.2.1 < t.2.2)).filter
-        (fun t => t.1 = 1)).card = (Finset.Icc 2 ((p + 1) / 2)).card := by
-      apply Finset.card_nbij' (fun t : ℕ × ℕ × ℕ => t.2.1) (fun y => (1, y, p + 2 - y))
-      · rintro ⟨x, y, z⟩ ht
-        rw [Finset.mem_coe, memF, memI] at ht
-        rw [Finset.mem_coe]
-        show y ∈ Finset.Icc 2 ((p + 1) / 2)
-        rw [Finset.mem_Icc]
-        omega
-      · intro y hy
-        rw [Finset.mem_coe, Finset.mem_Icc] at hy
-        rw [Finset.mem_coe]
-        show (1, y, p + 2 - y) ∈ _
-        rw [memF, memI]
-        omega
-      · rintro ⟨x, y, z⟩ ht
-        rw [Finset.mem_coe, memF, memI] at ht
-        show (1, y, p + 2 - y) = (x, y, z)
-        rw [Prod.mk.injEq, Prod.mk.injEq]
-        omega
-      · intro y _
-        rfl
-    have e2 : (((B (p + 3)).filter (fun t : ℕ × ℕ × ℕ =>
-        t.1 + t.2.1 + t.2.2 = p + 3 ∧ t.1 < t.2.1 ∧ t.2.1 < t.2.2)).filter
-        (fun t => ¬ t.1 = 1)).card =
-        ((B p).filter (fun t : ℕ × ℕ × ℕ =>
-          t.1 + t.2.1 + t.2.2 = p ∧ t.1 < t.2.1 ∧ t.2.1 < t.2.2)).card := by
-      apply Finset.card_nbij' (fun t : ℕ × ℕ × ℕ => (t.1 - 1, t.2.1 - 1, t.2.2 - 1))
-        (fun t : ℕ × ℕ × ℕ => (t.1 + 1, t.2.1 + 1, t.2.2 + 1))
-      · rintro ⟨x, y, z⟩ ht
-        rw [Finset.mem_coe, memG, memI] at ht
-        rw [Finset.mem_coe]
-        show (x - 1, y - 1, z - 1) ∈ _
-        rw [memI]
-        omega
-      · rintro ⟨x, y, z⟩ ht
-        rw [Finset.mem_coe, memI] at ht
-        rw [Finset.mem_coe]
-        show (x + 1, y + 1, z + 1) ∈ _
-        rw [memG, memI]
-        omega
-      · rintro ⟨x, y, z⟩ ht
-        rw [Finset.mem_coe, memG, memI] at ht
-        show (x - 1 + 1, y - 1 + 1, z - 1 + 1) = (x, y, z)
-        rw [Prod.mk.injEq, Prod.mk.injEq]
-        omega
-      · rintro ⟨x, y, z⟩ _
-        show (x + 1 - 1, y + 1 - 1, z + 1 - 1) = (x, y, z)
-        rw [Prod.mk.injEq, Prod.mk.injEq]
-        omega
-    rw [hinc (p + 3), hinc p,
-      split ((B (p + 3)).filter (fun t : ℕ × ℕ × ℕ =>
-        t.1 + t.2.1 + t.2.2 = p + 3 ∧ t.1 < t.2.1 ∧ t.2.1 < t.2.2)),
-      e1, e2, Nat.card_Icc]
-    omega
+  have L3 : ∀ p, comp (p + 2) = comp (p + 1) + p := by
+    intro p
+    rw [hcomp, hcomp, ← Finset.card_filter_add_card_filter_not (fun t : ℕ × ℕ × ℕ => t.1 = 1),
+      Finset.filter_filter, Finset.filter_filter, add_comm]
+    congr 1
+    · apply Finset.card_nbij' (fun t => (t.1 - 1, t.2.1, t.2.2)) (fun t => (t.1 + 1, t.2.1, t.2.2)) <;>
+        intro x hx <;> simp only [Finset.coe_filter, Set.mem_ofPred_eq, hB, Finset.mem_product,
+          Finset.mem_Icc, Prod.ext_iff, and_true] at hx ⊢ <;> omega
+    · refine Eq.trans ?_ (Finset.card_range p)
+      symm
+      apply Finset.card_nbij' (fun y => (1, y + 1, p - y)) (fun t => t.2.1 - 1) <;>
+        intro x hx <;> simp only [Finset.coe_filter, Set.mem_ofPred_eq, hB, Finset.mem_product,
+          Finset.mem_Icc, Finset.coe_range, Set.mem_Iio, Prod.ext_iff, and_true] at hx ⊢ <;> omega
+  have L4 : ∀ p, inc (p + 3) = inc p + (p - 1) / 2 := by
+    intro p
+    rw [hinc, hinc, ← Finset.card_filter_add_card_filter_not (fun t : ℕ × ℕ × ℕ => t.1 = 1),
+      Finset.filter_filter, Finset.filter_filter, add_comm]
+    congr 1
+    · apply Finset.card_nbij' (fun t => (t.1 - 1, t.2.1 - 1, t.2.2 - 1))
+        (fun t => (t.1 + 1, t.2.1 + 1, t.2.2 + 1)) <;>
+        intro x hx <;> simp only [Finset.coe_filter, Set.mem_ofPred_eq, hB, Finset.mem_product,
+          Finset.mem_Icc, Prod.ext_iff, and_true] at hx ⊢ <;> omega
+    · refine Eq.trans ?_ (Finset.card_range _)
+      symm
+      apply Finset.card_nbij' (fun y => (1, y + 2, p - y)) (fun t => t.2.1 - 2) <;>
+        intro x hx <;> simp only [Finset.coe_filter, Set.mem_ofPred_eq, hB, Finset.mem_product,
+          Finset.mem_Icc, Finset.coe_range, Set.mem_Iio, Prod.ext_iff, and_true] at hx ⊢ <;> omega
   intro n hn
   obtain ⟨k, rfl⟩ : ∃ k, n = k + 7 := ⟨n - 7, by omega⟩
-  rw [show k + 7 - 1 = k + 6 by omega, show k + 7 - 2 = k + 5 by omega,
+  simp only [show k + 7 - 1 = k + 6 by omega, show k + 7 - 2 = k + 5 by omega,
     show k + 7 - 4 = k + 3 by omega, show k + 7 - 5 = k + 2 by omega,
     show k + 7 - 6 = k + 1 by omega]
-  have e7 := L1 (k + 7)
-  have e6 := L1 (k + 6)
-  have e5 := L1 (k + 5)
-  have e3 := L1 (k + 3)
-  have e2 := L1 (k + 2)
-  have e1 := L1 (k + 1)
-  have d7 := L2 (k + 7)
-  have d6 := L2 (k + 6)
-  have d5 := L2 (k + 5)
-  have d3 := L2 (k + 3)
-  have d2 := L2 (k + 2)
-  have d1 := L2 (k + 1)
-  have c7 := L3 (k + 7) (k + 6) (by omega) (by omega)
-  have c6 := L3 (k + 6) (k + 5) (by omega) (by omega)
-  have c5 := L3 (k + 5) (k + 4) (by omega) (by omega)
-  have c4 := L3 (k + 4) (k + 3) (by omega) (by omega)
-  have c3 := L3 (k + 3) (k + 2) (by omega) (by omega)
-  have c2 := L3 (k + 2) (k + 1) (by omega) (by omega)
-  have i7 := L4 (k + 7) (k + 4) (by omega)
-  have i6 := L4 (k + 6) (k + 3) (by omega)
-  have i5 := L4 (k + 5) (k + 2) (by omega)
-  have i4 := L4 (k + 4) (k + 1) (by omega)
+  have := L1 (k + 7)
+  have := L1 (k + 6)
+  have := L1 (k + 5)
+  have := L1 (k + 3)
+  have := L1 (k + 2)
+  have := L1 (k + 1)
+  have := L3 (k + 5)
+  have := L3 (k + 4)
+  have := L3 (k + 3)
+  have := L3 (k + 2)
+  have := L3 (k + 1)
+  have := L3 k
+  have := L4 (k + 4)
+  have := L4 (k + 3)
+  have := L4 (k + 2)
+  have := L4 (k + 1)
+  simp only [add_assoc, Nat.reduceAdd] at *
   omega

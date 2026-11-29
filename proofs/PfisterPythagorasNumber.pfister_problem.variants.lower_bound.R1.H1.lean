@@ -703,79 +703,6 @@ theorem OMA.cep_polynomial_witness
     simp only [ι, map_neg, map_pow, map_mul, map_sub, map_ofNat] at h
     linear_combination (algebraMap _ _ S)^6 * h
 
-private lemma linear_square_discriminant {a b L M N : ℝ}
-    (h : ∀ t : ℝ, (a*t+b)^2 = L*t^2+M*t+N) : M^2-4*L*N = 0 := by
-  have h₀ : b^2 = N := by simpa using h 0
-  have h₁ : 2*a*b = M := by linear_combination (h 1 - h (-1))/2
-  have h₂ : a^2 = L := by linear_combination (h 1 + h (-1))/2 - h 0
-  rw [← h₀, ← h₁, ← h₂]
-  ring
-
-/-- All real fibers of the simultaneous-square system have a point with nonzero S. -/
-theorem OMA.cep_real_fibers (t : ℝ) :
-    ∃ a b : ℝ, a^2 = (2-t)*(2*t^2+1)^2 + t*(t-1)^2*(2*t)^2 ∧
-      b^2 = (2+t)*(2*t^2+1)^2 - t*(t+1)^2*(2*t)^2 := by
-  have h₁ : 0 ≤ 8*t^2-t+2 := by nlinarith [sq_nonneg (16*t-1)]
-  have h₂ : 0 ≤ 8*t^2+t+2 := by nlinarith [sq_nonneg (16*t+1)]
-  refine ⟨_, _, (Real.sq_sqrt h₁).trans ?_, (Real.sq_sqrt h₂).trans ?_⟩ <;> ring
-
-/-- The normalized simultaneous-square system has no solution of the first possible degree. -/
-theorem OMA.cep_no_quadratic_system (p q r a b c d : ℝ)
-    (hA : ∀ t : ℝ, (a*t+b)^2 =
-      (2-t)*(t^2+p*t+q)^2+t*(t-1)^2*(t+r)^2)
-    (hB : ∀ t : ℝ, (c*t+d)^2 =
-      (2+t)*(t^2+p*t+q)^2-t*(t+1)^2*(t+r)^2) : False := by
-  have hr : r = p := by
-    linear_combination -(hA (-2)-4*hA (-1)+6*hA 0-4*hA 1+hA 2)/48
-  subst r
-  have hq : q = 1/2 := by
-    linear_combination (-hA (-2)+2*hA (-1)-2*hA 1+hA 2)/24
-  subst q
-  have h₁ : (p^2+2*p-1/4)^2-4*(2+p)*(1/2) = 0 := by
-    apply linear_square_discriminant (a := a) (b := b)
-    intro t
-    linear_combination hA t
-  have h₂ : (-p^2+2*p+1/4)^2-4*(2-p)*(1/2) = 0 := by
-    apply linear_square_discriminant (a := c) (b := d)
-    intro t
-    linear_combination hB t
-  have f : (2*p+3)^2*(4*p^2+4*p-7) = 0 := by linear_combination 16*h₁
-  have g : (2*p-3)^2*(4*p^2-4*p-7) = 0 := by linear_combination 16*h₂
-  rcases mul_eq_zero.mp f with h | l
-  · have hp : p = -(3/2) := by linarith [sq_eq_zero_iff.mp h]
-    norm_num [hp] at g
-  rcases mul_eq_zero.mp g with h | k
-  · have hp : p = 3/2 := by linarith [sq_eq_zero_iff.mp h]
-    norm_num [hp] at l
-  have hp : p = 0 := by linarith
-  norm_num [hp] at k
-
-/-- Weierstrass model for the cubic with roots e, -e and g. -/
-def OMA.cepCurve {R : Type*} [CommRing R] (e g : R) : WeierstrassCurve R :=
-  ⟨0, -g, 0, -e^2, e^2*g⟩
-
-theorem OMA.cep_invariants {R : Type*} [CommRing R] (e g : R) :
-    (cepCurve e g).Δ = 64*e^2*(g-e)^2*(g+e)^2 ∧
-    (cepCurve e g).c₄ = 16*(g^2+3*e^2) := by
-  constructor <;> dsimp [cepCurve, WeierstrassCurve.Δ, WeierstrassCurve.c₄,
-    WeierstrassCurve.b₂, WeierstrassCurve.b₄, WeierstrassCurve.b₆, WeierstrassCurve.b₈] <;> ring
-
-theorem OMA.cep_finite_chart {R : Type*} [CommRing R] (t : R) :
-    (cepCurve (2*t) (t^2*(t^2-3))).Δ = 256*t^6*(t-2)^2*(t+2)^2*(t-1)^4*(t+1)^4 ∧
-    (cepCurve (2*t) (t^2*(t^2-3))).c₄ = 16*t^2*(t^6-6*t^4+9*t^2+12) := by
-  obtain ⟨h, k⟩ := cep_invariants (2*t) (t^2*(t^2-3))
-  constructor <;> first | rw [h]; ring | rw [k]; ring
-
-theorem OMA.cep_infinite_chart {R : Type*} [CommRing R] (z : R) :
-    (cepCurve (2*z^3) (1-3*z^2)).Δ = 256*z^6*(2*z-1)^2*(2*z+1)^2*(z-1)^4*(z+1)^4 ∧
-    (cepCurve (2*z^3) (1-3*z^2)).c₄ = 16*(1-6*z^2+9*z^4+12*z^6) := by
-  obtain ⟨h, k⟩ := cep_invariants (2*z^3) (1-3*z^2)
-  constructor <;> first | rw [h]; ring | rw [k]; ring
-
-theorem OMA.cep_imaginary_section {R : Type*} [CommRing R] (t i : R) (hi : i^2 = -1) :
-    (i*t^2*(t^2-4))^2 = (t^2-2*t)*(t^2+2*t)*(t^2-t^2*(t^2-3)) := by
-  linear_combination t^4*(t^2-4)^2*hi
-
 /- A geometric route to the remaining point classification uses the minimal complex
 elliptic surface of the displayed cubic. Its discriminant is
 256 x^6 (x-2)^2 (x+2)^2 (x-1)^4 (x+1)^4. At infinity use z=1/x
@@ -793,175 +720,6 @@ rational Mordell–Weil space. Every real section is torsion. The geometric
 rank and reduction theorems in this argument are not formalized in this file. -/
 
 namespace OMA
-
-/-- The polynomial identity underlying the Picard–Fuchs equation on the twist.
-For a fixed fiber coordinate, divide by four times the fifth power of the
-ordinate to obtain the exact derivative of H divided by the cubed ordinate. -/
-theorem cep_twist_picard_fuchs {K : Type*} [Field K] [CharZero K]
-    (Ds Du : Derivation ℚ K K) (s u : K)
-    (hss : Ds s = 1) (hsu : Ds u = 0) (hus : Du s = 0) (huu : Du u = 1) :
-    let F := (u^2 - 4*s^3)*(u - s^2*(s-3))
-    let A := 4*s^2*(s-4)*(s-1)
-    let B := 4*s*(4*s^2-15*s+8)
-    let C₀ := 3*(3*s^2-7*s+1)
-    let H := -72*s^7*(s-1) + 12*s^5*(3*s^3-28*s^2+73*s-60)*u +
-      6*s^3*(9*s^2-s-20)*u^2 + 12*s^2*(s^2-4*s+6)*u^3 -
-      6*(3*s^2-7*s+1)*u^4
-    A*(3*(Ds F)^2-2*F*Ds (Ds F)) - 2*B*F*Ds F + 4*C₀*F^2 =
-      4*F*Du H - 6*(Du F)*H := by
-  dsimp only
-  have hnum (D : Derivation ℚ K K) (n : ℕ) [n.AtLeastTwo] :
-      D (ofNat(n) : K) = 0 := D.map_natCast n
-  simp only [map_add, map_sub, map_neg, Derivation.leibniz, Derivation.leibniz_pow,
-    smul_eq_mul, nsmul_eq_mul, hnum, Derivation.map_one_eq_zero, map_zero, hss, hsu,
-    hus, huu, mul_zero, mul_one, zero_add, add_zero, sub_zero, Nat.reduceSub, Nat.cast_ofNat, pow_one]
-  ring
-
-/-- Completing the square on the surviving real covering. -/
-theorem cep_twist_cover_norm {R : Type*} [CommRing R] (s v w : R)
-    (h : w^2 = -s^3*(s-1)^2*v^4 + 2*s^2*(s-3)*v^2 - (s-4)) :
-    ((s-1)*w)^2 + s*(s*(s-1)^2*v^2-(s-3))^2 = 4 := by
-  linear_combination (s-1)^2*h
-
-/-- A quadratic extension carrying a point of the surviving covering. -/
-theorem cep_twist_cover_point {K : Type*} [Field K] (s z : K)
-    (hz : z^2 = 64*s^2+31*s+4) (hd : 2*s+1 ≠ 0) :
-    let v := 2/(2*s+1)
-    let w := z/(2*s+1)^2
-    w^2 = -s^3*(s-1)^2*v^4 + 2*s^2*(s-3)*v^2 - (s-4) := by
-  dsimp only
-  field_simp [hd]
-  linear_combination hz
-
-/-- The real specialization test for the surviving square class succeeds at
-every finite real parameter. -/
-theorem cep_twist_cover_real_fibers (s : ℝ) :
-    ∃ v w : ℝ, w^2 = -s^3*(s-1)^2*v^4 + 2*s^2*(s-3)*v^2 - (s-4) := by
-  by_cases hd : 2*s+1 = 0
-  · refine ⟨0, Real.sqrt (4-s), ?_⟩
-    rw [Real.sq_sqrt (by linarith : 0 ≤ 4-s)]
-    ring
-  · have hpos : 0 ≤ 64*s^2+31*s+4 := by nlinarith [sq_nonneg (128*s+31)]
-    exact ⟨_, _, cep_twist_cover_point s _ (Real.sq_sqrt hpos) hd⟩
-
-private lemma odd_top_coeff_of_square (T N : ℝ[X]) (d : ℕ)
-    (h : T^2 = N) (hd : N.natDegree ≤ 2*d+1) : N.coeff (2*d+1) = 0 := by
-  rw [← h, natDegree_pow] at hd
-  apply coeff_eq_zero_of_natDegree_lt
-  rw [← h, natDegree_pow]
-  omega
-
-/-- After setting v = a/(s+b) in the twist covering and clearing the
-denominator, the right hand side is never a square in ℝ(s). -/
-theorem cep_twist_no_simple_fraction (a b : ℝ) (w : RatFunc ℝ) :
-    w^2 ≠ algebraMap ℝ[X] (RatFunc ℝ)
-      (-X^3*(X-1)^2*C (a^4) + 2*X^2*(X-3)*C (a^2)*(X+C b)^2 -
-        (X-4)*(X+C b)^4) := by
-  intro hw
-  obtain ⟨T, rfl⟩ := IsIntegrallyClosed.exists_algebraMap_eq_of_isIntegral_pow
-    (R := ℝ[X]) (by decide : 0 < 2) (hw ▸ isIntegral_algebraMap)
-  rw [← map_pow] at hw
-  have h := (RatFunc.algebraMap_injective ℝ) hw
-  have c₅ := odd_top_coeff_of_square T _ 2 h (by compute_degree!)
-  have l₅ : (-X^3*(X-1)^2*C (a^4) + 2*X^2*(X-3)*C (a^2)*(X+C b)^2 -
-      (X-4)*(X+C b)^4).coeff 5 = -(a^2-1)^2 := by
-    compute_degree <;> first | decide | ring
-  rw [show 2*2+1 = 5 by decide, l₅] at c₅
-  have ha : a^2 = 1 := by nlinarith
-  have h₄ : a^4 = 1 := by linear_combination (a^2+1)*ha
-  rw [ha, h₄, map_one] at h
-  have h₃ : T^2 = -C ((2*b-1)^2)*X^3 - C (2*b^2*(2*b-9))*X^2 -
-      C (b^3*(b-16))*X + C (4*b^4) := by
-    rw [h]
-    simp only [map_pow, map_sub, map_mul, map_ofNat, map_one]
-    ring
-  have c₃ := odd_top_coeff_of_square T _ 1 h₃ (by compute_degree!)
-  have l₃ : (-C ((2*b-1)^2)*X^3 - C (2*b^2*(2*b-9))*X^2 -
-      C (b^3*(b-16))*X + C (4*b^4)).coeff 3 = -(2*b-1)^2 := by
-    compute_degree <;> first | decide | simp [coeff_zero_eq_eval_zero]
-  rw [show 2*1+1 = 3 by decide, l₃] at c₃
-  have hb : b = 1/2 := by nlinarith
-  rw [hb] at h₃
-  norm_num at h₃
-  have hd : (T^2).natDegree ≤ 2 := by rw [h₃]; compute_degree!
-  rw [natDegree_pow] at hd
-  obtain ⟨m, n, hT⟩ := exists_eq_X_add_C_of_natDegree_le_one (show T.natDegree ≤ 1 by omega)
-  have hk := linear_square_discriminant (a := m) (b := n) (L := 4)
-    (M := 31/16) (N := 1/4) (by
-      intro t
-      have he := congrArg (eval t) h₃
-      rw [hT] at he
-      norm_num [eval_add, eval_mul, eval_pow, eval_sub] at he
-      linarith)
-  norm_num at hk
-
-open Filter Topology in
-/-- Green's identity on the negative real axis. If a real period is positive
-there and the weighted Wronskian tends to zero at both ends, a constant
-inhomogeneous term in the self-adjoint period equation must vanish. -/
-theorem cep_period_obstruction (A C₀ f g df dg : ℝ → ℝ) (c : ℝ)
-    (hf : ∀ x < 0, HasDerivAt f (df x) x) (hg : ∀ x < 0, HasDerivAt g (dg x) x)
-    (hAf : ∀ x < 0, HasDerivAt (fun t => A t * df t) (-(C₀ x*f x)) x)
-    (hAg : ∀ x < 0, HasDerivAt (fun t => A t * dg t) (c-C₀ x*g x) x)
-    (hpos : ∀ x < 0, 0 < f x) :
-    let W := fun t => f t*(A t*dg t) - g t*(A t*df t)
-    ContinuousOn W (Set.Iic 0) → Tendsto W atBot (𝓝 (W 0)) → c = 0 := by
-  intro W hc hl
-  by_contra hn
-  let G := fun t => c*W t
-  have hG (x : ℝ) (hx : x < 0) : HasDerivAt G (c^2*f x) x := by
-    have h := (((hf x hx).mul (hAg x hx)).sub ((hg x hx).mul (hAf x hx))).const_mul c
-    convert h using 1 <;> first | rfl | ring
-  have hmon : StrictMonoOn G (Set.Iic 0) := by
-    apply strictMonoOn_of_deriv_pos (convex_Iic 0) (continuousOn_const.mul hc)
-    intro x hx
-    rw [interior_Iic] at hx
-    change 0 < deriv G x
-    rw [(hG x hx).deriv]
-    exact mul_pos (sq_pos_of_ne_zero hn) (hpos x hx)
-  have hlim : Tendsto G atBot (𝓝 (G 0)) := tendsto_const_nhds.mul hl
-  have hle : G 0 ≤ G (-1) := le_of_tendsto hlim <|
-    (eventually_le_atBot (-1 : ℝ)).mono fun t ht =>
-      hmon.monotoneOn (ht.trans (by norm_num)) (by norm_num [Set.mem_Iic]) ht
-  exact (not_lt_of_ge hle) (hmon (by norm_num [Set.mem_Iic]) (by simp) (by norm_num))
-
-/-- At zero the homogeneous period equation of the twist has no nonzero
-regular formal solution. The equation is written in the Euler derivative. -/
-theorem cep_twist_regular_kernel (g : PowerSeries ℝ) :
-    let E := fun h : PowerSeries ℝ => PowerSeries.X * PowerSeries.derivative ℝ h
-    let K := fun (a b c : ℝ) => a • E (E g) + b • E g + c • g
-    K 16 16 3 = PowerSeries.X * (K 20 40 21 - PowerSeries.X * K 4 12 9) → g = 0 := by
-  intro E K h
-  have he (f : PowerSeries ℝ) (n : ℕ) :
-      PowerSeries.coeff n (E f) = (n : ℝ) * PowerSeries.coeff n f := by
-    cases n with
-    | zero => simp [E, PowerSeries.coeff_zero_X_mul]
-    | succ n =>
-      rw [show E f = _ from rfl, PowerSeries.coeff_succ_X_mul, PowerSeries.coeff_derivative]
-      push_cast
-      ring
-  have hk (a b c : ℝ) (n : ℕ) :
-      PowerSeries.coeff n (K a b c) =
-        (a*n^2 + b*n + c) * PowerSeries.coeff n g := by
-    simp only [K, map_add, PowerSeries.coeff_smul, smul_eq_mul, he]
-    ring
-  apply PowerSeries.ext
-  intro n
-  rw [map_zero]
-  induction n using Nat.strong_induction_on with
-  | h n ih =>
-    have hn := congrArg (PowerSeries.coeff n) h
-    rw [hk] at hn
-    have hr : PowerSeries.coeff n (PowerSeries.X * (K 20 40 21 - PowerSeries.X * K 4 12 9)) = 0 := by
-      cases n with
-      | zero => exact PowerSeries.coeff_zero_X_mul _
-      | succ n =>
-        rw [PowerSeries.coeff_succ_X_mul, map_sub, hk, ih n (by omega), mul_zero]
-        cases n with
-        | zero => simp only [PowerSeries.coeff_zero_X_mul, sub_zero]
-        | succ n => rw [PowerSeries.coeff_succ_X_mul, hk, ih n (by omega), mul_zero, sub_zero]
-    exact (mul_eq_zero.mp (hn.trans hr)).resolve_left (by positivity)
-
 
 /- The leading coefficient A of the twist operator satisfies A' = B. On s < 0
 the smooth real fiber has one component. With r = -s, a positive real period
@@ -994,154 +752,11 @@ private lemma cep_nonsquare_of_negative_value (p : ℝ[X]) (a : ℝ)
   rw [eval_pow] at he
   linarith [sq_nonneg (q.eval a)]
 
-private lemma cep_tangent_square {K : Type*} [Field K] {e g u w m r : K}
-    (hp : w^2 = (u^2-e^2)*(u-g)) (hm : 2*w*m = 3*u^2-2*g*u-e^2)
-    (hr : (r^2-e^2)*(r-g) = 0) (hur : u ≠ r) :
-    ((w+m*(r-u))/(u-r))^2 = m^2+g-u-u-r := by
-  field_simp [sub_ne_zero.mpr hur]
-  linear_combination hp - (u-r)*hm + hr
-
-open Classical in
-/-- Doubling a point of nonzero ordinate on the split cubic still gives
-an affine point of nonzero ordinate. In particular there is no point of
-order four over the real rational function field. -/
-theorem cep_double_nonzero_ordinate :
-    let x : RatFunc ℝ := algebraMap ℝ[X] _ X
-    let E := (cepCurve (2*x) (x^2*(x^2-3))).toAffine
-    ∀ (u w : RatFunc ℝ) (h : E.Nonsingular u w), w ≠ 0 →
-      ∃ (v z : RatFunc ℝ) (hv : E.Nonsingular v z), z ≠ 0 ∧
-        WeierstrassCurve.Affine.Point.some u w h + WeierstrassCurve.Affine.Point.some u w h =
-          WeierstrassCurve.Affine.Point.some v z hv := by
-  classical
-  intro x E u w h hw
-  let e := 2*x
-  let g := x^2*(x^2-3)
-  have eqn {a b : RatFunc ℝ} (he : E.Equation a b) : b^2 = (a^2-e^2)*(a-g) := by
-    have h' := (E.equation_iff ..).mp he
-    change b^2+0*a*b+0*b = a^3+(-g)*a^2+(-e^2)*a+e^2*g at h'
-    linear_combination h'
-  have hp := eqn h.1
-  have hy : w ≠ E.negY u w := by
-    change w ≠ -w-0*u-0
-    intro hn
-    exact hw (by linear_combination hn/2)
-  let m := E.slope u u w w
-  have hm : 2*w*m = 3*u^2-2*g*u-e^2 := by
-    dsimp only [m]
-    rw [E.slope_of_Y_ne rfl hy]
-    change 2*w*((3*u^2+2*(-g)*u+(-e^2)-0*w)/(w-(-w-0*u-0))) = _
-    field_simp [hw]
-    ring
-  have hd := WeierstrassCurve.Affine.nonsingular_add h h (fun he => hy he.2)
-  refine ⟨_, _, hd, ?_, WeierstrassCurve.Affine.Point.add_self_of_Y_ne hy⟩
-  intro hz
-  have hv := eqn hd.1
-  rw [hz, zero_pow (by decide : 2 ≠ 0)] at hv
-  let v := m^2+g-u-u
-  have heq : E.addX u u m = v := by
-    change m^2+0*m-(-g)-u-u = _
-    simp [v]
-  change 0 = ((E.addX u u m)^2-e^2)*(E.addX u u m-g) at hv
-  rw [heq, show v^2-e^2 = (v-e)*(v+e) by ring] at hv
-  have hs (r : RatFunc ℝ) (hr : (r^2-e^2)*(r-g) = 0) :
-      ∃ z : RatFunc ℝ, z^2 = v-r := by
-    have hur : u ≠ r := by
-      intro hu
-      rw [hu, hr] at hp
-      exact hw (sq_eq_zero_iff.mp hp)
-    exact ⟨_, cep_tangent_square hp hm hr hur⟩
-  rcases mul_eq_zero.mp hv.symm with ha | hb
-  · rcases mul_eq_zero.mp ha with h₁ | h₂
-    · obtain ⟨z, hsq⟩ := hs (-e) (by ring)
-      rw [sub_eq_zero.mp h₁] at hsq
-      apply cep_nonsquare_of_negative_value (4*X) (-1) (by norm_num) z
-      rw [hsq]
-      simp only [e, x, map_mul, map_ofNat]
-      ring
-    · obtain ⟨z, hsq⟩ := hs e (by ring)
-      rw [eq_neg_of_add_eq_zero_left h₂] at hsq
-      apply cep_nonsquare_of_negative_value (-(4*X)) 1 (by norm_num) z
-      rw [hsq]
-      simp only [e, x, map_mul, map_neg, map_ofNat]
-      ring
-  · obtain ⟨z, hsq⟩ := hs e (by ring)
-    rw [sub_eq_zero.mp hb] at hsq
-    apply cep_nonsquare_of_negative_value (X^2*(X^2-3)-2*X) 1 (by norm_num) z
-    simpa only [x, g, e, map_pow, map_sub, map_mul, map_ofNat] using hsq
-
-
 /- In the following charts, F is the cubic and H/F^(3/2) is the
 primitive in the fixed-u Picard–Fuchs identity. -/
 /-- Right hand side of the twist equation. -/
 def cepTwistCubic {R : Type*} [CommRing R] (s u : R) :=
   (u^2-4*s^3)*(u-s^2*(s-3))
-
-/-- Numerator of the fixed-coordinate Picard–Fuchs primitive. -/
-def cepTwistPrimitiveNumerator {R : Type*} [CommRing R] (s u : R) :=
-  -72*s^7*(s-1) + 12*s^5*(3*s^3-28*s^2+73*s-60)*u +
-  6*s^3*(9*s^2-s-20)*u^2 + 12*s^2*(s^2-4*s+6)*u^3 -
-  6*(3*s^2-7*s+1)*u^4
-
-/-- With u=t²+s²(s-3) the half-period has integrand 2/√h.
-The primitive D/h^(3/2) vanishes at t=0 and has order 1/t at infinity. -/
-theorem cep_period_regular_chart {R : Type*} [CommRing R] (s t : R) :
-    let e := s^2*(s-3)
-    let es := 3*s^2-6*s
-    let h := (t^2+e)^2-4*s^3
-    let hs := 2*(t^2+e)*es-12*s^2
-    let hss := 2*es^2+2*(t^2+e)*(6*s-6)-24*s
-    let ht := 4*t*(t^2+e)
-    let a := 6*s^3*(s-1)*(3*s^4-26*s^3+72*s^2-57*s+20)
-    let b := -24*s^2*(s^2-4*s+6)
-    let c := -6*(3*s^2-7*s+1)
-    let D := t*(a+b*t^2+c*t^4)
-    let Dt := a+3*b*t^2+5*c*t^4
-    4*s^2*(s-4)*(s-1)*(3*hs^2-2*h*hss) -
-      8*s*(4*s^2-15*s+8)*h*hs + 12*(3*s^2-7*s+1)*h^2 = 2*h*Dt-3*ht*D := by
-  dsimp only
-  ring
-
-/-- Cancellation at a vertical tangent. F divides the adjusted numerator twice,
-so that in the ordinate chart the primitive is w*K/(2*Fu³). In particular
-it is regular at a branch point as long as Fu is a unit. -/
-theorem cep_vertical_chart {R : Type*} [CommRing R] (s u : R) :
-    let d := u^2-4*s^3
-    let l := u-s^2*(s-3)
-    let es := 3*s^2-6*s
-    let fs := -12*s^2*l-d*es
-    let fu := 2*u*l+d
-    let fss := -24*s*l+24*s^2*es-d*(6*s-6)
-    let fsu := -12*s^2-2*u*es
-    let fuu := 2*l+4*u
-    let A := 4*s^2*(s-4)*(s-1)
-    let B := 4*s*(4*s^2-15*s+8)
-    let K := 576*s^6*(4*s^5-40*s^4+141*s^3-205*s^2+92*s+11) -
-      576*s^5*u*(12*s^3-82*s^2+163*s-87) -
-      288*s^3*u^2*(s^4-7*s^3+6*s^2+24*s-21) +
-      432*s^2*u^3*(s-3)*(3*s^2-7*s+1) - 324*u^4*(3*s^2-7*s+1)
-    2*fu^3*cepTwistPrimitiveNumerator s u + A*fs^2*fu^2 -
-      2*cepTwistCubic s u*(A*(fss*fu^2-2*fsu*fs*fu+fuu*fs^2)+B*fs*fu^2) =
-      (cepTwistCubic s u)^2*K := by
-  dsimp [cepTwistCubic, cepTwistPrimitiveNumerator]
-  ring
-
-/-- Under s=1/t and u=U/t⁴ the new primitive has polynomial numerator.
-At a finite nonsingular point of the cuspidal fiber its denominator is a unit. -/
-theorem cep_base_infinity_chart {K : Type*} [Field K] (t U : K) (ht : t ≠ 0) :
-    let s := t⁻¹
-    let u := U/t^4
-    let A := 4*s^2*(s-4)*(s-1)
-    let B := 4*s*(4*s^2-15*s+8)
-    let fs := -12*s^2*(u-s^2*(s-3))-(u^2-4*s^3)*(3*s^2-6*s)
-    let fu := 2*u*(u-s^2*(s-3))+u^2-4*s^3
-    let du := 4*s^3*U
-    t^18*(cepTwistPrimitiveNumerator s u+(12*A*s^2*U+B*du)*cepTwistCubic s u-A*(du*fs+8*s^6*U^2*fu)) =
-      -2*U^4*(35*t^2-21*t+1) - 20*U^3*t^2*(6*t^2-4*t+1) -
-      2*U^2*t^5*(60*t^2-157*t+37) - 20*U*t^6*(36*t^3-79*t^2+36*t-5) +
-      72*t^10*(t-1) := by
-  dsimp [cepTwistCubic, cepTwistPrimitiveNumerator]
-  field_simp
-  ring
 
 /-- The two differentiated curve equations remove the apparent third-order
 pole of the Manin function at w=0. In this formula p and q are u' and u'',
@@ -1157,26 +772,6 @@ theorem cep_vertical_manin_numerator {R : Type*} [CommRing R]
   linear_combination hK + (2*A*w^2*j^2)*h₂ +
     (-A*j^2*(a+j*p+2*w*k)-4*A*w^2*asu*j -
       2*A*w^2*auu*(j*p-a+2*w*k)+2*B*w^2*j^2)*h₁
-
-/-- At a pole of u, write u=1/z². The rescaled cubic V has constant
-coefficient one, and the moving-endpoint contribution has no pole at z=0.
-This identity applies to both the finite and the rescaled infinite chart. -/
-theorem cep_section_at_infinity {K : Type*} [Field K]
-    (a b c da db dc A B z p q : K) (hz : z ≠ 0) :
-    let u := 1/z^2
-    let f := u^3+a*u^2+b*u+c
-    let fs := da*u^2+db*u+dc
-    let fu := 3*u^2+2*a*u+b
-    let du := -2*p/z^3
-    let ddu := 6*p^2/z^4-2*q/z^3
-    let V := 1+a*z^2+b*z^4+c*z^6
-    let Vs := da*z^2+db*z^4+dc*z^6
-    let Vz := 2*a*z+4*b*z^3+6*c*z^5
-    z^9*(2*(A*ddu+B*du)*f-A*(2*fs*du+fu*du^2)) =
-      2*A*(Vz*p^2+2*Vs*p-2*V*q)-4*B*V*p := by
-  dsimp only
-  field_simp
-  ring
 
 /-- On the twist neither of the conjugate roots is rational, and the rational
 root cannot be the double of a rational point. The coordinates m and v are
@@ -1422,118 +1017,11 @@ theorem cep_positive_period :
 
 end
 
-
-/-- Moving-endpoint numerator divided by the fourth power of the abscissa.
-Its arguments are 1/u, s*u'/u and s²*u''/u. -/
-def cepNormalizedManin {R : Type*} [CommRing R] (s z p q : R) : R :=
-  let l := 1-s^2*(s-3)*z
-  let d := 1-4*s^3*z^2
-  let a := 4*(s-4)*(s-1)
-  let b := 4*(4*s^2-15*s+8)
-  let h := -72*s^7*(s-1)*z^4+12*s^5*(3*s^3-28*s^2+73*s-60)*z^3+
-    6*s^3*(9*s^2-s-20)*z^2+12*s^2*(s^2-4*s+6)*z-6*(3*s^2-7*s+1)
-  let fs := -12*s^2*z^2*l-d*(3*s^2-6*s)*z
-  2*h+2*(a*q+b*p)*d*l-a*(2*s*fs*p+(2*l+d)*p^2)
-
-open Filter Topology in
-/-- If u=s^(-n)*U(s), with U a unit at zero, substitute its first two
-derivatives in the normalized numerator. The limit is strictly negative for
-every pole order n, including the finite unit case n=0. -/
-theorem cep_manin_limit_at_zero (n : ℕ) (U V W : ℝ → ℝ)
-    (hU : ContinuousAt U 0) (hV : ContinuousAt V 0) (hW : ContinuousAt W 0)
-    (hu : U 0 ≠ 0) :
-    Tendsto (fun s : ℝ => cepNormalizedManin s (s^n/U s)
-      (s*V s/U s-n) (s^2*W s/U s-2*n*s*V s/U s+n*(n+1)))
-      (𝓝 0) (𝓝 (-4*((2:ℝ)*n+1)*(2*n+3))) := by
-  let f := fun s : ℝ => cepNormalizedManin s (s^n/U s)
-    (s*V s/U s-n) (s^2*W s/U s-2*n*s*V s/U s+n*(n+1))
-  have hc : ContinuousAt f 0 := by
-    dsimp [f, cepNormalizedManin]
-    fun_prop (disch := exact hu)
-  have he : f 0 = -4*((2:ℝ)*n+1)*(2*n+3) := by
-    simp [f, cepNormalizedManin]
-    ring
-  rw [← he]
-  exact hc.tendsto
-
-/-- The normalized expression is exactly the scaled Manin numerator
-at every nonzero abscissa. Here p and q are the ordinary derivatives. -/
-theorem cep_normalized_manin_identity {K : Type*} [Field K] (s u p q : K) (hu : u ≠ 0) :
-    let A := 4*s^2*(s-4)*(s-1)
-    let B := 4*s*(4*s^2-15*s+8)
-    let fs := -12*s^2*(u-s^2*(s-3))-(u^2-4*s^3)*(3*s^2-6*s)
-    let fu := 2*u*(u-s^2*(s-3))+u^2-4*s^3
-    u^4*cepNormalizedManin s (1/u) (s*p/u) (s^2*q/u) =
-      2*cepTwistPrimitiveNumerator s u + 2*(A*q+B*p)*cepTwistCubic s u -
-      A*(2*fs*p+fu*p^2) := by
-  dsimp [cepNormalizedManin, cepTwistPrimitiveNumerator, cepTwistCubic]
-  field_simp
-  ring
-
 end OMA
 
 end
 
 namespace OMA
-
-/-- Squaring the constant Manin equation removes the choice of ordinate in
-the inverse-abscissa chart. The new cubic factor is a unit at zero. -/
-theorem cep_manin_squared_chart {K : Type*} [Field K] (s u w N c : K)
-    (hu : u ≠ 0) (hw : w^2 = cepTwistCubic s u) (hc : u^4*N = 4*c*w^3) :
-    16*c^2*((1-4*s^3*(1/u)^2)*(1-s^2*(s-3)*(1/u)))^3 = (1/u)*N^2 := by
-  have hF : ((1-4*s^3*(1/u)^2)*(1-s^2*(s-3)*(1/u)))*u^3 = w^2 := by
-    rw [hw]
-    unfold cepTwistCubic
-    field_simp
-  apply mul_right_cancel₀ (pow_ne_zero 9 hu)
-  calc
-    _ = 16*c^2*((1-4*s^3*(1/u)^2)*(1-s^2*(s-3)*(1/u))*u^3)^3 := by ring
-    _ = (4*c*w^3)^2 := by rw [hF]; ring
-    _ = (u^4*N)^2 := by rw [hc]
-    _ = _ := by field_simp
-
-open Filter Topology in
-/-- Constancy on a punctured neighborhood forces a finite abscissa at zero
-and determines its value. V and W represent the first two derivatives of
-the local unit U. -/
-theorem cep_constant_manin_at_zero (n : ℕ) (U V W : ℝ → ℝ) (c : ℝ)
-    (hU : ContinuousAt U 0) (hV : ContinuousAt V 0) (hW : ContinuousAt W 0)
-    (hu : U 0 ≠ 0) :
-    let Z := fun s : ℝ => s^n/U s
-    let N := fun s : ℝ => cepNormalizedManin s (Z s)
-      (s*V s/U s-n) (s^2*W s/U s-2*n*s*V s/U s+n*(n+1))
-    (∀ᶠ s in 𝓝[≠] (0:ℝ), 16*c^2*((1-4*s^3*(Z s)^2)*(1-s^2*(s-3)*Z s))^3 =
-      Z s*(N s)^2) → n = 0 ∧ U 0*c^2 = 9 := by
-  intro Z N h
-  let L := -4*((2:ℝ)*n+1)*(2*n+3)
-  have hN : Tendsto N (𝓝[≠] 0) (𝓝 L) :=
-    (cep_manin_limit_at_zero n U V W hU hV hW hu).mono_left nhdsWithin_le_nhds
-  have hZ : ContinuousAt Z 0 := (continuousAt_id.pow n).div hU hu
-  let D := fun s : ℝ => (1-4*s^3*(Z s)^2)*(1-s^2*(s-3)*Z s)
-  have hD : ContinuousAt D 0 := by dsimp [D]; fun_prop
-  have hD0 : D 0 = 1 := by simp [D]
-  have hleft : Tendsto (fun s => 16*c^2*(D s)^3) (𝓝[≠] 0) (𝓝 (16*c^2)) := by
-    have ht : Tendsto D (𝓝[≠] 0) (𝓝 1) := hD0 ▸ hD.tendsto.mono_left nhdsWithin_le_nhds
-    simpa using (tendsto_const_nhds (x := 16*c^2)).mul (ht.pow 3)
-  have hlim : 16*c^2 = Z 0*L^2 :=
-    tendsto_nhds_unique (hleft.congr' h) ((hZ.tendsto.mono_left nhdsWithin_le_nhds).mul (hN.pow 2))
-  cases n with
-  | zero =>
-    refine ⟨rfl, ?_⟩
-    norm_num [Z, L] at hlim
-    field_simp [hu] at hlim
-    linarith
-  | succ k =>
-    have hc : c = 0 := by
-      simpa [Z] using hlim
-    have hneg : L < 0 := by dsimp [L]; nlinarith [Nat.cast_nonneg (α := ℝ) (k+1), sq_nonneg ((k:ℝ)+1)]
-    have heU : ∀ᶠ s in 𝓝[≠] (0:ℝ), U s ≠ 0 :=
-      (hU.eventually_ne hu).filter_mono nhdsWithin_le_nhds
-    have heN := (hN.eventually_ne hneg.ne)
-    have hne : ∀ᶠ s in 𝓝[≠] (0:ℝ), s ≠ 0 := self_mem_nhdsWithin
-    obtain ⟨s, he, hsU, hsN, hs⟩ := (h.and (heU.and (heN.and hne))).exists
-    have hz : Z s ≠ 0 := div_ne_zero (pow_ne_zero _ hs) hsU
-    exact False.elim ((mul_ne_zero hz (pow_ne_zero 2 hsN)) (by simpa [hc] using he.symm))
 
 end OMA
 
@@ -1557,92 +1045,13 @@ theorem cep_manin_denominator_cancellation {R : Type*} [CommRing R]
   dsimp only
   ring
 
-/-- A homogeneous Bézout identity for duplication. For coprime X,Z the
-duplication numerator is coprime to Z, so the common factor in the new
-coordinates divides b²(a²-4b). -/
-theorem cep_duplicate_resultant {R : Type*} [CommRing R] (a b X Z : R) :
-    let F := Z*X*(X^2+a*X*Z+b*Z^2)
-    let N := (X^2-b*Z^2)^2
-    let P := 2*a*b*Z^3-a*X^2*Z-5*b*X*Z^2+3*X^3
-    let Q := a^2*Z^2-2*a*X*Z-4*b*Z^2-3*X^2
-    P*F+(Z*Q)*N = Z^7*b^2*(a^2-4*b) := by
-  dsimp only
-  ring
-
-/-- The finite cancellation bound specializes to a degree-nine
-polynomial with all roots in the three singular finite fibers. -/
-theorem cep_duplicate_finite_bound {R : Type*} [CommRing R] (s : R) :
-    let a := 2*s*(s-3)
-    let b := s*(s-4)*(s-1)^2
-    b^2*(a^2-4*b) = 16*s^3*(s-4)^2*(s-1)^4 := by
-  dsimp only
-  ring
-
 end OMA
 
 namespace OMA
 
-/-- Any common divisor of the two homogeneous duplication coordinates
-divides the specialized resultant, including multiplicities. -/
-theorem cep_duplicate_common_divisor {R : Type*} [CommRing R]
-    (s X Z g : R) (hcop : IsCoprime X Z) :
-    let a := 2*s*(s-3)
-    let b := s*(s-4)*(s-1)^2
-    g ∣ Z*X*(X^2+a*X*Z+b*Z^2) → g ∣ (X^2-b*Z^2)^2 →
-      g ∣ 16*s^3*(s-4)^2*(s-1)^4 := by
-  intro a b hF hN
-  have hcop' : IsCoprime (X^2-b*Z^2) Z := by
-    rw [show b*Z^2 = b*Z*Z by ring, IsCoprime.sub_mul_right_left_iff]
-    exact hcop.pow_left
-  have hgZ := IsCoprime.of_isCoprime_of_dvd_left hcop'.pow_left hN
-  apply hgZ.pow_right.dvd_of_dvd_mul_left (y := Z^7)
-  obtain ⟨f, hf⟩ := hF
-  obtain ⟨n, hn⟩ := hN
-  let P := 2*a*b*Z^3-a*X^2*Z-5*b*X*Z^2+3*X^3
-  let Q := a^2*Z^2-2*a*X*Z-4*b*Z^2-3*X^2
-  refine ⟨P*f+Z*Q*n, ?_⟩
-  calc
-    _ = Z^7*(b^2*(a^2-4*b)) := by rw [cep_duplicate_finite_bound s]
-    _ = P*(Z*X*(X^2+a*X*Z+b*Z^2))+(Z*Q)*(X^2-b*Z^2)^2 := by
-      linear_combination -(cep_duplicate_resultant a b X Z)
-    _ = _ := by rw [hf, hn]; ring
-
 end OMA
 
 namespace OMA
-
-/-- The normalized moving numerator in the chart t=1/s, z=s⁴/u. -/
-def cepInfinityManin {R : Type*} [CommRing R] (t z p q : R) : R :=
-  let l := 1-t*(1-3*t)*z
-  let d := 1-4*t^5*z^2
-  let a := 4*(1-4*t)*(1-t)
-  let b := 4*(4-15*t+8*t^2)
-  let h := -72*t^10*(1-t)*z^4 + 12*t^6*(3-28*t+73*t^2-60*t^3)*z^3 +
-    6*t^5*(9-t-20*t^2)*z^2 + 12*t^2*(1-4*t+6*t^2)*z - 6*(3-7*t+t^2)
-  let v := -12*t^5*z^2*l-d*(3*t-6*t^2)*z
-  2*h+2*(a*q+b*p)*d*l-a*(2*v*p+(2*l+d)*p^2)
-
-theorem cep_infinity_manin_identity {K : Type*} [Field K] (t z p q : K) (ht : t ≠ 0) :
-    t^2*cepNormalizedManin t⁻¹ (t^4*z) p q = cepInfinityManin t z p q := by
-  dsimp [cepInfinityManin, cepNormalizedManin]
-  field_simp
-
-open Filter Topology in
-/-- In the inverse chart, a section with u=s^(n+4)*U(1/s) has
-normalized numerator tending to -4(n+1)² for every n≥0. -/
-theorem cep_manin_limit_at_infinity (n : ℕ) (U V W : ℝ → ℝ)
-    (hU : ContinuousAt U 0) (hV : ContinuousAt V 0) (hW : ContinuousAt W 0)
-    (hu : U 0 ≠ 0) :
-    let m := (n:ℝ)+4
-    Tendsto (fun t : ℝ => cepInfinityManin t (t^n/U t) (m-t*V t/U t)
-      (m*(m-1)-2*(m-1)*t*V t/U t+t^2*W t/U t))
-      (𝓝 0) (𝓝 (-4*((n:ℝ)+1)^2)) := by
-  intro m
-  let N := fun t : ℝ => cepInfinityManin t (t^n/U t) (m-t*V t/U t)
-    (m*(m-1)-2*(m-1)*t*V t/U t+t^2*W t/U t)
-  have hc : ContinuousAt N 0 := by dsimp [N, cepInfinityManin]; fun_prop (disch := exact hu)
-  have he : N 0 = -4*((n:ℝ)+1)^2 := by simp [N, m, cepInfinityManin]; ring
-  exact he ▸ hc.tendsto
 
 end OMA
 
@@ -1708,36 +1117,6 @@ end OMA
 
 namespace OMA
 open Polynomial
-
-/-- At base infinity, scale u by t⁴ with t=1/s. In the new chart the
-rational root is t(1-3t) and b=t²(1-4t)(1-t)². For an input double with
-square root P/Z of the shifted abscissa, the next double has square root
-(P⁴-bZ⁴)/(2PBZ). Its reduced numerator cannot vanish at t=0. -/
-theorem cep_twist_infinite_bad_fiber (P Z B : ℝ[X]) (hc : IsCoprime P Z)
-    (h : B^2 = (P^2+X*(1-3*X)*Z^2)^2-4*X^5*Z^4) :
-    let M := P^4-X^2*(1-4*X)*(1-X)^2*Z^4
-    let D := 2*P*B*Z
-    ∃ N T : ℝ[X], N.eval 0 ≠ 0 ∧ M*T=N*D ∧ (D ≠ 0 → T ≠ 0) := by
-  intro M D
-  by_cases hp : P.eval 0 = 0
-  · have hz : Z.eval 0 ≠ 0 := by
-      intro hz
-      obtain ⟨a,b,hab⟩ := hc
-      have he := congrArg (eval 0) hab
-      simp [hp, hz] at he
-    have he := congrArg (eval 0) h
-    have hb : B.eval 0 = 0 := by simpa [hp] using he
-    obtain ⟨p,hp'⟩ := dvd_iff_isRoot.mpr (show IsRoot P 0 from hp)
-    obtain ⟨b,hb'⟩ := dvd_iff_isRoot.mpr (show IsRoot B 0 from hb)
-    simp at hp' hb'
-    let N := X^2*p^4-(1-4*X)*(1-X)^2*Z^4
-    let T := 2*p*b*Z
-    have hM : M = X^2*N := by dsimp [M, N]; rw [hp']; ring
-    have hD : D = X^2*T := by dsimp [D, T]; rw [hp',hb']; ring
-    refine ⟨N,T, by simp [N,hz], ?_, ?_⟩
-    · rw [hM,hD]; ring
-    · exact fun hd ht => hd (by rw [hD,ht,mul_zero])
-  · exact ⟨M,D,by simp [M,hp],rfl,id⟩
 
 /-- The tangent formula supplies both squares used in the finite and
 infinite reduction tests. -/
@@ -2241,29 +1620,6 @@ end OMA
 namespace OMA
 open Polynomial
 
-/-- Glue the two finite charts and the chart at infinity. Polynomial
-multiples of R on coprime charts make R a polynomial; the pole-degree
-bound at infinity then forces that polynomial to be constant. -/
-theorem cep_constant_of_chart_bounds (R : RatFunc ℝ) (W V N M : ℝ[X]) (j k : ℕ)
-    (hc : IsCoprime W V) (hdeg : R.intDegree ≤ 0) :
-    let ι := algebraMap ℝ[X] (RatFunc ℝ)
-    R*(ι W)^j=ι N → R*(ι V)^k=ι M → ∃ c : ℝ, R=RatFunc.C c := by
-  intro ι hN hM
-  obtain ⟨a,b,hab⟩ : IsCoprime (W^j) (V^k) := hc.pow_left.pow_right
-  have hab' := congrArg ι hab
-  simp only [map_add,map_mul,map_pow,map_one] at hab'
-  have hp : R=ι (a*N+b*M) := by
-    rw [map_add,map_mul,map_mul,← hN,← hM]
-    linear_combination -R*hab'
-  have hd := hdeg
-  rw [hp,RatFunc.intDegree_polynomial] at hd
-  have hC := eq_C_of_natDegree_eq_zero (show (a*N+b*M).natDegree=0 by omega)
-  refine ⟨(a*N+b*M).coeff 0,?_⟩
-  calc
-    R = ι (a*N+b*M) := hp
-    _ = ι (C ((a*N+b*M).coeff 0)) := congrArg ι hC
-    _ = _ := rfl
-
 end OMA
 
 namespace OMA
@@ -2367,7 +1723,6 @@ theorem cep_weighted_curve_derivatives (U W Z a b c : ℝ[X])
   have hK : K=Z*derivative W-3*derivative Z*W := by simp [K,D,cepWeightedDerivative]
   linear_combination Z*dh - 7*derivative Z*first +
     ((6*U+2*a*Z^2)*P + (2*derivative a*U+derivative b*Z^2)*Z^3)*hP - 2*K*hK
-
 
 set_option maxRecDepth 8192 in
 set_option maxHeartbeats 1600000 in
@@ -2566,7 +1921,6 @@ theorem cep_manin_constant (P Z B : ℝ[X]) (hc : IsCoprime P Z)
       dsimp only [z] at hm; omega
   exact ⟨M.coeff 0, hM.trans (congrArg (Z*W^3*·) (eq_C_of_natDegree_eq_zero hm0))⟩
 
-
 private theorem cep_euler_power (n : ℕ) (f : ℝ[X]) :
     X*derivative (X^n*f)=X^n*((n:ℝ[X])*f+X*derivative f) := by
   cases n with
@@ -2667,29 +2021,6 @@ theorem cep_polynomial_twist_witness
   rw [pow_two] at hd
   omega
 
-
-/-- Moving the lower endpoint in the square-root coordinate r gives
-the same forcing numerator, including the factor two from dt = 2r dr. -/
-theorem cep_moving_root_chart {K : Type*} [CommRing K] (s r p q : K) :
-    let e := s^2*(s-3)
-    let u := e+r^2
-    let h := u^2-4*s^3
-    let es := 3*s^2-6*s
-    let us := es+2*r*p
-    let uss := 6*s-6+2*p^2+2*r*q
-    let fs := -12*s^2*r^2-h*es
-    let fu := 2*u*r^2+h
-    let hs := 2*u*es-12*s^2
-    let ht := 4*r*u
-    let A := 4*s^2*(s-4)*(s-1)
-    let B := 4*s*(4*s^2-15*s+8)
-    let D := r*(6*s^3*(s-1)*(3*s^4-26*s^3+72*s^2-57*s+20)-
-      24*s^2*(s^2-4*s+6)*r^2-6*(3*s^2-7*s+1)*r^4)
-    2*cepTwistPrimitiveNumerator s u+2*(A*uss+B*us)*h*r^2-A*(2*fs*us+fu*us^2)=
-      2*r^3*(D+2*(A*q+B*p)*h-2*A*hs*p-A*ht*p^2) := by
-  dsimp [cepTwistPrimitiveNumerator]
-  ring
-
 /-- Cleared numerator of the inhomogeneous Picard–Fuchs equation. -/
 noncomputable def cepClearedManin (P Z B : ℝ[X]) : ℝ[X] :=
     let s : ℝ[X] := X
@@ -2760,7 +2091,6 @@ theorem cep_nonzero_manin_witness
     linear_combination -hsq - (Z.eval 0)^2*v^2*w6
   exact ⟨P,Z,B,v,hcop,hresult.1,h₀,hd,he,hresult.2,hnormal,hv⟩
 
-
 open Filter Topology MeasureTheory in
 /-- Differentiating an interval integral with a moving lower endpoint.
 Only the integral with a fixed endpoint needs a parameter derivative. -/
@@ -2794,7 +2124,6 @@ theorem cep_moving_integral_derivative (f : ℝ → ℝ → ℝ) (r : ℝ → �
     (cont.intervalIntegrable (μ:=volume) (r s) (r x)) (cont.intervalIntegrable (μ:=volume) (r x) b)
   change _ = (∫ t in r s..b, f x t) - ∫ t in r s..r x, f x t
   linarith
-
 
 /-- On the bounded interval 0<t<1 put s=-t/(1-t) and z=-s times the
 positive period. Its flux is strictly decreasing. The coefficient of z
@@ -2836,7 +2165,6 @@ theorem cep_period_compact_ode :
   apply HasDerivAt.congr_of_eventuallyEq (f:=fun x => m x*cepTwistPeriod (s x)+n x*(A (s x)*cepTwistPeriodDeriv (s x))) _
     (by filter_upwards [Ioo_mem_nhds ht.1 ht.2] with x hx using heq hx)
   convert calcD using 1 <;> first | rfl | (dsimp [s,z,m,n,A]; field_simp; ring)
-
 
 private theorem cep_interval_mono (F D : ℝ → ℝ) (b : ℝ)
     (h : ∀ t ∈ Set.Ioo 0 b, HasDerivAt F (D t) t ∧ 0 ≤ D t) :
@@ -2910,7 +2238,6 @@ theorem cep_period_small_near_endpoint (z h p q : ℝ → ℝ)
   have hbad := (lt_div_iff₀ he).mp (show Real.log t-Real.log v < -(32*z v)/ε by rw [neg_div]; linarith)
   nlinarith
 
-
 open Set in
 /-- At some arbitrarily small positive t, both the period and its scaled
 flux are small. No estimate on the derivative of the period integral is needed. -/
@@ -2957,7 +2284,6 @@ theorem cep_period_flux_small (z h p q : ℝ → ℝ)
     have hz' := (hh (t/2) ⟨half_pos ht.1,(half_lt_self ht.1).trans hhalf'.2⟩).1
     nlinarith [mul_le_mul_of_nonneg_right h₁ (sub_nonneg.mpr (half_le_self ht.1.le))]
 
-
 /-- On each end of the compactified negative axis, the positive period
 and its scaled flux approach zero together along a sequence. -/
 theorem cep_period_compact_endpoints :
@@ -2999,7 +2325,6 @@ theorem cep_period_compact_endpoints :
       · convert (dz _ ht').comp t d using 1 <;> first | rfl | ring
       · convert ((original _ ht').2.2.comp t d).neg using 1 <;> first | rfl | ring) hδ
   exact ⟨1-x,⟨by linarith [hx.2],by linarith [hx.1]⟩,by simpa using hxδ,hz,by simpa using hh⟩
-
 
 open Set in
 /-- A constant source vanishes when its weighted Wronskian is bounded at
@@ -3051,8 +2376,6 @@ theorem cep_compact_green_obstruction (W G : ℝ → ℝ) (c K b : ℝ)
   dsimp only [m] at hsmall
   linarith [neg_abs_le (F a),le_abs_self (F y)]
 
-
-
 noncomputable section
 open Filter Topology Set MeasureTheory
 
@@ -3103,7 +2426,6 @@ private theorem cep_variable_endpoint_deriv (f df : ℝ → ℝ → ℝ) (r : �
   filter_upwards [hE] with x hx; simp only [hx]
 
 end
-
 
 noncomputable section
 open Filter Topology MeasureTheory
@@ -3259,7 +2581,6 @@ theorem cep_projective_manin_chart (P Z B : ℝ[X]) (v : ℝ)
   apply mul_left_cancel₀ (mul_ne_zero (pow_ne_zero 3 hP) hZ)
   linear_combination 2*P^3*hm' + D*heq-D*hraw
 
-
 noncomputable section
 open Polynomial
 
@@ -3340,7 +2661,6 @@ theorem cep_section_incomplete_ode (P Z B : ℝ[X]) (v x : ℝ) (hx : x < 0)
   linear_combination H
 end
 
-
 noncomputable section
 open Set MeasureTheory
 
@@ -3407,7 +2727,6 @@ private theorem cep_projective_transition (s y z : ℝ) (hs : s<0) :
         (by simpa [add_comm] using (avoid H).1) (by intro he; exact (avoid H).2 (sub_eq_zero.mpr (sub_eq_zero.mp he).symm)))
     simpa [cepTail,hy] using f
 end
-
 
 noncomputable section
 open Filter Topology Set Polynomial
@@ -3531,7 +2850,6 @@ theorem cep_global_wronskian (P Z B : ℝ[X]) (v : ℝ) (hv : v ≠ 0)
     simp only [cepGlobalW,if_neg hy]
 end
 
-
 noncomputable section
 open Filter Topology Set Polynomial
 
@@ -3605,7 +2923,6 @@ private theorem cep_projective_at_infinity (P Z : ℝ[X]) (hd : Z.natDegree+2 �
   field_simp [he.1]; simp [D]
 
 end
-
 
 noncomputable section
 open Filter Topology Set MeasureTheory Polynomial
@@ -3726,7 +3043,6 @@ private theorem cep_chart_boundary_bounds (P Z : ℝ[X]) (a : ℝ) (L N : ℝ �
   · nlinarith [mul_le_mul_of_nonneg_left hd (pow_nonneg (sub_nonneg.mpr hi.2.le) 3),
       mul_nonneg mpos (pow_nonneg (sub_nonneg.mpr hi.2.le) 3)]
 end
-
 
 noncomputable section
 open Filter Topology Set Polynomial
@@ -3870,7 +3186,6 @@ private theorem cep_no_oriented_section (P Z B : ℝ[X]) (v : ℝ) (hv : v ≠ 0
     have d : dist t 1 < e := by rw [Real.dist_eq,abs_of_neg (sub_neg.mpr ht.2),neg_sub]; exact hd.trans_le (min_le_right ..)
     apply (right t ht d).2.trans
     exact mul_le_mul_of_nonneg_right (by linarith) (add_nonneg (hZpos t ht).le (abs_nonneg _))
-
 
 end OMA
 

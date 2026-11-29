@@ -33,16 +33,8 @@ theorem T_succ (n : ℕ) : T (n + 1) = derivative ℚ (h * T n) := by
         = (OMA.S_oeis_a249833.R n k : ℚ) / (k.factorial : ℚ) *
           (algebraMap ℚ ℚ) (1 / ((q - k).factorial : ℚ)) := by
     intro k hk
-    have hk' : k ≤ q := Nat.lt_succ_iff.mp (Finset.mem_range.mp hk)
-    have e := Nat.choose_mul_factorial_mul_factorial hk'
-    have e' : (q.choose k : ℚ) * (k.factorial : ℚ) * ((q - k).factorial : ℚ)
-        = (q.factorial : ℚ) := by exact_mod_cast e
-    have h1 : (k.factorial : ℚ) ≠ 0 := by positivity
-    have h2 : ((q - k).factorial : ℚ) ≠ 0 := by positivity
-    have h3 : (q.factorial : ℚ) ≠ 0 := by positivity
+    rw [Nat.cast_choose ℚ (Nat.lt_succ_iff.mp (Finset.mem_range.mp hk))]
     simp only [Algebra.algebraMap_self, RingHom.id_apply]
-    have h4 : (q.choose k : ℚ) ≠ 0 := by exact_mod_cast (Nat.choose_pos hk').ne'
-    rw [← e']
     field_simp
   rw [← Finset.sum_congr rfl key, ← Finset.sum_div, Nat.factorial_succ]
   have h3 : (q.factorial : ℚ) ≠ 0 := by positivity

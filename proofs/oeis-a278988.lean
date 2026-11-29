@@ -205,140 +205,66 @@ theorem a_eq (n : ℕ) : a n = ∑ t ∈ T, if good t then N n t else 0 := by
     rintro w - ⟨⟨-, h1⟩, h2⟩
     exact h (h2 ▸ h1)
 
-theorem tr_s000 (n : ℕ) : N (n + 1) (0, 0, 0) = 0 := by
-  rw [trans]
-  simp only [T, sum_product, sum_range_succ, sum_range_zero]
-  norm_num [okc, step]
 
-theorem tr_s001 (n : ℕ) : N (n + 1) (0, 0, 1) = 0 := by
-  rw [trans]
-  simp only [T, sum_product, sum_range_succ, sum_range_zero]
-  norm_num [okc, step]
+theorem tr {s : ℕ × ℕ × ℕ} {r : ℕ} (n : ℕ) (h : N (n + 1) s = r := by
+    rw [trans]
+    simp only [T, sum_product, sum_range_succ, sum_range_zero]
+    norm_num [okc, step]
+    try ring) : N (n + 1) s = r := h
 
-theorem tr_s002 (n : ℕ) : N (n + 1) (0, 0, 2) = 0 := by
-  rw [trans]
-  simp only [T, sum_product, sum_range_succ, sum_range_zero]
-  norm_num [okc, step]
+theorem tr_s000 (n : ℕ) : N (n + 1) (0, 0, 0) = 0 := tr n
 
-theorem tr_s010 (n : ℕ) : N (n + 1) (0, 1, 0) = 0 := by
-  rw [trans]
-  simp only [T, sum_product, sum_range_succ, sum_range_zero]
-  norm_num [okc, step]
+theorem tr_s001 (n : ℕ) : N (n + 1) (0, 0, 1) = 0 := tr n
 
-theorem tr_s011 (n : ℕ) : N (n + 1) (0, 1, 1) = N n (0, 1, 0) := by
-  rw [trans]
-  simp only [T, sum_product, sum_range_succ, sum_range_zero]
-  norm_num [okc, step]
+theorem tr_s002 (n : ℕ) : N (n + 1) (0, 0, 2) = 0 := tr n
 
-theorem tr_s012 (n : ℕ) : N (n + 1) (0, 1, 2) = N n (0, 1, 1) + N n (0, 1, 2) := by
-  rw [trans]
-  simp only [T, sum_product, sum_range_succ, sum_range_zero]
-  norm_num [okc, step]
+theorem tr_s010 (n : ℕ) : N (n + 1) (0, 1, 0) = 0 := tr n
 
-theorem tr_s020 (n : ℕ) : N (n + 1) (0, 2, 0) = 0 := by
-  rw [trans]
-  simp only [T, sum_product, sum_range_succ, sum_range_zero]
-  norm_num [okc, step]
+theorem tr_s011 (n : ℕ) : N (n + 1) (0, 1, 1) = N n (0, 1, 0) := tr n
 
-theorem tr_s021 (n : ℕ) : N (n + 1) (0, 2, 1) = N n (0, 2, 0) := by
-  rw [trans]
-  simp only [T, sum_product, sum_range_succ, sum_range_zero]
-  norm_num [okc, step]
+theorem tr_s012 (n : ℕ) : N (n + 1) (0, 1, 2) = N n (0, 1, 1) + N n (0, 1, 2) := tr n
 
-theorem tr_s022 (n : ℕ) : N (n + 1) (0, 2, 2) = N n (0, 2, 1) + N n (0, 2, 2) := by
-  rw [trans]
-  simp only [T, sum_product, sum_range_succ, sum_range_zero]
-  norm_num [okc, step]
+theorem tr_s020 (n : ℕ) : N (n + 1) (0, 2, 0) = 0 := tr n
 
-theorem tr_s100 (n : ℕ) : N (n + 1) (1, 0, 0) = N n (0, 0, 0) := by
-  rw [trans]
-  simp only [T, sum_product, sum_range_succ, sum_range_zero]
-  norm_num [okc, step]
+theorem tr_s021 (n : ℕ) : N (n + 1) (0, 2, 1) = N n (0, 2, 0) := tr n
 
-theorem tr_s101 (n : ℕ) : N (n + 1) (1, 0, 1) = N n (0, 0, 1) := by
-  rw [trans]
-  simp only [T, sum_product, sum_range_succ, sum_range_zero]
-  norm_num [okc, step]
+theorem tr_s022 (n : ℕ) : N (n + 1) (0, 2, 2) = N n (0, 2, 1) + N n (0, 2, 2) := tr n
 
-theorem tr_s102 (n : ℕ) : N (n + 1) (1, 0, 2) = N n (0, 0, 2) := by
-  rw [trans]
-  simp only [T, sum_product, sum_range_succ, sum_range_zero]
-  norm_num [okc, step]
+theorem tr_s100 (n : ℕ) : N (n + 1) (1, 0, 0) = N n (0, 0, 0) := tr n
 
-theorem tr_s110 (n : ℕ) : N (n + 1) (1, 1, 0) = N n (0, 1, 0) + N n (1, 0, 0) := by
-  rw [trans]
-  simp only [T, sum_product, sum_range_succ, sum_range_zero]
-  norm_num [okc, step]
+theorem tr_s101 (n : ℕ) : N (n + 1) (1, 0, 1) = N n (0, 0, 1) := tr n
 
-theorem tr_s111 (n : ℕ) : N (n + 1) (1, 1, 1) = N n (0, 1, 1) + N n (1, 0, 1) + N n (1, 1, 0) := by
-  rw [trans]
-  simp only [T, sum_product, sum_range_succ, sum_range_zero]
-  norm_num [okc, step]
+theorem tr_s102 (n : ℕ) : N (n + 1) (1, 0, 2) = N n (0, 0, 2) := tr n
 
-theorem tr_s112 (n : ℕ) : N (n + 1) (1, 1, 2) = N n (0, 1, 2) + N n (1, 0, 2) + N n (1, 1, 1) + N n (1, 1, 2) := by
-  rw [trans]
-  simp only [T, sum_product, sum_range_succ, sum_range_zero]
-  norm_num [okc, step]; ring
+theorem tr_s110 (n : ℕ) : N (n + 1) (1, 1, 0) = N n (0, 1, 0) + N n (1, 0, 0) := tr n
 
-theorem tr_s120 (n : ℕ) : N (n + 1) (1, 2, 0) = N n (0, 2, 0) + N n (1, 1, 0) + N n (1, 2, 0) := by
-  rw [trans]
-  simp only [T, sum_product, sum_range_succ, sum_range_zero]
-  norm_num [okc, step]; ring
+theorem tr_s111 (n : ℕ) : N (n + 1) (1, 1, 1) = N n (0, 1, 1) + N n (1, 0, 1) + N n (1, 1, 0) := tr n
 
-theorem tr_s121 (n : ℕ) : N (n + 1) (1, 2, 1) = N n (0, 2, 1) + N n (1, 1, 1) + N n (1, 2, 0) + N n (1, 2, 1) := by
-  rw [trans]
-  simp only [T, sum_product, sum_range_succ, sum_range_zero]
-  norm_num [okc, step]; ring
+theorem tr_s112 (n : ℕ) : N (n + 1) (1, 1, 2) = N n (0, 1, 2) + N n (1, 0, 2) + N n (1, 1, 1) + N n (1, 1, 2) := tr n
 
-theorem tr_s122 (n : ℕ) : N (n + 1) (1, 2, 2) = N n (0, 2, 2) + N n (1, 1, 2) + N n (1, 2, 1) + N n (1, 2, 2) + N n (1, 2, 2) := by
-  rw [trans]
-  simp only [T, sum_product, sum_range_succ, sum_range_zero]
-  norm_num [okc, step]; ring
+theorem tr_s120 (n : ℕ) : N (n + 1) (1, 2, 0) = N n (0, 2, 0) + N n (1, 1, 0) + N n (1, 2, 0) := tr n
 
-theorem tr_s200 (n : ℕ) : N (n + 1) (2, 0, 0) = N n (1, 0, 0) + N n (2, 0, 0) := by
-  rw [trans]
-  simp only [T, sum_product, sum_range_succ, sum_range_zero]
-  norm_num [okc, step]
+theorem tr_s121 (n : ℕ) : N (n + 1) (1, 2, 1) = N n (0, 2, 1) + N n (1, 1, 1) + N n (1, 2, 0) + N n (1, 2, 1) := tr n
 
-theorem tr_s201 (n : ℕ) : N (n + 1) (2, 0, 1) = N n (1, 0, 1) + N n (2, 0, 1) := by
-  rw [trans]
-  simp only [T, sum_product, sum_range_succ, sum_range_zero]
-  norm_num [okc, step]
+theorem tr_s122 (n : ℕ) : N (n + 1) (1, 2, 2) = N n (0, 2, 2) + N n (1, 1, 2) + N n (1, 2, 1) + N n (1, 2, 2) + N n (1, 2, 2) := tr n
 
-theorem tr_s202 (n : ℕ) : N (n + 1) (2, 0, 2) = N n (1, 0, 2) + N n (2, 0, 2) := by
-  rw [trans]
-  simp only [T, sum_product, sum_range_succ, sum_range_zero]
-  norm_num [okc, step]
+theorem tr_s200 (n : ℕ) : N (n + 1) (2, 0, 0) = N n (1, 0, 0) + N n (2, 0, 0) := tr n
 
-theorem tr_s210 (n : ℕ) : N (n + 1) (2, 1, 0) = N n (1, 1, 0) + N n (2, 0, 0) + N n (2, 1, 0) := by
-  rw [trans]
-  simp only [T, sum_product, sum_range_succ, sum_range_zero]
-  norm_num [okc, step]; ring
+theorem tr_s201 (n : ℕ) : N (n + 1) (2, 0, 1) = N n (1, 0, 1) + N n (2, 0, 1) := tr n
 
-theorem tr_s211 (n : ℕ) : N (n + 1) (2, 1, 1) = N n (1, 1, 1) + N n (2, 0, 1) + N n (2, 1, 0) + N n (2, 1, 1) := by
-  rw [trans]
-  simp only [T, sum_product, sum_range_succ, sum_range_zero]
-  norm_num [okc, step]; ring
+theorem tr_s202 (n : ℕ) : N (n + 1) (2, 0, 2) = N n (1, 0, 2) + N n (2, 0, 2) := tr n
 
-theorem tr_s212 (n : ℕ) : N (n + 1) (2, 1, 2) = N n (1, 1, 2) + N n (2, 0, 2) + N n (2, 1, 1) + N n (2, 1, 2) + N n (2, 1, 2) := by
-  rw [trans]
-  simp only [T, sum_product, sum_range_succ, sum_range_zero]
-  norm_num [okc, step]; ring
+theorem tr_s210 (n : ℕ) : N (n + 1) (2, 1, 0) = N n (1, 1, 0) + N n (2, 0, 0) + N n (2, 1, 0) := tr n
 
-theorem tr_s220 (n : ℕ) : N (n + 1) (2, 2, 0) = N n (1, 2, 0) + N n (2, 1, 0) + N n (2, 2, 0) + N n (2, 2, 0) := by
-  rw [trans]
-  simp only [T, sum_product, sum_range_succ, sum_range_zero]
-  norm_num [okc, step]; ring
+theorem tr_s211 (n : ℕ) : N (n + 1) (2, 1, 1) = N n (1, 1, 1) + N n (2, 0, 1) + N n (2, 1, 0) + N n (2, 1, 1) := tr n
 
-theorem tr_s221 (n : ℕ) : N (n + 1) (2, 2, 1) = N n (1, 2, 1) + N n (2, 1, 1) + N n (2, 2, 0) + N n (2, 2, 1) + N n (2, 2, 1) := by
-  rw [trans]
-  simp only [T, sum_product, sum_range_succ, sum_range_zero]
-  norm_num [okc, step]; ring
+theorem tr_s212 (n : ℕ) : N (n + 1) (2, 1, 2) = N n (1, 1, 2) + N n (2, 0, 2) + N n (2, 1, 1) + N n (2, 1, 2) + N n (2, 1, 2) := tr n
 
-theorem tr_s222 (n : ℕ) : N (n + 1) (2, 2, 2) = N n (1, 2, 2) + N n (2, 1, 2) + N n (2, 2, 1) + N n (2, 2, 2) + N n (2, 2, 2) + N n (2, 2, 2) := by
-  rw [trans]
-  simp only [T, sum_product, sum_range_succ, sum_range_zero]
-  norm_num [okc, step]; ring
+theorem tr_s220 (n : ℕ) : N (n + 1) (2, 2, 0) = N n (1, 2, 0) + N n (2, 1, 0) + N n (2, 2, 0) + N n (2, 2, 0) := tr n
+
+theorem tr_s221 (n : ℕ) : N (n + 1) (2, 2, 1) = N n (1, 2, 1) + N n (2, 1, 1) + N n (2, 2, 0) + N n (2, 2, 1) + N n (2, 2, 1) := tr n
+
+theorem tr_s222 (n : ℕ) : N (n + 1) (2, 2, 2) = N n (1, 2, 2) + N n (2, 1, 2) + N n (2, 2, 1) + N n (2, 2, 2) + N n (2, 2, 2) + N n (2, 2, 2) := tr n
 
 theorem b_s000 : N 4 (0, 0, 0) = 0 := by decide
 
