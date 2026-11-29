@@ -1,6 +1,8 @@
 import OMAReductions.R_Erdos101_erdos_101_R2_H1_R1_H1_R1_H1_R3
 import Mathlib
 
+/-! Double counting incidences and bounding the pencil of four-point lines through a point. -/
+
 namespace E101W47485H2
 open EuclideanGeometry Finset
 open scoped Classical
@@ -10,17 +12,8 @@ lemma line_eq_of_mem_lwp4 {S : Set (EuclideanSpace ℝ (Fin 2))}
     (hL : L ∈ linesWithPointsFor 4 S)
     {a b : EuclideanSpace ℝ (Fin 2)} (ha : a ∈ L) (hb : b ∈ L) (hab : a ≠ b) :
     line[ℝ, a, b] = L := by
-  obtain ⟨⟨p, _, q, _, hpq, rfl⟩, _⟩ := hL
-  have hfinL : Module.finrank ℝ (line[ℝ, p, q]).direction = 1 := by
-    rw [direction_affineSpan, vectorSpan_pair]
-    exact finrank_span_singleton (vsub_ne_zero.mpr hpq)
-  have hfinab : Module.finrank ℝ (line[ℝ, a, b]).direction = 1 := by
-    rw [direction_affineSpan, vectorSpan_pair]
-    exact finrank_span_singleton (vsub_ne_zero.mpr hab)
-  apply (AffineSubspace.eq_iff_direction_eq_of_mem (left_mem_affineSpan_pair ℝ a b) ha).mpr
-  apply Submodule.eq_of_le_of_finrank_eq
-  · exact AffineSubspace.direction_le (affineSpan_pair_le_of_mem_of_mem ha hb)
-  · exact hfinab.trans hfinL.symm
+  obtain ⟨⟨p, _, q, _, _, rfl⟩, _⟩ := hL
+  exact affineSpan_pair_eq_of_mem_of_mem_of_ne ha hb hab
 
 end E101W47485H2
 
