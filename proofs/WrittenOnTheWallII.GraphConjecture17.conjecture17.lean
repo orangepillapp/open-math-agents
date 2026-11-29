@@ -6,7 +6,6 @@ open SimpleGraph
 
 theorem OMA.solution : type_of% @WrittenOnTheWallII.GraphConjecture17.conjecture17 := by
   intro V _ _ _ G hc
-  classical
   obtain ⟨a, b, hab⟩ := G.exists_dist_eq_diam
   obtain ⟨p, hp⟩ := hc.exists_walk_length_eq_dist a b
   obtain ⟨s, hs⟩ := G.exists_isNIndepSet_indepNum
@@ -24,7 +23,7 @@ theorem OMA.solution : type_of% @WrittenOnTheWallII.GraphConjecture17.conjecture
       rw [place _ (by omega)]; omega
   choose f fout flo fhi using pair
   have inj : Function.Injective f := fun i j hij => Fin.ext (by
-    have := congrArg (G.dist a) hij; have := flo i; have := fhi i; have := flo j; have := fhi j; omega)
+    have := congrArg (G.dist a) hij; grind)
   let t : Finset V := Finset.univ.map ⟨f, inj⟩
   have hd : Disjoint s t := Finset.disjoint_left.2 fun v hv ht => by
     obtain ⟨i, _, rfl⟩ := Finset.mem_map.mp ht; exact fout i hv
@@ -33,15 +32,14 @@ theorem OMA.solution : type_of% @WrittenOnTheWallII.GraphConjecture17.conjecture
     obtain ⟨j, _, rfl⟩ := Finset.mem_map.mp hv
     have hne : i.1 ≠ j.1 := fun h => huv (congrArg f (Fin.ext h))
     have gap := h.symm.diff_dist_adj (u := a); dsimp at gap
-    have := flo i; have := fhi i; have := flo j; have := fhi j; omega
+    grind
   have hb : (G.induce (↑(s ∪ t) : Set V)).IsBipartite :=
     (induce_isBipartite_iff_exists_coloring G _).2 ⟨fun v => if v ∈ s then 0 else 1, fun v hv w hw h => by
       by_cases hvs : v ∈ s <;> by_cases hws : w ∈ s
-      · exact False.elim (hs.isIndepSet hvs hws h.ne h)
+      · exact absurd h (hs.isIndepSet hvs hws h.ne)
       · simp [hvs, hws]
       · simp [hvs, hws]
-      · exact False.elim (ht ((Finset.mem_union.mp hv).resolve_left hvs)
-          ((Finset.mem_union.mp hw).resolve_left hws) h.ne h)⟩
+      · exact absurd h (ht (by simpa [hvs] using hv) (by simpa [hws] using hw) h.ne)⟩
   have hle : s.card + t.card ≤ G.largestInducedBipartiteSubgraphSize :=
     le_csSup ⟨Fintype.card V, fun _ ⟨z, _, hz⟩ => hz ▸ z.card_le_univ⟩
       ⟨s ∪ t, hb, Finset.card_union_of_disjoint hd⟩

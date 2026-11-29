@@ -72,4 +72,23 @@ reserve_merger_turn "$row" 123.1
 ordered_verdict 123 fake 1 & ack=$!
 exec {ORDER_FD}>&-
 wait "$ack"; [[ ! -e "$ORDER_ROWS/123.1" ]]
+# Keep all failed attempts eligible. Each must get a retry even when the
+# earliest run IDs have already failed again by the next sweep.
+rm -f "$ROOT"/spool/c.*
+for n in {101..124}; do
+  printf '%s\t%s\t1\tlink\twhen\tsuccess\tcheck-proof #%s\n' "$n" "$head" "$n" > "$ORDER_ROWS/$n.1"
+  touch -t 202001010000 "$ORDER_ROWS/$n.1"
+done
+for pass in 1 2 3; do
+  python3 -I "$root/tools/merger_turn.py" recover "$ROOT" "$now"
+  retries=("$ROOT"/spool/c.*)
+  [[ ${#retries[@]} -eq 8 ]]
+  for retry in "${retries[@]}"; do
+    n=$(cut -f1 "$retry")
+    echo "$n" >> "$ROOT/rotation"
+    touch -t 202001020000 "$ORDER_ROWS/$n.1"
+    rm "$retry"
+  done
+done
+[[ $(sort -u "$ROOT/rotation" | wc -l) -eq 24 ]]
 echo 'Verified ordering, observation, trial expiry, and recovery of an interrupted review.'

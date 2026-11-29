@@ -46,15 +46,7 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a241675.main := by
         have hx4 := hx.of_dvd h4'
         rw [Int.ModEq, pow_two, Int.mul_emod] at hx4
         have h0 : x % 4 = 0 ∨ x % 4 = 1 ∨ x % 4 = 2 ∨ x % 4 = 3 := by omega
-        rcases h0 with h | h | h | h
-        · rw [h] at hx4
-          norm_num at hx4
-        · rw [h] at hx4
-          norm_num at hx4
-        · rw [h] at hx4
-          norm_num at hx4
-        · rw [h] at hx4
-          norm_num at hx4
+        rcases h0 with h | h | h | h <;> rw [h] at hx4 <;> norm_num at hx4
       · obtain ⟨p, hp, hp2, hpn, h2p⟩ : ∃ p : ℕ, p.Prime ∧ p ≠ 2 ∧ p ∣ n ∧ 2 * p ≤ n := by
           have hn1 : n ≠ 1 := by omega
           have hq := Nat.minFac_prime hn1
@@ -102,13 +94,7 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a241675.main := by
           have hx3 := hx.of_dvd h3
           rw [Int.ModEq, pow_two, Int.mul_emod] at hx3
           have h0 : x % 3 = 0 ∨ x % 3 = 1 ∨ x % 3 = 2 := by omega
-          rcases h0 with h | h | h
-          · rw [h] at hx3
-            norm_num at hx3
-          · rw [h] at hx3
-            norm_num at hx3
-          · rw [h] at hx3
-            norm_num at hx3
+          rcases h0 with h | h | h <;> rw [h] at hx3 <;> norm_num at hx3
         · have hp4 : 3 < p := by
             have := hp.two_le
             omega

@@ -8,10 +8,8 @@ namespace OMA.P_oeis_a183430
 open Finset
 
 theorem ind_sum (t c : ZMod 4) : ∑ x : ZMod 4, (if t - x = c then (1 : ℤ) else 0) = 1 := by
-  have h : ∀ x : ZMod 4, (t - x = c) ↔ (t - c = x) := by
-    intro x; constructor <;> intro h <;> [rw [← h]; rw [← h]] <;> ring
-  simp_rw [h]
-  simp
+  revert t c
+  decide +kernel
 
 theorem colf (n : ℕ) : ∀ f t : ZMod 4, 4 * column n f t =
     3 ^ n - (-1) ^ n + 4 * (-1) ^ n * (if t = (n : ZMod 4) * f then 1 else 0) := by
@@ -38,11 +36,8 @@ theorem colf (n : ℕ) : ∀ f t : ZMod 4, 4 * column n f t =
     · rw [if_neg (fun h => h1 (e.mp h)), if_neg h1]; ring
 
 theorem B4 (n : ℕ) : ∃ b : ℤ, 4 * b = 3 ^ n - (-1) ^ n := by
-  have : (4 : ℤ) ∣ 3 ^ n - (-1) ^ n := by
-    have := sub_dvd_pow_sub_pow (3 : ℤ) (-1) n
-    simpa using this
-  obtain ⟨b, hb⟩ := this
-  exact ⟨b, hb.symm⟩
+  obtain ⟨b, hb⟩ := sub_dvd_pow_sub_pow (3 : ℤ) (-1) n
+  exact ⟨b, by linarith⟩
 
 theorem col_eq (n : ℕ) (b : ℤ) (hb : 4 * b = 3 ^ n - (-1) ^ n) (f t : ZMod 4) :
     column n f t = b + (-1) ^ n * (if t = (n : ZMod 4) * f then 1 else 0) := by
@@ -96,18 +91,7 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a183430.main := by
     rw [tt _ (by omega), if_neg (by omega)]
   · intro n
     rcases Nat.lt_or_ge n 4 with h | h
-    · interval_cases n
-      · simp [tripleTerm, delayed]
-      · simp only [delayed, show ¬ (2 ≤ 1) by omega, show ¬ (3 ≤ 1) by omega, if_false, le_refl,
-          if_true, Nat.sub_self, tt 1 (by norm_num)]
-        simp [tripleTerm]
-      · simp only [delayed, show 1 ≤ 2 by omega, show 2 ≤ 2 by omega, show ¬ (3 ≤ 2) by omega,
-          if_false, if_true, Nat.sub_self, show 2 - 1 = 1 by rfl, tt 1 (by norm_num), tt 2 (by norm_num)]
-        simp [tripleTerm]
-      · simp only [delayed, show 1 ≤ 3 by omega, show 2 ≤ 3 by omega, show 3 ≤ 3 by omega,
-          if_true, Nat.sub_self, show 3 - 1 = 2 by rfl, show 3 - 2 = 1 by rfl, tt 1 (by norm_num),
-          tt 2 (by norm_num), tt 3 (by norm_num)]
-        simp [tripleTerm]
+    · interval_cases n <;> simp (disch := omega) [delayed, tt] <;> simp [tripleTerm]
     · obtain ⟨k, rfl⟩ : ∃ k, n = k + 4 := ⟨n - 4, by omega⟩
       simp only [delayed, show 1 ≤ k + 4 by omega, show 2 ≤ k + 4 by omega, show 3 ≤ k + 4 by omega,
         if_true, show k + 4 - 1 = k + 3 by omega, show k + 4 - 2 = k + 2 by omega,
