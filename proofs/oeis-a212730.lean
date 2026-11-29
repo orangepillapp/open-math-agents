@@ -18,7 +18,6 @@ namespace OMA.S_oeis_a212730
 
 open Finset Filter Topology
 
-
 /-- The number of 0..2 arrays of length L with sum m (0 for m < 0). -/
 def tri : ℕ → ℤ → ℕ
   | 0, m => if m = 0 then 1 else 0
@@ -264,7 +263,6 @@ lemma Gm_eq (L j : ℕ) : (Gm L j : ℚ) = (3 ^ L - T L 0) / 2 - ∑ i ∈ range
     push_cast
     linarith
 
-
 /-- The entries of an array as a function on ℕ (0 beyond its length). -/
 def ext {L : ℕ} (x : Fin L → Fin 3) (t : ℕ) : ℕ := if h : t < L then (x ⟨t, h⟩ : ℕ) else 0
 
@@ -460,137 +458,6 @@ lemma a_gen (k n : ℕ) (hk : k ≤ 2 * n) :
   ext mid
   simp only [mem_filter, mem_univ, true_and, Nat.cast_inj]
 
-lemma A_zero {k : ℕ} (p : Fin k → Fin 3 × Fin 3) : A p 0 = ∑ t, ((p t).1 : ℕ) := by
-  unfold A
-  rw [filter_true_of_mem (fun t _ => Nat.zero_le _),
-    filter_false_of_mem (fun t _ => Nat.not_lt_zero _), sum_empty, add_zero]
-
-lemma A_cons_succ {k : ℕ} (q : Fin 3 × Fin 3) (p : Fin k → Fin 3 × Fin 3) (i : ℕ) :
-    A (Fin.cons q p : Fin (k + 1) → Fin 3 × Fin 3) (i + 1) = (q.2 : ℕ) + A p i := by
-  unfold A
-  rw [sum_filter, sum_filter, sum_filter, sum_filter, Fin.sum_univ_succ, Fin.sum_univ_succ]
-  simp only [Fin.cons_zero, Fin.cons_succ, Fin.val_zero, Fin.val_succ, add_le_add_iff_right,
-    add_lt_add_iff_right]
-  split_ifs <;> omega
-
-lemma W_cons {k : ℕ} (q : Fin 3 × Fin 3) (p : Fin k → Fin 3 × Fin 3) (c : ℤ) :
-    W (Fin.cons q p : Fin (k + 1) → Fin 3 × Fin 3) c ↔
-      ((q.1 : ℕ) : ℤ) + ((∑ t, ((p t).1 : ℕ) : ℕ) : ℤ) ≤ c ∧ W p (c - (q.2 : ℕ)) := by
-  unfold W
-  constructor
-  · intro h
-    refine ⟨?_, fun i hi => ?_⟩
-    · have := h 0 (Nat.zero_le _)
-      rw [A_zero, Fin.sum_univ_succ] at this
-      simp only [Fin.cons_zero, Fin.cons_succ] at this
-      push_cast at this ⊢
-      linarith
-    · have := h (i + 1) (by omega)
-      rw [A_cons_succ] at this
-      push_cast at this
-      linarith
-  · rintro ⟨h0, h⟩ i hi
-    cases i with
-    | zero =>
-      rw [A_zero, Fin.sum_univ_succ]
-      simp only [Fin.cons_zero, Fin.cons_succ]
-      push_cast at h0 ⊢
-      linarith
-    | succ i =>
-      rw [A_cons_succ]
-      have := h i (by omega)
-      push_cast at this ⊢
-      linarith
-
-/-- The number of outer pair sequences of length k with first-entry sum at most a and every
-window excess at most b, by the first pair. -/
-def F2 : ℕ → ℤ → ℤ → ℕ
-  | 0, a, b => if 0 ≤ a ∧ 0 ≤ b then 1 else 0
-  | k + 1, a, b =>
-    F2 k (min a b) b + F2 k (min a b) (b - 1) + F2 k (min a b) (b - 2) +
-      (F2 k (min a b - 1) b + F2 k (min a b - 1) (b - 1) + F2 k (min a b - 1) (b - 2)) +
-      (F2 k (min a b - 2) b + F2 k (min a b - 2) (b - 1) + F2 k (min a b - 2) (b - 2))
-
-lemma card_F2 (k : ℕ) (a b : ℤ) :
-    ((univ : Finset (Fin k → Fin 3 × Fin 3)).filter
-      (fun p => ((∑ t, ((p t).1 : ℕ) : ℕ) : ℤ) ≤ a ∧ W p b)).card = F2 k a b := by
-  induction k generalizing a b with
-  | zero =>
-    simp only [F2]
-    have hW : ∀ p : Fin 0 → Fin 3 × Fin 3, W p b ↔ 0 ≤ b := by
-      intro p
-      unfold W
-      constructor
-      · intro h
-        have := h 0 le_rfl
-        rw [A_zero] at this
-        simpa using this
-      · intro h i hi
-        have : i = 0 := by omega
-        subst this
-        rw [A_zero]
-        simpa using h
-    split_ifs with h
-    · rw [filter_true_of_mem (fun p _ => ⟨by simpa using h.1, (hW p).mpr h.2⟩)]
-      rfl
-    · rw [card_eq_zero, filter_eq_empty_iff]
-      intro p _ hp
-      apply h
-      refine ⟨?_, (hW p).mp hp.2⟩
-      simpa using hp.1
-  | succ k ih =>
-    have hf : ∀ q : Fin 3 × Fin 3, ((univ.filter (fun p : Fin (k + 1) → Fin 3 × Fin 3 =>
-        ((∑ t, ((p t).1 : ℕ) : ℕ) : ℤ) ≤ a ∧ W p b)).filter (fun p => p 0 = q)).card =
-        F2 k (min a b - (q.1 : ℕ)) (b - (q.2 : ℕ)) := by
-      intro q
-      rw [← ih]
-      refine card_bij' (fun p _ => Fin.tail p) (fun p _ => Fin.cons q p) ?_ ?_ ?_ ?_
-      · intro p hp
-        simp only [mem_filter, mem_univ, true_and] at hp ⊢
-        obtain ⟨⟨h1, h2⟩, h3⟩ := hp
-        have e : p = Fin.cons q (Fin.tail p) := by
-          rw [← h3]
-          exact (Fin.cons_self_tail p).symm
-        rw [e, W_cons] at h2
-        rw [e, Fin.sum_univ_succ] at h1
-        simp only [Fin.cons_zero, Fin.cons_succ] at h1
-        refine ⟨?_, h2.2⟩
-        push_cast at h1 h2 ⊢
-        omega
-      · intro p hp
-        simp only [mem_filter, mem_univ, true_and] at hp ⊢
-        refine ⟨⟨?_, (W_cons q p b).mpr ⟨?_, hp.2⟩⟩, Fin.cons_zero _ _⟩
-        · rw [Fin.sum_univ_succ]
-          simp only [Fin.cons_zero, Fin.cons_succ]
-          push_cast at hp ⊢
-          omega
-        · push_cast at hp ⊢
-          omega
-      · intro p hp
-        simp only [mem_filter, mem_univ, true_and] at hp
-        rw [← hp.2]
-        exact Fin.cons_self_tail p
-      · intro p _
-        exact Fin.tail_cons _ _
-    rw [card_eq_sum_card_fiberwise (f := fun p : Fin (k + 1) → Fin 3 × Fin 3 => p 0) (t := univ)
-      (fun _ _ => mem_univ _), sum_congr rfl (fun q _ => hf q), Fintype.sum_prod_type]
-    simp only [Fin.sum_univ_three, F2]
-    simp
-
-lemma F_eq (k : ℕ) (c : ℤ) : F k c = F2 k c c := by
-  rw [← card_F2]
-  unfold F
-  congr 1
-  ext p
-  simp only [mem_filter, mem_univ, true_and]
-  constructor
-  · intro h
-    refine ⟨?_, h⟩
-    have := h 0 (Nat.zero_le _)
-    rw [A_zero] at this
-    exact this
-  · exact fun h => h.2
-
 lemma A_le {k : ℕ} (p : Fin k → Fin 3 × Fin 3) (i : ℕ) : A p i ≤ 2 * k := by
   unfold A
   have h1 : ((univ.filter (fun t : Fin k => i ≤ (t : ℕ))).sum fun t => ((p t).1 : ℕ)) ≤
@@ -649,10 +516,6 @@ lemma a_split (k n : ℕ) (hk : k ≤ 2 * n) :
   congr 2
   push_cast
   ring
-
-lemma tri_T (B : ℕ) (m j : ℤ) (h : m = (B : ℤ) + j) : (tri B m : ℚ) = T B j := by
-  unfold T
-  rw [h]
 
 lemma T_nonneg (L : ℕ) (j : ℤ) : 0 ≤ T L j := by
   unfold T
@@ -785,8 +648,6 @@ lemma P_tendsto : Tendsto (fun L : ℕ => (T L 0 : ℝ) / 3 ^ L) atTop (𝓝 0) 
   have h3 := (hQ L).1
   nlinarith [mul_le_mul_of_nonneg_left h1 (show (0 : ℝ) ≤ L + 2 by positivity)]
 
-
-
 lemma sh1 (L : ℕ) : T (L + 1) 0 = T L 0 + 2 * T L 1 ∧
     T (L + 1) 1 = ((2 + 2 * (L : ℚ)) * T L 0 + (1 + (L : ℚ)) * T L 1) / (((L : ℚ) + 2)) := by
   refine ⟨T_succ0 L, ?_⟩
@@ -913,8 +774,6 @@ lemma rep (n : ℕ) (hn : 0 ≤ 2 * n) : (a n : ℚ) = 1 / 2 * 9 ^ n + ts (2 * n
   unfold ts
   simp
   ring
-
-
 
 /-- Kotesovec's recurrence. -/
 theorem recur : ∀ n : ℕ, 4 ≤ n →

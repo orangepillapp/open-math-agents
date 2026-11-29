@@ -13,14 +13,11 @@ open OMA.S_oeis_a316144 Finset
 theorem s_zero : ∀ n j : ℕ, n < j → stirling2 n j = 0 := by
   intro n
   induction n with
-  | zero =>
-    intro j hj
-    obtain ⟨j, rfl⟩ : ∃ m, j = m + 1 := ⟨j - 1, by omega⟩
-    simp [stirling2]
+  | zero => rintro (_ | j) hj <;> simp [stirling2] at *
   | succ n ih =>
-    intro j hj
-    obtain ⟨j, rfl⟩ : ∃ m, j = m + 1 := ⟨j - 1, by omega⟩
-    simp [stirling2, ih (j + 1) (by omega), ih j (by omega)]
+    rintro (_ | j) hj
+    · omega
+    · simp [stirling2, ih (j + 1) (by omega), ih j (by omega)]
 
 def E (n j : ℕ) : ℤ := ∑ i ∈ range (j + 1), (-1 : ℤ) ^ (j + i) * (j.choose i : ℤ) * (i : ℤ) ^ n
 
@@ -35,10 +32,7 @@ theorem E_succ (n j : ℕ) : E (n + 1) (j + 1) = ((j : ℤ) + 1) * (E n (j + 1) 
   have h' : ((j.choose i * (j + 1) : ℕ) : ℤ) = (((j + 1).choose i * (j + 1 - i) : ℕ) : ℤ) := by
     rw [Nat.choose_mul_succ_eq]
   push_cast [Nat.cast_sub hi'] at h'
-  have hs : (-1 : ℤ) ^ (j + 1 + i) = -(-1) ^ (j + i) := by
-    rw [show j + 1 + i = (j + i) + 1 by omega, pow_succ]
-    ring
-  rw [hs]
+  rw [show (-1 : ℤ) ^ (j + 1 + i) = -(-1) ^ (j + i) by ring]
   linear_combination (-((-1 : ℤ) ^ (j + i) * (i : ℤ) ^ n)) * h'
 
 theorem formula : ∀ n j : ℕ, (j.factorial : ℤ) * (stirling2 n j : ℤ) = E n j := by
@@ -52,9 +46,7 @@ theorem formula : ∀ n j : ℕ, (j.factorial : ℤ) * (stirling2 n j : ℤ) = E
       have h : E 0 (j + 1) = (-1) ^ (j + 1) *
           ∑ i ∈ range (j + 1 + 1), ((-1 : ℤ) ^ i * ((j + 1).choose i : ℤ)) := by
         rw [E, mul_sum]
-        refine sum_congr rfl (fun i _ => ?_)
-        rw [pow_add (-1 : ℤ) (j + 1) i]
-        ring
+        exact sum_congr rfl fun i _ => by ring
       rw [h, Int.alternating_sum_range_choose_of_ne (by omega)]
       simp [stirling2]
   | succ n ih =>
@@ -92,7 +84,7 @@ theorem pow_per : ∀ k a n d : ℕ, k ≤ n → k.totient ∣ d →
     a ^ (n + d) ≡ a ^ n [MOD k] := by
   intro k a n d hn hd
   rcases Nat.eq_zero_or_pos k with rfl | hk
-  · simpa [show d = 0 by simpa using hd] using Nat.ModEq.refl (n := 0) (a ^ n)
+  · simp_all
   · exact pow_per_pos _ hk _ _ _ hn hd
 
 theorem core (g : ℕ → ℕ → ℕ) (k n n' : ℕ) (hn : n ≤ n') (h0 : ∀ m j, m < j → g m j = 0)

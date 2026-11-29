@@ -9,13 +9,13 @@ open scoped Polynomial
 private lemma exists_pow_eq_complex (n : ℕ) (hn : 1 ≤ n) (w : ℂ) :
     ∃ z : ℂ, z ^ n = w := by
   have hdeg : (X ^ n - C w : ℂ[X]).degree ≠ 0 := by
-    have hmon : (X ^ n - C w : ℂ[X]).Monic := Polynomial.monic_X_pow_sub_C w (by omega)
-    rw [Polynomial.degree_eq_natDegree hmon.ne_zero, Polynomial.natDegree_X_pow_sub_C]
+    have hmon : (X ^ n - C w : ℂ[X]).Monic := monic_X_pow_sub_C w (by omega)
+    rw [degree_eq_natDegree hmon.ne_zero, natDegree_X_pow_sub_C]
     exact_mod_cast (show n ≠ 0 by omega)
   obtain ⟨z, hz⟩ := IsAlgClosed.exists_root (X ^ n - C w : ℂ[X]) hdeg
   refine ⟨z, ?_⟩
-  rw [Polynomial.IsRoot.def, Polynomial.eval_sub, Polynomial.eval_pow, Polynomial.eval_X,
-    Polynomial.eval_C, sub_eq_zero] at hz
+  rw [Polynomial.IsRoot.def, eval_sub, eval_pow, eval_X,
+    eval_C, sub_eq_zero] at hz
   exact hz
 
 private lemma forward_dir (m : ℕ) (hm : 2 ≤ m) (g : ℂ[X])
@@ -37,19 +37,19 @@ private lemma forward_dir (m : ℕ) (hm : 2 ≤ m) (g : ℂ[X])
       simpa [mul_comm] using geom_sum₂_mul (X ^ k : (ℂ[X])[X]) (C b) p
     exact hgeom.symm
   have hdeg1 : (X ^ k - C b : (ℂ[X])[X]).natDegree = k :=
-    Polynomial.natDegree_X_pow_sub_C
+    natDegree_X_pow_sub_C
   have hmon1 : (X ^ k - C b : (ℂ[X])[X]).Monic :=
-    Polynomial.monic_X_pow_sub_C b (by omega)
+    monic_X_pow_sub_C b (by omega)
   have hmonP : (X ^ (p * k) - C g : (ℂ[X])[X]).Monic :=
-    Polynomial.monic_X_pow_sub_C g (by nlinarith)
+    monic_X_pow_sub_C g (by nlinarith)
   have hdegP : (X ^ (p * k) - C g : (ℂ[X])[X]).natDegree = p * k :=
-    Polynomial.natDegree_X_pow_sub_C
+    natDegree_X_pow_sub_C
   have hq0 : q ≠ 0 := by
     intro h0
     rw [h0, mul_zero] at hfac
     exact hmonP.ne_zero hfac
   have hdeg_add : (X ^ k - C b : (ℂ[X])[X]).natDegree + q.natDegree = p * k := by
-    rw [← Polynomial.natDegree_mul hmon1.ne_zero hq0, ← hfac, hdegP]
+    rw [← natDegree_mul hmon1.ne_zero hq0, ← hfac, hdegP]
   have hdegq : q.natDegree = (p - 1) * k := by
     rw [hdeg1] at hdeg_add
     have : p * k = k + (p - 1) * k := by
@@ -58,9 +58,9 @@ private lemma forward_dir (m : ℕ) (hm : 2 ≤ m) (g : ℂ[X])
       | succ p' => simp [Nat.succ_mul]; omega
     omega
   rcases hirr.isUnit_or_isUnit hfac with hu1 | hu2
-  · have h0 := Polynomial.natDegree_eq_zero_of_isUnit hu1
+  · have h0 := natDegree_eq_zero_of_isUnit hu1
     omega
-  · have h0 := Polynomial.natDegree_eq_zero_of_isUnit hu2
+  · have h0 := natDegree_eq_zero_of_isUnit hu2
     have hqpos : 0 < (p - 1) * k := Nat.mul_pos (by omega) (by omega)
     omega
 
@@ -78,9 +78,9 @@ private lemma monic_divisor_gives_pow_eq (m : ℕ) (hm : 2 ≤ m) (g : ℂ[X]) (
   have hAL_dvd : AL ∣ (X ^ m - C (φ g)) := by
     rcases hdvd with ⟨B, hB⟩
     refine ⟨B.map φ, ?_⟩
-    have hmap := congrArg (Polynomial.map φ) hB
-    simpa [AL, Polynomial.map_sub, Polynomial.map_pow, Polynomial.map_X, Polynomial.map_C,
-      Polynomial.map_mul] using hmap
+    have hmap := congrArg (map φ) hB
+    simpa [AL, map_sub, map_pow, map_X, map_C,
+      map_mul] using hmap
   have hsplits : AL.Splits := IsAlgClosed.splits AL
   have hAL_prod : AL = (AL.roots.map fun r => X - C r).prod :=
     hsplits.eq_prod_roots_of_monic hAL_mon
@@ -89,19 +89,19 @@ private lemma monic_divisor_gives_pow_eq (m : ℕ) (hm : 2 ≤ m) (g : ℂ[X]) (
     exact Polynomial.splits_iff_card_roots.mp hsplits
   have hroot_pow : ∀ r ∈ AL.roots, r ^ m = φ g := by
     intro r hr
-    have hr_root : AL.IsRoot r := (Polynomial.mem_roots hAL_mon.ne_zero).mp hr
+    have hr_root : AL.IsRoot r := (mem_roots hAL_mon.ne_zero).mp hr
     have hP_root : (X ^ m - C (φ g) : L[X]).IsRoot r := by
       rcases hAL_dvd with ⟨Q, hQ⟩
-      rw [Polynomial.IsRoot.def, hQ, Polynomial.eval_mul, hr_root, zero_mul]
-    rw [Polynomial.IsRoot.def, Polynomial.eval_sub, Polynomial.eval_pow, Polynomial.eval_X,
-      Polynomial.eval_C, sub_eq_zero] at hP_root
+      rw [Polynomial.IsRoot.def, hQ, eval_mul, hr_root, zero_mul]
+    rw [Polynomial.IsRoot.def, eval_sub, eval_pow, eval_X,
+      eval_C, sub_eq_zero] at hP_root
     exact hP_root
   have heval0 : φ (A.coeff 0) = (AL.roots.map fun r => -r).prod := by
     have h1 : AL.eval 0 = φ (A.coeff 0) := by
-      rw [← Polynomial.coeff_zero_eq_eval_zero, Polynomial.coeff_map]
+      rw [← coeff_zero_eq_eval_zero, coeff_map]
     rw [← h1]
     conv_lhs => rw [hAL_prod]
-    rw [Polynomial.eval_multiset_prod, Multiset.map_map]
+    rw [eval_multiset_prod, Multiset.map_map]
     congr 1
     exact Multiset.map_congr rfl fun r _ => by simp
   have hpowL : φ ((A.coeff 0) ^ m) = φ (C ((-1 : ℂ) ^ (m * A.natDegree)) * g ^ A.natDegree) := by
@@ -151,8 +151,8 @@ private lemma exists_prime_root_of_pow_eq (m d : ℕ) (hd1 : 1 ≤ d) (hdm : d <
   have hmult_dvd : ∀ z : ℂ, p ∣ g.rootMultiplicity z := by
     intro z
     have hrm := congrArg (fun f : ℂ[X] => Multiset.count z f.roots) heq
-    rw [Polynomial.roots_pow, Polynomial.roots_pow, Multiset.count_nsmul, Multiset.count_nsmul,
-      Polynomial.count_roots, Polynomial.count_roots] at hrm
+    rw [roots_pow, roots_pow, Multiset.count_nsmul, Multiset.count_nsmul,
+      count_roots, count_roots] at hrm
     rw [hm_eq, hd_eq, mul_assoc, mul_assoc] at hrm
     have hcancel : m' * c.rootMultiplicity z = d' * g.rootMultiplicity z :=
       Nat.eq_of_mul_eq_mul_left hr_pos hrm
@@ -181,13 +181,13 @@ private lemma exists_prime_root_of_pow_eq (m d : ℕ) (hd1 : 1 ≤ d) (hdm : d <
         · intro h
           exact absurd hz h
       · have hrm0 : g.rootMultiplicity z = 0 := by
-          rw [← Polynomial.count_roots g]
+          rw [← count_roots g]
           exact Multiset.count_eq_zero.mpr (fun h => hz (Multiset.mem_toFinset.mpr h))
         rw [hrm0, Nat.zero_div]
         refine Finset.sum_eq_zero fun w hw => ?_
         have hwz : w ≠ z := fun h => hz (h ▸ hw)
         rw [Multiset.count_replicate, if_neg hwz]
-    rw [hcount_M, Nat.mul_div_cancel' (hmult_dvd z), Polynomial.count_roots]
+    rw [hcount_M, Nat.mul_div_cancel' (hmult_dvd z), count_roots]
   refine ⟨p, hp, hpm, C μ * (M.map fun z => X - C z).prod, ?_⟩
   have hsplits : g.Splits := IsAlgClosed.splits g
   have hg_prod := hsplits.eq_prod_roots
@@ -203,45 +203,45 @@ private lemma backward_dir (m : ℕ) (hm : 2 ≤ m) (g : ℂ[X])
     have hp : p.Prime := Nat.minFac_prime (by omega)
     have hpm : p ∣ m := Nat.minFac_dvd m
     exact hno p hp hpm 0 (by rw [zero_pow hp.ne_zero, h0])
-  have hmonP : (X ^ m - C g : (ℂ[X])[X]).Monic := Polynomial.monic_X_pow_sub_C g (by omega)
-  have hdegP : (X ^ m - C g : (ℂ[X])[X]).natDegree = m := Polynomial.natDegree_X_pow_sub_C
+  have hmonP : (X ^ m - C g : (ℂ[X])[X]).Monic := monic_X_pow_sub_C g (by omega)
+  have hdegP : (X ^ m - C g : (ℂ[X])[X]).natDegree = m := natDegree_X_pow_sub_C
   refine ⟨?_, ?_⟩
   · intro hu
-    have h0 := Polynomial.natDegree_eq_zero_of_isUnit hu
+    have h0 := natDegree_eq_zero_of_isUnit hu
     omega
   · intro A B hAB
     have hA0 : A ≠ 0 := fun h => hmonP.ne_zero (by rw [hAB, h, zero_mul])
     have hB0 : B ≠ 0 := fun h => hmonP.ne_zero (by rw [hAB, h, mul_zero])
     have hdeg_add : A.natDegree + B.natDegree = m := by
-      rw [← Polynomial.natDegree_mul hA0 hB0, ← hAB, hdegP]
+      rw [← natDegree_mul hA0 hB0, ← hAB, hdegP]
     have hlc : A.leadingCoeff * B.leadingCoeff = 1 := by
-      rw [← Polynomial.leadingCoeff_mul, ← hAB, hmonP.leadingCoeff]
+      rw [← leadingCoeff_mul, ← hAB, hmonP.leadingCoeff]
     have huA_lc : IsUnit A.leadingCoeff := isUnit_iff_exists_inv.mpr ⟨B.leadingCoeff, hlc⟩
     have huB_lc : IsUnit B.leadingCoeff :=
       isUnit_iff_exists_inv.mpr ⟨A.leadingCoeff, by rw [mul_comm, hlc]⟩
     by_cases hAd : A.natDegree = 0
     · left
-      rw [Polynomial.eq_C_of_natDegree_eq_zero hAd]
+      rw [eq_C_of_natDegree_eq_zero hAd]
       have hcoeff0 : A.coeff 0 = A.leadingCoeff := by
-        rw [Polynomial.leadingCoeff, hAd]
+        rw [leadingCoeff, hAd]
       rw [hcoeff0]
       exact huA_lc.map C
     · by_cases hBd : B.natDegree = 0
       · right
-        rw [Polynomial.eq_C_of_natDegree_eq_zero hBd]
+        rw [eq_C_of_natDegree_eq_zero hBd]
         have hcoeff0 : B.coeff 0 = B.leadingCoeff := by
-          rw [Polynomial.leadingCoeff, hBd]
+          rw [leadingCoeff, hBd]
         rw [hcoeff0]
         exact huB_lc.map C
       · exfalso
         rcases huA_lc with ⟨u, hu⟩
         let A' : (ℂ[X])[X] := C (↑u⁻¹ : ℂ[X]) * A
         have hA'_mon : A'.Monic := by
-          rw [Polynomial.Monic, Polynomial.leadingCoeff_mul, Polynomial.leadingCoeff_C, ← hu]
+          rw [Monic, leadingCoeff_mul, leadingCoeff_C, ← hu]
           exact u.inv_mul
         have hA'_deg : A'.natDegree = A.natDegree := by
           dsimp only [A']
-          rw [Polynomial.natDegree_C_mul (Units.ne_zero u⁻¹)]
+          rw [natDegree_C_mul (Units.ne_zero u⁻¹)]
         have hA'_dvd : A' ∣ (X ^ m - C g) := by
           refine ⟨C (↑u : ℂ[X]) * B, ?_⟩
           dsimp only [A']

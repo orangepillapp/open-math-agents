@@ -263,32 +263,7 @@ theorem closed_form : ∀ n : ℕ, 1 ≤ n → (a n : ℝ) =
   rw [hrew]
   exact (key k).1
 
-/-- Controls: a(1..4) = 12, 52, 236, 1076 (the entry's data). -/
-theorem controls : a 1 = 12 ∧ a 2 = 52 ∧ a 3 = 236 ∧ a 4 = 1076 := by
-  have h3 : a 3 = 236 := by
-    have h := a_rec 0
-    rw [show 0 + 3 = 3 from rfl, show 0 + 1 = 1 from rfl, show 0 + 2 = 2 from rfl, a_one,
-      a_two] at h
-    generalize a 3 = x at h ⊢
-    omega
-  have h4 : a 4 = 1076 := by
-    have h := a_rec 1
-    rw [show 1 + 3 = 4 from rfl, show 1 + 1 = 2 from rfl, show 1 + 2 = 3 from rfl, a_two,
-      h3] at h
-    generalize a 4 = x at h ⊢
-    omega
-  exact ⟨a_one, a_two, h3, h4⟩
-
-/-- Both of Barker's conjectures. -/
-theorem conjecture :
-    PowerSeries.mk (fun n => if n = 0 then (0 : ℚ) else (a n : ℚ)) * (1 - 5 * X + 2 * X ^ 2) =
-      4 * X * (3 - 2 * X) ∧
-    ∀ n : ℕ, 1 ≤ n → (a n : ℝ) =
-      (2 ^ ((1 : ℤ) - n) * ((5 - Real.sqrt 17) ^ n * (-1 + Real.sqrt 17) +
-        (1 + Real.sqrt 17) * (5 + Real.sqrt 17) ^ n)) / Real.sqrt 17 :=
-  ⟨gf, closed_form⟩
-
 end OMA.S_oeis_a223249
 
 theorem OMA.solution : type_of% @OMA.S_oeis_a223249.main :=
-  OMA.S_oeis_a223249.conjecture
+  ⟨OMA.S_oeis_a223249.gf, OMA.S_oeis_a223249.closed_form⟩
