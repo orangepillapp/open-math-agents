@@ -35,8 +35,7 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a121627.main := by
       have e1 : (k 0).re = 1 := rfl
       have e2 : (k 0).im = 0 := rfl
       rw [e1, e2]
-      exact ⟨fun _ => ⟨rfl, one_ne_zero⟩, fun h => absurd h (by norm_num),
-        fun h => absurd h (by norm_num), fun h => absurd h (by norm_num)⟩
+      exact ⟨fun _ => ⟨rfl, one_ne_zero⟩, by omega, by omega, by omega⟩
     | succ j ih =>
       obtain ⟨h0, h1, h2, h3⟩ := ih
       have hc : ((j : ℤ) + 1) ≠ 0 := by omega
@@ -44,24 +43,16 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a121627.main := by
       refine ⟨fun h => ?_, fun h => ?_, fun h => ?_, fun h => ?_⟩
       · obtain ⟨e, hx⟩ := h3 (by omega)
         rw [e]
-        refine ⟨by ring, ?_⟩
-        rw [show (k j).re - -(k j).re = 2 * (k j).re by ring]
-        exact mul_ne_zero hc (mul_ne_zero two_ne_zero hx)
+        exact ⟨by ring, mul_ne_zero hc (by omega)⟩
       · obtain ⟨e, hx⟩ := h0 (by omega)
         rw [e]
-        refine ⟨by ring, ?_⟩
-        rw [sub_zero]
-        exact mul_ne_zero hc hx
+        exact ⟨by ring, mul_ne_zero hc (by omega)⟩
       · obtain ⟨e, hx⟩ := h1 (by omega)
         rw [e]
-        refine ⟨by ring, ?_⟩
-        rw [show (k j).re + (k j).re = 2 * (k j).re by ring]
-        exact mul_ne_zero hc (mul_ne_zero two_ne_zero hx)
+        exact ⟨by ring, mul_ne_zero hc (by omega)⟩
       · obtain ⟨e, hy⟩ := h2 (by omega)
         rw [e]
-        refine ⟨by ring, ?_⟩
-        rw [zero_sub]
-        exact mul_ne_zero hc (neg_ne_zero.mpr hy)
+        exact ⟨by ring, mul_ne_zero hc (by omega)⟩
   intro n m _ hnm han ham hz
   simp only [ha] at han ham hz ⊢
   obtain ⟨h0, h1, h2, h3⟩ := inv n

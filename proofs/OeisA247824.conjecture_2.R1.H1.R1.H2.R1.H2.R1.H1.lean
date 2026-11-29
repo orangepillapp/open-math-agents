@@ -466,770 +466,260 @@ private theorem tiny_from_number (hnum : tinySum tinyRow 16 0 = 582303290996) :
   exact extSum.trans ((tinySum_eq tinyRow 16 0).symm.trans hnum)
 
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 3000000 in
 private theorem tiny_9_0 : tinySum tinyRow 9 0 = (0 : ℤ) := by decide +kernel
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 3000000 in
 private theorem tiny_9_1 : tinySum tinyRow 9 512 = (0 : ℤ) := by decide +kernel
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 3000000 in
 private theorem tiny_9_2 : tinySum tinyRow 9 1024 = (0 : ℤ) := by decide +kernel
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 3000000 in
 private theorem tiny_9_3 : tinySum tinyRow 9 1536 = (0 : ℤ) := by decide +kernel
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 3000000 in
 private theorem tiny_9_4 : tinySum tinyRow 9 2048 = (8113878716 : ℤ) := by decide +kernel
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 3000000 in
 private theorem tiny_9_5 : tinySum tinyRow 9 2560 = (23860969859 : ℤ) := by decide +kernel
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 3000000 in
 private theorem tiny_9_6 : tinySum tinyRow 9 3072 = (25387392309 : ℤ) := by decide +kernel
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 3000000 in
 private theorem tiny_9_7 : tinySum tinyRow 9 3584 = (24818034295 : ℤ) := by decide +kernel
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 3000000 in
 private theorem tiny_9_8 : tinySum tinyRow 9 4096 = (22119896256 : ℤ) := by decide +kernel
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 3000000 in
 private theorem tiny_9_9 : tinySum tinyRow 9 4608 = (29037047994 : ℤ) := by decide +kernel
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 3000000 in
 private theorem tiny_9_10 : tinySum tinyRow 9 5120 = (10486811695 : ℤ) := by decide +kernel
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 3000000 in
 private theorem tiny_9_11 : tinySum tinyRow 9 5632 = (20445416441 : ℤ) := by decide +kernel
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 3000000 in
 private theorem tiny_9_12 : tinySum tinyRow 9 6144 = (16703087899 : ℤ) := by decide +kernel
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 3000000 in
 private theorem tiny_9_13 : tinySum tinyRow 9 6656 = (22709582569 : ℤ) := by decide +kernel
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 3000000 in
 private theorem tiny_9_14 : tinySum tinyRow 9 7168 = (15231087960 : ℤ) := by decide +kernel
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 3000000 in
 private theorem tiny_9_15 : tinySum tinyRow 9 7680 = (9101748991 : ℤ) := by decide +kernel
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 3000000 in
 private theorem tiny_9_16 : tinySum tinyRow 9 8192 = (13486532233 : ℤ) := by decide +kernel
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 3000000 in
 private theorem tiny_9_17 : tinySum tinyRow 9 8704 = (19778792365 : ℤ) := by decide +kernel
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 3000000 in
 private theorem tiny_9_18 : tinySum tinyRow 9 9216 = (18161255040 : ℤ) := by decide +kernel
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 3000000 in
 private theorem tiny_9_19 : tinySum tinyRow 9 9728 = (14128620043 : ℤ) := by decide +kernel
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 3000000 in
 private theorem tiny_9_20 : tinySum tinyRow 9 10240 = (11357881734 : ℤ) := by decide +kernel
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 3000000 in
 private theorem tiny_9_21 : tinySum tinyRow 9 10752 = (-950113291 : ℤ) := by decide +kernel
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 3000000 in
 private theorem tiny_9_22 : tinySum tinyRow 9 11264 = (-6414304028 : ℤ) := by decide +kernel
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 3000000 in
 private theorem tiny_9_23 : tinySum tinyRow 9 11776 = (22910688453 : ℤ) := by decide +kernel
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 3000000 in
 private theorem tiny_9_24 : tinySum tinyRow 9 12288 = (15654002039 : ℤ) := by decide +kernel
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 3000000 in
 private theorem tiny_9_25 : tinySum tinyRow 9 12800 = (6403562232 : ℤ) := by decide +kernel
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 3000000 in
 private theorem tiny_9_26 : tinySum tinyRow 9 13312 = (7931649122 : ℤ) := by decide +kernel
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 3000000 in
 private theorem tiny_9_27 : tinySum tinyRow 9 13824 = (-5418828074 : ℤ) := by decide +kernel
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 3000000 in
 private theorem tiny_9_28 : tinySum tinyRow 9 14336 = (26621709757 : ℤ) := by decide +kernel
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 3000000 in
 private theorem tiny_9_29 : tinySum tinyRow 9 14848 = (23807280772 : ℤ) := by decide +kernel
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 3000000 in
 private theorem tiny_9_30 : tinySum tinyRow 9 15360 = (14353562941 : ℤ) := by decide +kernel
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 3000000 in
 private theorem tiny_9_31 : tinySum tinyRow 9 15872 = (228559942 : ℤ) := by decide +kernel
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 3000000 in
 private theorem tiny_9_32 : tinySum tinyRow 9 16384 = (-17421336308 : ℤ) := by decide +kernel
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 3000000 in
 private theorem tiny_9_33 : tinySum tinyRow 9 16896 = (11332596887 : ℤ) := by decide +kernel
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 3000000 in
 private theorem tiny_9_34 : tinySum tinyRow 9 17408 = (-3026523075 : ℤ) := by decide +kernel
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 3000000 in
 private theorem tiny_9_35 : tinySum tinyRow 9 17920 = (36595792201 : ℤ) := by decide +kernel
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 3000000 in
 private theorem tiny_9_36 : tinySum tinyRow 9 18432 = (-31178932586 : ℤ) := by decide +kernel
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 3000000 in
 private theorem tiny_9_37 : tinySum tinyRow 9 18944 = (-4004593737 : ℤ) := by decide +kernel
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 3000000 in
 private theorem tiny_9_38 : tinySum tinyRow 9 19456 = (2323428193 : ℤ) := by decide +kernel
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 3000000 in
 private theorem tiny_9_39 : tinySum tinyRow 9 19968 = (15441672516 : ℤ) := by decide +kernel
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 3000000 in
 private theorem tiny_9_40 : tinySum tinyRow 9 20480 = (-2500327239 : ℤ) := by decide +kernel
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 3000000 in
 private theorem tiny_9_41 : tinySum tinyRow 9 20992 = (6970224682 : ℤ) := by decide +kernel
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 3000000 in
 private theorem tiny_9_42 : tinySum tinyRow 9 21504 = (37096231423 : ℤ) := by decide +kernel
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 3000000 in
 private theorem tiny_9_43 : tinySum tinyRow 9 22016 = (14556351696 : ℤ) := by decide +kernel
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 3000000 in
 private theorem tiny_9_44 : tinySum tinyRow 9 22528 = (25640033412 : ℤ) := by decide +kernel
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 3000000 in
 private theorem tiny_9_45 : tinySum tinyRow 9 23040 = (-39406711733 : ℤ) := by decide +kernel
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 3000000 in
 private theorem tiny_9_46 : tinySum tinyRow 9 23552 = (84267317427 : ℤ) := by decide +kernel
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 3000000 in
 private theorem tiny_9_47 : tinySum tinyRow 9 24064 = (-352108968 : ℤ) := by decide +kernel
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 3000000 in
 private theorem tiny_9_48 : tinySum tinyRow 9 24576 = (-60609238480 : ℤ) := by decide +kernel
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 3000000 in
 private theorem tiny_9_49 : tinySum tinyRow 9 25088 = (-2582655758 : ℤ) := by decide +kernel
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 3000000 in
 private theorem tiny_9_50 : tinySum tinyRow 9 25600 = (9575992146 : ℤ) := by decide +kernel
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 3000000 in
 private theorem tiny_9_51 : tinySum tinyRow 9 26112 = (-15037206120 : ℤ) := by decide +kernel
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 3000000 in
 private theorem tiny_9_52 : tinySum tinyRow 9 26624 = (38365129651 : ℤ) := by decide +kernel
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 3000000 in
 private theorem tiny_9_53 : tinySum tinyRow 9 27136 = (-66991379639 : ℤ) := by decide +kernel
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 3000000 in
 private theorem tiny_9_54 : tinySum tinyRow 9 27648 = (36258764985 : ℤ) := by decide +kernel
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 3000000 in
 private theorem tiny_9_55 : tinySum tinyRow 9 28160 = (11883750533 : ℤ) := by decide +kernel
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 3000000 in
 private theorem tiny_9_56 : tinySum tinyRow 9 28672 = (-2832018318 : ℤ) := by decide +kernel
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 3000000 in
 private theorem tiny_9_57 : tinySum tinyRow 9 29184 = (-28694880668 : ℤ) := by decide +kernel
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 3000000 in
 private theorem tiny_9_58 : tinySum tinyRow 9 29696 = (11448878100 : ℤ) := by decide +kernel
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 3000000 in
 private theorem tiny_9_59 : tinySum tinyRow 9 30208 = (-17868584771 : ℤ) := by decide +kernel
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 3000000 in
 private theorem tiny_9_60 : tinySum tinyRow 9 30720 = (7779985614 : ℤ) := by decide +kernel
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 3000000 in
 private theorem tiny_9_61 : tinySum tinyRow 9 31232 = (-4752044066 : ℤ) := by decide +kernel
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 3000000 in
 private theorem tiny_9_62 : tinySum tinyRow 9 31744 = (-11286499669 : ℤ) := by decide +kernel
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 3000000 in
 private theorem tiny_9_63 : tinySum tinyRow 9 32256 = (38250131365 : ℤ) := by decide +kernel
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 3000000 in
 private theorem tiny_9_64 : tinySum tinyRow 9 32768 = (15127983420 : ℤ) := by decide +kernel
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 3000000 in
 private theorem tiny_9_65 : tinySum tinyRow 9 33280 = (49424947606 : ℤ) := by decide +kernel
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 3000000 in
 private theorem tiny_9_66 : tinySum tinyRow 9 33792 = (-3531918040 : ℤ) := by decide +kernel
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 3000000 in
 private theorem tiny_9_67 : tinySum tinyRow 9 34304 = (7324062221 : ℤ) := by decide +kernel
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 3000000 in
 private theorem tiny_9_68 : tinySum tinyRow 9 34816 = (-7938739463 : ℤ) := by decide +kernel
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 3000000 in
 private theorem tiny_9_69 : tinySum tinyRow 9 35328 = (-34460458462 : ℤ) := by decide +kernel
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 3000000 in
 private theorem tiny_9_70 : tinySum tinyRow 9 35840 = (13307096424 : ℤ) := by decide +kernel
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 3000000 in
 private theorem tiny_9_71 : tinySum tinyRow 9 36352 = (23117622188 : ℤ) := by decide +kernel
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 3000000 in
 private theorem tiny_9_72 : tinySum tinyRow 9 36864 = (20521726037 : ℤ) := by decide +kernel
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 3000000 in
 private theorem tiny_9_73 : tinySum tinyRow 9 37376 = (-18577011988 : ℤ) := by decide +kernel
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 3000000 in
 private theorem tiny_9_74 : tinySum tinyRow 9 37888 = (-24027367757 : ℤ) := by decide +kernel
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 3000000 in
 private theorem tiny_9_75 : tinySum tinyRow 9 38400 = (-11217922035 : ℤ) := by decide +kernel
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 3000000 in
 private theorem tiny_9_76 : tinySum tinyRow 9 38912 = (19113545355 : ℤ) := by decide +kernel
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 3000000 in
 private theorem tiny_9_77 : tinySum tinyRow 9 39424 = (-7380849024 : ℤ) := by decide +kernel
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 3000000 in
 private theorem tiny_9_78 : tinySum tinyRow 9 39936 = (-5948206359 : ℤ) := by decide +kernel
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 3000000 in
 private theorem tiny_9_79 : tinySum tinyRow 9 40448 = (-2667039532 : ℤ) := by decide +kernel
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 3000000 in
 private theorem tiny_9_80 : tinySum tinyRow 9 40960 = (-6558643582 : ℤ) := by decide +kernel
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 3000000 in
 private theorem tiny_9_81 : tinySum tinyRow 9 41472 = (36437160815 : ℤ) := by decide +kernel
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 3000000 in
 private theorem tiny_9_82 : tinySum tinyRow 9 41984 = (41907999375 : ℤ) := by decide +kernel
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 3000000 in
 private theorem tiny_9_83 : tinySum tinyRow 9 42496 = (19177742918 : ℤ) := by decide +kernel
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 3000000 in
 private theorem tiny_9_84 : tinySum tinyRow 9 43008 = (-30145485081 : ℤ) := by decide +kernel
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 3000000 in
 private theorem tiny_9_85 : tinySum tinyRow 9 43520 = (0 : ℤ) := by decide +kernel
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 3000000 in
 private theorem tiny_9_86 : tinySum tinyRow 9 44032 = (0 : ℤ) := by decide +kernel
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 3000000 in
 private theorem tiny_9_87 : tinySum tinyRow 9 44544 = (0 : ℤ) := by decide +kernel
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 3000000 in
 private theorem tiny_9_88 : tinySum tinyRow 9 45056 = (0 : ℤ) := by decide +kernel
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 3000000 in
 private theorem tiny_9_89 : tinySum tinyRow 9 45568 = (0 : ℤ) := by decide +kernel
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 3000000 in
 private theorem tiny_9_90 : tinySum tinyRow 9 46080 = (0 : ℤ) := by decide +kernel
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 3000000 in
 private theorem tiny_9_91 : tinySum tinyRow 9 46592 = (0 : ℤ) := by decide +kernel
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 3000000 in
 private theorem tiny_9_92 : tinySum tinyRow 9 47104 = (0 : ℤ) := by decide +kernel
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 3000000 in
 private theorem tiny_9_93 : tinySum tinyRow 9 47616 = (0 : ℤ) := by decide +kernel
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 3000000 in
 private theorem tiny_9_94 : tinySum tinyRow 9 48128 = (0 : ℤ) := by decide +kernel
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 3000000 in
 private theorem tiny_9_95 : tinySum tinyRow 9 48640 = (0 : ℤ) := by decide +kernel
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 3000000 in
 private theorem tiny_9_96 : tinySum tinyRow 9 49152 = (0 : ℤ) := by decide +kernel
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 3000000 in
 private theorem tiny_9_97 : tinySum tinyRow 9 49664 = (0 : ℤ) := by decide +kernel
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 3000000 in
 private theorem tiny_9_98 : tinySum tinyRow 9 50176 = (0 : ℤ) := by decide +kernel
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 3000000 in
 private theorem tiny_9_99 : tinySum tinyRow 9 50688 = (0 : ℤ) := by decide +kernel
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 3000000 in
 private theorem tiny_9_100 : tinySum tinyRow 9 51200 = (0 : ℤ) := by decide +kernel
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 3000000 in
 private theorem tiny_9_101 : tinySum tinyRow 9 51712 = (0 : ℤ) := by decide +kernel
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 3000000 in
 private theorem tiny_9_102 : tinySum tinyRow 9 52224 = (0 : ℤ) := by decide +kernel
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 3000000 in
 private theorem tiny_9_103 : tinySum tinyRow 9 52736 = (0 : ℤ) := by decide +kernel
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 3000000 in
 private theorem tiny_9_104 : tinySum tinyRow 9 53248 = (0 : ℤ) := by decide +kernel
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 3000000 in
 private theorem tiny_9_105 : tinySum tinyRow 9 53760 = (0 : ℤ) := by decide +kernel
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 3000000 in
 private theorem tiny_9_106 : tinySum tinyRow 9 54272 = (0 : ℤ) := by decide +kernel
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 3000000 in
 private theorem tiny_9_107 : tinySum tinyRow 9 54784 = (0 : ℤ) := by decide +kernel
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 3000000 in
 private theorem tiny_9_108 : tinySum tinyRow 9 55296 = (0 : ℤ) := by decide +kernel
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 3000000 in
 private theorem tiny_9_109 : tinySum tinyRow 9 55808 = (0 : ℤ) := by decide +kernel
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 3000000 in
 private theorem tiny_9_110 : tinySum tinyRow 9 56320 = (0 : ℤ) := by decide +kernel
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 3000000 in
 private theorem tiny_9_111 : tinySum tinyRow 9 56832 = (0 : ℤ) := by decide +kernel
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 3000000 in
 private theorem tiny_9_112 : tinySum tinyRow 9 57344 = (0 : ℤ) := by decide +kernel
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 3000000 in
 private theorem tiny_9_113 : tinySum tinyRow 9 57856 = (0 : ℤ) := by decide +kernel
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 3000000 in
 private theorem tiny_9_114 : tinySum tinyRow 9 58368 = (0 : ℤ) := by decide +kernel
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 3000000 in
 private theorem tiny_9_115 : tinySum tinyRow 9 58880 = (0 : ℤ) := by decide +kernel
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 3000000 in
 private theorem tiny_9_116 : tinySum tinyRow 9 59392 = (0 : ℤ) := by decide +kernel
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 3000000 in
 private theorem tiny_9_117 : tinySum tinyRow 9 59904 = (0 : ℤ) := by decide +kernel
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 3000000 in
 private theorem tiny_9_118 : tinySum tinyRow 9 60416 = (0 : ℤ) := by decide +kernel
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 3000000 in
 private theorem tiny_9_119 : tinySum tinyRow 9 60928 = (0 : ℤ) := by decide +kernel
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 3000000 in
 private theorem tiny_9_120 : tinySum tinyRow 9 61440 = (0 : ℤ) := by decide +kernel
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 3000000 in
 private theorem tiny_9_121 : tinySum tinyRow 9 61952 = (0 : ℤ) := by decide +kernel
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 3000000 in
 private theorem tiny_9_122 : tinySum tinyRow 9 62464 = (0 : ℤ) := by decide +kernel
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 3000000 in
 private theorem tiny_9_123 : tinySum tinyRow 9 62976 = (0 : ℤ) := by decide +kernel
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 3000000 in
 private theorem tiny_9_124 : tinySum tinyRow 9 63488 = (0 : ℤ) := by decide +kernel
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 3000000 in
 private theorem tiny_9_125 : tinySum tinyRow 9 64000 = (0 : ℤ) := by decide +kernel
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 3000000 in
 private theorem tiny_9_126 : tinySum tinyRow 9 64512 = (0 : ℤ) := by decide +kernel
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 3000000 in
 private theorem tiny_9_127 : tinySum tinyRow 9 65024 = (0 : ℤ) := by decide +kernel
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 3000000 in
 private theorem tiny_10_0 : tinySum tinyRow 10 0 = (0 : ℤ) := tiny_join tiny_9_0 tiny_9_1
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 3000000 in
 private theorem tiny_10_1 : tinySum tinyRow 10 1024 = (0 : ℤ) := tiny_join tiny_9_2 tiny_9_3
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 3000000 in
 private theorem tiny_10_2 : tinySum tinyRow 10 2048 = (31974848575 : ℤ) := tiny_join tiny_9_4 tiny_9_5
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 3000000 in
 private theorem tiny_10_3 : tinySum tinyRow 10 3072 = (50205426604 : ℤ) := tiny_join tiny_9_6 tiny_9_7
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 3000000 in
 private theorem tiny_10_4 : tinySum tinyRow 10 4096 = (51156944250 : ℤ) := tiny_join tiny_9_8 tiny_9_9
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 3000000 in
 private theorem tiny_10_5 : tinySum tinyRow 10 5120 = (30932228136 : ℤ) := tiny_join tiny_9_10 tiny_9_11
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 3000000 in
 private theorem tiny_10_6 : tinySum tinyRow 10 6144 = (39412670468 : ℤ) := tiny_join tiny_9_12 tiny_9_13
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 3000000 in
 private theorem tiny_10_7 : tinySum tinyRow 10 7168 = (24332836951 : ℤ) := tiny_join tiny_9_14 tiny_9_15
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 3000000 in
 private theorem tiny_10_8 : tinySum tinyRow 10 8192 = (33265324598 : ℤ) := tiny_join tiny_9_16 tiny_9_17
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 3000000 in
 private theorem tiny_10_9 : tinySum tinyRow 10 9216 = (32289875083 : ℤ) := tiny_join tiny_9_18 tiny_9_19
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 3000000 in
 private theorem tiny_10_10 : tinySum tinyRow 10 10240 = (10407768443 : ℤ) := tiny_join tiny_9_20 tiny_9_21
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 3000000 in
 private theorem tiny_10_11 : tinySum tinyRow 10 11264 = (16496384425 : ℤ) := tiny_join tiny_9_22 tiny_9_23
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 3000000 in
 private theorem tiny_10_12 : tinySum tinyRow 10 12288 = (22057564271 : ℤ) := tiny_join tiny_9_24 tiny_9_25
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 3000000 in
 private theorem tiny_10_13 : tinySum tinyRow 10 13312 = (2512821048 : ℤ) := tiny_join tiny_9_26 tiny_9_27
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 3000000 in
 private theorem tiny_10_14 : tinySum tinyRow 10 14336 = (50428990529 : ℤ) := tiny_join tiny_9_28 tiny_9_29
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 3000000 in
 private theorem tiny_10_15 : tinySum tinyRow 10 15360 = (14582122883 : ℤ) := tiny_join tiny_9_30 tiny_9_31
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 3000000 in
 private theorem tiny_10_16 : tinySum tinyRow 10 16384 = (-6088739421 : ℤ) := tiny_join tiny_9_32 tiny_9_33
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 3000000 in
 private theorem tiny_10_17 : tinySum tinyRow 10 17408 = (33569269126 : ℤ) := tiny_join tiny_9_34 tiny_9_35
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 3000000 in
 private theorem tiny_10_18 : tinySum tinyRow 10 18432 = (-35183526323 : ℤ) := tiny_join tiny_9_36 tiny_9_37
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 3000000 in
 private theorem tiny_10_19 : tinySum tinyRow 10 19456 = (17765100709 : ℤ) := tiny_join tiny_9_38 tiny_9_39
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 3000000 in
 private theorem tiny_10_20 : tinySum tinyRow 10 20480 = (4469897443 : ℤ) := tiny_join tiny_9_40 tiny_9_41
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 3000000 in
 private theorem tiny_10_21 : tinySum tinyRow 10 21504 = (51652583119 : ℤ) := tiny_join tiny_9_42 tiny_9_43
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 3000000 in
 private theorem tiny_10_22 : tinySum tinyRow 10 22528 = (-13766678321 : ℤ) := tiny_join tiny_9_44 tiny_9_45
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 3000000 in
 private theorem tiny_10_23 : tinySum tinyRow 10 23552 = (83915208459 : ℤ) := tiny_join tiny_9_46 tiny_9_47
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 3000000 in
 private theorem tiny_10_24 : tinySum tinyRow 10 24576 = (-63191894238 : ℤ) := tiny_join tiny_9_48 tiny_9_49
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 3000000 in
 private theorem tiny_10_25 : tinySum tinyRow 10 25600 = (-5461213974 : ℤ) := tiny_join tiny_9_50 tiny_9_51
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 3000000 in
 private theorem tiny_10_26 : tinySum tinyRow 10 26624 = (-28626249988 : ℤ) := tiny_join tiny_9_52 tiny_9_53
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 3000000 in
 private theorem tiny_10_27 : tinySum tinyRow 10 27648 = (48142515518 : ℤ) := tiny_join tiny_9_54 tiny_9_55
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 3000000 in
 private theorem tiny_10_28 : tinySum tinyRow 10 28672 = (-31526898986 : ℤ) := tiny_join tiny_9_56 tiny_9_57
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 3000000 in
 private theorem tiny_10_29 : tinySum tinyRow 10 29696 = (-6419706671 : ℤ) := tiny_join tiny_9_58 tiny_9_59
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 3000000 in
 private theorem tiny_10_30 : tinySum tinyRow 10 30720 = (3027941548 : ℤ) := tiny_join tiny_9_60 tiny_9_61
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 3000000 in
 private theorem tiny_10_31 : tinySum tinyRow 10 31744 = (26963631696 : ℤ) := tiny_join tiny_9_62 tiny_9_63
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 3000000 in
 private theorem tiny_10_32 : tinySum tinyRow 10 32768 = (64552931026 : ℤ) := tiny_join tiny_9_64 tiny_9_65
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 3000000 in
 private theorem tiny_10_33 : tinySum tinyRow 10 33792 = (3792144181 : ℤ) := tiny_join tiny_9_66 tiny_9_67
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 3000000 in
 private theorem tiny_10_34 : tinySum tinyRow 10 34816 = (-42399197925 : ℤ) := tiny_join tiny_9_68 tiny_9_69
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 3000000 in
 private theorem tiny_10_35 : tinySum tinyRow 10 35840 = (36424718612 : ℤ) := tiny_join tiny_9_70 tiny_9_71
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 3000000 in
 private theorem tiny_10_36 : tinySum tinyRow 10 36864 = (1944714049 : ℤ) := tiny_join tiny_9_72 tiny_9_73
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 3000000 in
 private theorem tiny_10_37 : tinySum tinyRow 10 37888 = (-35245289792 : ℤ) := tiny_join tiny_9_74 tiny_9_75
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 3000000 in
 private theorem tiny_10_38 : tinySum tinyRow 10 38912 = (11732696331 : ℤ) := tiny_join tiny_9_76 tiny_9_77
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 3000000 in
 private theorem tiny_10_39 : tinySum tinyRow 10 39936 = (-8615245891 : ℤ) := tiny_join tiny_9_78 tiny_9_79
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 3000000 in
 private theorem tiny_10_40 : tinySum tinyRow 10 40960 = (29878517233 : ℤ) := tiny_join tiny_9_80 tiny_9_81
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 3000000 in
 private theorem tiny_10_41 : tinySum tinyRow 10 41984 = (61085742293 : ℤ) := tiny_join tiny_9_82 tiny_9_83
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 3000000 in
 private theorem tiny_10_42 : tinySum tinyRow 10 43008 = (-30145485081 : ℤ) := tiny_join tiny_9_84 tiny_9_85
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 3000000 in
 private theorem tiny_10_43 : tinySum tinyRow 10 44032 = (0 : ℤ) := tiny_join tiny_9_86 tiny_9_87
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 3000000 in
 private theorem tiny_10_44 : tinySum tinyRow 10 45056 = (0 : ℤ) := tiny_join tiny_9_88 tiny_9_89
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 3000000 in
 private theorem tiny_10_45 : tinySum tinyRow 10 46080 = (0 : ℤ) := tiny_join tiny_9_90 tiny_9_91
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 3000000 in
 private theorem tiny_10_46 : tinySum tinyRow 10 47104 = (0 : ℤ) := tiny_join tiny_9_92 tiny_9_93
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 3000000 in
 private theorem tiny_10_47 : tinySum tinyRow 10 48128 = (0 : ℤ) := tiny_join tiny_9_94 tiny_9_95
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 3000000 in
 private theorem tiny_10_48 : tinySum tinyRow 10 49152 = (0 : ℤ) := tiny_join tiny_9_96 tiny_9_97
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 3000000 in
 private theorem tiny_10_49 : tinySum tinyRow 10 50176 = (0 : ℤ) := tiny_join tiny_9_98 tiny_9_99
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 3000000 in
 private theorem tiny_10_50 : tinySum tinyRow 10 51200 = (0 : ℤ) := tiny_join tiny_9_100 tiny_9_101
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 3000000 in
 private theorem tiny_10_51 : tinySum tinyRow 10 52224 = (0 : ℤ) := tiny_join tiny_9_102 tiny_9_103
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 3000000 in
 private theorem tiny_10_52 : tinySum tinyRow 10 53248 = (0 : ℤ) := tiny_join tiny_9_104 tiny_9_105
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 3000000 in
 private theorem tiny_10_53 : tinySum tinyRow 10 54272 = (0 : ℤ) := tiny_join tiny_9_106 tiny_9_107
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 3000000 in
 private theorem tiny_10_54 : tinySum tinyRow 10 55296 = (0 : ℤ) := tiny_join tiny_9_108 tiny_9_109
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 3000000 in
 private theorem tiny_10_55 : tinySum tinyRow 10 56320 = (0 : ℤ) := tiny_join tiny_9_110 tiny_9_111
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 3000000 in
 private theorem tiny_10_56 : tinySum tinyRow 10 57344 = (0 : ℤ) := tiny_join tiny_9_112 tiny_9_113
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 3000000 in
 private theorem tiny_10_57 : tinySum tinyRow 10 58368 = (0 : ℤ) := tiny_join tiny_9_114 tiny_9_115
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 3000000 in
 private theorem tiny_10_58 : tinySum tinyRow 10 59392 = (0 : ℤ) := tiny_join tiny_9_116 tiny_9_117
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 3000000 in
 private theorem tiny_10_59 : tinySum tinyRow 10 60416 = (0 : ℤ) := tiny_join tiny_9_118 tiny_9_119
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 3000000 in
 private theorem tiny_10_60 : tinySum tinyRow 10 61440 = (0 : ℤ) := tiny_join tiny_9_120 tiny_9_121
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 3000000 in
 private theorem tiny_10_61 : tinySum tinyRow 10 62464 = (0 : ℤ) := tiny_join tiny_9_122 tiny_9_123
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 3000000 in
 private theorem tiny_10_62 : tinySum tinyRow 10 63488 = (0 : ℤ) := tiny_join tiny_9_124 tiny_9_125
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 3000000 in
 private theorem tiny_10_63 : tinySum tinyRow 10 64512 = (0 : ℤ) := tiny_join tiny_9_126 tiny_9_127
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 3000000 in
 private theorem tiny_11_0 : tinySum tinyRow 11 0 = (0 : ℤ) := tiny_join tiny_10_0 tiny_10_1
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 3000000 in
 private theorem tiny_11_1 : tinySum tinyRow 11 2048 = (82180275179 : ℤ) := tiny_join tiny_10_2 tiny_10_3
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 3000000 in
 private theorem tiny_11_2 : tinySum tinyRow 11 4096 = (82089172386 : ℤ) := tiny_join tiny_10_4 tiny_10_5
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 3000000 in
 private theorem tiny_11_3 : tinySum tinyRow 11 6144 = (63745507419 : ℤ) := tiny_join tiny_10_6 tiny_10_7
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 3000000 in
 private theorem tiny_11_4 : tinySum tinyRow 11 8192 = (65555199681 : ℤ) := tiny_join tiny_10_8 tiny_10_9
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 3000000 in
 private theorem tiny_11_5 : tinySum tinyRow 11 10240 = (26904152868 : ℤ) := tiny_join tiny_10_10 tiny_10_11
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 3000000 in
 private theorem tiny_11_6 : tinySum tinyRow 11 12288 = (24570385319 : ℤ) := tiny_join tiny_10_12 tiny_10_13
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 3000000 in
 private theorem tiny_11_7 : tinySum tinyRow 11 14336 = (65011113412 : ℤ) := tiny_join tiny_10_14 tiny_10_15
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 3000000 in
 private theorem tiny_11_8 : tinySum tinyRow 11 16384 = (27480529705 : ℤ) := tiny_join tiny_10_16 tiny_10_17
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 3000000 in
 private theorem tiny_11_9 : tinySum tinyRow 11 18432 = (-17418425614 : ℤ) := tiny_join tiny_10_18 tiny_10_19
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 3000000 in
 private theorem tiny_11_10 : tinySum tinyRow 11 20480 = (56122480562 : ℤ) := tiny_join tiny_10_20 tiny_10_21
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 3000000 in
 private theorem tiny_11_11 : tinySum tinyRow 11 22528 = (70148530138 : ℤ) := tiny_join tiny_10_22 tiny_10_23
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 3000000 in
 private theorem tiny_11_12 : tinySum tinyRow 11 24576 = (-68653108212 : ℤ) := tiny_join tiny_10_24 tiny_10_25
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 3000000 in
 private theorem tiny_11_13 : tinySum tinyRow 11 26624 = (19516265530 : ℤ) := tiny_join tiny_10_26 tiny_10_27
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 3000000 in
 private theorem tiny_11_14 : tinySum tinyRow 11 28672 = (-37946605657 : ℤ) := tiny_join tiny_10_28 tiny_10_29
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 3000000 in
 private theorem tiny_11_15 : tinySum tinyRow 11 30720 = (29991573244 : ℤ) := tiny_join tiny_10_30 tiny_10_31
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 3000000 in
 private theorem tiny_11_16 : tinySum tinyRow 11 32768 = (68345075207 : ℤ) := tiny_join tiny_10_32 tiny_10_33
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 3000000 in
 private theorem tiny_11_17 : tinySum tinyRow 11 34816 = (-5974479313 : ℤ) := tiny_join tiny_10_34 tiny_10_35
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 3000000 in
 private theorem tiny_11_18 : tinySum tinyRow 11 36864 = (-33300575743 : ℤ) := tiny_join tiny_10_36 tiny_10_37
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 3000000 in
 private theorem tiny_11_19 : tinySum tinyRow 11 38912 = (3117450440 : ℤ) := tiny_join tiny_10_38 tiny_10_39
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 3000000 in
 private theorem tiny_11_20 : tinySum tinyRow 11 40960 = (90964259526 : ℤ) := tiny_join tiny_10_40 tiny_10_41
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 3000000 in
 private theorem tiny_11_21 : tinySum tinyRow 11 43008 = (-30145485081 : ℤ) := tiny_join tiny_10_42 tiny_10_43
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 3000000 in
 private theorem tiny_11_22 : tinySum tinyRow 11 45056 = (0 : ℤ) := tiny_join tiny_10_44 tiny_10_45
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 3000000 in
 private theorem tiny_11_23 : tinySum tinyRow 11 47104 = (0 : ℤ) := tiny_join tiny_10_46 tiny_10_47
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 3000000 in
 private theorem tiny_11_24 : tinySum tinyRow 11 49152 = (0 : ℤ) := tiny_join tiny_10_48 tiny_10_49
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 3000000 in
 private theorem tiny_11_25 : tinySum tinyRow 11 51200 = (0 : ℤ) := tiny_join tiny_10_50 tiny_10_51
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 3000000 in
 private theorem tiny_11_26 : tinySum tinyRow 11 53248 = (0 : ℤ) := tiny_join tiny_10_52 tiny_10_53
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 3000000 in
 private theorem tiny_11_27 : tinySum tinyRow 11 55296 = (0 : ℤ) := tiny_join tiny_10_54 tiny_10_55
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 3000000 in
 private theorem tiny_11_28 : tinySum tinyRow 11 57344 = (0 : ℤ) := tiny_join tiny_10_56 tiny_10_57
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 3000000 in
 private theorem tiny_11_29 : tinySum tinyRow 11 59392 = (0 : ℤ) := tiny_join tiny_10_58 tiny_10_59
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 3000000 in
 private theorem tiny_11_30 : tinySum tinyRow 11 61440 = (0 : ℤ) := tiny_join tiny_10_60 tiny_10_61
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 3000000 in
 private theorem tiny_11_31 : tinySum tinyRow 11 63488 = (0 : ℤ) := tiny_join tiny_10_62 tiny_10_63
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 3000000 in
 private theorem tiny_12_0 : tinySum tinyRow 12 0 = (82180275179 : ℤ) := tiny_join tiny_11_0 tiny_11_1
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 3000000 in
 private theorem tiny_12_1 : tinySum tinyRow 12 4096 = (145834679805 : ℤ) := tiny_join tiny_11_2 tiny_11_3
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 3000000 in
 private theorem tiny_12_2 : tinySum tinyRow 12 8192 = (92459352549 : ℤ) := tiny_join tiny_11_4 tiny_11_5
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 3000000 in
 private theorem tiny_12_3 : tinySum tinyRow 12 12288 = (89581498731 : ℤ) := tiny_join tiny_11_6 tiny_11_7
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 3000000 in
 private theorem tiny_12_4 : tinySum tinyRow 12 16384 = (10062104091 : ℤ) := tiny_join tiny_11_8 tiny_11_9
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 3000000 in
 private theorem tiny_12_5 : tinySum tinyRow 12 20480 = (126271010700 : ℤ) := tiny_join tiny_11_10 tiny_11_11
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 3000000 in
 private theorem tiny_12_6 : tinySum tinyRow 12 24576 = (-49136842682 : ℤ) := tiny_join tiny_11_12 tiny_11_13
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 3000000 in
 private theorem tiny_12_7 : tinySum tinyRow 12 28672 = (-7955032413 : ℤ) := tiny_join tiny_11_14 tiny_11_15
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 3000000 in
 private theorem tiny_12_8 : tinySum tinyRow 12 32768 = (62370595894 : ℤ) := tiny_join tiny_11_16 tiny_11_17
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 3000000 in
 private theorem tiny_12_9 : tinySum tinyRow 12 36864 = (-30183125303 : ℤ) := tiny_join tiny_11_18 tiny_11_19
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 3000000 in
 private theorem tiny_12_10 : tinySum tinyRow 12 40960 = (60818774445 : ℤ) := tiny_join tiny_11_20 tiny_11_21
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 3000000 in
 private theorem tiny_12_11 : tinySum tinyRow 12 45056 = (0 : ℤ) := tiny_join tiny_11_22 tiny_11_23
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 3000000 in
 private theorem tiny_12_12 : tinySum tinyRow 12 49152 = (0 : ℤ) := tiny_join tiny_11_24 tiny_11_25
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 3000000 in
 private theorem tiny_12_13 : tinySum tinyRow 12 53248 = (0 : ℤ) := tiny_join tiny_11_26 tiny_11_27
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 3000000 in
 private theorem tiny_12_14 : tinySum tinyRow 12 57344 = (0 : ℤ) := tiny_join tiny_11_28 tiny_11_29
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 3000000 in
 private theorem tiny_12_15 : tinySum tinyRow 12 61440 = (0 : ℤ) := tiny_join tiny_11_30 tiny_11_31
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 3000000 in
 private theorem tiny_13_0 : tinySum tinyRow 13 0 = (228014954984 : ℤ) := tiny_join tiny_12_0 tiny_12_1
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 3000000 in
 private theorem tiny_13_1 : tinySum tinyRow 13 8192 = (182040851280 : ℤ) := tiny_join tiny_12_2 tiny_12_3
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 3000000 in
 private theorem tiny_13_2 : tinySum tinyRow 13 16384 = (136333114791 : ℤ) := tiny_join tiny_12_4 tiny_12_5
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 3000000 in
 private theorem tiny_13_3 : tinySum tinyRow 13 24576 = (-57091875095 : ℤ) := tiny_join tiny_12_6 tiny_12_7
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 3000000 in
 private theorem tiny_13_4 : tinySum tinyRow 13 32768 = (32187470591 : ℤ) := tiny_join tiny_12_8 tiny_12_9
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 3000000 in
 private theorem tiny_13_5 : tinySum tinyRow 13 40960 = (60818774445 : ℤ) := tiny_join tiny_12_10 tiny_12_11
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 3000000 in
 private theorem tiny_13_6 : tinySum tinyRow 13 49152 = (0 : ℤ) := tiny_join tiny_12_12 tiny_12_13
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 3000000 in
 private theorem tiny_13_7 : tinySum tinyRow 13 57344 = (0 : ℤ) := tiny_join tiny_12_14 tiny_12_15
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 3000000 in
 private theorem tiny_14_0 : tinySum tinyRow 14 0 = (410055806264 : ℤ) := tiny_join tiny_13_0 tiny_13_1
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 3000000 in
 private theorem tiny_14_1 : tinySum tinyRow 14 16384 = (79241239696 : ℤ) := tiny_join tiny_13_2 tiny_13_3
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 3000000 in
 private theorem tiny_14_2 : tinySum tinyRow 14 32768 = (93006245036 : ℤ) := tiny_join tiny_13_4 tiny_13_5
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 3000000 in
 private theorem tiny_14_3 : tinySum tinyRow 14 49152 = (0 : ℤ) := tiny_join tiny_13_6 tiny_13_7
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 3000000 in
 private theorem tiny_15_0 : tinySum tinyRow 15 0 = (489297045960 : ℤ) := tiny_join tiny_14_0 tiny_14_1
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 3000000 in
 private theorem tiny_15_1 : tinySum tinyRow 15 32768 = (93006245036 : ℤ) := tiny_join tiny_14_2 tiny_14_3
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 3000000 in
 private theorem tiny_16_0 : tinySum tinyRow 16 0 = (582303290996 : ℤ) := tiny_join tiny_15_0 tiny_15_1
 
 /-- All 64,455 low-prime hard leaves in the original decomposition. -/
@@ -1368,194 +858,68 @@ private theorem publish (v : ℤ) (check : tree row 16 0=v) :
   exact rows.trans (expand.trans ((tree_eq row 16 0).symm.trans check))
 
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 3000000 in
 private theorem c_11_0 : tree row 11 0 = (4609448262 : ℤ) := by decide +kernel
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 3000000 in
 private theorem c_11_1 : tree row 11 2048 = (37053218935 : ℤ) := by decide +kernel
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 3000000 in
 private theorem c_11_2 : tree row 11 4096 = (17003911456 : ℤ) := by decide +kernel
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 3000000 in
 private theorem c_11_3 : tree row 11 6144 = (10406674202 : ℤ) := by decide +kernel
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 3000000 in
 private theorem c_11_4 : tree row 11 8192 = (7768624305 : ℤ) := by decide +kernel
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 3000000 in
 private theorem c_11_5 : tree row 11 10240 = (5248776565 : ℤ) := by decide +kernel
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 3000000 in
 private theorem c_11_6 : tree row 11 12288 = (4208650980 : ℤ) := by decide +kernel
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 3000000 in
 private theorem c_11_7 : tree row 11 14336 = (3976594427 : ℤ) := by decide +kernel
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 3000000 in
 private theorem c_11_8 : tree row 11 16384 = (2954927004 : ℤ) := by decide +kernel
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 3000000 in
 private theorem c_11_9 : tree row 11 18432 = (2168106171 : ℤ) := by decide +kernel
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 3000000 in
 private theorem c_11_10 : tree row 11 20480 = (2148919019 : ℤ) := by decide +kernel
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 3000000 in
 private theorem c_11_11 : tree row 11 22528 = (2125748701 : ℤ) := by decide +kernel
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 3000000 in
 private theorem c_11_12 : tree row 11 24576 = (1303897293 : ℤ) := by decide +kernel
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 3000000 in
 private theorem c_11_13 : tree row 11 26624 = (1668207827 : ℤ) := by decide +kernel
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 3000000 in
 private theorem c_11_14 : tree row 11 28672 = (1085937799 : ℤ) := by decide +kernel
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 3000000 in
 private theorem c_11_15 : tree row 11 30720 = (1165613683 : ℤ) := by decide +kernel
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 3000000 in
 private theorem c_11_16 : tree row 11 32768 = (1353229659 : ℤ) := by decide +kernel
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 3000000 in
 private theorem c_11_17 : tree row 11 34816 = (893515877 : ℤ) := by decide +kernel
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 3000000 in
 private theorem c_11_18 : tree row 11 36864 = (788420130 : ℤ) := by decide +kernel
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 3000000 in
 private theorem c_11_19 : tree row 11 38912 = (810639923 : ℤ) := by decide +kernel
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 3000000 in
 private theorem c_11_20 : tree row 11 40960 = (1084846361 : ℤ) := by decide +kernel
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 3000000 in
 private theorem c_11_21 : tree row 11 43008 = (14366722 : ℤ) := by decide +kernel
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 3000000 in
 private theorem c_11_22 : tree row 11 45056 = (0 : ℤ) := by decide +kernel
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 3000000 in
 private theorem c_11_23 : tree row 11 47104 = (0 : ℤ) := by decide +kernel
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 3000000 in
 private theorem c_11_24 : tree row 11 49152 = (0 : ℤ) := by decide +kernel
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 3000000 in
 private theorem c_11_25 : tree row 11 51200 = (0 : ℤ) := by decide +kernel
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 3000000 in
 private theorem c_11_26 : tree row 11 53248 = (0 : ℤ) := by decide +kernel
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 3000000 in
 private theorem c_11_27 : tree row 11 55296 = (0 : ℤ) := by decide +kernel
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 3000000 in
 private theorem c_11_28 : tree row 11 57344 = (0 : ℤ) := by decide +kernel
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 3000000 in
 private theorem c_11_29 : tree row 11 59392 = (0 : ℤ) := by decide +kernel
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 3000000 in
 private theorem c_11_30 : tree row 11 61440 = (0 : ℤ) := by decide +kernel
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 3000000 in
 private theorem c_11_31 : tree row 11 63488 = (0 : ℤ) := by decide +kernel
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 3000000 in
 private theorem c_12_0 : tree row 12 0 = (41662667197 : ℤ) := join c_11_0 c_11_1
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 3000000 in
 private theorem c_12_1 : tree row 12 4096 = (27410585658 : ℤ) := join c_11_2 c_11_3
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 3000000 in
 private theorem c_12_2 : tree row 12 8192 = (13017400870 : ℤ) := join c_11_4 c_11_5
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 3000000 in
 private theorem c_12_3 : tree row 12 12288 = (8185245407 : ℤ) := join c_11_6 c_11_7
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 3000000 in
 private theorem c_12_4 : tree row 12 16384 = (5123033175 : ℤ) := join c_11_8 c_11_9
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 3000000 in
 private theorem c_12_5 : tree row 12 20480 = (4274667720 : ℤ) := join c_11_10 c_11_11
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 3000000 in
 private theorem c_12_6 : tree row 12 24576 = (2972105120 : ℤ) := join c_11_12 c_11_13
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 3000000 in
 private theorem c_12_7 : tree row 12 28672 = (2251551482 : ℤ) := join c_11_14 c_11_15
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 3000000 in
 private theorem c_12_8 : tree row 12 32768 = (2246745536 : ℤ) := join c_11_16 c_11_17
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 3000000 in
 private theorem c_12_9 : tree row 12 36864 = (1599060053 : ℤ) := join c_11_18 c_11_19
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 3000000 in
 private theorem c_12_10 : tree row 12 40960 = (1099213083 : ℤ) := join c_11_20 c_11_21
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 3000000 in
 private theorem c_12_11 : tree row 12 45056 = (0 : ℤ) := join c_11_22 c_11_23
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 3000000 in
 private theorem c_12_12 : tree row 12 49152 = (0 : ℤ) := join c_11_24 c_11_25
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 3000000 in
 private theorem c_12_13 : tree row 12 53248 = (0 : ℤ) := join c_11_26 c_11_27
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 3000000 in
 private theorem c_12_14 : tree row 12 57344 = (0 : ℤ) := join c_11_28 c_11_29
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 3000000 in
 private theorem c_12_15 : tree row 12 61440 = (0 : ℤ) := join c_11_30 c_11_31
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 3000000 in
 private theorem c_13_0 : tree row 13 0 = (69073252855 : ℤ) := join c_12_0 c_12_1
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 3000000 in
 private theorem c_13_1 : tree row 13 8192 = (21202646277 : ℤ) := join c_12_2 c_12_3
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 3000000 in
 private theorem c_13_2 : tree row 13 16384 = (9397700895 : ℤ) := join c_12_4 c_12_5
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 3000000 in
 private theorem c_13_3 : tree row 13 24576 = (5223656602 : ℤ) := join c_12_6 c_12_7
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 3000000 in
 private theorem c_13_4 : tree row 13 32768 = (3845805589 : ℤ) := join c_12_8 c_12_9
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 3000000 in
 private theorem c_13_5 : tree row 13 40960 = (1099213083 : ℤ) := join c_12_10 c_12_11
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 3000000 in
 private theorem c_13_6 : tree row 13 49152 = (0 : ℤ) := join c_12_12 c_12_13
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 3000000 in
 private theorem c_13_7 : tree row 13 57344 = (0 : ℤ) := join c_12_14 c_12_15
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 3000000 in
 private theorem c_14_0 : tree row 14 0 = (90275899132 : ℤ) := join c_13_0 c_13_1
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 3000000 in
 private theorem c_14_1 : tree row 14 16384 = (14621357497 : ℤ) := join c_13_2 c_13_3
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 3000000 in
 private theorem c_14_2 : tree row 14 32768 = (4945018672 : ℤ) := join c_13_4 c_13_5
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 3000000 in
 private theorem c_14_3 : tree row 14 49152 = (0 : ℤ) := join c_13_6 c_13_7
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 3000000 in
 private theorem c_15_0 : tree row 15 0 = (104897256629 : ℤ) := join c_14_0 c_14_1
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 3000000 in
 private theorem c_15_1 : tree row 15 32768 = (4945018672 : ℤ) := join c_14_2 c_14_3
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 3000000 in
 private theorem c_16_0 : tree row 16 0 = (109842275301 : ℤ) := join c_15_0 c_15_1
 
 /-- The sum of all hard leaves with first unsieved prime 23. -/

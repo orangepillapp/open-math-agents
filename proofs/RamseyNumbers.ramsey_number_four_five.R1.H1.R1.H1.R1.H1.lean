@@ -202,7 +202,6 @@ def atlas : Nat → List Nat
 
 private def offsets : Array Nat := #[0, 1, 3, 11, 35, 131, 419, 1379, 2531]
 
-set_option maxRecDepth 4000 in
 private def witnesses : Array Nat := #[
   0x231030000032106000002301500000231050000023102800000000d0000003215800000000d000001320200000321050000032104000001023200000231010000032103000003102200000312020000030211000003210200000320110000032101800000020f80000000070000001203000000102300000012020000002103000000201200000021020000002101000000010200000001010000000001,
   0x432148000000019800000001a800000001980000002170000432107000043201600004321060000340213000043210500003420120000342102800000021780000000190000402134800000001900000432128000000019000004231280000000198000000217000043210400004321030000431202000043120100004321020000432101800000021e8000000217800000000d800000000e800000000d,
@@ -398,200 +397,102 @@ private theorem checked_row {n i : Nat} (check : gate n i = true)
     {mask : Nat} (bound : mask < 2^n) : rowCheck n i mask :=
   of_decide_eq_true (List.all_eq_true.mp check mask (List.mem_range.mpr bound))
 
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 0 in
 private def stage0row0 : PLift (gate 0 0 = true) := ⟨by decide +kernel⟩
 
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 0 in
 private def stage1row0 : PLift (gate 1 0 = true) := ⟨by decide +kernel⟩
 
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 0 in
 private def stage2row0 : PLift (gate 2 0 = true) := ⟨by decide +kernel⟩
 
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 0 in
 private def stage2row1 : PLift (gate 2 1 = true) := ⟨by decide +kernel⟩
 
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 0 in
 private def stage3row0 : PLift (gate 3 0 = true) := ⟨by decide +kernel⟩
 
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 0 in
 private def stage3row1 : PLift (gate 3 1 = true) := ⟨by decide +kernel⟩
 
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 0 in
 private def stage3row2 : PLift (gate 3 2 = true) := ⟨by decide +kernel⟩
 
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 0 in
 private def stage4row0 : PLift (gate 4 0 = true) := ⟨by decide +kernel⟩
 
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 0 in
 private def stage4row1 : PLift (gate 4 1 = true) := ⟨by decide +kernel⟩
 
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 0 in
 private def stage4row2 : PLift (gate 4 2 = true) := ⟨by decide +kernel⟩
 
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 0 in
 private def stage4row3 : PLift (gate 4 3 = true) := ⟨by decide +kernel⟩
 
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 0 in
 private def stage4row4 : PLift (gate 4 4 = true) := ⟨by decide +kernel⟩
 
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 0 in
 private def stage4row5 : PLift (gate 4 5 = true) := ⟨by decide +kernel⟩
 
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 0 in
 private def stage5row0 : PLift (gate 5 0 = true) := ⟨by decide +kernel⟩
 
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 0 in
 private def stage5row1 : PLift (gate 5 1 = true) := ⟨by decide +kernel⟩
 
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 0 in
 private def stage5row2 : PLift (gate 5 2 = true) := ⟨by decide +kernel⟩
 
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 0 in
 private def stage5row3 : PLift (gate 5 3 = true) := ⟨by decide +kernel⟩
 
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 0 in
 private def stage5row4 : PLift (gate 5 4 = true) := ⟨by decide +kernel⟩
 
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 0 in
 private def stage5row5 : PLift (gate 5 5 = true) := ⟨by decide +kernel⟩
 
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 0 in
 private def stage5row6 : PLift (gate 5 6 = true) := ⟨by decide +kernel⟩
 
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 0 in
 private def stage5row7 : PLift (gate 5 7 = true) := ⟨by decide +kernel⟩
 
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 0 in
 private def stage5row8 : PLift (gate 5 8 = true) := ⟨by decide +kernel⟩
 
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 0 in
 private def stage6row0 : PLift (gate 6 0 = true) := ⟨by decide +kernel⟩
 
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 0 in
 private def stage6row1 : PLift (gate 6 1 = true) := ⟨by decide +kernel⟩
 
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 0 in
 private def stage6row2 : PLift (gate 6 2 = true) := ⟨by decide +kernel⟩
 
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 0 in
 private def stage6row3 : PLift (gate 6 3 = true) := ⟨by decide +kernel⟩
 
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 0 in
 private def stage6row4 : PLift (gate 6 4 = true) := ⟨by decide +kernel⟩
 
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 0 in
 private def stage6row5 : PLift (gate 6 5 = true) := ⟨by decide +kernel⟩
 
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 0 in
 private def stage6row6 : PLift (gate 6 6 = true) := ⟨by decide +kernel⟩
 
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 0 in
 private def stage6row7 : PLift (gate 6 7 = true) := ⟨by decide +kernel⟩
 
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 0 in
 private def stage6row8 : PLift (gate 6 8 = true) := ⟨by decide +kernel⟩
 
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 0 in
 private def stage6row9 : PLift (gate 6 9 = true) := ⟨by decide +kernel⟩
 
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 0 in
 private def stage6row10 : PLift (gate 6 10 = true) := ⟨by decide +kernel⟩
 
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 0 in
 private def stage6row11 : PLift (gate 6 11 = true) := ⟨by decide +kernel⟩
 
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 0 in
 private def stage6row12 : PLift (gate 6 12 = true) := ⟨by decide +kernel⟩
 
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 0 in
 private def stage6row13 : PLift (gate 6 13 = true) := ⟨by decide +kernel⟩
 
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 0 in
 private def stage6row14 : PLift (gate 6 14 = true) := ⟨by decide +kernel⟩
 
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 0 in
 private def stage7row0 : PLift (gate 7 0 = true) := ⟨by decide +kernel⟩
 
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 0 in
 private def stage7row1 : PLift (gate 7 1 = true) := ⟨by decide +kernel⟩
 
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 0 in
 private def stage7row2 : PLift (gate 7 2 = true) := ⟨by decide +kernel⟩
 
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 0 in
 private def stage7row3 : PLift (gate 7 3 = true) := ⟨by decide +kernel⟩
 
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 0 in
 private def stage7row4 : PLift (gate 7 4 = true) := ⟨by decide +kernel⟩
 
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 0 in
 private def stage7row5 : PLift (gate 7 5 = true) := ⟨by decide +kernel⟩
 
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 0 in
 private def stage7row6 : PLift (gate 7 6 = true) := ⟨by decide +kernel⟩
 
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 0 in
 private def stage7row7 : PLift (gate 7 7 = true) := ⟨by decide +kernel⟩
 
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 0 in
 private def stage7row8 : PLift (gate 7 8 = true) := ⟨by decide +kernel⟩
 
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 0 in
 private def stage8row0 : PLift (gate 8 0 = true) := ⟨by decide +kernel⟩
 
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 0 in
 private def stage8row1 : PLift (gate 8 1 = true) := ⟨by decide +kernel⟩
 
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 0 in
 private def stage8row2 : PLift (gate 8 2 = true) := ⟨by decide +kernel⟩
 
 private theorem allRows (n : Nat) (hn : n < 9)

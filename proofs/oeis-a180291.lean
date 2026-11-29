@@ -36,16 +36,8 @@ theorem g_sum (m : ℕ) (p : Fin (m + 3) × Fin (m + 3)) (hp : p.1 ≠ p.2) :
     ∑ k, g m p k = m + 3 := by
   have h : ∀ k, g m p k = (if k = p.1 then m + 2 else 0) + (if k = p.2 then 1 else 0) := by
     intro k
-    by_cases h1 : k = p.1
-    · simp [g, h1, hp]
-    · simp [g, h1]
-  have e1 : ∑ k, (if k = p.1 then m + 2 else 0) = m + 2 := Fintype.sum_ite_eq' p.1 (fun _ => m + 2)
-  have e2 : ∑ k, (if k = p.2 then 1 else 0) = 1 := Fintype.sum_ite_eq' p.2 (fun _ => 1)
-  have e0 : ∑ k, g m p k =
-      ∑ k, (if k = p.1 then m + 2 else 0) + ∑ k, (if k = p.2 then 1 else 0) := by
-    rw [← Finset.sum_add_distrib]
-    exact Finset.sum_congr rfl (fun k _ => h k)
-  omega
+    by_cases h1 : k = p.1 <;> simp [g, h1, hp]
+  simp [h, Finset.sum_add_distrib]
 
 theorem card_eq (m : ℕ) : a (m + 3) = (m + 3) * (m + 2) := by
   have hsub : m + 3 - 1 = m + 2 := by omega
@@ -90,12 +82,8 @@ theorem card_eq (m : ℕ) : a (m + 3) = (m + 3) * (m + 2) := by
     have hsplit := Finset.add_sum_erase (Finset.univ : Finset (Fin (m + 3))) f (Finset.mem_univ i)
     have hrest : ∑ x ∈ Finset.univ.erase i, f x = 1 := by omega
     have hex : ∃ j ∈ Finset.univ.erase i, f j ≠ 0 := by
-      by_contra hcon
-      have hcon' : ∀ j ∈ Finset.univ.erase i, f j = 0 := by
-        intro j hj
-        by_contra hne
-        exact hcon ⟨j, hj, hne⟩
-      have h0 : ∑ x ∈ Finset.univ.erase i, f x = 0 := Finset.sum_eq_zero hcon'
+      by_contra! hcon
+      have := Finset.sum_eq_zero hcon
       omega
     obtain ⟨j, hj, hfj⟩ := hex
     have hji : j ≠ i := Finset.ne_of_mem_erase hj
@@ -105,14 +93,8 @@ theorem card_eq (m : ℕ) : a (m + 3) = (m + 3) * (m + 2) := by
     have hzero : ∀ k, k ≠ i → k ≠ j → f k = 0 := by
       intro k hki hkj
       have hk : k ∈ Finset.univ.erase i := Finset.mem_erase.mpr ⟨hki, Finset.mem_univ k⟩
-      have hsubset : ({j, k} : Finset (Fin (m + 3))) ⊆ Finset.univ.erase i := by
-        intro x hx
-        rw [Finset.mem_insert, Finset.mem_singleton] at hx
-        rcases hx with hx | hx
-        · rw [hx]
-          exact hj
-        · rw [hx]
-          exact hk
+      have hsubset : ({j, k} : Finset (Fin (m + 3))) ⊆ Finset.univ.erase i :=
+        Finset.insert_subset hj (Finset.singleton_subset_iff.2 hk)
       have hle2 : ∑ x ∈ ({j, k} : Finset (Fin (m + 3))), f x ≤
           ∑ x ∈ Finset.univ.erase i, f x := Finset.sum_le_sum_of_subset hsubset
       rw [Finset.sum_pair (Ne.symm hkj)] at hle2

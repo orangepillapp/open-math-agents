@@ -10,158 +10,159 @@ https://www.renyi.hu/~p_erdos/1971-25.pdf#page=11.
 
 open Filter
 open scoped Finset
+open Finset
 
 /-- If increasing subsequences have bounded length, their ending lengths give decreasing classes. -/
-theorem OMA.decreasing_partition_of_bounded_increasing {n k : ℕ} (x : Fin n → ℝ)
+theorem OMA.dp {n k : ℕ} (x : Fin n → ℝ)
     (U : Finset (Fin n))
-    (hbound : ∀ S ⊆ U, MonotoneOn x (S : Set (Fin n)) → S.card ≤ k) :
+    (hb : ∀ S ⊆ U, MonotoneOn x (S : Set (Fin n)) → S.card ≤ k) :
     ∃ W : Fin k → Finset (Fin n),
       (∀ j, AntitoneOn x (W j : Set (Fin n))) ∧
       (Pairwise fun i j => Disjoint (W i) (W j)) ∧
-      Finset.univ.biUnion W = U := by
+      univ.biUnion W = U := by
   classical
-  let chains (i : Fin n) : Finset (Finset (Fin n)) := U.powerset.filter fun (S : Finset (Fin n)) =>
+  let ch (i : Fin n) : Finset (Finset (Fin n)) := U.powerset.filter fun (S : Finset (Fin n)) =>
     MonotoneOn x (S : Set (Fin n)) ∧ i ∈ S ∧ ∀ j ∈ S, j ≤ i
-  let height (i : Fin n) := (chains i).sup Finset.card
-  have hsingle (i : Fin n) (hi : i ∈ U) : ({i} : Finset (Fin n)) ∈ chains i := by
-    apply Finset.mem_filter.mpr
-    refine ⟨Finset.mem_powerset.mpr (Finset.singleton_subset_iff.mpr hi), ?_⟩
-    simp only [Finset.coe_singleton, Finset.mem_singleton, forall_eq, le_refl, and_true]
+  let ht (i : Fin n) := (ch i).sup card
+  have h1 (i : Fin n) (hi : i ∈ U) : ({i} : Finset (Fin n)) ∈ ch i := by
+    apply mem_filter.mpr
+    refine ⟨mem_powerset.mpr (singleton_subset_iff.mpr hi), ?_⟩
+    simp only [coe_singleton, mem_singleton, forall_eq, le_refl, and_true]
     intro a ha b hb _
     simp only [Set.mem_singleton_iff] at ha hb
     simp [ha, hb]
-  have hpos (i : Fin n) (hi : i ∈ U) : 1 ≤ height i := by
-    simpa only [Finset.card_singleton] using Finset.le_sup (f := Finset.card) (hsingle i hi)
-  have hmax (i : Fin n) : height i ≤ k := by
+  have hpos (i : Fin n) (hi : i ∈ U) : 1 ≤ ht i := by
+    simpa only [card_singleton] using le_sup (f := card) (h1 i hi)
+  have hmax (i : Fin n) : ht i ≤ k := by
     apply Finset.sup_le
     intro S hS
-    obtain ⟨hSU, hmono, _, _⟩ := Finset.mem_filter.mp hS
-    exact hbound S (Finset.mem_powerset.mp hSU) hmono
+    obtain ⟨hsu, hmo, _, _⟩ := mem_filter.mp hS
+    exact hb S (mem_powerset.mp hsu) hmo
   have hstep (i j : Fin n) (hi : i ∈ U) (hj : j ∈ U) (hij : i < j) (hxy : x i ≤ x j) :
-      height i < height j := by
-    obtain ⟨S, hS, hcard⟩ := Finset.exists_mem_eq_sup (chains i) ⟨{i}, hsingle i hi⟩ Finset.card
-    obtain ⟨hSU, hmono, hiS, htop⟩ := Finset.mem_filter.mp hS
-    have hjS : j ∉ S := fun h => (not_le_of_gt hij) (htop j h)
-    have hins : insert j S ∈ chains j := by
-      apply Finset.mem_filter.mpr
-      refine ⟨Finset.mem_powerset.mpr (Finset.insert_subset hj (Finset.mem_powerset.mp hSU)),
-        ?_, Finset.mem_insert_self j S, ?_⟩
+      ht i < ht j := by
+    obtain ⟨S, hS, hcard⟩ := exists_mem_eq_sup (ch i) ⟨{i}, h1 i hi⟩ card
+    obtain ⟨hsu, hmo, hi3, hto⟩ := mem_filter.mp hS
+    have hj2 : j ∉ S := fun h => (not_le_of_gt hij) (hto j h)
+    have hi2 : insert j S ∈ ch j := by
+      apply mem_filter.mpr
+      refine ⟨mem_powerset.mpr (insert_subset hj (mem_powerset.mp hsu)),
+        ?_, mem_insert_self j S, ?_⟩
       · intro a ha b hb hab
-        obtain haj | haS := Finset.mem_insert.mp ha
+        obtain haj | haS := mem_insert.mp ha
         · subst a
-          obtain hbj | hbS := Finset.mem_insert.mp hb
+          obtain hbj | hbS := mem_insert.mp hb
           · subst b
             rfl
-          · exact ((not_lt_of_ge hab) ((htop b hbS).trans_lt hij)).elim
-        · obtain hbj | hbS := Finset.mem_insert.mp hb
+          · exact ((not_lt_of_ge hab) ((hto b hbS).trans_lt hij)).elim
+        · obtain hbj | hbS := mem_insert.mp hb
           · subst b
-            exact (hmono haS hiS (htop a haS)).trans hxy
-          · exact hmono haS hbS hab
+            exact (hmo haS hi3 (hto a haS)).trans hxy
+          · exact hmo haS hbS hab
       · intro a ha
-        obtain rfl | ha := Finset.mem_insert.mp ha
+        obtain rfl | ha := mem_insert.mp ha
         · rfl
-        · exact (htop a ha).trans hij.le
-    have hle := Finset.le_sup (f := Finset.card) hins
-    rw [Finset.card_insert_of_notMem hjS, ← hcard] at hle
+        · exact (hto a ha).trans hij.le
+    have hle := le_sup (f := card) hi2
+    rw [card_insert_of_notMem hj2, ← hcard] at hle
     exact hle
-  let W (j : Fin k) := U.filter fun i => height i = j.val + 1
+  let W (j : Fin k) := U.filter fun i => ht i = j.val + 1
   refine ⟨W, ?_, ?_, ?_⟩
   · intro j a ha b hb hab
-    obtain ⟨haU, haeq⟩ := Finset.mem_filter.mp ha
-    obtain ⟨hbU, hbeq⟩ := Finset.mem_filter.mp hb
+    obtain ⟨haU, haeq⟩ := mem_filter.mp ha
+    obtain ⟨hbU, hbeq⟩ := mem_filter.mp hb
     by_contra! h
     have hab' : a < b := lt_of_le_of_ne hab (by
       intro he
       exact (lt_irrefl _) (he ▸ h))
     exact ((hstep a b haU hbU hab' h.le).ne) (haeq.trans hbeq.symm)
   · intro i j hij
-    apply Finset.disjoint_left.mpr
+    apply disjoint_left.mpr
     intro a hai haj
-    have hi := (Finset.mem_filter.mp hai).2
-    have hj := (Finset.mem_filter.mp haj).2
+    have hi := (mem_filter.mp hai).2
+    have hj := (mem_filter.mp haj).2
     apply hij
     apply Fin.ext
     omega
   · ext a
-    simp only [Finset.mem_biUnion, Finset.mem_univ, true_and]
+    simp only [mem_biUnion, mem_univ, true_and]
     constructor
     · rintro ⟨j, hj⟩
-      exact (Finset.mem_filter.mp hj).1
+      exact (mem_filter.mp hj).1
     · intro ha
-      let j : Fin k := ⟨height a - 1, by
+      let j : Fin k := ⟨ht a - 1, by
         have hp := hpos a ha
         have hm := hmax a
         omega⟩
-      refine ⟨j, Finset.mem_filter.mpr ⟨ha, ?_⟩⟩
-      change height a = height a - 1 + 1
+      refine ⟨j, mem_filter.mpr ⟨ha, ?_⟩⟩
+      change ht a = ht a - 1 + 1
       have hp := hpos a ha
       omega
 
 /-- The finite size bound for Hanani's inductive monotonic partition. -/
-theorem OMA.hanani_finite_partition {n : ℕ} (x : Fin n → ℝ)
+theorem OMA.hf {n : ℕ} (x : Fin n → ℝ)
     (k : ℕ) (U : Finset (Fin n)) (hcard : 2 * U.card ≤ k * (k + 3)) :
     ∃ W : Fin k → Finset (Fin n),
       (∀ j, MonotoneOn x (W j : Set (Fin n)) ∨ AntitoneOn x (W j : Set (Fin n))) ∧
       (Pairwise fun i j => Disjoint (W i) (W j)) ∧
-      Finset.univ.biUnion W = U := by
+      univ.biUnion W = U := by
   classical
   induction k generalizing U with
   | zero =>
-    have hU : U = ∅ := Finset.card_eq_zero.mp (by omega)
+    have hU : U = ∅ := card_eq_zero.mp (by omega)
     refine ⟨fun _ => ∅, ?_, ?_, ?_⟩
     · exact fun j => j.elim0
     · exact fun j => j.elim0
     · simp [hU]
   | succ k ih =>
-    by_cases hlarge : ∃ S ⊆ U, MonotoneOn x (S : Set (Fin n)) ∧ k + 2 ≤ S.card
-    · obtain ⟨T, hTU, hTmono, hTcard⟩ := hlarge
-      obtain ⟨S, hST, hScard⟩ := Finset.exists_subset_card_eq hTcard
-      have hSmono : MonotoneOn x (S : Set (Fin n)) := hTmono.mono hST
-      have hSU : S ⊆ U := hST.trans hTU
+    by_cases hl : ∃ S ⊆ U, MonotoneOn x (S : Set (Fin n)) ∧ k + 2 ≤ S.card
+    · obtain ⟨T, htu, tm, tc⟩ := hl
+      obtain ⟨S, hst, sc⟩ := exists_subset_card_eq tc
+      have sm : MonotoneOn x (S : Set (Fin n)) := tm.mono hst
+      have hsu : S ⊆ U := hst.trans htu
       let R := U \ S
-      have hsum : R.card + S.card = U.card := Finset.card_sdiff_add_card_eq_card hSU
-      have htriangle : (k + 1) * (k + 1 + 3) = k * (k + 3) + 2 * (k + 2) := by ring
+      have hsum : R.card + S.card = U.card := card_sdiff_add_card_eq_card hsu
+      have tr : (k + 1) * (k + 1 + 3) = k * (k + 3) + 2 * (k + 2) := by ring
       have hR : 2 * R.card ≤ k * (k + 3) := by omega
-      obtain ⟨V, hVmono, hVdisj, hVcover⟩ := ih R hR
-      have hVsub (j : Fin k) : V j ⊆ R := by
+      obtain ⟨V, vm, vd, vc⟩ := ih R hR
+      have vs (j : Fin k) : V j ⊆ R := by
         intro a ha
-        rw [← hVcover]
-        exact Finset.mem_biUnion.mpr ⟨j, Finset.mem_univ _, ha⟩
-      have hVsep (j : Fin k) : Disjoint S (V j) := by
-        apply Finset.disjoint_left.mpr
+        rw [← vc]
+        exact mem_biUnion.mpr ⟨j, mem_univ _, ha⟩
+      have vp (j : Fin k) : Disjoint S (V j) := by
+        apply disjoint_left.mpr
         intro a ha hV
-        exact (Finset.mem_sdiff.mp (hVsub j hV)).2 ha
+        exact (mem_sdiff.mp (vs j hV)).2 ha
       let W : Fin (k + 1) → Finset (Fin n) := Fin.cases S V
       refine ⟨W, ?_, ?_, ?_⟩
-      · exact Fin.cases (.inl hSmono) hVmono
+      · exact Fin.cases (.inl sm) vm
       · intro a
         refine Fin.cases ?_ (fun i => ?_) a
         · intro b
           refine Fin.cases ?_ (fun j => ?_) b
           · intro h
             exact (h rfl).elim
-          · exact fun _ => hVsep j
+          · exact fun _ => vp j
         · intro b
           refine Fin.cases ?_ (fun j => ?_) b
-          · exact fun _ => (hVsep i).symm
-          · exact fun h => hVdisj (fun he => h (congrArg Fin.succ he))
+          · exact fun _ => (vp i).symm
+          · exact fun h => vd (fun he => h (congrArg Fin.succ he))
       · ext a
-        simp only [Finset.mem_biUnion, Finset.mem_univ, true_and, Fin.exists_fin_succ, W,
+        simp only [mem_biUnion, mem_univ, true_and, Fin.exists_fin_succ, W,
           Fin.cases_zero, Fin.cases_succ]
         have hm : (∃ j, a ∈ V j) ↔ a ∈ R := by
-          rw [← hVcover]
-          simp only [Finset.mem_biUnion, Finset.mem_univ, true_and]
+          rw [← vc]
+          simp only [mem_biUnion, mem_univ, true_and]
         rw [hm]
-        exact ⟨fun h => h.elim (fun hS => hSU hS) (fun hR => (Finset.mem_sdiff.mp hR).1), fun ha => by
+        exact ⟨fun h => h.elim (fun hS => hsu hS) (fun hR => (mem_sdiff.mp hR).1), fun ha => by
           by_cases h : a ∈ S
           · exact .inl h
-          · exact .inr (Finset.mem_sdiff.mpr ⟨ha, h⟩)⟩
-    · have hbound (S : Finset (Fin n)) (hSU : S ⊆ U) (hmono : MonotoneOn x (S : Set (Fin n))) :
+          · exact .inr (mem_sdiff.mpr ⟨ha, h⟩)⟩
+    · have hb (S : Finset (Fin n)) (hsu : S ⊆ U) (hmo : MonotoneOn x (S : Set (Fin n))) :
           S.card ≤ k + 1 := by
         by_contra! h
-        exact hlarge ⟨S, hSU, hmono, by omega⟩
-      obtain ⟨W, hanti, hdisj, hcover⟩ := OMA.decreasing_partition_of_bounded_increasing x U hbound
-      exact ⟨W, fun j => .inr (hanti j), hdisj, hcover⟩
+        exact hl ⟨S, hsu, hmo, by omega⟩
+      obtain ⟨W, han, hdj, hcv⟩ := OMA.dp x U hb
+      exact ⟨W, fun j => .inr (han j), hdj, hcv⟩
 
 theorem OMA.solution : type_of% @Erdos1026.erdos_1026.variants.hanani := by
   intro ε hε
@@ -169,23 +170,23 @@ theorem OMA.solution : type_of% @Erdos1026.erdos_1026.variants.hanani := by
   refine eventually_atTop.mpr ⟨N, fun n hn x _ => ?_⟩
   let k := ⌈Real.sqrt (2 * (n : ℝ))⌉₊
   have hk : Real.sqrt (2 * (n : ℝ)) ≤ (k : ℝ) := Nat.le_ceil _
-  have hsquare : (Real.sqrt (2 * (n : ℝ))) ^ 2 = 2 * (n : ℝ) := Real.sq_sqrt (by positivity)
+  have hq : (Real.sqrt (2 * (n : ℝ))) ^ 2 = 2 * (n : ℝ) := Real.sq_sqrt (by positivity)
   have hksq := pow_le_pow_left₀ (Real.sqrt_nonneg _) hk 2
   have hkR : (0 : ℝ) ≤ k := Nat.cast_nonneg _
   have hcard : 2 * n ≤ k * (k + 3) := by
     have hc : (2 : ℝ) * n ≤ (k : ℝ) * ((k : ℝ) + 3) := by
-      nlinarith only [hsquare, hksq, hkR]
+      nlinarith only [hq, hksq, hkR]
     exact_mod_cast hc
-  obtain ⟨W, hmono, hdisj, hcover⟩ :=
-    OMA.hanani_finite_partition x k Finset.univ (by simpa only [Finset.card_univ, Fintype.card_fin]
+  obtain ⟨W, hmo, hdj, hcv⟩ :=
+    OMA.hf x k univ (by simpa only [card_univ, Fintype.card_fin]
       using hcard)
-  refine ⟨k, W, hmono, hdisj, hcover, ?_⟩
+  refine ⟨k, W, hmo, hdj, hcv, ?_⟩
   have hnR : (N : ℝ) ≤ n := by exact_mod_cast hn
-  have hlower : (1 / ε : ℝ) ≤ Real.sqrt (n : ℝ) := by
+  have hlw : (1 / ε : ℝ) ≤ Real.sqrt (n : ℝ) := by
     calc
       _ = Real.sqrt ((1 / ε) ^ 2) := (Real.sqrt_sq (by positivity)).symm
       _ ≤ _ := Real.sqrt_le_sqrt (hN.trans hnR)
-  have hsmall : (1 : ℝ) ≤ Real.sqrt (n : ℝ) * ε := (div_le_iff₀ hε).mp hlower
-  have hceil : (k : ℝ) < Real.sqrt (2 * (n : ℝ)) + 1 := Nat.ceil_lt_add_one (Real.sqrt_nonneg _)
-  rw [Real.sqrt_mul (by norm_num : (0 : ℝ) ≤ 2)] at hceil
-  nlinarith only [hceil, hsmall]
+  have hsm : (1 : ℝ) ≤ Real.sqrt (n : ℝ) * ε := (div_le_iff₀ hε).mp hlw
+  have hce : (k : ℝ) < Real.sqrt (2 * (n : ℝ)) + 1 := Nat.ceil_lt_add_one (Real.sqrt_nonneg _)
+  rw [Real.sqrt_mul (by norm_num : (0 : ℝ) ≤ 2)] at hce
+  nlinarith only [hce, hsm]

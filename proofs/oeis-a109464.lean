@@ -35,9 +35,7 @@ lemma sum_concat (u v : ℕ) : (Nat.digits 10 (concat10 u v)).sum =
     add_comm]
 
 lemma even_concat (u v : ℕ) (hv : 0 < v) (he : 2 ∣ v) : 2 ∣ concat10 u v := by
-  have hd : (Nat.digits 10 v).length ≠ 0 := by
-    simpa using (Nat.digits_ne_nil_iff_ne_zero (b := 10)).mpr hv.ne'
-  obtain ⟨k, hk⟩ := Nat.exists_eq_succ_of_ne_zero hd
+  obtain ⟨k, hk⟩ := Nat.exists_eq_succ_of_ne_zero (by simpa using Nat.digits_ne_nil_iff_ne_zero.mpr hv.ne' : (Nat.digits 10 v).length ≠ 0)
   unfold concat10
   rw [hk, pow_succ]
   exact dvd_add (dvd_mul_of_dvd_right (dvd_mul_of_dvd_right (by decide : 2 ∣ 10) _) _) he
@@ -82,30 +80,14 @@ lemma rank_witness (x : ℕ) (hx : IsHarshad x) (h1 : IsHarshad (x+1))
   classical
   let r := Nat.count IsHarshad x
   have c1 : Nat.count IsHarshad (x+1) = r+1 := Nat.count_succ_eq_succ_count hx
-  have c2 : Nat.count IsHarshad (x+2) = r+2 := (Nat.count_succ_eq_succ_count h1).trans (by rw [c1])
-  have c3 : Nat.count IsHarshad (x+3) = r+2 := (Nat.count_succ_eq_count h2).trans c2
+  have c2 : Nat.count IsHarshad (x+2) = r+2 := by rw [Nat.count_succ_eq_succ_count h1, c1]
+  have c3 : Nat.count IsHarshad (x+3) = r+2 := by rw [Nat.count_succ_eq_count h2, c2]
   have v0 : nthHarshad (r+1) = x := Nat.nth_count hx
-  have v1 : nthHarshad (r+2) = x+1 := by
-    change Nat.nth IsHarshad (r+1) = x+1
-    rw [← c1, Nat.nth_count h1]
-  have v2 : nthHarshad (r+3) = x+3 := by
-    change Nat.nth IsHarshad (r+2) = x+3
-    rw [← c3, Nat.nth_count h3]
+  have v1 : nthHarshad (r+2) = x+1 := by simpa [nthHarshad, c1] using Nat.nth_count h1
+  have v2 : nthHarshad (r+3) = x+3 := by simpa [nthHarshad, c3] using Nat.nth_count h3
   refine ⟨r+1, v0, by omega, ?_, ?_⟩
-  · unfold a112131
-    rw [v0, v1]
-    unfold concatRange
-    rw [show x+1+1-x=2 by omega]
-    change IsHarshad (concat10 (concat10 0 x) (x+1))
-    rw [show concat10 0 x = x by simp [concat10]]
-    exact hfirst
-  · unfold a112131
-    rw [v1, v2]
-    unfold concatRange
-    rw [show x+3+1-(x+1)=3 by omega]
-    change IsHarshad (concat10 (concat10 (concat10 0 (x+1)) (x+2)) (x+3))
-    rw [show concat10 0 (x+1) = x+1 by simp [concat10]]
-    exact hsecond
+  · simpa [a112131, concatRange, v0, v1, show x+1+1-x=2 by omega, List.range'_succ, concat10] using hfirst
+  · simpa [a112131, concatRange, v1, v2, show x+3+1-(x+1)=3 by omega, List.range'_succ, concat10] using hsecond
 
 end HarshadIntervals
 

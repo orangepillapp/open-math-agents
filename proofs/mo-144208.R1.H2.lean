@@ -12,11 +12,6 @@ theorem two_pow_mod8 (c : ℕ) (hc : 3 ≤ c) : 2 ^ c % 8 = 0 := by
   have : 2 ^ (3 + d) = 8 * 2 ^ d := by ring
   rw [this, Nat.mul_mod_right]
 
-theorem four_pow_mod8 (c : ℕ) (hc : 2 ≤ c) : 4 ^ c % 8 = 0 := by
-  obtain ⟨d, rfl⟩ := Nat.exists_eq_add_of_le hc
-  have : 4 ^ (2 + d) = 8 * (2 * 4 ^ d) := by ring
-  rw [this, Nat.mul_mod_right]
-
 theorem two_pow_mod2 (a : ℕ) (ha : 0 < a) : 2 ^ a % 2 = 0 := by
   obtain ⟨d, rfl⟩ := Nat.exists_eq_add_of_le ha
   rw [pow_add]; simp
@@ -26,11 +21,6 @@ theorem three_pow_mod2 (a : ℕ) : 3 ^ a % 2 = 1 := by
 
 theorem eight_dvd (S b : ℕ) (hS : 2 ∣ S) (hb : 3 ≤ b) : 8 ∣ S ^ b :=
   (pow_dvd_pow 2 hb).trans (pow_dvd_pow_of_dvd hS b)
-
-theorem bound4 (a : ℕ) (ha : 2 ≤ a) : 1 + 2 ^ a + 3 ^ a < 4 ^ a := by
-  induction a, ha using Nat.le_induction with
-  | base => norm_num
-  | succ a _ ih => rw [pow_succ, pow_succ, pow_succ]; omega
 
 theorem bound3 (a : ℕ) (ha : 2 ≤ a) : 9 * (1 + 2 ^ a) ≤ 5 * 3 ^ a := by
   induction a, ha using Nat.le_induction with

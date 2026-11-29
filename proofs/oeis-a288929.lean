@@ -55,32 +55,18 @@ def cntO : List Blk → ℕ
   | Blk.O :: bs => cntO bs + 1
 
 theorem flat_head (bs : List Blk) : ∃ z, bflat (bs ++ [Blk.Q]) = true :: z := by
-  cases bs with
-  | nil => exact ⟨_, rfl⟩
-  | cons b bs =>
-    cases b with
-    | P => exact ⟨_, rfl⟩
-    | Q => exact ⟨_, rfl⟩
-    | O => exact ⟨_, rfl⟩
+  rcases bs with _ | ⟨_ | _ | _, bs⟩ <;> exact ⟨_, rfl⟩
+
 
 theorem mu_end (cs : List Blk) : ∃ bs, bmu cs = bs ++ [Blk.Q] := by
   induction cs with
   | nil => exact ⟨[], rfl⟩
   | cons c cs ih =>
     obtain ⟨bs, hbs⟩ := ih
-    cases c with
-    | P =>
-      refine ⟨Blk.P :: Blk.O :: Blk.Q :: bs, ?_⟩
-      show Blk.P :: Blk.O :: Blk.Q :: bmu cs = Blk.P :: Blk.O :: Blk.Q :: (bs ++ [Blk.Q])
-      rw [hbs]
-    | Q =>
-      refine ⟨Blk.P :: Blk.O :: Blk.O :: bs, ?_⟩
-      show Blk.P :: Blk.O :: Blk.O :: bmu cs = Blk.P :: Blk.O :: Blk.O :: (bs ++ [Blk.Q])
-      rw [hbs]
-    | O =>
-      refine ⟨Blk.O :: bs, ?_⟩
-      show Blk.O :: bmu cs = Blk.O :: (bs ++ [Blk.Q])
-      rw [hbs]
+    cases c
+    exacts [⟨[.P, .O, .Q] ++ bs, by rw [bmu, hbs]; rfl⟩, ⟨[.P, .O, .O] ++ bs, by rw [bmu, hbs]; rfl⟩,
+      ⟨.O :: bs, by rw [bmu, hbs]; rfl⟩]
+
 
 theorem key (bs : List Blk) :
     step (bflat (bs ++ [Blk.Q])) = bflat (bmu (bs ++ [Blk.Q])) := by
@@ -124,66 +110,26 @@ theorem len_flat (bs : List Blk) :
     (bflat bs).length = 2 + 3 * cntP bs + 2 * cntQ bs + cntO bs := by
   induction bs with
   | nil => rfl
-  | cons b bs ih =>
-    cases b with
-    | P =>
-      show (true :: false :: false :: bflat bs).length =
-        2 + 3 * (cntP bs + 1) + 2 * cntQ bs + cntO bs
-      rw [List.length_cons, List.length_cons, List.length_cons]
-      omega
-    | Q =>
-      show (true :: false :: bflat bs).length = 2 + 3 * cntP bs + 2 * (cntQ bs + 1) + cntO bs
-      rw [List.length_cons, List.length_cons]
-      omega
-    | O =>
-      show (true :: bflat bs).length = 2 + 3 * cntP bs + 2 * cntQ bs + (cntO bs + 1)
-      rw [List.length_cons]
-      omega
+  | cons b bs ih => cases b <;> simp only [bflat, cntP, cntQ, cntO, List.length_cons, ih] <;> omega
+
 
 theorem cntP_mu (bs : List Blk) : cntP (bmu bs) = cntP bs + cntQ bs := by
   induction bs with
   | nil => rfl
-  | cons b bs ih =>
-    cases b with
-    | P =>
-      show cntP (bmu bs) + 1 = cntP bs + 1 + cntQ bs
-      omega
-    | Q =>
-      show cntP (bmu bs) + 1 = cntP bs + (cntQ bs + 1)
-      omega
-    | O =>
-      show cntP (bmu bs) = cntP bs + cntQ bs
-      exact ih
+  | cons b bs ih => cases b <;> simp only [bmu, cntP, cntQ, cntO, ih] <;> omega
+
 
 theorem cntQ_mu (bs : List Blk) : cntQ (bmu bs) = cntP bs + 1 := by
   induction bs with
   | nil => rfl
-  | cons b bs ih =>
-    cases b with
-    | P =>
-      show cntQ (bmu bs) + 1 = cntP bs + 1 + 1
-      omega
-    | Q =>
-      show cntQ (bmu bs) = cntP bs + 1
-      exact ih
-    | O =>
-      show cntQ (bmu bs) = cntP bs + 1
-      exact ih
+  | cons b bs ih => cases b <;> simp only [bmu, cntP, cntQ, cntO, ih] <;> omega
+
 
 theorem cntO_mu (bs : List Blk) : cntO (bmu bs) = cntO bs + cntP bs + 2 * cntQ bs := by
   induction bs with
   | nil => rfl
-  | cons b bs ih =>
-    cases b with
-    | P =>
-      show cntO (bmu bs) + 1 = cntO bs + (cntP bs + 1) + 2 * cntQ bs
-      omega
-    | Q =>
-      show cntO (bmu bs) + 1 + 1 = cntO bs + cntP bs + 2 * (cntQ bs + 1)
-      omega
-    | O =>
-      show cntO (bmu bs) + 1 = cntO bs + 1 + cntP bs + 2 * cntQ bs
-      omega
+  | cons b bs ih => cases b <;> simp only [bmu, cntP, cntQ, cntO, ih] <;> omega
+
 
 theorem cnt_inv (k : ℕ) : 3 * cntP (bmu^[k] []) + cntQ (bmu^[k] []) = cntO (bmu^[k] []) + k := by
   induction k with

@@ -81,44 +81,6 @@ theorem exact52 : IsGreatest {k : ℕ | ∃ s : Finset (Square 52), valid s ∧ 
   · rintro k ⟨s,hs,rfl⟩
     exact cap52 hs
 
-private def row57 (i : Fin 57) : ℕ :=
-  (#[3961, 3606, 3268, 2946, 2641, 2352, 2080, 1824, 1585, 1362, 1156, 966, 793, 636, 496, 372, 265, 174, 100, 42, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 42, 100, 174, 265, 372, 496, 636, 793, 966, 1156, 1362, 1585, 1824, 2080, 2352, 2641, 2946, 3268, 3606, 3961] : Array ℕ)[i.val]!
-
-private def col57 (i : Fin 57) : ℕ :=
-  (#[3961, 3606, 3268, 2946, 2641, 2352, 2080, 1824, 1585, 1362, 1156, 966, 793, 636, 496, 372, 265, 174, 100, 42, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 42, 100, 174, 265, 372, 496, 636, 793, 966, 1156, 1362, 1585, 1824, 2080, 2352, 2641, 2946, 3268, 3606, 3961] : Array ℕ)[i.val]!
-
-private def up57 (i : Fin (2*57)) : ℕ :=
-  (#[0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 512, 0, 991, 0, 1436, 0, 1849, 0, 2228, 0, 2575, 0, 2888, 0, 3169, 0, 3416, 0, 3689, 0, 3961, 0, 4233, 0, 4505, 0, 4786, 0, 5034, 0, 5248, 0, 5430, 0, 5578, 0, 5694, 0, 5776, 0, 5826, 0, 5842, 0, 5826, 0, 5776, 0, 5694, 0, 5578, 0, 5430, 0, 5248, 0, 5034, 0, 4786, 0, 4505, 0, 4233, 0, 3961, 0, 3689, 0, 3416, 0, 3169, 0, 2888, 0, 2575, 0, 2228, 0, 1849, 0, 1436, 0, 991, 0, 512, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0] : Array ℕ)[i.val]!
-
-private def down57 (i : Fin (2*57)) : ℕ :=
-  (#[0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 512, 0, 991, 0, 1436, 0, 1849, 0, 2228, 0, 2575, 0, 2888, 0, 3169, 0, 3416, 0, 3689, 0, 3961, 0, 4233, 0, 4505, 0, 4786, 0, 5034, 0, 5248, 0, 5430, 0, 5578, 0, 5694, 0, 5776, 0, 5826, 0, 5842, 0, 5826, 0, 5776, 0, 5694, 0, 5578, 0, 5430, 0, 5248, 0, 5034, 0, 4786, 0, 4505, 0, 4233, 0, 3961, 0, 3689, 0, 3416, 0, 3169, 0, 2888, 0, 2575, 0, 2228, 0, 1849, 0, 1436, 0, 991, 0, 512, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0] : Array ℕ)[i.val]!
-
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 4000000 in
-private theorem cover57 : ∀ p : Square 57, (p.1.val+p.2.val)%2=0 →
-    10000 ≤ row57 p.1 + col57 p.2 + up57 (sumLine p) + down57 (diffLine p) := by decide +kernel
-
-set_option maxRecDepth 10000 in
-private theorem cost57 : (∑ i, row57 i) + (∑ i, col57 i) +
-    (∑ i, up57 i) + (∑ i, down57 i) = 449480 := by decide +kernel
-
-set_option maxRecDepth 10000 in
-theorem cap57 {s : Finset (Square 57)} (hs : valid s) : s.card ≤ 44 := by
-  have h := weighted_cap row57 col57 up57 down57 cover57 hs
-  have hh := h.trans_eq cost57
-  clear h
-  omega
-
-private def placement57 : Finset (Square 57) :=
-  ([(0,36), (1,33), (2,18), (3,13), (4,22), (5,9), (6,34), (7,21), (8,50), (9,3), (10,40), (12,10), (13,35), (14,52), (15,15), (16,56), (17,7), (18,0), (19,43), (21,55), (24,8), (27,53), (32,28), (33,45), (34,54), (36,2), (37,5), (38,46), (40,14), (41,11), (42,4), (43,1), (45,51), (46,48), (47,23), (48,20), (49,41), (50,6), (51,31), (52,12), (53,39), (54,32), (55,19), (56,44)] : List (Square 57)).toFinset
-
-set_option maxRecDepth 10000 in
-theorem exact57 : IsGreatest {k : ℕ | ∃ s : Finset (Square 57), valid s ∧ s.card=k} 44 := by
-  constructor
-  · exact ⟨placement57, valid_of_counts placement57 44 (by decide +kernel) (by decide +kernel), by decide +kernel⟩
-  · rintro k ⟨s,hs,rfl⟩
-    exact cap57 hs
-
 end OMA.BlackQueens
 
 
@@ -282,30 +244,6 @@ theorem bound {n : ℕ} {s : Finset (Square n)} (hs : valid s) :
   have pos := mul_pos (show (0:ℤ)<s.card by exact_mod_cast Nat.pos_of_ne_zero he) (sub_pos.mpr bad)
   nlinarith only [hrow,hcol,hA,hB,identity,pos]
 
-
-private lemma numeric {n : ℕ} (hn : 159 ≤ n) :
-    3*(n:ℤ)^2+1 < (proposed n:ℤ)^2+3*(n:ℤ)*proposed n := by
-  by_cases he : n=159
-  · subst n; decide
-  let k := n/5
-  have hk : 32 ≤ k := by dsimp [k]; omega
-  have hk' : (32:ℤ) ≤ k := by exact_mod_cast hk
-  have hdiv : (n:ℤ)/5 = (k:ℤ) := by dsimp [k]
-  have hn' : (n:ℤ) = 5*(k:ℤ)+(n%5:ℕ) := by dsimp [k]; omega
-  have hm : 0 ≤ (k:ℤ)*((k:ℤ)-32) := mul_nonneg (by positivity) (by omega)
-  have hcut : 1 ≤ 4*(n/5) := by omega
-  have hcases : n%5=0 ∨ n%5=1 ∨ n%5=2 ∨ n%5=3 ∨ n%5=4 := by omega
-  rcases hcases with h|h|h|h|h <;> simp only [proposed,h] <;>
-    push_cast [Nat.cast_sub hcut] <;> rw [hdiv,hn',h] <;> push_cast <;> nlinarith only [hm,hk']
-
-/-- The proposed residue-class formula overestimates every order from 159 onward. -/
-theorem eventual_failure {n : ℕ} (hn : 159 ≤ n) {s : Finset (Square n)} (hs : valid s) :
-    s.card < proposed n := by
-  by_contra! he
-  have hle : (proposed n:ℤ) ≤ s.card := by exact_mod_cast he
-  have hsq : (proposed n:ℤ)^2 ≤ (s.card:ℤ)^2 := by gcongr
-  have hmul := mul_le_mul_of_nonneg_left hle (show 0 ≤ 3*(n:ℤ) by positivity)
-  linarith only [hmul,hsq,bound hs,numeric hn]
 
 end OMA.QueenMoments
 

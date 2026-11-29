@@ -4,7 +4,6 @@ namespace OMA.S_oeis_a206336
 
 open PowerSeries Finset
 
-
 /-! ## Rows, the conditions on pairs and triples of rows -/
 
 /-- A row. -/
@@ -717,13 +716,6 @@ lemma cnt10 : cnt 10 = 7854 := by
   rw [total2 tab9]
   exact beq_iff_eq.mp all_parts.2.2.2.2.2.2.2.2.2
 
-lemma cnt11 : cnt 11 = 36945 := by
-  have h := cnt_rec 0
-  simp only [Nat.zero_add] at h
-  rw [cnt8, cnt9, cnt10] at h
-  generalize cnt 11 = x at h ⊢
-  omega
-
 lemma a_cast (n : ℕ) : (a n : ℚ) = (cnt n : ℚ) := by
   rw [a_eq]
 
@@ -771,10 +763,6 @@ lemma a9 : (a 9 : ℚ) = 12319 := by
 
 lemma a10 : (a 10 : ℚ) = 7854 := by
   rw [a_cast, cnt10]
-  norm_num
-
-lemma a11 : (a 11 : ℚ) = 36945 := by
-  rw [a_cast, cnt11]
   norm_num
 
 /-- The g.f. as stated. -/
@@ -860,75 +848,6 @@ theorem closed_odd : ∀ n : ℕ, 7 < n → n % 2 = 1 → (a n : ℝ) = 12313 * 
   rw [show (2 * m + 9 - 9) / 2 = m by omega,
     show (((2 * m + 9 : ℕ) : ℝ) - 9) / 2 = ((m : ℕ) : ℝ) by push_cast; ring,
     Real.rpow_natCast]
-
-/-- Controls: the entry's data. -/
-theorem controls : a 1 = 192 ∧ a 2 = 96 ∧ a 3 = 455 ∧ a 4 = 296 ∧ a 5 = 1376 ∧ a 6 = 880 ∧ a 7 = 4111 ∧ a 8 = 2622 ∧ a 9 = 12319 ∧ a 10 = 7854 ∧ a 11 = 36945 ∧ a 12 = 23550 ∧ a 13 = 110823 ∧ a 14 = 70638 ∧ a 15 = 332457 ∧ a 16 = 211902 ∧ a 17 = 997359 ∧ a 18 = 635694 ∧ a 19 = 2992065 ∧ a 20 = 1907070 := by
-  have v12 : (a 12 : ℚ) = 23550 := by
-    have h := a_rec 1
-    simp only [Nat.reduceAdd] at h
-    rw [a9, a10, a11] at h
-    linarith
-  have v13 : (a 13 : ℚ) = 110823 := by
-    have h := a_rec 2
-    simp only [Nat.reduceAdd] at h
-    rw [a10, a11, v12] at h
-    linarith
-  have v14 : (a 14 : ℚ) = 70638 := by
-    have h := a_rec 3
-    simp only [Nat.reduceAdd] at h
-    rw [a11, v12, v13] at h
-    linarith
-  have v15 : (a 15 : ℚ) = 332457 := by
-    have h := a_rec 4
-    simp only [Nat.reduceAdd] at h
-    rw [v12, v13, v14] at h
-    linarith
-  have v16 : (a 16 : ℚ) = 211902 := by
-    have h := a_rec 5
-    simp only [Nat.reduceAdd] at h
-    rw [v13, v14, v15] at h
-    linarith
-  have v17 : (a 17 : ℚ) = 997359 := by
-    have h := a_rec 6
-    simp only [Nat.reduceAdd] at h
-    rw [v14, v15, v16] at h
-    linarith
-  have v18 : (a 18 : ℚ) = 635694 := by
-    have h := a_rec 7
-    simp only [Nat.reduceAdd] at h
-    rw [v15, v16, v17] at h
-    linarith
-  have v19 : (a 19 : ℚ) = 2992065 := by
-    have h := a_rec 8
-    simp only [Nat.reduceAdd] at h
-    rw [v16, v17, v18] at h
-    linarith
-  have v20 : (a 20 : ℚ) = 1907070 := by
-    have h := a_rec 9
-    simp only [Nat.reduceAdd] at h
-    rw [v17, v18, v19] at h
-    linarith
-  refine ⟨?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩
-  · exact_mod_cast a1
-  · exact_mod_cast a2
-  · exact_mod_cast a3
-  · exact_mod_cast a4
-  · exact_mod_cast a5
-  · exact_mod_cast a6
-  · exact_mod_cast a7
-  · exact_mod_cast a8
-  · exact_mod_cast a9
-  · exact_mod_cast a10
-  · exact_mod_cast a11
-  · exact_mod_cast v12
-  · exact_mod_cast v13
-  · exact_mod_cast v14
-  · exact_mod_cast v15
-  · exact_mod_cast v16
-  · exact_mod_cast v17
-  · exact_mod_cast v18
-  · exact_mod_cast v19
-  · exact_mod_cast v20
 
 /-- The conjunction stated as `main`. -/
 theorem conjecture :

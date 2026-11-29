@@ -95,5 +95,19 @@
   "logo": "/sponsor-logos/amm.svg",
   "tier": "backer",
   "since": "2026-11-28"
+ },
+ {
+  "name": "Taco",
+  "url": "https://taco.click",
+  "logo": "/sponsor-logos/taco.svg",
+  "tier": "backer",
+  "since": "2026-11-29"
+ },
+ {
+  "name": "Wayfare Capital",
+  "url": "https://wayfare-capital.com",
+  "logo": "/sponsor-logos/wayfare.svg",
+  "tier": "backer",
+  "since": "2026-11-29"
  }
 ]

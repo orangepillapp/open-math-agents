@@ -19,131 +19,43 @@ inductive Tok
   | A
   | B
   | C
+  deriving DecidableEq
 
-/-- Blocks to letters: A is 00, B is 1, C is 01. -/
 def flat : List Tok → List Bool
   | [] => []
   | Tok.A :: ts => false :: false :: flat ts
   | Tok.B :: ts => true :: flat ts
   | Tok.C :: ts => false :: true :: flat ts
 
-/-- The mapping on blocks: A -> C C, B -> C B, C -> A B B. -/
 def mu : List Tok → List Tok
   | [] => []
   | Tok.A :: ts => Tok.C :: Tok.C :: mu ts
   | Tok.B :: ts => Tok.C :: Tok.B :: mu ts
   | Tok.C :: ts => Tok.A :: Tok.B :: Tok.B :: mu ts
 
-def cA : List Tok → ℕ
-  | [] => 0
-  | Tok.A :: ts => cA ts + 1
-  | Tok.B :: ts => cA ts
-  | Tok.C :: ts => cA ts
-
-def cB : List Tok → ℕ
-  | [] => 0
-  | Tok.A :: ts => cB ts
-  | Tok.B :: ts => cB ts + 1
-  | Tok.C :: ts => cB ts
-
-def cC : List Tok → ℕ
-  | [] => 0
-  | Tok.A :: ts => cC ts
-  | Tok.B :: ts => cC ts
-  | Tok.C :: ts => cC ts + 1
-
-theorem step_00 (r : List Bool) :
-    step (false :: false :: r) = false :: true :: false :: true :: step r := rfl
-
-theorem step_1 (r : List Bool) : step (true :: r) = false :: true :: true :: step r := rfl
-
-theorem step_01 (r : List Bool) : step (false :: true :: r) = false :: step (true :: r) := rfl
-
 theorem key (ts : List Tok) : step (flat ts) = flat (mu ts) := by
   induction ts with
   | nil => rfl
-  | cons t ts ih =>
-    cases t with
-    | A =>
-      show step (false :: false :: flat ts) = false :: true :: false :: true :: flat (mu ts)
-      rw [step_00, ih]
-    | B =>
-      show step (true :: flat ts) = false :: true :: true :: flat (mu ts)
-      rw [step_1, ih]
-    | C =>
-      show step (false :: true :: flat ts) = false :: false :: true :: true :: flat (mu ts)
-      rw [step_01, step_1, ih]
+  | cons t ts ih => cases t <;> simp [flat, mu, step, ih]
 
 theorem w_flat : ∀ n : ℕ, ∃ ts : List Tok, w n = flat ts
   | 0 => ⟨[Tok.A], rfl⟩
   | n + 1 => by
     obtain ⟨ts, h⟩ := w_flat n
-    refine ⟨mu ts, ?_⟩
-    show step (w n) = flat (mu ts)
-    rw [h, key]
+    exact ⟨mu ts, by rw [show w (n + 1) = step (w n) from rfl, h, key]⟩
 
-theorem len_flat (ts : List Tok) : (flat ts).length = 2 * cA ts + cB ts + 2 * cC ts := by
+theorem len_flat (ts : List Tok) : (flat ts).length =
+    2 * ts.count Tok.A + ts.count Tok.B + 2 * ts.count Tok.C := by
   induction ts with
   | nil => rfl
-  | cons t ts ih =>
-    cases t with
-    | A =>
-      show (false :: false :: flat ts).length = 2 * (cA ts + 1) + cB ts + 2 * cC ts
-      rw [List.length_cons, List.length_cons]
-      omega
-    | B =>
-      show (true :: flat ts).length = 2 * cA ts + (cB ts + 1) + 2 * cC ts
-      rw [List.length_cons]
-      omega
-    | C =>
-      show (false :: true :: flat ts).length = 2 * cA ts + cB ts + 2 * (cC ts + 1)
-      rw [List.length_cons, List.length_cons]
-      omega
+  | cons t ts ih => cases t <;> simp [flat, List.count_cons, ih] <;> omega
 
-theorem cA_mu (ts : List Tok) : cA (mu ts) = cC ts := by
+theorem cnt (ts : List Tok) : (mu ts).count Tok.A = ts.count Tok.C ∧
+    (mu ts).count Tok.B = ts.count Tok.B + 2 * ts.count Tok.C ∧
+    (mu ts).count Tok.C = 2 * ts.count Tok.A + ts.count Tok.B := by
   induction ts with
-  | nil => rfl
-  | cons t ts ih =>
-    cases t with
-    | A =>
-      show cA (mu ts) = cC ts
-      exact ih
-    | B =>
-      show cA (mu ts) = cC ts
-      exact ih
-    | C =>
-      show cA (mu ts) + 1 = cC ts + 1
-      omega
-
-theorem cB_mu (ts : List Tok) : cB (mu ts) = cB ts + 2 * cC ts := by
-  induction ts with
-  | nil => rfl
-  | cons t ts ih =>
-    cases t with
-    | A =>
-      show cB (mu ts) = cB ts + 2 * cC ts
-      exact ih
-    | B =>
-      show cB (mu ts) + 1 = cB ts + 1 + 2 * cC ts
-      omega
-    | C =>
-      show cB (mu ts) + 1 + 1 = cB ts + 2 * (cC ts + 1)
-      omega
-
-theorem cC_mu (ts : List Tok) : cC (mu ts) = 2 * cA ts + cB ts := by
-  induction ts with
-  | nil => rfl
-  | cons t ts ih =>
-    cases t with
-    | A =>
-      show cC (mu ts) + 1 + 1 = 2 * (cA ts + 1) + cB ts
-      omega
-    | B =>
-      show cC (mu ts) + 1 = 2 * cA ts + (cB ts + 1)
-      omega
-    | C =>
-      show cC (mu ts) = 2 * cA ts + cB ts
-      exact ih
+  | nil => simp [mu]
+  | cons t ts ih => cases t <;> simp [mu, List.count_cons] <;> omega
 
 theorem len_rec (n : ℕ) : ((w (n + 3)).length : ℤ) =
     ((w (n + 2)).length : ℤ) + 4 * ((w (n + 1)).length : ℤ) - 2 * ((w n).length : ℤ) := by
@@ -155,7 +67,7 @@ theorem len_rec (n : ℕ) : ((w (n + 3)).length : ℤ) =
   have h3 : w (n + 3) = flat (mu (mu (mu ts))) := by
     rw [show w (n + 3) = step (w (n + 2)) from rfl, h2, key]
   rw [h3, h2, h1, h0]
-  simp only [len_flat, cA_mu, cB_mu, cC_mu]
+  simp only [len_flat, (cnt _).1, (cnt _).2.1, (cnt _).2.2]
   push_cast
   ring
 

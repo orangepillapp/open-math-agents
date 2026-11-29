@@ -29,46 +29,28 @@ private lemma weighted_erdos_szekeres_exact {n : ℕ} (x : Fin n → ℝ)
     refine ⟨0, ⟨∅, Or.inl (fun a => a.elim0), by simp⟩, by simp⟩
   have hn_pos : 0 < n := Nat.pos_of_ne_zero hn
   have : Nonempty (Fin n) := ⟨⟨0, hn_pos⟩⟩
-  let incSets : Fin n → Finset (Finset (Fin n)) := fun i =>
-    Finset.univ.filter (fun I => i ∈ I ∧ (∀ k ∈ I, k ≤ i) ∧ MonotoneOn x ↑I)
-  let decSets : Fin n → Finset (Finset (Fin n)) := fun i =>
-    Finset.univ.filter (fun I => i ∈ I ∧ (∀ k ∈ I, k ≤ i) ∧ AntitoneOn x ↑I)
-  have hinc_mem_sing : ∀ i : Fin n, ({i} : Finset (Fin n)) ∈ incSets i := by
-    intro i
-    simp only [incSets, Finset.mem_filter, Finset.mem_univ, true_and, Finset.mem_singleton,
-      forall_eq, le_refl, Finset.coe_singleton]
-    exact fun a ha b hb _ => by simp_all
-  have hdec_mem_sing : ∀ i : Fin n, ({i} : Finset (Fin n)) ∈ decSets i := by
-    intro i
-    simp only [decSets, Finset.mem_filter, Finset.mem_univ, true_and, Finset.mem_singleton,
-      forall_eq, le_refl, Finset.coe_singleton]
-    exact fun a ha b hb _ => by simp_all
-  have hinc_ne : ∀ i : Fin n, ((incSets i).image (fun I => ∑ k ∈ I, x k)).Nonempty :=
-    fun i => ⟨x i, Finset.mem_image.mpr ⟨{i}, hinc_mem_sing i, by simp⟩⟩
-  have hdec_ne : ∀ i : Fin n, ((decSets i).image (fun I => ∑ k ∈ I, x k)).Nonempty :=
-    fun i => ⟨x i, Finset.mem_image.mpr ⟨{i}, hdec_mem_sing i, by simp⟩⟩
-  let A : Fin n → ℝ := fun i => ((incSets i).image (fun I => ∑ k ∈ I, x k)).max' (hinc_ne i)
-  let B : Fin n → ℝ := fun i => ((decSets i).image (fun I => ∑ k ∈ I, x k)).max' (hdec_ne i)
-  have hA_mem : ∀ i : Fin n, A i ∈ monotonicSubsequenceSums x := by
-    intro i
-    rcases Finset.mem_image.mp (Finset.max'_mem _ (hinc_ne i)) with ⟨I, hI, hsum⟩
-    have hI' := (Finset.mem_filter.mp hI).2
-    exact ⟨I, Or.inl hI'.2.2, hsum⟩
-  have hB_mem : ∀ i : Fin n, B i ∈ monotonicSubsequenceSums x := by
-    intro i
-    rcases Finset.mem_image.mp (Finset.max'_mem _ (hdec_ne i)) with ⟨I, hI, hsum⟩
-    have hI' := (Finset.mem_filter.mp hI).2
-    exact ⟨I, Or.inr hI'.2.2, hsum⟩
-  have hx_le_A : ∀ i : Fin n, x i ≤ A i := fun i =>
-    Finset.le_max' _ _ (Finset.mem_image.mpr ⟨{i}, hinc_mem_sing i, by simp⟩)
-  have hx_le_B : ∀ i : Fin n, x i ≤ B i := fun i =>
-    Finset.le_max' _ _ (Finset.mem_image.mpr ⟨{i}, hdec_mem_sing i, by simp⟩)
-  have hA_step : ∀ {i j : Fin n}, i < j → x i < x j → A i ≤ A j - x j := by
-    intro i j hij hxij
-    rcases Finset.mem_image.mp (Finset.max'_mem _ (hinc_ne i)) with ⟨I, hI, hsum⟩
+  have gen : ∀ (β : Type) [LinearOrder β] (f : Fin n → β), ∃ A : Fin n → ℝ,
+      (∀ i, ∃ I : Finset (Fin n), MonotoneOn f ↑I ∧ ∑ k ∈ I, x k = A i) ∧ (∀ i, x i ≤ A i) ∧
+      ∀ i j, i < j → f i < f j → A i ≤ A j - x j := by
+    intro β _ f
+    let S : Fin n → Finset (Finset (Fin n)) := fun i =>
+      Finset.univ.filter (fun I => i ∈ I ∧ (∀ k ∈ I, k ≤ i) ∧ MonotoneOn f ↑I)
+    have hs : ∀ i : Fin n, ({i} : Finset (Fin n)) ∈ S i := by
+      intro i
+      simp only [S, Finset.mem_filter, Finset.mem_univ, true_and, Finset.mem_singleton,
+        forall_eq, le_refl, Finset.coe_singleton]
+      exact fun a ha b hb _ => by simp_all
+    have hne : ∀ i : Fin n, ((S i).image (fun I => ∑ k ∈ I, x k)).Nonempty :=
+      fun i => ⟨x i, Finset.mem_image.mpr ⟨{i}, hs i, by simp⟩⟩
+    let A : Fin n → ℝ := fun i => ((S i).image (fun I => ∑ k ∈ I, x k)).max' (hne i)
+    refine ⟨A, fun i => ?_, fun i => Finset.le_max' _ _ (Finset.mem_image.mpr ⟨{i}, hs i, by simp⟩),
+      fun i j hij hxij => ?_⟩
+    · obtain ⟨I, hI, hsum⟩ := Finset.mem_image.mp (Finset.max'_mem _ (hne i))
+      exact ⟨I, (Finset.mem_filter.mp hI).2.2.2, hsum⟩
+    rcases Finset.mem_image.mp (Finset.max'_mem _ (hne i)) with ⟨I, hI, hsum⟩
     rcases (Finset.mem_filter.mp hI).2 with ⟨hiI, hIle, hImono⟩
     have hj_not : j ∉ I := fun hjI => not_lt_of_ge (hIle j hjI) hij
-    have hI'_mem : insert j I ∈ incSets j := by
+    have hI'_mem : insert j I ∈ S j := by
       refine Finset.mem_filter.mpr ⟨Finset.mem_univ _, Finset.mem_insert_self j I, ?_, ?_⟩
       · intro k hk
         rcases Finset.mem_insert.mp hk with rfl | hkI
@@ -85,34 +67,15 @@ private lemma weighted_erdos_szekeres_exact {n : ℕ} (x : Fin n → ℝ)
       rw [Finset.sum_insert hj_not, hsum, add_comm]
     have hle : A i + x j ≤ A j := by
       rw [← hsum']
-      exact Finset.le_max' ((incSets j).image (fun J => ∑ k ∈ J, x k)) _
+      exact Finset.le_max' ((S j).image (fun J => ∑ k ∈ J, x k)) _
         (Finset.mem_image.mpr ⟨insert j I, hI'_mem, rfl⟩)
     linarith
-  have hB_step : ∀ {i j : Fin n}, i < j → x j < x i → B i ≤ B j - x j := by
-    intro i j hij hxji
-    rcases Finset.mem_image.mp (Finset.max'_mem _ (hdec_ne i)) with ⟨I, hI, hsum⟩
-    rcases (Finset.mem_filter.mp hI).2 with ⟨hiI, hIle, hIanti⟩
-    have hj_not : j ∉ I := fun hjI => not_lt_of_ge (hIle j hjI) hij
-    have hI'_mem : insert j I ∈ decSets j := by
-      refine Finset.mem_filter.mpr ⟨Finset.mem_univ _, Finset.mem_insert_self j I, ?_, ?_⟩
-      · intro k hk
-        rcases Finset.mem_insert.mp hk with rfl | hkI
-        · exact le_rfl
-        · exact le_trans (hIle k hkI) hij.le
-      · intro a ha b hb hab
-        simp only [Finset.coe_insert, Set.mem_insert_iff, Finset.mem_coe] at ha hb
-        rcases ha with rfl | haI <;> rcases hb with rfl | hbI
-        · exact le_rfl
-        · exact absurd (lt_of_le_of_lt (hIle b hbI) hij) (not_lt_of_ge hab)
-        · exact le_trans hxji.le (hIanti haI hiI (hIle a haI))
-        · exact hIanti haI hbI hab
-    have hsum' : ∑ k ∈ insert j I, x k = B i + x j := by
-      rw [Finset.sum_insert hj_not, hsum, add_comm]
-    have hle : B i + x j ≤ B j := by
-      rw [← hsum']
-      exact Finset.le_max' ((decSets j).image (fun J => ∑ k ∈ J, x k)) _
-        (Finset.mem_image.mpr ⟨insert j I, hI'_mem, rfl⟩)
-    linarith
+  obtain ⟨A, hAm, hx_le_A, hA_step⟩ := gen ℝ x
+  obtain ⟨B, hBm, hx_le_B, hB_step⟩ := gen ℝᵒᵈ (OrderDual.toDual ∘ x)
+  have hA_mem : ∀ i, A i ∈ monotonicSubsequenceSums x := fun i =>
+    let ⟨I, h, e⟩ := hAm i; ⟨I, Or.inl h, e⟩
+  have hB_mem : ∀ i, B i ∈ monotonicSubsequenceSums x := fun i =>
+    let ⟨I, h, e⟩ := hBm i; ⟨I, Or.inr (monotoneOn_toDual_comp_iff.mp h), e⟩
   have huniv_ne : (Finset.univ : Finset (Fin n)).Nonempty := Finset.univ_nonempty
   let M_A : ℝ := (Finset.univ.image A).max' (huniv_ne.image A)
   let M_B : ℝ := (Finset.univ.image B).max' (huniv_ne.image B)
@@ -153,9 +116,9 @@ private lemma weighted_erdos_szekeres_exact {n : ℕ} (x : Fin n → ℝ)
       refine Set.disjoint_left.mpr ?_
       intro p hpa hpb
       rcases lt_or_gt_of_ne (fun h => hab.ne (hx h)) with hxlt | hxgt
-      · have hstep := hA_step hab hxlt
+      · have hstep := hA_step _ _ hab hxlt
         linarith [hpa.1.2, hpb.1.1]
-      · have hstep := hB_step hab hxgt
+      · have hstep := hB_step _ _ hab hxgt
         linarith [hpa.2.2, hpb.2.1]
     rcases lt_or_gt_of_ne hij with hlt | hgt
     · exact haux hlt
@@ -215,3 +178,4 @@ end Erdos1026LowerBoundProof
 
 theorem OMA.solution : type_of% @Erdos1026.erdos_1026.variants.lower_bound :=
   Erdos1026LowerBoundProof.inv_sqrt_two_mem_admissibleConstants
+

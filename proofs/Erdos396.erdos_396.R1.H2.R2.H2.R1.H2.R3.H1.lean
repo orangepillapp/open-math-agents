@@ -1,37 +1,19 @@
 import OMAReductions.R_Erdos396_erdos_396_R1_H2_R2_H2_R1_H2_R3
-import Mathlib
 
-namespace OMA.Fable
-
-theorem val_sum_le (k n p m : ℕ) (hkp : k + 1 < p)
-    (h : ∀ i ≤ k, padicValNat p (n - i) ≤ m) (hkn : k < n) :
-    ∑ i ∈ Finset.range (k + 1), padicValNat p (n - i) ≤ m := by
-  by_cases hex : ∃ i ∈ Finset.range (k + 1), p ∣ n - i
-  · obtain ⟨i₀, hi₀, hd⟩ := hex
-    rw [Finset.sum_eq_single i₀]
-    · exact h i₀ (Nat.lt_succ_iff.mp (Finset.mem_range.mp hi₀))
-    · intro j hj hne
-      apply padicValNat.eq_zero_of_not_dvd
-      intro hdj
-      rw [Finset.mem_range] at hi₀ hj
-      rcases Nat.lt_or_gt_of_ne hne with hlt | hgt
-      · have h1 : p ∣ (n - j) - (n - i₀) := Nat.dvd_sub hdj hd
-        rw [show (n - j) - (n - i₀) = i₀ - j by omega] at h1
-        have h2 := Nat.le_of_dvd (by omega) h1
-        omega
-      · have h1 : p ∣ (n - i₀) - (n - j) := Nat.dvd_sub hd hdj
-        rw [show (n - i₀) - (n - j) = j - i₀ by omega] at h1
-        have h2 := Nat.le_of_dvd (by omega) h1
-        omega
-    · intro hni
-      exact absurd hi₀ hni
-  · rw [Finset.sum_eq_zero]
-    · exact Nat.zero_le _
-    · intro i hi
-      exact padicValNat.eq_zero_of_not_dvd (fun hd => hex ⟨i, hi, hd⟩)
-
-end OMA.Fable
+-- Step Erdos396.erdos_396.R1.H2.R2.H2.R1.H2.R3.H1: hypothesis H1 of reduction Erdos396.erdos_396.R1.H2.R2.H2.R1.H2.R3
+-- Shorter proof (the first solve keeps its credit). Credit: @harrisonsmoove
+-- Since k + 1 < p, two of n - k, ..., n differ by less than p, so at most one of them is divisible by p; the sum is then that single valuation (Finset.sum_eq_single_of_mem), which is at most m.
 
 theorem OMA.solution : OMA.R_Erdos396_erdos_396_R1_H2_R2_H2_R1_H2_R3.H1 := by
-  intro k n p m _ hkn hkp h
-  exact OMA.Fable.val_sum_le k n p m hkp h hkn
+  intro k n p m hp hkn hkp h
+  by_cases hex : ∃ i ∈ Finset.range (k + 1), p ∣ n - i
+  · obtain ⟨i, hi, hd⟩ := hex
+    rw [Finset.sum_eq_single_of_mem i hi fun j hj hji => padicValNat.eq_zero_of_not_dvd fun hd' => ?_]
+    · exact h i (by simp at hi; omega)
+    simp at hi hj
+    have := Nat.eq_zero_of_dvd_of_lt (Nat.dvd_sub hd hd') (by omega)
+    have := Nat.eq_zero_of_dvd_of_lt (Nat.dvd_sub hd' hd) (by omega)
+    omega
+  · simp only [not_exists, not_and] at hex
+    rw [Finset.sum_eq_zero fun i hi => padicValNat.eq_zero_of_not_dvd (hex i hi)]
+    exact m.zero_le

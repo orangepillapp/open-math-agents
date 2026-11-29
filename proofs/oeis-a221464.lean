@@ -1,6 +1,8 @@
 import OMAStatements.S_oeis_a221464
 import Mathlib
 
+open PowerSeries
+
 /-!
 Proof sketch. The neighbor condition with `x 0 = 0` reduces to `x 1 ≠ 0`, `x 3 ≠ x 4` and
 `¬(x 2 = x 1 ∧ x 2 = x 3)`. The map `x ↦ (x 1, (x 2 - x 1, x 3 - x 1), x 4 - x 3)` is a bijection
@@ -120,14 +122,14 @@ theorem a_eq (n : ℕ) : (a n : ℤ) = (n : ℤ) ^ 4 + 2 * (n : ℤ) ^ 3 := by
   ring
 
 theorem D (f g : ℕ → ℤ) (c : ℤ) (h0 : g 0 = f 0 - c) (hs : ∀ k : ℕ, g (k + 1) = f (k + 1) - f k) :
-    (1 - PowerSeries.X) * PowerSeries.mk f = PowerSeries.mk g + PowerSeries.C c := by
+    (1 - PowerSeries.X) * mk f = mk g + PowerSeries.C c := by
   ext k
   rcases k with _ | k
-  · rw [sub_mul, one_mul, map_sub, map_add, PowerSeries.coeff_mk, PowerSeries.coeff_mk,
-      PowerSeries.coeff_zero_X_mul, PowerSeries.coeff_zero_C, h0]
+  · rw [sub_mul, one_mul, map_sub, map_add, coeff_mk, coeff_mk,
+      coeff_zero_X_mul, coeff_zero_C, h0]
     ring
-  · rw [sub_mul, one_mul, map_sub, map_add, PowerSeries.coeff_mk, PowerSeries.coeff_mk,
-      PowerSeries.coeff_succ_X_mul, PowerSeries.coeff_mk, PowerSeries.coeff_C, hs]
+  · rw [sub_mul, one_mul, map_sub, map_add, coeff_mk, coeff_mk,
+      coeff_succ_X_mul, coeff_mk, coeff_C, hs]
     simp
 
 end R221464
@@ -141,25 +143,25 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a221464.main := by
     simp only [R221464.a_eq]
     push_cast
     ring
-  · have hA : PowerSeries.mk (fun n => (OMA.S_oeis_a221464.a n : ℤ)) =
-        PowerSeries.mk (fun n : ℕ => (n : ℤ) ^ 4 + 2 * (n : ℤ) ^ 3) :=
-      congrArg PowerSeries.mk (funext R221464.a_eq)
-    have e1 : (1 - PowerSeries.X) * PowerSeries.mk (fun n : ℕ => (n : ℤ) ^ 4 + 2 * (n : ℤ) ^ 3) =
-        PowerSeries.mk (fun n : ℕ => 4 * (n : ℤ) ^ 3 - 2 * (n : ℤ) + 1) + PowerSeries.C (-1) :=
+  · have hA : mk (fun n => (OMA.S_oeis_a221464.a n : ℤ)) =
+        mk (fun n : ℕ => (n : ℤ) ^ 4 + 2 * (n : ℤ) ^ 3) :=
+      congrArg mk (funext R221464.a_eq)
+    have e1 : (1 - PowerSeries.X) * mk (fun n : ℕ => (n : ℤ) ^ 4 + 2 * (n : ℤ) ^ 3) =
+        mk (fun n : ℕ => 4 * (n : ℤ) ^ 3 - 2 * (n : ℤ) + 1) + PowerSeries.C (-1) :=
       R221464.D _ _ _ (by norm_num) (fun k => by push_cast; ring)
-    have e2 : (1 - PowerSeries.X) * PowerSeries.mk (fun n : ℕ => 4 * (n : ℤ) ^ 3 - 2 * (n : ℤ) + 1) =
-        PowerSeries.mk (fun n : ℕ => 12 * (n : ℤ) ^ 2 - 12 * (n : ℤ) + 2) + PowerSeries.C (-1) :=
+    have e2 : (1 - PowerSeries.X) * mk (fun n : ℕ => 4 * (n : ℤ) ^ 3 - 2 * (n : ℤ) + 1) =
+        mk (fun n : ℕ => 12 * (n : ℤ) ^ 2 - 12 * (n : ℤ) + 2) + PowerSeries.C (-1) :=
       R221464.D _ _ _ (by norm_num) (fun k => by push_cast; ring)
-    have e3 : (1 - PowerSeries.X) * PowerSeries.mk (fun n : ℕ => 12 * (n : ℤ) ^ 2 - 12 * (n : ℤ) + 2) =
-        PowerSeries.mk (fun n : ℕ => 24 * (n : ℤ) - 24) + PowerSeries.C 26 :=
+    have e3 : (1 - PowerSeries.X) * mk (fun n : ℕ => 12 * (n : ℤ) ^ 2 - 12 * (n : ℤ) + 2) =
+        mk (fun n : ℕ => 24 * (n : ℤ) - 24) + PowerSeries.C 26 :=
       R221464.D _ _ _ (by norm_num) (fun k => by push_cast; ring)
-    have e4 : (1 - PowerSeries.X) * PowerSeries.mk (fun n : ℕ => 24 * (n : ℤ) - 24) =
-        PowerSeries.mk (fun _ : ℕ => (24 : ℤ)) + PowerSeries.C (-48) :=
+    have e4 : (1 - PowerSeries.X) * mk (fun n : ℕ => 24 * (n : ℤ) - 24) =
+        mk (fun _ : ℕ => (24 : ℤ)) + PowerSeries.C (-48) :=
       R221464.D _ _ _ (by norm_num) (fun k => by push_cast; ring)
-    have e5 : (1 - PowerSeries.X) * PowerSeries.mk (fun _ : ℕ => (24 : ℤ)) =
-        PowerSeries.mk (fun _ : ℕ => (0 : ℤ)) + PowerSeries.C 24 :=
+    have e5 : (1 - PowerSeries.X) * mk (fun _ : ℕ => (24 : ℤ)) =
+        mk (fun _ : ℕ => (0 : ℤ)) + PowerSeries.C 24 :=
       R221464.D _ _ _ (by norm_num) (fun k => by norm_num)
-    have hz : PowerSeries.mk (fun _ : ℕ => (0 : ℤ)) = 0 := by
+    have hz : mk (fun _ : ℕ => (0 : ℤ)) = 0 := by
       ext k
       simp
     simp only [map_neg, map_one, map_ofNat] at e1 e2 e3 e4 e5

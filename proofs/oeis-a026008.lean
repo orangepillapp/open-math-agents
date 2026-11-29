@@ -1,32 +1,15 @@
 import OMAStatements.S_oeis_a026008
 import Mathlib.Tactic
 
-open OMA.S_oeis_a026008
+/-!
+Split `t` by parity. `simp` reduces each index `2 * k + j` mod 2 and div 2 (`Nat.mul_add_div`),
+unfolds the closed forms and expands the factorials down to `(2 * k)!` and `k!`; then
+`field_simp` and `ring`.
+-/
 
-namespace CatalanDiagonal
-
-lemma even_index (k : ℕ) : a (2*k) = evenTerm k := by
-  simp [a]
-
-lemma odd_index (k : ℕ) : a (2*k+1) = oddTerm k := by
-  rw [a, if_neg (show ¬ (2*k+1)%2 = 0 by omega),
-    show (2*k+1)/2 = k by omega]
-
-end CatalanDiagonal
-
-open CatalanDiagonal
-
+open OMA.S_oeis_a026008 in
 theorem OMA.solution : type_of% @OMA.S_oeis_a026008.main := by
   intro t
-  obtain ⟨k, rfl | rfl⟩ : ∃ k, t = 2*k ∨ t = 2*k+1 := ⟨t/2, by omega⟩
-  · rw [show 2*k+4 = 2*(k+2) by omega, show 2*k+3 = 2*(k+1)+1 by omega,
-      show 2*k+2 = 2*(k+1) by omega, even_index, odd_index, even_index, odd_index, even_index]
-    simp [evenTerm, oddTerm, mul_add, Nat.factorial_succ]
-    field_simp
-    ring
-  · rw [show 2*k+1+4 = 2*(k+2)+1 by omega, show 2*k+1+3 = 2*(k+2) by omega,
-      show 2*k+1+2 = 2*(k+1)+1 by omega, show 2*k+1+1 = 2*(k+1) by omega,
-      odd_index, even_index, odd_index, even_index, odd_index]
-    simp [evenTerm, oddTerm, mul_add, Nat.factorial_succ]
-    field_simp
-    ring
+  obtain ⟨k, rfl | rfl⟩ : ∃ k, t = 2 * k ∨ t = 2 * k + 1 := ⟨t / 2, by omega⟩ <;>
+  simp [a, evenTerm, oddTerm, Nat.mul_add_div, Nat.factorial_succ, mul_add, add_assoc] <;>
+  field_simp <;> ring

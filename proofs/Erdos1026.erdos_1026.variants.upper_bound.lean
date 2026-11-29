@@ -14,111 +14,70 @@ namespace OMA.O5
 
 open Erdos1026 Filter
 
-/-- Position value of index `i`: block `i / k` increasing, decreasing inside a block. -/
 def v (k : ℕ) (i : ℕ) : ℕ := k * (i / k) + (k - 1 - i % k)
 
 lemma v_lt_of_same (k i j : ℕ) (hk : 0 < k) (hij : i < j) (hq : i / k = j / k) :
     v k j < v k i := by
   unfold v
-  have h1 := Nat.div_add_mod i k
-  have h2 := Nat.div_add_mod j k
-  have h3 := Nat.mod_lt i hk
-  have h4 := Nat.mod_lt j hk
-  rw [hq] at h1 ⊢
-  generalize k * (j / k) = A at *
-  generalize i % k = a at *
-  generalize j % k = b at *
+  have := Nat.div_add_mod i k
+  have := Nat.div_add_mod j k
+  have := Nat.mod_lt i hk
+  have := Nat.mod_lt j hk
+  rw [hq] at *
   omega
 
 lemma v_lt_of_lt (k i j : ℕ) (hk : 0 < k) (hq : i / k < j / k) : v k i < v k j := by
+  have := Nat.mul_le_mul_left k hq
+  have := Nat.mod_lt i hk
+  rw [Nat.mul_succ] at *
   unfold v
-  have h5 : k * (i / k + 1) ≤ k * (j / k) := Nat.mul_le_mul_left k hq
-  rw [mul_add, mul_one] at h5
-  have h3 := Nat.mod_lt i hk
-  generalize k * (i / k) = A at *
-  generalize k * (j / k) = B at *
-  generalize i % k = a at *
-  generalize j % k = b at *
   omega
 
 lemma v_lt (k i : ℕ) (hk : 0 < k) (hi : i < k * k) : v k i < k * k := by
+  have := Nat.mul_le_mul_left k (Nat.div_lt_of_lt_mul hi)
+  rw [Nat.mul_succ] at *
   unfold v
-  have hq : i / k < k := Nat.div_lt_of_lt_mul hi
-  have h5 : k * (i / k + 1) ≤ k * k := Nat.mul_le_mul_left k hq
-  rw [mul_add, mul_one] at h5
-  have h6 : k - 1 - i % k ≤ k - 1 := Nat.sub_le _ _
-  generalize k * (i / k) = A at *
-  generalize k - 1 - i % k = B at *
-  generalize k * k = C at *
   omega
 
 lemma v_inj (k i j : ℕ) (hk : 0 < k) (h : v k i = v k j) : i = j := by
-  rcases lt_trichotomy i j with hij | hij | hij
-  · exfalso
-    have hq : i / k ≤ j / k := Nat.div_le_div_right hij.le
-    rcases hq.lt_or_eq with hq | hq
-    · exact absurd h (v_lt_of_lt k i j hk hq).ne
-    · exact absurd h (v_lt_of_same k i j hk hij hq).ne'
-  · exact hij
-  · exfalso
-    have hq : j / k ≤ i / k := Nat.div_le_div_right hij.le
-    rcases hq.lt_or_eq with hq | hq
-    · exact absurd h (v_lt_of_lt k j i hk hq).ne'
-    · exact absurd h (v_lt_of_same k j i hk hij hq).ne
+  have := Nat.div_add_mod i k
+  have := Nat.div_add_mod j k
+  have := Nat.mod_lt i hk
+  have := Nat.mod_lt j hk
+  rcases lt_trichotomy (i / k) (j / k) with h1 | h1 | h1
+  · have := v_lt_of_lt k i j hk h1; omega
+  · unfold v at h; simp only [h1] at *; omega
+  · have := v_lt_of_lt k j i hk h1; omega
 
-/-- The sequence. -/
-noncomputable def x (k : ℕ) (M : ℝ) : Fin (k * k) → ℝ := fun i => M + ((v k i : ℕ) : ℝ)
+noncomputable def x (k : ℕ) (M : ℝ) : Fin (k * k) → ℝ := fun i => M + v k i
 
 lemma card_le (k : ℕ) (hk : 0 < k) (M : ℝ) (I : Finset (Fin (k * k)))
     (hI : MonotoneOn (x k M) ↑I ∨ AntitoneOn (x k M) ↑I) : I.card ≤ k := by
+  have hv (i j : Fin (k * k)) (h : i < j) (hq : (i : ℕ) / k = j / k) := v_lt_of_same k i j hk h hq
   rcases hI with hI | hI
-  · have : I.card ≤ (Finset.range k).card := by
-      apply Finset.card_le_card_of_injOn (fun i : Fin (k * k) => (i : ℕ) / k)
-      · intro i hi
-        simpa using Nat.div_lt_of_lt_mul i.isLt
-      · intro i hi j hj hij
-        simp only at hij
-        by_contra hne
-        rcases lt_or_gt_of_ne hne with h | h
-        · have h1 := hI hi hj h.le
-          have h2 := v_lt_of_same k i j hk (Fin.lt_def.mp h) hij
-          simp only [x] at h1
-          have : ((v k j : ℕ) : ℝ) < ((v k i : ℕ) : ℝ) := by exact_mod_cast h2
-          linarith
-        · have h1 := hI hj hi h.le
-          have h2 := v_lt_of_same k j i hk (Fin.lt_def.mp h) hij.symm
-          simp only [x] at h1
-          have : ((v k i : ℕ) : ℝ) < ((v k j : ℕ) : ℝ) := by exact_mod_cast h2
-          linarith
-    simpa using this
-  · have key : ∀ i ∈ I, ∀ j ∈ I, i < j → (i : ℕ) / k = (j : ℕ) / k := by
-      intro i hi j hj h
-      have hle : (i : ℕ) / k ≤ (j : ℕ) / k :=
-        Nat.div_le_div_right (Fin.lt_def.mp h).le
-      rcases hle.lt_or_eq with hq | hq
-      · exfalso
-        have h1 := hI hi hj h.le
-        have h2 := v_lt_of_lt k i j hk hq
-        simp only [x] at h1
-        have : ((v k i : ℕ) : ℝ) < ((v k j : ℕ) : ℝ) := by exact_mod_cast h2
-        linarith
-      · exact hq
-    have hsame : ∀ i ∈ I, ∀ j ∈ I, (i : ℕ) / k = (j : ℕ) / k := by
-      intro i hi j hj
+  · refine (Finset.card_le_card_of_injOn (fun i : Fin (k * k) => (i : ℕ) / k) (t := Finset.range k)
+      (fun i _ => by simpa using Nat.div_lt_of_lt_mul i.isLt) fun i hi j hj hij => ?_).trans (by simp)
+    by_contra hne
+    rcases lt_or_gt_of_ne hne with h | h
+    · have : v k i ≤ v k j := by simpa [x] using hI hi hj h.le
+      have := hv i j h hij; omega
+    · have : v k j ≤ v k i := by simpa [x] using hI hj hi h.le
+      have := hv j i h hij.symm; omega
+  · have key (i j : Fin (k * k)) (hi : i ∈ I) (hj : j ∈ I) (h : i < j) : (i : ℕ) / k = j / k := by
+      refine (Nat.div_le_div_right (Fin.lt_def.mp h).le).eq_or_lt.elim id fun hq => ?_
+      have : v k j ≤ v k i := by simpa [x] using hI hi hj h.le
+      have := v_lt_of_lt k i j hk hq; omega
+    refine (Finset.card_le_card_of_injOn (fun i : Fin (k * k) => (i : ℕ) % k) (t := Finset.range k)
+      (fun i _ => by simpa using Nat.mod_lt (i : ℕ) hk) fun i hi j hj hij => ?_).trans (by simp)
+    have hq : (i : ℕ) / k = j / k := by
       rcases lt_trichotomy i j with h | h | h
-      · exact key i hi j hj h
+      · exact key i j hi hj h
       · rw [h]
-      · exact (key j hj i hi h).symm
-    have : I.card ≤ (Finset.range k).card := by
-      apply Finset.card_le_card_of_injOn (fun i : Fin (k * k) => (i : ℕ) % k)
-      · intro i hi
-        simpa using Nat.mod_lt (i : ℕ) hk
-      · intro i hi j hj hij
-        simp only at hij
-        have hq := hsame i hi j hj
-        apply Fin.ext
-        rw [← Nat.div_add_mod (i : ℕ) k, ← Nat.div_add_mod (j : ℕ) k, hq, hij]
-    simpa using this
+      · exact (key j i hj hi h).symm
+    apply Fin.ext
+    rw [← Nat.div_add_mod (i : ℕ) k, ← Nat.div_add_mod (j : ℕ) k, hq]
+    simp only at hij
+    rw [hij]
 
 end OMA.O5
 
@@ -126,58 +85,27 @@ open OMA.O5 in
 theorem OMA.solution : type_of% @Erdos1026.erdos_1026.variants.upper_bound := by
   rw [mem_upperBounds]
   intro c hc
-  simp only [Erdos1026.admissibleConstants, Set.mem_setOf_eq] at hc
   by_contra hlt
   push_neg at hlt
-  set ε : ℝ := (c - 1) / 2 with hε_def
-  have hε : 0 < ε := by rw [hε_def]; linarith
-  have hce : c - ε = 1 + ε := by rw [hε_def]; ring
+  obtain ⟨ε, hε, hce⟩ : ∃ ε : ℝ, 0 < ε ∧ c - ε = 1 + ε := ⟨(c - 1) / 2, by linarith, by ring⟩
   obtain ⟨N, hN⟩ := Filter.eventually_atTop.mp (hc ε hε)
-  set k : ℕ := N + 1 with hk_def
-  have hk : 0 < k := Nat.succ_pos N
-  have hkN : N ≤ k * k := by nlinarith
-  have hkR : (0 : ℝ) < k := by exact_mod_cast hk
-  set M : ℝ := (k : ℝ) * k / ε + 1 with hM_def
-  have hMε : ε * M = k * k + ε := by rw [hM_def]; field_simp
-  have hM : 0 < M := by positivity
-  have hinj : Function.Injective (x k M) := by
-    intro i j h
-    simp only [x, add_right_inj, Nat.cast_inj] at h
-    exact Fin.ext (v_inj k i j hk h)
-  have hpos : ∀ i, 0 < x k M i := by
-    intro i
-    simp only [x]
-    positivity
-  obtain ⟨S, ⟨I, hI, rfl⟩, hS⟩ := hN (k * k) hkN (x k M) hinj hpos
-  have hsq : Real.sqrt (((k * k : ℕ) : ℝ)) = k := by
-    push_cast
-    exact Real.sqrt_mul_self hkR.le
-  rw [hsq, hce] at hS
+  obtain ⟨k, hk, hkN⟩ : ∃ k : ℕ, 0 < k ∧ N ≤ k * k := ⟨N + 1, N.succ_pos, by nlinarith⟩
+  have hkR : (0 : ℝ) < k := mod_cast hk
+  obtain ⟨M, hMε⟩ : ∃ M : ℝ, ε * M = k * k + ε := ⟨(k * k + ε) / ε, by field_simp⟩
+  have hM : 0 < M := by nlinarith [mul_pos hkR hkR]
+  obtain ⟨S, ⟨I, hI, rfl⟩, hS⟩ := hN (k * k) hkN (x k M)
+    (fun i j h => Fin.ext (v_inj k i j hk (by simpa [x] using h))) fun i => by simp only [x]; positivity
+  rw [show Real.sqrt ((k * k : ℕ) : ℝ) = k by push_cast; exact Real.sqrt_mul_self hkR.le, hce] at hS
   have hT : (k : ℝ) * k * M ≤ ∑ i, x k M i := by
-    have : ∑ _i : Fin (k * k), M ≤ ∑ i, x k M i := by
-      apply Finset.sum_le_sum
-      intro i _
-      simp only [x]
-      have := (v k i).cast_nonneg (α := ℝ)
-      linarith
-    simpa [Finset.sum_const, Finset.card_univ, Fintype.card_fin, nsmul_eq_mul] using this
-  have hU : ∑ i ∈ I, x k M i ≤ k * (M + k * k) := by
-    have h1 : ∑ i ∈ I, x k M i ≤ ∑ _i ∈ I, (M + (k : ℝ) * k) := by
-      apply Finset.sum_le_sum
-      intro i _
-      simp only [x]
-      have h2 := v_lt k i hk i.isLt
-      have : ((v k i : ℕ) : ℝ) < (k : ℝ) * k := by exact_mod_cast h2
-      linarith
-    rw [Finset.sum_const, nsmul_eq_mul] at h1
-    have hc2 := card_le k hk M I hI
-    have : (I.card : ℝ) ≤ k := by exact_mod_cast hc2
-    have hpos2 : (0 : ℝ) ≤ M + k * k := by positivity
-    have := mul_le_mul_of_nonneg_right this hpos2
-    linarith
+    simpa [nsmul_eq_mul] using Finset.sum_le_sum (s := Finset.univ) (f := fun _ : Fin (k * k) => M) (g := x k M) fun i _ =>
+      le_add_of_nonneg_right (Nat.cast_nonneg _)
+  have hU : ∑ i ∈ I, x k M i ≤ k * (M + k * k) :=
+    calc _ ≤ ∑ _ ∈ I, (M + (k : ℝ) * k) := Finset.sum_le_sum fun i _ => by
+          have : ((v k i : ℕ) : ℝ) < (k : ℝ) * k := mod_cast v_lt k i hk i.isLt
+          simp only [x]; linarith
+      _ = I.card * (M + k * k) := by rw [Finset.sum_const, nsmul_eq_mul]
+      _ ≤ _ := mul_le_mul_of_nonneg_right (mod_cast card_le k hk M I hI) (by positivity)
   have h2 : (1 + ε) * k * M ≤ (1 + ε) / k * ∑ i, x k M i := by
     rw [div_mul_eq_mul_div, le_div_iff₀ hkR]
-    have := mul_le_mul_of_nonneg_left hT (le_of_lt (by linarith : (0 : ℝ) < 1 + ε))
-    nlinarith [this]
-  have h3 : ε * M * k = (k * k + ε) * k := by rw [hMε]
-  nlinarith [mul_pos hkR hε, h3, h2, hS, hU]
+    nlinarith [mul_le_mul_of_nonneg_left hT (by linarith : (0 : ℝ) ≤ 1 + ε)]
+  nlinarith [mul_pos hkR hε, congrArg (· * (k : ℝ)) hMε, h2, hS, hU]

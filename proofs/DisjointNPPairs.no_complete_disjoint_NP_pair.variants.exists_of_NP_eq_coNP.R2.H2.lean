@@ -286,9 +286,6 @@ end Run
 
 abbrev cnt {α : Type} (u : α) (n : ℕ) : List α := List.replicate n u
 
-theorem cnt_length {α : Type} (u : α) (n : ℕ) : (cnt u n).length = n :=
-  List.length_replicate
-
 theorem cnt_succ {α : Type} (u : α) (n : ℕ) : cnt u (n + 1) = u :: cnt u n := rfl
 
 @[simp] theorem cnt_zero {α : Type} (u : α) : cnt u 0 = [] := rfl
@@ -296,49 +293,9 @@ theorem cnt_succ {α : Type} (u : α) (n : ℕ) : cnt u (n + 1) = u :: cnt u n :
 theorem cnt_add {α : Type} (u : α) (m n : ℕ) : cnt u m ++ cnt u n = cnt u (m + n) :=
   List.replicate_add m n u |>.symm
 
-theorem cnt_injective {α : Type} (u : α) : Injective (cnt u) := fun m n h => by
-  simpa using congrArg List.length h
-
 section IncDec
 
 variable [Flag σ] {M : Λ → TM2.Stmt Γ Λ σ}
-
-def incr (k : K) (u : Γ k) (next : Λ) : TM2.Stmt Γ Λ σ :=
-  .push k (fun _ => u) (.goto fun _ => next)
-
-def decr (k : K) (ifZero ifPos : Λ) : TM2.Stmt Γ Λ σ :=
-  .pop k (fun _ o => Flag.tag o.isSome)
-    (.branch Flag.untag (.goto fun _ => ifPos) (.goto fun _ => ifZero))
-
-omit [Flag σ] in
-theorem incr_run {self next : Λ} {k : K} {u : Γ k} (hp : M self = incr k u next) (v : σ)
-    (S : ∀ k, List (Γ k)) :
-    Run M 1 ⟨some self, v, S⟩ ⟨some next, v, update S k (u :: S k)⟩ :=
-  Run.single (by simp [hp, incr, TM2.stepAux])
-
-omit [Flag σ] in
-theorem incr_run_cnt {self next : Λ} {k : K} {u : Γ k} (hp : M self = incr k u next) (v : σ)
-    {S : ∀ k, List (Γ k)} {n : ℕ} (hS : S k = cnt u n) :
-    Run M 1 ⟨some self, v, S⟩ ⟨some next, v, update S k (cnt u (n + 1))⟩ := by
-  simpa [hS, cnt_succ] using incr_run hp v S
-
-theorem decr_run_pos {self ifZero ifPos : Λ} {k : K} (hp : M self = decr k ifZero ifPos)
-    (v : σ) {S : ∀ k, List (Γ k)} {x : Γ k} {r : List (Γ k)} (hS : S k = x :: r) :
-    Run M 1 ⟨some self, v, S⟩ ⟨some ifPos, Flag.tag true, update S k r⟩ :=
-  Run.single (by simp [hp, decr, TM2.stepAux, hS])
-
-theorem decr_run_cnt {self ifZero ifPos : Λ} {k : K} {u : Γ k} (hp : M self = decr k ifZero ifPos)
-    (v : σ) {S : ∀ k, List (Γ k)} {n : ℕ} (hS : S k = cnt u (n + 1)) :
-    Run M 1 ⟨some self, v, S⟩ ⟨some ifPos, Flag.tag true, update S k (cnt u n)⟩ :=
-  decr_run_pos hp v hS
-
-theorem decr_run_zero {self ifZero ifPos : Λ} {k : K} (hp : M self = decr k ifZero ifPos)
-    (v : σ) {S : ∀ k, List (Γ k)} (hS : S k = []) :
-    Run M 1 ⟨some self, v, S⟩ ⟨some ifZero, Flag.tag false, S⟩ := by
-  refine Run.single ?_
-  have hu : update S k [] = S := by rw [← hS, update_eq_self]
-  simp only [hp, decr, TM2.stepAux, hS, List.head?_nil, Option.isSome_none, List.tail_nil, hu,
-    Flag.untag_tag, cond_false]
 
 end IncDec
 
@@ -643,9 +600,6 @@ theorem rep_succ {α : Type} (ys : List α) (n : ℕ) : rep ys (n + 1) = ys ++ r
 theorem rep_succ' {α : Type} (ys : List α) (n : ℕ) : rep ys (n + 1) = rep ys n ++ ys := by
   simp [rep, List.replicate_succ']
 
-theorem rep_add {α : Type} (ys : List α) (m n : ℕ) : rep ys (m + n) = rep ys m ++ rep ys n := by
-  unfold rep; rw [List.replicate_add, List.flatten_append]
-
 variable [Flag σ] {M : Λ → TM2.Stmt Γ Λ σ}
 
 def emitR (k : K) (ys : List (Γ k)) (next : Λ) : TM2.Stmt Γ Λ σ := emit k ys.reverse next
@@ -881,12 +835,6 @@ theorem update_st_c (f : C → ℕ) (o : List Bool) (x : C) (n : ℕ) :
 theorem update_st_nil (f : C → ℕ) (o : List Bool) (x : C) :
     update (st f o) (.c x) [] = st (update f x 0) o := update_st_c f o x 0
 
-theorem update_st_out (f : C → ℕ) (o l : List Bool) : update (st f o) .out l = st f l := by
-  funext k
-  rcases k with _ | y
-  · simp
-  · rw [update_of_ne (by simp)]; rfl
-
 theorem addU_nil {K : Type} [DecidableEq K] {Γ : K → Type} (n : ℕ) (S : ∀ k, List (Γ k)) :
     addU [] n S = S := rfl
 
@@ -900,45 +848,11 @@ theorem emitS {self next : Λ} {x : C} {n : ℕ}
   rw [st_c, show List.replicate n () = cnt () n from rfl, cnt_add, update_st_c] at this
   exact this
 
-theorem emitOut {self next : Λ} {ys : List Bool} (hp : M self = emitR .out ys next)
-    (F : C → ℕ) (v : Bool) (o : List Bool) :
-    Run M 1 ⟨some self, v, st F o⟩ ⟨some next, v, st F (ys ++ o)⟩ := by
-  have := emitR_run hp v (st F o)
-  rw [st_out, update_st_out] at this
-  exact this
-
-theorem incS {self next : Λ} {x : C} (hp : M self = incr (.c x) () next) (F : C → ℕ) (v : Bool)
-    (o : List Bool) :
-    Run M 1 ⟨some self, v, st F o⟩ ⟨some next, v, st (update F x (F x + 1)) o⟩ := by
-  have := incr_run_cnt hp v (S := st F o) (n := F x) rfl
-  rw [update_st_c] at this
-  exact this
-
 theorem drainS {self next : Λ} {x : C} (hp : M self = xfer (.c x) [] self next) (F : C → ℕ)
     (v : Bool) (o : List Bool) :
     Run M (F x + 1) ⟨some self, v, st F o⟩ ⟨some next, false, st (update F x 0) o⟩ := by
   have := xfer_run hp (by simp [List.NodupKeys]) (by simp) () (F x) v (st F o) rfl
   rw [addU_nil, update_st_nil] at this
-  exact this
-
-theorem xferES {self next : Λ} {x : C} {ys : List Bool}
-    (hp : M self = xferE (.c x) .out ys self next) (F : C → ℕ) (v : Bool) (o : List Bool) :
-    Run M (F x + 1) ⟨some self, v, st F o⟩
-      ⟨some next, false, st (update F x 0) (rep ys (F x) ++ o)⟩ := by
-  have := xferE_run hp (by simp) () (F x) v (st F o) rfl
-  rw [update_st_nil, update_st_out, st_out] at this
-  exact this
-
-theorem copyS {l₁ l₂ next : Λ} {a c t : C}
-    (h₁ : M l₁ = xfer (.c a) [⟨.c c, ()⟩, ⟨.c t, ()⟩] l₁ l₂)
-    (h₂ : M l₂ = xfer (.c t) [⟨.c a, ()⟩] l₂ next)
-    (hac : a ≠ c) (hat : a ≠ t) (hct : c ≠ t) (F : C → ℕ) (ht : F t = 0) (v : Bool)
-    (o : List Bool) :
-    Run M (2 * F a + 2) ⟨some l₁, v, st F o⟩
-      ⟨some next, false, st (update F c (F a + F c)) o⟩ := by
-  have := copy_run h₁ h₂ (by simpa using hac) (by simpa using hat) (by simpa using hct) (F a)
-    (F c) v (st F o) rfl rfl (by simp [ht])
-  rw [update_st_c] at this
   exact this
 
 def mulS (a ad b c t : C) (mk : MS → Λ) (next : Λ) : MS → TM2.Stmt (SΓ C) Λ Bool
@@ -1162,9 +1076,6 @@ theorem add {f g : ℕ → ℕ} (hf : NatPolynomialBound f) (hg : NatPolynomialB
 
 theorem mul {f g : ℕ → ℕ} (hf : NatPolynomialBound f) (hg : NatPolynomialBound g) : NatPolynomialBound fun n => f n * g n := by
   obtain ⟨p, hp⟩ := hf; obtain ⟨q, hq⟩ := hg; exact ⟨p * q, fun n => by simp [hp, hq]⟩
-
-theorem pow {f : ℕ → ℕ} (hf : NatPolynomialBound f) (j : ℕ) : NatPolynomialBound fun n => f n ^ j := by
-  obtain ⟨p, hp⟩ := hf; exact ⟨p ^ j, fun n => by simp [hp]⟩
 
 theorem eval (p : Polynomial ℕ) : NatPolynomialBound fun n => p.eval n := ⟨p, fun _ => rfl⟩
 

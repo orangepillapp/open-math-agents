@@ -17,18 +17,13 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a182088.main := by
     intro c p hp hpc hdiv b hb
     have hbp : Nat.Coprime b p := Nat.Coprime.coprime_dvd_right hpc hb
     have hf : b ^ (p - 1) ≡ 1 [MOD p] := by
-      have h1 := Nat.ModEq.pow_totient hbp
-      rw [Nat.totient_prime hp] at h1
-      exact h1
+      simpa [Nat.totient_prime hp] using Nat.ModEq.pow_totient hbp
     obtain ⟨t, ht⟩ := hdiv
     rw [ht, pow_mul]
-    have h2 := hf.pow t
-    rw [one_pow] at h2
-    exact h2
+    simpa using hf.pow t
   have comb : ∀ x a q : ℕ, x ≡ 1 [MOD a] → x ≡ 1 [MOD q] → Nat.Coprime a q →
       x ≡ 1 [MOD a * q] := by
-    intro x a q h1 h2 h3
-    exact (Nat.modEq_and_modEq_iff_modEq_mul h3).mp ⟨h1, h2⟩
+    exact fun x a q h1 h2 h3 => (Nat.modEq_and_modEq_iff_modEq_mul h3).mp ⟨h1, h2⟩
   have kor4 : ∀ p1 p2 p3 p4 : ℕ, p1.Prime → p2.Prime → p3.Prime → p4.Prime →
       p1 ≠ p2 → p1 ≠ p3 → p1 ≠ p4 → p2 ≠ p3 → p2 ≠ p4 → p3 ≠ p4 →
       (p1 - 1) ∣ (p1 * p2 * p3 * p4 - 1) → (p2 - 1) ∣ (p1 * p2 * p3 * p4 - 1) →
@@ -63,41 +58,27 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a182088.main := by
   · intro n hn hall
     obtain ⟨m, rfl⟩ : ∃ m, n = m + 1 := ⟨n - 1, by omega⟩
     obtain ⟨h1, h2, h3, h4⟩ := hall
-    rw [show 30 * (m + 1) - 29 = 30 * m + 1 by omega] at h1
-    rw [show 60 * (m + 1) - 59 = 60 * m + 1 by omega] at h2
-    rw [show 90 * (m + 1) - 89 = 90 * m + 1 by omega] at h3
-    rw [show 180 * (m + 1) - 179 = 180 * m + 1 by omega] at h4
-    have hm : 1 ≤ m := by
-      rcases Nat.eq_zero_or_pos m with h0 | h0
-      · rw [h0] at h1
-        norm_num at h1
-      · exact h0
+    have e1 : 30 * (m + 1) - 29 = 30 * m + 1 := by omega
+    have e2 : 60 * (m + 1) - 59 = 60 * m + 1 := by omega
+    have e3 : 90 * (m + 1) - 89 = 90 * m + 1 := by omega
+    have e4 : 180 * (m + 1) - 179 = 180 * m + 1 := by omega
+    rw [e1] at h1
+    rw [e2] at h2
+    rw [e3] at h3
+    rw [e4] at h4
+    have hm : 1 ≤ m := Nat.pos_of_ne_zero (by rintro rfl; norm_num at h1)
     have hC : C (m + 1) = (30 * m + 1) * (60 * m + 1) * (90 * m + 1) * (180 * m + 1) := by
       unfold C
-      rw [show 30 * (m + 1) - 29 = 30 * m + 1 by omega,
-        show 60 * (m + 1) - 59 = 60 * m + 1 by omega,
-        show 90 * (m + 1) - 89 = 90 * m + 1 by omega,
-        show 180 * (m + 1) - 179 = 180 * m + 1 by omega]
+      rw [e1, e2, e3, e4]
     obtain ⟨K, hK⟩ : ∃ K : ℕ, K = 6 * (30 * m) ^ 3 + 12 * (30 * m) ^ 2 + 235 * m + 2 :=
       ⟨_, rfl⟩
-    have hprod : (30 * m + 1) * (60 * m + 1) * (90 * m + 1) * (180 * m + 1) =
-        180 * m * K + 1 := by
-      rw [hK]
-      ring
     have hsub : (30 * m + 1) * (60 * m + 1) * (90 * m + 1) * (180 * m + 1) - 1 =
-        180 * m * K := by
-      rw [hprod, Nat.add_sub_cancel]
+        180 * m * K := Nat.sub_eq_of_eq_add (by rw [hK]; ring)
     rw [hC]
     apply kor4 _ _ _ _ h1 h2 h3 h4 (by omega) (by omega) (by omega) (by omega) (by omega)
       (by omega)
-    · rw [hsub, show 30 * m + 1 - 1 = 30 * m by omega]
-      exact ⟨6 * K, by ring⟩
-    · rw [hsub, show 60 * m + 1 - 1 = 60 * m by omega]
-      exact ⟨3 * K, by ring⟩
-    · rw [hsub, show 90 * m + 1 - 1 = 90 * m by omega]
-      exact ⟨2 * K, by ring⟩
-    · rw [hsub, show 180 * m + 1 - 1 = 180 * m by omega]
-      exact ⟨K, by ring⟩
+    all_goals rw [hsub, Nat.add_sub_cancel]
+    exacts [⟨6 * K, by ring⟩, ⟨3 * K, by ring⟩, ⟨2 * K, by ring⟩, ⟨K, by ring⟩]
   · refine ⟨2, by norm_num, ?_, ?_⟩
     · have hC2 : C 2 = 31146661 := by
         unfold C

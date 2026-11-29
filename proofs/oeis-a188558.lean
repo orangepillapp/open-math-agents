@@ -18,14 +18,6 @@ open OMA.S_oeis_a188558
 
 abbrev R := Fin 7 → Fin 2
 
-lemma sumk (g : R → ℚ) : ∑ s : R, g s = ∑ y0 : Fin 2, ∑ y1 : Fin 2, ∑ y2 : Fin 2, ∑ y3 : Fin 2, ∑ y4 : Fin 2, ∑ y5 : Fin 2, ∑ y6 : Fin 2, g ![y0, y1, y2, y3, y4, y5, y6] := by
-  let e : Fin 2 × Fin 2 × Fin 2 × Fin 2 × Fin 2 × Fin 2 × Fin 2 ≃ R :=
-    ⟨fun p => ![p.1, p.2.1, p.2.2.1, p.2.2.2.1, p.2.2.2.2.1, p.2.2.2.2.2.1, p.2.2.2.2.2.2], fun f => (f 0, f 1, f 2, f 3, f 4, f 5, f 6), fun p => by simp,
-      fun f => by ext i; fin_cases i <;> rfl⟩
-  rw [← e.sum_comp]
-  simp only [Fintype.sum_prod_type]
-  rfl
-
 def rowOK (c : R) : Prop := ∀ i : Fin 6, ¬ (c i.castSucc = 0 ∧ c i.succ = 1)
 
 def adj (c d : R) : Prop := (∀ i, ¬ (c i = 0 ∧ d i = 1)) ∧
@@ -81,14 +73,6 @@ lemma a_succ (n : ℕ) : a (n + 1) = ∑ r : R, f n r := by
       {l // l ∈ (LL (n + 1)).filter Pall} :=
     Equiv.subtypeEquivRight (fun l => by simp [mem_LL, isSol_iff])
   rw [a, Nat.card_congr e, Nat.card_eq_fintype_card, Fintype.card_coe, card_cons]
-  rfl
-
-lemma a_zero : a 0 = 1 := by
-  have e : {l : List R // l.length = 0 ∧ IsSolution l} ≃ {l // l ∈ (LL 0).filter Pall} :=
-    Equiv.subtypeEquivRight (fun l => by simp [mem_LL, isSol_iff])
-  rw [a, Nat.card_congr e, Nat.card_eq_fintype_card, Fintype.card_coe]
-  simp only [LL]
-  rw [Finset.filter_singleton, if_pos (by simp [Pall])]
   rfl
 
 lemma f_zero (r : R) : f 0 r = if rowOK r then 1 else 0 := by

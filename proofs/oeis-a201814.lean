@@ -4,106 +4,11 @@ namespace OMA.S_oeis_a201814
 
 open PowerSeries
 
-
-
 section ZeroSum
 
 open PowerSeries
 
 /-! ### Weighted chains -/
-
-/-- Continuations of v of length L with R between consecutive entries, each entry u weighted by
-f u. -/
-def wch {α M : Type*} [CommSemiring M] (s : Finset α) (R : α → α → Prop) [DecidableRel R]
-    (f : α → M) : ℕ → α → M
-  | 0, _ => 1
-  | L + 1, v => ∑ u ∈ s.filter (R v ·), f u * wch s R f L u
-
-lemma sum_piFinset_cons {α M : Type*} [DecidableEq α] [AddCommMonoid M] (s : Finset α) {L : ℕ}
-    (P : (Fin (L + 1) → α) → Prop) [DecidablePred P] (F : (Fin (L + 1) → α) → M) :
-    ∑ x ∈ (Fintype.piFinset fun _ : Fin (L + 1) => s).filter P, F x =
-      ∑ v ∈ s, ∑ y ∈ (Fintype.piFinset fun _ : Fin L => s).filter (fun y => P (Fin.cons v y)),
-        F (Fin.cons v y) := by
-  rw [← Finset.sum_fiberwise_of_maps_to (g := fun x : Fin (L + 1) → α => x 0) (t := s)
-    (fun x hx => by
-      simp only [Finset.mem_filter, Fintype.mem_piFinset] at hx
-      exact hx.1 0)]
-  refine Finset.sum_congr rfl (fun v hv => ?_)
-  symm
-  apply Finset.sum_nbij' (fun y => (Fin.cons v y : Fin (L + 1) → α)) (fun x => Fin.tail x)
-  · intro y hy
-    simp only [Finset.mem_filter, Fintype.mem_piFinset] at hy ⊢
-    refine ⟨⟨fun i => ?_, hy.2⟩, by simp⟩
-    refine Fin.cases ?_ (fun j => ?_) i
-    · simpa using hv
-    · simpa using hy.1 j
-  · intro x hx
-    simp only [Finset.mem_filter, Fintype.mem_piFinset] at hx ⊢
-    obtain ⟨⟨hmem, hp⟩, h0⟩ := hx
-    refine ⟨fun i => hmem i.succ, ?_⟩
-    rw [← h0, Fin.cons_self_tail]
-    exact hp
-  · intro y _
-    simp
-  · intro x hx
-    simp only [Finset.mem_filter] at hx
-    show Fin.cons v (Fin.tail x) = x
-    rw [← hx.2, Fin.cons_self_tail]
-  · intro y _
-    rfl
-
-lemma chain_cons' {α : Type*} (R : α → α → Prop) {L : ℕ} (v : α) (y : Fin (L + 1) → α) :
-    (∀ i : Fin (L + 1), R ((Fin.cons v y : Fin (L + 2) → α) i.castSucc)
-      ((Fin.cons v y : Fin (L + 2) → α) i.succ)) ↔
-      R v (y 0) ∧ ∀ i : Fin L, R (y i.castSucc) (y i.succ) := by
-  rw [Fin.forall_fin_succ]
-  simp only [Fin.castSucc_zero, Fin.cons_zero, Fin.succ_zero_eq_one, Fin.cons_one,
-    Fin.castSucc_succ, Fin.cons_succ]
-
-lemma prod_cons {α M : Type*} [CommMonoid M] (f : α → M) {L : ℕ} (v : α) (y : Fin L → α) :
-    ∏ i, f ((Fin.cons v y : Fin (L + 1) → α) i) = f v * ∏ i, f (y i) := by
-  rw [Fin.prod_univ_succ]
-  simp only [Fin.cons_zero, Fin.cons_succ]
-
-lemma wsum_from {α M : Type*} [DecidableEq α] [CommSemiring M] (s : Finset α)
-    (R : α → α → Prop) [DecidableRel R] (f : α → M) :
-    ∀ (L : ℕ) (v : α), ∑ y ∈ (Fintype.piFinset fun _ : Fin L => s).filter
-      (fun y => ∀ i : Fin L, R ((Fin.cons v y : Fin (L + 1) → α) i.castSucc)
-        ((Fin.cons v y : Fin (L + 1) → α) i.succ)), ∏ i, f (y i) = wch s R f L v
-  | 0, v => by
-    rw [wch]
-    have hu : (Fintype.piFinset fun _ : Fin 0 => s) = {Fin.elim0} := by
-      ext g
-      simp only [Fintype.mem_piFinset, Finset.mem_singleton]
-      exact ⟨fun _ => funext fun i => i.elim0, fun _ i => i.elim0⟩
-    rw [hu, Finset.filter_singleton]
-    simp
-  | L + 1, v => by
-    conv_rhs => rw [wch, Finset.sum_filter]
-    rw [sum_piFinset_cons]
-    refine Finset.sum_congr rfl (fun w _ => ?_)
-    rw [Finset.filter_congr (fun z _ => chain_cons' R v (Fin.cons w z))]
-    simp only [Fin.cons_zero]
-    rw [Finset.sum_congr rfl (fun z _ => prod_cons f w z)]
-    by_cases hw : R v w
-    · rw [if_pos hw, ← wsum_from s R f L w, Finset.mul_sum]
-      refine Finset.sum_congr ?_ (fun z _ => rfl)
-      ext z
-      simp only [Finset.mem_filter, hw, true_and]
-    · rw [if_neg hw]
-      exact Finset.sum_eq_zero (fun z hz => by
-        simp only [Finset.mem_filter] at hz
-        exact absurd hz.2.1 hw)
-
-/-- Weighted arrays with R between consecutive entries, through wch. -/
-theorem wsum_chain {α M : Type*} [DecidableEq α] [CommSemiring M] (s : Finset α)
-    (R : α → α → Prop) [DecidableRel R] (f : α → M) (L : ℕ) :
-    ∑ x ∈ (Fintype.piFinset fun _ : Fin (L + 1) => s).filter
-      (fun x => ∀ i : Fin L, R (x i.castSucc) (x i.succ)), ∏ i, f (x i) =
-        ∑ v ∈ s, f v * wch s R f L v := by
-  rw [sum_piFinset_cons]
-  refine Finset.sum_congr rfl (fun v _ => ?_)
-  rw [Finset.sum_congr rfl (fun y _ => prod_cons f v y), ← Finset.mul_sum, wsum_from]
 
 /-! ### Classes: zero, positive, negative -/
 
@@ -121,31 +26,6 @@ lemma cls_eq_one (v : ℤ) : cls v = 1 ↔ 0 < v := by
 lemma cls_eq_two (v : ℤ) : cls v = 2 ↔ v < 0 := by
   unfold cls
   split_ifs with h1 h2 <;> simp_all <;> omega
-
-/-- The weighted chain sums by class. -/
-def Om {M : Type*} [CommSemiring M] (Rc : Fin 3 → Fin 3 → Prop) [DecidableRel Rc]
-    (G : Fin 3 → M) : ℕ → Fin 3 → M
-  | 0, _ => 1
-  | L + 1, c => ∑ c' : Fin 3, if Rc c c' then G c' * Om Rc G L c' else 0
-
-lemma wch_cls {M : Type*} [CommSemiring M] (s : Finset ℤ) (Rc : Fin 3 → Fin 3 → Prop)
-    [DecidableRel Rc] (f : ℤ → M) (G : Fin 3 → M)
-    (hG : ∀ c, G c = ∑ u ∈ s.filter (fun u => cls u = c), f u) :
-    ∀ (L : ℕ) (v : ℤ), wch s (fun v u => Rc (cls v) (cls u)) f L v = Om Rc G L (cls v)
-  | 0, _ => rfl
-  | L + 1, v => by
-    rw [wch, Om, Finset.sum_filter, ← Finset.sum_fiberwise s cls]
-    refine Finset.sum_congr rfl (fun c _ => ?_)
-    have hu : ∀ u ∈ s.filter (fun u => cls u = c),
-        (if Rc (cls v) (cls u) then f u * wch s (fun v u => Rc (cls v) (cls u)) f L u else 0) =
-          if Rc (cls v) c then f u * Om Rc G L c else 0 := by
-      intro u hu
-      rw [Finset.mem_filter] at hu
-      rw [wch_cls s Rc f G hG L u, hu.2]
-    rw [Finset.sum_congr rfl hu]
-    split_ifs with h
-    · rw [hG c, Finset.sum_mul]
-    · simp
 
 /-! ### Counts as coefficients -/
 
@@ -242,28 +122,6 @@ lemma Gn_eq (n : ℕ) (c : Fin 3) :
     Gn n c = ∑ u ∈ (Finset.Icc (-(n : ℤ)) n).filter (fun u => cls u = c), X ^ (u + n).toNat := by
   fin_cases c
   exacts [Gn_zero n, Gn_one n, Gn_two n]
-
-/-- The zero-sum arrays in -n..n with a chain condition on the classes, as a coefficient. -/
-theorem count_chain (K n : ℕ) (Rc : Fin 3 → Fin 3 → Prop) [DecidableRel Rc] :
-    ((((Fintype.piFinset fun _ : Fin (K + 1) => Finset.Icc (-(n : ℤ)) n).filter
-      (fun x => ∀ i : Fin K, Rc (cls (x i.castSucc)) (cls (x i.succ)))).filter
-        (fun x => ∑ i, (x i + (n : ℤ)).toNat = (K + 1) * n)).card : ℤ) =
-      coeff ((K + 1) * n) (∑ c : Fin 3, Gn n c * Om Rc (Gn n) K c) := by
-  rw [card_coeff _ (fun u : ℤ => (u + n).toNat),
-    wsum_chain (Finset.Icc (-(n : ℤ)) n) (fun v u => Rc (cls v) (cls u))
-      (fun u => (X : ℤ⟦X⟧) ^ (u + n).toNat) K]
-  rw [Finset.sum_congr rfl (fun v _ => by
-    rw [wch_cls _ Rc _ (Gn n) (fun c => Gn_eq n c) K v])]
-  rw [← Finset.sum_fiberwise (Finset.Icc (-(n : ℤ)) n) cls]
-  congr 1
-  refine Finset.sum_congr rfl (fun c _ => ?_)
-  have hu : ∀ u ∈ (Finset.Icc (-(n : ℤ)) n).filter (fun u => cls u = c),
-      (X : ℤ⟦X⟧) ^ (u + n).toNat * Om Rc (Gn n) K (cls u) =
-        X ^ (u + n).toNat * Om Rc (Gn n) K c := by
-    intro u hu
-    rw [Finset.mem_filter] at hu
-    rw [hu.2]
-  rw [Finset.sum_congr rfl hu, ← Finset.sum_mul, ← Gn_eq]
 
 /-! ### The coefficients -/
 
@@ -376,50 +234,9 @@ lemma Mc_closed (p q n : ℕ) (hp : 1 ≤ p) (hq : 1 ≤ q) (hn : 1 ≤ n) :
     push_cast
     ring
 
-lemma Mc_zero_right (p n : ℕ) (hp : 1 ≤ p) : Mc p 0 n = 0 := by
-  unfold Mc
-  rw [if_neg (by omega)]
-
-lemma coeff_Pn (n j : ℕ) : coeff j (Pn n) = if j < n then 1 else 0 := by
-  rw [Pn, map_sum]
-  simp only [coeff_X_pow]
-  rw [Finset.sum_ite_eq]
-  simp [Finset.mem_range]
-
-/-- Pn n ^ q has degree q (n - 1). -/
-lemma coeff_Pn_pow_high (n : ℕ) : ∀ (q m : ℕ), q * (n - 1) < m → coeff m (Pn n ^ q) = 0
-  | 0, m, h => by
-    rw [pow_zero, coeff_one, if_neg (by omega)]
-  | q + 1, m, h => by
-    rw [pow_succ, coeff_mul]
-    refine Finset.sum_eq_zero (fun ij hij => ?_)
-    rw [Finset.HasAntidiagonal.mem_antidiagonal] at hij
-    by_cases hj : ij.2 < n
-    · have hm : (q + 1) * (n - 1) = q * (n - 1) + (n - 1) := by ring
-      rw [hm] at h
-      rw [coeff_Pn_pow_high n q ij.1 (by omega), zero_mul]
-    · rw [coeff_Pn, if_neg hj, mul_zero]
-
-lemma Mc_zero_left (q n : ℕ) (hq : 1 ≤ q) (hn : 1 ≤ n) : Mc 0 q n = 0 := by
-  unfold Mc
-  rw [if_pos (Nat.zero_le _), Nat.sub_zero, zero_add]
-  apply coeff_Pn_pow_high
-  have h : q * (n - 1) + q = q * n := by
-    rw [← Nat.mul_succ]
-    congr 1
-    omega
-  omega
-
 lemma Mc_zero_zero (n : ℕ) : Mc 0 0 n = 1 := by
   unfold Mc
   simp
-
-lemma coeff_natCast_mul (m c : ℕ) (F : ℤ⟦X⟧) :
-    coeff m ((c : ℤ⟦X⟧) * F) = (c : ℤ) * coeff m F := by
-  rw [← map_natCast (C (R := ℤ)) c, coeff_C_mul]
-
-lemma om_zero {M : Type*} [CommSemiring M] (Rc : Fin 3 → Fin 3 → Prop) [DecidableRel Rc]
-    (G : Fin 3 → M) (c : Fin 3) : Om Rc G 0 c = 1 := rfl
 
 /-! ### Conditions on the whole class pattern -/
 
@@ -721,26 +538,6 @@ theorem gf : PowerSeries.mk (fun n => if n = 0 then (0 : ℤ) else a n) * (1 - X
       + 7 = 4 by omega, show ¬ q + 7 = 5 by omega, show ¬ q + 7 = 6 by omega, if_true, if_false]
     rw [h]
     ring
-
-/-- Controls: the entry's terms a(1..26). -/
-theorem controls : a 1 = 141 ∧ a 2 = 1001 ∧ a 3 = 4621 ∧ a 4 = 15681 ∧ a 5 = 42821 ∧ a 6 = 99961 ∧
-    a 7 = 207621 ∧ a 8 = 394241 ∧ a 9 = 697501 ∧ a 10 = 1165641 ∧ a 11 = 1858781 ∧
-    a 12 = 2850241 ∧ a 13 = 4227861 ∧ a 14 = 6095321 ∧ a 15 = 8573461 ∧ a 16 = 11801601 ∧
-    a 17 = 15938861 ∧ a 18 = 21165481 ∧ a 19 = 27684141 ∧ a 20 = 35721281 ∧ a 21 = 45528421 ∧
-    a 22 = 57383481 ∧ a 23 = 71592101 ∧ a 24 = 88488961 ∧ a 25 = 108439101 ∧ a 26 = 131839241 :=
-  ⟨val 1 141 (by norm_num) (by norm_num), val 2 1001 (by norm_num) (by norm_num),
-    val 3 4621 (by norm_num) (by norm_num), val 4 15681 (by norm_num) (by norm_num),
-    val 5 42821 (by norm_num) (by norm_num), val 6 99961 (by norm_num) (by norm_num),
-    val 7 207621 (by norm_num) (by norm_num), val 8 394241 (by norm_num) (by norm_num),
-    val 9 697501 (by norm_num) (by norm_num), val 10 1165641 (by norm_num) (by norm_num),
-    val 11 1858781 (by norm_num) (by norm_num), val 12 2850241 (by norm_num) (by norm_num),
-    val 13 4227861 (by norm_num) (by norm_num), val 14 6095321 (by norm_num) (by norm_num),
-    val 15 8573461 (by norm_num) (by norm_num), val 16 11801601 (by norm_num) (by norm_num),
-    val 17 15938861 (by norm_num) (by norm_num), val 18 21165481 (by norm_num) (by norm_num),
-    val 19 27684141 (by norm_num) (by norm_num), val 20 35721281 (by norm_num) (by norm_num),
-    val 21 45528421 (by norm_num) (by norm_num), val 22 57383481 (by norm_num) (by norm_num),
-    val 23 71592101 (by norm_num) (by norm_num), val 24 88488961 (by norm_num) (by norm_num),
-    val 25 108439101 (by norm_num) (by norm_num), val 26 131839241 (by norm_num) (by norm_num)⟩
 
 /-- Both of Barker's conjectures. -/
 theorem conjecture :

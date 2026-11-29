@@ -181,14 +181,8 @@ lemma arith (m : ℤ) (e : ℕ) (h2 : (2 : ℤ) ∣ m + 3 * e) (h3 : (3 : ℤ) �
     (hpos : ¬ s → 0 < m ∧ ¬ 5 ∣ e) (hneg : s → m < 0 ∧ 5 ∣ e) :
     m.natAbs % 6 = 5 ↔ e % 30 = 11 ∨ e % 30 = 17 ∨ e % 30 = 23 ∨ e % 30 = 25 ∨ e % 30 = 29 := by
   by_cases hs : s
-  · obtain ⟨hm, h5⟩ := hneg hs
-    have ht : (m.natAbs : ℤ) = -m := Int.ofNat_natAbs_of_nonpos hm.le
-    generalize m.natAbs = t at ht ⊢
-    constructor <;> intro h <;> omega
-  · obtain ⟨hm, h5⟩ := hpos hs
-    have ht : (m.natAbs : ℤ) = m := Int.natAbs_of_nonneg hm.le
-    generalize m.natAbs = t at ht ⊢
-    constructor <;> intro h <;> omega
+  · grind
+  · grind
 
 /-- The conjecture of the entry, for every n. -/
 theorem conjecture (n : ℕ) :
@@ -196,10 +190,7 @@ theorem conjecture (n : ℕ) :
       (bernoulli n).den / 6 % 30 ∈ ({11, 17, 23, 25, 29} : Finset ℕ) := by
   rcases Nat.even_or_odd n with ⟨k, hk⟩ | hodd
   · rcases Nat.eq_zero_or_pos k with h0 | hk1
-    · subst h0
-      have : n = 0 := by omega
-      subst this
-      simp [bernoulli_zero]
+    · aesop
     · have hn : n = 2 * k := by omega
       subst hn
       obtain ⟨I, hI⟩ := vsc k
@@ -230,16 +221,11 @@ theorem conjecture (n : ℕ) :
   · rcases (show n = 1 ∨ 1 < n by obtain ⟨j, hj⟩ := hodd; omega) with h1 | hlt
     · subst h1
       rw [bernoulli_one]
-      have hnum : ((-1 : ℚ) / 2).num = -1 := by
-        have := Rat.num_div_eq_of_coprime (a := -1) (b := 2) (by norm_num) (by norm_num)
-        exact_mod_cast this
-      have hden : ((-1 : ℚ) / 2).den = 2 := by
-        have := Rat.den_div_eq_of_coprime (a := -1) (b := 2) (by norm_num) (by norm_num)
-        exact_mod_cast this
+      have hnum : ((-1 : ℚ) / 2).num = -1 := by ring
+      have hden : ((-1 : ℚ) / 2).den = 2 := by ring
       rw [hnum, hden]
       decide
-    · rw [bernoulli_eq_zero_of_odd hodd hlt]
-      decide
+    · aesop
 
 /-- The entry's second claim, "the union of A233578 and A233579 is all even numbers >= 2"
 (A233578: denominator/6 congruent to 1, 5, 7, 13 or 19 modulo 30): for every k >= 1 the

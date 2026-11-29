@@ -41,7 +41,6 @@ def bounds (l : List ℤ) : Bool :=
   let s := fastSlope l
   decide (b ≤ 86 ∧ s+b ≤ 104 ∧ 2*s+b ≤ 172 ∧ 12*s+b ≤ 972 ∧ s ≤ 81)
 
-
 def checkTree : ℕ → List ℤ → List ℤ → Bool
   | 0, acc, _ => bounds acc
   | k+1, acc, rest => rest.all (fun x => checkTree k (acc ++ [x]) (rest.erase x))
@@ -82,7 +81,6 @@ def bounds (l : List ℤ) : Bool :=
   let b := det 0 l
   let s := slope l
   decide (b ≤ 86 ∧ s+b ≤ 104 ∧ 2*s+b ≤ 172 ∧ 12*s+b ≤ 972 ∧ s ≤ 81)
-
 
 def Certificate : Prop := offsets.permutations.all bounds = true
 
@@ -160,17 +158,6 @@ theorem formula_from_certificate (hc : Certificate) (n : ℕ) : a n = answer n :
     exact hh
 
 -- Coefficient of (86-68X+50X²+12X³+X¹³)/(1-X)².
-def gfCoefficient (n : ℕ) : ℤ :=
-  86*((n : ℤ)+1) - (if 1 ≤ n then 68*(n : ℤ) else 0) +
-  (if 2 ≤ n then 50*((n : ℤ)-1) else 0) +
-  (if 3 ≤ n then 12*((n : ℤ)-2) else 0) +
-  (if 13 ≤ n then (n : ℤ)-12 else 0)
-
-theorem generating_coefficients (n : ℕ) : gfCoefficient n = answer n := by
-  unfold gfCoefficient answer
-  split_ifs <;> omega
-
-
 end A097399Research
 
 -- Symmetry
@@ -205,13 +192,6 @@ theorem checkTree_sound (k : ℕ) (acc rest suffix : List ℤ)
       have hchild := List.all_eq_true.mp hc x hx
       have result := ih (acc ++ [x]) (rest.erase x) xs hperm hlen hchild
       simpa only [List.append_assoc, List.singleton_append] using result
-
-
-
-theorem det_rotation (n a b c d e f g h i : ℤ) :
-    det n [a,b,c,d,e,f,g,h,i] = det n [d,e,f,g,h,i,a,b,c] := by
-  simp [det]
-  ring
 
 theorem rotate_perm_01 (a b c d e f g h i : ℤ) :
     [b,c,a,e,f,d,h,i,g].Perm [a,b,c,d,e,f,g,h,i] := by
@@ -524,26 +504,6 @@ theorem answer_series :
         PowerSeries.coeff_C_mul, PowerSeries.coeff_X_pow, PowerSeries.coeff_C]
       unfold answer
       split_ifs <;> norm_num only [Nat.cast_add, Nat.cast_one] <;> first | contradiction | omega
-
-
-theorem series_iff (f : ℕ → ℤ) :
-    (PowerSeries.mk f * (1 - PowerSeries.X)^2 =
-      PowerSeries.X^13 + 12*PowerSeries.X^3 + 50*PowerSeries.X^2 -
-        68*PowerSeries.X + (86 : PowerSeries ℤ)) ↔ ∀ n, f n = answer n := by
-  have hn : (1 - (PowerSeries.X : PowerSeries ℤ))^2 ≠ 0 := by
-    intro h
-    have hh := congrArg PowerSeries.constantCoeff h
-    simp only [map_pow, map_sub, map_one, PowerSeries.constantCoeff_X, map_zero,
-      sub_zero, one_pow, one_ne_zero] at hh
-  constructor
-  · intro h n
-    have hh := mul_right_cancel₀ hn (h.trans answer_series.symm)
-    have hc := congrArg (PowerSeries.coeff n) hh
-    simpa only [PowerSeries.coeff_mk] using hc
-  · intro h
-    have hf : f = answer := funext h
-    rw [hf]
-    exact answer_series
 
 end A097399Series
 

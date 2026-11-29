@@ -13,13 +13,12 @@ theorem P322598.rec (m : ℕ) :
 theorem OMA.solution : type_of% @OMA.S_oeis_a322598.main := by
   refine ⟨?_, ?_⟩
   · have hL : (PowerSeries.mk (fun n => (a n : ℚ)) * ((1 - X) ^ 3 * (1 + X) * (1 + X + X ^ 2)) : PowerSeries ℚ) = PowerSeries.mk (fun n => (a n : ℚ)) - (PowerSeries.mk (fun n => (a n : ℚ)) * X ^ 1) - (PowerSeries.mk (fun n => (a n : ℚ)) * X ^ 2) + (PowerSeries.mk (fun n => (a n : ℚ)) * X ^ 4) + (PowerSeries.mk (fun n => (a n : ℚ)) * X ^ 5) - (PowerSeries.mk (fun n => (a n : ℚ)) * X ^ 6) := by
-      (try simp only [map_ofNat, map_one, map_neg, one_mul, pow_one]) <;> ring
+      (try simp only [map_one, pow_one]) <;> ring
     have hR : (X * (1 + 2 * X + 4 * X ^ 2 + 2 * X ^ 3) : PowerSeries ℚ) = X ^ 1 + C (2 : ℚ) * X ^ 2 + C (4 : ℚ) * X ^ 3 + C (2 : ℚ) * X ^ 4 := by
-      (try simp only [map_ofNat, map_one, map_neg, one_mul, pow_one]) <;> ring
+      (try simp only [map_ofNat, pow_one]) <;> ring
     rw [hL, hR]
     ext n
-    simp only [map_sub, map_add, map_neg, coeff_mul_X_pow', coeff_C_mul, coeff_mk,
-      coeff_C_mul_X_pow, coeff_X_pow, coeff_one, coeff_C]
+    simp only [map_sub, map_add, coeff_mul_X_pow', coeff_mk, coeff_X_pow, coeff_C]
     rcases n with _ | _ | _ | _ | _ | _ | _ | n
     · norm_num [a]
     · norm_num [a]

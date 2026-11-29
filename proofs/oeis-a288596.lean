@@ -124,97 +124,30 @@ theorem w_flat : ∀ n : ℕ, ∃ ts : List Tok, w (n + 1) = false :: flat ts
     show step (w (n + 1)) = false :: flat (mu ts)
     rw [h, step_f _ (flat_head ts), key]
 
-theorem len_flat (ts : List Tok) :
-    (flat ts).length = c0 ts + 2 * c1 ts + 4 * c3 ts + 5 * c4 ts := by
+theorem len_flat (ts : List Tok) : (flat ts).length = c0 ts + 2 * c1 ts + 4 * c3 ts + 5 * c4 ts := by
   induction ts with
   | nil => rfl
-  | cons t ts ih =>
-    cases t with
-    | U0 =>
-      show (flat ts).length + 1 = (c0 ts + 1) + 2 * c1 ts + 4 * c3 ts + 5 * c4 ts
-      omega
-    | U1 =>
-      show (flat ts).length + 1 + 1 = c0 ts + 2 * (c1 ts + 1) + 4 * c3 ts + 5 * c4 ts
-      omega
-    | U3 =>
-      show (flat ts).length + 1 + 1 + 1 + 1 = c0 ts + 2 * c1 ts + 4 * (c3 ts + 1) + 5 * c4 ts
-      omega
-    | U4 =>
-      show (flat ts).length + 1 + 1 + 1 + 1 + 1 =
-        c0 ts + 2 * c1 ts + 4 * c3 ts + 5 * (c4 ts + 1)
-      omega
+  | cons t ts ih => cases t <;> simp only [flat, List.length_cons, c0, c1, c3, c4] <;> omega
 
 theorem c0_mu (ts : List Tok) : c0 (mu ts) = c0 ts + c3 ts := by
   induction ts with
   | nil => rfl
-  | cons t ts ih =>
-    cases t with
-    | U0 =>
-      show c0 (mu ts) + 1 = c0 ts + 1 + c3 ts
-      omega
-    | U1 =>
-      show c0 (mu ts) = c0 ts + c3 ts
-      exact ih
-    | U3 =>
-      show c0 (mu ts) + 1 = c0 ts + (c3 ts + 1)
-      omega
-    | U4 =>
-      show c0 (mu ts) = c0 ts + c3 ts
-      exact ih
+  | cons t ts ih => cases t <;> simp only [mu, c0, c1, c3, c4] <;> omega
 
 theorem c1_mu (ts : List Tok) : c1 (mu ts) = c3 ts + 2 * c4 ts := by
   induction ts with
   | nil => rfl
-  | cons t ts ih =>
-    cases t with
-    | U0 =>
-      show c1 (mu ts) = c3 ts + 2 * c4 ts
-      exact ih
-    | U1 =>
-      show c1 (mu ts) = c3 ts + 2 * c4 ts
-      exact ih
-    | U3 =>
-      show c1 (mu ts) + 1 = c3 ts + 1 + 2 * c4 ts
-      omega
-    | U4 =>
-      show c1 (mu ts) + 1 + 1 = c3 ts + 2 * (c4 ts + 1)
-      omega
+  | cons t ts ih => cases t <;> simp only [mu, c0, c1, c3, c4] <;> omega
 
 theorem c3_mu (ts : List Tok) : c3 (mu ts) = c1 ts := by
   induction ts with
   | nil => rfl
-  | cons t ts ih =>
-    cases t with
-    | U0 =>
-      show c3 (mu ts) = c1 ts
-      exact ih
-    | U1 =>
-      show c3 (mu ts) + 1 = c1 ts + 1
-      omega
-    | U3 =>
-      show c3 (mu ts) = c1 ts
-      exact ih
-    | U4 =>
-      show c3 (mu ts) = c1 ts
-      exact ih
+  | cons t ts ih => cases t <;> simp only [mu, c0, c1, c3, c4] <;> omega
 
 theorem c4_mu (ts : List Tok) : c4 (mu ts) = c3 ts + c4 ts := by
   induction ts with
   | nil => rfl
-  | cons t ts ih =>
-    cases t with
-    | U0 =>
-      show c4 (mu ts) = c3 ts + c4 ts
-      exact ih
-    | U1 =>
-      show c4 (mu ts) = c3 ts + c4 ts
-      exact ih
-    | U3 =>
-      show c4 (mu ts) + 1 = c3 ts + 1 + c4 ts
-      omega
-    | U4 =>
-      show c4 (mu ts) + 1 = c3 ts + (c4 ts + 1)
-      omega
+  | cons t ts ih => cases t <;> simp only [mu, c0, c1, c3, c4] <;> omega
 
 theorem len_rec (n : ℕ) : ((w (n + 5)).length : ℤ) =
     2 * ((w (n + 4)).length : ℤ) - ((w (n + 1)).length : ℤ) := by
