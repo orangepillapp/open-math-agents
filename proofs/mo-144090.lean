@@ -322,39 +322,6 @@ theorem counterexample :
     have hv := inc (show outside ∈ Subgroup.closure (leftEngel U 4)ᶜ by rw [hall]; trivial)
     exact (by decide : (1:ZMod 2) ≠ 0) hv.1
 
-/-- Restricting to two explicit matrices still gives a counterexample. -/
-def pairGroup : Subgroup U := Subgroup.closure {witnessX,witnessY}
-
-private theorem pair_map (x y : pairGroup) (n : ℕ) :
-    ((comm (G := pairGroup) x y n : pairGroup) : U) = comm (x:U) (y:U) n := by
-  induction n with
-  | zero => rfl
-  | succ n ih =>
-    simp only [comm, Subgroup.coe_mul, Subgroup.coe_inv, ih]
-
-theorem pair_counterexample :
-    Group.IsNilpotent pairGroup ∧ leftEngel pairGroup 5 = Set.univ ∧
-    (∀ m : ℕ, 0 < m → m < 5 → leftEngel pairGroup m ≠ Set.univ) ∧
-    Subgroup.closure (leftEngel pairGroup 4)ᶜ ≠ ⊤ := by
-  let : Group.IsNilpotent U := nil_U
-  let x : pairGroup := ⟨witnessX,Subgroup.subset_closure (by simp)⟩
-  let y : pairGroup := ⟨witnessY,Subgroup.subset_closure (by simp)⟩
-  refine ⟨inferInstance,Set.eq_univ_iff_forall.mpr (fun y x => Subtype.ext ((pair_map x y 5).trans (fifth _ _))),?_,?_⟩
-  · intro m _ hm hall
-    have hxy : comm x y m = 1 := (Set.eq_univ_iff_forall.mp hall y) x
-    have he : comm witnessX witnessY m = 1 :=
-      (pair_map x y m).symm.trans (congrArg (fun v : pairGroup => (v : U)) hxy)
-    have h4 := stable witnessX witnessY he (4-m)
-    exact fourth_nontrivial (by rwa [show m+(4-m)=4 by omega] at h4)
-  · have inc : Subgroup.closure (leftEngel pairGroup 4)ᶜ ≤ middle.comap pairGroup.subtype := by
-      rw [Subgroup.closure_le]
-      intro y hy
-      by_contra hout
-      exact hy (fun x => Subtype.ext ((pair_map x y 4).trans (four_trivial hout x)))
-    intro hall
-    have hv := inc (show x ∈ Subgroup.closure (leftEngel pairGroup 4)ᶜ by rw [hall]; trivial)
-    exact (by decide : (0:ZMod 2) ≠ 1) hv.1
-
 end UT6
 end OMA.S_mo_144090
 
