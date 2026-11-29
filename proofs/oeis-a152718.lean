@@ -10,9 +10,7 @@ private noncomputable def p : ℚ⟦X⟧ := 1 - 2 * X + X^2 - 2 * X^3 + X^4 - X^
 private theorem dk : d * kernel = X := by
   have hi := PowerSeries.mul_inv_cancel d (by simp [d])
   change d * (X * d⁻¹) = X
-  calc
-    d * (X * d⁻¹) = X * (d * d⁻¹) := by ring
-    _ = X := by rw [hi, mul_one]
+  rw [mul_left_comm, hi, mul_one]
 
 private theorem hsubst : HasSubst kernel := by
   simp [HasSubst, ← constantCoeff.eq_def, kernel]
@@ -41,14 +39,11 @@ private theorem numerator_eq (h : ℕ) :
         X * (children numerator (h+1) - children numerator h) := by
       simp only [children, sum_range_succ]
       rcases h with _ | _ | _ | h
-      · norm_num [numerator, d]; ring
-      · norm_num [numerator, d]; ring
-      · norm_num [numerator, d]; ring
-      · have hm : min (h+3) 3 = 3 := min_eq_right (by omega)
-        have hm' : min (h+3+1) 3 = 3 := min_eq_right (by omega)
-        rw [hm, hm']
-        simp only [numerator, d, pow_succ ((1 : ℚ⟦X⟧) + X)]
+      rotate_left 3
+      · rw [show min (h+3) 3 = 3 by omega, show min (h+3+1) 3 = 3 by omega]
+        simp only [numerator, d, pow_succ (1 + X : ℚ⟦X⟧)]
         ring
+      all_goals norm_num [numerator, d]; ring
     linear_combination ih + step
 
 private theorem unique_state (q : ℕ → ℚ⟦X⟧)
@@ -64,13 +59,10 @@ private theorem unique_state (q : ℕ → ℚ⟦X⟧)
       | succ n =>
         simp only [d, add_mul, one_mul, map_add, coeff_succ_X_mul, children,
           map_sum, coeff_X_pow_mul'] at hh
-        have hs : coeff n (q h) = 0 := ih n (by omega) h
         have ht : (if 1 ≤ n then coeff (n-1) (q h) else 0) = 0 := by
           split_ifs
-          · exact ih _ (by omega) h
-          · rfl
-        simp [hs, ht, ih n (Nat.lt_succ_self n)] at hh
-        exact hh
+          exacts [ih _ (by omega) h, rfl]
+        simpa [ht, ih n (Nat.lt_succ_self n)] using hh
   exact PowerSeries.ext (fun n => by simpa using vanish n h)
 
 private theorem state_subst (h : ℕ) :
@@ -103,16 +95,14 @@ private theorem generating :
   have eg : g.subst kernel = 1 + kernel * (state 0).subst kernel := by
     simp [substAlgHom_X] at e
     simpa [coe_substAlgHom] using e
-  rw [eg, add_sub_cancel_left, mul_left_comm, state_subst]
-  change kernel * (d * (1 - X - X^3)) = _
-  rw [← mul_assoc, mul_comm kernel d, dk]
+  rw [eg, add_sub_cancel_left, mul_left_comm, state_subst, numerator, ← mul_assoc,
+    mul_comm kernel d, dk]
 
 private theorem recurrence : p * (f - 1) = X * (1 - X - X^3) := by
   have lhs : p * (f - 1) =
       (f - 1) - X^1 * ((f - 1) + (f - 1)) + X^2 * (f - 1) -
       X^3 * ((f - 1) + (f - 1)) + X^4 * (f - 1) - X^5 * (f - 1) := by unfold p; ring
-  have rhs : (X : ℚ⟦X⟧) * (1 - X - X^3) = X - X^2 - X^4 := by ring
-  rw [lhs, rhs]
+  rw [lhs, show (X : ℚ⟦X⟧) * (1 - X - X^3) = X - X^2 - X^4 by ring]
   ext n
   rcases n with _ | _ | _ | _ | _ | _ | n
   all_goals
@@ -121,17 +111,10 @@ private theorem recurrence : p * (f - 1) = X * (1 - X - X^3) := by
   ring
 
 theorem result : Statement := by
-  have hp : p ≠ 0 := by
-    intro e
-    have h := congrArg constantCoeff e
-    simp [p] at h
-  have he : g.subst kernel = f := by
-    apply sub_left_injective (b := (1 : ℚ⟦X⟧))
-    exact mul_left_cancel₀ hp (generating.trans recurrence.symm)
-  refine ⟨he, ?_⟩
-  have hr := recurrence
-  unfold p at hr
-  linear_combination -hr
+  have hp : p ≠ 0 := fun e => by simpa [p] using congrArg constantCoeff e
+  have he : g.subst kernel = f :=
+    sub_left_injective (b := (1 : ℚ⟦X⟧)) (mul_left_cancel₀ hp (generating.trans recurrence.symm))
+  exact ⟨he, by have hr := recurrence; unfold p at hr; linear_combination -hr⟩
 
 end OMA.A152718
 

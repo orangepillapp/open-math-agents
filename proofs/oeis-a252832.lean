@@ -4,9 +4,6 @@ namespace OMA.S_oeis_a252832
 
 open PowerSeries
 
-
-
-
 /-- The conditions of the entry on one row v with row index i. -/
 def RA (i : ℕ) (v : Fin 4 → ℕ) : Prop :=
   (∀ j : Fin 4, i = 0 → j.val = 0 → v j = 0) ∧
@@ -610,115 +607,6 @@ theorem gf : PowerSeries.mk (fun n => if n = 0 then (0 : ℤ) else a n) * (1 - X
       if_false]
     rw [h]
     ring
-
-/-- Controls: the entry's data a(1..34). -/
-theorem controls : a 1 = 7 ∧ a 2 = 29 ∧ a 3 = 127 ∧ a 4 = 493 ∧ a 5 = 1474 ∧ a 6 = 3365 ∧
-    a 7 = 6211 ∧ a 8 = 10017 ∧ a 9 = 14783 ∧ a 10 = 20509 ∧ a 11 = 27195 ∧ a 12 = 34841 ∧
-    a 13 = 43447 ∧ a 14 = 53013 ∧ a 15 = 63539 ∧ a 16 = 75025 ∧ a 17 = 87471 ∧ a 18 = 100877 ∧
-    a 19 = 115243 ∧ a 20 = 130569 ∧ a 21 = 146855 ∧ a 22 = 164101 ∧ a 23 = 182307 ∧ a 24 = 201473 ∧
-    a 25 = 221599 ∧ a 26 = 242685 ∧ a 27 = 264731 ∧ a 28 = 287737 ∧ a 29 = 311703 ∧ a 30 = 336629 ∧
-    a 31 = 362515 ∧ a 32 = 389361 ∧ a 33 = 417167 ∧ a 34 = 445933 := by
-  have v10 : a 10 = 20509 := by
-    have h : (a 10 : ℤ) = 3 * a 9 - 3 * a 8 + a 7 := a_rec 0
-    rw [v9, v8, v7] at h
-    omega
-  have v11 : a 11 = 27195 := by
-    have h : (a 11 : ℤ) = 3 * a 10 - 3 * a 9 + a 8 := a_rec 1
-    rw [v10, v9, v8] at h
-    omega
-  have v12 : a 12 = 34841 := by
-    have h : (a 12 : ℤ) = 3 * a 11 - 3 * a 10 + a 9 := a_rec 2
-    rw [v11, v10, v9] at h
-    omega
-  have v13 : a 13 = 43447 := by
-    have h : (a 13 : ℤ) = 3 * a 12 - 3 * a 11 + a 10 := a_rec 3
-    rw [v12, v11, v10] at h
-    omega
-  have v14 : a 14 = 53013 := by
-    have h : (a 14 : ℤ) = 3 * a 13 - 3 * a 12 + a 11 := a_rec 4
-    rw [v13, v12, v11] at h
-    omega
-  have v15 : a 15 = 63539 := by
-    have h : (a 15 : ℤ) = 3 * a 14 - 3 * a 13 + a 12 := a_rec 5
-    rw [v14, v13, v12] at h
-    omega
-  have v16 : a 16 = 75025 := by
-    have h : (a 16 : ℤ) = 3 * a 15 - 3 * a 14 + a 13 := a_rec 6
-    rw [v15, v14, v13] at h
-    omega
-  have v17 : a 17 = 87471 := by
-    have h : (a 17 : ℤ) = 3 * a 16 - 3 * a 15 + a 14 := a_rec 7
-    rw [v16, v15, v14] at h
-    omega
-  have v18 : a 18 = 100877 := by
-    have h : (a 18 : ℤ) = 3 * a 17 - 3 * a 16 + a 15 := a_rec 8
-    rw [v17, v16, v15] at h
-    omega
-  have v19 : a 19 = 115243 := by
-    have h : (a 19 : ℤ) = 3 * a 18 - 3 * a 17 + a 16 := a_rec 9
-    rw [v18, v17, v16] at h
-    omega
-  have v20 : a 20 = 130569 := by
-    have h : (a 20 : ℤ) = 3 * a 19 - 3 * a 18 + a 17 := a_rec 10
-    rw [v19, v18, v17] at h
-    omega
-  have v21 : a 21 = 146855 := by
-    have h : (a 21 : ℤ) = 3 * a 20 - 3 * a 19 + a 18 := a_rec 11
-    rw [v20, v19, v18] at h
-    omega
-  have v22 : a 22 = 164101 := by
-    have h : (a 22 : ℤ) = 3 * a 21 - 3 * a 20 + a 19 := a_rec 12
-    rw [v21, v20, v19] at h
-    omega
-  have v23 : a 23 = 182307 := by
-    have h : (a 23 : ℤ) = 3 * a 22 - 3 * a 21 + a 20 := a_rec 13
-    rw [v22, v21, v20] at h
-    omega
-  have v24 : a 24 = 201473 := by
-    have h : (a 24 : ℤ) = 3 * a 23 - 3 * a 22 + a 21 := a_rec 14
-    rw [v23, v22, v21] at h
-    omega
-  have v25 : a 25 = 221599 := by
-    have h : (a 25 : ℤ) = 3 * a 24 - 3 * a 23 + a 22 := a_rec 15
-    rw [v24, v23, v22] at h
-    omega
-  have v26 : a 26 = 242685 := by
-    have h : (a 26 : ℤ) = 3 * a 25 - 3 * a 24 + a 23 := a_rec 16
-    rw [v25, v24, v23] at h
-    omega
-  have v27 : a 27 = 264731 := by
-    have h : (a 27 : ℤ) = 3 * a 26 - 3 * a 25 + a 24 := a_rec 17
-    rw [v26, v25, v24] at h
-    omega
-  have v28 : a 28 = 287737 := by
-    have h : (a 28 : ℤ) = 3 * a 27 - 3 * a 26 + a 25 := a_rec 18
-    rw [v27, v26, v25] at h
-    omega
-  have v29 : a 29 = 311703 := by
-    have h : (a 29 : ℤ) = 3 * a 28 - 3 * a 27 + a 26 := a_rec 19
-    rw [v28, v27, v26] at h
-    omega
-  have v30 : a 30 = 336629 := by
-    have h : (a 30 : ℤ) = 3 * a 29 - 3 * a 28 + a 27 := a_rec 20
-    rw [v29, v28, v27] at h
-    omega
-  have v31 : a 31 = 362515 := by
-    have h : (a 31 : ℤ) = 3 * a 30 - 3 * a 29 + a 28 := a_rec 21
-    rw [v30, v29, v28] at h
-    omega
-  have v32 : a 32 = 389361 := by
-    have h : (a 32 : ℤ) = 3 * a 31 - 3 * a 30 + a 29 := a_rec 22
-    rw [v31, v30, v29] at h
-    omega
-  have v33 : a 33 = 417167 := by
-    have h : (a 33 : ℤ) = 3 * a 32 - 3 * a 31 + a 30 := a_rec 23
-    rw [v32, v31, v30] at h
-    omega
-  have v34 : a 34 = 445933 := by
-    have h : (a 34 : ℤ) = 3 * a 33 - 3 * a 32 + a 31 := a_rec 24
-    rw [v33, v32, v31] at h
-    omega
-  exact ⟨v1, v2, v3, v4, v5, v6, v7, v8, v9, v10, v11, v12, v13, v14, v15, v16, v17, v18, v19, v20, v21, v22, v23, v24, v25, v26, v27, v28, v29, v30, v31, v32, v33, v34⟩
 
 /-- Both of Barker's conjectures. -/
 theorem conjecture :

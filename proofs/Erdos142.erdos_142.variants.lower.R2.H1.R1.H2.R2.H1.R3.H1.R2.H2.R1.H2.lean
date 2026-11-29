@@ -1,117 +1,104 @@
 import OMAReductions.R_Erdos142_erdos_142_variants_lower_R2_H1_R1_H2_R2_H1_R3_H1_R2_H2_R1
-import Mathlib.Combinatorics.Additive.AP.Three.Behrend
-
-/-! The intermediate-density estimate follows from Behrend’s bound and
-scott-cmd11’s averaging lemma for the four short triple counts. -/
-
+import Mathlib
+namespace E142SparseShift
 open Erdos142 Finset
-
-open OMA.R_Erdos142_erdos_142_variants_lower_R2_H1_R1_H2_R2_H1_R3_H1_R2_H2_R1
-
-private lemma roth_le_extremal (N : ℕ) : rothNumberNat N ≤ r 3 N := by
-  have hinterval : Icc 1 N = Ico 1 (N + 1) := by
-    ext x
-    simp only [mem_Icc, mem_Ico]
+lemma roth_le_r_three (L : ℕ) : rothNumberNat L ≤ r 3 L := by
+  obtain ⟨t, ht, hcard, hfree⟩ := rothNumberNat_spec L
+  have hS : t.image (· + 1) ⊆ Finset.Icc 1 L := by
+    intro x hx
+    obtain ⟨y, hy, rfl⟩ := Finset.mem_image.mp hx
+    have := Finset.mem_range.mp (ht hy)
+    simp only [Finset.mem_Icc]; omega
+  have hSc : (t.image (· + 1)).card = t.card :=
+    Finset.card_image_of_injective _ (add_left_injective 1)
+  have hfS : ((t.image (· + 1) : Finset ℕ) : Set ℕ).IsAPOfLengthFree ((3 : ℕ) : ℕ∞) := by
+    apply OMA.R_Erdos142_erdos_142_variants_lower_R2_H1_R1.free_of_noAP (by norm_num)
+    rintro ⟨a, d, hd, hmem⟩
+    have h0 := hmem 0 (by norm_num)
+    have h1 := hmem 1 (by norm_num)
+    have h2 := hmem 2 (by norm_num)
+    simp only [Finset.mem_image] at h0 h1 h2
+    obtain ⟨x0, hx0, e0⟩ := h0
+    obtain ⟨x1, hx1, e1⟩ := h1
+    obtain ⟨x2, hx2, e2⟩ := h2
+    have := threeAPFree_iff_eq_right.mp hfree (Finset.mem_coe.mpr hx0)
+      (Finset.mem_coe.mpr hx1) (Finset.mem_coe.mpr hx2) (by omega)
     omega
-  have hcount : addRothNumber (Icc 1 N) = rothNumberNat N := by
-    rw [hinterval, addRothNumber_Ico, Nat.add_sub_cancel]
-  obtain ⟨S, hS, hsize, hfree⟩ := addRothNumber_spec (Icc 1 N)
-  rw [hcount] at hsize
-  rw [← hsize]
-  apply OMA.R_Erdos142_erdos_142_variants_lower_R2.card_le_maxCard hS
-  apply OMA.R_Erdos142_erdos_142_variants_lower_R2_H1_R1.free_of_noAP (by decide)
-  rintro ⟨a, d, hd, h⟩
-  have ha : a ∈ (S : Set ℕ) := by simpa using h 0 (by decide)
-  have hb : a + d ∈ (S : Set ℕ) := by simpa using h 1 (by decide)
-  have hc : a + 2 * d ∈ (S : Set ℕ) := h 2 (by decide)
-  have he := threeAPFree_iff_eq_right.mp hfree ha hb hc (by omega)
-  omega
-
-private lemma sqrt_le_dyadic {m n : ℕ} (hn : 1 ≤ n) (hcross : 2 ^ m * r 3 n = n) :
-    Real.sqrt (n : ℝ) ≤ Real.exp 32 * ((n : ℝ) * (1 / (2 : ℝ) ^ m) ^ 2) := by
-  have hnR : (1 : ℝ) ≤ n := by exact_mod_cast hn
-  have hnP : (0 : ℝ) < n := by positivity
-  have hc : (2 : ℝ) ^ m * (r 3 n : ℝ) = n := by exact_mod_cast hcross
-  have hr : (r 3 n : ℝ) = (n : ℝ) * (1 / (2 : ℝ) ^ m) := by
-    field_simp
-    nlinarith only [hc]
-  let u := Real.sqrt (Real.log (n : ℝ))
-  have hB : (n : ℝ) * Real.exp (-4 * u) ≤ (r 3 n : ℝ) :=
-    (Behrend.roth_lower_bound (N := n)).trans (by exact_mod_cast roth_le_extremal n)
-  have hρ : Real.exp (-4 * u) ≤ 1 / (2 : ℝ) ^ m :=
-    le_of_mul_le_mul_left (by simpa only [hr] using hB) hnP
-  have hu : u ^ 2 = Real.log (n : ℝ) := Real.sq_sqrt (Real.log_nonneg hnR)
-  have halg : Real.log (n : ℝ) / 2 ≤ 32 + Real.log (n : ℝ) + (-4 * u + -4 * u) := by
-    nlinarith only [hu, sq_nonneg (u - 8)]
-  have he : Real.exp (Real.log (n : ℝ) / 2) =
-      Real.sqrt (n : ℝ) := by
-    rw [Real.sqrt_eq_rpow, Real.rpow_def_of_pos hnP]
-    congr 1
-    ring
-  calc
-    Real.sqrt (n : ℝ) = Real.exp (Real.log (n : ℝ) / 2) := he.symm
-    _ ≤ Real.exp (32 + Real.log (n : ℝ) + (-4 * u + -4 * u)) :=
-      Real.exp_le_exp.mpr halg
-    _ = Real.exp 32 * ((n : ℝ) * Real.exp (-4 * u) ^ 2) := by
-      rw [Real.exp_add, Real.exp_add, Real.exp_log hnP, Real.exp_add]
-      ring
-    _ ≤ Real.exp 32 * ((n : ℝ) * (1 / (2 : ℝ) ^ m) ^ 2) := by gcongr
-
-theorem OMA.solution : OMA.R_Erdos142_erdos_142_variants_lower_R2_H1_R1_H2_R2_H1_R3_H1_R2_H2_R1.H2 := by
-  refine ⟨1, 8000001 * Real.exp 32, by norm_num, ?_, ?_⟩
-  · have he : (1 : ℝ) ≤ Real.exp 32 := Real.one_le_exp (by norm_num)
+  have := OMA.R_Erdos142_erdos_142_variants_lower_R2.card_le_maxCard hS hfS
+  rw [← hcard, ← hSc]; exact this
+lemma behrend_r3 (n : ℕ) : (n : ℝ) * Real.exp (-4 * √(Real.log n)) ≤ (r 3 n : ℝ) :=
+  Behrend.roth_lower_bound.trans (by exact_mod_cast roth_le_r_three n)
+lemma cube_bound (n a : ℕ) (hn : 0 < n) (ha : 4 * a ^ 3 < n ^ 2) : (1 + a) ^ 3 ≤ 8 * n ^ 2 := by
+  rcases Nat.eq_zero_or_pos a with rfl | ha0
+  · have : 1 ≤ n ^ 2 := Nat.one_le_pow _ _ hn
+    omega
+  · have h1 : (1 + a) ^ 3 ≤ (2 * a) ^ 3 := Nat.pow_le_pow_left (by omega) 3
+    have h2 : (2 * a) ^ 3 = 8 * a ^ 3 := by ring
+    omega
+lemma key (m n a : ℕ) (hn : 0 < n) (hcross : 2 ^ m * r 3 n = n) (ha : 4 * a ^ 3 < n ^ 2) :
+    (1 + (a : ℝ)) ≤ 2 * Real.exp 48 * n * ((1 : ℝ) / 2 ^ m) ^ ((1 : ℝ) + 1) := by
+  have hn' : (0 : ℝ) < n := by exact_mod_cast hn
+  have hcr : (2 : ℝ) ^ m * (r 3 n : ℝ) = n := by exact_mod_cast hcross
+  have h2m : (0 : ℝ) < 2 ^ m := by positivity
+  have hρ : (1 : ℝ) / 2 ^ m = (r 3 n : ℝ) / n := by
+    rw [div_eq_div_iff h2m.ne' hn'.ne']
     linarith
-  intro m n hn hcross _ A hA _ hdensity _
-  let Q := n / 1000000
-  have hQ : 0 < Q := by dsimp [Q]; omega
-  have hN : n ≤ 2000000 * Q := by dsimp [Q]; omega
-  have hnR : (1 : ℝ) ≤ n := by exact_mod_cast (show 1 ≤ n by omega)
-  have hQR : (1 : ℝ) ≤ Q := by exact_mod_cast hQ
-  have hNR : (n : ℝ) ≤ 2000000 * (Q : ℝ) := by exact_mod_cast hN
-  have hAcard : A.card ≤ n := by simpa using card_le_card hA
-  have hcard : (A.card : ℝ) ≤ n := by exact_mod_cast hAcard
-  have hden : 4 * (A.card : ℝ) ^ 3 < (n : ℝ) ^ 2 := by exact_mod_cast hdensity
-  let t := Real.sqrt (n : ℝ)
-  have ht : 1 ≤ t := by simpa [t] using Real.sqrt_le_sqrt hnR
-  have ht2 : t ^ 2 = (n : ℝ) := Real.sq_sqrt (by positivity)
-  have ha4 : (A.card : ℝ) ^ 4 ≤ (n : ℝ) ^ 3 := by
-    calc
-      (A.card : ℝ) ^ 4 = (A.card : ℝ) ^ 3 * (A.card : ℝ) := by ring
-      _ ≤ (n : ℝ) ^ 2 * (n : ℝ) := by
-        have ha3 : (A.card : ℝ) ^ 3 ≤ (n : ℝ) ^ 2 := by
-          linarith only [hden, show 0 ≤ (A.card : ℝ) ^ 3 by positivity]
-        gcongr
-      _ = (n : ℝ) ^ 3 := by ring
-  have hat : (A.card : ℝ) ^ 2 ≤ (n : ℝ) * t := by
-    apply (sq_le_sq₀ (by positivity) (by positivity)).mp
-    calc
-      ((A.card : ℝ) ^ 2) ^ 2 = (A.card : ℝ) ^ 4 := by ring
-      _ ≤ (n : ℝ) ^ 3 := ha4
-      _ = ((n : ℝ) * t) ^ 2 := by rw [mul_pow, ht2]; ring
-  let T (i : ℕ) := (A.filter fun x => x + i ∈ A ∧ x + 2 * i ∈ A).card
-  have hsum : ∑ i ∈ Icc 1 4, (T i) ^ 2 ≤ 4 * A.card ^ 2 := by
-    calc
-      _ ≤ ∑ _i ∈ Icc (1 : ℕ) 4, A.card ^ 2 := by
-        apply sum_le_sum
-        intro i _
-        exact Nat.pow_le_pow_left (card_filter_le _ _) 2
-      _ = _ := by simp
-  have hcast : ((∑ i ∈ Icc 1 4, (T i) ^ 2 : ℕ) : ℝ) ≤ 4 * (A.card : ℝ) ^ 2 := by
-    exact_mod_cast hsum
-  apply averaging_closure (m := m) (n := n) (Q := Q) (δ := 1)
-    (D := 8000001 * Real.exp 32) hQ A
-  change ((Q + ∑ i ∈ Icc 1 4, (T i) ^ 2 : ℕ) : ℝ) ≤ _
-  rw [show (1 : ℝ) + 1 = (2 : ℝ) by norm_num, Real.rpow_ofNat]
-  have hnt : (n : ℝ) * t ≤ 2000000 * (Q : ℝ) * t :=
-    mul_le_mul_of_nonneg_right hNR (by positivity)
-  have hQt : (Q : ℝ) ≤ (Q : ℝ) * t := by
-    simpa using mul_le_mul_of_nonneg_left ht (by positivity : (0 : ℝ) ≤ Q)
-  have htB := sqrt_le_dyadic (show 1 ≤ n by omega) hcross
-  calc
-    _ ≤ (Q : ℝ) + 4 * (A.card : ℝ) ^ 2 := by
-      rw [Nat.cast_add]
-      exact add_le_add (le_refl (Q : ℝ)) hcast
-    _ ≤ 8000001 * (Q : ℝ) * t := by linarith only [hat, hnt, hQt]
-    _ ≤ 8000001 * (Q : ℝ) * (Real.exp 32 * ((n : ℝ) * (1 / (2 : ℝ) ^ m) ^ 2)) :=
-      mul_le_mul_of_nonneg_left htB (by positivity)
-    _ = _ := by ring
+  have hpow : ((1 : ℝ) / 2 ^ m) ^ ((1 : ℝ) + 1) = ((r 3 n : ℝ) / n) ^ 2 := by
+    rw [hρ, show ((1 : ℝ) + 1) = ((2 : ℕ) : ℝ) by norm_num, Real.rpow_natCast]
+  rw [hpow]
+  set s : ℝ := √(Real.log n) with hs
+  have hlog : 0 ≤ Real.log n := Real.log_nonneg (by exact_mod_cast hn)
+  have hss : s ^ 2 = Real.log n := Real.sq_sqrt hlog
+  have hnexp : (n : ℝ) = Real.exp (s ^ 2) := by rw [hss, Real.exp_log hn']
+  have hB : (n : ℝ) * Real.exp (-4 * s) ≤ (r 3 n : ℝ) := behrend_r3 n
+  have he0 : 0 < Real.exp (-4 * s) := Real.exp_pos _
+  have hρe : Real.exp (-4 * s) ≤ (r 3 n : ℝ) / n := by
+    rw [le_div_iff₀ hn']
+    linarith
+  have hX : 2 * Real.exp 48 * n * Real.exp (-4 * s) ^ 2 ≤
+      2 * Real.exp 48 * n * ((r 3 n : ℝ) / n) ^ 2 := by
+    have := pow_le_pow_left₀ he0.le hρe 2
+    have hc : 0 ≤ 2 * Real.exp 48 * (n : ℝ) := by positivity
+    exact mul_le_mul_of_nonneg_left this hc
+  refine le_trans ?_ hX
+  by_contra hnot
+  have hlt := lt_of_not_ge hnot
+  have hX0 : 0 ≤ 2 * Real.exp 48 * n * Real.exp (-4 * s) ^ 2 := by positivity
+  have hcube := pow_lt_pow_left₀ hlt hX0 (by norm_num : (3 : ℕ) ≠ 0)
+  have hnat : ((1 : ℝ) + a) ^ 3 ≤ 8 * (n : ℝ) ^ 2 := by exact_mod_cast cube_bound n a hn ha
+  have hexp : (n : ℝ) * Real.exp 48 ^ 3 * Real.exp (-4 * s) ^ 6 =
+      Real.exp (s ^ 2 + 3 * 48 + 6 * (-4 * s)) := by
+    rw [Real.exp_add, Real.exp_add, ← hnexp]
+    have h3 : Real.exp (3 * 48) = Real.exp 48 ^ 3 := by
+      have := Real.exp_nat_mul 48 3
+      push_cast at this
+      exact this
+    have h6 : Real.exp (6 * (-4 * s)) = Real.exp (-4 * s) ^ 6 := by
+      have := Real.exp_nat_mul (-4 * s) 6
+      push_cast at this
+      exact this
+    rw [h3, h6]
+  have hone : 1 ≤ (n : ℝ) * Real.exp 48 ^ 3 * Real.exp (-4 * s) ^ 6 := by
+    rw [hexp]
+    apply Real.one_le_exp
+    nlinarith [sq_nonneg (s - 12)]
+  have hXc : (2 * Real.exp 48 * n * Real.exp (-4 * s) ^ 2) ^ 3 =
+      8 * (n : ℝ) ^ 2 * ((n : ℝ) * Real.exp 48 ^ 3 * Real.exp (-4 * s) ^ 6) := by ring
+  have hn2 : 0 ≤ 8 * (n : ℝ) ^ 2 := by positivity
+  have : 8 * (n : ℝ) ^ 2 ≤ (2 * Real.exp 48 * n * Real.exp (-4 * s) ^ 2) ^ 3 := by
+    rw [hXc]
+    exact le_mul_of_one_le_right hn2 hone
+  linarith
+end E142SparseShift
+theorem OMA.solution : OMA.R_Erdos142_erdos_142_variants_lower_R2_H1_R1_H2_R2_H1_R3_H1_R2_H2_R1.H2 := by
+  refine ⟨1, 2 * Real.exp 48, one_pos, ?_, ?_⟩
+  · have := Real.one_le_exp (show (0 : ℝ) ≤ 48 by norm_num)
+    linarith
+  · intro m n hn hcross _ A _ _ hsparse _
+    refine ⟨1, one_pos, by omega, ?_⟩
+    intro s _ _
+    have hcard : ((A.filter fun x => x + s ∈ A ∧ x + 2 * s ∈ A ∧ x + 1 ∈ A ∧
+        x + 1 + s ∈ A ∧ x + 1 + 2 * s ∈ A).card : ℝ) ≤ (A.card : ℝ) := by
+      exact_mod_cast Finset.card_filter_le _ _
+    have hkey := E142SparseShift.key m n A.card (by omega) hcross hsparse
+    linarith

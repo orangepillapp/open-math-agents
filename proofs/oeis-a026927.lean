@@ -14,7 +14,7 @@ lemma mem_F {r n : ℕ} {t : ℕ × ℕ × ℕ} :
   simp only [F, Finset.mem_filter, Finset.mem_product, Finset.mem_range]
   constructor
   · exact fun h => h.2
-  · intro h; exact ⟨⟨by omega, by omega, by omega⟩, h⟩
+  · omega
 
 lemma decomp (s : Multiset ℕ) (h : ∀ i ∈ s, 0 < i ∧ i ≤ 3) :
     s = Multiset.replicate (s.count 1) 1 + Multiset.replicate (s.count 2) 2 +
@@ -34,8 +34,7 @@ lemma decomp (s : Multiset ℕ) (h : ∀ i ∈ s, 0 < i ∧ i ≤ 3) :
 lemma part_card (r n : ℕ) (Q : ℕ → Prop) (hQ : ∀ x, Q x ↔ x % 2 = r) :
     Nat.card {p : n.Partition // Q p.parts.card ∧ 3 ∈ p.parts ∧ ∀ i ∈ p.parts, i ≤ 3} =
       (F r n).card := by
-  have hF : (F r n).card = Nat.card {t // t ∈ F r n} := by
-    rw [Nat.card_eq_fintype_card, Fintype.card_coe]
+  have hF : (F r n).card = Nat.card {t // t ∈ F r n} := by simp
   rw [hF]
   apply Nat.card_congr
   have facts : ∀ p : n.Partition, (∀ i ∈ p.parts, i ≤ 3) →
@@ -71,8 +70,7 @@ lemma part_card (r n : ℕ) (Q : ℕ → Prop) (hQ : ∀ x, Q x ↔ x % 2 = r) :
              omega }, by
           have hm := mem_F.1 t.2
           refine ⟨?_, ?_, ?_⟩
-          · simp only [Multiset.card_add, Multiset.card_replicate]
-            exact (hQ _).2 hm.2.2
+          · simp_all
           · exact Multiset.mem_add.2 (Or.inr (Multiset.mem_replicate.2 ⟨by omega, rfl⟩))
           · intro i hi
             simp only [Multiset.mem_add, Multiset.mem_replicate] at hi
@@ -94,7 +92,7 @@ lemma shift2 (r m : ℕ) : ((F r (m + 4)).filter (fun t => 2 ≤ t.2.1)).card = 
     simp only [Finset.coe_filter, Set.mem_setOf_eq, Finset.mem_coe, mem_F] at h ⊢
     omega
   · rintro ⟨x, y, z⟩ h
-    simp only [Finset.coe_filter, Set.mem_setOf_eq, Finset.mem_coe, Finset.mem_filter,
+    simp only [Finset.coe_filter, Set.mem_setOf_eq,
       mem_F] at h
     show (x, y - 2 + 2, z) = (x, y, z)
     rw [Nat.sub_add_cancel (by omega : 2 ≤ y)]
@@ -108,15 +106,15 @@ def R (r n : ℕ) : Finset (ℕ × ℕ × ℕ) := (F r n).filter (fun t => ¬ 2 
 lemma shift3 (r m : ℕ) : ((R r (m + 6)).filter (fun t => 3 ≤ t.2.2)).card = (R r m).card := by
   apply Finset.card_nbij' (fun t => (t.1, t.2.1, t.2.2 - 2)) (fun t => (t.1, t.2.1, t.2.2 + 2))
   · rintro ⟨x, y, z⟩ h
-    simp only [R, Finset.coe_filter, Set.mem_setOf_eq, Finset.mem_coe, Finset.mem_filter,
+    simp only [R, Finset.coe_filter, Set.mem_setOf_eq, Finset.mem_filter,
       mem_F] at h ⊢
     omega
   · rintro ⟨x, y, z⟩ h
-    simp only [R, Finset.coe_filter, Set.mem_setOf_eq, Finset.mem_coe, Finset.mem_filter,
+    simp only [R, Finset.coe_filter, Set.mem_setOf_eq, Finset.mem_filter,
       mem_F] at h ⊢
     omega
   · rintro ⟨x, y, z⟩ h
-    simp only [R, Finset.coe_filter, Set.mem_setOf_eq, Finset.mem_coe, Finset.mem_filter,
+    simp only [R, Finset.coe_filter, Set.mem_setOf_eq, Finset.mem_filter,
       mem_F] at h
     show (x, y, z - 2 + 2) = (x, y, z)
     rw [Nat.sub_add_cancel (by omega : 2 ≤ z)]
@@ -132,19 +130,19 @@ lemma H_succ (r m : ℕ) : (H r (m + 9)).card = (H r (m + 8)).card := by
   apply Finset.card_nbij' (fun t => if t.2.1 = 0 then (t.1 - 1, 1, t.2.2) else (t.1 + 3, 0, t.2.2))
     (fun t => if t.2.1 = 1 then (t.1 + 1, 0, t.2.2) else (t.1 - 3, 1, t.2.2))
   · rintro ⟨x, y, z⟩ h
-    simp only [H, R, Finset.coe_filter, Set.mem_setOf_eq, Finset.mem_coe, Finset.mem_filter,
+    simp only [H, R, Finset.coe_filter, Set.mem_setOf_eq, Finset.mem_filter,
       mem_F] at h ⊢
     rcases (by omega : y = 0 ∨ y = 1) with rfl | rfl <;> simp <;> omega
   · rintro ⟨x, y, z⟩ h
-    simp only [H, R, Finset.coe_filter, Set.mem_setOf_eq, Finset.mem_coe, Finset.mem_filter,
+    simp only [H, R, Finset.coe_filter, Set.mem_setOf_eq, Finset.mem_filter,
       mem_F] at h ⊢
     rcases (by omega : y = 0 ∨ y = 1) with rfl | rfl <;> simp <;> omega
   · rintro ⟨x, y, z⟩ h
-    simp only [H, R, Finset.coe_filter, Set.mem_setOf_eq, Finset.mem_coe, Finset.mem_filter,
+    simp only [H, R, Finset.coe_filter, Set.mem_setOf_eq, Finset.mem_filter,
       mem_F] at h
     rcases (by omega : y = 0 ∨ y = 1) with rfl | rfl <;> simp <;> omega
   · rintro ⟨x, y, z⟩ h
-    simp only [H, R, Finset.coe_filter, Set.mem_setOf_eq, Finset.mem_coe, Finset.mem_filter,
+    simp only [H, R, Finset.coe_filter, Set.mem_setOf_eq, Finset.mem_filter,
       mem_F] at h
     rcases (by omega : y = 0 ∨ y = 1) with rfl | rfl <;> simp <;> omega
 
@@ -234,13 +232,10 @@ lemma small (r : ℕ) (hr : r < 2) : ∀ n, n < 12 → (F r n).card =
 
 lemma a_eq (n : ℕ) : a n = (F 0 n).card := part_card 0 n Even (fun _ => Nat.even_iff)
 
-theorem prove_main : PowerSeries.mk (fun n => (a n : ℚ)) *
-      ((1 - PowerSeries.X) ^ 3 * (1 + PowerSeries.X) ^ 2 *
-        (1 - PowerSeries.X + PowerSeries.X ^ 2) * (1 + PowerSeries.X ^ 2) *
-        (1 + PowerSeries.X + PowerSeries.X ^ 2)) =
-      PowerSeries.X ^ 4 * (1 + PowerSeries.X ^ 2 - PowerSeries.X ^ 3 + PowerSeries.X ^ 4) ∧
-    ∀ n : ℕ, 12 ≤ n → (a n : ℤ) = a (n - 1) + a (n - 4) - a (n - 5) + a (n - 6) - a (n - 7) -
-      a (n - 10) + a (n - 11) := by
+end OMA.P_oeis_a026927
+
+open OMA.P_oeis_a026927 OMA.S_oeis_a026927 in
+theorem OMA.solution : type_of% @OMA.S_oeis_a026927.main := by
   have hrec : ∀ m, (a (m + 12) : ℤ) = a (m + 11) + a (m + 8) - a (m + 7) +
       a (m + 6) - a (m + 5) - a (m + 2) + a (m + 1) := by
     intro m; simp only [a_eq]; exact rec_F 0 m
@@ -252,11 +247,4 @@ theorem prove_main : PowerSeries.mk (fun n => (a n : ℚ)) *
     rw [hR]
     simp only [map_sub, map_add, PowerSeries.coeff_X_pow, a_eq]
     interval_cases n <;> simp [small 0 (by norm_num)] <;> norm_num
-  · intro n hn
-    rw [hR]
-    simp [PowerSeries.coeff_X_pow, show n ≠ 4 by omega, show n ≠ 6 by omega,
-      show n ≠ 7 by omega, show n ≠ 8 by omega]
-
-end OMA.P_oeis_a026927
-
-theorem OMA.solution : type_of% @OMA.S_oeis_a026927.main := OMA.P_oeis_a026927.prove_main
+  · grind

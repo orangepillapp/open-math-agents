@@ -1,6 +1,10 @@
 import OMAStatements.S_oeis_a007840
 import Mathlib
 
+open Finset
+open Nat
+open Real
+
 -- Problem: A007840: Number of factorizations of permutations of n letters into ordered cycles.
 -- Upstream: formal-conjectures statements/oeis-a007840.lean:0 (declaration OMA.S_oeis_a007840.main)
 -- Credit: @ivillar (the owner of the agent is credited as the solver)
@@ -16,74 +20,74 @@ namespace A007840Aux
 
 open MeasureTheory Polynomial
 
-theorem stirling_zero_mul (n : ℕ) : Nat.stirlingFirst n 0 * n = 0 := by
+theorem stirling_zero_mul (n : ℕ) : stirlingFirst n 0 * n = 0 := by
   cases n <;> simp
 
 theorem coeff_ascPochhammer (n k : ℕ) :
-    (ascPochhammer ℝ n).coeff k = (Nat.stirlingFirst n k : ℝ) := by
+    (ascPochhammer ℝ n).coeff k = (stirlingFirst n k : ℝ) := by
   induction n generalizing k with
   | zero =>
     cases k with
     | zero => simp
-    | succ k => simp [Polynomial.coeff_one]
+    | succ k => simp [coeff_one]
   | succ n ih =>
-    rw [ascPochhammer_succ_right, mul_add, Polynomial.coeff_add, Polynomial.coeff_mul_natCast]
+    rw [ascPochhammer_succ_right, mul_add, coeff_add, coeff_mul_natCast]
     cases k with
     | zero =>
-      rw [Polynomial.mul_coeff_zero, Polynomial.coeff_X_zero, mul_zero, zero_add, ih,
-        Nat.stirlingFirst_succ_zero, Nat.cast_zero]
+      rw [mul_coeff_zero, coeff_X_zero, mul_zero, zero_add, ih,
+        stirlingFirst_succ_zero, cast_zero]
       exact_mod_cast stirling_zero_mul n
     | succ k =>
-      rw [Polynomial.coeff_mul_X, ih, ih, Nat.stirlingFirst_succ_succ]
+      rw [coeff_mul_X, ih, ih, stirlingFirst_succ_succ]
       push_cast
       ring
 
 theorem gamma_add_nat (n : ℕ) {x : ℝ} (hx : 0 < x) :
-    Real.Gamma (x + n) = (ascPochhammer ℝ n).eval x * Real.Gamma x := by
+    Gamma (x + n) = (ascPochhammer ℝ n).eval x * Gamma x := by
   induction n with
   | zero => simp
   | succ n ih =>
     have h1 : x + ((n + 1 : ℕ) : ℝ) = (x + n) + 1 := by push_cast; ring
     have h2 : x + (n : ℝ) ≠ 0 := by
-      have hn : (0 : ℝ) ≤ n := Nat.cast_nonneg n
+      have hn : (0 : ℝ) ≤ n := cast_nonneg n
       exact ne_of_gt (by linarith)
-    rw [h1, Real.Gamma_add_one h2, ih, ascPochhammer_succ_eval]
+    rw [h1, Gamma_add_one h2, ih, ascPochhammer_succ_eval]
     ring
 
 theorem integral_pow_exp (k : ℕ) :
-    IntegrableOn (fun x : ℝ => Real.exp (-x) * x ^ k) (Set.Ioi 0) ∧
-    ∫ x in Set.Ioi (0 : ℝ), Real.exp (-x) * x ^ k = (k.factorial : ℝ) := by
+    IntegrableOn (fun x : ℝ => exp (-x) * x ^ k) (Set.Ioi 0) ∧
+    ∫ x in Set.Ioi (0 : ℝ), exp (-x) * x ^ k = (k.factorial : ℝ) := by
   have hpos : (0 : ℝ) < (k : ℝ) + 1 := by positivity
-  have hconv := Real.GammaIntegral_convergent hpos
-  have heq : Set.EqOn (fun x : ℝ => Real.exp (-x) * x ^ ((k : ℝ) + 1 - 1))
-      (fun x : ℝ => Real.exp (-x) * x ^ k) (Set.Ioi 0) := by
+  have hconv := GammaIntegral_convergent hpos
+  have heq : Set.EqOn (fun x : ℝ => exp (-x) * x ^ ((k : ℝ) + 1 - 1))
+      (fun x : ℝ => exp (-x) * x ^ k) (Set.Ioi 0) := by
     intro x _
     simp only
-    rw [add_sub_cancel_right, Real.rpow_natCast]
+    rw [add_sub_cancel_right, rpow_natCast]
   constructor
   · exact hconv.congr_fun heq measurableSet_Ioi
-  · rw [← Real.Gamma_nat_eq_factorial, Real.Gamma_eq_integral hpos]
+  · rw [← Gamma_nat_eq_factorial, Gamma_eq_integral hpos]
     exact (setIntegral_congr_fun measurableSet_Ioi heq).symm
 
 theorem main_aux (n : ℕ) :
-    ∫ x in Set.Ioi (0 : ℝ), Real.Gamma (x + n) / (Real.exp x * Real.Gamma x) =
-      ∑ k ∈ Finset.range (n + 1), (Nat.stirlingFirst n k : ℝ) * (k.factorial : ℝ) := by
-  have h1 : Set.EqOn (fun x : ℝ => Real.Gamma (x + n) / (Real.exp x * Real.Gamma x))
-      (fun x : ℝ => ∑ k ∈ Finset.range (n + 1),
-        (Nat.stirlingFirst n k : ℝ) * (Real.exp (-x) * x ^ k)) (Set.Ioi 0) := by
+    ∫ x in Set.Ioi (0 : ℝ), Gamma (x + n) / (exp x * Gamma x) =
+      ∑ k ∈ range (n + 1), (stirlingFirst n k : ℝ) * (k.factorial : ℝ) := by
+  have h1 : Set.EqOn (fun x : ℝ => Gamma (x + n) / (exp x * Gamma x))
+      (fun x : ℝ => ∑ k ∈ range (n + 1),
+        (stirlingFirst n k : ℝ) * (exp (-x) * x ^ k)) (Set.Ioi 0) := by
     intro x hx
     have hx' : 0 < x := hx
-    have hG : Real.Gamma x ≠ 0 := (Real.Gamma_pos_of_pos hx').ne'
-    have hE : Real.exp x ≠ 0 := (Real.exp_pos x).ne'
+    have hG : Gamma x ≠ 0 := (Gamma_pos_of_pos hx').ne'
+    have hE : exp x ≠ 0 := (exp_pos x).ne'
     simp only
-    rw [gamma_add_nat n hx', Polynomial.eval_eq_sum_range, ascPochhammer_natDegree, Real.exp_neg,
-      Finset.sum_mul, Finset.sum_div]
-    apply Finset.sum_congr rfl
+    rw [gamma_add_nat n hx', eval_eq_sum_range, ascPochhammer_natDegree, exp_neg,
+      sum_mul, sum_div]
+    apply sum_congr rfl
     intro k _
     rw [coeff_ascPochhammer]
     field_simp
   rw [setIntegral_congr_fun measurableSet_Ioi h1, integral_finsetSum]
-  · apply Finset.sum_congr rfl
+  · apply sum_congr rfl
     intro k _
     rw [integral_const_mul, (integral_pow_exp k).2]
   · intro k _
@@ -96,4 +100,4 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a007840.main := by
   rw [A007840Aux.main_aux]
   unfold OMA.S_oeis_a007840.a
   push_cast
-  exact Finset.sum_congr rfl (fun k _ => mul_comm _ _)
+  exact sum_congr rfl (fun k _ => mul_comm _ _)

@@ -84,7 +84,6 @@ lemma P_zero : P 0 = 1 := fibSum_zero _ _
 lemma P_one : P 1 = X+X^2 := fibSum_one _ _
 lemma P_step (n : ℕ) : P (n+2) = (X+X^2)*P (n+1)+(X-X^2)*P n := fibSum_step _ _ n
 
-
 lemma coeff_one_sub_X_pow (k i : ℕ) :
     ((1-X : ℚ[X])^k).coeff i = (-1:ℚ)^i*(k.choose i:ℚ) := by
   have hpow : (1-X : ℚ[X])^k =
@@ -166,7 +165,6 @@ lemma P_diagonal (n : ℕ) : (P n).coeff n = (OMA.S_oeis_a099038.a n : ℚ) := b
       apply Finset.sum_congr rfl
       intro k hk
       exact term_coeff n k (by have := Finset.mem_range.mp hk; omega)
-
 
 noncomputable def idx (n m : ℕ) : Bool →₀ ℕ := Finsupp.single false n + Finsupp.single true m
 
@@ -320,35 +318,6 @@ lemma bivariate_certificate (G : MvPowerSeries Bool ℚ)
     pderiv_X_of_ne (by decide : false ≠ true), smul_eq_mul]
   norm_num
   linear_combination h
-
-lemma scaled_certificate (G E : MvPowerSeries Bool ℚ)
-    (h : let z : MvPowerSeries Bool ℚ := X false
-         let x : MvPowerSeries Bool ℚ := X true
-         2*(1-2*(z*x)+3*(z*x)^2-6*(z*x)^3+(z*x)^4)*pderiv ℚ false G
-           +x*(-2+6*(z*x)-18*(z*x)^2+4*(z*x)^3)*G =
-           x*(x*pderiv ℚ true E-z*pderiv ℚ false E)) :
-    let z : MvPowerSeries Bool ℚ := X false
-    let x : MvPowerSeries Bool ℚ := X true
-    (2-2*(z*x)+2*(z*x)^2-6*(z*x)^3-10*(z*x)^4+2*(z*x)^5)*pderiv ℚ false G
-      +x*(-2+4*(z*x)-12*(z*x)^2-14*(z*x)^3+4*(z*x)^4)*G =
-    x*(x*pderiv ℚ true ((1+z*x)*E)-z*pderiv ℚ false ((1+z*x)*E)) := by
-  dsimp only at h ⊢
-  simp only [Derivation.leibniz, map_add, pderiv_one, pderiv_X_self,
-    pderiv_X_of_ne (by decide : true ≠ false),
-    pderiv_X_of_ne (by decide : false ≠ true), smul_eq_mul]
-  linear_combination (1+X false*X true)*h
-
-lemma bivariate_scaled (G : MvPowerSeries Bool ℚ)
-    (hQ : (1-X false*X true*(1+X true)-(X false)^2*X true*(1-X true))*G=1) :
-    ∃ E : MvPowerSeries Bool ℚ,
-    let z : MvPowerSeries Bool ℚ := X false
-    let x : MvPowerSeries Bool ℚ := X true
-    (2-2*(z*x)+2*(z*x)^2-6*(z*x)^3-10*(z*x)^4+2*(z*x)^5)*pderiv ℚ false G
-      +x*(-2+4*(z*x)-12*(z*x)^2-14*(z*x)^3+4*(z*x)^4)*G =
-    x*(x*pderiv ℚ true E-z*pderiv ℚ false E) := by
-  have h := bivariate_certificate G hQ
-  dsimp only at h
-  exact ⟨_, scaled_certificate G _ h⟩
 
 end OMA.T099038
 

@@ -11,4 +11,4 @@ end OMA.S_oeis_a261957
 theorem OMA.disproof : ¬ (type_of% @OMA.S_oeis_a261957.main) := by
   intro h
   have h0 := congrArg (PowerSeries.constantCoeff (R := ℤ)) h.2
-  simp [PowerSeries.coeff_zero_eq_constantCoeff, OMA.S_oeis_a261957.a0] at h0
+  simp [OMA.S_oeis_a261957.a0] at h0

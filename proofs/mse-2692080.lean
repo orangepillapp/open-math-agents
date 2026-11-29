@@ -72,17 +72,18 @@ private lemma term_summable : Summable term := by
     _ ≤ 1 / (2 : ℝ) ^ k := div_le_div_of_nonneg_left (by norm_num) (by positivity) hden
     _ = (1 / 2 : ℝ) ^ k := by rw [one_div_pow]
 
+private lemma expneg (n : ℕ) : Real.exp (-(n : ℝ)) = ((Real.exp 1) ^ n)⁻¹ := by
+  rw [Real.exp_neg, ← Real.exp_nat_mul]; norm_num
+
 private lemma term_lb_1 : (36787944117144232159 / 100000000000000000000 : ℝ) ≤ term 0 := by
   unfold term
-  have he : Real.exp 1 ≤ (271828182845904523539 / 100000000000000000000 : ℝ) := exp1_le
   have h1 : (1 : ℝ) ^ 1 * Real.sqrt (1 : ℝ) ≤ (1 : ℝ) ^ 1 * (1 : ℝ) := by
     apply mul_le_mul_of_nonneg_left _ (by positivity)
     rw [Real.sqrt_le_iff]
     constructor <;> norm_num
-  have hexp : Real.exp (-(1 : ℝ)) = ((Real.exp 1) ^ 1)⁻¹ := by
-    rw [Real.exp_neg, ← Real.exp_nat_mul]; norm_num
+  have hexp : Real.exp (-(1 : ℝ)) = ((Real.exp 1) ^ 1)⁻¹ := by simpa using expneg 1
   have hpow : (Real.exp 1) ^ 1 ≤ (271828182845904523539 / 100000000000000000000 : ℝ) ^ 1 :=
-    pow_le_pow_left₀ (le_of_lt (Real.exp_pos 1)) he 1
+    pow_le_pow_left₀ (le_of_lt (Real.exp_pos 1)) exp1_le 1
   have hden : (Real.exp 1) ^ 1 * ((1 : ℝ) ^ 1 * Real.sqrt (1 : ℝ)) ≤
       (271828182845904523539 / 100000000000000000000 : ℝ) ^ 1 * ((1 : ℝ) ^ 1 * (1 : ℝ)) :=
     mul_le_mul hpow h1 (by positivity) (by positivity)
@@ -102,15 +103,13 @@ private lemma term_lb_1 : (36787944117144232159 / 100000000000000000000 : ℝ) �
 
 private lemma term_lb_2 : (1196206206380136549 / 50000000000000000000 : ℝ) ≤ term 1 := by
   unfold term
-  have he : Real.exp 1 ≤ (271828182845904523539 / 100000000000000000000 : ℝ) := exp1_le
   have h1 : (2 : ℝ) ^ 2 * Real.sqrt (2 : ℝ) ≤ (2 : ℝ) ^ 2 * (141421356237309504881 / 100000000000000000000 : ℝ) := by
     apply mul_le_mul_of_nonneg_left _ (by positivity)
     rw [Real.sqrt_le_iff]
     constructor <;> norm_num
-  have hexp : Real.exp (-(2 : ℝ)) = ((Real.exp 1) ^ 2)⁻¹ := by
-    rw [Real.exp_neg, ← Real.exp_nat_mul]; norm_num
+  have hexp : Real.exp (-(2 : ℝ)) = ((Real.exp 1) ^ 2)⁻¹ := by simpa using expneg 2
   have hpow : (Real.exp 1) ^ 2 ≤ (271828182845904523539 / 100000000000000000000 : ℝ) ^ 2 :=
-    pow_le_pow_left₀ (le_of_lt (Real.exp_pos 1)) he 2
+    pow_le_pow_left₀ (le_of_lt (Real.exp_pos 1)) exp1_le 2
   have hden : (Real.exp 1) ^ 2 * ((2 : ℝ) ^ 2 * Real.sqrt (2 : ℝ)) ≤
       (271828182845904523539 / 100000000000000000000 : ℝ) ^ 2 * ((2 : ℝ) ^ 2 * (141421356237309504881 / 100000000000000000000 : ℝ)) :=
     mul_le_mul hpow h1 (by positivity) (by positivity)
@@ -130,15 +129,13 @@ private lemma term_lb_2 : (1196206206380136549 / 50000000000000000000 : ℝ) ≤
 
 private lemma term_lb_3 : (106461397497587219 / 100000000000000000000 : ℝ) ≤ term 2 := by
   unfold term
-  have he : Real.exp 1 ≤ (271828182845904523539 / 100000000000000000000 : ℝ) := exp1_le
   have h1 : (3 : ℝ) ^ 3 * Real.sqrt (3 : ℝ) ≤ (3 : ℝ) ^ 3 * (173205080756887729353 / 100000000000000000000 : ℝ) := by
     apply mul_le_mul_of_nonneg_left _ (by positivity)
     rw [Real.sqrt_le_iff]
     constructor <;> norm_num
-  have hexp : Real.exp (-(3 : ℝ)) = ((Real.exp 1) ^ 3)⁻¹ := by
-    rw [Real.exp_neg, ← Real.exp_nat_mul]; norm_num
+  have hexp : Real.exp (-(3 : ℝ)) = ((Real.exp 1) ^ 3)⁻¹ := by simpa using expneg 3
   have hpow : (Real.exp 1) ^ 3 ≤ (271828182845904523539 / 100000000000000000000 : ℝ) ^ 3 :=
-    pow_le_pow_left₀ (le_of_lt (Real.exp_pos 1)) he 3
+    pow_le_pow_left₀ (le_of_lt (Real.exp_pos 1)) exp1_le 3
   have hden : (Real.exp 1) ^ 3 * ((3 : ℝ) ^ 3 * Real.sqrt (3 : ℝ)) ≤
       (271828182845904523539 / 100000000000000000000 : ℝ) ^ 3 * ((3 : ℝ) ^ 3 * (173205080756887729353 / 100000000000000000000 : ℝ)) :=
     mul_le_mul hpow h1 (by positivity) (by positivity)
@@ -158,15 +155,13 @@ private lemma term_lb_3 : (106461397497587219 / 100000000000000000000 : ℝ) ≤
 
 private lemma term_lb_4 : (1788636610227947 / 50000000000000000000 : ℝ) ≤ term 3 := by
   unfold term
-  have he : Real.exp 1 ≤ (271828182845904523539 / 100000000000000000000 : ℝ) := exp1_le
   have h1 : (4 : ℝ) ^ 4 * Real.sqrt (4 : ℝ) ≤ (4 : ℝ) ^ 4 * (2 : ℝ) := by
     apply mul_le_mul_of_nonneg_left _ (by positivity)
     rw [Real.sqrt_le_iff]
     constructor <;> norm_num
-  have hexp : Real.exp (-(4 : ℝ)) = ((Real.exp 1) ^ 4)⁻¹ := by
-    rw [Real.exp_neg, ← Real.exp_nat_mul]; norm_num
+  have hexp : Real.exp (-(4 : ℝ)) = ((Real.exp 1) ^ 4)⁻¹ := by simpa using expneg 4
   have hpow : (Real.exp 1) ^ 4 ≤ (271828182845904523539 / 100000000000000000000 : ℝ) ^ 4 :=
-    pow_le_pow_left₀ (le_of_lt (Real.exp_pos 1)) he 4
+    pow_le_pow_left₀ (le_of_lt (Real.exp_pos 1)) exp1_le 4
   have hden : (Real.exp 1) ^ 4 * ((4 : ℝ) ^ 4 * Real.sqrt (4 : ℝ)) ≤
       (271828182845904523539 / 100000000000000000000 : ℝ) ^ 4 * ((4 : ℝ) ^ 4 * (2 : ℝ)) :=
     mul_le_mul hpow h1 (by positivity) (by positivity)
@@ -186,15 +181,13 @@ private lemma term_lb_4 : (1788636610227947 / 50000000000000000000 : ℝ) ≤ te
 
 private lemma term_lb_5 : (96425648119973 / 100000000000000000000 : ℝ) ≤ term 4 := by
   unfold term
-  have he : Real.exp 1 ≤ (271828182845904523539 / 100000000000000000000 : ℝ) := exp1_le
   have h1 : (5 : ℝ) ^ 5 * Real.sqrt (5 : ℝ) ≤ (5 : ℝ) ^ 5 * (223606797749978969641 / 100000000000000000000 : ℝ) := by
     apply mul_le_mul_of_nonneg_left _ (by positivity)
     rw [Real.sqrt_le_iff]
     constructor <;> norm_num
-  have hexp : Real.exp (-(5 : ℝ)) = ((Real.exp 1) ^ 5)⁻¹ := by
-    rw [Real.exp_neg, ← Real.exp_nat_mul]; norm_num
+  have hexp : Real.exp (-(5 : ℝ)) = ((Real.exp 1) ^ 5)⁻¹ := by simpa using expneg 5
   have hpow : (Real.exp 1) ^ 5 ≤ (271828182845904523539 / 100000000000000000000 : ℝ) ^ 5 :=
-    pow_le_pow_left₀ (le_of_lt (Real.exp_pos 1)) he 5
+    pow_le_pow_left₀ (le_of_lt (Real.exp_pos 1)) exp1_le 5
   have hden : (Real.exp 1) ^ 5 * ((5 : ℝ) ^ 5 * Real.sqrt (5 : ℝ)) ≤
       (271828182845904523539 / 100000000000000000000 : ℝ) ^ 5 * ((5 : ℝ) ^ 5 * (223606797749978969641 / 100000000000000000000 : ℝ)) :=
     mul_le_mul hpow h1 (by positivity) (by positivity)
@@ -214,15 +207,13 @@ private lemma term_lb_5 : (96425648119973 / 100000000000000000000 : ℝ) ≤ ter
 
 private lemma term_lb_6 : (271119025047 / 12500000000000000000 : ℝ) ≤ term 5 := by
   unfold term
-  have he : Real.exp 1 ≤ (271828182845904523539 / 100000000000000000000 : ℝ) := exp1_le
   have h1 : (6 : ℝ) ^ 6 * Real.sqrt (6 : ℝ) ≤ (6 : ℝ) ^ 6 * (12247448713915890491 / 5000000000000000000 : ℝ) := by
     apply mul_le_mul_of_nonneg_left _ (by positivity)
     rw [Real.sqrt_le_iff]
     constructor <;> norm_num
-  have hexp : Real.exp (-(6 : ℝ)) = ((Real.exp 1) ^ 6)⁻¹ := by
-    rw [Real.exp_neg, ← Real.exp_nat_mul]; norm_num
+  have hexp : Real.exp (-(6 : ℝ)) = ((Real.exp 1) ^ 6)⁻¹ := by simpa using expneg 6
   have hpow : (Real.exp 1) ^ 6 ≤ (271828182845904523539 / 100000000000000000000 : ℝ) ^ 6 :=
-    pow_le_pow_left₀ (le_of_lt (Real.exp_pos 1)) he 6
+    pow_le_pow_left₀ (le_of_lt (Real.exp_pos 1)) exp1_le 6
   have hden : (Real.exp 1) ^ 6 * ((6 : ℝ) ^ 6 * Real.sqrt (6 : ℝ)) ≤
       (271828182845904523539 / 100000000000000000000 : ℝ) ^ 6 * ((6 : ℝ) ^ 6 * (12247448713915890491 / 5000000000000000000 : ℝ)) :=
     mul_le_mul hpow h1 (by positivity) (by positivity)
@@ -242,15 +233,13 @@ private lemma term_lb_6 : (271119025047 / 12500000000000000000 : ℝ) ≤ term 5
 
 private lemma term_lb_7 : (4185075783 / 10000000000000000000 : ℝ) ≤ term 6 := by
   unfold term
-  have he : Real.exp 1 ≤ (271828182845904523539 / 100000000000000000000 : ℝ) := exp1_le
   have h1 : (7 : ℝ) ^ 7 * Real.sqrt (7 : ℝ) ≤ (7 : ℝ) ^ 7 * (529150262213 / 200000000000 : ℝ) := by
     apply mul_le_mul_of_nonneg_left _ (by positivity)
     rw [Real.sqrt_le_iff]
     constructor <;> norm_num
-  have hexp : Real.exp (-(7 : ℝ)) = ((Real.exp 1) ^ 7)⁻¹ := by
-    rw [Real.exp_neg, ← Real.exp_nat_mul]; norm_num
+  have hexp : Real.exp (-(7 : ℝ)) = ((Real.exp 1) ^ 7)⁻¹ := by simpa using expneg 7
   have hpow : (Real.exp 1) ^ 7 ≤ (271828182845904523539 / 100000000000000000000 : ℝ) ^ 7 :=
-    pow_le_pow_left₀ (le_of_lt (Real.exp_pos 1)) he 7
+    pow_le_pow_left₀ (le_of_lt (Real.exp_pos 1)) exp1_le 7
   have hden : (Real.exp 1) ^ 7 * ((7 : ℝ) ^ 7 * Real.sqrt (7 : ℝ)) ≤
       (271828182845904523539 / 100000000000000000000 : ℝ) ^ 7 * ((7 : ℝ) ^ 7 * (529150262213 / 200000000000 : ℝ)) :=
     mul_le_mul hpow h1 (by positivity) (by positivity)
@@ -270,15 +259,13 @@ private lemma term_lb_7 : (4185075783 / 10000000000000000000 : ℝ) ≤ term 6 :
 
 private lemma term_lb_8 : (706934627 / 100000000000000000000 : ℝ) ≤ term 7 := by
   unfold term
-  have he : Real.exp 1 ≤ (271828182845904523539 / 100000000000000000000 : ℝ) := exp1_le
   have h1 : (8 : ℝ) ^ 8 * Real.sqrt (8 : ℝ) ≤ (8 : ℝ) ^ 8 * (2828427124747 / 1000000000000 : ℝ) := by
     apply mul_le_mul_of_nonneg_left _ (by positivity)
     rw [Real.sqrt_le_iff]
     constructor <;> norm_num
-  have hexp : Real.exp (-(8 : ℝ)) = ((Real.exp 1) ^ 8)⁻¹ := by
-    rw [Real.exp_neg, ← Real.exp_nat_mul]; norm_num
+  have hexp : Real.exp (-(8 : ℝ)) = ((Real.exp 1) ^ 8)⁻¹ := by simpa using expneg 8
   have hpow : (Real.exp 1) ^ 8 ≤ (271828182845904523539 / 100000000000000000000 : ℝ) ^ 8 :=
-    pow_le_pow_left₀ (le_of_lt (Real.exp_pos 1)) he 8
+    pow_le_pow_left₀ (le_of_lt (Real.exp_pos 1)) exp1_le 8
   have hden : (Real.exp 1) ^ 8 * ((8 : ℝ) ^ 8 * Real.sqrt (8 : ℝ)) ≤
       (271828182845904523539 / 100000000000000000000 : ℝ) ^ 8 * ((8 : ℝ) ^ 8 * (2828427124747 / 1000000000000 : ℝ)) :=
     mul_le_mul hpow h1 (by positivity) (by positivity)
@@ -298,15 +285,13 @@ private lemma term_lb_8 : (706934627 / 100000000000000000000 : ℝ) ≤ term 7 :
 
 private lemma term_lb_9 : (424723 / 4000000000000000000 : ℝ) ≤ term 8 := by
   unfold term
-  have he : Real.exp 1 ≤ (271828182845904523539 / 100000000000000000000 : ℝ) := exp1_le
   have h1 : (9 : ℝ) ^ 9 * Real.sqrt (9 : ℝ) ≤ (9 : ℝ) ^ 9 * (3 : ℝ) := by
     apply mul_le_mul_of_nonneg_left _ (by positivity)
     rw [Real.sqrt_le_iff]
     constructor <;> norm_num
-  have hexp : Real.exp (-(9 : ℝ)) = ((Real.exp 1) ^ 9)⁻¹ := by
-    rw [Real.exp_neg, ← Real.exp_nat_mul]; norm_num
+  have hexp : Real.exp (-(9 : ℝ)) = ((Real.exp 1) ^ 9)⁻¹ := by simpa using expneg 9
   have hpow : (Real.exp 1) ^ 9 ≤ (271828182845904523539 / 100000000000000000000 : ℝ) ^ 9 :=
-    pow_le_pow_left₀ (le_of_lt (Real.exp_pos 1)) he 9
+    pow_le_pow_left₀ (le_of_lt (Real.exp_pos 1)) exp1_le 9
   have hden : (Real.exp 1) ^ 9 * ((9 : ℝ) ^ 9 * Real.sqrt (9 : ℝ)) ≤
       (271828182845904523539 / 100000000000000000000 : ℝ) ^ 9 * ((9 : ℝ) ^ 9 * (3 : ℝ)) :=
     mul_le_mul hpow h1 (by positivity) (by positivity)
@@ -326,15 +311,13 @@ private lemma term_lb_9 : (424723 / 4000000000000000000 : ℝ) ≤ term 8 := by
 
 private lemma term_lb_10 : (143567 / 100000000000000000000 : ℝ) ≤ term 9 := by
   unfold term
-  have he : Real.exp 1 ≤ (271828182845904523539 / 100000000000000000000 : ℝ) := exp1_le
   have h1 : (10 : ℝ) ^ 10 * Real.sqrt (10 : ℝ) ≤ (10 : ℝ) ^ 10 * (3162277660169 / 1000000000000 : ℝ) := by
     apply mul_le_mul_of_nonneg_left _ (by positivity)
     rw [Real.sqrt_le_iff]
     constructor <;> norm_num
-  have hexp : Real.exp (-(10 : ℝ)) = ((Real.exp 1) ^ 10)⁻¹ := by
-    rw [Real.exp_neg, ← Real.exp_nat_mul]; norm_num
+  have hexp : Real.exp (-(10 : ℝ)) = ((Real.exp 1) ^ 10)⁻¹ := by simpa using expneg 10
   have hpow : (Real.exp 1) ^ 10 ≤ (271828182845904523539 / 100000000000000000000 : ℝ) ^ 10 :=
-    pow_le_pow_left₀ (le_of_lt (Real.exp_pos 1)) he 10
+    pow_le_pow_left₀ (le_of_lt (Real.exp_pos 1)) exp1_le 10
   have hden : (Real.exp 1) ^ 10 * ((10 : ℝ) ^ 10 * Real.sqrt (10 : ℝ)) ≤
       (271828182845904523539 / 100000000000000000000 : ℝ) ^ 10 * ((10 : ℝ) ^ 10 * (3162277660169 / 1000000000000 : ℝ)) :=
     mul_le_mul hpow h1 (by positivity) (by positivity)
@@ -354,15 +337,13 @@ private lemma term_lb_10 : (143567 / 100000000000000000000 : ℝ) ≤ term 9 := 
 
 private lemma term_lb_11 : (353 / 20000000000000000000 : ℝ) ≤ term 10 := by
   unfold term
-  have he : Real.exp 1 ≤ (271828182845904523539 / 100000000000000000000 : ℝ) := exp1_le
   have h1 : (11 : ℝ) ^ 11 * Real.sqrt (11 : ℝ) ≤ (11 : ℝ) ^ 11 * (26533 / 8000 : ℝ) := by
     apply mul_le_mul_of_nonneg_left _ (by positivity)
     rw [Real.sqrt_le_iff]
     constructor <;> norm_num
-  have hexp : Real.exp (-(11 : ℝ)) = ((Real.exp 1) ^ 11)⁻¹ := by
-    rw [Real.exp_neg, ← Real.exp_nat_mul]; norm_num
+  have hexp : Real.exp (-(11 : ℝ)) = ((Real.exp 1) ^ 11)⁻¹ := by simpa using expneg 11
   have hpow : (Real.exp 1) ^ 11 ≤ (271828182845904523539 / 100000000000000000000 : ℝ) ^ 11 :=
-    pow_le_pow_left₀ (le_of_lt (Real.exp_pos 1)) he 11
+    pow_le_pow_left₀ (le_of_lt (Real.exp_pos 1)) exp1_le 11
   have hden : (Real.exp 1) ^ 11 * ((11 : ℝ) ^ 11 * Real.sqrt (11 : ℝ)) ≤
       (271828182845904523539 / 100000000000000000000 : ℝ) ^ 11 * ((11 : ℝ) ^ 11 * (26533 / 8000 : ℝ)) :=
     mul_le_mul hpow h1 (by positivity) (by positivity)
@@ -382,15 +363,13 @@ private lemma term_lb_11 : (353 / 20000000000000000000 : ℝ) ≤ term 10 := by
 
 private lemma term_lb_12 : (19 / 100000000000000000000 : ℝ) ≤ term 11 := by
   unfold term
-  have he : Real.exp 1 ≤ (271828182845904523539 / 100000000000000000000 : ℝ) := exp1_le
   have h1 : (12 : ℝ) ^ 12 * Real.sqrt (12 : ℝ) ≤ (12 : ℝ) ^ 12 * (1732051 / 500000 : ℝ) := by
     apply mul_le_mul_of_nonneg_left _ (by positivity)
     rw [Real.sqrt_le_iff]
     constructor <;> norm_num
-  have hexp : Real.exp (-(12 : ℝ)) = ((Real.exp 1) ^ 12)⁻¹ := by
-    rw [Real.exp_neg, ← Real.exp_nat_mul]; norm_num
+  have hexp : Real.exp (-(12 : ℝ)) = ((Real.exp 1) ^ 12)⁻¹ := by simpa using expneg 12
   have hpow : (Real.exp 1) ^ 12 ≤ (271828182845904523539 / 100000000000000000000 : ℝ) ^ 12 :=
-    pow_le_pow_left₀ (le_of_lt (Real.exp_pos 1)) he 12
+    pow_le_pow_left₀ (le_of_lt (Real.exp_pos 1)) exp1_le 12
   have hden : (Real.exp 1) ^ 12 * ((12 : ℝ) ^ 12 * Real.sqrt (12 : ℝ)) ≤
       (271828182845904523539 / 100000000000000000000 : ℝ) ^ 12 * ((12 : ℝ) ^ 12 * (1732051 / 500000 : ℝ)) :=
     mul_le_mul hpow h1 (by positivity) (by positivity)
@@ -410,15 +389,13 @@ private lemma term_lb_12 : (19 / 100000000000000000000 : ℝ) ≤ term 11 := by
 
 private lemma term_lb_13 : (0 : ℝ) ≤ term 12 := by
   unfold term
-  have he : Real.exp 1 ≤ (271828182845904523539 / 100000000000000000000 : ℝ) := exp1_le
   have h1 : (13 : ℝ) ^ 13 * Real.sqrt (13 : ℝ) ≤ (13 : ℝ) ^ 13 * (225347 / 62500 : ℝ) := by
     apply mul_le_mul_of_nonneg_left _ (by positivity)
     rw [Real.sqrt_le_iff]
     constructor <;> norm_num
-  have hexp : Real.exp (-(13 : ℝ)) = ((Real.exp 1) ^ 13)⁻¹ := by
-    rw [Real.exp_neg, ← Real.exp_nat_mul]; norm_num
+  have hexp : Real.exp (-(13 : ℝ)) = ((Real.exp 1) ^ 13)⁻¹ := by simpa using expneg 13
   have hpow : (Real.exp 1) ^ 13 ≤ (271828182845904523539 / 100000000000000000000 : ℝ) ^ 13 :=
-    pow_le_pow_left₀ (le_of_lt (Real.exp_pos 1)) he 13
+    pow_le_pow_left₀ (le_of_lt (Real.exp_pos 1)) exp1_le 13
   have hden : (Real.exp 1) ^ 13 * ((13 : ℝ) ^ 13 * Real.sqrt (13 : ℝ)) ≤
       (271828182845904523539 / 100000000000000000000 : ℝ) ^ 13 * ((13 : ℝ) ^ 13 * (225347 / 62500 : ℝ)) :=
     mul_le_mul hpow h1 (by positivity) (by positivity)
@@ -438,15 +415,13 @@ private lemma term_lb_13 : (0 : ℝ) ≤ term 12 := by
 
 private lemma term_lb_14 : (0 : ℝ) ≤ term 13 := by
   unfold term
-  have he : Real.exp 1 ≤ (271828182845904523539 / 100000000000000000000 : ℝ) := exp1_le
   have h1 : (14 : ℝ) ^ 14 * Real.sqrt (14 : ℝ) ≤ (14 : ℝ) ^ 14 * (1870829 / 500000 : ℝ) := by
     apply mul_le_mul_of_nonneg_left _ (by positivity)
     rw [Real.sqrt_le_iff]
     constructor <;> norm_num
-  have hexp : Real.exp (-(14 : ℝ)) = ((Real.exp 1) ^ 14)⁻¹ := by
-    rw [Real.exp_neg, ← Real.exp_nat_mul]; norm_num
+  have hexp : Real.exp (-(14 : ℝ)) = ((Real.exp 1) ^ 14)⁻¹ := by simpa using expneg 14
   have hpow : (Real.exp 1) ^ 14 ≤ (271828182845904523539 / 100000000000000000000 : ℝ) ^ 14 :=
-    pow_le_pow_left₀ (le_of_lt (Real.exp_pos 1)) he 14
+    pow_le_pow_left₀ (le_of_lt (Real.exp_pos 1)) exp1_le 14
   have hden : (Real.exp 1) ^ 14 * ((14 : ℝ) ^ 14 * Real.sqrt (14 : ℝ)) ≤
       (271828182845904523539 / 100000000000000000000 : ℝ) ^ 14 * ((14 : ℝ) ^ 14 * (1870829 / 500000 : ℝ)) :=
     mul_le_mul hpow h1 (by positivity) (by positivity)

@@ -11,9 +11,10 @@ lemma N (m q r a b : ℕ) (hq : q.Prime := by norm_num) (hr : r.Prime := by norm
     (h : m ! + 1 = q ^ a * r ^ b := by norm_num [Nat.factorial])
     (e : q % m = 1 % m := by norm_num) (f : r % m = 1 % m := by norm_num) : ¬P m := by
   rintro ⟨-, p, hp, hne, hd⟩
-  rcases hp.dvd_mul.1 (h ▸ hd) with d | d
-  · exact hne ((Nat.prime_dvd_prime_iff_eq hp hq).1 (hp.dvd_of_dvd_pow d) ▸ e)
-  · exact hne ((Nat.prime_dvd_prime_iff_eq hp hr).1 (hp.dvd_of_dvd_pow d) ▸ f)
+  apply hne
+  rcases hp.dvd_mul.1 (h ▸ hd) with d | d <;>
+    rw [(Nat.prime_dvd_prime_iff_eq hp (by assumption)).1 (hp.dvd_of_dvd_pow d)] <;>
+    assumption
 
 -- m is an EHS number, witnessed by the prime p.
 lemma M (m p : ℕ) (hm : 1 ≤ m := by norm_num) (hp : p.Prime := by norm_num)
@@ -21,9 +22,9 @@ lemma M (m p : ℕ) (hm : 1 ≤ m := by norm_num) (hp : p.Prime := by norm_num)
   ⟨hm, p, hp, hne, hd⟩
 
 -- How many EHS numbers lie below 8, 9, 13, ..., 17.
-lemma C [DecidablePred P] : count P 8 = 0 ∧ count P 9 = 1 ∧ count P 13 = 2 ∧
-    count P 14 = 3 ∧ count P 15 = 4 ∧ count P 16 = 5 ∧ count P 17 = 6 := by
-  simp [count_succ, show ¬P 0 from fun h => absurd h.1 (by norm_num), N 1 2 2 1 0, N 2 3 3 1 0, N 3 7 7 1 0,
+lemma C [DecidablePred P] : let c := count P; c 8 = 0 ∧ c 9 = 1 ∧ c 13 = 2 ∧
+    c 14 = 3 ∧ c 15 = 4 ∧ c 16 = 5 ∧ c 17 = 6 := by
+  simp [count_succ, show ¬P 0 from fun h => absurd h.1 (by decide), N 1 2 2 1 0, N 2 3 3 1 0, N 3 7 7 1 0,
     N 4 5 5 2 0, N 5 11 11 2 0, N 6 7 103 1 1, N 7 71 71 2 0, M 8 61, M 9 71,
     N 10 11 329891 1 1, N 11 39916801 39916801 1 0, N 12 13 2834329 2 1,
     M 13 83, M 14 23, M 15 59, M 16 61]

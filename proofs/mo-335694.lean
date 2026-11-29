@@ -188,47 +188,6 @@ namespace PolynomialRemainders
 variable {K : Type*} [Field K] [CharZero K]
 noncomputable section
 
-/-- If only the first B derivatives are tested, every polynomial works with Q=f^B. -/
-lemma fixed_orders (f : K[X]) (B k : ℕ) (hk : k ≤ B) :
-    f ∣ derivative^[k] (f^B * f) := by
-  rw [← pow_succ]
-  apply dvd_trans _ (pow_sub_dvd_iterate_derivative_pow f (B+1) k)
-  simpa using pow_dvd_pow f (show 1 ≤ B+1-k by omega)
-
-/-- For quadratic g, Q=g^t has degree 2t and the first t derivatives are exact multiples
-of f=g^u. This gives examples for the half-degree relaxation. -/
-lemma half_orders (g : K[X]) (u t k : ℕ) (dg : g.natDegree = 2)
-    (hk : 2*k ≤ (g^t).natDegree) :
-    g^u ∣ derivative^[k] (g^t * g^u) := by
-  rw [natDegree_pow,dg] at hk
-  rw [← pow_add]
-  exact (pow_dvd_pow g (show u ≤ t+u-k by omega)).trans
-    (pow_sub_dvd_iterate_derivative_pow g (t+u) k)
-
-/-- The quartic (X²−1)² cannot equal a translated fourth power plus a polynomial
-of degree below two. -/
-lemma quartic_example : ¬ ∃ (a c : ℚ) (r : ℚ[X]), r.natDegree < 2 ∧
-    (X^2-1 : ℚ[X])^2 = C c*(X-C a)^4 + r := by
-  rintro ⟨a,c,r,hr,h⟩
-  have left : (X^2-1 : ℚ[X])^2 = X^4 - C 2*X^2 + 1 := by simp only [map_ofNat]; ring
-  have right : C c*(X-C a)^4 =
-      C c*X^4 + C (-4*c*a)*X^3 + C (6*c*a^2)*X^2 + C (-4*c*a^3)*X + C (c*a^4) := by
-    simp only [map_neg,map_mul,map_pow,map_ofNat]
-    ring
-  rw [left,right] at h
-  have H (i : ℕ) (hi : 2 ≤ i) := congrArg (fun p : ℚ[X] => p.coeff i) h
-  have h₄ := H 4 (by decide)
-  have h₃ := H 3 (by decide)
-  have h₂ := H 2 (by decide)
-  simp (disch := omega) only [coeff_sub,coeff_add,coeff_C_mul,coeff_X_pow,coeff_one,coeff_C,
-    coeff_X,coeff_eq_zero_of_natDegree_lt (show r.natDegree < 4 by omega),
-    coeff_eq_zero_of_natDegree_lt (show r.natDegree < 3 by omega), coeff_eq_zero_of_natDegree_lt hr] at h₄ h₃ h₂
-  norm_num at h₄ h₃ h₂
-  subst c
-  have : a = 0 := h₃.resolve_left (by norm_num)
-  subst a
-  norm_num at h₂
-
 end
 end PolynomialRemainders
 
