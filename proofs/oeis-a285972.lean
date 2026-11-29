@@ -1,5 +1,4 @@
 import OMAStatements.S_oeis_a285972
-import Mathlib
 
 /-!
 # A285972: the {10->1}-transform of Thue-Morse is 0 followed by the {01->1}-transform
@@ -19,19 +18,11 @@ theorem key : ∀ u : List ℕ, (∀ x ∈ u, x ≤ 1) → ∃ s, rep01 (0 :: u)
   | [], _ => ⟨[0], by simp [rep01, rep10]⟩
   | 0 :: u, h => by
     obtain ⟨s, hs⟩ := key u (fun x hx => h x (List.mem_cons_of_mem _ hx))
-    refine ⟨s, ?_⟩
-    have e1 : rep01 (0 :: 0 :: u) = 0 :: rep01 (0 :: u) := by simp [rep01]
-    have e2 : rep10 (0 :: u) = 0 :: rep10 u := by simp [rep10]
-    rw [e1, e2, hs]
-    rfl
+    exact ⟨s, by simp [rep01, rep10, hs]⟩
   | [1], _ => ⟨[], by simp [rep01, rep10]⟩
   | 1 :: 0 :: r, h => by
     obtain ⟨s, hs⟩ := key r (fun x hx => h x (by simp [hx]))
-    refine ⟨s, ?_⟩
-    have e1 : rep01 (0 :: 1 :: 0 :: r) = 1 :: rep01 (0 :: r) := by simp [rep01]
-    have e2 : rep10 (1 :: 0 :: r) = 1 :: rep10 r := by simp [rep10]
-    rw [e1, e2, hs]
-    rfl
+    exact ⟨s, by simp [rep01, rep10, hs]⟩
   | 1 :: 1 :: r, h => by
     obtain ⟨s, hs⟩ := key (1 :: r) (fun x hx => h x (List.mem_cons_of_mem _ hx))
     refine ⟨s, ?_⟩
