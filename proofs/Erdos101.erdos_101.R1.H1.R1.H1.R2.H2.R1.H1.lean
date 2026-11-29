@@ -32,16 +32,11 @@ private lemma vertical_line_eq {p q : ℝ²} (hpq : p ≠ q) (h0 : p 0 = q 0) :
   · intro hu0
     refine ⟨(u 1 - p 1) / (q 1 - p 1), ?_⟩
     ext i
+    simp only [AffineMap.lineMap_apply, vsub_eq_sub, vadd_eq_add, PiLp.add_apply,
+      PiLp.sub_apply, PiLp.smul_apply, smul_eq_mul]
     fin_cases i
-    · simp only [Fin.zero_eta, Fin.isValue, AffineMap.lineMap_apply, vsub_eq_sub, vadd_eq_add,
-        PiLp.add_apply, PiLp.sub_apply, PiLp.smul_apply, smul_eq_mul]
-      have h0' : q 0 = p 0 := h0.symm
-      change (u 1 - p 1) / (q 1 - p 1) * (q 0 - p 0) + p 0 = u 0
-      rw [h0', sub_self, mul_zero, zero_add]; exact hu0.symm
-    · simp only [Fin.mk_one, Fin.isValue, AffineMap.lineMap_apply, vsub_eq_sub, vadd_eq_add,
-        PiLp.add_apply, PiLp.sub_apply, PiLp.smul_apply, smul_eq_mul]
-      change (u 1 - p 1) / (q 1 - p 1) * (q 1 - p 1) + p 1 = u 1
-      rw [div_mul_cancel₀ _ h1]; ring
+    · simpa [← h0] using hu0.symm
+    · simp [div_mul_cancel₀ _ h1]
 
 private lemma line_eq_of_four {T : Finset ℝ²} {L : AffineSubspace ℝ ℝ²}
     (hL : L ∈ linesWithPointsFor 4 (T : Set ℝ²)) {p q : ℝ²} (hp : p ∈ L) (hq : q ∈ L) (hpq : p ≠ q) :

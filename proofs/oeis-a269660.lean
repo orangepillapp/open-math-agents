@@ -236,265 +236,219 @@ private def shape {n width : ℕ} (layout : Fin 7 → Option (Fin (width + 1)))
         have ho := offset.isLt
         omega⟩
 
+-- The maximal offset bounds the starting value. The layout and any free
+-- coordinate reconstruct the word from this starting value.
+private theorem countByShape {n width : ℕ} {Extra : Type} {P : Word n → Prop}
+    (basePos topPos : Fin 7) (layout : Fin 7 → Option (Fin (width + 1)))
+    (extra : Word n → Extra) (free : Extra → Fin (n + 1))
+    (baseOffset : layout basePos = some 0)
+    (topOffset : layout topPos = some ⟨width, Nat.lt_succ_self _⟩)
+    (readBack : ∀ x y, extra (shape layout x (free y)) = y)
+    (sound : ∀ x y, P (shape layout x (free y)))
+    (fitsLayout : ∀ w, P w → ∀ i, (w i).val =
+      match layout i with
+      | none => (free (extra w)).val
+      | some offset => (w basePos).val + offset.val) :
+    Nat.card {w : Word n // P w} = (n + 1 - width) * Nat.card Extra := by
+  let e : {w : Word n // P w} ≃ Fin (n + 1 - width) × Extra := {
+    toFun := fun w => (⟨(w.1 basePos).val, by
+      have ht := fitsLayout w.1 w.2 topPos
+      rw [topOffset] at ht
+      change (w.1 topPos).val = (w.1 basePos).val + width at ht
+      have hlt := (w.1 topPos).isLt
+      omega⟩, extra w.1)
+    invFun := fun t => ⟨shape layout t.1 (free t.2), sound t.1 t.2⟩
+    left_inv := fun w => by
+      apply Subtype.ext
+      funext i
+      apply Fin.ext
+      change (shape layout _ (free (extra w.1)) i).val = (w.1 i).val
+      rw [fitsLayout w.1 w.2 i]
+      cases h : layout i <;> simp [shape, h]
+    right_inv := fun t => Prod.ext (Fin.ext (by simp [shape, baseOffset])) (readBack t.1 t.2) }
+  simpa [Nat.card_prod, Nat.card_fin] using Nat.card_congr e
+
 -- Pattern 010101*, with each digit an offset from the first free parameter.
 private theorem count0204 (n : ℕ) :
     Nat.card {w : Word n // repeated w 0 2 ∧ repeated w 0 4} = (n) * (n + 1) := by
-  let word := shape (n := n) (width := 1) (tuple (some 0) (some 1) (some 0) (some 1) (some 0) (some 1) none)
-  let e : {w : Word n // repeated w 0 2 ∧ repeated w 0 4} ≃ Fin n × Fin (n + 1) := {
-    toFun := fun w => (⟨(w.1 0).val, by
-      have h := w.2
-      simp [repeated, Fin.ext_iff] at h
-      have hb := (w.1 1).isLt
-      omega⟩, w.1 6)
-    invFun := fun t => ⟨word t.1 t.2, by simp [word, shape, tuple, repeated]⟩
-    left_inv := fun w => by
-      have h := w.2
-      simp [repeated, Fin.ext_iff] at h
-      apply Subtype.ext
-      funext j
-      fin_cases j <;> simp [word, shape, tuple, Fin.ext_iff] <;> omega
-    right_inv := fun _ => rfl }
-  simpa [Nat.card_prod, Nat.card_fin] using Nat.card_congr e
+  calc
+    _ = (n + 1 - 1) * Nat.card (Fin (n + 1)) := by
+      refine countByShape 0 1
+        (tuple (some 0) (some 1) (some 0) (some 1) (some 0) (some 1) none) (· 6) id rfl rfl (fun _ _ => rfl) ?_ ?_
+      · intro x y
+        simp [shape, tuple, repeated]
+      · intro w h i
+        simp [repeated, Fin.ext_iff] at h
+        fin_cases i <;> simp [tuple] <;> zify at h ⊢ <;> omega
+    _ = _ := by simp
 
 -- Pattern 0101*01, with each digit an offset from the first free parameter.
 private theorem count0205 (n : ℕ) :
     Nat.card {w : Word n // repeated w 0 2 ∧ repeated w 0 5} = (n) * (n + 1) := by
-  let word := shape (n := n) (width := 1) (tuple (some 0) (some 1) (some 0) (some 1) none (some 0) (some 1))
-  let e : {w : Word n // repeated w 0 2 ∧ repeated w 0 5} ≃ Fin n × Fin (n + 1) := {
-    toFun := fun w => (⟨(w.1 0).val, by
-      have h := w.2
-      simp [repeated, Fin.ext_iff] at h
-      have hb := (w.1 1).isLt
-      omega⟩, w.1 4)
-    invFun := fun t => ⟨word t.1 t.2, by simp [word, shape, tuple, repeated]⟩
-    left_inv := fun w => by
-      have h := w.2
-      simp [repeated, Fin.ext_iff] at h
-      apply Subtype.ext
-      funext j
-      fin_cases j <;> simp [word, shape, tuple, Fin.ext_iff] <;> omega
-    right_inv := fun _ => rfl }
-  simpa [Nat.card_prod, Nat.card_fin] using Nat.card_congr e
+  calc
+    _ = (n + 1 - 1) * Nat.card (Fin (n + 1)) := by
+      refine countByShape 0 1
+        (tuple (some 0) (some 1) (some 0) (some 1) none (some 0) (some 1)) (· 4) id rfl rfl (fun _ _ => rfl) ?_ ?_
+      · intro x y
+        simp [shape, tuple, repeated]
+      · intro w h i
+        simp [repeated, Fin.ext_iff] at h
+        fin_cases i <;> simp [tuple] <;> zify at h ⊢ <;> omega
+    _ = _ := by simp
 
 -- Pattern 01*0101, with each digit an offset from the first free parameter.
 private theorem count0305 (n : ℕ) :
     Nat.card {w : Word n // repeated w 0 3 ∧ repeated w 0 5} = (n) * (n + 1) := by
-  let word := shape (n := n) (width := 1) (tuple (some 0) (some 1) none (some 0) (some 1) (some 0) (some 1))
-  let e : {w : Word n // repeated w 0 3 ∧ repeated w 0 5} ≃ Fin n × Fin (n + 1) := {
-    toFun := fun w => (⟨(w.1 0).val, by
-      have h := w.2
-      simp [repeated, Fin.ext_iff] at h
-      have hb := (w.1 1).isLt
-      omega⟩, w.1 2)
-    invFun := fun t => ⟨word t.1 t.2, by simp [word, shape, tuple, repeated]⟩
-    left_inv := fun w => by
-      have h := w.2
-      simp [repeated, Fin.ext_iff] at h
-      apply Subtype.ext
-      funext j
-      fin_cases j <;> simp [word, shape, tuple, Fin.ext_iff] <;> omega
-    right_inv := fun _ => rfl }
-  simpa [Nat.card_prod, Nat.card_fin] using Nat.card_congr e
+  calc
+    _ = (n + 1 - 1) * Nat.card (Fin (n + 1)) := by
+      refine countByShape 0 1
+        (tuple (some 0) (some 1) none (some 0) (some 1) (some 0) (some 1)) (· 2) id rfl rfl (fun _ _ => rfl) ?_ ?_
+      · intro x y
+        simp [shape, tuple, repeated]
+      · intro w h i
+        simp [repeated, Fin.ext_iff] at h
+        fin_cases i <;> simp [tuple] <;> zify at h ⊢ <;> omega
+    _ = _ := by simp
 
 -- Pattern *010101, with each digit an offset from the first free parameter.
 private theorem count1315 (n : ℕ) :
     Nat.card {w : Word n // repeated w 1 3 ∧ repeated w 1 5} = (n) * (n + 1) := by
-  let word := shape (n := n) (width := 1) (tuple none (some 0) (some 1) (some 0) (some 1) (some 0) (some 1))
-  let e : {w : Word n // repeated w 1 3 ∧ repeated w 1 5} ≃ Fin n × Fin (n + 1) := {
-    toFun := fun w => (⟨(w.1 1).val, by
-      have h := w.2
-      simp [repeated, Fin.ext_iff] at h
-      have hb := (w.1 2).isLt
-      omega⟩, w.1 0)
-    invFun := fun t => ⟨word t.1 t.2, by simp [word, shape, tuple, repeated]⟩
-    left_inv := fun w => by
-      have h := w.2
-      simp [repeated, Fin.ext_iff] at h
-      apply Subtype.ext
-      funext j
-      fin_cases j <;> simp [word, shape, tuple, Fin.ext_iff] <;> omega
-    right_inv := fun _ => rfl }
-  simpa [Nat.card_prod, Nat.card_fin] using Nat.card_congr e
+  calc
+    _ = (n + 1 - 1) * Nat.card (Fin (n + 1)) := by
+      refine countByShape 1 2
+        (tuple none (some 0) (some 1) (some 0) (some 1) (some 0) (some 1)) (· 0) id rfl rfl (fun _ _ => rfl) ?_ ?_
+      · intro x y
+        simp [shape, tuple, repeated]
+      · intro w h i
+        simp [repeated, Fin.ext_iff] at h
+        fin_cases i <;> simp [tuple] <;> zify at h ⊢ <;> omega
+    _ = _ := by simp
 
 -- Pattern 0101212, with each digit an offset from the first free parameter.
 private theorem count0235 (n : ℕ) :
     Nat.card {w : Word n // repeated w 0 2 ∧ repeated w 3 5} = n - 1 := by
-  let word := shape (n := n) (width := 2) (tuple (some 0) (some 1) (some 0) (some 1) (some 2) (some 1) (some 2))
-  let e : {w : Word n // repeated w 0 2 ∧ repeated w 3 5} ≃ Fin (n - 1) := {
-    toFun := fun w => ⟨(w.1 0).val, by
-      have h := w.2
-      simp [repeated, Fin.ext_iff] at h
-      have hb := (w.1 4).isLt
-      omega⟩
-    invFun := fun x => ⟨word x 0, by simp [word, shape, tuple, repeated]⟩
-    left_inv := fun w => by
-      have h := w.2
-      simp [repeated, Fin.ext_iff] at h
-      apply Subtype.ext
-      funext j
-      fin_cases j <;> simp [word, shape, tuple, Fin.ext_iff] <;> omega
-    right_inv := fun _ => rfl }
-  simpa [Nat.card_prod, Nat.card_fin] using Nat.card_congr e
+  calc
+    _ = (n + 1 - 2) * Nat.card (Unit) := by
+      refine countByShape 0 4
+        (tuple (some 0) (some 1) (some 0) (some 1) (some 2) (some 1) (some 2)) (fun _ => ()) (fun _ => 0) rfl rfl (fun _ _ => rfl) ?_ ?_
+      · intro x y
+        simp [shape, tuple, repeated]
+      · intro w h i
+        simp [repeated, Fin.ext_iff] at h
+        fin_cases i <;> simp [tuple] <;> zify at h ⊢ <;> omega
+    _ = _ := by simp
 
 -- Pattern 012012*, with each digit an offset from the first free parameter.
 private theorem count0314 (n : ℕ) :
     Nat.card {w : Word n // repeated w 0 3 ∧ repeated w 1 4} = (n - 1) * (n + 1) := by
-  let word := shape (n := n) (width := 2) (tuple (some 0) (some 1) (some 2) (some 0) (some 1) (some 2) none)
-  let e : {w : Word n // repeated w 0 3 ∧ repeated w 1 4} ≃ Fin (n - 1) × Fin (n + 1) := {
-    toFun := fun w => (⟨(w.1 0).val, by
-      have h := w.2
-      simp [repeated, Fin.ext_iff] at h
-      have hb := (w.1 2).isLt
-      omega⟩, w.1 6)
-    invFun := fun t => ⟨word t.1 t.2, by simp [word, shape, tuple, repeated]⟩
-    left_inv := fun w => by
-      have h := w.2
-      simp [repeated, Fin.ext_iff] at h
-      apply Subtype.ext
-      funext j
-      fin_cases j <;> simp [word, shape, tuple, Fin.ext_iff] <;> omega
-    right_inv := fun _ => rfl }
-  simpa [Nat.card_prod, Nat.card_fin] using Nat.card_congr e
+  calc
+    _ = (n + 1 - 2) * Nat.card (Fin (n + 1)) := by
+      refine countByShape 0 2
+        (tuple (some 0) (some 1) (some 2) (some 0) (some 1) (some 2) none) (· 6) id rfl rfl (fun _ _ => rfl) ?_ ?_
+      · intro x y
+        simp [shape, tuple, repeated]
+      · intro w h i
+        simp [repeated, Fin.ext_iff] at h
+        fin_cases i <;> simp [tuple] <;> zify at h ⊢ <;> omega
+    _ = _ := by simp
 
 -- Pattern 0120112, with each digit an offset from the first free parameter.
 private theorem count0315 (n : ℕ) :
     Nat.card {w : Word n // repeated w 0 3 ∧ repeated w 1 5} = n - 1 := by
-  let word := shape (n := n) (width := 2) (tuple (some 0) (some 1) (some 2) (some 0) (some 1) (some 1) (some 2))
-  let e : {w : Word n // repeated w 0 3 ∧ repeated w 1 5} ≃ Fin (n - 1) := {
-    toFun := fun w => ⟨(w.1 0).val, by
-      have h := w.2
-      simp [repeated, Fin.ext_iff] at h
-      have hb := (w.1 2).isLt
-      omega⟩
-    invFun := fun x => ⟨word x 0, by simp [word, shape, tuple, repeated]⟩
-    left_inv := fun w => by
-      have h := w.2
-      simp [repeated, Fin.ext_iff] at h
-      apply Subtype.ext
-      funext j
-      fin_cases j <;> simp [word, shape, tuple, Fin.ext_iff] <;> omega
-    right_inv := fun _ => rfl }
-  simpa [Nat.card_prod, Nat.card_fin] using Nat.card_congr e
+  calc
+    _ = (n + 1 - 2) * Nat.card (Unit) := by
+      refine countByShape 0 2
+        (tuple (some 0) (some 1) (some 2) (some 0) (some 1) (some 1) (some 2)) (fun _ => ()) (fun _ => 0) rfl rfl (fun _ _ => rfl) ?_ ?_
+      · intro x y
+        simp [shape, tuple, repeated]
+      · intro w h i
+        simp [repeated, Fin.ext_iff] at h
+        fin_cases i <;> simp [tuple] <;> zify at h ⊢ <;> omega
+    _ = _ := by simp
 
 -- Pattern 1201201, with each digit an offset from the first free parameter.
 private theorem count0325 (n : ℕ) :
     Nat.card {w : Word n // repeated w 0 3 ∧ repeated w 2 5} = n - 1 := by
-  let word := shape (n := n) (width := 2) (tuple (some 1) (some 2) (some 0) (some 1) (some 2) (some 0) (some 1))
-  let e : {w : Word n // repeated w 0 3 ∧ repeated w 2 5} ≃ Fin (n - 1) := {
-    toFun := fun w => ⟨(w.1 2).val, by
-      have h := w.2
-      simp [repeated, Fin.ext_iff] at h
-      have hb := (w.1 1).isLt
-      omega⟩
-    invFun := fun x => ⟨word x 0, by simp [word, shape, tuple, repeated]⟩
-    left_inv := fun w => by
-      have h := w.2
-      simp [repeated, Fin.ext_iff] at h
-      apply Subtype.ext
-      funext j
-      fin_cases j <;> simp [word, shape, tuple, Fin.ext_iff] <;> omega
-    right_inv := fun _ => rfl }
-  simpa [Nat.card_prod, Nat.card_fin] using Nat.card_congr e
+  calc
+    _ = (n + 1 - 2) * Nat.card (Unit) := by
+      refine countByShape 2 1
+        (tuple (some 1) (some 2) (some 0) (some 1) (some 2) (some 0) (some 1)) (fun _ => ()) (fun _ => 0) rfl rfl (fun _ _ => rfl) ?_ ?_
+      · intro x y
+        simp [shape, tuple, repeated]
+      · intro w h i
+        simp [repeated, Fin.ext_iff] at h
+        fin_cases i <;> simp [tuple] <;> zify at h ⊢ <;> omega
+    _ = _ := by simp
 
 -- Pattern 012*012, with each digit an offset from the first free parameter.
 private theorem count0415 (n : ℕ) :
     Nat.card {w : Word n // repeated w 0 4 ∧ repeated w 1 5} = (n - 1) * (n + 1) := by
-  let word := shape (n := n) (width := 2) (tuple (some 0) (some 1) (some 2) none (some 0) (some 1) (some 2))
-  let e : {w : Word n // repeated w 0 4 ∧ repeated w 1 5} ≃ Fin (n - 1) × Fin (n + 1) := {
-    toFun := fun w => (⟨(w.1 0).val, by
-      have h := w.2
-      simp [repeated, Fin.ext_iff] at h
-      have hb := (w.1 2).isLt
-      omega⟩, w.1 3)
-    invFun := fun t => ⟨word t.1 t.2, by simp [word, shape, tuple, repeated]⟩
-    left_inv := fun w => by
-      have h := w.2
-      simp [repeated, Fin.ext_iff] at h
-      apply Subtype.ext
-      funext j
-      fin_cases j <;> simp [word, shape, tuple, Fin.ext_iff] <;> omega
-    right_inv := fun _ => rfl }
-  simpa [Nat.card_prod, Nat.card_fin] using Nat.card_congr e
+  calc
+    _ = (n + 1 - 2) * Nat.card (Fin (n + 1)) := by
+      refine countByShape 0 2
+        (tuple (some 0) (some 1) (some 2) none (some 0) (some 1) (some 2)) (· 3) id rfl rfl (fun _ _ => rfl) ?_ ?_
+      · intro x y
+        simp [shape, tuple, repeated]
+      · intro w h i
+        simp [repeated, Fin.ext_iff] at h
+        fin_cases i <;> simp [tuple] <;> zify at h ⊢ <;> omega
+    _ = _ := by simp
 
 -- Pattern 0112012, with each digit an offset from the first free parameter.
 private theorem count0425 (n : ℕ) :
     Nat.card {w : Word n // repeated w 0 4 ∧ repeated w 2 5} = n - 1 := by
-  let word := shape (n := n) (width := 2) (tuple (some 0) (some 1) (some 1) (some 2) (some 0) (some 1) (some 2))
-  let e : {w : Word n // repeated w 0 4 ∧ repeated w 2 5} ≃ Fin (n - 1) := {
-    toFun := fun w => ⟨(w.1 0).val, by
-      have h := w.2
-      simp [repeated, Fin.ext_iff] at h
-      have hb := (w.1 3).isLt
-      omega⟩
-    invFun := fun x => ⟨word x 0, by simp [word, shape, tuple, repeated]⟩
-    left_inv := fun w => by
-      have h := w.2
-      simp [repeated, Fin.ext_iff] at h
-      apply Subtype.ext
-      funext j
-      fin_cases j <;> simp [word, shape, tuple, Fin.ext_iff] <;> omega
-    right_inv := fun _ => rfl }
-  simpa [Nat.card_prod, Nat.card_fin] using Nat.card_congr e
+  calc
+    _ = (n + 1 - 2) * Nat.card (Unit) := by
+      refine countByShape 0 3
+        (tuple (some 0) (some 1) (some 1) (some 2) (some 0) (some 1) (some 2)) (fun _ => ()) (fun _ => 0) rfl rfl (fun _ _ => rfl) ?_ ?_
+      · intro x y
+        simp [shape, tuple, repeated]
+      · intro w h i
+        simp [repeated, Fin.ext_iff] at h
+        fin_cases i <;> simp [tuple] <;> zify at h ⊢ <;> omega
+    _ = _ := by simp
 
 -- Pattern 0121201, with each digit an offset from the first free parameter.
 private theorem count0513 (n : ℕ) :
     Nat.card {w : Word n // repeated w 0 5 ∧ repeated w 1 3} = n - 1 := by
-  let word := shape (n := n) (width := 2) (tuple (some 0) (some 1) (some 2) (some 1) (some 2) (some 0) (some 1))
-  let e : {w : Word n // repeated w 0 5 ∧ repeated w 1 3} ≃ Fin (n - 1) := {
-    toFun := fun w => ⟨(w.1 0).val, by
-      have h := w.2
-      simp [repeated, Fin.ext_iff] at h
-      have hb := (w.1 2).isLt
-      omega⟩
-    invFun := fun x => ⟨word x 0, by simp [word, shape, tuple, repeated]⟩
-    left_inv := fun w => by
-      have h := w.2
-      simp [repeated, Fin.ext_iff] at h
-      apply Subtype.ext
-      funext j
-      fin_cases j <;> simp [word, shape, tuple, Fin.ext_iff] <;> omega
-    right_inv := fun _ => rfl }
-  simpa [Nat.card_prod, Nat.card_fin] using Nat.card_congr e
+  calc
+    _ = (n + 1 - 2) * Nat.card (Unit) := by
+      refine countByShape 0 2
+        (tuple (some 0) (some 1) (some 2) (some 1) (some 2) (some 0) (some 1)) (fun _ => ()) (fun _ => 0) rfl rfl (fun _ _ => rfl) ?_ ?_
+      · intro x y
+        simp [shape, tuple, repeated]
+      · intro w h i
+        simp [repeated, Fin.ext_iff] at h
+        fin_cases i <;> simp [tuple] <;> zify at h ⊢ <;> omega
+    _ = _ := by simp
 
 -- Pattern 1201012, with each digit an offset from the first free parameter.
 private theorem count0524 (n : ℕ) :
     Nat.card {w : Word n // repeated w 0 5 ∧ repeated w 2 4} = n - 1 := by
-  let word := shape (n := n) (width := 2) (tuple (some 1) (some 2) (some 0) (some 1) (some 0) (some 1) (some 2))
-  let e : {w : Word n // repeated w 0 5 ∧ repeated w 2 4} ≃ Fin (n - 1) := {
-    toFun := fun w => ⟨(w.1 2).val, by
-      have h := w.2
-      simp [repeated, Fin.ext_iff] at h
-      have hb := (w.1 1).isLt
-      omega⟩
-    invFun := fun x => ⟨word x 0, by simp [word, shape, tuple, repeated]⟩
-    left_inv := fun w => by
-      have h := w.2
-      simp [repeated, Fin.ext_iff] at h
-      apply Subtype.ext
-      funext j
-      fin_cases j <;> simp [word, shape, tuple, Fin.ext_iff] <;> omega
-    right_inv := fun _ => rfl }
-  simpa [Nat.card_prod, Nat.card_fin] using Nat.card_congr e
+  calc
+    _ = (n + 1 - 2) * Nat.card (Unit) := by
+      refine countByShape 2 1
+        (tuple (some 1) (some 2) (some 0) (some 1) (some 0) (some 1) (some 2)) (fun _ => ()) (fun _ => 0) rfl rfl (fun _ _ => rfl) ?_ ?_
+      · intro x y
+        simp [shape, tuple, repeated]
+      · intro w h i
+        simp [repeated, Fin.ext_iff] at h
+        fin_cases i <;> simp [tuple] <;> zify at h ⊢ <;> omega
+    _ = _ := by simp
 
 -- Pattern *012012, with each digit an offset from the first free parameter.
 private theorem count1425 (n : ℕ) :
     Nat.card {w : Word n // repeated w 1 4 ∧ repeated w 2 5} = (n - 1) * (n + 1) := by
-  let word := shape (n := n) (width := 2) (tuple none (some 0) (some 1) (some 2) (some 0) (some 1) (some 2))
-  let e : {w : Word n // repeated w 1 4 ∧ repeated w 2 5} ≃ Fin (n - 1) × Fin (n + 1) := {
-    toFun := fun w => (⟨(w.1 1).val, by
-      have h := w.2
-      simp [repeated, Fin.ext_iff] at h
-      have hb := (w.1 3).isLt
-      omega⟩, w.1 0)
-    invFun := fun t => ⟨word t.1 t.2, by simp [word, shape, tuple, repeated]⟩
-    left_inv := fun w => by
-      have h := w.2
-      simp [repeated, Fin.ext_iff] at h
-      apply Subtype.ext
-      funext j
-      fin_cases j <;> simp [word, shape, tuple, Fin.ext_iff] <;> omega
-    right_inv := fun _ => rfl }
-  simpa [Nat.card_prod, Nat.card_fin] using Nat.card_congr e
+  calc
+    _ = (n + 1 - 2) * Nat.card (Fin (n + 1)) := by
+      refine countByShape 1 3
+        (tuple none (some 0) (some 1) (some 2) (some 0) (some 1) (some 2)) (· 0) id rfl rfl (fun _ _ => rfl) ?_ ?_
+      · intro x y
+        simp [shape, tuple, repeated]
+      · intro w h i
+        simp [repeated, Fin.ext_iff] at h
+        fin_cases i <;> simp [tuple] <;> zify at h ⊢ <;> omega
+    _ = _ := by simp
 
 open scoped BigOperators
 

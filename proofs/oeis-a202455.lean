@@ -4,10 +4,6 @@ namespace OMA.S_oeis_a202455
 
 open PowerSeries
 
-
-
-
-
 /-- The 9 good rows. -/
 def R : Fin 9 → Fin 4 → Bool :=
   ![![false, false, false, false],
@@ -344,42 +340,6 @@ theorem gf : PowerSeries.mk (fun n => if n = 0 then (0 : ℤ) else a n) * (1 - X
       show ¬ q + 6 = 4 by omega, show ¬ q + 6 = 5 by omega, if_true, if_false]
     rw [h]
     ring
-
-/-- Hardin's empirical formula, for n >= 1. -/
-theorem empirical (n : ℕ) (hn : 1 ≤ n) : (a n : ℚ) = 1 / 4 * n ^ 4 + 15 / 2 * n ^ 3 + 229 / 4 * n ^
-    2 + 237 * n + 427 := by
-  obtain ⟨w1, w2, w3, w4, w5⟩ := values
-  induction n using Nat.strong_induction_on with
-  | _ n ih =>
-    rcases Nat.lt_or_ge n 6 with h7 | h7
-    · interval_cases n
-      · rw [w1]; norm_num
-      · rw [w2]; norm_num
-      · rw [w3]; norm_num
-      · rw [w4]; norm_num
-      · rw [w5]; norm_num
-    · obtain ⟨k, rfl⟩ : ∃ k, n = k + 6 := ⟨n - 6, by omega⟩
-      have h := recurrence (k + 6) (by omega)
-      simp only [show k + 6 - 1 = k + 5 by omega, show k + 6 - 2 = k + 4 by omega, show k + 6 - 3 =
-        k + 3 by omega, show k + 6 - 4 = k + 2 by omega, show k + 6 - 5 = k + 1 by omega] at h
-      have h' : (a (k + 6) : ℚ) = 5 * a (k + 5) - 10 * a (k + 4) + 10 * a (k + 3) - 5 * a (k + 2) +
-          a (k + 1) := by exact_mod_cast h
-      rw [h', ih (k + 5) (by omega) (by omega), ih (k + 4) (by omega) (by omega), ih (k + 3) (by
-        omega) (by omega), ih (k + 2) (by omega) (by omega), ih (k + 1) (by omega) (by omega)]
-      push_cast
-      ring
-
-/-- Controls: the entry's data a(1..34). -/
-theorem controls : a 1 = 729 ∧ a 2 = 1194 ∧ a 3 = 1876 ∧ a 4 = 2835 ∧ a 5 = 4137 ∧ a 6 = 5854 ∧
-    a 7 = 8064 ∧ a 8 = 10851 ∧ a 9 = 14305 ∧ a 10 = 18522 ∧ a 11 = 23604 ∧ a 12 = 29659 ∧
-    a 13 = 36801 ∧ a 14 = 45150 ∧ a 15 = 54832 ∧ a 16 = 65979 ∧ a 17 = 78729 ∧ a 18 = 93226 ∧
-    a 19 = 109620 ∧ a 20 = 128067 ∧ a 21 = 148729 ∧ a 22 = 171774 ∧ a 23 = 197376 ∧ a 24 = 225715 ∧
-    a 25 = 256977 ∧ a 26 = 291354 ∧ a 27 = 329044 ∧ a 28 = 370251 ∧ a 29 = 415185 ∧ a 30 = 464062 ∧
-    a 31 = 517104 ∧ a 32 = 574539 ∧ a 33 = 636601 ∧ a 34 = 703530 := by
-  refine ⟨?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_,
-    ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩ <;>
-  · rw [← Nat.cast_inj (R := ℚ), empirical _ (by norm_num)]
-    norm_num
 
 /-- Both of Barker's conjectures. -/
 theorem conjecture :

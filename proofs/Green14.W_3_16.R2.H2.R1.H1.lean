@@ -25,12 +25,8 @@ private theorem witness {length a d : Nat} {b : Bool} (hl : 1 < length)
   obtain ⟨t, ht, value⟩ := List.any_eq_true.mp inner
   exact ⟨t, List.mem_range.mp ht, by simpa using value⟩
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem red : checks 3 false = true := by decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem blue : checks 16 true = true := by decide +kernel
 
 theorem exists_coloring : OMA.R_Green14_W_3_16_R2_H2_R1.H1 := by

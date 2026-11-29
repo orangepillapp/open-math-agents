@@ -48,10 +48,7 @@ private lemma net_basis {d : ℕ} (i₀ : Fin d) (x : EuclideanSpace ℝ (Fin d)
   change (∑ k, L (b i) k * L (b j) k) = (1 : Matrix (Fin d) (Fin d) ℝ) i j
   have h := (L.inner_map_map (b j) (b i)).trans (orthonormal_iff_ite.mp b.orthonormal j i)
   rw [EuclideanSpace.inner_eq_star_dotProduct] at h
-  by_cases hij : i = j
-  · subst j
-    simpa [dotProduct] using h
-  · simpa [dotProduct, Matrix.one_apply, hij, Ne.symm hij] using h
+  simpa [dotProduct, Matrix.one_apply, eq_comm] using h
 
 lemma spherical_net (d : ℕ) (hd : 0<d) (η : ℝ) (hη : 0<η) :
     ∃ (t : ℕ) (O : Fin t → Matrix (Fin d) (Fin d) ℝ), 0<t ∧ (∀ a, (O a)ᵀ*O a=1) ∧
@@ -105,27 +102,15 @@ namespace OMA.S_mo_156854
 open Matrix
 variable {ι κ : Type*} [Fintype ι] [Fintype κ] [DecidableEq κ]
 lemma same_projection (B W : Matrix ι κ ℝ) (hB : Bᵀ*B=1) (hW : Wᵀ*W=1)
-    (hr : LinearMap.range W.mulVecLin = LinearMap.range B.mulVecLin) : W*Wᵀ=B*Bᵀ := by
-  have hmat : (B*Bᵀ)*W=W := by
+    (hr : LinearMap.range W.mulVecLin = LinearMap.range B.mulVecLin) : ∃ Q : Matrix κ κ ℝ,Qᵀ*Q=1 ∧ B*Q=W := by
+  have hq : B*(Bᵀ*W)=W := by
+    rw [←Matrix.mul_assoc]
     ext i j
-    have hcol : W.col j ∈ LinearMap.range W.mulVecLin := ⟨Pi.single j 1,W.mulVec_single_one j⟩
-    rw [hr] at hcol
-    obtain ⟨x,hx⟩ := hcol
+    obtain ⟨x,hx⟩ : W.col j ∈ LinearMap.range B.mulVecLin := hr ▸ ⟨Pi.single j 1,W.mulVec_single_one j⟩
     change B *ᵥ x=W.col j at hx
-    have he : (B*Bᵀ) *ᵥ (W.col j)=W.col j := by
-      rw [←hx,mulVec_mulVec,Matrix.mul_assoc,hB,Matrix.mul_one]
-    exact congrFun he i
-  let Q := Bᵀ*W
-  have hq : B*Q=W := by simpa [Q,←Matrix.mul_assoc] using hmat
-  have horth : Qᵀ*Q=1 := by
-    change (Bᵀ*W)ᵀ*(Bᵀ*W)=1
-    rw [Matrix.transpose_mul,Matrix.transpose_transpose,Matrix.mul_assoc]
-    change Wᵀ*(B*Q)=1
-    rw [hq,hW]
-  have hleft := mul_eq_one_comm.mp horth
-  calc W*Wᵀ = (B*Q)*(B*Q)ᵀ := by rw [hq]
-       _ = B*(Q*Qᵀ)*Bᵀ := by rw [Matrix.transpose_mul]; simp only [Matrix.mul_assoc]
-       _ = _ := by rw [hleft,Matrix.mul_one]
+    exact congrFun (by rw [←hx,mulVec_mulVec,Matrix.mul_assoc,hB,Matrix.mul_one] : (B*Bᵀ) *ᵥ W.col j=W.col j) i
+  refine ⟨_,?_,hq⟩
+  rw [Matrix.transpose_mul,Matrix.transpose_transpose,Matrix.mul_assoc,hq,hW]
 lemma projection_coord (B : Matrix ι κ ℝ) (hB : Bᵀ*B=1) (i : ι) :
     ∑ l,((B*Bᵀ) l i)^2=∑ j,B i j^2 := by
   have h : (B*Bᵀ)ᵀ*(B*Bᵀ)=B*Bᵀ := by
@@ -164,12 +149,6 @@ private lemma stack_lev {t d : ℕ} {a : ℝ} (ht : 0<t) (hd : 0<d) (O : Fin t �
     rw [hdiag,mul_one]
   exact le_antisymm (lev_le _ (sq_nonneg _) fun i => (eqr i).le)
     ((eqr (⟨0,ht⟩,⟨0,hd⟩)).symm.le.trans (row_le_lev _ _))
-lemma all_bases {ι κ : Type*} [Fintype ι] [Fintype κ] [DecidableEq κ]
-    (B W : Matrix ι κ ℝ) (hW : Wᵀ*W=1) (hP : W*Wᵀ=B*Bᵀ) :
-    ∃ Q : Matrix κ κ ℝ,Qᵀ*Q=1 ∧ B*Q=W := by
-  have he : B*(Bᵀ*W)=W := by rw [←Matrix.mul_assoc,←hP,Matrix.mul_assoc,hW,Matrix.mul_one]
-  refine ⟨Bᵀ*W,?_,he⟩
-  rw [Matrix.transpose_mul,Matrix.transpose_transpose,Matrix.mul_assoc,he,hW]
 end OMA.S_mo_156854
 
 namespace OMA.S_mo_156854
@@ -178,16 +157,15 @@ lemma frame_from_net {d t : ℕ} (hd : 0<d) (ht : 0<t) (η : ℝ)
     (O : Fin t → Matrix (Fin d) (Fin d) ℝ) (ho : ∀ a,(O a)ᵀ*O a=1)
     (hn : ∀ x : Fin d→ℝ, (∑ j,(x j)^2)=1 → ∃ a,1-η ≤ (∑ j,O a ⟨0,hd⟩ j*x j)^2) :
     ∃ B : Matrix (Fin t × Fin d) (Fin d) ℝ, Bᵀ*B=1 ∧ 0<leverage B ∧
-      ∀ W : Matrix (Fin t × Fin d) (Fin d) ℝ, Wᵀ*W=1 → W*Wᵀ=B*Bᵀ →
-        (1-η)*(d:ℝ)*leverage B ≤ cost W := by
+      ∀ Q : Matrix (Fin d) (Fin d) ℝ, Qᵀ*Q=1 →
+        (1-η)*(d:ℝ)*leverage B ≤ cost (B*Q) := by
   let a := (Real.sqrt t)⁻¹
   have ht' : (0:ℝ)<t := by exact_mod_cast ht
   have ha : 0<a := inv_pos.mpr (Real.sqrt_pos.mpr ht')
   have hscale : (t:ℝ)*a^2=1 := by simp [a,inv_pow,Real.sq_sqrt ht'.le,ht'.ne']
   have hlev := stack_lev (a:=a) ht hd O ho
   refine ⟨stacked a O,stack_iso hscale O ho,hlev.symm ▸ (sq_pos_of_pos ha),?_⟩
-  intro W hW hP
-  obtain ⟨Q,hQ,rfl⟩ := all_bases _ W hW hP
+  intro Q hQ
   rw [hlev]
   have hpeak (j : Fin d) : a^2*(1-η) ≤ coordPeak (stacked a O*Q) j := by
     have hcol := congrArg (fun M : Matrix (Fin d) (Fin d) ℝ => M j j) hQ
@@ -198,9 +176,8 @@ lemma frame_from_net {d t : ℕ} (hd : 0<d) (ht : 0<t) (η : ℝ)
     apply (mul_le_mul_of_nonneg_left hk (sq_nonneg a)).trans
     rw [←mul_pow,←he]
     exact entry_le_peak _ _ _
-  have hsum := Finset.sum_le_sum (s:=Finset.univ) fun j _ => hpeak j
-  calc (1-η)*(d:ℝ)*a^2 = ∑ _ : Fin d,a^2*(1-η) := by simp; ring
-       _ ≤ _ := hsum
+  refine le_of_eq_of_le ?_ (Finset.sum_le_sum fun j _ => hpeak j)
+  simp; ring
 end OMA.S_mo_156854
 
 open OMA.S_mo_156854
@@ -209,4 +186,6 @@ theorem OMA.solution : type_of% @OMA.S_mo_156854.main := by
   intro d hd η hη
   obtain ⟨t,O,ht,ho,hn⟩ := spherical_net d hd η hη
   obtain ⟨B,hB,hpos,hcost⟩ := frame_from_net hd ht η O ho hn
-  exact ⟨t,ht,B,hB,hpos,fun W hW hr => hcost W hW (same_projection B W hB hW hr)⟩
+  refine ⟨t,ht,B,hB,hpos,fun W hW hr => ?_⟩
+  obtain ⟨Q,hQ,rfl⟩ := same_projection B W hB hW hr
+  exact hcost Q hQ

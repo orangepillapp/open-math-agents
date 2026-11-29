@@ -450,30 +450,6 @@ theorem dimensionK_one_le (C : ℝ) (hC : 1 ≤ C) (m : ℕ) :
     1 ≤ dimensionK C m := by
   exact (Nat.one_le_floor_iff _).2 (one_le_pow₀ hC)
 
-theorem dimensionW_pos (B : ℝ) (hB : 0 < B) (m : ℕ) :
-    0 < dimensionW B m := by
-  exact inv_pos.mpr (pow_pos hB m)
-
-theorem dimensionV_pos (theta B C : ℝ) (htheta : 0 < theta)
-    (hB : 0 < B) (hC : 1 ≤ C) (m : ℕ) :
-    0 < dimensionV theta B C m := by
-  have hK : 0 < (dimensionK C m : ℝ) := by
-    exact_mod_cast (lt_of_lt_of_le Nat.zero_lt_one (dimensionK_one_le C hC m))
-  exact mul_pos (mul_pos (mul_pos (by norm_num) hK) (pow_pos htheta m))
-    (dimensionW_pos B hB m)
-
-theorem dimension_volume (theta B C : ℝ) (htheta : 0 < theta)
-    (hB : 0 < B) (hC : 1 ≤ C) (m : ℕ) :
-    (dimensionK C m : ℝ) * (dimensionW B m / dimensionV theta B C m) *
-      theta ^ m = 1 / 2 := by
-  have hK : (dimensionK C m : ℝ) ≠ 0 := by
-    exact ne_of_gt (by exact_mod_cast
-      (lt_of_lt_of_le Nat.zero_lt_one (dimensionK_one_le C hC m)))
-  have ht : theta ^ m ≠ 0 := ne_of_gt (pow_pos htheta m)
-  have hw : dimensionW B m ≠ 0 := ne_of_gt (dimensionW_pos B hB m)
-  unfold dimensionV
-  field_simp
-
 theorem dimensionK_div_W_le (B C : ℝ) (hB : 0 < B) (hC : 0 ≤ C) (m : ℕ) :
     (dimensionK C m : ℝ) / dimensionW B m ≤ (C * B) ^ m := by
   rw [dimensionW, div_inv_eq_mul, mul_pow]

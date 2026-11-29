@@ -1,62 +1,33 @@
 import OMAStatements.S_oeis_a104625
+import Mathlib
 
-open PowerSeries
+/-!
+Proof. S ^ 2 = R, and the generating function G satisfies D G = A + B S with polynomials A, B, D.
+Differentiating both identities and eliminating S and its derivative gives one first order linear
+equation T : p1 G' + p0 G = q with polynomial coefficients, namely the combination
+2 R B (D G)' - (2 R B' + B R') (D G - A - B S) + B^2 S (S^2)' - 2 B^2 S' (S^2 - R).
+The stated recurrence is the coefficient of X^(m + K) in a polynomial multiple of T (and of the
+derivatives of T when the coefficients of the recurrence have degree above one in n); where the
+multiplier is a rational function, its denominator is cancelled first.
+-/
 
-private theorem derivative_numeral (m : ℕ) [m.AtLeastTwo] :
-    derivative ℚ (no_index (OfNat.ofNat m : ℚ⟦X⟧)) = 0 := by
-  rw [← map_ofNat C m]
-  exact derivative_C
-
-private theorem coeff_X_derivative (G : ℚ⟦X⟧) (k : ℕ) :
-    coeff k (X * derivative ℚ G) = (k : ℚ) * coeff k G := by
-  cases k with
-  | zero => simp
-  | succ k =>
-    rw [coeff_succ_X_mul, coeff_derivative, mul_comm]
-    simp only [Nat.cast_add, Nat.cast_one]
-
-private theorem series_two_ne_zero : (2 : ℚ⟦X⟧) ≠ 0 := by
-  intro h
-  have hc := congrArg (constantCoeff (R := ℚ)) h
-  norm_num [map_ofNat] at hc
-
-private theorem generating_function_ode (S G : ℚ⟦X⟧)
-    (hSq : S ^ 2 = 1 - 4 * X)
-    (hG : G * (S - X ^ 2) = 1) :
-    let E := X * derivative ℚ G
-    (E + X ^ 1 * E - C 56 * (X ^ 2 * E) + C 144 * (X ^ 3 * E) - X ^ 4 * E - C 5 * (X ^ 5 * E) +
-        C 36 * (X ^ 6 * E)) +
-      (-C 2 * (X ^ 1 * G) - C 10 * (X ^ 2 * G) +
-        C 72 * (X ^ 3 * G) - C 4 * (X ^ 4 * G) - C 22 * (X ^ 5 * G) + C 126 * (X ^ 6 * G)) = C 2 * X ^ 2 + C 12 * X ^ 3 - C 54 * X ^ 4 := by
-  dsimp only
-  have hSqDerivative : 2 * S * derivative ℚ S = -4 := by
-    have hd := congrArg (derivative ℚ) hSq
-    simp [derivative_numeral, Derivation.leibniz, Derivation.leibniz_pow, smul_eq_mul] at hd
-    linear_combination hd
-  have hRad : (1 - 4 * X) * derivative ℚ S = (-2) * S := by
-    apply mul_left_cancel₀ series_two_ne_zero
-    linear_combination S * hSqDerivative - 2 * derivative ℚ S * hSq
-  -- Rationalize the generating function before differentiating.
-  have hRat : (X ^ 4 + 4 * X - 1) * G = -X ^ 2 - S := by
-    linear_combination -(S + X ^ 2) * hG + G * hSq
-  have hd := congrArg (derivative ℚ) hRat
-  simp [derivative_numeral, Derivation.leibniz, Derivation.leibniz_pow, smul_eq_mul] at hd
-  simp only [map_ofNat]
-  linear_combination (-X * (1 - 4 * X) * (9 * X + 1)) * hd -
-    (2 * X * (9 * X + 1)) * hRat + (X * (9 * X + 1)) * hRad
-
+open PowerSeries in
 theorem OMA.solution : type_of% @OMA.S_oeis_a104625.main := by
-  intro S G hSq _ hG n hn
-  obtain ⟨k, rfl⟩ : ∃ k, n = k + 6 := ⟨n - 6, by omega⟩
-  have hc := congrArg (coeff (k + 6)) (generating_function_ode S G hSq hG)
-  simp only [map_add, map_sub, coeff_C_mul, coeff_X_pow_mul',
-    coeff_X_pow, coeff_X_derivative] at hc
-  simp (disch := omega) [show k + 6 - 1 = k + 5 by omega,
-    show k + 6 - 2 = k + 4 by omega,
-    show k + 6 - 3 = k + 3 by omega,
-    show k + 6 - 4 = k + 2 by omega,
-    show k + 6 - 5 = k + 1 by omega,
-    show k + 6 - 6 = k by omega] at hc
-  simp only [Nat.reduceSubDiff]
-  push_cast at hc ⊢
-  linear_combination hc
+  intro S G hS _ h3 n hn
+  obtain ⟨m, rfl⟩ := Nat.exists_eq_add_of_le' hn
+  have e (k : ℕ) [k.AtLeastTwo] : (OfNat.ofNat k : ℚ⟦X⟧) = C (OfNat.ofNat k) := (map_ofNat C k).symm
+  have hG : (-1 + 4*X + X^4)*G = -X^2 + (-1)*S := by
+    linear_combination (-S - X^2)*h3 + (G)*hS
+  have t (i : ℕ) : coeff i (X * derivative ℚ G) = i * coeff i G := by
+    cases i <;> simp [coeff_derivative, mul_comm]
+  have h1 := congrArg (derivative ℚ) hS
+  have h2 := congrArg (derivative ℚ) hG
+  simp [e, Derivation.leibniz] at h1 h2
+  simp only [map_ofNat] at h1 h2
+  have T : (2 - 16*X + 32*X^2 - 2*X^4 + 8*X^5)*derivative ℚ G + (-4 + 16*X - 8*X^3 + 28*X^4)*G = 4*X - 12*X^2 := by
+    linear_combination (-2 + 8*X)*h2 - (4)*hG + (1)*S*h1 - (2)*derivative ℚ S*hS
+  have key : 2*(X*derivative ℚ G) + 2*(X*(X*derivative ℚ G)) - 112*(X^2*(X*derivative ℚ G)) + 288*(X^3*(X*derivative ℚ G)) - 2*(X^4*(X*derivative ℚ G)) - 10*(X^5*(X*derivative ℚ G)) + 72*(X^6*(X*derivative ℚ G)) - 4*(X*G) - 20*(X^2*G) + 144*(X^3*G) - 8*(X^4*G) - 44*(X^5*G) + 252*(X^6*G) = 4*X^2 + 24*X^3 - 108*X^4 := by
+    linear_combination (X + 9*X^2)*T
+  have h := congrArg (coeff (m+6)) key
+  simp [e, coeff_C_mul, t, coeff_X_pow_mul'] at h ⊢
+  linear_combination h/(2)

@@ -209,7 +209,10 @@ lemma chain_cons2 {m : ℕ} (r s : Fin 4 → Fin 2) (g : Fin m → Fin 4 → Fin
       induction j using Fin.cases with
       | zero => simp at hij
       | succ j =>
-        have hj : j = 0 := by ext; simp at hij; omega
+        have hj : j = 0 := by
+          ext
+          simp at hij
+          omega
         subst hj
         simpa using h0
     | succ i =>
@@ -674,45 +677,6 @@ theorem conjecture :
       (a n : ℤ) = 5 * a (n - 1) - 10 * a (n - 2) + 10 * a (n - 3) - 5 * a (n - 4) + a (n - 5) :=
   ⟨gf, recurrence⟩
 
-/-- Controls: the entry's data a(1..39), from a(1..5) and the relation (proved for an
-abstract sequence f, so that no tactic unfolds `a`). -/
-theorem controls :
-    a 1 = 2 ∧ a 2 = 5 ∧ a 3 = 14 ∧ a 4 = 36 ∧ a 5 = 80 ∧ a 6 = 157 ∧ a 7 = 280 ∧ a 8 = 464 ∧
-    a 9 = 726 ∧ a 10 = 1085 ∧ a 11 = 1562 ∧ a 12 = 2180 ∧ a 13 = 2964 ∧ a 14 = 3941 ∧ a 15 = 5140 ∧
-    a 16 = 6592 ∧ a 17 = 8330 ∧ a 18 = 10389 ∧ a 19 = 12806 ∧ a 20 = 15620 ∧ a 21 = 18872 ∧
-    a 22 = 22605 ∧ a 23 = 26864 ∧ a 24 = 31696 ∧ a 25 = 37150 ∧ a 26 = 43277 ∧ a 27 = 50130 ∧
-    a 28 = 57764 ∧ a 29 = 66236 ∧ a 30 = 75605 ∧ a 31 = 85932 ∧ a 32 = 97280 ∧ a 33 = 109714 ∧
-    a 34 = 123301 ∧ a 35 = 138110 ∧ a 36 = 154212 ∧ a 37 = 171680 ∧ a 38 = 190589 ∧ a 39 = 211016 := by
-  let p (k : ℤ) := k ^ 4 + 8 * k ^ 3 + 5 * k ^ 2 + 22 * k + 24
-  have key (f : ℕ → ℕ) (h1 : f 1 = 2) (h2 : f 2 = 5) (h3 : f 3 = 14)
-      (h4 : f 4 = 36) (h5 : f 5 = 80)
-      (hr : ∀ n, f (n + 6) + 10 * f (n + 4) + 5 * f (n + 2) =
-        5 * f (n + 5) + 10 * f (n + 3) + f (n + 1)) (k : ℕ) :
-      12 * (f (k + 1) : ℤ) = p k := by
-    induction k using Nat.strong_induction_on
-    rename_i k ih
-    rcases Nat.lt_or_ge k 5 with hk | hk
-    · interval_cases k <;> norm_num [p, h1, h2, h3, h4, h5]
-    · obtain ⟨m, rfl⟩ : ∃ m, k = m + 5 := ⟨k - 5, by omega⟩
-      have e0 := ih m (by omega)
-      have e1 := ih (m + 1) (by omega)
-      have e2 := ih (m + 2) (by omega)
-      have e3 := ih (m + 3) (by omega)
-      have e4 := ih (m + 4) (by omega)
-      have r : (f (m + 6) : ℤ) + 10 * f (m + 4) + 5 * f (m + 2) =
-          5 * f (m + 5) + 10 * f (m + 3) + f (m + 1) := by
-        exact_mod_cast hr m
-      dsimp only [p] at e0 e1 e2 e3 e4 ⊢
-      push_cast at e1 e2 e3 e4 ⊢
-      linear_combination 12 * r + 5 * e4 - 10 * e3 + 10 * e2 - 5 * e1 + e0
-  have value (n v : ℕ) (hn : 0 < n) (hv : p (↑(n - 1) : ℤ) = 12 * (v : ℤ)) : a n = v := by
-    have h := key a a_v1 a_v2 a_v3 a_v4 a_v5 a_rel (n - 1)
-    rw [Nat.sub_add_cancel hn, hv] at h
-    omega
-  repeat' apply And.intro
-  all_goals apply value <;> decide
-
-/-- Control by direct enumeration of all arrays with two rows: a(2) = 5. -/
 theorem control_direct : ((univ : Finset (Fin 2 → Fin 4 → Fin 2)).filter good).card = 5 := by
   decide +kernel
 

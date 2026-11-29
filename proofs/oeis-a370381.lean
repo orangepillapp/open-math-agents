@@ -72,12 +72,7 @@ private lemma entry_and_bowen : ∀ n : ℕ,
     (connected (n + 1) +
         ∑ i ∈ Finset.range n, connected (i + 1) * (n - i).factorial =
       (n + 1).factorial)
-  | 0 => by
-    constructor
-    · intro k
-      simp [entry]
-    · rw [connected]
-      simp
+  | 0 => ⟨fun k => by simp [entry], by simp [connected]⟩
   | n + 1 => by
     obtain ⟨hrow, hbowen⟩ := entry_and_bowen n
     have hstep_sum := step_sum_of_row_bowen n (hrow 0) hbowen
@@ -177,20 +172,9 @@ private lemma entry_and_bowen : ∀ n : ℕ,
             (n + 1).factorial =
           (n + 2).factorial * (n + 2) ^ (k + 1) := by
         have hbin := binom_pow_sum (n + 1) k
-        calc
-          (n + 1).factorial *
-              (∑ j ∈ Finset.range (k + 2),
-                (k + 2).choose (j + 1) * (n + 1) ^ (j + 1)) +
-            (n + 1).factorial
-          _ = (n + 1).factorial *
-              (1 + ∑ j ∈ Finset.range (k + 2),
-                (k + 2).choose (j + 1) * (n + 1) ^ (j + 1)) := by ring
-          _ = (n + 1).factorial * (n + 2) ^ (k + 2) := by rw [hbin]
-          _ = ((n + 2) * (n + 1).factorial) * (n + 2) ^ (k + 1) := by
-                rw [pow_succ']
-                ring
-          _ = (n + 2).factorial * (n + 2) ^ (k + 1) := by
-                rw [Nat.factorial_succ (n + 1)]
+        generalize ∑ j ∈ Finset.range (k + 2), (k + 2).choose (j + 1) * (n + 1) ^ (j + 1) = S at *
+        rw [Nat.factorial_succ (n + 1), ← mul_add_one, add_comm S, hbin]
+        ring
       change entry (n + 1) k +
           ∑ i ∈ Finset.range (n + 1),
             connected (i + 1) * (n + 1 - i).factorial * (n + 1 - i) ^ (k + 1) =
@@ -201,13 +185,11 @@ private lemma entry_and_bowen : ∀ n : ℕ,
 
 end OMA.S_oeis_a370381
 
+open OMA.S_oeis_a370381 in
 theorem OMA.solution : type_of% @OMA.S_oeis_a370381.main := by
   intro n
-  obtain ⟨hrow, hbowen⟩ := OMA.S_oeis_a370381.entry_and_bowen n
-  have hstep := OMA.S_oeis_a370381.step_sum_of_row_bowen n (hrow 0) hbowen
-  rw [OMA.S_oeis_a370381.connected]
-  rw [OMA.S_oeis_a370381.connected_sum_reflect] at hstep
-  change OMA.S_oeis_a370381.entry n 0 =
-    (n + 2).factorial -
-      ∑ j ∈ Finset.range (n + 1), (j + 1).factorial * OMA.S_oeis_a370381.connected (n + 1 - j)
+  obtain ⟨hrow, hbowen⟩ := entry_and_bowen n
+  have := step_sum_of_row_bowen n (hrow 0) hbowen
+  have := (entry_and_bowen (n + 1)).2
+  simp only [add_assoc, Nat.reduceAdd] at *
   omega

@@ -65,6 +65,9 @@ theorem prime_of_order_certificate (n F : ℕ) (a : ZMod n)
 
 end A380902Pocklington
 
+lemma pd {q a : ℕ} (hq : q.Prime) (ha : a.Prime := by norm_num) : q ∣ a ↔ q = a :=
+  Nat.prime_dvd_prime_iff_eq hq ha
+
 namespace A380902Certificates
 
 set_option maxRecDepth 4096 in
@@ -78,11 +81,11 @@ theorem prime_24260815981 : Nat.Prime 24260815981 := by
     have hf : 24260815980 = 2 * 2 * 3 * 3 * 3 * 5 * 887 * 50651 := by norm_num
     rw [hf] at hqd
     simp only [hq.dvd_mul] at hqd
-    have h2 : q ∣ 2 ↔ q = 2 := Nat.prime_dvd_prime_iff_eq hq (by norm_num)
-    have h3 : q ∣ 3 ↔ q = 3 := Nat.prime_dvd_prime_iff_eq hq (by norm_num)
-    have h5 : q ∣ 5 ↔ q = 5 := Nat.prime_dvd_prime_iff_eq hq (by norm_num)
-    have h887 : q ∣ 887 ↔ q = 887 := Nat.prime_dvd_prime_iff_eq hq (by norm_num)
-    have h50651 : q ∣ 50651 ↔ q = 50651 := Nat.prime_dvd_prime_iff_eq hq (by norm_num)
+    have h2 := pd hq (a := 2)
+    have h3 := pd hq (a := 3)
+    have h5 := pd hq (a := 5)
+    have h887 := pd hq (a := 887)
+    have h50651 := pd hq (a := 50651)
     simp only [h2, h3, h5, h887, h50651, or_assoc] at hqd
     rcases hqd with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl
     · apply isUnit_iff_exists_inv.mpr
@@ -121,19 +124,19 @@ theorem prime_P : Nat.Prime 3975008818510860570063178521896626877423134543956742
     have hf : 408910519881415028672461389376987174686255032 = 2 * 2 * 2 * 11 * 19 * 23 * 43 * 107 * 379 * 541 * 3347 * 4789 * 10259 * 31051 * 90989 * 24260815981 := by norm_num
     rw [hf] at hqd
     simp only [hq.dvd_mul] at hqd
-    have h2 : q ∣ 2 ↔ q = 2 := Nat.prime_dvd_prime_iff_eq hq (by norm_num)
-    have h11 : q ∣ 11 ↔ q = 11 := Nat.prime_dvd_prime_iff_eq hq (by norm_num)
-    have h19 : q ∣ 19 ↔ q = 19 := Nat.prime_dvd_prime_iff_eq hq (by norm_num)
-    have h23 : q ∣ 23 ↔ q = 23 := Nat.prime_dvd_prime_iff_eq hq (by norm_num)
-    have h43 : q ∣ 43 ↔ q = 43 := Nat.prime_dvd_prime_iff_eq hq (by norm_num)
-    have h107 : q ∣ 107 ↔ q = 107 := Nat.prime_dvd_prime_iff_eq hq (by norm_num)
-    have h379 : q ∣ 379 ↔ q = 379 := Nat.prime_dvd_prime_iff_eq hq (by norm_num)
-    have h541 : q ∣ 541 ↔ q = 541 := Nat.prime_dvd_prime_iff_eq hq (by norm_num)
-    have h3347 : q ∣ 3347 ↔ q = 3347 := Nat.prime_dvd_prime_iff_eq hq (by norm_num)
-    have h4789 : q ∣ 4789 ↔ q = 4789 := Nat.prime_dvd_prime_iff_eq hq (by norm_num)
-    have h10259 : q ∣ 10259 ↔ q = 10259 := Nat.prime_dvd_prime_iff_eq hq (by norm_num)
-    have h31051 : q ∣ 31051 ↔ q = 31051 := Nat.prime_dvd_prime_iff_eq hq (by norm_num)
-    have h90989 : q ∣ 90989 ↔ q = 90989 := Nat.prime_dvd_prime_iff_eq hq (by norm_num)
+    have h2 := pd hq (a := 2)
+    have h11 := pd hq (a := 11)
+    have h19 := pd hq (a := 19)
+    have h23 := pd hq (a := 23)
+    have h43 := pd hq (a := 43)
+    have h107 := pd hq (a := 107)
+    have h379 := pd hq (a := 379)
+    have h541 := pd hq (a := 541)
+    have h3347 := pd hq (a := 3347)
+    have h4789 := pd hq (a := 4789)
+    have h10259 := pd hq (a := 10259)
+    have h31051 := pd hq (a := 31051)
+    have h90989 := pd hq (a := 90989)
     have h24260815981 : q ∣ 24260815981 ↔ q = 24260815981 := Nat.prime_dvd_prime_iff_eq hq prime_24260815981
     simp only [h2, h11, h19, h23, h43, h107, h379, h541, h3347, h4789, h10259, h31051, h90989, h24260815981, or_assoc] at hqd
     rcases hqd with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl
@@ -197,21 +200,21 @@ theorem prime_Q : Nat.Prime 1787870196390563121142720690946064105649864359270773
     have hf : 846035865634647694323322614620986464425861661208 = 2 * 2 * 2 * 11 * 19 * 23 * 43 * 107 * 379 * 541 * 3347 * 4789 * 10259 * 31051 * 90989 * 24260815981 * 2069 := by norm_num
     rw [hf] at hqd
     simp only [hq.dvd_mul] at hqd
-    have h2 : q ∣ 2 ↔ q = 2 := Nat.prime_dvd_prime_iff_eq hq (by norm_num)
-    have h11 : q ∣ 11 ↔ q = 11 := Nat.prime_dvd_prime_iff_eq hq (by norm_num)
-    have h19 : q ∣ 19 ↔ q = 19 := Nat.prime_dvd_prime_iff_eq hq (by norm_num)
-    have h23 : q ∣ 23 ↔ q = 23 := Nat.prime_dvd_prime_iff_eq hq (by norm_num)
-    have h43 : q ∣ 43 ↔ q = 43 := Nat.prime_dvd_prime_iff_eq hq (by norm_num)
-    have h107 : q ∣ 107 ↔ q = 107 := Nat.prime_dvd_prime_iff_eq hq (by norm_num)
-    have h379 : q ∣ 379 ↔ q = 379 := Nat.prime_dvd_prime_iff_eq hq (by norm_num)
-    have h541 : q ∣ 541 ↔ q = 541 := Nat.prime_dvd_prime_iff_eq hq (by norm_num)
-    have h3347 : q ∣ 3347 ↔ q = 3347 := Nat.prime_dvd_prime_iff_eq hq (by norm_num)
-    have h4789 : q ∣ 4789 ↔ q = 4789 := Nat.prime_dvd_prime_iff_eq hq (by norm_num)
-    have h10259 : q ∣ 10259 ↔ q = 10259 := Nat.prime_dvd_prime_iff_eq hq (by norm_num)
-    have h31051 : q ∣ 31051 ↔ q = 31051 := Nat.prime_dvd_prime_iff_eq hq (by norm_num)
-    have h90989 : q ∣ 90989 ↔ q = 90989 := Nat.prime_dvd_prime_iff_eq hq (by norm_num)
+    have h2 := pd hq (a := 2)
+    have h11 := pd hq (a := 11)
+    have h19 := pd hq (a := 19)
+    have h23 := pd hq (a := 23)
+    have h43 := pd hq (a := 43)
+    have h107 := pd hq (a := 107)
+    have h379 := pd hq (a := 379)
+    have h541 := pd hq (a := 541)
+    have h3347 := pd hq (a := 3347)
+    have h4789 := pd hq (a := 4789)
+    have h10259 := pd hq (a := 10259)
+    have h31051 := pd hq (a := 31051)
+    have h90989 := pd hq (a := 90989)
     have h24260815981 : q ∣ 24260815981 ↔ q = 24260815981 := Nat.prime_dvd_prime_iff_eq hq prime_24260815981
-    have h2069 : q ∣ 2069 ↔ q = 2069 := Nat.prime_dvd_prime_iff_eq hq (by norm_num)
+    have h2069 := pd hq (a := 2069)
     simp only [h2, h11, h19, h23, h43, h107, h379, h541, h3347, h4789, h10259, h31051, h90989, h24260815981, h2069, or_assoc] at hqd
     rcases hqd with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl
     · apply isUnit_iff_exists_inv.mpr
