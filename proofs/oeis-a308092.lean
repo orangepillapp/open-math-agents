@@ -33,20 +33,10 @@ private theorem ones_double_succ (n : ℕ) : ones (2*n+1) = ones n + 1 := by
 private theorem ones_succ_le (n : ℕ) : ones (n+1) ≤ ones n+1 := by
   induction n using Nat.strong_induction_on with
   | h n ih =>
-    have hcases : n = 2*(n/2) ∨ n = 2*(n/2)+1 := by omega
-    rcases hcases with he | ho
-    · calc
-        ones (n+1) = ones (2*(n/2)+1) := congrArg (fun x => ones (x+1)) he
-        _ = ones (n/2)+1 := ones_double_succ _
-        _ ≤ ones n+1 := le_of_eq (congrArg (· + 1) ((congrArg ones he).trans (ones_double _)).symm)
-    · have hsmall : n/2 < n := by omega
-      have ht : n+1 = 2*(n/2+1) := by omega
-      have hnt : ones n = ones (n/2)+1 := by
-        calc
-          ones n = ones (2*(n/2)+1) := congrArg ones ho
-          _ = _ := ones_double_succ _
-      rw [ht, ones_double, hnt]
-      have hh := ih (n/2) hsmall
+    obtain ⟨k, rfl | rfl⟩ := Nat.even_or_odd' n
+    · rw [ones_double_succ, ones_double]
+    · rw [show 2*k+1+1 = 2*(k+1) by omega, ones_double, ones_double_succ]
+      have := ih k (by omega)
       omega
 
 private theorem ones_transition (p b c : ℕ) (hb : b = 0 ∨ b = 1) (hc : c = 0 ∨ c = 1) :

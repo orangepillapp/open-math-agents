@@ -75,18 +75,14 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a267360.main := by
     rcases Nat.lt_or_ge 8 n with h | h
     · have q : (a n : ℚ) = 17 * a (n - 2) - 16 * a (n - 4) := by exact_mod_cast P n h
       simp (disch := omega) only [if_neg, if_pos]; linarith
-    · have s5 : ∀ x, state 125 5 x = decide (x ≠ -5 ∧ ¬(-3 ≤ x ∧ x ≤ -1)) := fun x =>
-        Bool.eq_iff_iff.2 (by rw [state_iff 0, decide_eq_true_eq]; simp)
-      have s6 : ∀ x, state 125 6 x = decide (-6 ≤ x ∧ x ≤ -2 ∨ x = 0) := fun x =>
-        Bool.eq_iff_iff.2 (by rw [state_iff 1, decide_eq_true_eq]; simp)
+    · have a5 : a 5 = 575 := by decide +kernel
+      have a6 : a 6 = 8000 := by decide +kernel
+      have a7 : a 7 = 9215 := by decide +kernel
+      have a8 : a 8 = 128000 := by decide +kernel
       have a0 : a 0 = 1 := by decide
       have a1 : a 1 = 3 := by decide
       have a2 : a 2 = 28 := by decide
       have a3 : a 3 = 47 := by decide
       have a4 : a 4 = 496 := by decide
-      have a5 : a 5 = 575 := by simp [a, rowValue, Finset.sum_range_succ, s5]
-      have a6 : a 6 = 8000 := by simp [a, rowValue, Finset.sum_range_succ, s6]
-      have a7 : a 7 = 9215 := by have h := a_step2 0; simp [a5] at h; exact h
-      have a8 : a 8 = 128000 := by have h := a_step2 1; simp [a6] at h; exact h
       interval_cases n <;> norm_num [a0, a1, a2, a3, a4, a5, a6, a7, a8]
   rw [← key, mul_assoc, PowerSeries.mul_inv_cancel _ (by simp), mul_one]
