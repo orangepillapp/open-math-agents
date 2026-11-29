@@ -243,15 +243,6 @@ theorem criterion (n : ℕ) : (Int.ModEq (n:ℤ) ((∑ k ∈ Finset.range n, (Po
     apply Int.modEq_iff_dvd.mpr
     exact squarefree_dvd_int sqf _ (fun p hp dv => Int.modEq_iff_dvd.mp ((local_iff p hp dv).mpr (allp p hp dv)))
 
-lemma prime_pass {p : ℕ} (hp : p.Prime) : (Int.ModEq (p:ℤ) ((∑ k ∈ Finset.range p, (Polynomial.Chebyshev.C ℤ ((p-1:ℕ):ℤ)).eval (k:ℤ)) : ℤ) (-1)) := by
-  apply (criterion _).mpr
-  intro q hq dv
-  obtain eqn := (Nat.dvd_prime hp).mp dv
-  have e : q=p := eqn.resolve_left hq.ne_one
-  subst q
-  have pos := hp.one_lt
-  have nd : ¬p+1 ∣ p-1 := by intro dv; have := Nat.le_of_dvd (by omega) dv; omega
-  simp [nd,Nat.div_self hp.pos]
 end OMA.MSE2615963H2
 
 namespace OMA.MSE2615963H2
@@ -275,27 +266,6 @@ lemma sign_branches {p n : ℕ} (hp : p.Prime) (dv : p ∣ n) (h : (Int.ModEq (n
     simp [a,b]; ring
   · simp [a,b] at c
     exact False.elim (notone (by simpa using c))
-
-lemma cofactor_constraint {p n : ℕ} (hp : p.Prime) (dv : p ∣ n) (hn : 1<n) (h : (Int.ModEq (n:ℤ) ((∑ k ∈ Finset.range n, (Polynomial.Chebyshev.C ℤ ((n-1:ℕ):ℤ)).eval (k:ℤ)) : ℤ) (-1))) :
-    (p:ℤ)*((p:ℤ)-1) ∣ ((n/p:ℕ):ℤ)-1 ∨ (p:ℤ)*((p:ℤ)+1) ∣ ((n/p:ℕ):ℤ)+1 := by
-  let q : ℤ := (n/p:ℕ)
-  have eqn : (n:ℤ)=p*q := by dsimp only [q]; exact_mod_cast (Nat.mul_div_cancel' dv).symm
-  have pp := hp.one_lt
-  rcases sign_branches hp dv h with ⟨d,_,dd⟩|⟨d,_,dd⟩
-  · left
-    have dj : (p:ℤ)-1 ∣ (n:ℤ)-1 := by
-      have ie := Int.natCast_dvd_natCast.mpr d
-      simpa only [Int.natCast_sub (show 1≤p by omega),Int.natCast_sub (show 1≤n by omega),Int.natCast_one] using ie
-    apply IsCoprime.mul_dvd (show IsCoprime (p:ℤ) (p-1) from ⟨1,-1,by ring⟩) dd
-    obtain ⟨k,ek⟩ := dj
-    exact ⟨k-q,by change q-1=_; rw [eqn] at ek; linarith only [ek]⟩
-  · right
-    have dj : (p:ℤ)+1 ∣ (n:ℤ)-1 := by
-      have ie := Int.natCast_dvd_natCast.mpr d
-      simpa only [Int.natCast_add,Int.natCast_sub (show 1≤n by omega),Int.natCast_one] using ie
-    apply IsCoprime.mul_dvd (show IsCoprime (p:ℤ) (p+1) from ⟨-1,1,by ring⟩) dd
-    obtain ⟨k,ek⟩ := dj
-    exact ⟨q-k,by change q+1=_; rw [eqn] at ek; linarith only [ek]⟩
 
 lemma even_pass {n : ℕ} (hn : 1<n) (he : Even n) (h : (Int.ModEq (n:ℤ) ((∑ k ∈ Finset.range n, (Polynomial.Chebyshev.C ℤ ((n-1:ℕ):ℤ)).eval (k:ℤ)) : ℤ) (-1))) : n=2 := by
   obtain ⟨k,rfl⟩ := he
@@ -327,29 +297,7 @@ lemma even_pass {n : ℕ} (hn : 1<n) (he : Even n) (h : (Int.ModEq (n:ℤ) ((∑
 end OMA.MSE2615963H2
 
 namespace OMA.MSE2615963H2
-lemma cofactor_large {p n : ℕ} (hp : p.Prime) (dv : p ∣ n) (hn : 1<n) (nc : ¬n.Prime)
-    (h : (Int.ModEq (n:ℤ) ((∑ k ∈ Finset.range n, (Polynomial.Chebyshev.C ℤ ((n-1:ℕ):ℤ)).eval (k:ℤ)) : ℤ) (-1))) : p*(p-1)+1 ≤ n/p := by
-  have qpos : 1 < n/p := by
-    have eqn := Nat.mul_div_cancel' dv
-    generalize n/p=q at eqn ⊢
-    cases q with
-    | zero => simp at eqn; omega
-    | succ q =>
-      cases q with
-      | zero => simp at eqn; exact (nc (eqn ▸ hp)).elim
-      | succ q => omega
-  have pp := hp.one_lt
-  have bound : (p:ℤ)*((p:ℤ)-1)+1 ≤ ((n/p:ℕ):ℤ) := by
-    rcases cofactor_constraint hp dv hn h with low|high
-    · have := Int.le_of_dvd (by omega : 0<((n/p:ℕ):ℤ)-1) low
-      omega
-    · have := Int.le_of_dvd (by positivity : 0<((n/p:ℕ):ℤ)+1) high
-      nlinarith
-  have casted : ((p*(p-1)+1:ℕ):ℤ) ≤ ((n/p:ℕ):ℤ) := by
-    simpa only [Int.natCast_add,Int.natCast_mul,Int.natCast_sub (show 1≤p by omega),Int.natCast_one] using bound
-  exact_mod_cast casted
 end OMA.MSE2615963H2
-
 
 open OMA.MSE2615963H2 in
 theorem OMA.solution : OMA.R_mse_2615963_R1.H2 := by

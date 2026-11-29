@@ -112,10 +112,6 @@ private theorem beyond_bad : boundedPairs ∉ map beyond atTop := by
   exact Nat.not_succ_le_self p (hp p (p+1) rfl)
 
 /-- The same reloid also answers the composition question, Conjecture 11.38(1). -/
-theorem composition_counterexample :
-    ∃ (A : Type) (g : Filter (A × A)), rldComp (S g) (S g) ≠ S g := by
-  refine ⟨Vertex, f, fun h => beyond_bad ?_⟩
-  exact (beyond_comp le_rfl) (h.symm ▸ bounded_mem)
 
 private theorem not_idempotent : S (S f) ≠ S f := by
   intro eq

@@ -61,7 +61,6 @@ lemma normalized_trace_poly {L : Type*} [Field L] (u v k h : L) :
         _ = z^(n+2)*((w+h/w)*(w^(n+1)+(h/w)^(n+1))-(w*(h/w))*(w^n+(h/w)^n)) := by rw [hprod]; ring
         _ = _ := by ring
 
-
 set_option maxHeartbeats 1100000 in
 lemma power_trace_bound {L : Type*} [Field L] [CharZero L] (S : Finset L)
     (m : ℕ) (hm : 2 ≤ m) (u v k h U V K H : L) (hu : u≠0) (hk : k≠0) (hh : h≠0) (hH : H≠0)
@@ -133,7 +132,6 @@ lemma power_trace_bound {L : Type*} [Field L] [CharZero L] (S : Finset L)
     dsimp only [δ]; field_simp [hw']; ring
   exact (Finset.card_le_card hsub).trans <| (Multiset.toFinset_card_le _).trans <| (card_roots' R).trans hR
 
-
 lemma coprime_laurent_points (T : Finset Circle) (H : Subgroup Circle) (hT : (H:Set Circle)=T)
     (m : ℕ) (hm2 : 2 ≤ m) (hcop : m.Coprime T.card) (a b k c d : ℂ) (ha : a≠0) (hk : k≠0) (hc : c≠0) (hd : d≠0)
     (S : Finset Circle) (hST : S⊆T)
@@ -195,7 +193,6 @@ lemma orbit_norm (c p : ℂ) (z : Circle) :
   field_simp [Circle.coe_ne_zero z]
   ring
 
-
 lemma orbit_fiber_card (T : Finset Circle) (c p : ℂ) (hc : c≠0) (hp : p≠0) (r : ℝ) :
     (T.filter fun z : Circle => ‖c+p*(z:ℂ)‖=r).card ≤ 2 := by
   classical
@@ -217,8 +214,6 @@ lemma orbit_image_size (S : Finset Circle) (c p : ℂ) (hc : c≠0) (hp : p≠0)
     (show (S.image fun z : Circle => ‖c+p*(z:ℂ)‖).card*2<S.card by omega)
   exact (not_lt_of_ge (orbit_fiber_card S c p hc hp r)) hr
 
-
-
 lemma unconditional_orbit_intersection (T : Finset Circle) (H : Subgroup Circle) (hT : (H:Set Circle)=T)
     (m : ℕ) (hm : 2 ≤ m) (hcop : m.Coprime T.card) (c p q : ℂ) (hc : c≠0) (hp : p≠0) (hq : q≠0) (hn : ‖p‖≠‖q‖) :
     (T.filter fun z : Circle => ‖c+p*(z:ℂ)‖∈T.image (fun w : Circle => ‖c+q*(w:ℂ)‖)).card≤4*m := by
@@ -239,7 +234,6 @@ lemma unconditional_orbit_intersection (T : Finset Circle) (H : Subgroup Circle)
   have hh := congrArg (fun t : ℝ => ((t^2:ℝ):ℂ)) he
   rw [orbit_norm,orbit_norm] at hh
   linear_combination hh
-
 
 lemma count_few_overlaps {ι α β : Type*} (I : Finset ι) (S : Finset α) (f : ι→α→β) (m : ℕ)
     [DecidableEq ι] [DecidableEq β]
@@ -285,36 +279,6 @@ lemma count_few_overlaps {ι α β : Type*} (I : Finset ι) (S : Finset α) (f :
     rw [Finset.card_union_of_disjoint hd] at hc'
     rw [Finset.card_insert_of_notMem hi]
     nlinarith
-
-
-lemma regular_radial_bound (T : Finset Circle) (H : Subgroup Circle) (hT : (H:Set Circle)=T)
-    (m : ℕ) (hm2 : 2 ≤ m) (hcop : m.Coprime T.card) (A P : Finset ℂ) (hPA : P⊆A) (hTA : ∀ z∈T, (z:ℂ)∈A)
-    (hp : ∀ p∈P, p≠0 ∧ ‖p‖≠1) (hr : Set.InjOn (fun p : ℂ => ‖p‖) (P:Set ℂ)) :
-    P.card*T.card+(2*m)*P.card≤2*distinctDistances A+(2*m)*P.card*P.card := by
-  classical
-  let f (p : ℂ) (z : Circle) := ‖(-1:ℂ)+p*(z:ℂ)‖
-  have hsum := count_few_overlaps P T f m
-    (fun p he W _ => orbit_image_size W (-1) p (by norm_num) (hp p he).1)
-    (fun p hp' q hq hne => unconditional_orbit_intersection T H hT m hm2 hcop (-1) p q (by norm_num)
-      (hp p hp').1 (hp q hq).1 (fun h => hne (hr hp' hq h)))
-  have hs : (P.biUnion fun p => T.image (f p)) ⊆ distanceSet A := by
-    intro r hr
-    obtain ⟨p,hp',hr⟩ := Finset.mem_biUnion.mp hr
-    obtain ⟨z,hz,rfl⟩ := Finset.mem_image.mp hr
-    have hm (z : Circle) : z∈H ↔ z∈T := by change z∈(H:Set Circle) ↔ _; rw [hT]; rfl
-    have hzA := hTA z⁻¹ ((hm _).mp (H.inv_mem ((hm _).mpr hz)))
-    have hne : p≠(z⁻¹:Circle) := fun he => (hp p hp').2 (by rw [he,Circle.norm_coe])
-    refine Finset.mem_image.mpr ⟨(p,((z⁻¹:Circle):ℂ)),Finset.mem_offDiag.mpr ⟨hPA hp',hzA,hne⟩,?_⟩
-    change dist p ((z⁻¹:Circle):ℂ)=f p z
-    rw [dist_eq_norm,Circle.coe_inv]
-    have he : (-1:ℂ)+p*(z:ℂ)=(p-(z:ℂ)⁻¹)*(z:ℂ) := by field_simp [Circle.coe_ne_zero z]; ring
-    dsimp only [f]
-    rw [he,norm_mul,Circle.norm_coe,mul_one]
-  have hb := Finset.card_le_card hs
-  change P.card*T.card+(2*m)*P.card≤2*(distanceSet A).card+(2*m)*P.card*P.card
-  omega
-
-
 
 end Erdos1082GeneralCurve
 
@@ -399,7 +363,6 @@ lemma linear_trace_rigidity {L : Type*} [Field L] [CharZero L] (S : Finset L) (h
     rcases splitrow b B c Cc (mul_eq_zero.mpr e₄) e₃ hb with ⟨h₃,h₄⟩|⟨h₃,h₄⟩ <;>
     simp_all [h₁,h₂,h₃,h₄]
 
-
 lemma projected_nonzero_relation {ι : Type*} [Fintype ι] (K : IntermediateField ℚ ℂ) (z w : ι→K)
     (a b k c d : ℂ) (ha : a≠0) (hb : b≠0) (hk : k≠0) (hc : c≠0) (hd : d≠0)
     (hnzw : ∀ i, z i≠0 ∧ w i≠0)
@@ -446,7 +409,6 @@ lemma projected_nonzero_relation {ι : Type*} [Fintype ι] (K : IntermediateFiel
     rw [←hlin',heY,map_add,LinearMap.map_smul,LinearMap.map_smul,smul_eq_mul,smul_eq_mul]
     dsimp only [h]; field_simp [hfc,hw] <;> ring
   exact ⟨hrel,fun e => hfx (by rw [hlin,e,mul_zero]),fun e => hfy (by rw [hlin',e,mul_zero])⟩
-
 
 lemma signed_conjugate {L : Type*} [Field L] (σ : L→+*L) (z w u v k h e f : L) (m : ℕ)
     (he : e=1 ∨ e= -1) (hf : f=1 ∨ f= -1) (hz : σ z=e*z^m) (hw : σ w=f*w^m)
@@ -502,7 +464,6 @@ lemma projected_data {ι : Type*} [Fintype ι] (n r : ℕ) [NeZero n] (hcop : r.
   refine ⟨K,σ,Z,W,U,V,C,D,(fun _ _ h => iz (congrArg ((↑):K→ℂ) h)),hU,hV,hC,hD,?_⟩
   intro i
   exact ⟨rfl,rfl,(hzw i).1,(hzw i).2,zroot i,wroot i,hσ _ (zroot i),hσ _ (wroot i),hs i⟩
-
 
 set_option maxHeartbeats 2400000 in
 lemma nonexceptional_torsion {ι : Type*} [Fintype ι] (n : ℕ) (hn : 0<n)
@@ -617,7 +578,6 @@ lemma nonexceptional_torsion {ι : Type*} [Fintype ι] (n : ℕ) (hn : 0<n)
           exact ⟨hz,W i,hw,he,by simpa only [map_add,map_div₀,map_mul,hσz,hσw] using congrArg σ he⟩)
       omega
 
-
 lemma all_torsion_points (T : Finset Circle) (H : Subgroup Circle) (hT : (H:Set Circle)=T)
     (a b k c d : ℂ) (ha : a≠0) (hb : b≠0) (hk : k≠0) (hc : c≠0) (hd : d≠0)
     (S : Finset Circle) (hST : S⊆T) (hm : ∀ z∈S,∃ w∈T,c*(w:ℂ)+d/(w:ℂ)=a/(z:ℂ)+b*(z:ℂ)+k) :
@@ -667,7 +627,6 @@ lemma all_torsion_points (T : Finset Circle) (H : Subgroup Circle) (hT : (H:Set 
   have := Finset.card_union_le G (F 0)
   have := few 0; have := few (-k); omega
 
-
 lemma orbit_norm (c p : ℂ) (z : Circle) :
     ((‖c+p*(z:ℂ)‖^2:ℝ):ℂ) = (Complex.normSq c:ℂ)+(Complex.normSq p:ℂ)+
         (starRingEnd ℂ c*p)*(z:ℂ)+(c*starRingEnd ℂ p)/(z:ℂ) := by
@@ -675,7 +634,6 @@ lemma orbit_norm (c p : ℂ) (z : Circle) :
     map_add,map_mul,←Circle.coe_inv_eq_conj,Circle.coe_inv]
   field_simp [Circle.coe_ne_zero z]
   ring
-
 
 lemma orbit_fiber_card (T : Finset Circle) (c p : ℂ) (hc : c≠0) (hp : p≠0) (r : ℝ) :
     (T.filter fun z : Circle => ‖c+p*(z:ℂ)‖=r).card ≤ 2 := by
@@ -698,8 +656,6 @@ lemma orbit_image_size (S : Finset Circle) (c p : ℂ) (hc : c≠0) (hp : p≠0)
     (show (S.image fun z : Circle => ‖c+p*(z:ℂ)‖).card*2<S.card by omega)
   exact (not_lt_of_ge (orbit_fiber_card S c p hc hp r)) hr
 
-
-
 lemma uniform_orbit_intersection (T : Finset Circle) (H : Subgroup Circle) (hT : (H:Set Circle)=T)
     (c p q : ℂ) (hc : c≠0) (hp : p≠0) (hq : q≠0) (hn : ‖p‖≠‖q‖) :
     (T.filter fun z : Circle => ‖c+p*(z:ℂ)‖∈T.image (fun w : Circle => ‖c+q*(w:ℂ)‖)).card≤36 := by
@@ -720,36 +676,6 @@ lemma uniform_orbit_intersection (T : Finset Circle) (H : Subgroup Circle) (hT :
   have hh := congrArg (fun t : ℝ => ((t^2:ℝ):ℂ)) he
   rw [orbit_norm,orbit_norm] at hh
   linear_combination hh
-
-
-lemma uniform_regular_radial_bound (T : Finset Circle) (H : Subgroup Circle) (hT : (H:Set Circle)=T)
-    (A P : Finset ℂ) (hPA : P⊆A) (hTA : ∀ z∈T, (z:ℂ)∈A)
-    (hp : ∀ p∈P, p≠0 ∧ ‖p‖≠1) (hr : Set.InjOn (fun p : ℂ => ‖p‖) (P:Set ℂ)) :
-    P.card*T.card+18*P.card≤2*distinctDistances A+18*P.card*P.card := by
-  classical
-  let f (p : ℂ) (z : Circle) := ‖(-1:ℂ)+p*(z:ℂ)‖
-  have hsum := Erdos1082GeneralCurve.count_few_overlaps P T f 9
-    (fun p he W _ => orbit_image_size W (-1) p (by norm_num) (hp p he).1)
-    (fun p hp' q hq hne => uniform_orbit_intersection T H hT (-1) p q (by norm_num)
-      (hp p hp').1 (hp q hq).1 (fun h => hne (hr hp' hq h)))
-  have hs : (P.biUnion fun p => T.image (f p)) ⊆ distanceSet A := by
-    intro r hr
-    obtain ⟨p,hp',hr⟩ := Finset.mem_biUnion.mp hr
-    obtain ⟨z,hz,rfl⟩ := Finset.mem_image.mp hr
-    have hm (z : Circle) : z∈H ↔ z∈T := by change z∈(H:Set Circle) ↔ _; rw [hT]; rfl
-    have hzA := hTA z⁻¹ ((hm _).mp (H.inv_mem ((hm _).mpr hz)))
-    have hne : p≠(z⁻¹:Circle) := fun he => (hp p hp').2 (by rw [he,Circle.norm_coe])
-    refine Finset.mem_image.mpr ⟨(p,((z⁻¹:Circle):ℂ)),Finset.mem_offDiag.mpr ⟨hPA hp',hzA,hne⟩,?_⟩
-    change dist p ((z⁻¹:Circle):ℂ)=f p z
-    rw [dist_eq_norm,Circle.coe_inv]
-    have he : (-1:ℂ)+p*(z:ℂ)=(p-(z:ℂ)⁻¹)*(z:ℂ) := by field_simp [Circle.coe_ne_zero z]; ring
-    dsimp only [f]
-    rw [he,norm_mul,Circle.norm_coe,mul_one]
-  have hb := Finset.card_le_card hs
-  change P.card*T.card+18*P.card≤2*(distanceSet A).card+18*P.card*P.card
-  norm_num at hsum
-  omega
-
 
 lemma bounded_regular_radial (T : Finset Circle) (H : Subgroup Circle) (hT : (H:Set Circle)=T)
     (m : ℕ) (hm2 : 2 ≤ m) (hcop : m.Coprime T.card) (A P : Finset ℂ) (hPA : P⊆A) (hTA : ∀ z∈T, (z:ℂ)∈A)
@@ -783,80 +709,6 @@ lemma bounded_regular_radial (T : Finset Circle) (H : Subgroup Circle) (hT : (H:
   have hb := Finset.card_le_card hs
   change P.card*T.card+(2*min m 9)*P.card≤2*(distanceSet A).card+(2*min m 9)*P.card*P.card
   omega
-
-
-lemma second_circle_selection (U : Finset Circle) (c p : ℂ) (hc : c≠0) (hp : p≠0) (k : ℕ)
-    (hsize : 2*k+3≤U.card) :
-    ∃ P⊆U.image (fun z : Circle => c+p*(z:ℂ)), P.card=k ∧ (∀ q∈P,q≠0 ∧ ‖q‖≠1) ∧
-      Set.InjOn (fun q : ℂ => ‖q‖) (P:Set ℂ) := by
-  classical
-  let g (z : Circle) := c+p*(z:ℂ)
-  let B := U.filter fun z => g z≠0 ∧ ‖g z‖≠1
-  let D := B.image (fun z => ‖g z‖)
-  have hsub : U ⊆ B ∪ U.filter (fun z => ‖g z‖=0) ∪ U.filter (fun z => ‖g z‖=1) := by
-    intro z hz
-    by_cases he : g z=0
-    · exact Finset.mem_union_left _ (Finset.mem_union_right _ (Finset.mem_filter.mpr ⟨hz,by simp [he]⟩))
-    by_cases hn : ‖g z‖=1
-    · exact Finset.mem_union_right _ (Finset.mem_filter.mpr ⟨hz,hn⟩)
-    · exact Finset.mem_union_left _ (Finset.mem_union_left _ (Finset.mem_filter.mpr ⟨hz,he,hn⟩))
-  have hB : U.card≤B.card+4 := by
-    have := Finset.card_le_card hsub
-    have := Finset.card_union_le (B ∪ U.filter (fun z => ‖g z‖=0)) (U.filter (fun z => ‖g z‖=1))
-    have := Finset.card_union_le B (U.filter (fun z => ‖g z‖=0))
-    have h₀ := orbit_fiber_card U c p hc hp 0
-    have h₁ := orbit_fiber_card U c p hc hp 1
-    change (U.filter fun z => ‖g z‖=0).card≤2 at h₀
-    change (U.filter fun z => ‖g z‖=1).card≤2 at h₁
-    omega
-  have hD := orbit_image_size B c p hc hp
-  change B.card≤2*D.card at hD
-  obtain ⟨J,hJD,hJ⟩ := Finset.exists_subset_card_eq (show k≤D.card by omega)
-  have hpre (r : J) : ∃ z∈B, ‖g z‖=r.1 := Finset.mem_image.mp (hJD r.2)
-  let sel (r : J) := g ((hpre r).choose)
-  have hnorm (r : J) : ‖sel r‖=r.1 := (hpre r).choose_spec.2
-  have hin (r : J) := (hpre r).choose_spec.1
-  let P := J.attach.image sel
-  refine ⟨P,?_,?_,?_,?_⟩
-  · rintro q h
-    obtain ⟨r,_,rfl⟩ := Finset.mem_image.mp h
-    exact Finset.mem_image_of_mem _ (Finset.mem_filter.mp (hin r)).1
-  · dsimp only [P]
-    rw [Finset.card_image_of_injective _ (fun r s he => Subtype.ext
-      ((hnorm r).symm.trans ((congrArg norm he).trans (hnorm s)))),Finset.card_attach,hJ]
-  · rintro q h
-    obtain ⟨r,_,rfl⟩ := Finset.mem_image.mp h
-    exact (Finset.mem_filter.mp (hin r)).2
-  · intro q hq s hs he
-    obtain ⟨i,_,rfl⟩ := Finset.mem_image.mp hq
-    obtain ⟨j,_,rfl⟩ := Finset.mem_image.mp hs
-    exact congrArg sel (Subtype.ext ((hnorm i).symm.trans (he.trans (hnorm j))))
-
-lemma uniform_nonconcentric_radial_count (T : Finset Circle) (H : Subgroup Circle) (hT : (H:Set Circle)=T)
-    (U : Finset Circle) (c p : ℂ) (hc : c≠0) (hp : p≠0) (k : ℕ) (hsize : 2*k+3≤U.card) :
-    k*T.card+18*k≤2*distinctDistances (T.image (fun z : Circle => (z:ℂ)) ∪ U.image (fun z : Circle => c+p*(z:ℂ)))+18*k*k := by
-  classical
-  obtain ⟨P,hP,hcard,hgood,hinj⟩ := second_circle_selection U c p hc hp k hsize
-  have hh := uniform_regular_radial_bound T H hT _ P (hP.trans (Finset.subset_union_right (s₁:=T.image (fun z : Circle => (z:ℂ))) ..))
-    (fun z hz => Finset.mem_union_left _ (Finset.mem_image_of_mem _ hz)) hgood hinj
-  simpa [hcard] using hh
-
-
-lemma uniform_quadratic_distances (T : Finset Circle) (H : Subgroup Circle) (hT : (H:Set Circle)=T)
-    (U : Finset Circle)
-    (hsize : 2*(T.card/36)+5≤U.card) (c p : ℂ) (hc : c≠0) (hp : p≠0) :
-    T.card^2+36*T.card≤144*distinctDistances
-      (T.image (fun z : Circle => (z:ℂ)) ∪ U.image (fun z : Circle => c+p*(z:ℂ))) := by
-  let t := T.card/36
-  let r := T.card%36
-  have hd := Nat.div_add_mod T.card 36
-  change 36*t+r=T.card at hd
-  have hr : r < 36 := Nat.mod_lt _ (by omega)
-  have h := uniform_nonconcentric_radial_count T H hT U c p hc hp (t+1) (by dsimp [t]; omega)
-  have hh := Nat.mul_le_mul_left 72 h
-  rw [←hd] at hh ⊢
-  have ha := Nat.mul_le_mul_left r (show r≤36 by omega)
-  nlinarith
 
 end Erdos1082Uniform
 

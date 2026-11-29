@@ -75,13 +75,9 @@ theorem rwX' (m : ℕ) : rewrite (X m) = Z m := by
 theorem rwY' (m : ℕ) : rewrite (Y m) = W m := by
   simpa [rw_nil] using rwY m []
 
-theorem splX (m : ℕ) : Spl (X m) := by
-  intro v
-  rw [rwX, rwX']
+theorem splX (m : ℕ) : Spl (X m) := fun v => by rw [rwX, rwX']
 
-theorem splY (m : ℕ) : Spl (Y m) := by
-  intro v
-  rw [rwY, rwY']
+theorem splY (m : ℕ) : Spl (Y m) := fun v => by rw [rwY, rwY']
 
 theorem rw00 (v : List Bool) : rewrite (false :: false :: v) =
     false :: false :: true :: false :: rewrite v := by
@@ -149,11 +145,7 @@ theorem key (k : ℕ) : Spl (word (2 * k + 1)) ∧
     word (2 * k + 3) = word (2 * k + 1) ++ (X (M k) ++ (false :: false :: Y (M k))) := by
   induction k with
   | zero =>
-    refine ⟨spl1, ?_, ?_⟩
-    · rw [word2, word1]
-      rfl
-    · rw [word3, word1]
-      rfl
+    exact ⟨spl1, by rw [word2, word1]; rfl, by rw [word3, word1]; rfl⟩
   | succ k ih =>
     obtain ⟨hs, h2, h3⟩ := ih
     have e1 : 2 * (k + 1) + 1 = 2 * k + 3 := by ring
@@ -168,36 +160,23 @@ theorem key (k : ℕ) : Spl (word (2 * k + 1)) ∧
     have h4 : word (2 * k + 3 + 1) = word (2 * k + 3) ++ (X (M (k + 1)) ++ [false]) := by
       rw [word_succ, h3, hs, ← word_succ, h2, rwX, rw00, rwY']
       simp only [M, xw, List.append_assoc, List.cons_append, List.nil_append, zf, List.append_nil]
-    refine ⟨?_, ?_, ?_⟩
-    · rw [e1]
-      exact hs3
-    · rw [e1, e2]
-      exact h4
-    · rw [e1, e3, word_succ (2 * k + 3 + 1), h4, hs3, ← word_succ, h4, rwX, rw0]
-      simp only [List.append_assoc, List.cons_append, List.nil_append, zf, List.append_nil]
+    refine ⟨e1 ▸ hs3, e1 ▸ e2 ▸ h4, ?_⟩
+    rw [e1, e3, word_succ (2 * k + 3 + 1), h4, hs3, ← word_succ, h4, rwX, rw0]
+    simp only [List.append_assoc, List.cons_append, List.nil_append, zf, List.append_nil]
 
 theorem M_eq (k : ℕ) : (M k : ℤ) = 2 ^ (k + 1) - 1 := by
   induction k with
   | zero => rfl
   | succ k ih =>
     simp only [M]
-    push_cast
-    rw [ih]
+    push_cast [ih]
     ring
 
 theorem lenX (m : ℕ) : (X m).length = 2 * m := by
-  induction m with
-  | zero => rfl
-  | succ m ih =>
-    simp only [X, List.length_cons, ih]
-    ring
+  induction m <;> simp only [X, List.length_cons, List.length_nil, *] <;> ring
 
 theorem lenY (m : ℕ) : (Y m).length = 3 * m := by
-  induction m with
-  | zero => rfl
-  | succ m ih =>
-    simp only [Y, List.length_cons, ih]
-    ring
+  induction m <;> simp only [Y, List.length_cons, List.length_nil, *] <;> ring
 
 theorem lenOdd (k : ℕ) : ((word (2 * k + 1)).length : ℤ) = 10 * 2 ^ k - 6 - 3 * k := by
   induction k with
@@ -233,21 +212,10 @@ theorem len (n : ℕ) : ((word n).length : ℤ) = reference n := by
     | m + 6, ih =>
       rw [reference, ← ih (m + 5) (by omega), ← ih (m + 4) (by omega), ← ih (m + 3) (by omega),
         ← ih (m + 2) (by omega), ← ih (m + 1) (by omega)]
-      obtain ⟨k, rfl | rfl⟩ := Nat.even_or_odd' m
-      · rw [show 2 * k + 6 = 2 * (k + 2) + 2 by ring, show 2 * k + 5 = 2 * (k + 2) + 1 by ring,
-          show 2 * k + 4 = 2 * (k + 1) + 2 by ring, show 2 * k + 3 = 2 * (k + 1) + 1 by ring,
-          show 2 * k + 2 = 2 * k + 2 by ring, lenEven, lenOdd, lenEven, lenOdd, lenEven, lenOdd]
-        push_cast
-        ring
-      · rw [show 2 * k + 1 + 6 = 2 * (k + 3) + 1 by ring,
-          show 2 * k + 1 + 5 = 2 * (k + 2) + 2 by ring,
-          show 2 * k + 1 + 4 = 2 * (k + 2) + 1 by ring,
-          show 2 * k + 1 + 3 = 2 * (k + 1) + 2 by ring,
-          show 2 * k + 1 + 2 = 2 * (k + 1) + 1 by ring,
-          show 2 * k + 1 + 1 = 2 * k + 2 by ring, lenEven, lenOdd, lenEven, lenOdd, lenEven,
-          lenOdd]
-        push_cast
-        ring
+      obtain ⟨k, rfl | rfl⟩ := Nat.even_or_odd' m <;>
+        have := lenEven (k + 2) <;> have := lenOdd (k + 2) <;> have := lenEven (k + 1) <;>
+        have := lenOdd (k + 1) <;> have := lenEven k <;> have := lenOdd k <;>
+        have := lenOdd (k + 3) <;> push_cast at * <;> ring_nf at * <;> linarith
 
 end OMA.Helpers
 

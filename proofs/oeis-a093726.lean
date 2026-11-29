@@ -36,12 +36,12 @@ theorem N_rec (n : ℕ) :
       + 2 * (X (n + 2) * X (n + 2) + Y (n + 2) * Y (n + 2))
       + 2 * (X (n + 1) * X (n + 1) + Y (n + 1) * Y (n + 1))
       - (X n * X n + Y n * Y n) := by
-  have x4 : X (n + 4) = X (n + 3) - Y (n + 3) + X (n + 2) := X_rec (n + 2)
-  have y4 : Y (n + 4) = X (n + 3) + Y (n + 3) + Y (n + 2) := Y_rec (n + 2)
-  have x3 : X (n + 3) = X (n + 2) - Y (n + 2) + X (n + 1) := X_rec (n + 1)
-  have y3 : Y (n + 3) = X (n + 2) + Y (n + 2) + Y (n + 1) := Y_rec (n + 1)
-  have x2 : X (n + 2) = X (n + 1) - Y (n + 1) + X n := X_rec n
-  have y2 : Y (n + 2) = X (n + 1) + Y (n + 1) + Y n := Y_rec n
+  have x4 := X_rec (n + 2)
+  have y4 := Y_rec (n + 2)
+  have x3 := X_rec (n + 1)
+  have y3 := Y_rec (n + 1)
+  have x2 := X_rec n
+  have y2 := Y_rec n
   rw [x4, y4, x3, y3, x2, y2]
   ring
 
@@ -51,14 +51,14 @@ theorem K_rec (n : ℕ) :
         + (Y (n + 3) * X (n + 2) - X (n + 3) * Y (n + 2))
         + (Y (n + 2) * X (n + 1) - X (n + 2) * Y (n + 1)))
       - (Y (n + 1) * X n - X (n + 1) * Y n) := by
-  have x5 : X (n + 5) = X (n + 4) - Y (n + 4) + X (n + 3) := X_rec (n + 3)
-  have y5 : Y (n + 5) = X (n + 4) + Y (n + 4) + Y (n + 3) := Y_rec (n + 3)
-  have x4 : X (n + 4) = X (n + 3) - Y (n + 3) + X (n + 2) := X_rec (n + 2)
-  have y4 : Y (n + 4) = X (n + 3) + Y (n + 3) + Y (n + 2) := Y_rec (n + 2)
-  have x3 : X (n + 3) = X (n + 2) - Y (n + 2) + X (n + 1) := X_rec (n + 1)
-  have y3 : Y (n + 3) = X (n + 2) + Y (n + 2) + Y (n + 1) := Y_rec (n + 1)
-  have x2 : X (n + 2) = X (n + 1) - Y (n + 1) + X n := X_rec n
-  have y2 : Y (n + 2) = X (n + 1) + Y (n + 1) + Y n := Y_rec n
+  have x5 := X_rec (n + 3)
+  have y5 := Y_rec (n + 3)
+  have x4 := X_rec (n + 2)
+  have y4 := Y_rec (n + 2)
+  have x3 := X_rec (n + 1)
+  have y3 := Y_rec (n + 1)
+  have x2 := X_rec n
+  have y2 := Y_rec n
   rw [x5, y5, x4, y4, x3, y3, x2, y2]
   ring
 
@@ -82,7 +82,7 @@ theorem hK (n : ℕ) : A317974 (n + 1) = Y (n + 1) * X n - X (n + 1) * Y n := by
     · obtain ⟨m, rfl⟩ : ∃ m, n = m + 4 := ⟨n - 4, by omega⟩
       have r : A317974 (m + 5) = 2 * (A317974 (m + 4) + A317974 (m + 3) + A317974 (m + 2))
           - A317974 (m + 1) := rfl
-      have i0 : A317974 (m + 1) = Y (m + 1) * X m - X (m + 1) * Y m := ih m (by omega)
+      have i0 := ih m (by omega)
       have i1 : A317974 (m + 2) = Y (m + 2) * X (m + 1) - X (m + 2) * Y (m + 1) :=
         ih (m + 1) (by omega)
       have i2 : A317974 (m + 3) = Y (m + 3) * X (m + 2) - X (m + 3) * Y (m + 2) :=
@@ -155,16 +155,16 @@ theorem conv_eq (U : ℕ → ℂ) (hU : ∀ n, U n = (X n : ℂ) + (Y n : ℂ) *
   | succ m ih =>
     have c : conv (m + 2) = (1 + Complex.I) + 1 / conv (m + 1) := rfl
     have hne : U (m + 2) ≠ 0 := U_ne U hU (m + 1)
-    have h3 : U (m + 3) = (1 + Complex.I) * U (m + 2) + U (m + 1) := U_rec U hU (m + 1)
-    have q : U (m + 1) / U (m + 2) * U (m + 2) = U (m + 1) := div_mul_cancel₀ (U (m + 1)) hne
+    have h3 := U_rec U hU (m + 1)
+    have q := div_mul_cancel₀ (U (m + 1)) hne
     show conv (m + 2) = U (m + 3) / U (m + 2)
     rw [c, ih, one_div_div, h3, eq_div_iff hne]
     linear_combination q
 
 theorem conv_im (U : ℕ → ℂ) (hU : ∀ n, U n = (X n : ℂ) + (Y n : ℂ) * Complex.I) (m : ℕ) :
     (conv (m + 1)).im = (A317974 (m + 2) : ℝ) / (A138573 (m + 1) : ℝ) := by
-  have k : A317974 (m + 2) = Y (m + 2) * X (m + 1) - X (m + 2) * Y (m + 1) := hK (m + 1)
-  have nn : A138573 (m + 1) = X (m + 1) * X (m + 1) + Y (m + 1) * Y (m + 1) := hN (m + 1)
+  have k := hK (m + 1)
+  have nn := hN (m + 1)
   rw [conv_eq U hU m, Complex.div_im, Complex.normSq_apply, k, nn]
   simp only [U_re U hU, U_im U hU]
   push_cast

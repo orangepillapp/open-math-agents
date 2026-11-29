@@ -17,78 +17,54 @@ namespace OMA.Erdos357
 lemma eventually_linear_of_pos_lowerDensity {A : ℕ → ℕ} (hmono : StrictMono A)
     (hpos : 0 < (Set.range A).lowerDensity) :
     ∃ B N : ℕ, ∀ j ≥ N, A j ≤ B * (j + 1) := by
-  let ε := (Set.range A).lowerDensity / 2
-  have hε : 0 < ε := by dsimp [ε]; positivity
-  have hlt : ε < (Set.range A).lowerDensity := by dsimp [ε]; linarith
-  have he : ∀ᶠ n : ℕ in atTop, ε < (Set.range A).partialDensity Set.univ n :=
-    eventually_lt_of_lt_liminf hlt
-      (isBoundedUnder_of_eventually_ge (a := 0) (Filter.Eventually.of_forall fun _ => by positivity))
-  obtain ⟨N, hN⟩ := eventually_atTop.1 he
+  obtain ⟨ε, hε, hlt⟩ : ∃ ε : ℝ, 0 < ε ∧ ε < (Set.range A).lowerDensity :=
+    ⟨_, half_pos hpos, half_lt_self hpos⟩
+  obtain ⟨N, hN⟩ := eventually_atTop.1 (eventually_lt_of_lt_liminf hlt
+    (isBoundedUnder_of_eventually_ge (a := 0) (Filter.Eventually.of_forall fun _ => by positivity)))
   obtain ⟨B, hB⟩ := exists_nat_gt ε⁻¹
-  have hindex (j : ℕ) : j ≤ A j := by
-    induction j with
-    | zero => exact Nat.zero_le _
-    | succ j ih =>
-      exact Nat.succ_le_of_lt (ih.trans_lt (hmono (Nat.lt_succ_self j)))
   refine ⟨B, N + 1, fun j hj => ?_⟩
-  have hAj : N ≤ A j := by have := hindex j; omega
-  have hp : 0 < (A j : ℝ) := by
-    exact_mod_cast (by have := hindex j; omega : 0 < A j)
-  have hrange : Set.range A ∩ Set.Iio (A j) = A '' Set.Iio j := by
-    ext x
-    constructor
-    · rintro ⟨⟨i, rfl⟩, hi⟩
-      exact ⟨i, hmono.lt_iff_lt.mp hi, rfl⟩
-    · rintro ⟨i, hi, rfl⟩
-      exact ⟨⟨i, rfl⟩, hmono hi⟩
-  have hfrac := hN (A j) hAj
+  have hi := hmono.id_le j
+  have hrange : Set.range A ∩ Set.Iio (A j) = A '' Set.Iio j := Set.ext fun x =>
+    ⟨fun ⟨⟨i, h⟩, hi⟩ => ⟨i, hmono.lt_iff_lt.1 (h ▸ hi), h⟩, fun ⟨i, hi, h⟩ => ⟨⟨i, h⟩, h ▸ hmono hi⟩⟩
+  have hfrac := hN (A j) (by simp at hi; omega)
   simp only [Set.partialDensity, Set.inter_univ, Set.univ_inter, hrange,
     Set.ncard_image_of_injective _ hmono.injective, Set.ncard_Iio_nat] at hfrac
+  have hp : (0 : ℝ) < A j := by exact_mod_cast (by simp at hi; omega : 0 < A j)
   have hprod := (lt_div_iff₀ hp).mp hfrac
-  have hlinear : (A j : ℝ) ≤ (B : ℝ) * (j + 1 : ℕ) := by
-    calc
-      (A j : ℝ) ≤ (j : ℝ) / ε := (le_div_iff₀ hε).mpr (by linarith)
-      _ = ε⁻¹ * j := by rw [div_eq_mul_inv, mul_comm]
-      _ ≤ (B : ℝ) * (j + 1 : ℕ) :=
-        mul_le_mul hB.le (by exact_mod_cast Nat.le_succ j) (by positivity) (Nat.cast_nonneg B)
-  exact_mod_cast hlinear
+  have h1 := mul_lt_mul_of_pos_left hB hε
+  rw [mul_inv_cancel₀ hε.ne'] at h1
+  have : (A j : ℝ) ≤ B * (j + 1 : ℕ) := by
+    push_cast
+    nlinarith [mul_pos hp (sub_pos.2 h1), mul_pos ((inv_pos.2 hε).trans hB) (sub_pos.2 hprod)]
+  exact_mod_cast this
 
 lemma unbounded_harmonic_quotients (B : ℕ) :
     ∃ m : ℕ, B * m.factorial < ∑ l ∈ Finset.Icc 1 m, m.factorial / l := by
-  let m := ⌊Real.exp ((B : ℝ) + 1)⌋₊
-  refine ⟨m, ?_⟩
+  refine ⟨⌊Real.exp ((B : ℝ) + 1)⌋₊, ?_⟩
   have hlog := log_le_harmonic_floor (Real.exp ((B : ℝ) + 1)) (Real.exp_pos _).le
   rw [Real.log_exp] at hlog
+  generalize ⌊Real.exp ((B : ℝ) + 1)⌋₊ = m at hlog ⊢
   have hB : (B : ℚ) < harmonic m := by
-    have : (B : ℝ) < (harmonic m : ℝ) := by dsimp [m]; linarith
+    have : (B : ℝ) < (harmonic m : ℝ) := by linarith
     exact_mod_cast this
-  have hf : (0 : ℚ) < m.factorial := by exact_mod_cast Nat.factorial_pos m
   have hquot : (↑(∑ l ∈ Finset.Icc 1 m, m.factorial / l) : ℚ) =
       (m.factorial : ℚ) * harmonic m := by
     rw [harmonic_eq_sum_Icc, Finset.mul_sum, Nat.cast_sum]
-    apply Finset.sum_congr rfl
-    intro l hl
+    refine Finset.sum_congr rfl fun l hl => ?_
     obtain ⟨hp, hle⟩ := Finset.mem_Icc.mp hl
     rw [Rat.natCast_div _ _ (Nat.dvd_factorial (by omega) hle), div_eq_mul_inv]
-  have hh : (B : ℚ) * m.factorial <
-      (↑(∑ l ∈ Finset.Icc 1 m, m.factorial / l) : ℚ) := by
+  exact_mod_cast (show (B : ℚ) * m.factorial < ↑(∑ l ∈ Finset.Icc 1 m, m.factorial / l) by
     rw [hquot, mul_comm (B : ℚ)]
-    exact mul_lt_mul_of_pos_left hB hf
-  exact_mod_cast hh
+    exact mul_lt_mul_of_pos_left hB (by exact_mod_cast m.factorial_pos))
 
 lemma interval_indices {r s a b : ℕ} (ha : 0 < a) (hb : 0 < b)
     (he : Finset.Ico r (r + a) = Finset.Ico s (s + b)) : r = s ∧ a = b := by
-  have hfirst (u v k l : ℕ) (hk : 0 < k)
-      (h : Finset.Ico u (u + k) = Finset.Ico v (v + l)) :
-      v ≤ u ∧ u + k ≤ v + l := by
-    have hleft : u ∈ Finset.Ico u (u + k) := Finset.mem_Ico.mpr ⟨le_rfl, by omega⟩
-    have hright : u + k - 1 ∈ Finset.Ico u (u + k) := Finset.mem_Ico.mpr ⟨by omega, by omega⟩
-    rw [h] at hleft hright
-    exact ⟨(Finset.mem_Ico.mp hleft).1, by
-      have := (Finset.mem_Ico.mp hright).2
-      omega⟩
-  have h₁ := hfirst r s a b ha he
-  have h₂ := hfirst s r b a hb he.symm
+  have h := fun x => Finset.ext_iff.1 he x
+  have h1 := h r
+  have h2 := h (r + a - 1)
+  have h3 := h s
+  have h4 := h (s + b - 1)
+  simp only [Finset.mem_Ico] at h1 h2 h3 h4
   omega
 
 lemma no_linear_growth {A : ℕ → ℕ} (hdistinct : HasDistinctSums A)
@@ -103,8 +79,7 @@ lemma no_linear_growth {A : ℕ → ℕ} (hdistinct : HasDistinctSums A)
   let limit := B * (D * t + m * (N + m)) + 1
   have hmem {p : Σ _ : ℕ, ℕ} (hp : p ∈ starts) :
       1 ≤ p.1 ∧ p.1 ≤ m ∧ p.2 < D / p.1 * t := by
-    obtain ⟨hl, hj⟩ := Finset.mem_sigma.mp hp
-    exact ⟨(Finset.mem_Icc.mp hl).1, (Finset.mem_Icc.mp hl).2, Finset.mem_range.mp hj⟩
+    simpa [starts, and_assoc] using hp
   have hmap : Set.MapsTo value (starts : Set _) (Finset.range limit : Set ℕ) := by
     intro p hp
     obtain ⟨hl₁, hlm, hj⟩ := hmem hp
@@ -131,8 +106,7 @@ lemma no_linear_growth {A : ℕ → ℕ} (hdistinct : HasDistinctSums A)
       _ ≤ _ := Nat.mul_le_mul_left B hlen
   have hinj : (starts : Set _).InjOn value := by
     have hinterval (p : Σ _ : ℕ, ℕ) : (block p : Set ℕ).OrdConnected := by
-      change ((Finset.Ico (N + p.2) (N + p.2 + p.1) : Finset ℕ) : Set ℕ).OrdConnected
-      rw [Finset.coe_Ico]
+      simp only [block, Finset.coe_Ico]
       infer_instance
     intro p hp q hq he
     have hb : block p = block q := hdistinct (hinterval p) (hinterval q) he
