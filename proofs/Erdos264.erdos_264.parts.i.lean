@@ -3,6 +3,10 @@ import FormalConjectures.ErdosProblems.«264»
 open Filter Finset
 open scoped Topology
 
+private theorem h8 (n : ℕ) : (256 : ℝ) ≤ 2 ^ (n + 8) := by
+  have : (1 : ℝ) ≤ 2 ^ n := one_le_pow₀ (by norm_num)
+  rw [pow_add]; norm_num; linarith
+
 private noncomputable def s : ℕ → {t : ℝ // 2 ≤ t ∧ t ≤ 10}
   | 0 => ⟨2, by norm_num⟩
   | n + 1 =>
@@ -13,9 +17,7 @@ private noncomputable def s : ℕ → {t : ℝ // 2 ≤ t ∧ t ≤ 10}
       have ht := (s n).2
       have hlo : k ≤ t - 1 := Nat.floor_le (by linarith)
       have hhi : t - 1 < k + 1 := Nat.lt_floor_add_one _
-      have hx : (256 : ℝ) ≤ x := by
-        have : (1 : ℝ) ≤ 2 ^ n := one_le_pow₀ (by norm_num)
-        dsimp [x]; rw [pow_add]; norm_num; linarith
+      have hx : (256 : ℝ) ≤ x := h8 n
       have hk0 : 0 ≤ k := Nat.cast_nonneg _
       have hden : 0 < x + k := by linarith
       have herr : k ^ 2 / (x + k) ≤ 1 / 2 := (div_le_iff₀ hden).2 (by nlinarith)
@@ -30,19 +32,15 @@ theorem OMA.solution : type_of% @Erdos264.erdos_264.parts.i := by
     dsimp [a]; split_ifs
     · norm_num
     · have ht := (s (n - 8)).2
-      have h1 : 1 ≤ ⌊(s (n - 8)).1 - 1⌋₊ := Nat.le_floor (by norm_num; linarith)
-      have h2 : (⌊(s (n - 8)).1 - 1⌋₊ : ℝ) ≤ 9 := (Nat.floor_le (by linarith)).trans (by linarith)
-      exact ⟨by exact_mod_cast h1, by exact_mod_cast h2⟩
+      exact ⟨by exact_mod_cast Nat.le_floor (by norm_num; linarith),
+        by exact_mod_cast Nat.floor_le_of_le (by norm_num; linarith)⟩
   have hstep (n : ℕ) : r n - r (n + 1) = 1 / ((2 : ℝ) ^ (n + 8) + ⌊(s n).1 - 1⌋₊) := by
-    have hx : (0 : ℝ) < 2 ^ (n + 8) := by positivity
-    have hd : (0 : ℝ) < 2 ^ (n + 8) + ⌊(s n).1 - 1⌋₊ := by positivity
     simp only [r, s, pow_succ]
-    field_simp [hx.ne', hd.ne']; ring
+    field_simp; ring
   have hr : Tendsto r atTop (𝓝 0) :=
     squeeze_zero (fun n => by
       have ht := (s n).2
-      have h1 : (1 : ℝ) ≤ 2 ^ n := one_le_pow₀ (by norm_num)
-      have hx : (256 : ℝ) ≤ 2 ^ (n + 8) := by rw [pow_add]; norm_num; linarith
+      have hx := h8 n
       rw [sub_nonneg, div_le_div_iff₀ (by positivity) (by positivity)]; nlinarith)
       (fun n => sub_le_self _ (div_nonneg (by linarith [(s n).2.1]) (sq_nonneg _)))
       (tendsto_const_nhds.div_atTop
@@ -63,6 +61,4 @@ theorem OMA.solution : type_of% @Erdos264.erdos_264.parts.i := by
     ⟨(∑ i ∈ range 8, 1 / ((2 : ℚ) ^ i + 1)) + 255 / 32768, ?_⟩
   push_cast
   rw [hsum.tsum_eq]
-  have hp : ∑ i ∈ range 8, 1 / ((2 : ℝ) ^ i + a i) = ∑ i ∈ range 8, ((2 : ℝ) ^ i + 1)⁻¹ :=
-    Finset.sum_congr rfl fun i hi => by simp [a, mem_range.mp hi]
-  rw [hp]; norm_num [r, s]
+  simp [a, Finset.sum_range_succ, r, s]; norm_num

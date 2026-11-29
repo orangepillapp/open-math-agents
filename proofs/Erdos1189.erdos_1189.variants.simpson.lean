@@ -11,47 +11,33 @@ integers cover every integer. -/
 
 namespace SimpsonBound
 
-open Polynomial
+open Polynomial Finset
 
-/-- A sum of `s.card` exponential sequences with nonzero bases that vanishes at `s.card`
-consecutive integers vanishes at every integer. -/
 theorem expsum_vanish {ι : Type*} (s : Finset ι) (b ω : ι → ℂ) (hω : ∀ i ∈ s, ω i ≠ 0) (x : ℤ)
     (h : ∀ z : ℤ, x ≤ z → z < x + s.card → ∑ i ∈ s, b i * ω i ^ z = 0) :
     ∀ z : ℤ, ∑ i ∈ s, b i * ω i ^ z = 0 := by
   classical
-  have hdeg : (∏ i ∈ s, (X - C (ω i))).natDegree = s.card := by
-    rw [natDegree_prod_of_monic _ _ (fun i _ => monic_X_sub_C _)]
-    simp
-  have hmonic : (∏ i ∈ s, (X - C (ω i))).Monic := monic_prod_of_monic _ _ (fun i _ => monic_X_sub_C _)
-  have hc0 : (∏ i ∈ s, (X - C (ω i))).coeff 0 ≠ 0 := by
-    rw [coeff_zero_eq_eval_zero, eval_prod]
-    refine Finset.prod_ne_zero_iff.mpr fun i hi => ?_
-    simpa using hω i hi
-  have hroot : ∀ i ∈ s, (∏ j ∈ s, (X - C (ω j))).eval (ω i) = 0 := by
-    intro i hi
-    rw [eval_prod]
-    exact Finset.prod_eq_zero hi (by simp)
-  have hlead : (∏ i ∈ s, (X - C (ω i))).coeff s.card = 1 := by
-    have := hmonic.coeff_natDegree
-    rwa [hdeg] at this
-  have hrec : ∀ z : ℤ, ∑ t ∈ Finset.range (s.card + 1),
-      (∏ i ∈ s, (X - C (ω i))).coeff t * ∑ i ∈ s, b i * ω i ^ (z + (t : ℤ)) = 0 := by
+  set P := ∏ i ∈ s, (X - C (ω i)) with hP
+  have hdeg : P.natDegree = s.card := natDegree_finsetProd_X_sub_C_eq_card s ω
+  have hc0 : P.coeff 0 ≠ 0 := by
+    rw [hP, coeff_zero_eq_eval_zero, eval_prod]
+    exact prod_ne_zero_iff.2 fun i hi => by simpa using hω i hi
+  have hroot : ∀ i ∈ s, P.eval (ω i) = 0 := fun i hi => by
+    rw [hP, eval_prod]; exact prod_eq_zero hi (by simp)
+  have hlead : P.coeff s.card = 1 := by
+    rw [← hdeg]; exact (monic_prod_of_monic _ _ fun i _ => monic_X_sub_C _).coeff_natDegree
+  have hrec : ∀ z : ℤ, ∑ t ∈ range (s.card + 1),
+      P.coeff t * ∑ i ∈ s, b i * ω i ^ (z + (t : ℤ)) = 0 := by
     intro z
-    simp only [Finset.mul_sum]
-    rw [Finset.sum_comm]
-    apply Finset.sum_eq_zero
-    intro i hi
-    have h1 : ∀ t ∈ Finset.range (s.card + 1),
-        (∏ j ∈ s, (X - C (ω j))).coeff t * (b i * ω i ^ (z + (t : ℤ)))
-          = b i * ω i ^ z * ((∏ j ∈ s, (X - C (ω j))).coeff t * ω i ^ t) := by
-      intro t _
-      rw [zpow_add₀ (hω i hi), zpow_natCast]
-      ring
-    rw [Finset.sum_congr rfl h1, ← Finset.mul_sum]
-    have h2 : ∑ t ∈ Finset.range (s.card + 1), (∏ j ∈ s, (X - C (ω j))).coeff t * ω i ^ t
-        = (∏ j ∈ s, (X - C (ω j))).eval (ω i) := by
-      rw [eval_eq_sum_range, hdeg]
-    rw [h2, hroot i hi, mul_zero]
+    simp only [mul_sum]
+    rw [sum_comm]
+    refine sum_eq_zero fun i hi => ?_
+    have := hroot i hi
+    rw [eval_eq_sum_range, hdeg] at this
+    calc _ = b i * ω i ^ z * ∑ t ∈ range (s.card + 1), P.coeff t * ω i ^ t := by
+          rw [mul_sum]
+          exact sum_congr rfl fun t _ => by rw [zpow_add₀ (hω i hi), zpow_natCast]; ring
+      _ = 0 := by rw [this, mul_zero]
   have hfwd : ∀ j : ℕ, ∑ i ∈ s, b i * ω i ^ (x + (j : ℤ)) = 0 := by
     intro j
     induction j using Nat.strong_induction_on with
@@ -60,41 +46,29 @@ theorem expsum_vanish {ι : Type*} (s : Finset ι) (b ω : ι → ℂ) (hω : �
       · exact h _ (by omega) (by omega)
       · rw [not_lt] at hj
         have hr := hrec (x + ((j - s.card : ℕ) : ℤ))
-        rw [Finset.sum_range_succ] at hr
-        have hz : ∑ t ∈ Finset.range s.card, (∏ i ∈ s, (X - C (ω i))).coeff t *
-            ∑ i ∈ s, b i * ω i ^ (x + ((j - s.card : ℕ) : ℤ) + (t : ℤ)) = 0 := by
-          apply Finset.sum_eq_zero
-          intro t ht
-          rw [Finset.mem_range] at ht
-          have e : x + ((j - s.card : ℕ) : ℤ) + (t : ℤ) = x + ((j - s.card + t : ℕ) : ℤ) := by
-            push_cast; ring
-          rw [e, ih _ (by omega), mul_zero]
-        rw [hz, zero_add, hlead, one_mul] at hr
-        have e : x + ((j - s.card : ℕ) : ℤ) + (s.card : ℤ) = x + (j : ℤ) := by
-          rw [Nat.cast_sub hj]; ring
-        rwa [e] at hr
+        rw [sum_range_succ, sum_eq_zero, zero_add, hlead, one_mul] at hr
+        · rwa [show x + ((j - s.card : ℕ) : ℤ) + (s.card : ℤ) = x + (j : ℤ) by
+            rw [Nat.cast_sub hj]; ring] at hr
+        · intro t ht
+          rw [mem_range] at ht
+          rw [show x + ((j - s.card : ℕ) : ℤ) + (t : ℤ) = x + ((j - s.card + t : ℕ) : ℤ) by
+            push_cast; ring, ih _ (by omega), mul_zero]
   have hall : ∀ j : ℕ, ∀ z : ℤ, x - j ≤ z → ∑ i ∈ s, b i * ω i ^ z = 0 := by
     intro j
     induction j with
     | zero =>
       intro z hz
-      have e : z = x + ((z - x).toNat : ℤ) := by
-        rw [Int.toNat_of_nonneg (by simpa using hz)]; ring
-      rw [e]
+      rw [show z = x + ((z - x).toNat : ℤ) by rw [Int.toNat_of_nonneg (by simpa using hz)]; ring]
       exact hfwd _
     | succ j ih =>
       intro z hz
       by_cases hz' : x - j ≤ z
       · exact ih z hz'
       · have hr := hrec z
-        rw [Finset.sum_range_succ'] at hr
-        have hz0 : ∑ t ∈ Finset.range s.card, (∏ i ∈ s, (X - C (ω i))).coeff (t + 1) *
-            ∑ i ∈ s, b i * ω i ^ (z + ((t + 1 : ℕ) : ℤ)) = 0 := by
-          apply Finset.sum_eq_zero
-          intro t _
+        rw [sum_range_succ', sum_eq_zero, zero_add] at hr
+        · simpa [hc0] using hr
+        · intro t _
           rw [ih _ (by push_cast at hz ⊢; omega), mul_zero]
-        rw [hz0, zero_add] at hr
-        simpa [hc0] using hr
   intro z
   refine hall (x - z).toNat z ?_
   have := Int.self_le_toNat (x - z)
@@ -106,37 +80,27 @@ theorem covers_of_covers_window (N : Finset ℕ) (hpos : ∀ m ∈ N, 0 < m) (a 
     (hcov : ∀ z : ℤ, x ≤ z → z < x + 2 ^ N.card → ∃ m ∈ N, z ≡ a m [ZMOD m]) :
     ∀ z : ℤ, ∃ m ∈ N, z ≡ a m [ZMOD m] := by
   classical
-  have hne : ∀ m : ℕ, Complex.exp (2 * Real.pi * Complex.I / m) ≠ 0 := fun m => Complex.exp_ne_zero _
-  have hiff : ∀ z : ℤ, (∃ m ∈ N, z ≡ a m [ZMOD m]) ↔
-      ∏ m ∈ N, (1 - Complex.exp (2 * Real.pi * Complex.I / m) ^ (z - a m)) = 0 := by
+  obtain ⟨ζ, hζ, hne⟩ : ∃ ζ : ℕ → ℂ, (∀ m ∈ N, IsPrimitiveRoot (ζ m) m) ∧ ∀ m, ζ m ≠ 0 :=
+    ⟨fun m => Complex.exp (2 * Real.pi * Complex.I / m),
+      fun m hm => Complex.isPrimitiveRoot_exp m (hpos m hm).ne', fun m => Complex.exp_ne_zero _⟩
+  have hiff : ∀ z : ℤ, (∃ m ∈ N, z ≡ a m [ZMOD m]) ↔ ∏ m ∈ N, (1 - ζ m ^ (z - a m)) = 0 := by
     intro z
-    rw [Finset.prod_eq_zero_iff]
+    rw [prod_eq_zero_iff]
     refine exists_congr fun m => and_congr_right fun hm => ?_
-    rw [sub_eq_zero, eq_comm,
-      (Complex.isPrimitiveRoot_exp m (hpos m hm).ne').zpow_eq_one_iff_dvd, Int.modEq_iff_dvd,
-      dvd_sub_comm]
-  have hexp : ∀ z : ℤ, ∏ m ∈ N, (1 - Complex.exp (2 * Real.pi * Complex.I / m) ^ (z - a m))
-      = ∑ t ∈ N.powerset, (∏ m ∈ t, (-(Complex.exp (2 * Real.pi * Complex.I / m) ^ (-a m)))) *
-          (∏ m ∈ t, Complex.exp (2 * Real.pi * Complex.I / m)) ^ z := by
+    rw [sub_eq_zero, eq_comm, (hζ m hm).zpow_eq_one_iff_dvd, Int.modEq_iff_dvd, dvd_sub_comm]
+  have hexp : ∀ z : ℤ, ∏ m ∈ N, (1 - ζ m ^ (z - a m))
+      = ∑ t ∈ N.powerset, (∏ m ∈ t, (-(ζ m ^ (-a m)))) * (∏ m ∈ t, ζ m) ^ z := by
     intro z
-    have h1 : ∀ m ∈ N, (1 - Complex.exp (2 * Real.pi * Complex.I / m) ^ (z - a m))
-        = (-(Complex.exp (2 * Real.pi * Complex.I / m) ^ (-a m)) *
-            Complex.exp (2 * Real.pi * Complex.I / m) ^ z) + 1 := by
-      intro m _
-      rw [sub_eq_add_neg z, zpow_add₀ (hne m)]
-      ring
-    rw [Finset.prod_congr rfl h1, Finset.prod_add]
-    apply Finset.sum_congr rfl
-    intro t _
-    rw [Finset.prod_const_one, mul_one, Finset.prod_mul_distrib, Finset.prod_zpow]
-  have key := expsum_vanish N.powerset
-    (fun t => ∏ m ∈ t, (-(Complex.exp (2 * Real.pi * Complex.I / m) ^ (-a m))))
-    (fun t => ∏ m ∈ t, Complex.exp (2 * Real.pi * Complex.I / m))
-    (fun t _ => Finset.prod_ne_zero_iff.mpr fun m _ => hne m) x (by
+    rw [prod_congr rfl fun m _ => show 1 - ζ m ^ (z - a m) = -(ζ m ^ (-a m)) * ζ m ^ z + 1 by
+      rw [sub_eq_add_neg z, zpow_add₀ (hne m)]; ring, prod_add]
+    refine sum_congr rfl fun t _ => ?_
+    rw [prod_const_one, mul_one, prod_mul_distrib, prod_zpow]
+  have key := expsum_vanish N.powerset (fun t => ∏ m ∈ t, (-(ζ m ^ (-a m)))) (fun t => ∏ m ∈ t, ζ m)
+    (fun t _ => prod_ne_zero_iff.2 fun m _ => hne m) x (by
       intro z hz1 hz2
       rw [← hexp, ← hiff]
       apply hcov z hz1
-      simpa [Finset.card_powerset] using hz2)
+      simpa [card_powerset] using hz2)
   intro z
   rw [hiff, hexp]
   exact key z

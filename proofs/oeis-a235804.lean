@@ -53,14 +53,7 @@ theorem row (n : ℕ) :
   rw [hl, hr]
   ext m
   rw [coeff_quad]
-  rcases m with _ | _ | m
-  · simp only [c_zero, PowerSeries.coeff_mk, A]
-    simp
-  · simp only [c_succ, c_zero, PowerSeries.coeff_mk, A]
-    simp
-  · simp only [c_succ, PowerSeries.coeff_mk, A]
-    simp
-    ring
+  rcases m with _ | _ | m <;> simp only [c_succ, c_zero, PowerSeries.coeff_mk, A] <;> simp <;> ring
 
 theorem col (k : ℕ) :
     PowerSeries.mk (fun m => A (m + 3) k) * ((1 - 2 * X) * (1 - X) ^ 2) =
@@ -78,19 +71,7 @@ theorem col (k : ℕ) :
   rw [hl, hr]
   ext m
   rw [coeff_quad]
-  rcases m with _ | _ | _ | m
-  · simp only [c_zero, PowerSeries.coeff_mk, A]
-    simp
-    ring
-  · simp only [c_succ, c_zero, PowerSeries.coeff_mk, A]
-    simp
-    ring
-  · simp only [c_succ, c_zero, PowerSeries.coeff_mk, A]
-    simp
-    ring
-  · simp only [c_succ, PowerSeries.coeff_mk, A]
-    simp
-    ring
+  rcases m with _ | _ | _ | m <;> simp only [c_succ, c_zero, PowerSeries.coeff_mk, A] <;> simp <;> ring
 
 end A235804Aux
 

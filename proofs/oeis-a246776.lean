@@ -11,13 +11,12 @@ import OMAStatements.S_oeis_a246776
 
 open OMA.S_oeis_a246776 in
 theorem OMA.solution : type_of% @OMA.S_oeis_a246776.main := by
-  have hinf := Nat.infinite_setOfPred_prime
   have hpr : ∀ n : ℕ, (prime n).Prime := fun n => Nat.prime_nth_prime (n - 1)
   have hlt : ∀ n : ℕ, 1 ≤ n → prime n < prime (n + 1) := by
     intro n hn
     unfold prime
     rw [show n + 1 - 1 = n - 1 + 1 by omega]
-    exact Nat.nth_strictMono hinf (by omega)
+    exact Nat.nth_strictMono Nat.infinite_setOfPred_prime (by omega)
   have key : ∀ P Q n : ℕ, P.Prime → Q.Prime → P < Q → 1 ≤ n →
       ((Q : ℝ) ^ (1 / ((n : ℝ) + 1)) < (P : ℝ) ^ (1 / (n : ℝ)) ↔
         (Q : ℤ) ≤ ⌊(P : ℝ) ^ (1 + 1 / (n : ℝ))⌋) := by
@@ -44,19 +43,14 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a246776.main := by
     rw [Int.le_floor, ← Real.rpow_lt_rpow_iff (Real.rpow_nonneg hQ0.le _)
       (Real.rpow_nonneg hP0.le _) hz, e1, e2]
     push_cast
-    constructor
-    · intro h
-      exact h.le
-    · intro h
-      exact lt_of_le_of_ne h hne
+    exact ⟨le_of_lt, fun h => h.lt_of_ne hne⟩
   have hstep : ∀ n : ℕ, 1 ≤ n →
       ((prime (n + 1) : ℝ) ^ (1 / ((n + 1 : ℕ) : ℝ)) < (prime n : ℝ) ^ (1 / (n : ℝ)) ↔
         0 ≤ a n) := by
     intro n hn
-    have h := key (prime n) (prime (n + 1)) n (hpr n) (hpr (n + 1)) (hlt n hn) hn
     unfold a
     rw [sub_nonneg, Nat.cast_add_one]
-    exact h
+    exact key _ _ n (hpr n) (hpr (n + 1)) (hlt n hn) hn
   have ha1 : 0 ≤ a 1 := by
     have h2 : (Nat.nth Nat.Prime (1 - 1) : ℝ) ^ (1 + 1 / ((1 : ℕ) : ℝ)) = 4 := by
       rw [Nat.sub_self, Nat.nth_prime_zero_eq_two, Nat.cast_one, div_one,
@@ -72,14 +66,10 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a246776.main := by
     have hx1 : 1 ≤ x := Set.mem_Ici.mp hx
     have hg : StrictAnti (fun m : ℕ => f (m + 1)) :=
       strictAnti_nat_of_succ_lt (fun m => hs (m + 1) (by omega))
-    have h1 : f (y - 1 + 1) < f (x - 1 + 1) := hg (show x - 1 < y - 1 by omega)
-    rw [show y - 1 + 1 = y by omega, show x - 1 + 1 = x by omega] at h1
-    exact h1
+    convert hg (show x - 1 < y - 1 by omega) using 2 <;> omega
   constructor
   · intro hF n hn
-    have h := hF (Set.mem_Ici.mpr (show 1 ≤ n by omega)) (Set.mem_Ici.mpr (show 1 ≤ n + 1 by omega))
-      (show n < n + 1 by omega)
-    exact (hstep n (by omega)).mp h
+    exact (hstep n (by omega)).mp (hF (show 1 ≤ n by omega) (show 1 ≤ n + 1 by omega) (by omega))
   · intro hA
     apply hmono
     intro n hn

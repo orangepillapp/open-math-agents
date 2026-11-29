@@ -99,33 +99,33 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a212855.main := by
     have h := rec_gen 1 1 _ root1 m
     simp only [Finset.sum_range_succ, Finset.sum_range_zero, zero_add, List.getD_cons_succ, List.getD_cons_zero,
       show m + 1 - 1 - 0 = m + 0 by omega] at h
-    simp only [show m + 1 - 1 = m + 0 by omega]
+    simp only [Nat.reduceSubDiff]
     linear_combination h
   · intro n hn
     obtain ⟨m, rfl⟩ : ∃ m, n = m + 2 := ⟨n - 2, by omega⟩
     have h := rec_gen 2 2 _ root2 m
     simp only [Finset.sum_range_succ, Finset.sum_range_zero, zero_add, List.getD_cons_succ, List.getD_cons_zero,
       show m + 2 - 1 - 0 = m + 1 by omega, show m + 2 - 1 - 1 = m + 0 by omega] at h
-    simp only [show m + 2 - 1 = m + 1 by omega, show m + 2 - 2 = m + 0 by omega]
+    simp only [Nat.reduceSubDiff]
     linear_combination h
   · intro n hn
     obtain ⟨m, rfl⟩ : ∃ m, n = m + 3 := ⟨n - 3, by omega⟩
     have h := rec_gen 3 3 _ root3 m
     simp only [Finset.sum_range_succ, Finset.sum_range_zero, zero_add, List.getD_cons_succ, List.getD_cons_zero,
       show m + 3 - 1 - 0 = m + 2 by omega, show m + 3 - 1 - 1 = m + 1 by omega, show m + 3 - 1 - 2 = m + 0 by omega] at h
-    simp only [show m + 3 - 1 = m + 2 by omega, show m + 3 - 2 = m + 1 by omega, show m + 3 - 3 = m + 0 by omega]
+    simp only [Nat.reduceSubDiff]
     linear_combination h
   · intro n hn
     obtain ⟨m, rfl⟩ : ∃ m, n = m + 5 := ⟨n - 5, by omega⟩
     have h := rec_gen 4 5 _ root4 m
     simp only [Finset.sum_range_succ, Finset.sum_range_zero, zero_add, List.getD_cons_succ, List.getD_cons_zero,
       show m + 5 - 1 - 0 = m + 4 by omega, show m + 5 - 1 - 1 = m + 3 by omega, show m + 5 - 1 - 2 = m + 2 by omega, show m + 5 - 1 - 3 = m + 1 by omega, show m + 5 - 1 - 4 = m + 0 by omega] at h
-    simp only [show m + 5 - 1 = m + 4 by omega, show m + 5 - 2 = m + 3 by omega, show m + 5 - 3 = m + 2 by omega, show m + 5 - 4 = m + 1 by omega, show m + 5 - 5 = m + 0 by omega]
+    simp only [Nat.reduceSubDiff]
     linear_combination h
   · intro n hn
     obtain ⟨m, rfl⟩ : ∃ m, n = m + 7 := ⟨n - 7, by omega⟩
     have h := rec_gen 5 7 _ root5 m
     simp only [Finset.sum_range_succ, Finset.sum_range_zero, zero_add, List.getD_cons_succ, List.getD_cons_zero,
       show m + 7 - 1 - 0 = m + 6 by omega, show m + 7 - 1 - 1 = m + 5 by omega, show m + 7 - 1 - 2 = m + 4 by omega, show m + 7 - 1 - 3 = m + 3 by omega, show m + 7 - 1 - 4 = m + 2 by omega, show m + 7 - 1 - 5 = m + 1 by omega, show m + 7 - 1 - 6 = m + 0 by omega] at h
-    simp only [show m + 7 - 1 = m + 6 by omega, show m + 7 - 2 = m + 5 by omega, show m + 7 - 3 = m + 4 by omega, show m + 7 - 4 = m + 3 by omega, show m + 7 - 5 = m + 2 by omega, show m + 7 - 6 = m + 1 by omega, show m + 7 - 7 = m + 0 by omega]
+    simp only [Nat.reduceSubDiff]
     linear_combination h

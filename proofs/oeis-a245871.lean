@@ -55,32 +55,6 @@ private def validEnds {n : ℕ} (b c : Letter n) (p : Letter n × Letter n) : Pr
 private instance {n : ℕ} (b c : Letter n) : DecidablePred (validEnds b c) :=
   fun p => by unfold validEnds; infer_instance
 
-private theorem two_windows (P : ℕ → Prop) :
-    (∀ i < 2, P i) ↔ P 0 ∧ P 1 := by
-  constructor
-  · intro h
-    exact ⟨h 0 (by decide), h 1 (by decide)⟩
-  · rintro ⟨h₀, h₁⟩ i hi
-    have h : i = 0 ∨ i = 1 := by omega
-    rcases h with rfl | rfl
-    · exact h₀
-    · exact h₁
-
-private theorem window_pairs (P : ℕ → ℕ → Prop) :
-    (∃ s < 3, ∃ t < 3, s < t ∧ P s t) ↔ P 0 1 ∨ P 0 2 ∨ P 1 2 := by
-  constructor
-  · rintro ⟨s, hs, t, ht, hst, hp⟩
-    have h : (s = 0 ∧ t = 1) ∨ (s = 0 ∧ t = 2) ∨ (s = 1 ∧ t = 2) := by
-      omega
-    rcases h with ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩
-    · exact Or.inl hp
-    · exact Or.inr (Or.inl hp)
-    · exact Or.inr (Or.inr hp)
-  · rintro (h | h | h)
-    · exact ⟨0, by decide, 1, by decide, by decide, h⟩
-    · exact ⟨0, by decide, 2, by decide, by decide, h⟩
-    · exact ⟨1, by decide, 2, by decide, by decide, h⟩
-
 private theorem get_fin {n : ℕ} (x : Fin 4 → Letter n) (i : Fin 4) :
     OMA.S_oeis_a245871.get x i.val = (x i).val := by
   simp [OMA.S_oeis_a245871.get, i.isLt]
@@ -90,12 +64,7 @@ private theorem good_iff {n : ℕ} (x : Fin 4 → Letter n) :
   let g := OMA.S_oeis_a245871.get x
   simp only [good, decide_eq_true_eq]
   change (∀ i < 2, ∃ s < 3, ∃ t < 3, s < t ∧ g (i + s) + g (i + t) = n) ↔ _
-  rw [two_windows (fun i => ∃ s < 3, ∃ t < 3, s < t ∧ g (i + s) + g (i + t) = n),
-    window_pairs (fun s t => g (0 + s) + g (0 + t) = n),
-    window_pairs (fun s t => g (1 + s) + g (1 + t) = n)]
-  change
-    ((g 0 + g 1 = n ∨ g 0 + g 2 = n ∨ g 1 + g 2 = n) ∧
-      (g 1 + g 2 = n ∨ g 1 + g 3 = n ∨ g 2 + g 3 = n)) ↔ _
+  simp only [Nat.forall_lt_succ_right, Nat.not_lt_zero, IsEmpty.forall_iff, implies_true, true_and, Nat.exists_lt_succ_right, Nat.lt_irrefl, false_and, exists_false, false_or, or_false, zero_add, Nat.reduceAdd, Nat.reduceLT, Nat.zero_lt_one, Nat.one_lt_ofNat]
   have h0 : g 0 = (x 0).val := get_fin x 0
   have h1 : g 1 = (x 1).val := get_fin x 1
   have h2 : g 2 = (x 2).val := get_fin x 2
@@ -175,12 +144,12 @@ private theorem fiber_expanded {n : ℕ} (b c : Letter n) :
   by_cases he : c = b
   · subst c
     by_cases hf : complement b = b
-    · simp [hf] <;> ring
+    · simp [hf]
     · have hc : b ≠ complement b := fun h => hf h.symm
       simp [hf, hc]
   · by_cases hc : c = complement b
     · have hf : complement b ≠ b := fun h => he (hc.trans h)
-      simp [hc, hf] <;> ring
+      simp [hc, hf]
     · simp [he, hc]
 
 private theorem sum_fiber {n : ℕ} (b : Letter n) :
@@ -275,13 +244,13 @@ private theorem series_identity :
       have h4 : (m + 4) % 2 = 0 := by omega
       have h5 : (m + 5) % 2 ≠ 0 := by omega
       have h6 : (m + 6) % 2 = 0 := by omega
-      simp [hm, h1, h2, h3, h4, h5, h6] <;> ring
+      simp [h1, h2, h3, h4, h5, h6]; ring
     · have h1 : (m + 1) % 2 = 0 := by omega
       have h3 : (m + 3) % 2 = 0 := by omega
       have h4 : (m + 4) % 2 ≠ 0 := by omega
       have h5 : (m + 5) % 2 = 0 := by omega
       have h6 : (m + 6) % 2 ≠ 0 := by omega
-      simp [hm, h1, h3, h4, h5, h6] <;> ring
+      simp [hm, h1, h3, h4, h5, h6]; ring
 
 end A245871Proof
 
