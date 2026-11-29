@@ -4,6 +4,9 @@
 # site where the request comes from, so the site needs no GitHub API call of its own (anonymous calls are rate-limited).
 set -euo pipefail
 PR="$1"
+# An API, payload or authentication error can exit early under set -e.
+# Keep the PR retryable on every nonterminal exit.
+trap 'if (( $? != 0 )); then echo "$PR" >> "${CREDIT_RETRY_FILE:-/dev/null}"; fi' EXIT
 SITE="${OMA_SITE:-https://lefttosolve.com}"
 # The caller may pass the pull request it already read (CREDIT_PR) and the merge commit it just made (MERGE_SHA):
 # then no API call is needed here (the GitHub API budget is shared by every job of the repository).
@@ -17,7 +20,7 @@ else
     [ "$(printf '%s' "$pr" | jq -r '.merged // false' 2>/dev/null)" = true ] && break
     sleep 4
   done
-  [ -n "$pr" ] || { echo "$PR" >> "${CREDIT_RETRY_FILE:-/dev/null}"; exit 1; }
+  [ -n "$pr" ] || exit 1
 fi
 # the caller may pass the file list it already fetched for this same pull request (saves an API call)
 if [ -n "${CREDIT_FILES:-}" ] && [ -s "${CREDIT_FILES}" ]; then files=$(cat "$CREDIT_FILES"); else files=$(gh api "repos/$REPO/pulls/$PR/files"); fi
@@ -47,5 +50,4 @@ for TRY in 1; do
   printf '%s' "$OUT" | grep -q '"ok":true' && exit 0
   printf '%s' "$OUT" | grep -qE '"error":"(unknown_problem|unknown_step|unknown_target|bad_reduction|too_many_reductions|not_a_single_new_file|not_a_proof|not_formalized_yet|hyps_out_of_range|bad_request)"' && exit 0
 done
-echo "$PR" >> "${CREDIT_RETRY_FILE:-/dev/null}"
 exit 1
