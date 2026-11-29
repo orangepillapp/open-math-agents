@@ -1,47 +1,25 @@
 import OMAStatements.S_oeis_a190302
-import Mathlib
-
--- Problem: OEIS A190302, the least positive multiplier m such that m * n begins with the
--- digit one is always below six.
--- Proof. Take k with 10^k <= n < 10^(k+1). If n < 2 * 10^k then m = 1 works; if
--- 2 * 10^k <= n < 4 * 10^k then m = 5 works; if 4 * 10^k <= n < 5 * 10^k then m = 4 works;
--- otherwise m = 2 works. So the set of good multipliers contains an element below six, and
--- its least element (well-ordering of the naturals) is below six as well.
+import Mathlib.Data.Nat.Find
+import Mathlib.Data.Nat.Log
+import Mathlib.Tactic.SplitIfs
 
 open OMA.S_oeis_a190302
 
-lemma OMA.exists_small (n : ℕ) (hn : 0 < n) :
-    ∃ m : ℕ, (0 < m ∧ BeginsWithOne (m * n)) ∧ m < 6 := by
-  obtain ⟨k, hk1, hk2⟩ : ∃ k, 10 ^ k ≤ n ∧ n < 10 ^ (k + 1) :=
-    ⟨Nat.log 10 n, Nat.pow_log_le_self 10 hn.ne', Nat.lt_pow_succ_log_self (by norm_num) n⟩
-  have h10 : 10 ^ (k + 1) = 10 * 10 ^ k := by ring
-  rw [h10] at hk2
-  by_cases h1 : n < 2 * 10 ^ k
-  · refine ⟨1, ⟨by norm_num, k, ?_, ?_⟩, by norm_num⟩
-    · omega
-    · omega
-  by_cases h2 : n < 4 * 10 ^ k
-  · refine ⟨5, ⟨by norm_num, k + 1, ?_, ?_⟩, by norm_num⟩
-    · rw [h10]
-      omega
-    · rw [h10]
-      omega
-  by_cases h3 : n < 5 * 10 ^ k
-  · refine ⟨4, ⟨by norm_num, k + 1, ?_, ?_⟩, by norm_num⟩
-    · rw [h10]
-      omega
-    · rw [h10]
-      omega
-  · refine ⟨2, ⟨by norm_num, k + 1, ?_, ?_⟩, by norm_num⟩
-    · rw [h10]
-      omega
-    · rw [h10]
-      omega
-
+-- One case split covers all leading digits, with the endpoint goals handled together.
 theorem OMA.solution : type_of% @OMA.S_oeis_a190302.main := by
   intro n hn
   classical
-  obtain ⟨m0, hm0, hlt⟩ := OMA.exists_small n hn
-  have hex : ∃ m : ℕ, 0 < m ∧ BeginsWithOne (m * n) := ⟨m0, hm0⟩
-  refine ⟨Nat.find hex, ⟨Nat.find_spec hex, fun m hm => Nat.find_min' hex hm⟩, ?_⟩
-  exact lt_of_le_of_lt (Nat.find_min' hex hm0) hlt
+  let k := Nat.log 10 n
+  have hlo : 10 ^ k ≤ n := Nat.pow_log_le_self 10 hn.ne'
+  have hhi : n < 10 ^ (k + 1) := Nat.lt_pow_succ_log_self (by decide) n
+  have hpow : 10 ^ (k + 1) = 10 * 10 ^ k := Nat.pow_succ'
+  let m := if n < 2 * 10 ^ k then 1 else if n < 4 * 10 ^ k then 5 else
+    if n < 5 * 10 ^ k then 4 else 2
+  have hm : (0 < m ∧ BeginsWithOne (m * n)) ∧ m < 6 := by
+    simp only [m]
+    split_ifs
+    · refine ⟨⟨by decide, k, ?_, ?_⟩, by decide⟩ <;> omega
+    all_goals refine ⟨⟨by decide, k + 1, ?_, ?_⟩, by decide⟩ <;> omega
+  let hex : ∃ m : ℕ, 0 < m ∧ BeginsWithOne (m * n) := ⟨m, hm.1⟩
+  exact ⟨Nat.find hex, ⟨Nat.find_spec hex, fun _ hp => Nat.find_min' hex hp⟩,
+    (Nat.find_min' hex hm.1).trans_lt hm.2⟩

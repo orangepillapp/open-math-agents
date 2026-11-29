@@ -16,6 +16,36 @@ legacy=$(row 1105 "$SHA_A" success 'legacy title')
 wrong_batch=$(row b10-bbbbbbbbbbbb "$SHA_A" success 'batch #10' batch)
 unknown=$(row 1107 "$SHA_A" success 'check-proof #10' unknown)
 
+# A partially written sort must consume neither the current queue nor the
+# captured spool. The next successful pass uses the same ordering and markers.
+(
+  ROOT=$(mktemp -d); trap 'rm -rf -- "$ROOT"' EXIT
+  cd "$ROOT"; mkdir done spool
+  printf '%s\n' "$ROOT/spool/c.new" > spool.list; touch spool/c.new
+  printf '1\t10\t%s\n1\t10\t%s\n1\t10\t%s\n0\t12\t%s\n' "$check" "$batch" "$revised" "$bad" > next.tsv
+  QL=("$other" "$check"); QI=1; DROPPED=0
+  sort() {
+    if [[ ${!#} == "$fault" ]]; then head -n 1 "$fault"; return 1; fi
+    command sort "$@"
+  }
+  cut() {
+    if [[ $fault == cut ]]; then head -n 1; return 1; fi
+    command cut "$@"
+  }
+  for fault in next.tsv next_u.tsv cut; do
+    if load_sorted_merger_queue; then exit 1; fi
+    [[ $QI == 1 && ${#QL[@]} == 2 && ${QL[0]} == "$other" && ${QL[1]} == "$check" ]]
+    [[ -e spool/c.new && ! -e done/1101.1 && $DROPPED == 0 ]]
+  done
+  fault=none
+  load_sorted_merger_queue
+  [[ $QI == 0 && ${#QL[@]} == 3 && ${QL[0]} == "$bad" && ${QL[1]} == "$batch" && ${QL[2]} == "$revised" ]]
+  [[ ! -e spool/c.new && -e done/1101.1 && $DROPPED == 1 ]]
+  : > next.tsv; touch spool/c.new
+  load_sorted_merger_queue
+  [[ $QI == 0 && ${#QL[@]} == 0 && ! -e spool/c.new ]]
+)
+
 expect() {
   pick_merger_row || { echo 'no eligible row' >&2; exit 1; }
   [[ ${QL[QI]} == "$1" && $PICKED_HEAD == "$2" ]] || { echo "wrong dispatch: ${QL[QI]}" >&2; exit 1; }
@@ -49,3 +79,46 @@ QL=("$batch" "$bad" "$retry" "$legacy" "$wrong_batch" "$unknown"); QI=0; SLOT_HE
 for item in "$bad" "$retry" "$legacy" "$wrong_batch" "$unknown"; do expect "$item" ""; done
 [[ $(checkpoint) == "$batch" ]]
 echo 'Passed merger queue selection, fallback and checkpoint checks.'
+
+# Compare the rank input to the unchanged sorts, including durable effects of
+# rows handled by the ordinary reader after a partial or unavailable fast read.
+(
+  set -e
+  pick_root=$(cd "$(dirname "$0")/.." && pwd)
+  work=$(mktemp -d)
+  trap 'rm -rf "$work"' EXIT
+  cd "$work"; ROOT=$PWD; NOW=1700000000
+  mkdir -p base/.github base/tools done
+  cp "$pick_root/tools/merger_rank.py" base/tools
+  control=base/.github/merger-queue-rank
+  compare_ranks() {
+    rm -f "$control"
+    rank_merger_queue
+    cp next.tsv reference
+    cp watch.txt reference-watch
+    ls done > reference-done
+    rm -rf done; cp -R original-done done; : > watch.txt
+    echo 'use 4102444800' > "$control"
+    rank_merger_queue
+    cmp next.tsv reference
+    cmp watch.txt reference-watch
+    ls done | cmp - reference-done
+  }
+  : > pending.txt; : > watch.txt
+  touch done/100.1
+  cp -R done original-done
+  printf '%s\n' "$check" "$batch" "$bad" "$wrong_batch" "$unknown" > all.tsv
+  echo 'use 4102444800' > "$control"
+  rank_ordinary_review_rows
+  compare_ranks
+  printf '104\t%s\t1\turl\twhen\taction_required\told title\n' "$SHA_B" >> all.tsv
+  compare_ranks
+  [[ -f done/104.1 ]]
+  echo "$SHA_A" > pending.txt
+  rm -rf done; cp -R original-done done; : > watch.txt
+  compare_ranks
+  if rank_ordinary_review_rows; then exit 1; fi
+  : > pending.txt
+  echo 'use 1000000000' > "$control"
+  if rank_ordinary_review_rows; then exit 1; fi
+)

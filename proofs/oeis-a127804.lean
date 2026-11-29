@@ -14,24 +14,11 @@ private theorem odd_apply (f : ArithmeticFunction ℤ) (n : ℕ) :
 private theorem odd_mul (f g : ArithmeticFunction ℤ) :
     oddTerms (f * g) = oddTerms f * oddTerms g := by
   ext n
-  rw [odd_apply, mul_apply, mul_apply]
-  split_ifs with hn
-  · apply sum_congr rfl
-    rintro ⟨a,b⟩ hab
-    have h := (Nat.mem_divisorsAntidiagonal.mp hab).1
-    change a*b = n at h
-    rw [← h, Nat.odd_mul] at hn
-    simp [odd_apply,hn.1,hn.2]
-  · symm
-    apply sum_eq_zero
-    rintro ⟨a,b⟩ hab
-    have h := (Nat.mem_divisorsAntidiagonal.mp hab).1
-    change a*b = n at h
-    rw [← h, Nat.odd_mul] at hn
-    by_cases ha : Odd a
-    · have hb : ¬ Odd b := fun hb => hn ⟨ha,hb⟩
-      simp [odd_apply,hb]
-    · simp [odd_apply,ha]
+  rw [odd_apply, mul_apply, mul_apply, ite_sum_zero]
+  refine sum_congr rfl ?_
+  rintro ⟨a,b⟩ hab
+  simp only [← (Nat.mem_divisorsAntidiagonal.mp hab).1, Nat.odd_mul]
+  by_cases ha : Odd a <;> by_cases hb : Odd b <;> simp [odd_apply, ha, hb]
 
 private theorem odd_one : oddTerms 1 = 1 := by
   ext n
@@ -42,32 +29,19 @@ private def delta : ArithmeticFunction ℤ :=
 
 private theorem delta_apply (f : ArithmeticFunction ℤ) (n : ℕ) :
     (delta * f) n = if 2 ∣ n then f (n/2) else 0 := by
-  rw [mul_apply]
+  rw [mul_apply, Nat.sum_divisorsAntidiagonal (fun a b => delta a * f b)]
   by_cases hz : n = 0
   · simp [hz]
   by_cases hn : 2 ∣ n
-  · rw [if_pos hn, sum_eq_single (2,n/2)]
+  · rw [if_pos hn, sum_eq_single 2]
     · simp [delta]
-    · rintro ⟨a,b⟩ hab hne
-      have h := (Nat.mem_divisorsAntidiagonal.mp hab).1
-      change a*b=n at h
-      have ha : a ≠ 2 := by
-        rintro rfl
-        apply hne
-        congr 1
-        omega
-      simp [delta,ha]
-    · intro h
-      exfalso
-      apply h
-      exact Nat.mem_divisorsAntidiagonal.mpr ⟨by dsimp; omega,hz⟩
+    · intro d _ hne
+      simp [delta, hne]
+    · exact fun h => (h (Nat.mem_divisors.mpr ⟨hn, hz⟩)).elim
   · rw [if_neg hn]
-    apply sum_eq_zero
-    rintro ⟨a,b⟩ hab
-    have h := (Nat.mem_divisorsAntidiagonal.mp hab).1
-    change a*b=n at h
-    have ha : a ≠ 2 := by rintro rfl; exact hn ⟨b,h.symm⟩
-    simp [delta,ha]
+    refine sum_eq_zero fun d hd => ?_
+    have hne : d ≠ 2 := fun h => hn (h ▸ Nat.dvd_of_mem_divisors hd)
+    simp [delta, hne]
 
 private theorem diff_apply (f g : ArithmeticFunction ℤ) (n : ℕ) :
     (f-g) n = f n - g n := rfl

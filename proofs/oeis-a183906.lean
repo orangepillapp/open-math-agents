@@ -165,27 +165,15 @@ theorem arr_mono (N a b c : ℕ) : Monotone (arr N a b c) := by
 
 theorem arr_le0 (N a b c : ℕ) (i : Fin N) : arr N a b c i ≤ 0 ↔ (i : ℕ) < a := by
   unfold arr
-  split_ifs with h1 h2 h3
-  · exact iff_of_true (by decide) h1
-  · exact iff_of_false (by decide) h1
-  · exact iff_of_false (by decide) h1
-  · exact iff_of_false (by decide) h1
+  split_ifs <;> simp <;> omega
 
 theorem arr_le1 (N a b c : ℕ) (i : Fin N) : arr N a b c i ≤ 1 ↔ (i : ℕ) < a + b := by
   unfold arr
-  split_ifs with h1 h2 h3
-  · exact iff_of_true (by decide) (by omega)
-  · exact iff_of_true (by decide) h2
-  · exact iff_of_false (by decide) h2
-  · exact iff_of_false (by decide) h2
+  split_ifs <;> simp [Fin.le_def] <;> omega
 
 theorem arr_le2 (N a b c : ℕ) (i : Fin N) : arr N a b c i ≤ 2 ↔ (i : ℕ) < a + b + c := by
   unfold arr
-  split_ifs with h1 h2 h3
-  · exact iff_of_true (by decide) (by omega)
-  · exact iff_of_true (by decide) (by omega)
-  · exact iff_of_true (by decide) h3
-  · exact iff_of_false (by decide) h3
+  split_ifs <;> simp [Fin.le_def] <;> omega
 
 theorem cnt_arr (N a b c : ℕ) (h : a + b + c ≤ N) :
     cnt (arr N a b c) 0 = a ∧ cnt (arr N a b c) 1 = b ∧ cnt (arr N a b c) 2 = c ∧
@@ -350,22 +338,9 @@ theorem F_eq : F = ∑ c ∈ P, ∏ v, phi (c v) := by
 /-- The exponent of `1 - X` in `(1 - X) * phi j`. -/
 def e3 (j : Fin 4) : ℕ := if j = 3 then 0 else 1
 
-theorem phi_zero : phi 0 = 1 := by
-  ext k
-  rw [phi, coeff_mk, coeff_one]
-  simp only [Fin.isValue, Fin.val_zero]
-  split_ifs <;> omega
-
-theorem phi_one : phi 1 = X := by
-  ext k
-  rw [phi, coeff_mk, coeff_X]
-  simp only [Fin.isValue, Fin.val_one]
-  split_ifs <;> omega
-
-theorem phi_two : phi 2 = X ^ 2 := by
+theorem phi_below_three (j : Fin 4) (hj : j.val < 3) : phi j = X ^ j.val := by
   ext k
   rw [phi, coeff_mk, coeff_X_pow]
-  simp only [Fin.isValue, Fin.val_two]
   split_ifs <;> omega
 
 theorem phi_three : (1 - X) * phi 3 = X ^ 3 := by
@@ -380,19 +355,15 @@ theorem phi_three : (1 - X) * phi 3 = X ^ 3 := by
     split_ifs <;> omega
 
 theorem phi_mul (j : Fin 4) : (1 - X) * phi j = X ^ (j : ℕ) * (1 - X) ^ (e3 j) := by
-  fin_cases j
-  · show (1 - X) * phi 0 = X ^ 0 * (1 - X) ^ 1
-    rw [phi_zero]
-    ring
-  · show (1 - X) * phi 1 = X ^ 1 * (1 - X) ^ 1
-    rw [phi_one]
-    ring
-  · show (1 - X) * phi 2 = X ^ 2 * (1 - X) ^ 1
-    rw [phi_two]
-    ring
-  · show (1 - X) * phi 3 = X ^ 3 * (1 - X) ^ 0
-    rw [phi_three]
-    ring
+  by_cases hj : j = 3
+  · subst j
+    simpa [e3] using phi_three
+  have hv : j.val < 3 := by
+    have hne : j.val ≠ 3 := fun h => hj (Fin.ext h)
+    have := j.isLt
+    omega
+  rw [phi_below_three j hv]
+  simp [e3, hj, mul_comm]
 
 theorem prod_phi_mul (c : Fin 4 → Fin 4) :
     ∏ v, ((1 - X) * phi (c v)) = X ^ (∑ v, (c v : ℕ)) * (1 - X) ^ (∑ v, e3 (c v)) := by
@@ -403,14 +374,13 @@ def bs (c : Fin 4 → Fin 4) : ℕ × ℕ := (∑ v, (c v : ℕ), ∑ v, e3 (c v
 
 /-- The multiset of the pairs `bs c` of the 154 capped patterns in `P`. -/
 def M : Multiset (ℕ × ℕ) :=
-  Multiset.replicate 1 (0, 4) + Multiset.replicate 1 (3, 3) + Multiset.replicate 1 (3, 4) +
-  Multiset.replicate 1 (4, 3) + Multiset.replicate 3 (4, 4) + Multiset.replicate 6 (5, 3) +
-  Multiset.replicate 9 (5, 4) + Multiset.replicate 3 (6, 2) + Multiset.replicate 17 (6, 3) +
-  Multiset.replicate 10 (6, 4) + Multiset.replicate 8 (7, 2) + Multiset.replicate 24 (7, 3) +
-  Multiset.replicate 4 (7, 4) + Multiset.replicate 18 (8, 2) + Multiset.replicate 12 (8, 3) +
-  Multiset.replicate 1 (8, 4) + Multiset.replicate 4 (9, 1) + Multiset.replicate 12 (9, 2) +
-  Multiset.replicate 4 (9, 3) + Multiset.replicate 4 (10, 1) + Multiset.replicate 6 (10, 2) +
-  Multiset.replicate 4 (11, 1) + Multiset.replicate 1 (12, 0)
+  let histogram : List (ℕ × ℕ × ℕ) :=
+    [(1, 0, 4), (1, 3, 3), (1, 3, 4), (1, 4, 3), (3, 4, 4),
+     (6, 5, 3), (9, 5, 4), (3, 6, 2), (17, 6, 3), (10, 6, 4),
+     (8, 7, 2), (24, 7, 3), (4, 7, 4), (18, 8, 2), (12, 8, 3),
+     (1, 8, 4), (4, 9, 1), (12, 9, 2), (4, 9, 3), (4, 10, 1),
+     (6, 10, 2), (4, 11, 1), (1, 12, 0)]
+  (histogram.map fun (count, degree, exponent) => Multiset.replicate count (degree, exponent)).sum
 
 set_option maxHeartbeats 4000000 in
 theorem map_bs : P.1.map bs = M := by
@@ -422,7 +392,8 @@ noncomputable def Q : PowerSeries ℤ :=
     C 1 * X ^ 7 + C 2 * X ^ 8
 
 theorem sum_M : (M.map (fun p : ℕ × ℕ => (X : PowerSeries ℤ) ^ p.1 * (1 - X) ^ p.2)).sum = Q := by
-  simp only [M, Q, Multiset.map_add, Multiset.sum_add, Multiset.map_replicate,
+  simp only [M, Q, List.map_cons, List.map_nil, List.sum_cons, List.sum_nil,
+    Multiset.map_zero, Multiset.sum_zero, Multiset.map_add, Multiset.sum_add, Multiset.map_replicate,
     Multiset.sum_replicate, map_one, map_ofNat]
   simp only [nsmul_eq_mul, Nat.cast_ofNat, Nat.cast_one]
   ring
@@ -464,26 +435,11 @@ theorem coeff_Q (k : ℕ) : coeff k Q =
 theorem coeff_F (N : ℕ) : coeff N F = ((#(S N) : ℕ) : ℤ) := by
   rw [F, coeff_mk]
 
-theorem S_zero : ((#(S 0) : ℕ) : ℤ) = 1 := by
-  have h := congrArg (coeff 0) one_sub_X_pow_mul_F
-  rw [coeff_one_sub_X_pow4_mul, coeff_Q] at h
-  simp only [coeff_F] at h
-  norm_num at h
-  exact_mod_cast h
+theorem S_zero : ((#(S 0) : ℕ) : ℤ) = 1 := by decide +kernel
 
-theorem S_one : ((#(S 1) : ℕ) : ℤ) = 0 := by
-  have h := congrArg (coeff 1) one_sub_X_pow_mul_F
-  rw [coeff_one_sub_X_pow4_mul, coeff_Q] at h
-  simp only [coeff_F] at h
-  norm_num [S_zero] at h
-  simp [h]
+theorem S_one : ((#(S 1) : ℕ) : ℤ) = 0 := by decide +kernel
 
-theorem S_two : ((#(S 2) : ℕ) : ℤ) = 0 := by
-  have h := congrArg (coeff 2) one_sub_X_pow_mul_F
-  rw [coeff_one_sub_X_pow4_mul, coeff_Q] at h
-  simp only [coeff_F] at h
-  norm_num [S_zero, S_one] at h
-  simp [h]
+theorem S_two : ((#(S 2) : ℕ) : ℤ) = 0 := by decide +kernel
 
 /-- The generating function of the statement. -/
 noncomputable def A : PowerSeries ℤ :=

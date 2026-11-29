@@ -70,19 +70,15 @@ par comptage) ; les ancres `a(18)..a(31)` restent une extension
 mecanique des memes certificats, sans contenu nouveau.
 -/
 
-
 /-- `IsRepdigit` est decidable (quantificateurs bornes sur une liste). -/
 instance : DecidablePred IsRepdigit := fun n => by
   unfold IsRepdigit
   infer_instance
 
-
-
 /-- `InSeq` est decidable. -/
 instance : DecidablePred InSeq := fun n => by
   unfold InSeq
   infer_instance
-
 
 /-- `repunit060 0 = 0`. -/
 theorem repunit060_zero : repunit060 0 = 0 := rfl
@@ -97,12 +93,6 @@ theorem repunit060_strictMono : StrictMono repunit060 := by
   apply strictMono_nat_of_lt_succ
   intro m
   rw [repunit060_succ]
-  omega
-
-/-- `repunit060 m >= 1` des que `m >= 1`. -/
-theorem repunit060_pos {m : ℕ} (hm : 1 ≤ m) : 1 ≤ repunit060 m := by
-  have h := repunit060_strictMono.monotone hm
-  have h1 : repunit060 1 = 1 := rfl
   omega
 
 /-- Forme fermee multipliee : `9 * repunit060 m + 1 = 10 ^ m`. -/
@@ -185,12 +175,6 @@ theorem digits_mul_repunit {c m : ℕ} (hc0 : 1 ≤ c) (hc9 : c ≤ 9)
     rw [List.getLast_replicate_succ]
     omega
 
-/-- Les chiffres de `repunit060 m` sont `m` fois `1` (`m >= 1`). -/
-theorem digits_repunit {m : ℕ} (hm : 1 ≤ m) :
-    Nat.digits 10 (repunit060 m) = List.replicate m 1 := by
-  rw [show repunit060 m = 1 * repunit060 m from (one_mul _).symm]
-  exact digits_mul_repunit (by norm_num) (by norm_num) hm
-
 /-- **Classification structurelle** : `n` est un repdigit ssi
     `n = c * repunit060 m` avec `c <= 9` et `m >= 1` (`n = 0` vient de
     `c = 0`). C'est le levier des comptages certifies : sous `10 ^ k`,
@@ -238,11 +222,6 @@ theorem digitProd_mul_repunit {c m : ℕ} (hc0 : 1 ≤ c) (hc9 : c ≤ 9)
     (hm : 1 ≤ m) : digitProd (c * repunit060 m) = c ^ m := by
   unfold digitProd
   rw [digits_mul_repunit hc0 hc9 hm, List.prod_replicate]
-
-/-- Le produit de chiffres d'un repunit060 est `1`. -/
-theorem digitProd_repunit {m : ℕ} (hm : 1 ≤ m) : digitProd (repunit060 m) = 1 := by
-  rw [show repunit060 m = 1 * repunit060 m from (one_mul _).symm,
-    digitProd_mul_repunit (by norm_num) (by norm_num) hm, one_pow]
 
 /-- **Reduction de Krizek** : pour `1 <= c <= 9` et `m >= 1`, le
     repdigit `c * repunit060 m` est dans la suite ssi `c ^ m` est repdigit.
@@ -317,11 +296,6 @@ theorem inSeq_222 : InSeq 222 :=
 /-- `1111 = repunit060 4` - le premier repunit060 au-dela des exceptions. -/
 theorem inSeq_1111 : InSeq 1111 := inSeq_repunit (m := 4) (by norm_num)
 
-/-- `11111 = repunit060 5`. -/
-theorem inSeq_11111 : InSeq 11111 := inSeq_repunit (m := 5) (by norm_num)
-
-
-
 /-- La suite est infinie : les repunits `repunit060 m` (`m >= 1`) sont
     tous dans `InSeq` et `repunit060` est injective. -/
 theorem inSeq_infinite : (Set.ofPred InSeq).Infinite := by
@@ -344,12 +318,6 @@ theorem a201060_strictMono {a b : ℕ} (ha : 1 ≤ a) (hab : a < b) :
   unfold a201060
   rw [Nat.nth_lt_nth inSeq_infinite]
   omega
-
-/-- Borne inferieure : `a(n) >= n - 1` (les `n - 1` elements
-    precedents sont distincts et plus petits). -/
-theorem a201060_ge (n : ℕ) : n - 1 ≤ a201060 n := by
-  unfold a201060
-  exact (Nat.nth_strictMono inSeq_infinite).id_le (n - 1)
 
 /-- Certificat de comptage : si les elements de `InSeq` en dessous de
     `v` sont exactement la liste `L` (sans doublons), alors
@@ -435,167 +403,11 @@ theorem a201060_succ_count {v : ℕ} (hv : InSeq v) :
   rw [Nat.add_sub_cancel]
   exact Nat.nth_count hv
 
-/-- Au moins `n` elements de la suite sont `<= repunit060 n` : les `n`
-    repunits `repunit060 1, ..., repunit060 n` (injectivite de `repunit060`). -/
-theorem count_repunit_succ (n : ℕ) :
-    n ≤ Nat.count InSeq (repunit060 n + 1) := by
-  rw [Nat.count_eq_card_filter_range]
-  have hsub : (Finset.Icc 1 n).image repunit060 ⊆
-      Finset.filter (fun x => InSeq x) (Finset.range (repunit060 n + 1)) := by
-    intro x hx
-    rw [Finset.mem_image] at hx
-    obtain ⟨i, hi, rfl⟩ := hx
-    rw [Finset.mem_Icc] at hi
-    rw [Finset.mem_filter, Finset.mem_range]
-    refine ⟨?_, inSeq_repunit hi.1⟩
-    have hmono := repunit060_strictMono.monotone hi.2
-    omega
-  calc (n : ℕ) = (Finset.Icc 1 n).card := by
-        rw [Nat.card_Icc, Nat.add_sub_cancel]
-    _ = ((Finset.Icc 1 n).image repunit060).card :=
-        (Finset.card_image_of_injective _ repunit060_strictMono.injective).symm
-    _ ≤ (Finset.filter (fun x => InSeq x)
-          (Finset.range (repunit060 n + 1))).card :=
-        Finset.card_le_card hsub
-
-/-- **Borne superieure structurelle** : `a(n) <= repunit060 n` (`n >= 1`) -
-    les `n` repunits `repunit060 1, ..., repunit060 n` sont `n` elements de
-    la suite `<= repunit060 n`, donc le n-ieme terme ne les depasse pas.
-    La conjecture de Krizek predit l'egalite pour `n >= 16`. -/
-theorem a201060_le_repunit {n : ℕ} (hn : 1 ≤ n) : a201060 n ≤ repunit060 n := by
-  have hc := count_repunit_succ n
-  have h := Nat.nth_lt_of_lt_count (p := InSeq)
-    (show n - 1 < Nat.count InSeq (repunit060 n + 1) by omega)
-  unfold a201060
-  omega
-
 /-! ### Ancres certifiees : les 17 premiers termes OEIS
 
 `a(k+1) = v` se prouve par `a201060_succ_count` (`InSeq v` certifie)
 plus `Nat.count InSeq v = k` via `count_eq_filter` (comptage sur la
 liste `seqBelow`, aucun balayage de segment). -/
-
-/-- `a(1) = 0` : `0` a tous ses chiffres egaux (liste vide) et son
-    produit `1` est repdigit. -/
-theorem a201060_1 : a201060 1 = 0 := by
-  have hc : Nat.count InSeq 0 = 0 := Nat.count_zero _
-  rw [show (1 : ℕ) = Nat.count InSeq 0 + 1 by omega]
-  exact a201060_succ_count (inSeq_of_lt_ten (by norm_num))
-
-/-- `a(2) = 1`. -/
-theorem a201060_2 : a201060 2 = 1 := by
-  have hc : Nat.count InSeq 1 = 1 := by
-    rw [count_eq_filter 1 (by norm_num)]
-    decide
-  rw [show (2 : ℕ) = Nat.count InSeq 1 + 1 by omega]
-  exact a201060_succ_count (inSeq_of_lt_ten (by norm_num))
-
-/-- `a(3) = 2`. -/
-theorem a201060_3 : a201060 3 = 2 := by
-  have hc : Nat.count InSeq 2 = 2 := by
-    rw [count_eq_filter 2 (by norm_num)]
-    decide
-  rw [show (3 : ℕ) = Nat.count InSeq 2 + 1 by omega]
-  exact a201060_succ_count (inSeq_of_lt_ten (by norm_num))
-
-/-- `a(4) = 3`. -/
-theorem a201060_4 : a201060 4 = 3 := by
-  have hc : Nat.count InSeq 3 = 3 := by
-    rw [count_eq_filter 3 (by norm_num)]
-    decide
-  rw [show (4 : ℕ) = Nat.count InSeq 3 + 1 by omega]
-  exact a201060_succ_count (inSeq_of_lt_ten (by norm_num))
-
-/-- `a(5) = 4`. -/
-theorem a201060_5 : a201060 5 = 4 := by
-  have hc : Nat.count InSeq 4 = 4 := by
-    rw [count_eq_filter 4 (by norm_num)]
-    decide
-  rw [show (5 : ℕ) = Nat.count InSeq 4 + 1 by omega]
-  exact a201060_succ_count (inSeq_of_lt_ten (by norm_num))
-
-/-- `a(6) = 5`. -/
-theorem a201060_6 : a201060 6 = 5 := by
-  have hc : Nat.count InSeq 5 = 5 := by
-    rw [count_eq_filter 5 (by norm_num)]
-    decide
-  rw [show (6 : ℕ) = Nat.count InSeq 5 + 1 by omega]
-  exact a201060_succ_count (inSeq_of_lt_ten (by norm_num))
-
-/-- `a(7) = 6`. -/
-theorem a201060_7 : a201060 7 = 6 := by
-  have hc : Nat.count InSeq 6 = 6 := by
-    rw [count_eq_filter 6 (by norm_num)]
-    decide
-  rw [show (7 : ℕ) = Nat.count InSeq 6 + 1 by omega]
-  exact a201060_succ_count (inSeq_of_lt_ten (by norm_num))
-
-/-- `a(8) = 7`. -/
-theorem a201060_8 : a201060 8 = 7 := by
-  have hc : Nat.count InSeq 7 = 7 := by
-    rw [count_eq_filter 7 (by norm_num)]
-    decide
-  rw [show (8 : ℕ) = Nat.count InSeq 7 + 1 by omega]
-  exact a201060_succ_count (inSeq_of_lt_ten (by norm_num))
-
-/-- `a(9) = 8`. -/
-theorem a201060_9 : a201060 9 = 8 := by
-  have hc : Nat.count InSeq 8 = 8 := by
-    rw [count_eq_filter 8 (by norm_num)]
-    decide
-  rw [show (9 : ℕ) = Nat.count InSeq 8 + 1 by omega]
-  exact a201060_succ_count (inSeq_of_lt_ten (by norm_num))
-
-/-- `a(10) = 9` : fin du prefixe `0..9`. -/
-theorem a201060_10 : a201060 10 = 9 := by
-  have hc : Nat.count InSeq 9 = 9 := by
-    rw [count_eq_filter 9 (by norm_num)]
-    decide
-  rw [show (10 : ℕ) = Nat.count InSeq 9 + 1 by omega]
-  exact a201060_succ_count (inSeq_of_lt_ten (by norm_num))
-
-/-- `a(11) = 11 = repunit060 2` : le premier repdigit a deux chiffres
-    de la suite (produit `1`). -/
-theorem a201060_11 : a201060 11 = 11 := by
-  have hc : Nat.count InSeq 11 = 10 := by
-    rw [count_eq_filter 11 (by norm_num)]
-    decide
-  rw [show (11 : ℕ) = Nat.count InSeq 11 + 1 by omega]
-  exact a201060_succ_count inSeq_11
-
-/-- `a(12) = 22` (produit `4`, repdigit). -/
-theorem a201060_12 : a201060 12 = 22 := by
-  have hc : Nat.count InSeq 22 = 11 := by
-    rw [count_eq_filter 22 (by norm_num)]
-    decide
-  rw [show (12 : ℕ) = Nat.count InSeq 22 + 1 by omega]
-  exact a201060_succ_count inSeq_22
-
-/-- `a(13) = 33` (produit `9`, repdigit ; `44` est exclu car `16`
-    n'est pas repdigit). -/
-theorem a201060_13 : a201060 13 = 33 := by
-  have hc : Nat.count InSeq 33 = 12 := by
-    rw [count_eq_filter 33 (by norm_num)]
-    decide
-  rw [show (13 : ℕ) = Nat.count InSeq 33 + 1 by omega]
-  exact a201060_succ_count inSeq_33
-
-/-- `a(14) = 111 = repunit060 3`. -/
-theorem a201060_14 : a201060 14 = 111 := by
-  have hc : Nat.count InSeq 111 = 13 := by
-    rw [count_eq_filter 111 (by norm_num)]
-    decide
-  rw [show (14 : ℕ) = Nat.count InSeq 111 + 1 by omega]
-  exact a201060_succ_count inSeq_111
-
-/-- `a(15) = 222` (produit `8`, repdigit) : le dernier terme non
-    repunit060 publie - toute la conjecture tient dans `n >= 16`. -/
-theorem a201060_15 : a201060 15 = 222 := by
-  have hc : Nat.count InSeq 222 = 14 := by
-    rw [count_eq_filter 222 (by norm_num)]
-    decide
-  rw [show (15 : ℕ) = Nat.count InSeq 222 + 1 by omega]
-  exact a201060_succ_count inSeq_222
 
 /-- `a(16) = 1111 = repunit060 4` : premier repunit060 de la zone
     conjecturee (`n >= 16`, Krizek). -/
@@ -605,34 +417,6 @@ theorem a201060_16 : a201060 16 = 1111 := by
     decide
   rw [show (16 : ℕ) = Nat.count InSeq 1111 + 1 by omega]
   exact a201060_succ_count inSeq_1111
-
-/-- `a(17) = 11111 = repunit060 5`. -/
-theorem a201060_17 : a201060 17 = 11111 := by
-  have hc : Nat.count InSeq 11111 = 16 := by
-    rw [count_eq_filter 11111 (by norm_num)]
-    decide
-  rw [show (17 : ℕ) = Nat.count InSeq 11111 + 1 by omega]
-  exact a201060_succ_count inSeq_11111
-
-/-- **Theoreme structurel** : `a201060` capture exactement le verbatim
-    (le n-ieme repdigit a produit repdigit, offset 1) ; chaque terme
-    verifie le predicat (`a201060_mem`) ; l'enumeration est strictement
-    croissante (`a201060_strictMono`) ; bornes structurelles
-    `n - 1 <= a(n) <= repunit060 n` ; et les ancres `a(16) = 1111`,
-    `a(17) = 11111` confirment les donnees OEIS au seuil de Krizek.
-    (Renomme `A201060_anchors` lors de la promotion : le nom `A201060`
-    designe desormais la conjecture de Krizek PROUVEE plus bas.) -/
-theorem A201060_anchors :
-    (∀ n : ℕ, 1 ≤ n → InSeq (a201060 n))
-      ∧ (∀ a b : ℕ, 1 ≤ a → a < b → a201060 a < a201060 b)
-      ∧ (∀ n : ℕ, 1 ≤ n → n - 1 ≤ a201060 n ∧ a201060 n ≤ repunit060 n)
-      ∧ a201060 16 = 1111 ∧ a201060 17 = 11111 :=
-  ⟨a201060_mem,
-    fun _a _b => a201060_strictMono,
-    fun n hn => ⟨a201060_ge n, a201060_le_repunit hn⟩,
-    a201060_16, a201060_17⟩
-
-
 
 /-! ### Promotion ATK (2026-11-12) : la conjecture de Krizek est PROUVEE
 

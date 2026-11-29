@@ -236,7 +236,6 @@ noncomputable section
 variable (K : Type*) [Field K] [NumberField K]
  
 
-
 abbrev FiniteIdeleGroupOf
     (R : Type*) [CommRing R] [IsDedekindDomain R]
     (F : Type*) [Field F] [Algebra R F] [IsFractionRing R F] :=
@@ -284,15 +283,11 @@ def finiteComponent (v : HeightOneSpectrum (𝓞 K)) :
   (FiniteIdeleGroup.component v).comp (MonoidHom.snd _ _)
  
 
-
 def finiteEquivFiniteAdeleUnits :
     FiniteIdeleGroup K ≃*
       (IsDedekindDomain.FiniteAdeleRing (𝓞 K) K)ˣ :=
   finiteEquivFiniteAdeleUnitsOf (𝓞 K) K
  
-
-
-
 
 def equivAdeleRingUnits :
     IdeleGroup K ≃* (NumberField.AdeleRing (𝓞 K) K)ˣ :=
@@ -911,7 +906,6 @@ theorem idealClass_surjective_on_sufficientlyLarge :
     idealClass_classRepresentative (K := K) c⟩
  
 
-
 theorem supportedAt_sup_principalSubgroup_eq_top :
     supportedAt (K := K)
         (sufficientlyLargeFiniteSet (K := K) : Set _) ⊔
@@ -1110,7 +1104,6 @@ section
 
 /-! The local pth-power map has derivative p at 1. Its exact image on small balls, and the product formula for principal ideals, compute the index on supported idèles. -/
 
-
 /-! The power map has derivative n at 1. On sufficiently small ultrametric balls it acts by exact dilation, and the valuation and residue arithmetic give the local norm defect. -/
 /- EllipticCurves.Mathlib.Basic -/
 section
@@ -1208,42 +1201,6 @@ namespace IsDedekindDomain.HeightOneSpectrum
 variable {R : Type*} [CommRing R] [IsDedekindDomain R]
   {K : Type*} [Field K] [Algebra R K] [IsFractionRing R K] (v : HeightOneSpectrum R)
  
-theorem valued_irreducible_adicCompletionIntegers {π : v.adicCompletionIntegers K}
-    (hπ : Irreducible π) :
-    Valued.v (algebraMap (v.adicCompletionIntegers K) (v.adicCompletion K) π) = exp (-1) := by
-  have hgen : IsLocalRing.maximalIdeal (Valued.v : Valuation (v.adicCompletion K)
-      ℤᵐ⁰).valuationSubring = Ideal.span {π} := hπ.maximalIdeal_eq
-  have huni := Valuation.isUniformizer_of_maximalIdeal_eq_span
-    (v := (Valued.v : Valuation (v.adicCompletion K) ℤᵐ⁰)) hgen
-  rwa [Valuation.IsUniformizer.iff,
-    Valuation.IsRankOneDiscrete.generator_eq_exp_neg_one_of_surjective
-      (v.valuedAdicCompletion_surjective K)] at huni
- 
-
-theorem span_singleton_eq_maximalIdeal_pow {x : v.adicCompletionIntegers K} {e : ℕ}
-    (hx : Valued.v (algebraMap (v.adicCompletionIntegers K) (v.adicCompletion K) x) =
-      exp (-(e : ℤ))) :
-    Ideal.span {x} = IsLocalRing.maximalIdeal (v.adicCompletionIntegers K) ^ e := by
-  have hx0 : x ≠ 0 := by
-    rintro rfl
-    rw [map_zero, map_zero] at hx
-    exact absurd hx.symm exp_ne_zero
-  obtain ⟨π, hπ⟩ := IsDiscreteValuationRing.exists_irreducible (v.adicCompletionIntegers K)
-  obtain ⟨n, u, rfl⟩ := IsDiscreteValuationRing.eq_unit_mul_pow_irreducible hx0 hπ
-  have hu2 : Valued.v (algebraMap (v.adicCompletionIntegers K) (v.adicCompletion K)
-      (u : v.adicCompletionIntegers K)) = 1 :=
-    (Valuation.valuationSubring.integers (v := Valued.v)).valuation_unit u
-  have hval : Valued.v (algebraMap (v.adicCompletionIntegers K) (v.adicCompletion K)
-      (↑u * π ^ n)) = exp (-(n : ℤ)) := by
-    rw [map_mul, map_mul, hu2, one_mul, map_pow, map_pow,
-      v.valued_irreducible_adicCompletionIntegers hπ, ← exp_nsmul]
-    simp
-  rw [hval, exp_inj, neg_inj, Int.natCast_inj] at hx
-  subst hx
-  rw [Ideal.span_singleton_eq_span_singleton.mpr (associated_unit_mul_left _ _ u.isUnit),
-    ← Ideal.span_singleton_pow, hπ.maximalIdeal_eq]
- 
-
 theorem exists_valued_sub_lt_one (x : v.adicCompletionIntegers K) :
     ∃ a : R, Valued.v ((x : v.adicCompletion K) - algebraMap R (v.adicCompletion K) a) < 1 := by
   
@@ -1343,35 +1300,6 @@ def integerMultipleSubgroup (d : ℤ) : Subgroup (Multiplicative ℤ) where
   Iff.rfl
  
 
-def multiplicativeIntToZModHom (d : ℤ) :
-    Multiplicative ℤ →* Multiplicative (ZMod d.natAbs) :=
-  AddMonoidHom.toMultiplicative (Int.castAddHom (ZMod d.natAbs))
- 
-theorem multiplicativeIntToZModHom_ker_eq_integerMultipleSubgroup (d : ℤ) :
-    (multiplicativeIntToZModHom d).ker = integerMultipleSubgroup d := by
-  ext n
-  change ((n.toAdd : ZMod d.natAbs) = 0) ↔ d ∣ n.toAdd
-  rw [ZMod.intCast_zmod_eq_zero_iff_dvd]
-  exact Int.natAbs_dvd
- 
-theorem multiplicativeIntToZModHom_surjective (d : ℤ) :
-    Function.Surjective (multiplicativeIntToZModHom d) := by
-  intro q
-  rcases ZMod.intCast_surjective q.toAdd with ⟨n, hn⟩
-  refine ⟨Multiplicative.ofAdd n, ?_⟩
-  change Multiplicative.ofAdd ((n : ZMod d.natAbs)) = q
-  rw [hn]
-  rfl
- 
-
-noncomputable def valueModIntegerMultipleSubgroupEquivZMod (d : ℤ) :
-    Multiplicative ℤ ⧸ integerMultipleSubgroup d ≃*
-      Multiplicative (ZMod d.natAbs) :=
-  (QuotientGroup.quotientMulEquivOfEq
-      (multiplicativeIntToZModHom_ker_eq_integerMultipleSubgroup d).symm).trans
-    (QuotientGroup.quotientKerEquivOfSurjective
-      (multiplicativeIntToZModHom d)
-      (multiplicativeIntToZModHom_surjective d))
 end LocalFieldTheory.DiscreteValuationField
 end
 
@@ -1402,15 +1330,6 @@ def nthPowerQuotientEquivOfMulEquiv (n : ℕ) (e : G ≃* H) :
     G ⧸ (powMonoidHom n : G →* G).range ≃* H ⧸ (powMonoidHom n : H →* H).range :=
   QuotientGroup.congr ((powMonoidHom n : G →* G).range) ((powMonoidHom n : H →* H).range) e
     (powMonoidHom_range_map G H n e)
- 
-
-theorem finite_nthPowerQuotient_of_mulEquiv
-    (n : ℕ) (e : G ≃* H)
-    [Finite (H ⧸ (powMonoidHom n : H →* H).range)] :
-    Finite (G ⧸ (powMonoidHom n : G →* G).range) :=
-  Finite.of_equiv
-    (H ⧸ (powMonoidHom n : H →* H).range)
-    (nthPowerQuotientEquivOfMulEquiv G H n e).symm.toEquiv
  
 
 def nthPowerProductQuotientHom (n : ℕ) :
@@ -1490,101 +1409,6 @@ noncomputable instance finite_powMonoidHom_rangeQuotient_prod (n : ℕ)
     (nthPowerProductQuotientEquiv G H n).symm.toEquiv
  
 
-theorem card_nthPowerProductQuotient (n : ℕ)
-    [Finite (G ⧸ (powMonoidHom n : G →* G).range)]
-    [Finite (H ⧸ (powMonoidHom n : H →* H).range)] :
-    Nat.card ((G × H) ⧸ (powMonoidHom n : (G × H) →* (G × H)).range) =
-      Nat.card (G ⧸ (powMonoidHom n : G →* G).range) *
-        Nat.card (H ⧸ (powMonoidHom n : H →* H).range) := by
-  rw [Nat.card_congr (nthPowerProductQuotientEquiv G H n).toEquiv,
-    Nat.card_prod]
- 
-
-theorem powMonoidHom_range_multiplicativeInt_eq_integerMultipleSubgroup
-    (n : ℕ) :
-    (powMonoidHom n : (Multiplicative ℤ) →* (Multiplicative ℤ)).range =
-      integerMultipleSubgroup (n : ℤ) := by
-  ext x
-  constructor
-  · intro hx
-    rw [MonoidHom.mem_range] at hx
-    rcases hx with ⟨y, rfl⟩
-    rw [mem_integerMultipleSubgroup_iff, powMonoidHom_apply, Int.toAdd_pow]
-    exact ⟨y.toAdd, by ring⟩
-  · intro hx
-    rw [mem_integerMultipleSubgroup_iff] at hx
-    rcases hx with ⟨k, hk⟩
-    rw [MonoidHom.mem_range]
-    refine ⟨Multiplicative.ofAdd k, ?_⟩
-    apply Multiplicative.toAdd.injective
-    rw [powMonoidHom_apply, Int.toAdd_pow, toAdd_ofAdd, hk]
-    ring
- 
-theorem finite_multiplicativeInt_nthPowerQuotient
-    {n : ℕ} (hn : n ≠ 0) :
-    Finite (Multiplicative ℤ ⧸ (powMonoidHom n : (Multiplicative ℤ) →* (Multiplicative ℤ)).range) := by
-  rw [powMonoidHom_range_multiplicativeInt_eq_integerMultipleSubgroup]
-  have hnabs : (n : ℤ).natAbs ≠ 0 := by simpa using hn
-  let : NeZero (n : ℤ).natAbs := ⟨hnabs⟩
-  exact Finite.of_equiv
-    (Multiplicative (ZMod (n : ℤ).natAbs))
-    (valueModIntegerMultipleSubgroupEquivZMod (n : ℤ)).symm.toEquiv
- 
-
-
-
-theorem finite_nthPowerQuotient_of_mulEquiv_units_prod_int
-    {n : ℕ} [NeZero n] (e : G ≃* U × Multiplicative ℤ)
-    [Finite (U ⧸ (powMonoidHom n : U →* U).range)] :
-    Finite (G ⧸ (powMonoidHom n : G →* G).range) := by
-  let : Finite
-      (Multiplicative ℤ ⧸
-        (powMonoidHom n : (Multiplicative ℤ) →* (Multiplicative ℤ)).range) :=
-    finite_multiplicativeInt_nthPowerQuotient (NeZero.ne n)
-  exact finite_nthPowerQuotient_of_mulEquiv
-    G (U × Multiplicative ℤ) n e
- 
-theorem card_multiplicativeInt_nthPowerQuotient
-    {n : ℕ} (hn : n ≠ 0)
-    [Finite (Multiplicative ℤ ⧸ (powMonoidHom n : (Multiplicative ℤ) →* (Multiplicative ℤ)).range)] :
-    Nat.card
-        (Multiplicative ℤ ⧸ (powMonoidHom n : (Multiplicative ℤ) →* (Multiplicative ℤ)).range) = n := by
-  rw [Nat.card_congr
-    ((QuotientGroup.quotientMulEquivOfEq
-      (powMonoidHom_range_multiplicativeInt_eq_integerMultipleSubgroup n)).trans
-        (valueModIntegerMultipleSubgroupEquivZMod (n : ℤ))).toEquiv]
-  rw [Nat.card_congr
-    (Multiplicative.toAdd :
-      Multiplicative (ZMod ((n : ℤ).natAbs)) ≃ ZMod ((n : ℤ).natAbs))]
-  have hnabs : (n : ℤ).natAbs ≠ 0 := by simpa using hn
-  let : NeZero (n : ℤ).natAbs := ⟨hnabs⟩
-  have hcard : Nat.card (ZMod ((n : ℤ).natAbs)) = (n : ℤ).natAbs :=
-    Nat.card_zmod ((n : ℤ).natAbs)
-  simp at hcard ⊢
- 
-
-theorem card_nthPowerQuotient_eq_mul_of_mulEquiv_units_prod_int
-    {n : ℕ} (hn : n ≠ 0) (e : G ≃* U × Multiplicative ℤ)
-    [Finite (G ⧸ (powMonoidHom n : G →* G).range)]
-    [Finite (U ⧸ (powMonoidHom n : U →* U).range)] :
-    Nat.card (G ⧸ (powMonoidHom n : G →* G).range) =
-      n * Nat.card (U ⧸ (powMonoidHom n : U →* U).range) := by
-  let := finite_multiplicativeInt_nthPowerQuotient hn
-  calc
-    Nat.card (G ⧸ (powMonoidHom n : G →* G).range) =
-        Nat.card ((U × Multiplicative ℤ) ⧸
-          (powMonoidHom n : (U × Multiplicative ℤ) →* (U × Multiplicative ℤ)).range) := by
-      rw [Nat.card_congr
-        (nthPowerQuotientEquivOfMulEquiv G (U × Multiplicative ℤ) n e).toEquiv]
-    _ =
-        Nat.card (U ⧸ (powMonoidHom n : U →* U).range) *
-          Nat.card (Multiplicative ℤ ⧸
-            (powMonoidHom n : (Multiplicative ℤ) →* (Multiplicative ℤ)).range) :=
-      card_nthPowerProductQuotient U (Multiplicative ℤ) n
-    _ = Nat.card (U ⧸ (powMonoidHom n : U →* U).range) * n := by
-      rw [card_multiplicativeInt_nthPowerQuotient hn]
-    _ = n * Nat.card (U ⧸ (powMonoidHom n : U →* U).range) := by
-      rw [Nat.mul_comm]
 end NthPowers
 section AdditivePowers
 universe uA uB uG
@@ -1826,52 +1650,8 @@ variable {K:Type} [Field K] [NumberField K]
 abbrev V:=HeightOneSpectrum (𝓞 K)
 abbrev W(v:V (K:=K)):=v.adicCompletion K
 abbrev O(v:V (K:=K)):=v.adicCompletionIntegers K
-theorem split (v:V (K:=K)) : Nonempty ((W v)ˣ ≃* (O v)ˣ × Multiplicative ℤ) := by
-  obtain ⟨π,hπ⟩:=IsDiscreteValuationRing.exists_irreducible (O v)
-  let z:(W v)ˣ:=Units.mk0 (π:W v) (fun h=>hπ.ne_zero (Subtype.ext h))
-  let j:=Units.map (algebraMap (O v) (W v)).toMonoidHom
-  let f:(O v)ˣ × Multiplicative ℤ →* (W v)ˣ:={
-    toFun:=fun x=>j x.1*z^x.2.toAdd
-    map_one':=by simp
-    map_mul':=by rintro ⟨a,k⟩ ⟨b,l⟩;simp [zpow_add];ac_rfl }
-  refine ⟨(MulEquiv.ofBijective f ⟨?_,?_⟩).symm⟩
-  · apply (injective_iff_map_eq_one f).mpr
-    rintro ⟨u,k⟩ hu
-    have h : (u.val:W v)*(π:W v)^k.toAdd=1:=by
-      have eq:=congrArg Units.val hu
-      simpa [f,j,z,Units.val_zpow_eq_zpow_val] using eq
-    have hπval: Valued.v (π:W v)=WithZero.exp (-1):=v.valued_irreducible_adicCompletionIntegers (K:=K) hπ
-    have huval:Valued.v (u.val:W v)=1:=(Valuation.valuationSubring.integers (v:=(Valued.v:Valuation (W v) ℤᵐ⁰))).valuation_unit u
-    have hv:=congrArg (Valued.v:Valuation (W v) ℤᵐ⁰) h
-    simp only [map_mul,map_zpow₀,huval,map_one,one_mul] at hv
-    have hneq:Valued.v (π:W v)≠1:=by rw [hπval];decide
-    have hk:k=1:=Multiplicative.toAdd.injective ((zpow_eq_one_iff_right₀ zero_le hneq).mp hv)
-    subst k
-    have h₁:(u.val:W v)=1:=by simpa using h
-    exact Prod.ext (Units.ext (Subtype.ext h₁)) rfl
-  · intro x
-    obtain ⟨n,u,h⟩:=IsDiscreteValuationRing.exists_units_eq_smul_zpow_of_irreducible hπ x.ne_zero
-    refine ⟨(u,Multiplicative.ofAdd n),Units.ext ?_⟩
-    simpa [f,j,z,Units.val_zpow_eq_zpow_val,Units.smul_def,Algebra.smul_def] using h.symm
-
 theorem res (v:V (K:=K)): Nat.card (IsLocalRing.ResidueField (O v))=Ideal.absNorm v.asIdeal:=
   Nat.card_congr (v.residueFieldEquivAdicCompletionIntegers (K:=K)).toEquiv.symm
-theorem quot (v:V (K:=K)) (n:ℕ) (hn:n≠0):
-    Nat.card (O v ⧸ Ideal.span {(n:O v)})=Ideal.absNorm (v.maxPowDividing (Ideal.span {(n:𝓞 K)})):=by
-  let a:𝓞 K:=n
-  have ha:a≠0:=Nat.cast_ne_zero.mpr hn
-  let k:ℕ:=(Associates.mk v.asIdeal).count (Associates.mk (Ideal.span {a})).factors
-  have hv:Valued.v (n:W v)=WithZero.exp (-(k:ℤ)):=by
-    have eq:=v.valuedAdicCompletion_eq_valuation (K:=K) a
-    rw [v.valuation_of_algebraMap,v.intValuation_if_neg ha] at eq
-    simpa [a] using eq
-  have he:Ideal.span {(n:O v)}=IsLocalRing.maximalIdeal (O v)^k:=
-    v.span_singleton_eq_maximalIdeal_pow hv
-  rw [he,←Submodule.cardQuot_apply,cardQuot_pow_of_prime (P:=IsLocalRing.maximalIdeal (O v)) ((IsDiscreteValuationRing.maximalIdeal (O v)).ne_bot),Submodule.cardQuot_apply]
-  change Nat.card (IsLocalRing.ResidueField (O v))^k=_
-  rw [res]
-  change Ideal.absNorm v.asIdeal^k=Ideal.absNorm (v.asIdeal^k)
-  rw [map_pow]
 theorem finiteQuot (v:V (K:=K)) (r:O v) (hr:r≠0):Finite (O v⧸Ideal.span {r}) := by
   obtain ⟨π,hπ⟩:=IsDiscreteValuationRing.exists_irreducible (O v)
   obtain ⟨i,u,eq⟩:=IsDiscreteValuationRing.eq_unit_mul_pow_irreducible hr hπ
@@ -2099,7 +1879,6 @@ noncomputable section
 variable (K : Type*) [Field K] [NumberField K]
  
 
-
  
  
  
@@ -2120,18 +1899,6 @@ variable {K}
  
 
  
-def infiniteComponent (v : InfinitePlace K) :
-    IdeleGroup K →* v.Completionˣ :=
-  (InfiniteIdeleGroup.component v).comp (MonoidHom.fst _ _)
- 
- 
-
-
- 
-
-
-
-
 end IdeleGroup
 end
 end
@@ -2232,24 +1999,6 @@ noncomputable section
 variable {K : Type*} [Field K] [NumberField K]
 namespace RayClass
  
-abbrev ApproximationPlace (m : Modulus K) :=
-  (↥m.finitePart.support) ⊕ InfinitePlace K
- 
-abbrev approximationAbsoluteValue (m : Modulus K) :
-    ApproximationPlace m → AbsoluteValue K ℝ
-  | Sum.inl v => NumberField.HeightOneSpectrum.adicAbv K v.1
-  | Sum.inr w => w.1
- 
-abbrev approximationCompletion (m : Modulus K) :
-    ApproximationPlace m → Type _
-  | Sum.inl v => v.1.adicCompletion K
-  | Sum.inr w => w.Completion
- 
-
-def unitRatioSet
-    {F : Type*} [Field F] (a : Fˣ) (U : Subgroup Fˣ) :
-    Set F :=
-  Units.val '' (fun y : Fˣ => a * y⁻¹) ⁻¹' (U : Set Fˣ)
 end RayClass
 end
 end
@@ -2261,33 +2010,6 @@ open NumberField IsDedekindDomain
 noncomputable section
 variable {K : Type*} [Field K] [NumberField K]
 namespace IdeleGroup
- 
-
-
-def openLocalCosetTarget
-    (m : RayClass.Modulus K) (a : IdeleGroup K)
-    (U : ∀ v : ↥m.finitePart.support,
-      Subgroup (v.1.adicCompletion K)ˣ) :
-    ∀ i : RayClass.ApproximationPlace m,
-      Set (RayClass.approximationCompletion m i)
-  | Sum.inl v => RayClass.unitRatioSet (a.2 v.1) (U v)
-  | Sum.inr w =>
-      RayClass.unitRatioSet
-        (ContinuousMulEquiv.piUnits a.1 w) ⊤
- 
-
-def openAllLocalCosetTarget
-    (m : RayClass.Modulus K) (a : IdeleGroup K)
-    (U : ∀ v : ↥m.finitePart.support,
-      Subgroup (v.1.adicCompletion K)ˣ)
-    (V : ∀ w : InfinitePlace K,
-      Subgroup w.Completionˣ) :
-    ∀ i : RayClass.ApproximationPlace m,
-      Set (RayClass.approximationCompletion m i)
-  | Sum.inl v => RayClass.unitRatioSet (a.2 v.1) (U v)
-  | Sum.inr w =>
-      RayClass.unitRatioSet
-        (IdeleGroup.infiniteComponent w a) (V w)
  
 
 def principalLocalQuotientMap
@@ -2877,54 +2599,6 @@ namespace SUnitGroup
 variable (S : Finset (HeightOneSpectrum (𝓞 K)))
  
 
-
-abbrev ReducedLogSpace :=
-  NumberField.Units.dirichletUnitTheorem.logSpace K × (S → ℝ)
- 
-
-
-
-noncomputable def reducedLog :
-    Additive (SUnitGroup (K := K) S) →+
-      ReducedLogSpace (K := K) S where
-  toFun x :=
-    (fun w =>
-      w.1.mult *
-        Real.log
-          (w.1
-            (((Additive.toMul x :
-              SUnitGroup (K := K) S) : Kˣ) : K)),
-      fun v =>
-        (divisorCoordinate (K := K) S
-          (Additive.toMul x) v : ℝ))
-  map_zero' := by
-    apply Prod.ext
-    · ext w
-      simp
-    · ext v
-      change
-        (divisorCoordinate (K := K) S 1 v : ℝ) = 0
-      exact_mod_cast divisorCoordinate_one (K := K) S v
-  map_add' x y := by
-    apply Prod.ext
-    · ext w
-      simp [Real.log_mul, mul_add]
-    · ext v
-      change
-        (divisorCoordinate (K := K) S
-          (Additive.toMul x * Additive.toMul y) v : ℝ) =
-          (divisorCoordinate (K := K) S
-            (Additive.toMul x) v : ℝ) +
-          (divisorCoordinate (K := K) S
-            (Additive.toMul y) v : ℝ)
-      exact_mod_cast
-        divisorCoordinate_mul (K := K) S
-          (Additive.toMul x) (Additive.toMul y) v
- 
-noncomputable def reducedLogLinearMap :
-    Additive (SUnitGroup (K := K) S) →ₗ[ℤ]
-      ReducedLogSpace (K := K) S :=
-  (reducedLog (K := K) S).toIntLinearMap
 section FullLogarithmicSpace
 end FullLogarithmicSpace
 section Decomposition
@@ -3088,7 +2762,6 @@ private noncomputable def torsionProdFreeQuotientEquiv :
     (torsionQuotientSection_spec (K := K) S)).symm
  
 
-
 noncomputable def decompositionLinearEquiv :
     Additive (SUnitGroup (K := K) S) ≃ₗ[ℤ]
       RootsOfUnityAdditive (K := K) ×
@@ -3119,8 +2792,6 @@ noncomputable def multiplicativeRootsOfUnityEquiv :
   map_mul' x y := by
     rfl
  
-
-
 
 noncomputable def decomposition :
     SUnitGroup (K := K) S ≃*
@@ -3460,8 +3131,6 @@ theorem card_numberField_torsion_nthPowerQuotient
     n_dvd_numberField_torsionOrder (K := K) n hmu
  
 
-
-
 theorem card_sUnit_nthPowerQuotient
     (S : Finset (HeightOneSpectrum (𝓞 K)))
     (n : ℕ+)
@@ -3535,7 +3204,6 @@ theorem card_sUnit_nthPowerQuotient
     _ = (n : ℕ) ^ totalPlaceCard (K := K) S := by
       rw [hplace, pow_succ']
  
-
 
 theorem mem_sUnitGroup_of_pow_mem
     (S : Finset (HeightOneSpectrum (𝓞 K)))
@@ -3627,7 +3295,6 @@ noncomputable section
 namespace GlobalClassFieldTheory.ClassFieldAxiom
 variable {K : Type} [Field K] [NumberField K]
  
-
 
 def sUnitLocalUnitPowerMap
     (n : ℕ+)

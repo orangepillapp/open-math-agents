@@ -1,5 +1,7 @@
 import OMAStatements.S_oeis_a022693
 
+open PowerSeries
+
 open scoped PowerSeries.WithPiTopology
 
 /-- The weight of a part `i` repeated `c` times: `(-1)^c * i^c`. -/
@@ -43,11 +45,11 @@ theorem bc22_tsum (c n : ℕ) (hc : 0 < c) :
       | simp [h']
 
 theorem bc22_coeff_F (k n : ℕ) :
-    PowerSeries.coeff n (bc22F k) = if (k + 1) ∣ n then bc22f (k + 1) (n / (k + 1)) else 0 := by
+    coeff n (bc22F k) = if (k + 1) ∣ n then bc22f (k + 1) (n / (k + 1)) else 0 := by
   unfold bc22F bc22G
   rw [map_add, (Nat.Partition.summable_genFun_term bc22f k).map_tsum _
     (PowerSeries.WithPiTopology.continuous_coeff _ _)]
-  simp only [PowerSeries.coeff_smul, map_smul, PowerSeries.coeff_X_pow, PowerSeries.coeff_one,
+  simp only [coeff_smul, map_smul, coeff_X_pow, coeff_one,
     smul_eq_mul, mul_ite, mul_one, mul_zero]
   rw [bc22_tsum (k + 1) n (by omega)]
   by_cases h0 : n = 0
@@ -60,8 +62,8 @@ theorem bc22_coeff_F (k n : ℕ) :
 theorem bc22_inv (k : ℕ) :
     (1 + PowerSeries.C (((k + 1 : ℕ)) : ℤ) * PowerSeries.X ^ (k + 1)) * bc22F k = 1 := by
   ext n
-  rw [add_mul, one_mul, mul_assoc, map_add, PowerSeries.coeff_C_mul, PowerSeries.coeff_X_pow_mul',
-    PowerSeries.coeff_one, bc22_coeff_F k n]
+  rw [add_mul, one_mul, mul_assoc, map_add, coeff_C_mul, coeff_X_pow_mul',
+    coeff_one, bc22_coeff_F k n]
   by_cases hd : (k + 1) ∣ n
   · obtain ⟨t, rfl⟩ := hd
     rw [if_pos (dvd_mul_right (k + 1) t), Nat.mul_div_cancel_left t (show 0 < k + 1 by omega)]
@@ -89,9 +91,9 @@ theorem bc22_inv (k : ℕ) :
 
 theorem bc22_F_mod (N k : ℕ) (hk : N ≤ k) :
     (PowerSeries.X : PowerSeries ℤ) ^ (N + 1) ∣ bc22F k - 1 := by
-  rw [PowerSeries.X_pow_dvd_iff]
+  rw [X_pow_dvd_iff]
   intro m hm
-  rw [map_sub, bc22_coeff_F k m, PowerSeries.coeff_one]
+  rw [map_sub, bc22_coeff_F k m, coeff_one]
   by_cases h0 : m = 0
   · subst h0
     simp [bc22f]
@@ -125,9 +127,9 @@ theorem bc22_icc_range (N : ℕ) :
     rw [Finset.prod_Icc_succ_top (show 1 ≤ N + 1 by omega), ih, Finset.prod_range_succ]
 
 theorem bc22_P0 (N : ℕ) :
-    PowerSeries.coeff 0
+    coeff 0
       (∏ m ∈ Finset.Icc 1 N, (1 + PowerSeries.C (m : ℤ) * PowerSeries.X ^ m : PowerSeries ℤ)) = 1 := by
-  rw [bc22_icc_range, PowerSeries.coeff_zero_eq_constantCoeff_apply, map_prod]
+  rw [bc22_icc_range, coeff_zero_eq_constantCoeff_apply, map_prod]
   apply Finset.prod_eq_one
   intro k _
   simp
@@ -141,23 +143,23 @@ theorem bc22_key (s : Multiset ℕ) :
   push_cast
   try rfl
 
-theorem bc22_uniq (P : ℕ → PowerSeries ℤ) (hP : ∀ N, PowerSeries.coeff 0 (P N) = 1)
+theorem bc22_uniq (P : ℕ → PowerSeries ℤ) (hP : ∀ N, coeff 0 (P N) = 1)
     (f g : PowerSeries ℤ)
-    (hf : ∀ N : ℕ, PowerSeries.coeff N (P N * f) = if N = 0 then 1 else 0)
-    (hg : ∀ N : ℕ, PowerSeries.coeff N (P N * g) = if N = 0 then 1 else 0) :
-    ∀ n, PowerSeries.coeff n f = PowerSeries.coeff n g := by
+    (hf : ∀ N : ℕ, coeff N (P N * f) = if N = 0 then 1 else 0)
+    (hg : ∀ N : ℕ, coeff N (P N * g) = if N = 0 then 1 else 0) :
+    ∀ n, coeff n f = coeff n g := by
   intro n
   refine Nat.strong_induction_on n ?_
   intro n ih
   have h := (hf n).trans (hg n).symm
   have hmem : ((0 : ℕ), n) ∈ Finset.HasAntidiagonal.antidiagonal n :=
     Finset.HasAntidiagonal.mem_antidiagonal.2 (zero_add n)
-  rw [PowerSeries.coeff_mul, PowerSeries.coeff_mul, ← Finset.add_sum_erase _ _ hmem,
+  rw [coeff_mul, coeff_mul, ← Finset.add_sum_erase _ _ hmem,
     ← Finset.add_sum_erase _ _ hmem] at h
   have hs : (∑ x ∈ (Finset.HasAntidiagonal.antidiagonal n).erase (0, n),
-        PowerSeries.coeff x.1 (P n) * PowerSeries.coeff x.2 f) =
+        coeff x.1 (P n) * coeff x.2 f) =
       ∑ x ∈ (Finset.HasAntidiagonal.antidiagonal n).erase (0, n),
-        PowerSeries.coeff x.1 (P n) * PowerSeries.coeff x.2 g := by
+        coeff x.1 (P n) * coeff x.2 g := by
     refine Finset.sum_congr rfl (fun x hx => ?_)
     rw [Finset.mem_erase, Finset.HasAntidiagonal.mem_antidiagonal] at hx
     have hx2 : x.2 < n := by
@@ -169,22 +171,22 @@ theorem bc22_uniq (P : ℕ → PowerSeries ℤ) (hP : ∀ N, PowerSeries.coeff 0
       omega
     rw [ih x.2 hx2]
   rw [hs, add_left_inj] at h
-  have h5 : PowerSeries.coeff 0 (P n) * PowerSeries.coeff n f =
-      PowerSeries.coeff 0 (P n) * PowerSeries.coeff n g := h
+  have h5 : coeff 0 (P n) * coeff n f =
+      coeff 0 (P n) * coeff n g := h
   rw [hP n, one_mul, one_mul] at h5
   exact h5
 
 theorem bc22_hG (N : ℕ) :
-    PowerSeries.coeff N
+    coeff N
       ((∏ m ∈ Finset.Icc 1 N, (1 + PowerSeries.C (m : ℤ) * PowerSeries.X ^ m : PowerSeries ℤ)) *
         Nat.Partition.genFun bc22f) = if N = 0 then 1 else 0 := by
   have hlim : ∀ d : ℕ, ∀ᶠ M in Filter.atTop,
-      PowerSeries.coeff d (∏ k ∈ Finset.range M, bc22F k) =
-        PowerSeries.coeff d (Nat.Partition.genFun bc22f) := by
+      coeff d (∏ k ∈ Finset.range M, bc22F k) =
+        coeff d (Nat.Partition.genFun bc22f) := by
     intro d
     have h1 : HasProd bc22F (Nat.Partition.genFun bc22f) := Nat.Partition.hasProd_genFun bc22f
-    have h2 : Filter.Tendsto (fun s : Finset ℕ => PowerSeries.coeff d (∏ k ∈ s, bc22F k))
-        Filter.atTop (nhds (PowerSeries.coeff d (Nat.Partition.genFun bc22f))) := by
+    have h2 : Filter.Tendsto (fun s : Finset ℕ => coeff d (∏ k ∈ s, bc22F k))
+        Filter.atTop (nhds (coeff d (Nat.Partition.genFun bc22f))) := by
       first
         | exact (PowerSeries.WithPiTopology.tendsto_iff_coeff_tendsto ℤ _ _ _).1 h1 d
         | (rw [HasProd, SummationFilter.unconditional_filter,
@@ -197,23 +199,23 @@ theorem bc22_hG (N : ℕ) :
     exact h3
   obtain ⟨M, hM, hNM⟩ := ((Filter.eventually_all.2 (fun i : Fin (N + 1) => hlim i.val)).and
     (Filter.eventually_ge_atTop N)).exists
-  have e1 : ∀ A : PowerSeries ℤ, PowerSeries.coeff N (A * Nat.Partition.genFun bc22f) =
-      PowerSeries.coeff N (A * ∏ k ∈ Finset.range M, bc22F k) := by
+  have e1 : ∀ A : PowerSeries ℤ, coeff N (A * Nat.Partition.genFun bc22f) =
+      coeff N (A * ∏ k ∈ Finset.range M, bc22F k) := by
     intro A
-    rw [PowerSeries.coeff_mul, PowerSeries.coeff_mul]
+    rw [coeff_mul, coeff_mul]
     refine Finset.sum_congr rfl (fun p hp => ?_)
     have hp2 : p.2 < N + 1 := by
       have := Finset.HasAntidiagonal.mem_antidiagonal.1 hp
       omega
-    have h3 : PowerSeries.coeff p.2 (∏ k ∈ Finset.range M, bc22F k) =
-        PowerSeries.coeff p.2 (Nat.Partition.genFun bc22f) := hM ⟨p.2, hp2⟩
+    have h3 : coeff p.2 (∏ k ∈ Finset.range M, bc22F k) =
+        coeff p.2 (Nat.Partition.genFun bc22f) := hM ⟨p.2, hp2⟩
     rw [h3]
   rw [e1, bc22_icc_range, ← Finset.prod_range_mul_prod_Ico bc22F hNM, ← mul_assoc,
     ← Finset.prod_mul_distrib, Finset.prod_eq_one (fun k _ => bc22_inv k), one_mul]
   have hd := bc22_prod_mod N (Finset.Ico N M) (fun k hk => (Finset.mem_Ico.1 hk).1)
-  rw [PowerSeries.X_pow_dvd_iff] at hd
+  rw [X_pow_dvd_iff] at hd
   have h4 := hd N (by omega)
-  rw [map_sub, PowerSeries.coeff_one] at h4
+  rw [map_sub, coeff_one] at h4
   exact sub_eq_zero.1 h4
 
 theorem OMA.solution : type_of% @OMA.S_oeis_a022693.main := by

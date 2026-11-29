@@ -29,14 +29,10 @@ open OMA.S_oeis_a249711 Finset
 /-! ### The window condition -/
 
 /- The condition of the statement on 4 values (without the bound on `v`). -/
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 4000000 in
 def Cy4 (y : Fin 4 → ℕ) : Prop :=
   ∃ S ∈ (univ : Finset (Fin 4)).powersetCard 2, ∃ v, (∀ t ∈ S, y t ≤ v) ∧ (∃ t ∈ S, y t = v) ∧
     (∀ t ∉ S, v ≤ y t) ∧ (∃ t ∉ S, y t = v)
 
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 4000000 in
 theorem cy4_to (y : Fin 4 → ℕ) (h : Cy4 y) (w : ℕ) :
     (univ.filter (fun t => y t ≤ w)).card ≠ 2 := by
   obtain ⟨S, hS, v, h1, ⟨s, hs, hsv⟩, h3, ⟨t0, ht0, ht0v⟩⟩ := h
@@ -66,8 +62,6 @@ theorem cy4_to (y : Fin 4 → ℕ) (h : Cy4 y) (w : ℕ) :
     rw [Finset.card_insert_of_notMem ht0, hc] at h1'
     omega
 
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 4000000 in
 theorem cy4_of (y : Fin 4 → ℕ) (h : ∀ w : ℕ, (univ.filter (fun t => y t ≤ w)).card ≠ 2) :
     Cy4 y := by
   set U := univ.filter (fun s => 2 ≤ (univ.filter (fun t => y t ≤ y s)).card) with hU
@@ -202,15 +196,11 @@ theorem cy4_of (y : Fin 4 → ℕ) (h : ∀ w : ℕ, (univ.filter (fun t => y t 
       · exact he2s h'
       · exact he12 (Finset.mem_singleton.1 h').symm
 
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 4000000 in
 theorem window_iff (y : Fin 4 → ℕ) :
     Cy4 y ↔ ∀ v : ℕ, (univ.filter (fun t => y t ≤ v)).card ≠ 2 :=
   ⟨cy4_to y, cy4_of y⟩
 
 /- The window condition in terms of strict threshold counts. -/
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 4000000 in
 theorem cy_iff_lt (y : Fin 4 → ℕ) :
     Cy4 y ↔ ∀ v : ℕ, (univ.filter (fun t => y t < v + 1)).card ≠ 2 := by
   rw [window_iff]
@@ -219,20 +209,14 @@ theorem cy_iff_lt (y : Fin 4 → ℕ) :
 /-! ### Strict threshold sets -/
 
 /- Entry `k` of a set of positions (`false` past the end). -/
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 4000000 in
 def fget (f : Fin 8 → Bool) (k : ℕ) : Bool := if h : k < 8 then f ⟨k, h⟩ else false
 
 /- Number of positions of window `i` lying in the set `f`. -/
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 4000000 in
 def cntW (f : Fin 8 → Bool) (i : ℕ) : ℕ :=
   (univ.filter (fun t : Fin 4 => fget f (i + t) = true)).card
 
 /- The admissibility of a strict threshold set `T` (the next one after `S` in a chain): no
 window meets `T` in exactly two positions. -/
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 4000000 in
 def Comp (_S T : Fin 8 → Bool) : Prop := ∀ i < (5 : ℕ), cntW T i ≠ 2
 
 instance decComp (S T : Fin 8 → Bool) : Decidable (Comp S T) := by
@@ -240,13 +224,9 @@ instance decComp (S T : Fin 8 → Bool) : Decidable (Comp S T) := by
   infer_instance
 
 /- The positions where `x` is below `v`. -/
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 4000000 in
 def Lt {n : ℕ} (x : Fin 8 → Fin (n + 1)) (v : ℕ) : Fin 8 → Bool :=
   fun p => decide ((x p : ℕ) < v)
 
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 4000000 in
 theorem get_le {n : ℕ} (x : Fin 8 → Fin (n + 1)) (k : ℕ) : OMA.S_oeis_a249711.get x k ≤ n := by
   unfold OMA.S_oeis_a249711.get
   split_ifs
@@ -254,13 +234,9 @@ theorem get_le {n : ℕ} (x : Fin 8 → Fin (n + 1)) (k : ℕ) : OMA.S_oeis_a249
     omega
   · omega
 
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 4000000 in
 theorem cnt_univ : ∀ i < (5 : ℕ), cntW (fun _ => true) i = 4 := by
   decide
 
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 4000000 in
 theorem good_iff {n : ℕ} (x : Fin 8 → Fin (n + 1)) :
     good x = true ↔ ∀ v ≤ n, Comp (Lt x v) (Lt x (v + 1)) := by
   have step1 : good x = true ↔
@@ -312,23 +288,17 @@ theorem good_iff {n : ℕ} (x : Fin 8 → Fin (n + 1)) :
 
 /- Arrays with entries in `0..n` whose strict threshold sets `Lt x 1, ..., Lt x n` are
 admissible, with `Lt x n ⊆ T` and `T` admissible. -/
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 4000000 in
 noncomputable def M (n : ℕ) (T : Fin 8 → Bool) : ℕ := by
   classical
   exact ((univ : Finset (Fin 8 → Fin (n + 1))).filter
     (fun x => (∀ p, Lt x n p = true → T p = true) ∧ (∀ v < n, Comp (Lt x v) (Lt x (v + 1))) ∧
       Comp (Lt x n) T)).card
 
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 4000000 in
 theorem Lt_zero {n : ℕ} (x : Fin 8 → Fin (n + 1)) : Lt x 0 = fun _ => false := by
   funext p
   unfold Lt
   simp
 
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 4000000 in
 theorem M_zero (T : Fin 8 → Bool) : M 0 T = if Comp (fun _ => false) T then 1 else 0 := by
   classical
   unfold M
@@ -348,19 +318,13 @@ theorem M_zero (T : Fin 8 → Bool) : M 0 T = if Comp (fun _ => false) T then 1 
     exact hx.2.2
 
 /- Restriction of an array with entries in `0..n+1` to entries in `0..n`. -/
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 4000000 in
 def lower {n : ℕ} (x : Fin 8 → Fin (n + 2)) : Fin 8 → Fin (n + 1) :=
   fun p => ⟨min (x p : ℕ) n, by omega⟩
 
 /- Extension of an array with entries in `0..n` by the top value `n + 1` outside `S`. -/
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 4000000 in
 def raise {n : ℕ} (S : Fin 8 → Bool) (x : Fin 8 → Fin (n + 1)) : Fin 8 → Fin (n + 2) :=
   fun p => if S p = true then ⟨x p, by omega⟩ else ⟨n + 1, by omega⟩
 
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 4000000 in
 theorem Lt_lower {n : ℕ} (x : Fin 8 → Fin (n + 2)) (v : ℕ) (hv : v ≤ n) :
     Lt (lower x) v = Lt x v := by
   funext p
@@ -368,15 +332,11 @@ theorem Lt_lower {n : ℕ} (x : Fin 8 → Fin (n + 2)) (v : ℕ) (hv : v ≤ n) 
   rw [decide_eq_decide]
   constructor <;> intro h <;> omega
 
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 4000000 in
 theorem raise_val {n : ℕ} (S : Fin 8 → Bool) (x : Fin 8 → Fin (n + 1)) (p : Fin 8) :
     ((raise S x p : Fin (n + 2)) : ℕ) = if S p = true then (x p : ℕ) else n + 1 := by
   unfold raise
   split_ifs <;> rfl
 
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 4000000 in
 theorem M_succ (n : ℕ) (T : Fin 8 → Bool) :
     M (n + 1) T = ∑ S : Fin 8 → Bool,
       if Comp S T ∧ (∀ p, S p = true → T p = true) then M n S else 0 := by
@@ -475,41 +435,27 @@ theorem M_succ (n : ℕ) (T : Fin 8 → Bool) :
 /-! ### Codes -/
 
 /- The set of positions with code `u`: position `p` is in it iff bit `p` of `u` is set. -/
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 4000000 in
 def row (u : Fin 256) : Fin 8 → Bool := fun p => Nat.testBit u.val p.val
 
 /- The code of a set of positions. -/
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 4000000 in
 def code (f : Fin 8 → Bool) : ℕ := ∑ p : Fin 8, if f p = true then 2 ^ p.val else 0
 
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 4000000 in
 theorem code_row : ∀ u : Fin 256, code (row u) = u.val := by
   decide +kernel
 
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 4000000 in
 theorem row_injective : Function.Injective row := by
   intro a b h
   apply Fin.ext
   rw [← code_row a, ← code_row b, h]
 
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 4000000 in
 theorem row_bijective : Function.Bijective row := by
   rw [Fintype.bijective_iff_injective_and_card]
   exact ⟨row_injective, by simp⟩
 
 /- Number of set bits among the low 6 bits. -/
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 4000000 in
 def pcb (m : ℕ) : ℕ :=
   m % 2 + m / 2 % 2 + m / 4 % 2 + m / 8 % 2 + m / 16 % 2 + m / 32 % 2 + m / 64 % 2 + m / 128 % 2
 
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 4000000 in
 theorem cnt_row : ∀ u : Fin 256, cntW (row u) 0 = pcb (u.val &&& 15) ∧
     cntW (row u) 1 = pcb (u.val &&& 30) ∧
     cntW (row u) 2 = pcb (u.val &&& 60) ∧
@@ -517,13 +463,9 @@ theorem cnt_row : ∀ u : Fin 256, cntW (row u) 0 = pcb (u.val &&& 15) ∧
   decide +kernel
 
 /- Admissibility on codes: no window meets the set in exactly two positions. -/
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 4000000 in
 def okc (t : ℕ) : Bool :=
   decide (pcb (t &&& 15) ≠ 2 ∧ pcb (t &&& 30) ≠ 2 ∧ pcb (t &&& 60) ≠ 2 ∧ pcb (t &&& 120) ≠ 2 ∧ pcb (t &&& 240) ≠ 2)
 
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 4000000 in
 theorem forall_lt_nw (P : ℕ → Prop) : (∀ i < (5 : ℕ), P i) ↔ P 0 ∧ P 1 ∧ P 2 ∧ P 3 ∧ P 4 := by
   constructor
   · intro h
@@ -531,16 +473,12 @@ theorem forall_lt_nw (P : ℕ → Prop) : (∀ i < (5 : ℕ), P i) ↔ P 0 ∧ P
   · rintro ⟨h0, h1, h2, h3, h4⟩ i hi
     interval_cases i <;> assumption
 
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 4000000 in
 theorem okc_iff (s t : Fin 256) : Comp (row s) (row t) ↔ okc t.val = true := by
   obtain ⟨b0, b1, b2, b3, b4⟩ := cnt_row t
   unfold Comp okc
   refine (forall_lt_nw _).trans ?_
   rw [decide_eq_true_iff, b0, b1, b2, b3, b4]
 
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 4000000 in
 theorem sub_iff (w u : Fin 256) : (∀ p, row w p = true → row u p = true) ↔
     (w.val &&& u.val == w.val) = true := by
   rw [beq_iff_eq]
@@ -568,26 +506,18 @@ theorem sub_iff (w u : Fin 256) : (∀ p, row w p = true → row u p = true) ↔
     exact hp.2
 
 /- The codes of the subsets of the set with code `u`. -/
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 4000000 in
 def subs (u : Fin 256) : Finset (Fin 256) :=
   univ.filter (fun w : Fin 256 => (w.val &&& u.val == w.val) = true)
 
 /- The chain recursion on codes. -/
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 4000000 in
 def G : ℕ → Fin 256 → ℕ
   | 0, u => if okc u.val = true then 1 else 0
   | n + 1, u => ∑ w ∈ subs u, if okc u.val = true then G n w else 0
 
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 4000000 in
 theorem row_zero : row 0 = fun _ => false := by
   funext p
   simp [row]
 
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 4000000 in
 theorem M_eq_G (n : ℕ) : ∀ u : Fin 256, M n (row u) = G n u := by
   induction n with
   | zero =>
@@ -606,13 +536,9 @@ theorem M_eq_G (n : ℕ) : ∀ u : Fin 256, M n (row u) = G n u := by
       exact if_congr ((and_iff_left ((sub_iff w u).2 h1)).trans (okc_iff w u)) rfl rfl
     · rw [if_neg h1, if_neg (fun h => h1 ((sub_iff w u).1 h.2))]
 
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 4000000 in
 theorem row_full : ∀ p, row 255 p = true := by
   decide
 
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 4000000 in
 theorem a_eq_G (n : ℕ) : a n = (G n 255 : ℤ) := by
   classical
   have h1 : (univ.filter (fun x : Fin 8 → Fin (n + 1) => good x)) =
@@ -647,8 +573,6 @@ theorem a_eq_G (n : ℕ) : a n = (G n 255 : ℤ) := by
 
 /-! ### The recurrence -/
 
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 4000000 in
 theorem G_succ (n : ℕ) (u : Fin 256) :
     G (n + 1) u = ∑ w ∈ subs u, if okc u.val = true then G n w else 0 :=
   rfl
@@ -663,75 +587,31 @@ end HardinEight
 
 namespace HardinEight
 open Finset OMA.S_oeis_a249711
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 4000000 in
 def tab0 (u : Fin 256) : ℕ := (#[1,1,1,0,1,0,0,0,1,0,0,0,0,0,0,0,1,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,1,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,1,1,0,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,0,0,0,1,0,1,1,1,1,1,1,0,1,0,0,0,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,0,1,1,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,1,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,1,0,0,0,0,0,0,0,1,0,0,0,1,0,1,1,1] : Array ℕ)[u.val]!
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 4000000 in
 def tab1 (u : Fin 256) : ℕ := (#[1,2,2,0,2,0,0,0,2,0,0,0,0,0,0,0,2,4,0,0,0,0,0,0,0,0,0,0,0,0,0,0,2,4,4,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,2,4,4,0,4,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,14,0,0,0,13,0,12,11,19,2,4,4,0,4,0,0,0,4,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,14,0,13,12,19,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,14,13,19,0,0,0,0,0,0,0,0,0,0,0,0,0,0,14,19,0,0,0,0,0,0,0,19,0,0,0,19,0,19,19,38] : Array ℕ)[u.val]!
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 4000000 in
 def tab2 (u : Fin 256) : ℕ := (#[1,3,3,0,3,0,0,0,3,0,0,0,0,0,0,0,3,9,0,0,0,0,0,0,0,0,0,0,0,0,0,0,3,9,9,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,3,9,9,0,9,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,51,0,0,0,46,0,41,36,108,3,9,9,0,9,0,0,0,9,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,51,0,46,41,101,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,51,46,93,0,0,0,0,0,0,0,0,0,0,0,0,0,0,51,84,0,0,0,0,0,0,0,84,0,0,0,93,0,101,108,377] : Array ℕ)[u.val]!
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 4000000 in
 def tab3 (u : Fin 256) : ℕ := (#[1,4,4,0,4,0,0,0,4,0,0,0,0,0,0,0,4,16,0,0,0,0,0,0,0,0,0,0,0,0,0,0,4,16,16,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,4,16,16,0,16,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,124,0,0,0,110,0,96,82,358,4,16,16,0,16,0,0,0,16,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,124,0,110,96,324,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,124,110,284,0,0,0,0,0,0,0,0,0,0,0,0,0,0,124,238,0,0,0,0,0,0,0,238,0,0,0,284,0,324,358,1724] : Array ℕ)[u.val]!
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 4000000 in
 def tab4 (u : Fin 256) : ℕ := (#[1,5,5,0,5,0,0,0,5,0,0,0,0,0,0,0,5,25,0,0,0,0,0,0,0,0,0,0,0,0,0,0,5,25,25,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,5,25,25,0,25,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,245,0,0,0,215,0,185,155,895,5,25,25,0,25,0,0,0,25,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,245,0,215,185,795,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,245,215,675,0,0,0,0,0,0,0,0,0,0,0,0,0,0,245,535,0,0,0,0,0,0,0,535,0,0,0,675,0,795,895,5425] : Array ℕ)[u.val]!
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 4000000 in
 def tab5 (u : Fin 256) : ℕ := (#[1,6,6,0,6,0,0,0,6,0,0,0,0,0,0,0,6,36,0,0,0,0,0,0,0,0,0,0,0,0,0,0,6,36,36,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,6,36,36,0,36,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,426,0,0,0,371,0,316,261,1881,6,36,36,0,36,0,0,0,36,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,426,0,371,316,1651,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,426,371,1371,0,0,0,0,0,0,0,0,0,0,0,0,0,0,426,1041,0,0,0,0,0,0,0,1041,0,0,0,1371,0,1651,1881,13666] : Array ℕ)[u.val]!
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 4000000 in
 def tab6 (u : Fin 256) : ℕ := (#[1,7,7,0,7,0,0,0,7,0,0,0,0,0,0,0,7,49,0,0,0,0,0,0,0,0,0,0,0,0,0,0,7,49,49,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,7,49,49,0,49,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,679,0,0,0,588,0,497,406,3514,7,49,49,0,49,0,0,0,49,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,679,0,588,497,3059,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,679,588,2499,0,0,0,0,0,0,0,0,0,0,0,0,0,0,679,1834,0,0,0,0,0,0,0,1834,0,0,0,2499,0,3059,3514,29673] : Array ℕ)[u.val]!
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 4000000 in
 theorem table0 : ∀ u, G 0 u = tab0 u := by decide +kernel
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 4000000 in
 theorem step1 : ∀ u : Fin 256, (∑ w ∈ subs u, if okc u.val = true then tab0 w else 0) = tab1 u := by decide +kernel
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 4000000 in
 theorem table1 (u : Fin 256) : G 1 u = tab1 u := by rw [show 1 = 0+1 by rfl, G_succ]; simp only [table0]; exact step1 u
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 4000000 in
 theorem step2 : ∀ u : Fin 256, (∑ w ∈ subs u, if okc u.val = true then tab1 w else 0) = tab2 u := by decide +kernel
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 4000000 in
 theorem table2 (u : Fin 256) : G 2 u = tab2 u := by rw [show 2 = 1+1 by rfl, G_succ]; simp only [table1]; exact step2 u
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 4000000 in
 theorem step3 : ∀ u : Fin 256, (∑ w ∈ subs u, if okc u.val = true then tab2 w else 0) = tab3 u := by decide +kernel
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 4000000 in
 theorem table3 (u : Fin 256) : G 3 u = tab3 u := by rw [show 3 = 2+1 by rfl, G_succ]; simp only [table2]; exact step3 u
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 4000000 in
 theorem step4 : ∀ u : Fin 256, (∑ w ∈ subs u, if okc u.val = true then tab3 w else 0) = tab4 u := by decide +kernel
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 4000000 in
 theorem table4 (u : Fin 256) : G 4 u = tab4 u := by rw [show 4 = 3+1 by rfl, G_succ]; simp only [table3]; exact step4 u
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 4000000 in
 theorem step5 : ∀ u : Fin 256, (∑ w ∈ subs u, if okc u.val = true then tab4 w else 0) = tab5 u := by decide +kernel
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 4000000 in
 theorem table5 (u : Fin 256) : G 5 u = tab5 u := by rw [show 5 = 4+1 by rfl, G_succ]; simp only [table4]; exact step5 u
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 4000000 in
 theorem step6 : ∀ u : Fin 256, (∑ w ∈ subs u, if okc u.val = true then tab5 w else 0) = tab6 u := by decide +kernel
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 4000000 in
 theorem table6 (u : Fin 256) : G 6 u = tab6 u := by rw [show 6 = 5+1 by rfl, G_succ]; simp only [table5]; exact step6 u
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 4000000 in
 theorem G_base : ∀ u : Fin 256,
     G 6 u + 15 * G 4 u + 15 * G 2 u + G 0 u = 6 * G 5 u + 20 * G 3 u + 6 * G 1 u := by
   simp only [table0, table1, table2, table3, table4, table5, table6]
   decide +kernel
 
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 4000000 in
 theorem G_rec (m : ℕ) : ∀ u : Fin 256,
     G (m + 6) u + 15 * G (m + 4) u + 15 * G (m + 2) u + G m u =
       6 * G (m + 5) u + 20 * G (m + 3) u + 6 * G (m + 1) u := by
@@ -750,30 +630,22 @@ theorem G_rec (m : ℕ) : ∀ u : Fin 256,
     · exact ih w
     · rfl
 
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 4000000 in
 theorem a_rec (m : ℕ) :
     a (m + 6) + 15 * a (m + 4) + 15 * a (m + 2) + a m =
       6 * a (m + 5) + 20 * a (m + 3) + 6 * a (m + 1) := by
   simp only [a_eq_G]
   exact_mod_cast G_rec m 255
 
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 4000000 in
 theorem G_vals : G 1 255 = 38 ∧ G 2 255 = 377 ∧ G 3 255 = 1724 ∧ G 4 255 = 5425 ∧ G 5 255 = 13666 ∧
     G 6 255 = 29673 := by
   simp only [table0, table1, table2, table3, table4, table5, table6]
   decide +kernel
 
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 4000000 in
 theorem a_vals : a 1 = 38 ∧ a 2 = 377 ∧ a 3 = 1724 ∧ a 4 = 5425 ∧ a 5 = 13666 ∧ a 6 = 29673 := by
   obtain ⟨h1, h2, h3, h4, h5, h6⟩ := G_vals
   simp only [a_eq_G, h1, h2, h3, h4, h5, h6]
   norm_num
 
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 4000000 in
 theorem recurrence (n : ℕ) (hn : 6 < n) :
     a n = 6 * a (n - 1) - 15 * a (n - 2) + 20 * a (n - 3) - 15 * a (n - 4) +
       6 * a (n - 5) - a (n - 6) := by
@@ -794,8 +666,6 @@ end HardinEight
 namespace HardinEight
 open OMA.S_oeis_a249711
 open PowerSeries in
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 4000000 in
 theorem gen_fun :
     PowerSeries.mk (fun n => if n = 0 then (0 : ℚ) else (a n : ℚ)) * (1 - X) ^ 6 =
       X * (38 + 149 * X + 32 * X ^ 2 - 24 * X ^ 3 + 6 * X ^ 4 - X ^ 5) := by
@@ -860,8 +730,6 @@ theorem gen_fun :
 end HardinEight
 
 
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 4000000 in
 theorem OMA.solution : type_of% @OMA.S_oeis_a249711.main := by
   constructor
   · simpa only [Nat.lt_one_iff] using HardinEight.gen_fun
