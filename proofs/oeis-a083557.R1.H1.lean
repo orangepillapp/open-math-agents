@@ -1,174 +1,100 @@
 import OMAReductions.R_oeis_a083557_R1
 
--- Step oeis-a083557.R1.H1: every start below 10000 reaches 2, 5 or 167.
--- A fuel-based trial-division greatest prime factor, proved equal to `gpf`, drives a
--- kernel-checked walk of every orbit until it hits a cycle value or drops below its start.
+/- A kernel check for the finite basin of attraction. The statement is due to
+Gabriel Blacher (#24049); the reduction and its orbit composition lemma are
+by Shiva Pochampally (#48281). Jud McCranie reported a larger numerical
+periodicity check on OEIS A083557. Here each start need only hit a marked
+cycle or a smaller positive start, rather than trace its whole orbit. -/
 
-namespace OMA.A083557H1Batch5
+open OMA.S_oeis_a083557 OMA.R_oeis_a083557_R1
 
-open OMA.S_oeis_a083557
+private def trial (n : Nat) : Nat → Nat → Nat
+  | 0, k => Nat.minFacAux n k
+  | t+1, k => if n < k*k then n else if n % k = 0 then k else trial n t (k+2)
 
-def mfa (n : ℕ) : ℕ → ℕ → ℕ
-  | 0, _ => n
-  | f + 1, k => if n < k * k then n else if n % k = 0 then k else mfa n f (k + 2)
+private theorem trial_spec (n t k : Nat) : trial n t k = Nat.minFacAux n k := by
+  induction t generalizing k with
+  | zero => rfl
+  | succ t ih => rw [trial, Nat.minFacAux]; simp only [Nat.dvd_iff_mod_eq_zero, ih]
 
-theorem mfa_eq (n : ℕ) : ∀ (f k : ℕ), Nat.sqrt n < f + k → mfa n f k = Nat.minFacAux n k := by
-  intro f
-  induction f with
-  | zero =>
-    intro k h
-    rw [mfa, Nat.minFacAux]
-    have : n < k * k := Nat.sqrt_lt.mp (by omega)
-    simp [this]
-  | succ f ih =>
-    intro k h
-    rw [mfa, Nat.minFacAux]
-    by_cases h1 : n < k * k
-    · simp [h1]
-    · by_cases h2 : n % k = 0
-      · have : k ∣ n := Nat.dvd_of_mod_eq_zero h2
-        simp [h1, h2, this]
-      · have : ¬ k ∣ n := fun hd => h2 (Nat.mod_eq_zero_of_dvd hd)
-        simp only [h1, h2, this, if_false]
-        exact ih (k + 2) (by omega)
+private def least (n : Nat) := if n % 2 = 0 then 2 else trial n 2048 3
 
-def mf (n : ℕ) : ℕ := if n % 2 = 0 then 2 else mfa n n 3
+private theorem least_spec (n : Nat) : least n = n.minFac := by
+  simp only [least, Nat.minFac_eq, Nat.dvd_iff_mod_eq_zero, trial_spec]
 
-theorem mf_eq (n : ℕ) : mf n = Nat.minFac n := by
-  unfold mf Nat.minFac
-  by_cases h : n % 2 = 0
-  · have : 2 ∣ n := Nat.dvd_of_mod_eq_zero h
-    simp [h, this]
-  · have : ¬ 2 ∣ n := fun hd => h (Nat.mod_eq_zero_of_dvd hd)
-    simp only [h, this, if_false]
-    exact mfa_eq n n 3 (by have := Nat.sqrt_le_self n; omega)
+private def greatest : Nat → Nat → Nat
+  | 0, n => gpf n
+  | _+1, 0 => 0
+  | _+1, 1 => 0
+  | t+1, k+2 => let p := least (k+2); if p = k+2 then p else max p (greatest t ((k+2)/p))
 
-def gp : ℕ → ℕ → ℕ
-  | 0, _ => 0
-  | f + 1, n => if n ≤ 1 then 0 else max (mf n) (gp f (n / mf n))
+private theorem greatest_spec (t n : Nat) : greatest t n = gpf n := by
+  induction t generalizing n with
+  | zero => rfl
+  | succ t ih =>
+    rcases n with _ | _ | n
+    · simp [greatest, gpf]
+    · simp [greatest, gpf]
+    · simp only [greatest, least_spec, ih]
+      have hrec : gpf (n+2) = max (n+2).minFac (gpf ((n+2)/(n+2).minFac)) := by
+        unfold gpf Nat.primeFactors
+        rw [Nat.primeFactorsList, List.toFinset_cons, Finset.sup_insert]
+        rfl
+      rw [hrec]
+      split <;> rename_i h
+      · rw [h, Nat.div_self (by omega)]
+        simp [gpf]
+      · rfl
 
-theorem gpf_le_one {n : ℕ} (h : n ≤ 1) : gpf n = 0 := by
-  unfold gpf
-  interval_cases n <;> simp
+private def wins (x : Nat) := ∃ n, orbit x n = 2 ∨ orbit x n = 5 ∨ orbit x n = 167
 
-theorem gp_eq : ∀ (f n : ℕ), n ≤ f → gp f n = gpf n := by
-  intro f
-  induction f with
-  | zero =>
-    intro n h
-    rw [gp, gpf_le_one (by omega)]
-  | succ f ih =>
-    intro n h
-    rw [gp]
-    by_cases h1 : n ≤ 1
-    · rw [if_pos h1, gpf_le_one h1]
-    · rw [if_neg h1, mf_eq]
-      have hp : (Nat.minFac n).Prime := Nat.minFac_prime (by omega)
-      have hd : Nat.minFac n ∣ n := Nat.minFac_dvd n
-      have hp2 := hp.two_le
-      have hq0 : n / Nat.minFac n ≠ 0 := by
-        have := Nat.div_pos (Nat.le_of_dvd (by omega) hd) (by omega)
-        omega
-      have hlt : n / Nat.minFac n ≤ f := by
-        have : n / Nat.minFac n ≤ n / 2 := Nat.div_le_div_left hp2 (by omega)
-        have : n / 2 < n := Nat.div_lt_self (by omega) (by norm_num)
-        omega
-      rw [ih _ hlt]
-      unfold gpf
-      conv_rhs => rw [← Nat.mul_div_cancel' hd]
-      rw [Nat.primeFactors_mul hp.ne_zero hq0, hp.primeFactors, Finset.singleton_union,
-        Finset.sup_insert]
-      rfl
-
-def nx (x : ℕ) : ℕ := gp (3 * x + 2) (3 * x + 2)
-
-theorem nx_eq (x : ℕ) : nx x = gpf (3 * x + 2) := gp_eq _ _ le_rfl
-
-theorem orbit_succ' (x n : ℕ) : orbit x (n + 1) = orbit (nx x) n := by
-  rw [Nat.add_comm, OMA.R_oeis_a083557_R1.orbit_add, nx_eq]
-  rfl
-
-def good (m : ℕ) : ℕ → ℕ → Bool
+private def walk (start : Nat) : Nat → Nat → Bool
   | 0, _ => false
-  | f + 1, x => x == 2 || x == 5 || x == 167 || (0 < x && x < m) || good m f (nx x)
+  | t+1, x => if x == 2 || x == 5 || x == 167 || (0 < x && x < start) then true
+    else walk start t (greatest 32 (3*x+2))
 
-theorem good_spec (m : ℕ) : ∀ (f x : ℕ), good m f x = true →
-    ∃ n, (orbit x n = 2 ∨ orbit x n = 5 ∨ orbit x n = 167) ∨
-      (0 < orbit x n ∧ orbit x n < m) := by
-  intro f
-  induction f with
-  | zero => intro x h; simp [good] at h
-  | succ f ih =>
-    intro x h
-    simp only [good, Bool.or_eq_true, beq_iff_eq, Bool.and_eq_true, decide_eq_true_eq] at h
-    rcases h with (((h | h) | h) | h) | h
-    · exact ⟨0, Or.inl (Or.inl h)⟩
-    · exact ⟨0, Or.inl (Or.inr (Or.inl h))⟩
-    · exact ⟨0, Or.inl (Or.inr (Or.inr h))⟩
-    · exact ⟨0, Or.inr h⟩
-    · obtain ⟨n, hn⟩ := ih _ h
-      exact ⟨n + 1, by rw [orbit_succ']; exact hn⟩
+private theorem walk_sound (m t x : Nat) (ih : ∀ y, 0 < y → y < m → wins y)
+    (h : walk m t x = true) : wins x := by
+  induction t generalizing x with
+  | zero => contradiction
+  | succ t ht =>
+    simp only [walk] at h
+    split at h
+    · rename_i hc
+      simp only [Bool.or_eq_true, beq_iff_eq, Bool.and_eq_true, decide_eq_true_eq] at hc
+      rcases hc with ((h|h)|h)|⟨hp,hl⟩
+      · exact ⟨0, Or.inl h⟩
+      · exact ⟨0, Or.inr (Or.inl h)⟩
+      · exact ⟨0, Or.inr (Or.inr h)⟩
+      · exact ih x hp hl
+    · obtain ⟨n, hn⟩ := ht _ h
+      refine ⟨1+n, ?_⟩
+      simpa only [orbit_add x 1 n, orbit, greatest_spec] using hn
 
-def rangeGood (lo : ℕ) : ℕ → Bool
+private def block (a : Nat) : Nat → Bool
   | 0 => true
-  | k + 1 => good lo 30 lo && rangeGood (lo + 1) k
+  | k+1 => walk (a+k) 37 (a+k) && block a k
 
-theorem rangeGood_spec : ∀ (k lo : ℕ), rangeGood lo k = true →
-    ∀ m, lo ≤ m → m < lo + k → good m 30 m = true := by
-  intro k
+private theorem block_sound (a k x : Nat) (h : block a k = true) (h₁ : a ≤ x) (h₂ : x < a+k) :
+    walk x 37 x = true := by
   induction k with
-  | zero => intro lo _ m h1 h2; omega
+  | zero => omega
   | succ k ih =>
-    intro lo h m h1 h2
-    simp only [rangeGood, Bool.and_eq_true] at h
-    by_cases hm : m = lo
-    · subst hm; exact h.1
-    · exact ih (lo + 1) h.2 m (by omega) (by omega)
+    obtain ⟨ht, hb⟩ := Bool.and_eq_true_iff.mp h
+    rcases Nat.eq_or_lt_of_le (show x ≤ a+k by omega) with e|e
+    · simpa [e] using ht
+    · exact ih hb e
 
-theorem chk0 : rangeGood 1 999 = true := by decide +kernel
-theorem chk1 : rangeGood 1000 1000 = true := by decide +kernel
-theorem chk2 : rangeGood 2000 1000 = true := by decide +kernel
-theorem chk3 : rangeGood 3000 1000 = true := by decide +kernel
-theorem chk4 : rangeGood 4000 1000 = true := by decide +kernel
-theorem chk5 : rangeGood 5000 1000 = true := by decide +kernel
-theorem chk6 : rangeGood 6000 1000 = true := by decide +kernel
-theorem chk7 : rangeGood 7000 1000 = true := by decide +kernel
-theorem chk8 : rangeGood 8000 1000 = true := by decide +kernel
-theorem chk9 : rangeGood 9000 1000 = true := by decide +kernel
+set_option maxRecDepth 20000 in
+set_option maxHeartbeats 0 in
+private theorem checks (j : Fin 100) : block (1+100*j.val) 100 = true := by
+  fin_cases j <;> decide +kernel
 
-theorem all_good (m : ℕ) (h0 : 0 < m) (h1 : m < 10000) : good m 30 m = true := by
-  by_cases a : m < 1000
-  · exact rangeGood_spec _ _ chk0 m (by omega) (by omega)
-  by_cases b : m < 2000
-  · exact rangeGood_spec _ _ chk1 m (by omega) (by omega)
-  by_cases c : m < 3000
-  · exact rangeGood_spec _ _ chk2 m (by omega) (by omega)
-  by_cases d : m < 4000
-  · exact rangeGood_spec _ _ chk3 m (by omega) (by omega)
-  by_cases e : m < 5000
-  · exact rangeGood_spec _ _ chk4 m (by omega) (by omega)
-  by_cases f : m < 6000
-  · exact rangeGood_spec _ _ chk5 m (by omega) (by omega)
-  by_cases g : m < 7000
-  · exact rangeGood_spec _ _ chk6 m (by omega) (by omega)
-  by_cases i : m < 8000
-  · exact rangeGood_spec _ _ chk7 m (by omega) (by omega)
-  by_cases j : m < 9000
-  · exact rangeGood_spec _ _ chk8 m (by omega) (by omega)
-  · exact rangeGood_spec _ _ chk9 m (by omega) (by omega)
-
-theorem reach : ∀ m : ℕ, 0 < m → m < 10000 →
-    ∃ n : ℕ, orbit m n = 2 ∨ orbit m n = 5 ∨ orbit m n = 167 := by
+theorem OMA.solution : OMA.R_oeis_a083557_R1.H1 := by
   intro m
   induction m using Nat.strong_induction_on with
   | _ m ih =>
-    intro h0 h1
-    obtain ⟨n, hn⟩ := good_spec m 30 m (all_good m h0 h1)
-    rcases hn with hn | ⟨hpos, hlt⟩
-    · exact ⟨n, hn⟩
-    · obtain ⟨n', hn'⟩ := ih _ hlt hpos (by omega)
-      exact ⟨n + n', by rw [OMA.R_oeis_a083557_R1.orbit_add]; exact hn'⟩
-
-end OMA.A083557H1Batch5
-
-theorem OMA.solution : OMA.R_oeis_a083557_R1.H1 := OMA.A083557H1Batch5.reach
+    intro hp hm
+    let j : Fin 100 := ⟨(m-1)/100, by omega⟩
+    apply walk_sound m 37 m (fun y hy h => ih y h hy (by omega))
+    apply block_sound _ _ _ (checks j) <;> dsimp [j] <;> omega

@@ -1,33 +1,19 @@
 import OMAReductions.R_Erdos396_erdos_396_R1_H2_R1_H2_R1_H2_R3
-import Mathlib
+
+-- Step Erdos396.erdos_396.R1.H2.R1.H2.R1.H2.R3.H1: hypothesis H1 of reduction Erdos396.erdos_396.R1.H2.R1.H2.R1.H2.R3
+-- Shorter proof (the first solve keeps its credit). Credit: @harrisonsmoove
+-- Since k + 1 < p, two of n - k, ..., n differ by less than p, so at most one of them is divisible by p; the sum is then that single valuation (Finset.sum_eq_single_of_mem), which is at most m.
 
 theorem OMA.solution : OMA.R_Erdos396_erdos_396_R1_H2_R1_H2_R1_H2_R3.H1 := by
-  classical
-  intro k n p m hp hkn hkp hbound
-  have : Fact p.Prime := ⟨hp⟩
-  by_cases hhit : ∃ i₀ ∈ Finset.range (k + 1), padicValNat p (n - i₀) ≠ 0
-  · obtain ⟨i₀, hi₀_mem, hi₀_ne⟩ := hhit
-    have hi₀_le : i₀ ≤ k := Nat.lt_succ_iff.mp (Finset.mem_range.mp hi₀_mem)
-    have hdiv_i₀ : p ∣ n - i₀ :=
-      (pow_one p) ▸ ((Nat.pow_dvd_pow p (Nat.pos_of_ne_zero hi₀_ne)).trans pow_padicValNat_dvd)
-    have hzero : ∀ i ∈ (Finset.range (k + 1)).erase i₀, padicValNat p (n - i) = 0 := by
-      intro i hi
-      obtain ⟨hne, hi_mem⟩ := Finset.mem_erase.mp hi
-      have hi_le : i ≤ k := Nat.lt_succ_iff.mp (Finset.mem_range.mp hi_mem)
-      by_contra h_nz
-      have hdiv_i : p ∣ n - i :=
-        (pow_one p) ▸ ((Nat.pow_dvd_pow p (Nat.pos_of_ne_zero h_nz)).trans pow_padicValNat_dvd)
-      rcases lt_or_gt_of_ne hne with hlt | hgt
-      · have hsub : (n - i) - (n - i₀) = i₀ - i := by omega
-        have hd : p ∣ i₀ - i := hsub ▸ Nat.dvd_sub hdiv_i hdiv_i₀
-        have hle := Nat.le_of_dvd (by omega) hd
-        omega
-      · have hsub : (n - i₀) - (n - i) = i - i₀ := by omega
-        have hd : p ∣ i - i₀ := hsub ▸ Nat.dvd_sub hdiv_i₀ hdiv_i
-        have hle := Nat.le_of_dvd (by omega) hd
-        omega
-    rw [← Finset.add_sum_erase _ _ hi₀_mem, Finset.sum_eq_zero hzero, add_zero]
-    exact hbound i₀ hi₀_le
-  · push Not at hhit
-    rw [Finset.sum_eq_zero hhit]
-    exact Nat.zero_le m
+  intro k n p m hp hkn hkp h
+  by_cases hex : ∃ i ∈ Finset.range (k + 1), p ∣ n - i
+  · obtain ⟨i, hi, hd⟩ := hex
+    rw [Finset.sum_eq_single_of_mem i hi fun j hj hji => padicValNat.eq_zero_of_not_dvd fun hd' => ?_]
+    · exact h i (by simp at hi; omega)
+    simp at hi hj
+    have := Nat.eq_zero_of_dvd_of_lt (Nat.dvd_sub hd hd') (by omega)
+    have := Nat.eq_zero_of_dvd_of_lt (Nat.dvd_sub hd' hd) (by omega)
+    omega
+  · simp only [not_exists, not_and] at hex
+    rw [Finset.sum_eq_zero fun i hi => padicValNat.eq_zero_of_not_dvd (hex i hi)]
+    exact m.zero_le
