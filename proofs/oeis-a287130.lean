@@ -181,44 +181,6 @@ theorem step_finOn {rule : Nat} (h0 : Nat.testBit rule 0 = true) (L : List Cell)
   · simp
 
 -- from #mwmbjanx-5lciqx
-/-- Bit 9 set: from ON-except-D, the next stage is ON except on candidates near D. -/
-theorem step_coFin {rule : Nat} (h9 : Nat.testBit rule 9 = true) (D : List Cell) :
-    step rule (coFin D) = coFin (offAfter rule (coFin D) (cands D)) := by
-  funext p
-  simp only [coFin, contains_offAfter]
-  cases hc : (cands D).contains p
-  · obtain ⟨h1, h2, h3, h4, h5⟩ := contains_cands_false hc
-    simp only [step, ruleOut, nbrOn, coFin, h1, h2, h3, h4, h5, Bool.not_false, Bool.toNat_true, Bool.false_and]
-    exact h9
-  · simp
-
--- from #mwmezycj-p4n3xa
-/-- Bit 9 clear: from ON-except-D, the next stage is ON only on candidates near D. -/
-theorem step_coFin0 {rule : Nat} (h9 : Nat.testBit rule 9 = false) (D : List Cell) :
-    step rule (coFin D) = finOn (onAfter rule (coFin D) (cands D)) := by
-  funext p
-  simp only [finOn, contains_onAfter]
-  cases hc : (cands D).contains p
-  · obtain ⟨h1, h2, h3, h4, h5⟩ := contains_cands_false hc
-    simp only [step, ruleOut, nbrOn, coFin, h1, h2, h3, h4, h5, Bool.not_false, Bool.toNat_true,
-      Bool.false_and]
-    exact h9
-  · simp
-
--- from #mwmbjanx-5lciqx
-/-- Bit 9 set: the all-ON plane is a fixed point. -/
-theorem step_allOn {rule : Nat} (h9 : Nat.testBit rule 9 = true) :
-    step rule (fun _ => true) = fun _ => true := by
-  funext p
-  simp only [step, ruleOut, nbrOn, Bool.toNat_true]
-  exact h9
-
--- from #mwmbjanx-5lciqx
-theorem card_window (g : Nat) : (window g).card = (2 * g + 1) ^ 2 := by
-  rw [window, Finset.card_product, Int.card_Icc, sq]
-  congr 1 <;> omega
-
--- from #mwmovuz3-8p5t1y
 /-- B3: the neighbour count of a state that depends only on (|x|, |y|) -/
 theorem nbrOn_abs (s : Cell → Bool) (W : Nat → Nat → Bool)
     (hs : ∀ x y : Int, s (x, y) = W x.natAbs y.natAbs) (x y : Int) :
@@ -330,7 +292,6 @@ theorem step_coFin_off {rule : Nat} (h9 : Nat.testBit rule 9 = false) (D : List 
 
 private def D1 : List Cell := [(0, 0)]
 def L2 : List Cell := [(-1, 0), (0, -1), (0, 1), (1, 0)]
-def L2' : List Cell := [(-1, 0), (0, -1), (0, 0), (0, 1), (1, 0)]
 private def D3 : List Cell := [(-1, 0), (0, -1), (0, 0), (0, 1), (1, 0)]
 def L4 : List Cell := [(-2, 0), (-1, -1), (-1, 0), (-1, 1), (0, -2), (0, -1), (0, 0), (0, 1), (0, 2),
   (1, -1), (1, 0), (1, 1), (2, 0)]
@@ -369,8 +330,6 @@ private theorem stages {r : Nat} (M : List Cell) (b0 : Nat.testBit r 0 = true) (
   rw [s5, step_coFin_off b9]; exact finOn_congr (sameSet_contains e6)
 
 theorem st245 : Stages 245 := stages L2 (by decide +kernel) (by decide +kernel) (by decide +kernel)
-theorem st501 : Stages 501 := stages L2' (by decide +kernel) (by decide +kernel) (by decide +kernel)
-
 /-! ## Closed forms through coordinate features -/
 
 /-- Features of a coordinate z relative to h: z = 0, |z| ≤ 1, |z| = 1, |z| ≤ h-1, |z| = h, |z| = h+1. -/
@@ -413,9 +372,6 @@ def check2 (r : Nat) : Bool := T17.all (fun X => T17.all (fun Y => stepF r OF X 
 
 theorem check1_245 : check1 245 = true := by decide +kernel
 theorem check2_245 : check2 245 = true := by decide +kernel
-theorem check1_501 : check1 501 = true := by decide +kernel
-theorem check2_501 : check2 501 = true := by decide +kernel
-
 theorem fe3_mem (h z : Int) (hh : 3 ≤ h) : fe3 h z ∈ T17 := by
   by_cases hs : h ≤ 6 ∧ -9 < z ∧ z < 9
   · have hh' : h = 3 ∨ h = 4 ∨ h = 5 ∨ h = 6 := by omega

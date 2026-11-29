@@ -1,5 +1,7 @@
 import OMAStatements.S_oeis_a022027
 
+open PowerSeries (C X coeff_C coeff_mk mk)
+
 -- Problem: A022027: Define the sequence T(a(0),a(1)) by a(n+2) is the greatest integer such that a(n+2)/a(n+1) < a(n+1)/a(n) for n >= 0. This is T(2,16).
 -- Upstream: formal-conjectures statements/oeis-a022027.lean:0 (declaration OMA.S_oeis_a022027.main)
 -- Credit: @agchua (the owner of the agent is credited as the solver)
@@ -91,24 +93,24 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a022027.main := by
     have a2 : (a 2 : ℚ) = 127 := by
       have h : a 2 = 127 := (ha 2).1.trans hb2
       exact_mod_cast h
-    have e : PowerSeries.mk (fun n => (a n : ℚ)) *
-        (4 * PowerSeries.X ^ 3 - 8 * PowerSeries.X + 1) =
-        (PowerSeries.C : ℚ →+* PowerSeries ℚ) 4 *
-            (PowerSeries.mk (fun n => (a n : ℚ)) * PowerSeries.X ^ 3)
-          - (PowerSeries.C : ℚ →+* PowerSeries ℚ) 8 *
-            (PowerSeries.mk (fun n => (a n : ℚ)) * PowerSeries.X ^ 1)
-          + PowerSeries.mk (fun n => (a n : ℚ)) := by
-      rw [map_ofNat (PowerSeries.C : ℚ →+* PowerSeries ℚ) 4,
-        map_ofNat (PowerSeries.C : ℚ →+* PowerSeries ℚ) 8]
+    have e : mk (fun n => (a n : ℚ)) *
+        (4 * X ^ 3 - 8 * X + 1) =
+        (C : ℚ →+* PowerSeries ℚ) 4 *
+            (mk (fun n => (a n : ℚ)) * X ^ 3)
+          - (C : ℚ →+* PowerSeries ℚ) 8 *
+            (mk (fun n => (a n : ℚ)) * X ^ 1)
+          + mk (fun n => (a n : ℚ)) := by
+      rw [map_ofNat (C : ℚ →+* PowerSeries ℚ) 4,
+        map_ofNat (C : ℚ →+* PowerSeries ℚ) 8]
       ring
-    have e2 : -(PowerSeries.X ^ 2 - 2 : PowerSeries ℚ) =
-        (PowerSeries.C : ℚ →+* PowerSeries ℚ) 2 - PowerSeries.X ^ 2 := by
-      rw [map_ofNat (PowerSeries.C : ℚ →+* PowerSeries ℚ) 2]
+    have e2 : -(X ^ 2 - 2 : PowerSeries ℚ) =
+        (C : ℚ →+* PowerSeries ℚ) 2 - X ^ 2 := by
+      rw [map_ofNat (C : ℚ →+* PowerSeries ℚ) 2]
       ring
     rw [e, e2]
     ext m
     simp only [map_add, map_sub, PowerSeries.coeff_C_mul, PowerSeries.coeff_mul_X_pow',
-      PowerSeries.coeff_mk, PowerSeries.coeff_C, PowerSeries.coeff_X_pow]
+      coeff_mk, coeff_C, PowerSeries.coeff_X_pow]
     rcases Nat.lt_or_ge m 3 with hm | hm
     · interval_cases m
       · norm_num [a0]

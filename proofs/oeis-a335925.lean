@@ -38,51 +38,30 @@ lemma E_succ (j : ℕ) : E (j + 1) = (j + 1) * E j + 1 := by
     Nat.mul_div_assoc _ (Nat.factorial_dvd_factorial (by simpa using hk))]
 
 lemma E_pos (j : ℕ) : 1 ≤ E j := by
-  cases j with
-  | zero => rw [E_zero]
-  | succ j => rw [E_succ]; omega
+  cases j <;> simp [E_succ, E_zero]
 
-lemma E_strict : StrictMono E := by
-  apply strictMono_nat_of_lt_succ
-  intro j
-  rw [E_succ]
-  nlinarith [E_pos j]
+lemma E_strict : StrictMono E :=
+  strictMono_nat_of_lt_succ fun j => by rw [E_succ]; nlinarith [E_pos j]
 
 lemma E_lower (j : ℕ) : j + 1 ≤ E j := by
   induction j with
   | zero => rw [E_zero]
-  | succ j ih =>
-    have h : E j < E (j + 1) := E_strict (Nat.lt_succ_self j)
-    omega
+  | succ j ih => have : E j < E (j + 1) := E_strict (Nat.lt_succ_self j); omega
 
 def C : ℕ → ℕ
   | 0 => 0
   | 1 => 1
   | i + 2 => (i + 3) * (C (i + 1) + 1)
 
-lemma C_zero : C 0 = 0 := rfl
-
-lemma C_one : C 1 = 1 := rfl
-
-lemma C_step (i : ℕ) : C (i + 2) = (i + 3) * (C (i + 1) + 1) := by
-  rfl
+lemma C_step (i : ℕ) : C (i + 2) = (i + 3) * (C (i + 1) + 1) := rfl
 
 lemma C_strict : StrictMono C := by
-  apply strictMono_nat_of_lt_succ
-  intro i
+  refine strictMono_nat_of_lt_succ fun i => ?_
   cases i with
   | zero => norm_num [C]
-  | succ i =>
-    change C (i + 1) < C (i + 2)
-    rw [C_step]
-    nlinarith
+  | succ i => rw [C_step]; nlinarith
 
-lemma C_lower (i : ℕ) : i ≤ C i := by
-  induction i with
-  | zero => omega
-  | succ i ih =>
-    have h : C i < C (i + 1) := C_strict (Nat.lt_succ_self i)
-    omega
+lemma C_lower (i : ℕ) : i ≤ C i := C_strict.id_le i
 
 lemma C_lower_two (i : ℕ) : i + 6 ≤ C (i + 2) := by
   rw [C_step]
@@ -142,19 +121,13 @@ theorem inv : ∀ n : ℕ, 1 ≤ n →
       cases n with
       | zero =>
         rw [a_one]
-        constructor
-        · intro j hj
-          by_contra h
-          have hj0 : j = 0 := by omega
-          rw [hj0, E_zero] at hj
-          omega
-        · intro i hi
+        exact ⟨fun j hj => by cases j <;> simp_all [E_zero], fun i hi => by
           have := C_lower i
-          omega
+          omega⟩
       | succ m =>
         have hm := ih (m + 1) (by omega) (by omega)
         let t := a (m + 1)
-        have ht : 1 ≤ t := hm.2 0 (by rw [C_zero]; omega)
+        have ht : 1 ≤ t := hm.2 0 (by simp [C])
         have het : E (t - 1) ≤ m + 1 := by
           by_contra h
           have hupper : t ≤ t - 1 := hm.1 (t - 1) (by omega)
@@ -202,7 +175,7 @@ theorem inv : ∀ n : ℕ, 1 ≤ n →
           | succ i =>
             have hCq : C i < q := by
               cases i with
-              | zero => rw [C_zero]; omega
+              | zero => simp [C]; omega
               | succ i =>
                 have hmul : (C (i + 1) + 1) * t ≤ m + 1 := by
                   by_cases hti : t ≤ i + 3
@@ -231,10 +204,7 @@ lemma at_E (j : ℕ) : a (E j) = j + 1 := by
   | zero => rw [E_zero, a_one]
   | succ j ih =>
     let m := (j + 1) * E j
-    have hm : 1 ≤ m := by
-      dsimp [m]
-      have := E_pos j
-      nlinarith
+    have hm : 1 ≤ m := Nat.mul_pos (by omega) (E_pos j)
     have hmE : m < E (j + 1) := by
       rw [E_succ]
       dsimp [m]
@@ -242,7 +212,7 @@ lemma at_E (j : ℕ) : a (E j) = j + 1 := by
     have hCm : C j < m := by
       dsimp [m]
       cases j with
-      | zero => norm_num [C_zero, E_zero]
+      | zero => norm_num [C, E_zero]
       | succ j =>
         have hc := C_lt (j + 1) (by omega)
         have hp := E_pos (j + 1)
@@ -252,10 +222,8 @@ lemma at_E (j : ℕ) : a (E j) = j + 1 := by
     have hdiv : m / a m = E j := by
       rw [ham]
       exact Nat.mul_div_cancel_left _ (by omega)
-    calc
-      a (E (j + 1)) = a (m + 1) := by rw [E_succ]
-      _ = a (m / a m) + 1 := a_succ m hm
-      _ = j + 1 + 1 := by rw [hdiv, ih]
+    rw [E_succ]
+    exact (a_succ m hm).trans (by rw [hdiv, ih])
 
 end OMA.A335925Proof
 

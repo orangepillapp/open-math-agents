@@ -64,19 +64,16 @@ theorem U_sum (cosine : ∀ q m : ℕ, 1 ≤ q → 0 < m → m < 2*q →
     rcases m with _|m
     · simp
     rcases m with _|k
-    · have h := tsum 1 (by decide) hm
-      have hx : ∑ r : Fin q, x q r = 0 := by simpa using h
+    · have hx : ∑ r : Fin q, x q r = 0 := by simpa using tsum 1 one_pos hm
       change (∑ r : Fin q, (U ℝ 1).eval (x q r)) = if Even (1:ℕ) then (q:ℝ) else 0
       simp [← Finset.mul_sum,hx]
     · have h := tsum (k+2) (by omega) hm
-      have ihk := ih k (by omega) (by omega)
       change ∑ r : Fin q, (U ℝ ((k:ℤ)+2)).eval (x q r) = _
       simp_rw [U_eq_two_mul_T_add_U,eval_add,eval_mul,eval_ofNat]
       rw [Finset.sum_add_distrib, ← Finset.mul_sum]
       change 2*(∑ r : Fin q, (T ℝ ((k+2:ℕ):ℤ)).eval (x q r)) + _ = _
-      rw [h, ihk]
-      have he : Even (k+1+1) ↔ Even k := by simp only [Nat.even_iff]; omega
-      simp [he]
+      rw [h, ih k (by omega) (by omega)]
+      simp [parity_simps]
 
 end A4737
 
@@ -128,13 +125,9 @@ theorem gram_from_means {q : ℕ} (u : ℕ → Fin q → ℝ)
     | succ j =>
       simp_rw [hprod]
       rw [sum_add_distrib, ih j (by omega) (by omega), hmean _ (by omega)]
-      have hpar : Even (i+j+2) ↔ Even (i+j) := by simp only [Nat.even_iff]; omega
-      have hpar' : Even (i+1+(j+1)) ↔ Even (i+j) := by
-        rw [show i+1+(j+1)=i+j+2 by omega, hpar]
-      by_cases h : Even (i+j)
-      · simp only [if_pos h, if_pos (hpar.mpr h), if_pos (hpar'.mpr h), Nat.succ_min_succ, Nat.cast_succ]
-        ring
-      · rw [if_neg h, if_neg (fun he => h (hpar.mp he)), if_neg (fun he => h (hpar'.mp he)), zero_add]
+      have e : Even (i+1+(j+1)) ↔ Even (i+j) := by simp only [Nat.even_iff]; omega
+      have f : Even (i+j+2) ↔ Even (i+j) := by simp only [Nat.even_iff]; omega
+      by_cases h : Even (i+j) <;> simp [h, e, f, Nat.succ_min_succ, Nat.cast_succ] <;> ring
 
 end Jeffery4737
 

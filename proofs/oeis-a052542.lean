@@ -29,89 +29,14 @@ lemma partA (m : ℕ) : ∑ l ∈ (V (m+1)).filter (fun l => l.head? = some 1), 
     = 2 * g m := by
   unfold g
   rw [Finset.mul_sum]
-  apply Finset.sum_nbij' List.tail (List.cons 1)
-  · intro l hl
-    simp only [Finset.mem_filter, mem_V] at hl ⊢
-    obtain ⟨⟨h1, h2⟩, h3⟩ := hl
-    rcases l with _ | ⟨x, t⟩
-    · simp at h3
-    · simp at h3
-      subst h3
-      simp at h1 h2 ⊢
-      exact ⟨h1, by omega⟩
-  · intro l hl
-    simp only [Finset.mem_filter, mem_V] at hl ⊢
-    obtain ⟨h1, h2⟩ := hl
-    refine ⟨⟨?_, ?_⟩, rfl⟩
-    · intro x hx
-      simp only [List.mem_cons] at hx
-      rcases hx with rfl | hx
-      · exact odd_one
-      · exact h1 x hx
-    · simp [h2]; omega
-  · intro l hl
-    simp only [Finset.mem_filter, mem_V] at hl
-    obtain ⟨⟨h1, h2⟩, h3⟩ := hl
-    rcases l with _ | ⟨x, t⟩
-    · simp at h3
-    · simp at h3
-      simp [h3]
-  · intro l _
-    rfl
-  · intro l hl
-    simp only [Finset.mem_filter, mem_V] at hl
-    obtain ⟨⟨h1, h2⟩, h3⟩ := hl
-    rcases l with _ | ⟨x, t⟩
-    · simp at h3
-    · simp [pow_succ]; ring
+  apply Finset.sum_nbij' List.tail (List.cons 1) <;> rintro (_ | ⟨x, t⟩) <;>
+    simp_all [mem_V, Nat.odd_iff, pow_succ] <;> omega
 
 lemma partB (m : ℕ) : ∑ l ∈ (V (m+3)).filter (fun l => ¬ l.head? = some 1), 2 ^ l.length
     = g (m+1) := by
   unfold g
-  apply Finset.sum_nbij' (List.modifyHead (fun x => x - 2)) (List.modifyHead (fun x => x + 2))
-  · intro l hl
-    simp only [Finset.mem_filter, mem_V] at hl ⊢
-    obtain ⟨⟨h1, h2⟩, h3⟩ := hl
-    rcases l with _ | ⟨x, t⟩
-    · simp at h2
-    · simp only [List.head?_cons, Option.some.injEq] at h3
-      simp only [List.mem_cons, forall_eq_or_imp, List.sum_cons] at h1 h2
-      have hx := h1.1
-      rw [Nat.odd_iff] at hx
-      simp only [List.modifyHead_cons, List.mem_cons, forall_eq_or_imp, List.sum_cons]
-      refine ⟨⟨?_, h1.2⟩, by omega⟩
-      rw [Nat.odd_iff]; omega
-  · intro l hl
-    simp only [Finset.mem_filter, mem_V] at hl ⊢
-    obtain ⟨h1, h2⟩ := hl
-    rcases l with _ | ⟨x, t⟩
-    · simp at h2
-    · simp only [List.mem_cons, forall_eq_or_imp, List.sum_cons] at h1 h2
-      have hx := h1.1
-      rw [Nat.odd_iff] at hx
-      simp only [List.modifyHead_cons, List.mem_cons, forall_eq_or_imp, List.sum_cons,
-        List.head?_cons, Option.some.injEq]
-      refine ⟨⟨⟨?_, h1.2⟩, by omega⟩, by omega⟩
-      rw [Nat.odd_iff]; omega
-  · intro l hl
-    simp only [Finset.mem_filter, mem_V] at hl
-    obtain ⟨⟨h1, h2⟩, h3⟩ := hl
-    rcases l with _ | ⟨x, t⟩
-    · rfl
-    · simp only [List.head?_cons, Option.some.injEq] at h3
-      simp only [List.mem_cons, forall_eq_or_imp, List.sum_cons] at h1 h2
-      have hx := h1.1
-      rw [Nat.odd_iff] at hx
-      simp only [List.modifyHead_cons, List.cons.injEq, and_true]
-      omega
-  · intro l _
-    rcases l with _ | ⟨x, t⟩
-    · rfl
-    · simp
-  · intro l _
-    rcases l with _ | ⟨x, t⟩
-    · rfl
-    · simp
+  apply Finset.sum_nbij' (List.modifyHead (fun x => x - 2)) (List.modifyHead (fun x => x + 2)) <;>
+    rintro (_ | ⟨x, t⟩) <;> simp_all [mem_V, Nat.odd_iff] <;> omega
 
 lemma g_rec (m : ℕ) : g (m+3) = 2 * g (m+2) + g (m+1) := by
   rw [← partA (m+2), ← partB m]

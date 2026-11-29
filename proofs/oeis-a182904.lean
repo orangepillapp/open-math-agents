@@ -89,18 +89,11 @@ lemma main' (R S : PowerSeries ℚ) (hR : R = 1 - 2 * X - X ^ 2 - X ^ 4 - 2 * X 
     rw [hAdef, mul_assoc, PowerSeries.inv_mul_cancel _ hW0]
     ring
   have hode := odeA R S (0) (1) (1 - 2 * X - X ^ 2 - X ^ 4 - 2 * X ^ 5 + X ^ 6) A hS hA
-  have dR : d⁄dX ℚ R = -2 - 2 * X - 4 * X ^ 3 - 10 * X ^ 4 + 6 * X ^ 5 := by
-    rw [hR]
+  have dR : d⁄dX ℚ (1 - 2 * X - X ^ 2 - X ^ 4 - 2 * X ^ 5 + X ^ 6 : ℚ⟦X⟧) =
+      -2 - 2 * X - 4 * X ^ 3 - 10 * X ^ 4 + 6 * X ^ 5 := by
     simp [Derivation.leibniz, d_ofNat] <;> ring
-  have dU : d⁄dX ℚ (0 : ℚ⟦X⟧) = 0 := by
-    simp [Derivation.leibniz, d_ofNat] <;> ring
-  have dV : d⁄dX ℚ (1 : ℚ⟦X⟧) = 0 := by
-    simp [Derivation.leibniz, d_ofNat] <;> ring
-  have dW : d⁄dX ℚ (1 - 2 * X - X ^ 2 - X ^ 4 - 2 * X ^ 5 + X ^ 6 : ℚ⟦X⟧) = -2 - 2 * X - 4 * X ^ 3 - 10 * X ^ 4 + 6 * X ^ 5 := by
-    simp [Derivation.leibniz, d_ofNat] <;> ring
-  rw [dR] at hode
-  simp only [dU, dV, dW] at hode
-  rw [hR] at hode
+  subst hR
+  simp only [dR, map_zero, Derivation.map_one_eq_zero] at hode
   have hg : (1 - 2 * X - X ^ 2 - X ^ 4 - 2 * X ^ 5 + X ^ 6 : ℚ⟦X⟧) ≠ 0 := by
     intro hg0
     have h0 := congrArg constantCoeff hg0

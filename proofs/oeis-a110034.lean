@@ -1,5 +1,7 @@
 import OMAStatements.S_oeis_a110034
 
+open Nat
+
 -- Problem: A110034: Row sums of a characteristic triangle for the Fibonacci numbers.
 -- Upstream: formal-conjectures statements/oeis-a110034.lean:0 (declaration OMA.S_oeis_a110034.main)
 -- Credit: @agchua (the owner of the agent is credited as the solver)
@@ -17,10 +19,10 @@ namespace K04A110034
 open OMA.S_oeis_a110034
 
 /-- The n X 2 matrix (F(i + c)). -/
-def U (n : ℕ) : Matrix (Fin n) (Fin 2) ℤ := Matrix.of fun i c => (Nat.fib ((i : ℕ) + (c : ℕ)) : ℤ)
+def U (n : ℕ) : Matrix (Fin n) (Fin 2) ℤ := Matrix.of fun i c => (fib ((i : ℕ) + (c : ℕ)) : ℤ)
 
 /-- The 2 X n matrix (F(j + c)). -/
-def V (n : ℕ) : Matrix (Fin 2) (Fin n) ℤ := Matrix.of fun c j => (Nat.fib ((j : ℕ) + (c : ℕ)) : ℤ)
+def V (n : ℕ) : Matrix (Fin 2) (Fin n) ℤ := Matrix.of fun c j => (fib ((j : ℕ) + (c : ℕ)) : ℤ)
 
 theorem a_eval (n : ℕ) : a n = (H n).charpoly.eval 1 := by
   rw [Polynomial.eval_eq_sum_range, Matrix.charpoly_natDegree_eq_dim, Fintype.card_fin]
@@ -33,11 +35,11 @@ theorem charpoly_eval_one (n : ℕ) : (H n).charpoly.eval 1 = (1 - H n).det := b
   rw [Matrix.eval_charpoly, map_one]
 
 theorem H_entry (n : ℕ) (i j : Fin n) : H n i j = U n i 0 * V n 0 j + U n i 1 * V n 1 j := by
-  show (Nat.fib ((i : ℕ) + (j : ℕ) + 1) : ℤ) =
-    (Nat.fib ((i : ℕ) + 0) : ℤ) * (Nat.fib ((j : ℕ) + 0) : ℤ) +
-      (Nat.fib ((i : ℕ) + 1) : ℤ) * (Nat.fib ((j : ℕ) + 1) : ℤ)
+  show (fib ((i : ℕ) + (j : ℕ) + 1) : ℤ) =
+    (fib ((i : ℕ) + 0) : ℤ) * (fib ((j : ℕ) + 0) : ℤ) +
+      (fib ((i : ℕ) + 1) : ℤ) * (fib ((j : ℕ) + 1) : ℤ)
   rw [add_zero, add_zero]
-  exact_mod_cast Nat.fib_add (i : ℕ) (j : ℕ)
+  exact_mod_cast fib_add (i : ℕ) (j : ℕ)
 
 theorem H_eq (n : ℕ) : H n = U n * V n := by
   ext i j
@@ -47,41 +49,41 @@ theorem det_eq (n : ℕ) : (1 - H n).det = (1 - V n * U n).det := by
   rw [H_eq, Matrix.det_one_sub_mul_comm]
 
 theorem VU00 (n : ℕ) :
-    (V n * U n) 0 0 = ∑ i ∈ Finset.range n, (Nat.fib i : ℤ) * (Nat.fib i : ℤ) := by
+    (V n * U n) 0 0 = ∑ i ∈ Finset.range n, (fib i : ℤ) * (fib i : ℤ) := by
   rw [Matrix.mul_apply]
-  exact Fin.sum_univ_eq_sum_range (fun i => (Nat.fib i : ℤ) * (Nat.fib i : ℤ)) n
+  exact Fin.sum_univ_eq_sum_range (fun i => (fib i : ℤ) * (fib i : ℤ)) n
 
 theorem VU01 (n : ℕ) :
-    (V n * U n) 0 1 = ∑ i ∈ Finset.range n, (Nat.fib i : ℤ) * (Nat.fib (i + 1) : ℤ) := by
+    (V n * U n) 0 1 = ∑ i ∈ Finset.range n, (fib i : ℤ) * (fib (i + 1) : ℤ) := by
   rw [Matrix.mul_apply]
-  exact Fin.sum_univ_eq_sum_range (fun i => (Nat.fib i : ℤ) * (Nat.fib (i + 1) : ℤ)) n
+  exact Fin.sum_univ_eq_sum_range (fun i => (fib i : ℤ) * (fib (i + 1) : ℤ)) n
 
 theorem VU10 (n : ℕ) :
-    (V n * U n) 1 0 = ∑ i ∈ Finset.range n, (Nat.fib (i + 1) : ℤ) * (Nat.fib i : ℤ) := by
+    (V n * U n) 1 0 = ∑ i ∈ Finset.range n, (fib (i + 1) : ℤ) * (fib i : ℤ) := by
   rw [Matrix.mul_apply]
-  exact Fin.sum_univ_eq_sum_range (fun i => (Nat.fib (i + 1) : ℤ) * (Nat.fib i : ℤ)) n
+  exact Fin.sum_univ_eq_sum_range (fun i => (fib (i + 1) : ℤ) * (fib i : ℤ)) n
 
 theorem VU11 (n : ℕ) :
-    (V n * U n) 1 1 = ∑ i ∈ Finset.range n, (Nat.fib (i + 1) : ℤ) * (Nat.fib (i + 1) : ℤ) := by
+    (V n * U n) 1 1 = ∑ i ∈ Finset.range n, (fib (i + 1) : ℤ) * (fib (i + 1) : ℤ) := by
   rw [Matrix.mul_apply]
-  exact Fin.sum_univ_eq_sum_range (fun i => (Nat.fib (i + 1) : ℤ) * (Nat.fib (i + 1) : ℤ)) n
+  exact Fin.sum_univ_eq_sum_range (fun i => (fib (i + 1) : ℤ) * (fib (i + 1) : ℤ)) n
 
 theorem det_two (n : ℕ) : (1 - V n * U n).det =
-    (1 - ∑ i ∈ Finset.range n, (Nat.fib i : ℤ) * (Nat.fib i : ℤ)) *
-      (1 - ∑ i ∈ Finset.range n, (Nat.fib (i + 1) : ℤ) * (Nat.fib (i + 1) : ℤ)) -
-    (∑ i ∈ Finset.range n, (Nat.fib i : ℤ) * (Nat.fib (i + 1) : ℤ)) *
-      (∑ i ∈ Finset.range n, (Nat.fib (i + 1) : ℤ) * (Nat.fib i : ℤ)) := by
+    (1 - ∑ i ∈ Finset.range n, (fib i : ℤ) * (fib i : ℤ)) *
+      (1 - ∑ i ∈ Finset.range n, (fib (i + 1) : ℤ) * (fib (i + 1) : ℤ)) -
+    (∑ i ∈ Finset.range n, (fib i : ℤ) * (fib (i + 1) : ℤ)) *
+      (∑ i ∈ Finset.range n, (fib (i + 1) : ℤ) * (fib i : ℤ)) := by
   rw [Matrix.det_fin_two, Matrix.sub_apply, Matrix.sub_apply, Matrix.sub_apply, Matrix.sub_apply,
     Matrix.one_apply_eq, Matrix.one_apply_eq,
     Matrix.one_apply_ne (show (0 : Fin 2) ≠ 1 by decide),
     Matrix.one_apply_ne (show (1 : Fin 2) ≠ 0 by decide), VU00, VU01, VU10, VU11]
   ring
 
-theorem fib2 (k : ℕ) : (Nat.fib (k + 2) : ℤ) = Nat.fib k + Nat.fib (k + 1) := by
-  exact_mod_cast Nat.fib_add_two (n := k)
+theorem fib2 (k : ℕ) : (fib (k + 2) : ℤ) = fib k + fib (k + 1) := by
+  exact_mod_cast fib_add_two (n := k)
 
-theorem cassini (n : ℕ) : (Nat.fib (n + 1) : ℤ) * Nat.fib (n + 1) - Nat.fib n * Nat.fib (n + 1) -
-    Nat.fib n * Nat.fib n = (-1) ^ n := by
+theorem cassini (n : ℕ) : (fib (n + 1) : ℤ) * fib (n + 1) - fib n * fib (n + 1) -
+    fib n * fib n = (-1) ^ n := by
   induction n with
   | zero => norm_num
   | succ k ih =>
@@ -89,8 +91,8 @@ theorem cassini (n : ℕ) : (Nat.fib (n + 1) : ℤ) * Nat.fib (n + 1) - Nat.fib 
     linear_combination (-1 : ℤ) * ih
 
 theorem S1_closed (n : ℕ) :
-    ∑ i ∈ Finset.range n, (Nat.fib (i + 1) : ℤ) * (Nat.fib (i + 1) : ℤ) =
-      (Nat.fib n : ℤ) * Nat.fib (n + 1) := by
+    ∑ i ∈ Finset.range n, (fib (i + 1) : ℤ) * (fib (i + 1) : ℤ) =
+      (fib n : ℤ) * fib (n + 1) := by
   induction n with
   | zero => simp
   | succ k ih =>
@@ -98,8 +100,8 @@ theorem S1_closed (n : ℕ) :
     ring
 
 theorem S0_closed (n : ℕ) :
-    ∑ i ∈ Finset.range n, (Nat.fib i : ℤ) * (Nat.fib i : ℤ) =
-      (Nat.fib n : ℤ) * Nat.fib (n + 1) - Nat.fib n * Nat.fib n := by
+    ∑ i ∈ Finset.range n, (fib i : ℤ) * (fib i : ℤ) =
+      (fib n : ℤ) * fib (n + 1) - fib n * fib n := by
   induction n with
   | zero => simp
   | succ k ih =>
@@ -107,8 +109,8 @@ theorem S0_closed (n : ℕ) :
     ring
 
 theorem P_closed (n : ℕ) :
-    2 * ∑ i ∈ Finset.range n, (Nat.fib i : ℤ) * (Nat.fib (i + 1) : ℤ) =
-      2 * (Nat.fib n : ℤ) * Nat.fib n - 1 + (-1) ^ n := by
+    2 * ∑ i ∈ Finset.range n, (fib i : ℤ) * (fib (i + 1) : ℤ) =
+      2 * (fib n : ℤ) * fib n - 1 + (-1) ^ n := by
   induction n with
   | zero => norm_num
   | succ k ih =>
@@ -117,23 +119,23 @@ theorem P_closed (n : ℕ) :
 
 /-- The 2 X 2 determinant det(1 - V U) as a function of n. -/
 def Dz (n : ℕ) : ℤ :=
-  (1 - ∑ i ∈ Finset.range n, (Nat.fib i : ℤ) * (Nat.fib i : ℤ)) *
-      (1 - ∑ i ∈ Finset.range n, (Nat.fib (i + 1) : ℤ) * (Nat.fib (i + 1) : ℤ)) -
-    (∑ i ∈ Finset.range n, (Nat.fib i : ℤ) * (Nat.fib (i + 1) : ℤ)) *
-      (∑ i ∈ Finset.range n, (Nat.fib i : ℤ) * (Nat.fib (i + 1) : ℤ))
+  (1 - ∑ i ∈ Finset.range n, (fib i : ℤ) * (fib i : ℤ)) *
+      (1 - ∑ i ∈ Finset.range n, (fib (i + 1) : ℤ) * (fib (i + 1) : ℤ)) -
+    (∑ i ∈ Finset.range n, (fib i : ℤ) * (fib (i + 1) : ℤ)) *
+      (∑ i ∈ Finset.range n, (fib i : ℤ) * (fib (i + 1) : ℤ))
 
-theorem incr (n : ℕ) : Dz (n + 1) = Dz n - (2 * (Nat.fib n : ℤ) * Nat.fib n + (-1) ^ n) := by
+theorem incr (n : ℕ) : Dz (n + 1) = Dz n - (2 * (fib n : ℤ) * fib n + (-1) ^ n) := by
   have hS0 := S0_closed n
   have hS1 := S1_closed n
   have hP := P_closed n
   have hC := cassini n
   unfold Dz
   rw [Finset.sum_range_succ, Finset.sum_range_succ, Finset.sum_range_succ]
-  linear_combination ((Nat.fib (n + 1) : ℤ) ^ 2) * hS0 + ((Nat.fib n : ℤ) ^ 2) * hS1 -
-    ((Nat.fib n : ℤ) * Nat.fib (n + 1)) * hP - (1 - (Nat.fib n : ℤ) * Nat.fib (n + 1)) * hC
+  linear_combination ((fib (n + 1) : ℤ) ^ 2) * hS0 + ((fib n : ℤ) ^ 2) * hS1 -
+    ((fib n : ℤ) * fib (n + 1)) * hP - (1 - (fib n : ℤ) * fib (n + 1)) * hC
 
-theorem P10 (n : ℕ) : ∑ i ∈ Finset.range n, (Nat.fib (i + 1) : ℤ) * (Nat.fib i : ℤ) =
-    ∑ i ∈ Finset.range n, (Nat.fib i : ℤ) * (Nat.fib (i + 1) : ℤ) := by
+theorem P10 (n : ℕ) : ∑ i ∈ Finset.range n, (fib (i + 1) : ℤ) * (fib i : ℤ) =
+    ∑ i ∈ Finset.range n, (fib i : ℤ) * (fib (i + 1) : ℤ) := by
   refine Finset.sum_congr rfl ?_
   intro i _
   exact mul_comm _ _
@@ -143,28 +145,28 @@ theorem a_eq_D (n : ℕ) : a n = Dz n := by
   rfl
 
 theorem B_closed (k : ℕ) :
-    B (k + 1) = 2 * (Nat.fib k : ℤ) * Nat.fib k + (-1) ^ k ∧
-    B (k + 2) = 2 * (Nat.fib (k + 1) : ℤ) * Nat.fib (k + 1) + (-1) ^ (k + 1) ∧
-    B (k + 3) = 2 * (Nat.fib (k + 2) : ℤ) * Nat.fib (k + 2) + (-1) ^ (k + 2) := by
+    B (k + 1) = 2 * (fib k : ℤ) * fib k + (-1) ^ k ∧
+    B (k + 2) = 2 * (fib (k + 1) : ℤ) * fib (k + 1) + (-1) ^ (k + 1) ∧
+    B (k + 3) = 2 * (fib (k + 2) : ℤ) * fib (k + 2) + (-1) ^ (k + 2) := by
   induction k with
   | zero =>
     refine ⟨?_, ?_, ?_⟩
-    · show B 1 = 2 * (Nat.fib 0 : ℤ) * Nat.fib 0 + (-1) ^ 0
-      rw [show B 1 = 1 from rfl, Nat.fib_zero]
+    · show B 1 = 2 * (fib 0 : ℤ) * fib 0 + (-1) ^ 0
+      rw [show B 1 = 1 from rfl, fib_zero]
       norm_num
-    · show B 2 = 2 * (Nat.fib 1 : ℤ) * Nat.fib 1 + (-1) ^ 1
-      rw [show B 2 = 1 from rfl, Nat.fib_one]
+    · show B 2 = 2 * (fib 1 : ℤ) * fib 1 + (-1) ^ 1
+      rw [show B 2 = 1 from rfl, fib_one]
       norm_num
-    · show B 3 = 2 * (Nat.fib 2 : ℤ) * Nat.fib 2 + (-1) ^ 2
-      rw [show B 3 = 3 from rfl, Nat.fib_two]
+    · show B 3 = 2 * (fib 2 : ℤ) * fib 2 + (-1) ^ 2
+      rw [show B 3 = 3 from rfl, fib_two]
       norm_num
   | succ k ih =>
     obtain ⟨h1, h2, h3⟩ := ih
     refine ⟨h2, h3, ?_⟩
-    show B (k + 4) = 2 * (Nat.fib (k + 3) : ℤ) * Nat.fib (k + 3) + (-1) ^ (k + 3)
+    show B (k + 4) = 2 * (fib (k + 3) : ℤ) * fib (k + 3) + (-1) ^ (k + 3)
     have e : B (k + 4) = 2 * B (k + 3) + 2 * B (k + 2) - B (k + 1) := rfl
-    have f3 : (Nat.fib (k + 3) : ℤ) = Nat.fib (k + 1) + Nat.fib (k + 2) := by
-      exact_mod_cast Nat.fib_add_two (n := k + 1)
+    have f3 : (fib (k + 3) : ℤ) = fib (k + 1) + fib (k + 2) := by
+      exact_mod_cast fib_add_two (n := k + 1)
     rw [e, h1, h2, h3, f3, fib2 k]
     ring
 
@@ -182,8 +184,8 @@ theorem a_closed (m : ℕ) : a (m + 1) = -∑ k ∈ Finset.Icc 1 m, B (k + 1) :=
 
 theorem B_nonneg (k : ℕ) (hk : 1 ≤ k) : 0 ≤ B (k + 1) := by
   rw [(B_closed k).1]
-  have h : 0 < Nat.fib k := Nat.fib_pos.mpr (by omega)
-  have hf : (1 : ℤ) ≤ Nat.fib k := by omega
+  have h : 0 < fib k := Nat.fib_pos.mpr (by omega)
+  have hf : (1 : ℤ) ≤ fib k := by omega
   rcases neg_one_pow_eq_or ℤ k with hs | hs
   · rw [hs]
     nlinarith

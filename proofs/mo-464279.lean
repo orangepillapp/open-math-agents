@@ -1,5 +1,4 @@
 import OMAStatements.S_mo_464279
-import Mathlib
 open OMA.S_mo_464279
 open Polynomial
 
@@ -31,9 +30,7 @@ lemma thick_iff (S : Finset ℕ) (n : ℕ) (hn : 1 ≤ n) :
     · intro j
       by_cases hj : j ∈ (poly S ^ 2).support
       · rw [← h]; exact Finset.le_sup (f := fun j => rr S j) hj
-      · rw [Polynomial.mem_support_iff, not_not, coeff_sq] at hj
-        have : rr S j = 0 := by exact_mod_cast hj
-        omega
+      · grind
     · have hne : (poly S ^ 2).support.Nonempty := by
         rw [Finset.nonempty_iff_ne_empty]
         intro he
@@ -78,12 +75,7 @@ lemma rr_eq_card_iff (S : Finset ℕ) (j : ℕ) :
     ext
     · exact hpq'
     · omega
-  have himg : F.image Prod.fst ⊆ S := by
-    intro a ha
-    rw [Finset.mem_image] at ha
-    obtain ⟨p, hp, rfl⟩ := ha
-    rw [hF, Finset.mem_filter] at hp
-    exact hp.2.1
+  have himg : F.image Prod.fst ⊆ S := by grind
   have hcard : (F.image Prod.fst).card = rr S j := Finset.card_image_of_injOn hinj
   constructor
   · intro h a ha
@@ -137,9 +129,7 @@ lemma char (n : ℕ) (hn : 1 ≤ n) (S : Finset ℕ) (hS : S ⊆ Finset.range (n
       omega
     have hcard : S.card = n := by omega
     have hP := (rr_eq_card_iff S j).mp (by rw [hj, hcard])
-    have hsd : (Finset.range (n + 1) \ S).card = 1 := by
-      rw [Finset.card_sdiff, Finset.inter_eq_left.mpr hS]
-      simp [hcard]
+    have hsd : (Finset.range (n + 1) \ S).card = 1 := by grind
     obtain ⟨z, hz⟩ := Finset.card_eq_one.mp hsd
     have hzmem : z ∈ Finset.range (n + 1) \ S := by rw [hz]; exact Finset.mem_singleton_self z
     rw [Finset.mem_sdiff] at hzmem
@@ -147,8 +137,7 @@ lemma char (n : ℕ) (hn : 1 ≤ n) (S : Finset ℕ) (hS : S ⊆ Finset.range (n
       ext a
       rw [Finset.mem_erase]
       constructor
-      · intro ha
-        exact ⟨fun h => hzmem.2 (h ▸ ha), hS ha⟩
+      · grind
       · rintro ⟨ha1, ha2⟩
         by_contra hna
         have : a ∈ Finset.range (n + 1) \ S := Finset.mem_sdiff.mpr ⟨ha2, hna⟩
@@ -162,47 +151,35 @@ lemma char (n : ℕ) (hn : 1 ≤ n) (S : Finset ℕ) (hS : S ⊆ Finset.range (n
     by_cases hzn' : z = n
     · exact Or.inr (Or.inl hzn')
     right; right
-    have hmem : ∀ a, a < n + 1 → a ≠ z → a ∈ S := by
-      intro a ha1 ha2
-      rw [hSe, Finset.mem_erase, Finset.mem_range]
-      exact ⟨ha2, ha1⟩
+    have hmem : ∀ a, a < n + 1 → a ≠ z → a ∈ S := by grind
     have h0 := hP 0 (hmem 0 (by omega) (Ne.symm hz0))
     have hjS := Finset.mem_range.mp (hS (by simpa using h0.2))
     have hnS := hP n (hmem n (by omega) (Ne.symm hzn'))
     have hjn : j = n := by omega
     by_cases hnz : n - z = z
-    · refine ⟨⟨z, by omega⟩, by omega⟩
-    · have h2 := hP (n - z) (hmem (n - z) (by omega) hnz)
-      rw [hjn, show n - (n - z) = z by omega] at h2
-      exact absurd h2.2 hzmem.2
+    · grind
+    · grind
   · rintro ⟨z, hz, rfl⟩
     have hzr : z ∈ Finset.range (n + 1) := by
       rw [memZ] at hz
       rw [Finset.mem_range]
       rcases hz with h | h | ⟨_, h⟩ <;> omega
-    have hcard : ((Finset.range (n + 1)).erase z).card = n := by
-      rw [Finset.card_erase_of_mem hzr]; simp
+    have hcard : ((Finset.range (n + 1)).erase z).card = n := by grind
     refine ⟨fun j => by have := rr_le_card ((Finset.range (n + 1)).erase z) j; omega, ?_⟩
     rw [memZ] at hz
     rcases hz with h | h | ⟨⟨k, hk⟩, h⟩
     · refine ⟨n + 1, ?_⟩
       have key := (rr_eq_card_iff ((Finset.range (n + 1)).erase z) (n + 1)).mpr ?_
       · rw [key, hcard]
-      · intro a ha
-        rw [Finset.mem_erase, Finset.mem_range] at ha ⊢
-        omega
+      · grind
     · refine ⟨n - 1, ?_⟩
       have key := (rr_eq_card_iff ((Finset.range (n + 1)).erase z) (n - 1)).mpr ?_
       · rw [key, hcard]
-      · intro a ha
-        rw [Finset.mem_erase, Finset.mem_range] at ha ⊢
-        omega
+      · grind
     · refine ⟨n, ?_⟩
       have key := (rr_eq_card_iff ((Finset.range (n + 1)).erase z) (n)).mpr ?_
       · rw [key, hcard]
-      · intro a ha
-        rw [Finset.mem_erase, Finset.mem_range] at ha ⊢
-        omega
+      · grind
 
 theorem OMA.solution : type_of% @OMA.S_mo_464279.main := by
   intro n hn
@@ -234,10 +211,5 @@ theorem OMA.solution : type_of% @OMA.S_mo_464279.main := by
   rw [hset, Finset.card_image_of_injOn hinj]
   unfold Z
   split_ifs with he
-  · obtain ⟨k, hk⟩ := he
-    have hk1 : 1 ≤ k := by omega
-    have h2 : n / 2 = k := by omega
-    rw [h2, Finset.card_insert_of_notMem, Finset.card_pair]
-    · omega
-    · simp only [Finset.mem_insert, Finset.mem_singleton, not_or]; omega
+  · grind
   · rw [Finset.card_pair]; omega

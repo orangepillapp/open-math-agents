@@ -6,7 +6,7 @@ namespace OMA.P_oeis_a193236
 
 open OMA.S_oeis_a193236
 
-private lemma charP_ps (p : ℕ) [Fact (Nat.Prime p)] : CharP (PowerSeries (ZMod p)) p := by
+lemma charP_ps (p : ℕ) [Fact (Nat.Prime p)] : CharP (PowerSeries (ZMod p)) p := by
   constructor
   intro n
   constructor
@@ -18,7 +18,7 @@ private lemma charP_ps (p : ℕ) [Fact (Nat.Prime p)] : CharP (PowerSeries (ZMod
     have h0 : (n : ZMod p) = 0 := (ZMod.natCast_eq_zero_iff n p).mpr hd
     rw [← map_natCast (PowerSeries.C (R := ZMod p)), h0, map_zero]
 
-private lemma coeff_pow_prime_eq_zero {p : ℕ} [Fact (Nat.Prime p)]
+lemma coeff_pow_prime_eq_zero {p : ℕ} [Fact (Nat.Prime p)]
     (f : PowerSeries (ZMod p)) (n : ℕ) (hnd : ¬ p ∣ n) :
     PowerSeries.coeff n (f ^ p) = 0 := by
   have : CharP (PowerSeries (ZMod p)) p := charP_ps p
@@ -30,18 +30,8 @@ private lemma coeff_pow_prime_eq_zero {p : ℕ} [Fact (Nat.Prime p)]
     ext k
     rw [map_add, map_sum, PowerSeries.coeff_X_pow_mul']
     by_cases hk : k < n + 1
-    · rw [if_neg (by omega), add_zero, Finset.sum_eq_single k]
-      · rw [PowerSeries.coeff_C_mul, PowerSeries.coeff_X_pow, if_pos rfl, mul_one]
-      · intro j _ hj; rw [PowerSeries.coeff_C_mul, PowerSeries.coeff_X_pow, if_neg (Ne.symm hj), mul_zero]
-      · intro h; exact absurd (Finset.mem_range.mpr hk) h
-    · rw [if_pos (by omega)]
-      have hP0 : ∑ x ∈ Finset.range (n + 1),
-          PowerSeries.coeff k (PowerSeries.C (PowerSeries.coeff x f) * PowerSeries.X ^ x) = 0 := by
-        refine Finset.sum_eq_zero fun j hj => ?_
-        rw [Finset.mem_range] at hj
-        rw [PowerSeries.coeff_C_mul, PowerSeries.coeff_X_pow, if_neg (by omega), mul_zero]
-      rw [hP0, zero_add]
-      dsimp only [R]; rw [PowerSeries.coeff_mk, Nat.sub_add_cancel (by omega)]
+    · aesop
+    · aesop
   have hp_pos : 1 ≤ p := Nat.Prime.one_le (Fact.out : Nat.Prime p)
   rw [hsplit, add_pow_char, map_add, mul_pow, ← pow_mul, PowerSeries.coeff_X_pow_mul',
       if_neg (by nlinarith), add_zero]
@@ -58,7 +48,7 @@ private lemma coeff_pow_prime_eq_zero {p : ℕ} [Fact (Nat.Prime p)]
       if_neg (by intro heq; exact hnd ⟨k, by rw [heq, mul_comm]⟩), mul_zero]
 
 
-private lemma coeff_mul_of_dvd_supp {p : ℕ} {g h : PowerSeries (ZMod p)} {r : ℕ}
+lemma coeff_mul_of_dvd_supp {p : ℕ} {g h : PowerSeries (ZMod p)} {r : ℕ}
     (hg : ∀ n, ¬ p ∣ n → PowerSeries.coeff n g = 0)
     (hh : ∀ n, n % p = r → PowerSeries.coeff n h = 0) :
     ∀ n, n % p = r → PowerSeries.coeff n (g * h) = 0 := by
@@ -75,7 +65,7 @@ private lemma coeff_mul_of_dvd_supp {p : ℕ} {g h : PowerSeries (ZMod p)} {r : 
     rw [hh q.2 hq2, mul_zero]
   · rw [hg q.1 hd, zero_mul]
 
-private lemma tri_mod5_ne (n : ℕ) :
+lemma tri_mod5_ne (n : ℕ) :
     (2 * n + 1) % 5 = 0 ∨ (n * (n + 1) / 2) % 5 = 0 ∨ (n * (n + 1) / 2) % 5 = 1 := by
   have htri : (n * (n + 1) / 2) % 5 = ((n % 10) * (n % 10 + 1) / 2) % 5 := by
     have h10 : 10 ∣ n * (n + 1) - (n % 10) * (n % 10 + 1) := by
@@ -97,7 +87,7 @@ private lemma tri_mod5_ne (n : ℕ) :
   rcases hr with hr | hr | hr | hr | hr | hr | hr | hr | hr | hr <;>
     simp only [hr] <;> decide
 
-private lemma tri_mod7_ne (n : ℕ) :
+lemma tri_mod7_ne (n : ℕ) :
     (2 * n + 1) % 7 = 0 ∨ (n * (n + 1) / 2) % 7 = 0 ∨
     (n * (n + 1) / 2) % 7 = 1 ∨ (n * (n + 1) / 2) % 7 = 3 := by
   have htri : (n * (n + 1) / 2) % 7 = ((n % 14) * (n % 14 + 1) / 2) % 7 := by
@@ -138,8 +128,8 @@ theorem solution : type_of% @OMA.S_oeis_a193236.main := by
       split_ifs with htri
       · rcases tri_mod5_ne k with h2n | h0 | h1
         · rw [map_mul, map_natCast, ← ZMod.natCast_mod, h2n, Nat.cast_zero, zero_mul]
-        · rw [htri] at h0; exact absurd h0 hm0
-        · rw [htri] at h1; exact absurd h1 hm1
+        · omega
+        · omega
       · exact map_zero _
     have hs5_cube : ∀ m : ℕ, m % 5 = 4 → PowerSeries.coeff m (s5 ^ 3) = 0 := by
       intro m hm4
@@ -152,20 +142,13 @@ theorem solution : type_of% @OMA.S_oeis_a193236.main := by
           refine Finset.sum_eq_zero fun q hq => ?_
           rw [Finset.mem_antidiagonal] at hq
           by_cases hq1 : q.1 % 5 = 0 ∨ q.1 % 5 = 1
-          · have hq2 : q.2 % 5 ≠ 0 ∧ q.2 % 5 ≠ 1 := by omega
-            rw [hs5_supp q.2 hq2.1 hq2.2, mul_zero]
-          · push Not at hq1
-            rw [hs5_supp q.1 hq1.1 hq1.2, zero_mul]
+          · grind
+          · grind
         rw [h2, mul_zero]
-      · push Not at h1
-        rw [hs5_supp p.1 h1.1 h1.2, zero_mul]
-    have ha5_eq : a5 = (a5 ^ 2) ^ 5 * s5 ^ 3 := by
-      calc a5 = a5 * 1 := (mul_one _).symm
-        _ = a5 * (a5 ^ 3 * s5) ^ 3 := by rw [ha5s5, one_pow]
-        _ = (a5 ^ 2) ^ 5 * s5 ^ 3 := by ring
+      · grind
+    have ha5_eq : a5 = (a5 ^ 2) ^ 5 * s5 ^ 3 := by grind
     have h0 : ((PowerSeries.coeff (5 * n + 4) A : ℤ) : ZMod 5) = 0 := by
-      have h1 : ((PowerSeries.coeff (5 * n + 4) A : ℤ) : ZMod 5) = PowerSeries.coeff (5 * n + 4) a5 := by
-        dsimp only [a5, φ]; rw [PowerSeries.coeff_map]; rfl
+      have h1 : ((PowerSeries.coeff (5 * n + 4) A : ℤ) : ZMod 5) = PowerSeries.coeff (5 * n + 4) a5 := by tauto
       rw [h1, ha5_eq]
       exact coeff_mul_of_dvd_supp (coeff_pow_prime_eq_zero (a5 ^ 2)) hs5_cube (5 * n + 4) (by omega)
     exact (ZMod.intCast_zmod_eq_zero_iff_dvd _ 5).mp h0
@@ -183,9 +166,9 @@ theorem solution : type_of% @OMA.S_oeis_a193236.main := by
       split_ifs with htri
       · rcases tri_mod7_ne k with h2n | h0 | h1 | h3
         · rw [map_mul, map_natCast, ← ZMod.natCast_mod, h2n, Nat.cast_zero, zero_mul]
-        · rw [htri] at h0; exact absurd h0 hm0
-        · rw [htri] at h1; exact absurd h1 hm1
-        · rw [htri] at h3; exact absurd h3 hm3
+        · omega
+        · omega
+        · omega
       · exact map_zero _
     have hs7_sq : ∀ m : ℕ, m % 7 = 5 → PowerSeries.coeff m (s7 ^ 2) = 0 := by
       intro m hm5
@@ -193,17 +176,11 @@ theorem solution : type_of% @OMA.S_oeis_a193236.main := by
       refine Finset.sum_eq_zero fun p hp => ?_
       rw [Finset.mem_antidiagonal] at hp
       by_cases h1 : p.1 % 7 = 0 ∨ p.1 % 7 = 1 ∨ p.1 % 7 = 3
-      · have h2 : p.2 % 7 ≠ 0 ∧ p.2 % 7 ≠ 1 ∧ p.2 % 7 ≠ 3 := by omega
-        rw [hs7_supp p.2 h2.1 h2.2.1 h2.2.2, mul_zero]
-      · push Not at h1
-        rw [hs7_supp p.1 h1.1 h1.2.1 h1.2.2, zero_mul]
-    have ha7_eq : a7 = a7 ^ 7 * s7 ^ 2 := by
-      calc a7 = a7 * 1 := (mul_one _).symm
-        _ = a7 * (a7 ^ 3 * s7) ^ 2 := by rw [ha7s7, one_pow]
-        _ = a7 ^ 7 * s7 ^ 2 := by ring
+      · grind
+      · grind
+    have ha7_eq : a7 = a7 ^ 7 * s7 ^ 2 := by grind
     have h0 : ((PowerSeries.coeff (7 * n + 5) A : ℤ) : ZMod 7) = 0 := by
-      have h1 : ((PowerSeries.coeff (7 * n + 5) A : ℤ) : ZMod 7) = PowerSeries.coeff (7 * n + 5) a7 := by
-        dsimp only [a7, φ]; rw [PowerSeries.coeff_map]; rfl
+      have h1 : ((PowerSeries.coeff (7 * n + 5) A : ℤ) : ZMod 7) = PowerSeries.coeff (7 * n + 5) a7 := by tauto
       rw [h1, ha7_eq]
       exact coeff_mul_of_dvd_supp (coeff_pow_prime_eq_zero a7) hs7_sq (7 * n + 5) (by omega)
     exact (ZMod.intCast_zmod_eq_zero_iff_dvd _ 7).mp h0

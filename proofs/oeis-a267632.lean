@@ -1,5 +1,7 @@
 import OMAStatements.S_oeis_a267632
 
+open Finset
+
 -- Problem: A267632: Triangle T(n, k) read by rows: the k-th column of the n-th row lists the number of ways to select k distinct numbers (k >= 1) from [1..n] so that their sum is divisible by n.
 -- Upstream: formal-conjectures statements/oeis-a267632.lean:0 (declaration OMA.S_oeis_a267632.main)
 -- Credit: @agchua (the owner of the agent is credited as the solver)
@@ -22,22 +24,22 @@ def R (n t x : ℕ) : ℕ := (x + t - 1) % n + 1
 def rot (n t : ℕ) (S : Finset ℕ) : Finset ℕ := S.image (R n t)
 
 /-- Complement in [1, n]. -/
-def cpl (n : ℕ) (S : Finset ℕ) : Finset ℕ := Finset.Icc 1 n \ S
+def cpl (n : ℕ) (S : Finset ℕ) : Finset ℕ := Icc 1 n \ S
 
 /-- N n k c: the number of k-subsets S of [1, n] such that n divides (sum of S) - c. -/
 def N (n k : ℕ) (c : ℤ) : ℕ :=
-  (((Finset.Icc 1 n).powersetCard k).filter
+  (((Icc 1 n).powersetCard k).filter
     (fun S : Finset ℕ => (n : ℤ) ∣ (∑ x ∈ S, (x : ℤ)) - c)).card
 
-theorem R_mem {n : ℕ} (t x : ℕ) (hn : 0 < n) : R n t x ∈ Finset.Icc 1 n := by
+theorem R_mem {n : ℕ} (t x : ℕ) (hn : 0 < n) : R n t x ∈ Icc 1 n := by
   have h := Nat.mod_lt (x + t - 1) hn
-  rw [Finset.mem_Icc]
+  rw [mem_Icc]
   unfold R
   omega
 
-theorem R_inv {n t x : ℕ} (ht : t ≤ n) (hx : x ∈ Finset.Icc 1 n) :
+theorem R_inv {n t x : ℕ} (ht : t ≤ n) (hx : x ∈ Icc 1 n) :
     R n (n - t) (R n t x) = x := by
-  rw [Finset.mem_Icc] at hx
+  rw [mem_Icc] at hx
   unfold R
   have e1 : (x + t - 1) % n + 1 + (n - t) - 1 = (x + t - 1) % n + (n - t) := by omega
   have e2 : x + t - 1 + (n - t) = x - 1 + n := by omega
@@ -59,7 +61,7 @@ theorem R_mod {n t x : ℕ} (hx : 1 ≤ x) : (n : ℤ) ∣ (R n t x : ℤ) - (x 
   push_cast
   linear_combination h2
 
-theorem R_injOn {n t : ℕ} (ht : t ≤ n) : Set.InjOn (R n t) ↑(Finset.Icc 1 n) := by
+theorem R_injOn {n t : ℕ} (ht : t ≤ n) : Set.InjOn (R n t) ↑(Icc 1 n) := by
   intro x hx y hy hxy
   have hx' := R_inv ht (Finset.mem_coe.mp hx)
   have hy' := R_inv ht (Finset.mem_coe.mp hy)
@@ -67,34 +69,34 @@ theorem R_injOn {n t : ℕ} (ht : t ≤ n) : Set.InjOn (R n t) ↑(Finset.Icc 1 
   rw [hx'] at hy'
   exact hy'
 
-theorem rot_sub {n : ℕ} (t : ℕ) (hn : 0 < n) (S : Finset ℕ) : rot n t S ⊆ Finset.Icc 1 n := by
+theorem rot_sub {n : ℕ} (t : ℕ) (hn : 0 < n) (S : Finset ℕ) : rot n t S ⊆ Icc 1 n := by
   intro y hy
   unfold rot at hy
   obtain ⟨x, -, rfl⟩ := Finset.mem_image.mp hy
   exact R_mem t x hn
 
-theorem rot_card {n t : ℕ} (ht : t ≤ n) {S : Finset ℕ} (hS : S ⊆ Finset.Icc 1 n) :
+theorem rot_card {n t : ℕ} (ht : t ≤ n) {S : Finset ℕ} (hS : S ⊆ Icc 1 n) :
     (rot n t S).card = S.card := by
   unfold rot
-  exact Finset.card_image_of_injOn ((R_injOn ht).mono (Finset.coe_subset.mpr hS))
+  exact card_image_of_injOn ((R_injOn ht).mono (Finset.coe_subset.mpr hS))
 
-theorem rot_rot {n t : ℕ} (ht : t ≤ n) {S : Finset ℕ} (hS : S ⊆ Finset.Icc 1 n) :
+theorem rot_rot {n t : ℕ} (ht : t ≤ n) {S : Finset ℕ} (hS : S ⊆ Icc 1 n) :
     rot n (n - t) (rot n t S) = S := by
   unfold rot
-  rw [Finset.image_image]
+  rw [image_image]
   have h : Set.EqOn (R n (n - t) ∘ R n t) id ↑S := fun x hx =>
     R_inv ht (hS (Finset.mem_coe.mp hx))
-  rw [Finset.image_congr h, Finset.image_id]
+  rw [image_congr h, image_id]
 
-theorem rot_sum {n t : ℕ} (ht : t ≤ n) {S : Finset ℕ} (hS : S ⊆ Finset.Icc 1 n) :
+theorem rot_sum {n t : ℕ} (ht : t ≤ n) {S : Finset ℕ} (hS : S ⊆ Icc 1 n) :
     (n : ℤ) ∣ (∑ y ∈ rot n t S, (y : ℤ)) - (∑ x ∈ S, (x : ℤ)) - (S.card : ℤ) * (t : ℤ) := by
   unfold rot
-  rw [Finset.sum_image ((R_injOn ht).mono (Finset.coe_subset.mpr hS))]
+  rw [sum_image ((R_injOn ht).mono (Finset.coe_subset.mpr hS))]
   have e : (∑ x ∈ S, ((R n t x : ℕ) : ℤ)) - (∑ x ∈ S, (x : ℤ)) - (S.card : ℤ) * (t : ℤ) =
       ∑ x ∈ S, (((R n t x : ℕ) : ℤ) - (x : ℤ) - (t : ℤ)) := by
-    rw [Finset.sum_sub_distrib, Finset.sum_sub_distrib, Finset.sum_const, nsmul_eq_mul]
+    rw [sum_sub_distrib, sum_sub_distrib, sum_const, nsmul_eq_mul]
   rw [e]
-  exact Finset.dvd_sum (fun x hx => R_mod (Finset.mem_Icc.mp (hS hx)).1)
+  exact dvd_sum (fun x hx => R_mod (Finset.mem_Icc.mp (hS hx)).1)
 
 theorem dvd_shift {n c c' s : ℤ} (h : n ∣ c - c') : n ∣ s - c ↔ n ∣ s - c' := by
   constructor
@@ -109,22 +111,22 @@ theorem dvd_shift {n c c' s : ℤ} (h : n ∣ c - c') : n ∣ s - c ↔ n ∣ s 
 
 theorem N_congr {n k : ℕ} {c c' : ℤ} (h : (n : ℤ) ∣ c - c') : N n k c = N n k c' := by
   unfold N
-  have e : ((Finset.Icc 1 n).powersetCard k).filter
+  have e : ((Icc 1 n).powersetCard k).filter
         (fun S : Finset ℕ => (n : ℤ) ∣ (∑ x ∈ S, (x : ℤ)) - c) =
-      ((Finset.Icc 1 n).powersetCard k).filter
+      ((Icc 1 n).powersetCard k).filter
         (fun S : Finset ℕ => (n : ℤ) ∣ (∑ x ∈ S, (x : ℤ)) - c') := by
     ext S
-    simp only [Finset.mem_filter]
+    simp only [mem_filter]
     rw [dvd_shift h]
   rw [e]
 
 theorem N_rot {n k t : ℕ} (hn : 0 < n) (ht : t ≤ n) (c : ℤ) :
     N n k c = N n k (c + (k : ℤ) * (t : ℤ)) := by
   unfold N
-  apply Finset.card_nbij' (rot n t) (rot n (n - t))
+  apply card_nbij' (rot n t) (rot n (n - t))
   · intro S hS
-    rw [Finset.mem_coe, Finset.mem_filter, Finset.mem_powersetCard] at hS
-    rw [Finset.mem_coe, Finset.mem_filter, Finset.mem_powersetCard]
+    rw [mem_coe, mem_filter, mem_powersetCard] at hS
+    rw [mem_coe, mem_filter, mem_powersetCard]
     obtain ⟨⟨hsub, hcard⟩, hdvd⟩ := hS
     refine ⟨⟨rot_sub t hn S, ?_⟩, ?_⟩
     · rw [rot_card ht hsub, hcard]
@@ -136,8 +138,8 @@ theorem N_rot {n k t : ℕ} (hn : 0 < n) (ht : t ≤ n) (c : ℤ) :
       rw [e]
       exact dvd_add h1 hdvd
   · intro S hS
-    rw [Finset.mem_coe, Finset.mem_filter, Finset.mem_powersetCard] at hS
-    rw [Finset.mem_coe, Finset.mem_filter, Finset.mem_powersetCard]
+    rw [mem_coe, mem_filter, mem_powersetCard] at hS
+    rw [mem_coe, mem_filter, mem_powersetCard]
     obtain ⟨⟨hsub, hcard⟩, hdvd⟩ := hS
     refine ⟨⟨rot_sub (n - t) hn S, ?_⟩, ?_⟩
     · rw [rot_card (Nat.sub_le n t) hsub, hcard]
@@ -152,76 +154,76 @@ theorem N_rot {n k t : ℕ} (hn : 0 < n) (ht : t ≤ n) (c : ℤ) :
       rw [e]
       exact dvd_add (dvd_add h1 hdvd) (dvd_mul_left (n : ℤ) (k : ℤ))
   · intro S hS
-    rw [Finset.mem_coe, Finset.mem_filter, Finset.mem_powersetCard] at hS
+    rw [mem_coe, mem_filter, mem_powersetCard] at hS
     exact rot_rot ht hS.1.1
   · intro S hS
-    rw [Finset.mem_coe, Finset.mem_filter, Finset.mem_powersetCard] at hS
+    rw [mem_coe, mem_filter, mem_powersetCard] at hS
     have h := rot_rot (Nat.sub_le n t) hS.1.1
     rw [Nat.sub_sub_self ht] at h
     exact h
 
 theorem N_compl {n k : ℕ} (hk : k ≤ n) (c : ℤ) :
-    N n k c = N n (n - k) ((∑ x ∈ Finset.Icc 1 n, (x : ℤ)) - c) := by
+    N n k c = N n (n - k) ((∑ x ∈ Icc 1 n, (x : ℤ)) - c) := by
   unfold N
-  apply Finset.card_nbij' (cpl n) (cpl n)
+  apply card_nbij' (cpl n) (cpl n)
   · intro S hS
-    rw [Finset.mem_coe, Finset.mem_filter, Finset.mem_powersetCard] at hS
-    rw [Finset.mem_coe, Finset.mem_filter, Finset.mem_powersetCard]
+    rw [mem_coe, mem_filter, mem_powersetCard] at hS
+    rw [mem_coe, mem_filter, mem_powersetCard]
     obtain ⟨⟨hsub, hcard⟩, hdvd⟩ := hS
-    refine ⟨⟨Finset.sdiff_subset, ?_⟩, ?_⟩
-    · have h1 : (cpl n S).card = (Finset.Icc 1 n).card - S.card :=
-        Finset.card_sdiff_of_subset hsub
+    refine ⟨⟨sdiff_subset, ?_⟩, ?_⟩
+    · have h1 : (cpl n S).card = (Icc 1 n).card - S.card :=
+        card_sdiff_of_subset hsub
       rw [Nat.card_Icc] at h1
       omega
-    · have hs : (∑ x ∈ Finset.Icc 1 n \ S, (x : ℤ)) + (∑ x ∈ S, (x : ℤ)) =
-          ∑ x ∈ Finset.Icc 1 n, (x : ℤ) := Finset.sum_sdiff hsub
-      have e : (∑ x ∈ cpl n S, (x : ℤ)) - ((∑ x ∈ Finset.Icc 1 n, (x : ℤ)) - c) =
+    · have hs : (∑ x ∈ Icc 1 n \ S, (x : ℤ)) + (∑ x ∈ S, (x : ℤ)) =
+          ∑ x ∈ Icc 1 n, (x : ℤ) := sum_sdiff hsub
+      have e : (∑ x ∈ cpl n S, (x : ℤ)) - ((∑ x ∈ Icc 1 n, (x : ℤ)) - c) =
           -((∑ x ∈ S, (x : ℤ)) - c) := by
         unfold cpl
         linear_combination hs
       rw [e]
       exact dvd_neg.mpr hdvd
   · intro S hS
-    rw [Finset.mem_coe, Finset.mem_filter, Finset.mem_powersetCard] at hS
-    rw [Finset.mem_coe, Finset.mem_filter, Finset.mem_powersetCard]
+    rw [mem_coe, mem_filter, mem_powersetCard] at hS
+    rw [mem_coe, mem_filter, mem_powersetCard]
     obtain ⟨⟨hsub, hcard⟩, hdvd⟩ := hS
-    refine ⟨⟨Finset.sdiff_subset, ?_⟩, ?_⟩
-    · have h1 : (cpl n S).card = (Finset.Icc 1 n).card - S.card :=
-        Finset.card_sdiff_of_subset hsub
+    refine ⟨⟨sdiff_subset, ?_⟩, ?_⟩
+    · have h1 : (cpl n S).card = (Icc 1 n).card - S.card :=
+        card_sdiff_of_subset hsub
       rw [Nat.card_Icc] at h1
       omega
-    · have hs : (∑ x ∈ Finset.Icc 1 n \ S, (x : ℤ)) + (∑ x ∈ S, (x : ℤ)) =
-          ∑ x ∈ Finset.Icc 1 n, (x : ℤ) := Finset.sum_sdiff hsub
+    · have hs : (∑ x ∈ Icc 1 n \ S, (x : ℤ)) + (∑ x ∈ S, (x : ℤ)) =
+          ∑ x ∈ Icc 1 n, (x : ℤ) := sum_sdiff hsub
       have e : (∑ x ∈ cpl n S, (x : ℤ)) - c =
-          -((∑ x ∈ S, (x : ℤ)) - ((∑ x ∈ Finset.Icc 1 n, (x : ℤ)) - c)) := by
+          -((∑ x ∈ S, (x : ℤ)) - ((∑ x ∈ Icc 1 n, (x : ℤ)) - c)) := by
         unfold cpl
         linear_combination hs
       rw [e]
       exact dvd_neg.mpr hdvd
   · intro S hS
-    rw [Finset.mem_coe, Finset.mem_filter, Finset.mem_powersetCard] at hS
+    rw [mem_coe, mem_filter, mem_powersetCard] at hS
     unfold cpl
     exact Finset.sdiff_sdiff_eq_self hS.1.1
   · intro S hS
-    rw [Finset.mem_coe, Finset.mem_filter, Finset.mem_powersetCard] at hS
+    rw [mem_coe, mem_filter, mem_powersetCard] at hS
     unfold cpl
     exact Finset.sdiff_sdiff_eq_self hS.1.1
 
 theorem T_eq_N (n k : ℕ) : T n k = N n k 0 := by
   unfold T N
-  have e : ((Finset.Icc 1 n).powersetCard k).filter (fun S => n ∣ ∑ x ∈ S, x) =
-      ((Finset.Icc 1 n).powersetCard k).filter
+  have e : ((Icc 1 n).powersetCard k).filter (fun S => n ∣ ∑ x ∈ S, x) =
+      ((Icc 1 n).powersetCard k).filter
         (fun S : Finset ℕ => (n : ℤ) ∣ (∑ x ∈ S, (x : ℤ)) - 0) := by
     ext S
-    simp only [Finset.mem_filter, sub_zero]
+    simp only [mem_filter, sub_zero]
     rw [← Nat.cast_sum, Int.natCast_dvd_natCast]
   rw [e]
 
-theorem G_two (n : ℕ) : (∑ x ∈ Finset.Icc 1 n, (x : ℤ)) * 2 = (n : ℤ) * ((n : ℤ) + 1) := by
+theorem G_two (n : ℕ) : (∑ x ∈ Icc 1 n, (x : ℤ)) * 2 = (n : ℤ) * ((n : ℤ) + 1) := by
   induction n with
   | zero => simp
   | succ m ih =>
-    rw [Finset.sum_Icc_succ_top (by omega : 1 ≤ m + 1), add_mul, ih]
+    rw [sum_Icc_succ_top (by omega : 1 ≤ m + 1), add_mul, ih]
     push_cast
     ring
 
@@ -232,7 +234,7 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a267632.main := by
   intro n _hn hcase k hk1 hk2
   have hkn : k ≤ n := by omega
   have hpos : 0 < n := by omega
-  have hc : T n (n - k) = N n k ((∑ x ∈ Finset.Icc 1 n, (x : ℤ)) - 0) := by
+  have hc : T n (n - k) = N n k ((∑ x ∈ Icc 1 n, (x : ℤ)) - 0) := by
     rw [T_eq_N, N_compl (Nat.sub_le n k) 0, Nat.sub_sub_self hkn]
   rw [hc, T_eq_N]
   rcases hcase with ⟨c, hc2⟩ | ⟨m, hm⟩
@@ -240,7 +242,7 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a267632.main := by
     have hG := G_two n
     have hn' : (n : ℤ) = 2 * (c : ℤ) + 1 := by exact_mod_cast hc2
     rw [hn'] at hG
-    have h3 : (∑ x ∈ Finset.Icc 1 n, (x : ℤ)) * 2 =
+    have h3 : (∑ x ∈ Icc 1 n, (x : ℤ)) * 2 =
         ((2 * (c : ℤ) + 1) * ((c : ℤ) + 1)) * 2 := by
       rw [hG]
       ring
@@ -276,7 +278,7 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a267632.main := by
         ring
       have hG := G_two (2 ^ (m + 1))
       rw [hn2] at hG
-      have h3 : (∑ x ∈ Finset.Icc 1 (2 ^ (m + 1) : ℕ), (x : ℤ)) * 2 =
+      have h3 : (∑ x ∈ Icc 1 (2 ^ (m + 1) : ℕ), (x : ℤ)) * 2 =
           ((2 : ℤ) ^ m * (2 * (2 : ℤ) ^ m + 1)) * 2 := by
         rw [hG]
         ring

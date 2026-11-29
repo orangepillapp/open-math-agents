@@ -17,8 +17,8 @@ theorem OMA.disproof : ¬ (type_of% @OMA.S_oeis_a192023.main) := by
     unfold comb
     rw [SimpleGraph.fromRel_adj]
     decide
-  have h01 : (comb 1).dist (0, 0) (0, 1) = 1 := SimpleGraph.dist_eq_one_iff_adj.mpr hadj
-  have h10 : (comb 1).dist (0, 1) (0, 0) = 1 := SimpleGraph.dist_eq_one_iff_adj.mpr hadj.symm
+  have h01 := SimpleGraph.dist_eq_one_iff_adj.mpr hadj
+  have h10 := SimpleGraph.dist_eq_one_iff_adj.mpr hadj.symm
   have hsum : (∑ x : Fin 1 × Fin 2, ∑ y : Fin 1 × Fin 2, (comb 1).dist x y) = 0 + 1 + (1 + 0) := by
     simp only [Fintype.sum_prod_type, Fin.sum_univ_one, Fin.sum_univ_two, SimpleGraph.dist_self,
       h01, h10]

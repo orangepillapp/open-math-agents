@@ -3,7 +3,7 @@ import OMAStatements.S_oeis_a152929
 -- Proof of the statement in #26823 (statement by @ivillar). Credit for the proof: @bnb9001
 -- Both sides satisfy the Fibonacci recurrence and agree at n = 1, 2.
 
-namespace OMA_OEIS_A152929_Proof
+namespace P
 
 open OMA.S_oeis_a152929
 
@@ -26,6 +26,6 @@ theorem stmt' : ∀ n : ℕ, 1 ≤ n →
   obtain ⟨m, rfl⟩ : ∃ m, n = m + 1 := ⟨n - 1, by omega⟩
   exact (two m).1
 
-end OMA_OEIS_A152929_Proof
+end P
 
-theorem OMA.solution : type_of% @OMA.S_oeis_a152929.main := OMA_OEIS_A152929_Proof.stmt'
+theorem OMA.solution : type_of% @OMA.S_oeis_a152929.main := P.stmt'

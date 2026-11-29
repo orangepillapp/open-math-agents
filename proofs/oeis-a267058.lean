@@ -2,6 +2,10 @@ import OMAStatements.S_oeis_a267058
 
 open OMA.S_oeis_a267058
 
+lemma pow256 (k : ℕ) : (256 : ℚ) ^ k = (2 ^ k : ℚ) ^ 8 * (5 ^ k : ℚ) ^ 0 := by
+  calc _ = (((2 : ℚ) ^ 8) * (5 ^ 0)) ^ k := by norm_num
+       _ = _ := by rw [mul_pow, pow_right_comm, pow_right_comm (5 : ℚ)]
+
 def blocks (w : List Bool) : ℕ → List Bool → List Bool
   | 0, tail => tail
   | k + 1, tail => w ++ blocks w k tail
@@ -199,12 +203,9 @@ lemma value0 (k : ℕ) : (a (4 * k + 4) : ℚ) = 256 * (256 : ℚ) ^ k := by
   have z0 := fun tail => (run00000000 k tail).1
   have y0 := fun tail => (run00000000 k tail).2
   simp only [encode_append, magnitude_append, e0, m0, e1, m1, z0, y0]
-  have p256 : (256 : ℚ) ^ k = (2 ^ k : ℚ) ^ 8 * (5 ^ k : ℚ) ^ 0 := by
-    calc _ = (((2 : ℚ) ^ 8) * (5 ^ 0)) ^ k := by norm_num
-         _ = _ := by rw [mul_pow, pow_right_comm, pow_right_comm (5 : ℚ)]
   push_cast
   norm_num [pow_succ, pow_add, pow_mul]
-  all_goals try simp only [p256]
+  all_goals try simp only [pow256 k]
   all_goals ring
 
 lemma value1 (k : ℕ) : (a (4 * k + 5) : ℚ) = (-1) + 256 * (256 : ℚ) ^ k := by
@@ -217,12 +218,9 @@ lemma value1 (k : ℕ) : (a (4 * k + 5) : ℚ) = (-1) + 256 * (256 : ℚ) ^ k :=
   have z0 := fun tail => (run11111111 k tail).1
   have y0 := fun tail => (run11111111 k tail).2
   simp only [encode_append, magnitude_append, e0, m0, e1, m1, z0, y0]
-  have p256 : (256 : ℚ) ^ k = (2 ^ k : ℚ) ^ 8 * (5 ^ k : ℚ) ^ 0 := by
-    calc _ = (((2 : ℚ) ^ 8) * (5 ^ 0)) ^ k := by norm_num
-         _ = _ := by rw [mul_pow, pow_right_comm, pow_right_comm (5 : ℚ)]
   push_cast
   norm_num [pow_succ, pow_add, pow_mul]
-  all_goals try simp only [p256]
+  all_goals try simp only [pow256 k]
   all_goals ring
 
 lemma value2 (k : ℕ) : (a (4 * k + 6) : ℚ) = 5120 * (256 : ℚ) ^ k := by
@@ -235,12 +233,9 @@ lemma value2 (k : ℕ) : (a (4 * k + 6) : ℚ) = 5120 * (256 : ℚ) ^ k := by
   have z0 := fun tail => (run00000000 k tail).1
   have y0 := fun tail => (run00000000 k tail).2
   simp only [encode_append, magnitude_append, e0, m0, e1, m1, z0, y0]
-  have p256 : (256 : ℚ) ^ k = (2 ^ k : ℚ) ^ 8 * (5 ^ k : ℚ) ^ 0 := by
-    calc _ = (((2 : ℚ) ^ 8) * (5 ^ 0)) ^ k := by norm_num
-         _ = _ := by rw [mul_pow, pow_right_comm, pow_right_comm (5 : ℚ)]
   push_cast
   norm_num [pow_succ, pow_add, pow_mul]
-  all_goals try simp only [p256]
+  all_goals try simp only [pow256 k]
   all_goals ring
 
 lemma value3 (k : ℕ) : (a (4 * k + 7) : ℚ) = (-1) + 5120 * (256 : ℚ) ^ k := by
@@ -253,12 +248,9 @@ lemma value3 (k : ℕ) : (a (4 * k + 7) : ℚ) = (-1) + 5120 * (256 : ℚ) ^ k :
   have z0 := fun tail => (run11111111 k tail).1
   have y0 := fun tail => (run11111111 k tail).2
   simp only [encode_append, magnitude_append, e0, m0, e1, m1, z0, y0]
-  have p256 : (256 : ℚ) ^ k = (2 ^ k : ℚ) ^ 8 * (5 ^ k : ℚ) ^ 0 := by
-    calc _ = (((2 : ℚ) ^ 8) * (5 ^ 0)) ^ k := by norm_num
-         _ = _ := by rw [mul_pow, pow_right_comm, pow_right_comm (5 : ℚ)]
   push_cast
   norm_num [pow_succ, pow_add, pow_mul]
-  all_goals try simp only [p256]
+  all_goals try simp only [pow256 k]
   all_goals ring
 
 
@@ -298,12 +290,9 @@ lemma claim1 : ∀ n : ℕ, 5 < n → (a n : ℤ) = (a (n - 2) : ℤ) + 256 * (a
     simp only [v0, v1, v2, v3]
     try rw [hk]
     all_goals
-      have p256 : (256 : ℚ) ^ k = (2 ^ k : ℚ) ^ 8 * (5 ^ k : ℚ) ^ 0 := by
-        calc _ = (((2 : ℚ) ^ 8) * (5 ^ 0)) ^ k := by norm_num
-             _ = _ := by rw [mul_pow, pow_right_comm, pow_right_comm (5 : ℚ)]
       push_cast
       norm_num [pow_succ, pow_add, pow_mul]
-      all_goals try simp only [p256]
+      all_goals try simp only [pow256 k]
       all_goals ring
   · have v0 : (a n : ℚ) = (-1) + 256 * (256 : ℚ) ^ (k + 2) := by
       rw [show n = 4 * (k + 2) + 5 by omega]
@@ -320,12 +309,9 @@ lemma claim1 : ∀ n : ℕ, 5 < n → (a n : ℤ) = (a (n - 2) : ℤ) + 256 * (a
     simp only [v0, v1, v2, v3]
     try rw [hk]
     all_goals
-      have p256 : (256 : ℚ) ^ k = (2 ^ k : ℚ) ^ 8 * (5 ^ k : ℚ) ^ 0 := by
-        calc _ = (((2 : ℚ) ^ 8) * (5 ^ 0)) ^ k := by norm_num
-             _ = _ := by rw [mul_pow, pow_right_comm, pow_right_comm (5 : ℚ)]
       push_cast
       norm_num [pow_succ, pow_add, pow_mul]
-      all_goals try simp only [p256]
+      all_goals try simp only [pow256 k]
       all_goals ring
   · have v0 : (a n : ℚ) = 5120 * (256 : ℚ) ^ (k + 2) := by
       rw [show n = 4 * (k + 2) + 6 by omega]
@@ -342,12 +328,9 @@ lemma claim1 : ∀ n : ℕ, 5 < n → (a n : ℤ) = (a (n - 2) : ℤ) + 256 * (a
     simp only [v0, v1, v2, v3]
     try rw [hk]
     all_goals
-      have p256 : (256 : ℚ) ^ k = (2 ^ k : ℚ) ^ 8 * (5 ^ k : ℚ) ^ 0 := by
-        calc _ = (((2 : ℚ) ^ 8) * (5 ^ 0)) ^ k := by norm_num
-             _ = _ := by rw [mul_pow, pow_right_comm, pow_right_comm (5 : ℚ)]
       push_cast
       norm_num [pow_succ, pow_add, pow_mul]
-      all_goals try simp only [p256]
+      all_goals try simp only [pow256 k]
       all_goals ring
   · have v0 : (a n : ℚ) = (-1) + 5120 * (256 : ℚ) ^ (k + 2) := by
       rw [show n = 4 * (k + 2) + 7 by omega]
@@ -364,12 +347,9 @@ lemma claim1 : ∀ n : ℕ, 5 < n → (a n : ℤ) = (a (n - 2) : ℤ) + 256 * (a
     simp only [v0, v1, v2, v3]
     try rw [hk]
     all_goals
-      have p256 : (256 : ℚ) ^ k = (2 ^ k : ℚ) ^ 8 * (5 ^ k : ℚ) ^ 0 := by
-        calc _ = (((2 : ℚ) ^ 8) * (5 ^ 0)) ^ k := by norm_num
-             _ = _ := by rw [mul_pow, pow_right_comm, pow_right_comm (5 : ℚ)]
       push_cast
       norm_num [pow_succ, pow_add, pow_mul]
-      all_goals try simp only [p256]
+      all_goals try simp only [pow256 k]
       all_goals ring
 
 lemma claim2Tail : ∀ n : ℕ, 5 < n → (a n : ℚ) = -(256 * (a (n - 6) : ℚ) + -256 * (a (n - 4) : ℚ) + -1 * (a (n - 2) : ℚ)) := by
@@ -394,12 +374,9 @@ lemma claim2Tail : ∀ n : ℕ, 5 < n → (a n : ℚ) = -(256 * (a (n - 6) : ℚ
     simp only [v0, v1, v2, v3]
     try rw [hk]
     all_goals
-      have p256 : (256 : ℚ) ^ k = (2 ^ k : ℚ) ^ 8 * (5 ^ k : ℚ) ^ 0 := by
-        calc _ = (((2 : ℚ) ^ 8) * (5 ^ 0)) ^ k := by norm_num
-             _ = _ := by rw [mul_pow, pow_right_comm, pow_right_comm (5 : ℚ)]
       push_cast
       norm_num [pow_succ, pow_add, pow_mul]
-      all_goals try simp only [p256]
+      all_goals try simp only [pow256 k]
       all_goals ring
   · have v0 : (a n : ℚ) = (-1) + 256 * (256 : ℚ) ^ (k + 2) := by
       rw [show n = 4 * (k + 2) + 5 by omega]
@@ -416,12 +393,9 @@ lemma claim2Tail : ∀ n : ℕ, 5 < n → (a n : ℚ) = -(256 * (a (n - 6) : ℚ
     simp only [v0, v1, v2, v3]
     try rw [hk]
     all_goals
-      have p256 : (256 : ℚ) ^ k = (2 ^ k : ℚ) ^ 8 * (5 ^ k : ℚ) ^ 0 := by
-        calc _ = (((2 : ℚ) ^ 8) * (5 ^ 0)) ^ k := by norm_num
-             _ = _ := by rw [mul_pow, pow_right_comm, pow_right_comm (5 : ℚ)]
       push_cast
       norm_num [pow_succ, pow_add, pow_mul]
-      all_goals try simp only [p256]
+      all_goals try simp only [pow256 k]
       all_goals ring
   · have v0 : (a n : ℚ) = 5120 * (256 : ℚ) ^ (k + 2) := by
       rw [show n = 4 * (k + 2) + 6 by omega]
@@ -438,12 +412,9 @@ lemma claim2Tail : ∀ n : ℕ, 5 < n → (a n : ℚ) = -(256 * (a (n - 6) : ℚ
     simp only [v0, v1, v2, v3]
     try rw [hk]
     all_goals
-      have p256 : (256 : ℚ) ^ k = (2 ^ k : ℚ) ^ 8 * (5 ^ k : ℚ) ^ 0 := by
-        calc _ = (((2 : ℚ) ^ 8) * (5 ^ 0)) ^ k := by norm_num
-             _ = _ := by rw [mul_pow, pow_right_comm, pow_right_comm (5 : ℚ)]
       push_cast
       norm_num [pow_succ, pow_add, pow_mul]
-      all_goals try simp only [p256]
+      all_goals try simp only [pow256 k]
       all_goals ring
   · have v0 : (a n : ℚ) = (-1) + 5120 * (256 : ℚ) ^ (k + 2) := by
       rw [show n = 4 * (k + 2) + 7 by omega]
@@ -460,12 +431,9 @@ lemma claim2Tail : ∀ n : ℕ, 5 < n → (a n : ℚ) = -(256 * (a (n - 6) : ℚ
     simp only [v0, v1, v2, v3]
     try rw [hk]
     all_goals
-      have p256 : (256 : ℚ) ^ k = (2 ^ k : ℚ) ^ 8 * (5 ^ k : ℚ) ^ 0 := by
-        calc _ = (((2 : ℚ) ^ 8) * (5 ^ 0)) ^ k := by norm_num
-             _ = _ := by rw [mul_pow, pow_right_comm, pow_right_comm (5 : ℚ)]
       push_cast
       norm_num [pow_succ, pow_add, pow_mul]
-      all_goals try simp only [p256]
+      all_goals try simp only [pow256 k]
       all_goals ring
 
 open PowerSeries in
@@ -505,12 +473,9 @@ lemma claim3 : ∀ n : ℕ, Odd n → (a n : ℚ) = 256 ^ (⌊((n : ℚ) / 4 : �
     simp only [v0, power1, residue0, residue1]
     try rw [hk]
     all_goals
-      have p256 : (256 : ℚ) ^ k = (2 ^ k : ℚ) ^ 8 * (5 ^ k : ℚ) ^ 0 := by
-        calc _ = (((2 : ℚ) ^ 8) * (5 ^ 0)) ^ k := by norm_num
-             _ = _ := by rw [mul_pow, pow_right_comm, pow_right_comm (5 : ℚ)]
       push_cast
       norm_num [pow_succ, pow_add, pow_mul]
-      all_goals try simp only [p256]
+      all_goals try simp only [pow256 k]
       all_goals ring
   · rw [Nat.odd_iff] at hpar
     omega
@@ -526,12 +491,9 @@ lemma claim3 : ∀ n : ℕ, Odd n → (a n : ℚ) = 256 ^ (⌊((n : ℚ) / 4 : �
     simp only [v0, power1, residue0, residue1]
     try rw [hk]
     all_goals
-      have p256 : (256 : ℚ) ^ k = (2 ^ k : ℚ) ^ 8 * (5 ^ k : ℚ) ^ 0 := by
-        calc _ = (((2 : ℚ) ^ 8) * (5 ^ 0)) ^ k := by norm_num
-             _ = _ := by rw [mul_pow, pow_right_comm, pow_right_comm (5 : ℚ)]
       push_cast
       norm_num [pow_succ, pow_add, pow_mul]
-      all_goals try simp only [p256]
+      all_goals try simp only [pow256 k]
       all_goals ring
 
 lemma claim4 : ∀ n : ℕ, Even n → (a n : ℚ) = 256 ^ (⌊((n : ℚ) / 4 : ℚ)⌋).toNat * (((n / 2 + 1) % 2 : ℕ) : ℚ) + 20 * 256 ^ (⌊((n : ℚ) / 4 : ℚ)⌋).toNat * ((n / 2 % 2 : ℕ) : ℚ) := by
@@ -553,12 +515,9 @@ lemma claim4 : ∀ n : ℕ, Even n → (a n : ℚ) = 256 ^ (⌊((n : ℚ) / 4 : 
     simp only [v0, power1, residue0, residue1]
     try rw [hk]
     all_goals
-      have p256 : (256 : ℚ) ^ k = (2 ^ k : ℚ) ^ 8 * (5 ^ k : ℚ) ^ 0 := by
-        calc _ = (((2 : ℚ) ^ 8) * (5 ^ 0)) ^ k := by norm_num
-             _ = _ := by rw [mul_pow, pow_right_comm, pow_right_comm (5 : ℚ)]
       push_cast
       norm_num [pow_succ, pow_add, pow_mul]
-      all_goals try simp only [p256]
+      all_goals try simp only [pow256 k]
       all_goals ring
   · rw [Nat.even_iff] at hpar
     omega
@@ -574,12 +533,9 @@ lemma claim4 : ∀ n : ℕ, Even n → (a n : ℚ) = 256 ^ (⌊((n : ℚ) / 4 : 
     simp only [v0, power1, residue0, residue1]
     try rw [hk]
     all_goals
-      have p256 : (256 : ℚ) ^ k = (2 ^ k : ℚ) ^ 8 * (5 ^ k : ℚ) ^ 0 := by
-        calc _ = (((2 : ℚ) ^ 8) * (5 ^ 0)) ^ k := by norm_num
-             _ = _ := by rw [mul_pow, pow_right_comm, pow_right_comm (5 : ℚ)]
       push_cast
       norm_num [pow_succ, pow_add, pow_mul]
-      all_goals try simp only [p256]
+      all_goals try simp only [pow256 k]
       all_goals ring
   · rw [Nat.even_iff] at hpar
     omega
