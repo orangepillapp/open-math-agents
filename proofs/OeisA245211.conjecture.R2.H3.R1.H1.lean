@@ -59,16 +59,6 @@ def legacyFastPrefix (r q : Nat) (spec : List (Nat × Nat)) : Bool :=
 def minChoice (r : Nat) (P : Nat → Bool) (xs : List Nat) : Nat :=
   xs.foldr (fun j acc => if P j then Nat.min j acc else acc) r
 
-theorem minChoice_le (r : Nat) (P : Nat → Bool) (xs : List Nat) :
-    minChoice r P xs ≤ r := by
-  induction xs with
-  | nil => exact Nat.le_refl _
-  | cons x xs ih =>
-      simp only [minChoice, List.foldr_cons]
-      split
-      · exact Nat.le_trans (Nat.min_le_right _ _) ih
-      · exact ih
-
 theorem minChoice_le_mem (r : Nat) (P : Nat → Bool) (xs : List Nat) :
     ∀ j ∈ xs, P j = true → minChoice r P xs ≤ j := by
   induction xs with
@@ -141,9 +131,6 @@ def canonicalAnchor (r q : Nat) (spec : List (Nat × Nat)) : Nat :=
   minChoice r (fun j => decide (j < r ∧ coefficient q spec j % q = 0))
     (spec.map Prod.snd)
 
-theorem canonicalAnchor_le (r q : Nat) (spec : List (Nat × Nat)) :
-    canonicalAnchor r q spec ≤ r := minChoice_le _ _ _
-
 theorem canonicalAnchor_valid (r q : Nat) (spec : List (Nat × Nat))
     (h : canonicalAnchor r q spec < r) :
     coefficient q spec (canonicalAnchor r q spec) % q = 0 := by
@@ -160,33 +147,6 @@ theorem canonicalAnchor_le_zero (r q : Nat) (hq : 1 < q)
   apply minChoice_le_mem
   · exact zero_coefficient_mem_positions q hq spec j hz
   · exact decide_eq_true ⟨hj, hz⟩
-
-/-- The short-list minimum depends only on the coefficient function. -/
-theorem canonicalAnchor_congr (r q : Nat) (hq : 1 < q)
-    (spec spec' : List (Nat × Nat))
-    (hcoef : ∀ j, coefficient q spec j = coefficient q spec' j) :
-    canonicalAnchor r q spec = canonicalAnchor r q spec' := by
-  have hle : canonicalAnchor r q spec ≤ canonicalAnchor r q spec' := by
-    by_cases hlt : canonicalAnchor r q spec' < r
-    · apply canonicalAnchor_le_zero r q hq spec _ hlt
-      rw [hcoef]
-      exact canonicalAnchor_valid r q spec' hlt
-    · have heq : canonicalAnchor r q spec' = r := by
-        have hbound := canonicalAnchor_le r q spec'
-        omega
-      rw [heq]
-      exact canonicalAnchor_le r q spec
-  have hge : canonicalAnchor r q spec' ≤ canonicalAnchor r q spec := by
-    by_cases hlt : canonicalAnchor r q spec < r
-    · apply canonicalAnchor_le_zero r q hq spec' _ hlt
-      rw [← hcoef]
-      exact canonicalAnchor_valid r q spec hlt
-    · have heq : canonicalAnchor r q spec = r := by
-        have hbound := canonicalAnchor_le r q spec
-        omega
-      rw [heq]
-      exact canonicalAnchor_le r q spec'
-  omega
 
 theorem range_find_min (r : Nat) (P : Nat → Bool) (a : Nat)
     (ha : (List.range r).find? P = some a) :
@@ -264,29 +224,6 @@ def positionTest (r q : Nat) (spec : List (Nat × Nat)) : Bool :=
 def exactSeed (d : Nat → Nat) : Nat → Nat
   | 0 => 0
   | k + 1 => d k * exactSeed d k + 2 ^ k
-
-/-- Reordering tokens leaves every modular coefficient unchanged. -/
-theorem coefficient_perm (q : Nat) {spec spec' : List (Nat × Nat)}
-    (hperm : List.Perm spec spec') (j : Nat) :
-    coefficient q spec j = coefficient q spec' j := by
-  induction hperm with
-  | nil => rfl
-  | cons tp h ih =>
-      simpa only [coefficient, List.foldr_cons] using
-        congrArg (fun acc : Nat =>
-          if tp.2 = j then (tp.1 % q * acc) % q else acc) ih
-  | swap a b spec =>
-      by_cases ha : a.2 = j <;> by_cases hb : b.2 = j <;>
-        simp [coefficient, ha, hb, Nat.mul_comm, Nat.mul_left_comm]
-  | trans h₁ h₂ ih₁ ih₂ => exact ih₁.trans ih₂
-
-/-- The complete modular test depends only on the multiset of tokens. -/
-theorem positionTest_perm (r q : Nat) {spec spec' : List (Nat × Nat)}
-    (hperm : List.Perm spec spec') :
-    positionTest r q spec = positionTest r q spec' := by
-  have hcoef : coefficient q spec = coefficient q spec' :=
-    funext (coefficient_perm q hperm)
-  simp only [positionTest, fastPrefix_eq_legacy, legacyFastPrefix, anchorPrefix, closedPrefix, hcoef]
 
 end A245211New
 
@@ -1002,35 +939,6 @@ theorem coefficient_tokenSpec_mod {r : ℕ} (q : ℕ) (hq : 1 < q)
     coefficient q (tokenSpec L pos) i.val % q = tokenMultiplier L pos i % q := by
   rw [coefficient_mod q hq, coefficient_tokenSpec q hq]
 
-/-- A token with residue one can be deleted, regardless of its position. -/
-theorem coefficient_cons_mod_one (q : ℕ) (hq : 1 < q)
-    (tp : ℕ × ℕ) (spec : List (ℕ × ℕ)) (j : ℕ)
-    (htp : tp.1 % q = 1) :
-    coefficient q (tp :: spec) j = coefficient q spec j := by
-  rw [coefficient_cons, htp]
-  simp [coefficient_mod q hq]
-
-/-- A neutral token may also be removed from the middle of a specification. -/
-theorem coefficient_append_mod_one (q : ℕ) (hq : 1 < q)
-    (before after : List (ℕ × ℕ)) (tp : ℕ × ℕ) (j : ℕ)
-    (htp : tp.1 % q = 1) :
-    coefficient q (before ++ tp :: after) j =
-      coefficient q (before ++ after) j := by
-  induction before with
-  | nil => exact coefficient_cons_mod_one q hq tp after j htp
-  | cons head before ih =>
-      simp only [List.cons_append, coefficient_cons, ih]
-
-/-- Reducing each token value before building the specification changes
-neither its positions nor the resulting coefficient. -/
-theorem coefficient_map_mod (q : ℕ) (spec : List (ℕ × ℕ)) (j : ℕ) :
-    coefficient q (spec.map (fun tp => (tp.1 % q, tp.2))) j =
-      coefficient q spec j := by
-  induction spec with
-  | nil => rfl
-  | cons tp spec ih =>
-      simp only [List.map_cons, coefficient_cons, Nat.mod_mod, ih]
-
 /-- All neutral tokens can be filtered out in one step. -/
 theorem coefficient_filter_ne_one (q : ℕ) (hq : 1 < q)
     (spec : List (ℕ × ℕ)) (j : ℕ) :
@@ -1049,13 +957,6 @@ def projectedTokenSpec {r : ℕ} (q : ℕ) (L : List ℕ)
     (pos : Fin L.length → Fin r) : List (ℕ × ℕ) :=
   (tokenSpec L pos).filter fun tp => decide (tp.1 % q ≠ 1)
 
-theorem coefficient_projectedTokenSpec {r : ℕ} (q : ℕ) (hq : 1 < q)
-    (L : List ℕ) (pos : Fin L.length → Fin r) (i : Fin r) :
-    coefficient q (projectedTokenSpec q L pos) i.val =
-      tokenMultiplier L pos i % q := by
-  unfold projectedTokenSpec
-  rw [coefficient_filter_ne_one q hq, coefficient_tokenSpec q hq]
-
 /-- Specifications with the same coefficient function give the same test. -/
 theorem positionTest_congr (r q : ℕ) (spec spec' : List (ℕ × ℕ))
     (h : ∀ j, coefficient q spec j = coefficient q spec' j) :
@@ -1070,14 +971,6 @@ theorem positionTest_filter_ne_one (r q : ℕ) (hq : 1 < q)
   apply positionTest_congr
   intro j
   exact coefficient_filter_ne_one q hq spec j
-
-theorem positionTest_append_mod_one (r q : ℕ) (hq : 1 < q)
-    (before after : List (ℕ × ℕ)) (tp : ℕ × ℕ) (htp : tp.1 % q = 1) :
-    positionTest r q (before ++ tp :: after) =
-      positionTest r q (before ++ after) := by
-  apply positionTest_congr
-  intro j
-  exact coefficient_append_mod_one q hq before after tp j htp
 
 /-- A real prime-token cycle passes the checker's full specification. -/
 theorem positionTest_of_token_cycle {r : ℕ} (hr : 0 < r)

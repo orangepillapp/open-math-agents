@@ -2,9 +2,6 @@ import OMAStatements.S_oeis_a195609
 
 namespace OMA.S_oeis_a195609
 
-
-
-
 /-! ## Thue-Morse -/
 
 /-- Parity of the binary digit sum (the Thue-Morse sequence A010060). -/
@@ -55,8 +52,6 @@ lemma no_three (k : ℕ) (h1 : tm k = tm (k + 1)) (h2 : tm (k + 1) = tm (k + 2))
 
 /-- The odious predicate used in `A`. -/
 abbrev Od : ℕ → Prop := fun k => (Nat.digits 2 k).sum % 2 = 1
-
-lemma od_iff (k : ℕ) : Od k ↔ tm k = 1 := Iff.rfl
 
 lemma count_double (m : ℕ) : Nat.count Od (2 * m) = m := by
   induction m with
@@ -242,52 +237,6 @@ lemma tm_vals : tm 1 = 1 ∧ tm 2 = 1 ∧ tm 3 = 0 ∧ tm 4 = 1 ∧ tm 5 = 0 ∧
     have := tm_double_add_one 3; rw [t3] at this; simpa using this
   exact ⟨t1, t2, t3, t4, t5, t6, t7⟩
 
-lemma tm_eight : tm 8 = 1 := by
-  have := tm_double 4; rw [tm_vals.2.2.2.1] at this; simpa using this
-
-/-- Controls from the entry's data: the terms up to 17 are exactly 3, 4, 5, 9, 15, 16, 17. -/
-theorem controls : ∀ n, n ≤ 17 → (IsTerm n ↔ n ∈ ({3, 4, 5, 9, 15, 16, 17} : Finset ℕ)) := by
-  obtain ⟨t1, t2, t3, t4, t5, t6, t7⟩ := tm_vals
-  have t8 := tm_eight
-  have t0 := tm_zero
-  intro n hn
-  interval_cases n
-  · simp [not_term_zero]
-  · simp only [Finset.mem_insert, Finset.mem_singleton]
-    rw [show (1 : ℕ) = 2 * 0 + 1 from rfl, term_odd]; simp [t0, t1, t2, t3, t4, t5, t6, t7, t8]
-  · simp only [Finset.mem_insert, Finset.mem_singleton]
-    rw [show (2 : ℕ) = 2 * 0 + 2 from rfl, term_even]; simp [t0, t1, t2, t3, t4, t5, t6, t7, t8]
-  · simp only [Finset.mem_insert, Finset.mem_singleton]
-    rw [show (3 : ℕ) = 2 * 1 + 1 from rfl, term_odd]; simp [t0, t1, t2, t3, t4, t5, t6, t7, t8]
-  · simp only [Finset.mem_insert, Finset.mem_singleton]
-    rw [show (4 : ℕ) = 2 * 1 + 2 from rfl, term_even]; simp [t0, t1, t2, t3, t4, t5, t6, t7, t8]
-  · simp only [Finset.mem_insert, Finset.mem_singleton]
-    rw [show (5 : ℕ) = 2 * 2 + 1 from rfl, term_odd]; simp [t0, t1, t2, t3, t4, t5, t6, t7, t8]
-  · simp only [Finset.mem_insert, Finset.mem_singleton]
-    rw [show (6 : ℕ) = 2 * 2 + 2 from rfl, term_even]; simp [t0, t1, t2, t3, t4, t5, t6, t7, t8]
-  · simp only [Finset.mem_insert, Finset.mem_singleton]
-    rw [show (7 : ℕ) = 2 * 3 + 1 from rfl, term_odd]; simp [t0, t1, t2, t3, t4, t5, t6, t7, t8]
-  · simp only [Finset.mem_insert, Finset.mem_singleton]
-    rw [show (8 : ℕ) = 2 * 3 + 2 from rfl, term_even]; simp [t0, t1, t2, t3, t4, t5, t6, t7, t8]
-  · simp only [Finset.mem_insert, Finset.mem_singleton]
-    rw [show (9 : ℕ) = 2 * 4 + 1 from rfl, term_odd]; simp [t0, t1, t2, t3, t4, t5, t6, t7, t8]
-  · simp only [Finset.mem_insert, Finset.mem_singleton]
-    rw [show (10 : ℕ) = 2 * 4 + 2 from rfl, term_even]; simp [t0, t1, t2, t3, t4, t5, t6, t7, t8]
-  · simp only [Finset.mem_insert, Finset.mem_singleton]
-    rw [show (11 : ℕ) = 2 * 5 + 1 from rfl, term_odd]; simp [t0, t1, t2, t3, t4, t5, t6, t7, t8]
-  · simp only [Finset.mem_insert, Finset.mem_singleton]
-    rw [show (12 : ℕ) = 2 * 5 + 2 from rfl, term_even]; simp [t0, t1, t2, t3, t4, t5, t6, t7, t8]
-  · simp only [Finset.mem_insert, Finset.mem_singleton]
-    rw [show (13 : ℕ) = 2 * 6 + 1 from rfl, term_odd]; simp [t0, t1, t2, t3, t4, t5, t6, t7, t8]
-  · simp only [Finset.mem_insert, Finset.mem_singleton]
-    rw [show (14 : ℕ) = 2 * 6 + 2 from rfl, term_even]; simp [t0, t1, t2, t3, t4, t5, t6, t7, t8]
-  · simp only [Finset.mem_insert, Finset.mem_singleton]
-    rw [show (15 : ℕ) = 2 * 7 + 1 from rfl, term_odd]; simp [t0, t1, t2, t3, t4, t5, t6, t7, t8]
-  · simp only [Finset.mem_insert, Finset.mem_singleton]
-    rw [show (16 : ℕ) = 2 * 7 + 2 from rfl, term_even]; simp [t0, t1, t2, t3, t4, t5, t6, t7, t8]
-  · simp only [Finset.mem_insert, Finset.mem_singleton]
-    rw [show (17 : ℕ) = 2 * 8 + 1 from rfl, term_odd]; simp [t0, t1, t2, t3, t4, t5, t6, t7, t8]
-
 /-- Consecutive terms differ by 1, 4 or 6. -/
 lemma diff_cases (m m' : ℕ) (hm : IsTerm m) (hm' : IsTerm m') (hlt : m < m')
     (hgap : ∀ j, m < j → j < m' → ¬ IsTerm j) : m' - m = 1 ∨ m' - m = 4 ∨ m' - m = 6 := by
@@ -462,7 +411,6 @@ theorem conjecture :
       rw [e3, e4, A_even, A_even, tj, ti]
       push_cast
       ring
-
 
 end OMA.S_oeis_a195609
 

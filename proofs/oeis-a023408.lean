@@ -6,7 +6,7 @@ namespace OMA.S_oeis_a023408
 
 
 
-lemma invariant (k : ℕ) : 2 ^ k ∣ x56 k ∧ (1 ≤ k → x56 k + x34 k = 10 ^ k) := by
+lemma Z1 (k : ℕ) : 2 ^ k ∣ x56 k ∧ (1 ≤ k → x56 k + x34 k = 10 ^ k) := by
   induction k with
   | zero => simp [x56]
   | succ k ih =>
@@ -36,61 +36,58 @@ lemma invariant (k : ℕ) : 2 ^ k ∣ x56 k ∧ (1 ≤ k → x56 k + x34 k = 10 
       rw [show 10 * 10 ^ k - (x56 k + 6 * 10 ^ k) = x34 k + 3 * 10 ^ k by omega] at this
       exact (hb this).elim
 
-/-- The digit added at step k is 5 or 6 (resp. 3 or 4), and the numbers stay below 10^k. -/
-lemma x56_succ (k : ℕ) : ∃ d, (d = 5 ∨ d = 6) ∧ x56 (k + 1) = x56 k + d * 10 ^ k := by
+/-- The Z6 added at step k is 5 or 6 (resp. 3 or 4), and the numbers stay below 10^k. -/
+lemma Z2 (k : ℕ) : ∃ d, (d = 5 ∨ d = 6) ∧ x56 (k + 1) = x56 k + d * 10 ^ k := by
   simp only [x56]
   split_ifs
-  · exact ⟨5, Or.inl rfl, rfl⟩
-  · exact ⟨6, Or.inr rfl, rfl⟩
+  · exact ⟨5, .inl rfl, rfl⟩
+  · exact ⟨6, .inr rfl, rfl⟩
 
-lemma x34_succ (k : ℕ) : ∃ e, (e = 3 ∨ e = 4) ∧ x34 (k + 1) = x34 k + e * 10 ^ k := by
+lemma Z3 (k : ℕ) : ∃ e, (e = 3 ∨ e = 4) ∧ x34 (k + 1) = x34 k + e * 10 ^ k := by
   simp only [x34]
   split_ifs
-  · exact ⟨3, Or.inl rfl, rfl⟩
-  · exact ⟨4, Or.inr rfl, rfl⟩
+  · exact ⟨3, .inl rfl, rfl⟩
+  · exact ⟨4, .inr rfl, rfl⟩
 
-lemma x56_lt (k : ℕ) : x56 k < 10 ^ k := by
+lemma Z4 (k : ℕ) : x56 k < 10 ^ k := by
   induction k with
   | zero => simp [x56]
   | succ k ih =>
-    obtain ⟨d, hd, h⟩ := x56_succ k
+    obtain ⟨d, hd, h⟩ := Z2 k
     rw [h, pow_succ]
     rcases hd with rfl | rfl <;> omega
 
-lemma x34_lt (k : ℕ) : x34 k < 10 ^ k := by
+lemma Z5 (k : ℕ) : x34 k < 10 ^ k := by
   induction k with
   | zero => simp [x34]
   | succ k ih =>
-    obtain ⟨e, he, h⟩ := x34_succ k
+    obtain ⟨e, he, h⟩ := Z3 k
     rw [h, pow_succ]
     rcases he with rfl | rfl <;> omega
 
-lemma digit (x d k : ℕ) (hx : x < 10 ^ k) (hd : d < 10) : (x + d * 10 ^ k) / 10 ^ k % 10 = d := by
-  have hpos : 0 < 10 ^ k := by positivity
-  rw [Nat.add_mul_div_right _ _ hpos, Nat.div_eq_of_lt hx, zero_add, Nat.mod_eq_of_lt hd]
+lemma Z6 (x d k : ℕ) (hx : x < 10 ^ k) (hd : d < 10) : (x + d * 10 ^ k) / 10 ^ k % 10 = d := by
+  rw [Nat.add_mul_div_right _ _ (by positivity), Nat.div_eq_of_lt hx, zero_add, Nat.mod_eq_of_lt hd]
 
-/-- Lowell's conjecture: a(n) + A023402(n) = 9 for every n > 1. -/
-theorem conjecture (n : ℕ) (hn : 1 < n) : a n + b n = 9 := by
+/-- Lowell's Z7: a(n) + A023402(n) = 9 for every n > 1. -/
+lemma Z7 (n : ℕ) (hn : 1 < n) : a n + b n = 9 := by
   obtain ⟨k, rfl⟩ : ∃ k, n = k + 1 := ⟨n - 1, by omega⟩
-  obtain ⟨d, hd, hx⟩ := x56_succ k
-  obtain ⟨e, he, hy⟩ := x34_succ k
+  obtain ⟨d, hd, hx⟩ := Z2 k
+  obtain ⟨e, he, hy⟩ := Z3 k
   have ha : a (k + 1) = d := by
     unfold a
     rw [Nat.add_sub_cancel, hx]
-    exact digit _ _ _ (x56_lt k) (by omega)
+    exact Z6 _ _ _ (Z4 k) (by omega)
   have hb : b (k + 1) = e := by
     unfold b
     rw [Nat.add_sub_cancel, hy]
-    exact digit _ _ _ (x34_lt k) (by omega)
+    exact Z6 _ _ _ (Z5 k) (by omega)
   rw [ha, hb]
-  have s1 := (invariant k).2 (by omega)
-  have s2 := (invariant (k + 1)).2 (by omega)
+  have s1 := (Z1 k).2 (by omega)
+  have s2 := (Z1 (k + 1)).2 (by omega)
   rw [hx, hy, pow_succ] at s2
-  have hpos : 0 < 10 ^ k := by positivity
-  have : (d + e) * 10 ^ k = 9 * 10 ^ k := by nlinarith
-  exact Nat.eq_of_mul_eq_mul_right hpos this
+  exact Nat.eq_of_mul_eq_mul_right (by positivity : 0 < 10 ^ k) (by nlinarith)
 
 end OMA.S_oeis_a023408
 
 theorem OMA.solution : type_of% @OMA.S_oeis_a023408.main :=
-  fun n hn => OMA.S_oeis_a023408.conjecture n hn
+  OMA.S_oeis_a023408.Z7

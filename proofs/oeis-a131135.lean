@@ -6,32 +6,26 @@ import OMAStatements.S_oeis_a131135
 -- Prove EXACTLY this target. No sorry, no axiom, no native_decide.
 
 open OMA.S_oeis_a131135 PowerSeries
-
-namespace OMA.LogRatio
-
-noncomputable def geom (r : ℚ) : ℚ⟦X⟧ := mk fun n => r ^ n
-
-theorem geom_mul (r : ℚ) : (1 - C r * X) * geom r = 1 := by
+noncomputable def Z1 (r : ℚ) : ℚ⟦X⟧ := mk fun n => r ^ n
+lemma Z2 (r : ℚ) : (1 - C r * X) * Z1 r = 1 := by
   ext n
   rw [sub_mul, one_mul, map_sub, mul_assoc, coeff_C_mul, coeff_one]
   cases n with
-  | zero => simp [geom, coeff_zero_X_mul]
-  | succ n => simp [geom, coeff_succ_X_mul, pow_succ, mul_comm]
-
-theorem dlog_mul : (derivative (R := ℚ)) (logOf F) * F = derivative (R := ℚ) F := by
+  | zero => simp [Z1, coeff_zero_X_mul]
+  | succ n => simp [Z1, coeff_succ_X_mul, pow_succ, mul_comm]
+lemma Z3 : (derivative (R := ℚ)) (logOf F) * F = derivative (R := ℚ) F := by
   have hc : constantCoeff F = 1 := by simp [F, map_sub, constantCoeff_inv]
   have hG : HasSubst (F - 1) := .of_constantCoeff_zero' (by simp [hc])
-  have hM : (1 + X) * geom (-1) = 1 := by simpa using geom_mul (-1)
+  have hM : (1 + X) * Z1 (-1) = 1 := by simpa using Z2 (-1)
   have hS := congrArg (substAlgHom hG) hM
   simp only [map_mul, map_add, map_one, coe_substAlgHom, subst_X hG] at hS
-  have hD : derivative (R := ℚ) (log ℚ) = geom (-1) := by
+  have hD : derivative (R := ℚ) (log ℚ) = Z1 (-1) := by
     rw [deriv_log]
-    simp [geom]
+    simp [Z1]
   rw [logOf_eq, derivative_subst hG, hD, map_sub, derivative_one, sub_zero]
   linear_combination (derivative (R := ℚ) F) * hS
-
-theorem derivative_log_ratio :
-    derivative (R := ℚ) (logOf F) = geom 1 - C (1 / 2 : ℚ) * geom (1 / 2) := by
+lemma Z4 :
+    derivative (R := ℚ) (logOf F) = Z1 1 - C (1 / 2 : ℚ) * Z1 (1 / 2) := by
   let c : ℚ⟦X⟧ := C (1 / 2 : ℚ)
   let U : ℚ⟦X⟧ := 1 - c * X
   let V : ℚ⟦X⟧ := 1 - X
@@ -54,11 +48,11 @@ theorem derivative_log_ratio :
     norm_num
   have hD : D * (U * V) = c := by
     dsimp [U, V] at hFV hDF ⊢
-    linear_combination (1 - X) ^ 2 * dlog_mul + (1 - X) * hDF -
+    linear_combination (1 - X) ^ 2 * Z3 + (1 - X) * hDF -
       D * (1 - X) * hFV + hFV - hc
-  have h1 : V * geom 1 = 1 := by simpa [V] using geom_mul (1 : ℚ)
-  have h2 : U * geom (1 / 2) = 1 := geom_mul (1 / 2)
-  have hE : (geom 1 - c * geom (1 / 2)) * (U * V) = c := by
+  have h1 : V * Z1 1 = 1 := by simpa [V] using Z2 (1 : ℚ)
+  have h2 : U * Z1 (1 / 2) = 1 := Z2 (1 / 2)
+  have hE : (Z1 1 - c * Z1 (1 / 2)) * (U * V) = c := by
     dsimp [U, V] at h1 h2 ⊢
     linear_combination (1 - c * X) * h1 - c * (1 - X) * h2 - hc
   have hne : U * V ≠ 0 := by
@@ -66,22 +60,18 @@ theorem derivative_log_ratio :
     have hcc := congrArg constantCoeff h
     simp [U, V, map_sub] at hcc
   exact mul_right_cancel₀ hne (hD.trans hE.symm)
-
-theorem log_coeff (m : ℕ) :
+lemma Z5 (m : ℕ) :
     coeff (m + 1) (logOf F) = (1 - 1 / 2 ^ (m + 1)) / ((m : ℚ) + 1) := by
   have h := coeff_derivative (logOf F) m
-  rw [derivative_log_ratio, map_sub, coeff_C_mul] at h
-  simp only [geom, coeff_mk, one_pow] at h
+  rw [Z4, map_sub, coeff_C_mul] at h
+  simp only [Z1, coeff_mk, one_pow] at h
   rw [eq_div_iff (by positivity : (m : ℚ) + 1 ≠ 0)]
   have hpow : (1 / 2 : ℚ) * (1 / 2) ^ m = 1 / 2 ^ (m + 1) := by
     rw [← pow_succ']
     simp only [one_div, inv_pow]
   rw [hpow] at h
   exact h.symm
-
-end OMA.LogRatio
-
 theorem OMA.solution : type_of% @OMA.S_oeis_a131135.main := by
   intro n hn
   obtain ⟨m, rfl⟩ : ∃ m, n = m + 1 := ⟨n - 1, by omega⟩
-  rw [a, OMA.LogRatio.log_coeff m, Nat.cast_add_one]
+  rw [a, Z5 m, Nat.cast_add_one]

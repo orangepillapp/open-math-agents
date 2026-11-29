@@ -30,40 +30,23 @@ lemma c_cases (s e : ℕ) : c s e = 1 ∨ c s e = 5 := by
 lemma c_sum (e : ℕ) : c 0 e + c 1 e = 6 := by
   unfold c; split <;> split <;> omega
 
-lemma c_succ (e : ℕ) : c 0 (e + 1) = c 1 e := by
-  unfold c; rw [show e + 1 + 0 = e + 1 by omega]
+lemma c_succ (e : ℕ) : c 0 (e + 1) = c 1 e := rfl
 
 lemma uniq : ∀ (e e' m m' : ℕ), m % 3 ≠ 0 → m' % 3 ≠ 0 → 3 ^ e * m = 3 ^ e' * m' →
     e = e' ∧ m = m' := by
   intro e
   induction e with
   | zero =>
-    intro e' m m' hm hm' h
-    cases e' with
-    | zero => simpa using h
-    | succ e' =>
-      exfalso
-      have h2 : m = 3 * (3 ^ e' * m') := by
-        rw [pow_zero, one_mul, pow_succ] at h
-        rw [h, ← mul_assoc, mul_comm 3]
-      generalize 3 ^ e' * m' = q at h2
+    rintro (_ | e') m m' hm hm' h
+    · simpa using h
+    · have : 3 ∣ m := ⟨3 ^ e' * m', by rw [pow_zero, one_mul, pow_succ] at h; rw [h]; ring⟩
       omega
   | succ e ih =>
-    intro e' m m' hm hm' h
-    cases e' with
-    | zero =>
-      exfalso
-      have h2 : m' = 3 * (3 ^ e * m) := by
-        rw [pow_zero, one_mul, pow_succ] at h
-        rw [← h, ← mul_assoc, mul_comm 3]
-      generalize 3 ^ e * m = q at h2
+    rintro (_ | e') m m' hm hm' h
+    · have : 3 ∣ m' := ⟨3 ^ e * m, by rw [pow_zero, one_mul, pow_succ] at h; rw [← h]; ring⟩
       omega
-    | succ e' =>
-      have h2 : 3 * (3 ^ e * m) = 3 * (3 ^ e' * m') := by
-        rw [pow_succ, pow_succ] at h
-        rw [← mul_assoc, ← mul_assoc, mul_comm 3, mul_comm 3 (3 ^ e')]
-        exact h
-      have h3 := ih e' m m' hm hm' (Nat.eq_of_mul_eq_mul_left (by norm_num) h2)
+    · have h3 := ih e' m m' hm hm' (Nat.eq_of_mul_eq_mul_left (by norm_num : 0 < 3)
+        (by rw [pow_succ, pow_succ] at h; linarith))
       exact ⟨by omega, h3.2⟩
 
 lemma exist : ∀ z : ℕ, z % 2 = 1 → ∃ e m : ℕ, z = 3 ^ e * m ∧ (m % 6 = 1 ∨ m % 6 = 5) := by
@@ -119,26 +102,17 @@ lemma Q_three (z : ℕ) : Q 0 (3 * z) ↔ Q 1 z := by
     rw [c_succ, he, pow_succ, mul_comm (3 ^ e) 3, mul_assoc]
 
 lemma Q_a (q : ℕ) : Q 0 (2 * (3 * q) + 1) := by
-  refine ⟨0, q, ?_⟩
-  have : c 0 0 = 1 := by decide
-  rw [this, pow_zero, one_mul]; omega
+  exact ⟨0, q, by simp [c]; omega⟩
 
 lemma Q_b (q : ℕ) : Q 0 (2 * (3 * q + 1) + 1) ↔ ¬ Q 0 (2 * q + 1) := by
   rw [show 2 * (3 * q + 1) + 1 = 3 * (2 * q + 1) by omega, Q_three]
-  constructor
-  · intro h1 h0
-    exact Q_excl _ h0 h1
-  · intro h0
-    rcases Q_total (2 * q + 1) (by omega) with h | h
-    · exact absurd h h0
-    · exact h
+  exact ⟨fun h1 h0 => Q_excl _ h0 h1, fun h0 => (Q_total _ (by omega)).resolve_left h0⟩
 
 lemma Q_c (q : ℕ) : ¬ Q 0 (2 * (3 * q + 2) + 1) := by
   rintro ⟨e, t, he⟩
   cases e with
   | zero =>
-    have : c 0 0 = 1 := by decide
-    rw [this, pow_zero, one_mul] at he
+    simp [c] at he
     omega
   | succ e =>
     rw [pow_succ, mul_comm (3 ^ e) 3, mul_assoc] at he
@@ -183,16 +157,11 @@ lemma word : ∀ (j i : ℕ), i < 3 ^ j →
   induction j with
   | zero =>
     intro i hi
-    have hi0 : i = 0 := by simpa using hi
-    subst hi0
-    refine ⟨0, by simp [iter], ?_⟩
-    have := Q_a 0
-    simpa using this
+    obtain rfl : i = 0 := by simpa using hi
+    exact ⟨0, by simp [iter], by simpa using Q_a 0⟩
   | succ j ih =>
     intro i hi
-    have hit : iter (j + 1) = (iter j).flatMap phi := by
-      unfold iter
-      rw [Function.iterate_succ_apply']
+    have hit : iter (j + 1) = (iter j).flatMap phi := Function.iterate_succ_apply' _ _ _
     have hq : i / 3 < 3 ^ j := by
       rw [pow_succ] at hi; omega
     obtain ⟨b, hb, hbq⟩ := ih (i / 3) hq
@@ -210,9 +179,7 @@ lemma word : ∀ (j i : ℕ), i < 3 ^ j →
       by_cases hb0 : b = 0 <;> simp [hb0]
     · have hi3 : i = 3 * (i / 3) + 2 := by omega
       rw [hi3]
-      refine ⟨1, h2, ?_⟩
-      have := Q_c (i / 3)
-      simpa using this
+      exact ⟨1, h2, by simpa using Q_c (i / 3)⟩
 
 lemma a_zero (x : ℕ) (hx : 1 ≤ x) : A189706 x = 0 ↔ Q 0 (2 * x - 1) := by
   have hlt : x - 1 < 3 ^ x := by
