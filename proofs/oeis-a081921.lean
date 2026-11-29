@@ -97,25 +97,7 @@ end A081921
 theorem OMA.solution : type_of% @OMA.S_oeis_a081921.main := by
   intro n hn
   obtain ⟨m, rfl⟩ : ∃ m, n = m + 3 := ⟨n - 3, by omega⟩
-  have e1 : m + 3 - 1 = m + 2 := by omega
-  have e2 : m + 3 - 2 = m + 1 := by omega
-  have e3 : m + 3 - 3 = m := by omega
-  rw [e1, e2, e3]
-  unfold OMA.S_oeis_a081921.a
   have h := A081921.hcoef m
-  have f1 : ((m + 1).factorial : ℚ) = ((m : ℚ) + 1) * (m.factorial : ℚ) := by
-    rw [Nat.factorial_succ]
-    push_cast
-    ring
-  have f2 : ((m + 2).factorial : ℚ) = ((m : ℚ) + 2) * (((m : ℚ) + 1) * (m.factorial : ℚ)) := by
-    rw [Nat.factorial_succ, Nat.factorial_succ]
-    push_cast
-    ring
-  have f3 : ((m + 3).factorial : ℚ)
-      = ((m : ℚ) + 3) * (((m : ℚ) + 2) * (((m : ℚ) + 1) * (m.factorial : ℚ))) := by
-    rw [Nat.factorial_succ, Nat.factorial_succ, Nat.factorial_succ]
-    push_cast
-    ring
-  rw [f1, f2, f3]
+  simp only [OMA.S_oeis_a081921.a, Nat.reduceSubDiff, Nat.factorial_succ]
   push_cast
   linear_combination ((m.factorial : ℚ) * ((m : ℚ) + 1) * ((m : ℚ) + 2)) * h

@@ -14,8 +14,8 @@ private lemma delta_int (k N : ℕ) (f : ℝ → ℝ) (hf : ∀ i : ℕ, ∃ z :
   | zero => simpa [delta] using hf 0
   | succ k ih =>
     refine ih _ fun i => ?_
-    obtain ⟨z1, hz1⟩ := hf (i + 1); obtain ⟨z0, hz0⟩ := hf i
-    exact ⟨z1 - z0, by rw [show (N : ℝ) + i + 1 = N + ↑(i + 1) by push_cast; ring, hz1, hz0]; simp⟩
+    obtain ⟨z1, r3⟩ := hf (i + 1); obtain ⟨z0, q4⟩ := hf i
+    exact ⟨z1 - z0, by rw [show (N : ℝ) + i + 1 = N + ↑(i + 1) by push_cast; ring, r3, q4]; simp⟩
 
 private lemma delta_has (k : ℕ) (f : ℝ → ℝ) {t : ℝ} (ht : 0 < t)
     (h : ContDiffOn ℝ k f (Ioi 0)) :
@@ -25,83 +25,80 @@ private lemma delta_has (k : ℕ) (f : ℝ → ℝ) {t : ℝ} (ht : 0 < t)
   | succ k ih =>
     let g := fun s => f (s + 1) - f s
     have hk : (k : WithTop ℕ∞) ≤ (k + 1 : ℕ) := Nat.cast_le.mpr (Nat.le_succ k)
-    have hplus : ContDiffOn ℝ (k + 1) (fun s => f (s + 1)) (Ioi 0) :=
+    have p3 : ContDiffOn ℝ (k + 1) (fun s => f (s + 1)) (Ioi 0) :=
       h.comp (contDiff_id.add contDiff_const).contDiffOn fun _ hs => add_pos hs (by norm_num : (0 : ℝ) < 1)
-    have hg : ContDiffOn ℝ k g (Ioi 0) := (hplus.sub h).of_le hk
-    obtain ⟨ξ, hξ1, hξ2, hξ⟩ := ih g ht hg
-    have htξ : 0 < ξ := ht.trans_le hξ1
-    have hEq : EqOn (iteratedDerivWithin k f (Ioi 0)) (iteratedDeriv k f) (Ioi 0) :=
+    have hg : ContDiffOn ℝ k g (Ioi 0) := (p3.sub h).of_le hk
+    obtain ⟨ξ, r5, r6, hξ⟩ := ih g ht hg
+    have q2 : 0 < ξ := ht.trans_le r5
+    have q5 : EqOn (iteratedDerivWithin k f (Ioi 0)) (iteratedDeriv k f) (Ioi 0) :=
       iteratedDerivWithin_of_isOpen isOpen_Ioi
-    have hφc : ContinuousOn (iteratedDeriv k f) (Icc ξ (ξ + 1)) :=
+    have q6 : ContinuousOn (iteratedDeriv k f) (Icc ξ (ξ + 1)) :=
       ((h.continuousOn_iteratedDerivWithin (m := k) (by exact_mod_cast Nat.le_succ k)
-        (uniqueDiffOn_Ioi 0)).mono fun _ hz => htξ.trans_le hz.1).congr fun _ hz =>
-        (hEq (htξ.trans_le hz.1)).symm
-    have hφd : DifferentiableOn ℝ (iteratedDeriv k f) (Ioo ξ (ξ + 1)) :=
+        (uniqueDiffOn_Ioi 0)).mono fun _ hz => q2.trans_le hz.1).congr fun _ hz =>
+        (q5 (q2.trans_le hz.1)).symm
+    have r7 : DifferentiableOn ℝ (iteratedDeriv k f) (Ioo ξ (ξ + 1)) :=
       ((h.differentiableOn_iteratedDerivWithin (m := k) (by exact_mod_cast Nat.lt_succ_self k)
-        (uniqueDiffOn_Ioi 0)).mono fun _ hz => htξ.trans hz.1).congr fun _ hz =>
-        (hEq (htξ.trans hz.1)).symm
-    obtain ⟨c, hc, hcd⟩ := exists_deriv_eq_slope (iteratedDeriv k f) (by linarith : ξ < ξ + 1) hφc hφd
-    have hdiff : iteratedDeriv k g ξ = iteratedDeriv k f (ξ + 1) - iteratedDeriv k f ξ := by
-      have hξ1p : 0 < ξ + 1 := by linarith
-      have hcomp : ContDiffAt ℝ k (fun s => f (s + 1)) ξ :=
-        (((h (ξ + 1) hξ1p).contDiffAt (Ioi_mem_nhds hξ1p)).of_le hk).comp ξ
+        (uniqueDiffOn_Ioi 0)).mono fun _ hz => q2.trans hz.1).congr fun _ hz =>
+        (q5 (q2.trans hz.1)).symm
+    obtain ⟨c, hc, q0⟩ := exists_deriv_eq_slope (iteratedDeriv k f) (by linarith : ξ < ξ + 1) q6 r7
+    have p2 : iteratedDeriv k g ξ = iteratedDeriv k f (ξ + 1) - iteratedDeriv k f ξ := by
+      have p6 : 0 < ξ + 1 := by linarith
+      have p0 : ContDiffAt ℝ k (fun s => f (s + 1)) ξ :=
+        (((h (ξ + 1) p6).contDiffAt (Ioi_mem_nhds p6)).of_le hk).comp ξ
           (contDiffAt_id.add contDiffAt_const)
-      have hfAt : ContDiffAt ℝ k f ξ := ((h ξ htξ).contDiffAt (Ioi_mem_nhds htξ)).of_le hk
+      have p9 : ContDiffAt ℝ k f ξ := ((h ξ q2).contDiffAt (Ioi_mem_nhds q2)).of_le hk
       simpa [g, show g = (fun s => f (s + 1)) - f from rfl,
-        congrFun (iteratedDeriv_comp_add_const k f 1) ξ] using iteratedDeriv_sub (n := k) hcomp hfAt
-    refine ⟨c, hξ1.trans hc.1.le, by push_cast; linarith [hc.2], ?_⟩
-    rw [delta, hξ, hdiff, show iteratedDeriv k f (ξ + 1) - iteratedDeriv k f ξ =
-      deriv (iteratedDeriv k f) c by rw [hcd, show ξ + 1 - ξ = 1 by ring, div_one], ← iteratedDeriv_succ]
+        congrFun (iteratedDeriv_comp_add_const k f 1) ξ] using iteratedDeriv_sub (n := k) p0 p9
+    refine ⟨c, r5.trans hc.1.le, by push_cast; linarith [hc.2], ?_⟩
+    rw [delta, hξ, p2, show iteratedDeriv k f (ξ + 1) - iteratedDeriv k f ξ =
+      deriv (iteratedDeriv k f) c by rw [q0, show ξ + 1 - ξ = 1 by ring, div_one], ← iteratedDeriv_succ]
 
 theorem OMA.solution : type_of% @Mathoverflow17560.mathoverflow_17560.variants.all_nats := by
   intro x hx
-  have hx0 : 0 ≤ x := by
-    by_contra! hlt; obtain ⟨m, hm⟩ := hx 2
-    have hsm : (↑(2 : ℕ) : ℝ) ^ x < 1 := rpow_lt_one_of_one_lt_of_neg (by norm_num) hlt
-    have hpos : 0 < (↑(2 : ℕ) : ℝ) ^ x := rpow_pos_of_pos (by norm_num) x
-    rw [hm] at hsm hpos
-    have : m = 0 := Nat.lt_one_iff.mp (by exact_mod_cast hsm); simp [this] at hpos
-  by_cases hfl : x = ↑⌊x⌋₊
-  · exact ⟨⌊x⌋₊, hfl⟩
-  have hlo : (⌊x⌋₊ : ℝ) < x := lt_of_le_of_ne (Nat.floor_le hx0) (Ne.symm hfl)
+  have q1 : 0 ≤ x := by
+    by_contra! q8; obtain ⟨m, hm⟩ := hx 2
+    have h1 := rpow_lt_one_of_one_lt_of_neg (by norm_num : (1 : ℝ) < ((2 : ℕ) : ℝ)) q8
+    have h2 := rpow_pos_of_pos (by norm_num : (0 : ℝ) < ((2 : ℕ) : ℝ)) x
+    rw [hm] at h1 h2; norm_cast at h1 h2; omega
+  by_cases r2 : x = ↑⌊x⌋₊
+  · exact ⟨⌊x⌋₊, r2⟩
+  have q7 : (⌊x⌋₊ : ℝ) < x := lt_of_le_of_ne (Nat.floor_le q1) (Ne.symm r2)
   let m := ⌊x⌋₊ + 1
-  have hxm : x < m := by simpa [m] using Nat.lt_floor_add_one x
+  have r4 : x < m := by simpa [m] using Nat.lt_floor_add_one x
   let c := ∏ i ∈ range m, (x - ↑i)
-  have hcpos : 0 < c := prod_pos fun i hi => by
-    have : (i : ℝ) ≤ ⌊x⌋₊ := by exact_mod_cast (show i ≤ ⌊x⌋₊ by have := mem_range.mp hi; omega)
+  have p1 : 0 < c := prod_pos fun i hi => by
+    have : (i : ℝ) ≤ ⌊x⌋₊ := by exact_mod_cast (by have := mem_range.1 hi; omega : i ≤ ⌊x⌋₊)
     linarith
-  have htend : Tendsto (fun n : ℕ => (n : ℝ) ^ ((m : ℝ) - x)) atTop atTop :=
+  have p4 : Tendsto (fun n : ℕ => (n : ℝ) ^ ((m : ℝ) - x)) atTop atTop :=
     (tendsto_rpow_atTop (by linarith)).comp tendsto_natCast_atTop_atTop
-  obtain ⟨N0, hN0⟩ := tendsto_atTop_atTop.mp htend (c + 1)
+  obtain ⟨N0, r1⟩ := tendsto_atTop_atTop.mp p4 (c + 1)
   let N := max N0 1
-  have hNp : (0 : ℝ) < N := Nat.cast_pos.mpr (by omega)
-  have hsm : c * (N : ℝ) ^ (x - m) < 1 := by
-    rw [show x - (m : ℝ) = -((m : ℝ) - x) by ring, rpow_neg hNp.le,
-      mul_inv_lt_iff₀ (rpow_pos_of_pos hNp _)]
-    linarith [hN0 N (le_max_left _ _)]
+  have q9 : (0 : ℝ) < N := Nat.cast_pos.mpr (by omega)
+  have q3 : c * (N : ℝ) ^ (x - m) < 1 := by
+    rw [show x - (m : ℝ) = -((m : ℝ) - x) by ring, rpow_neg q9.le,
+      mul_inv_lt_iff₀ (rpow_pos_of_pos q9 _)]
+    linarith [r1 N (le_max_left _ _)]
   have iter : ∀ k t, 0 < t → iteratedDeriv k (fun s => s ^ x) t = (∏ i ∈ range k, (x - ↑i)) * t ^ (x - ↑k) := by
     intro k; induction k with
     | zero => intros; simp
     | succ k ih =>
       intro t ht
-      have hAt : HasDerivAt (iteratedDeriv k fun s => s ^ x)
-          ((∏ i ∈ range k, (x - ↑i)) * ((x - ↑k) * t ^ (x - ↑k - 1))) t :=
-        ((hasDerivAt_rpow_const (Or.inl ht.ne')).const_mul _).congr_of_eventuallyEq <| by
-          filter_upwards [Ioi_mem_nhds ht] with s hs; exact ih s hs
-      rw [iteratedDeriv_succ, hAt.deriv, prod_range_succ, show x - ↑(k + 1) = x - ↑k - 1 by push_cast; ring]
+      rw [iteratedDeriv_succ, (Filter.eventuallyEq_of_mem (Ioi_mem_nhds ht) fun s hs => ih s hs).deriv_eq,
+        ((hasDerivAt_rpow_const (Or.inl ht.ne')).const_mul _).deriv, prod_range_succ,
+        show x - ↑(k + 1) = x - ↑k - 1 by push_cast; ring]
       ring
-  obtain ⟨ξ, hξ1, -, hδ⟩ := delta_has m (fun s => s ^ x) hNp <|
+  obtain ⟨ξ, r5, -, hδ⟩ := delta_has m (fun s => s ^ x) q9 <|
     (contDiff_id.contDiffOn (s := Ioi (0 : ℝ))).rpow_const_of_ne fun _ hs => ne_of_gt hs
-  have hξp : 0 < ξ := hNp.trans_le hξ1
-  have hval : delta m (fun s => s ^ x) N = c * ξ ^ (x - m) := by rw [hδ, iter m ξ hξp]
-  have hposδ : 0 < delta m (fun s => s ^ x) N := hval ▸ mul_pos hcpos (rpow_pos_of_pos hξp _)
-  have hltδ : delta m (fun s => s ^ x) N < 1 := hval ▸ (mul_le_mul_of_nonneg_left (by
-    rw [rpow_def_of_pos hξp, rpow_def_of_pos hNp]
+  have r0 : 0 < ξ := q9.trans_le r5
+  have p7 : delta m (fun s => s ^ x) N = c * ξ ^ (x - m) := by rw [hδ, iter m ξ r0]
+  have p5 : 0 < delta m (fun s => s ^ x) N := p7 ▸ mul_pos p1 (rpow_pos_of_pos r0 _)
+  have p8 : delta m (fun s => s ^ x) N < 1 := p7 ▸ (mul_le_mul_of_nonneg_left (by
+    rw [rpow_def_of_pos r0, rpow_def_of_pos q9]
     exact exp_le_exp.mpr (by
-      simpa [mul_comm] using mul_le_mul_of_nonpos_left (log_le_log hNp hξ1) (by linarith : x - m ≤ 0)))
-    hcpos.le).trans_lt hsm
+      simpa [mul_comm] using mul_le_mul_of_nonpos_left (log_le_log q9 r5) (by linarith : x - m ≤ 0)))
+    p1.le).trans_lt q3
   obtain ⟨z, hz⟩ := delta_int m N (fun s => s ^ x) fun i => by
     obtain ⟨a, ha⟩ := hx (N + i); exact ⟨a, by simpa [Nat.cast_add] using ha⟩
-  have : 0 < z := by exact_mod_cast (by simpa [hz] using hposδ : (0 : ℝ) < z)
-  have : z < 1 := by exact_mod_cast (by simpa [hz] using hltδ : (z : ℝ) < 1)
+  have : 0 < z := by exact_mod_cast (by simpa [hz] using p5 : (0 : ℝ) < z)
+  have : z < 1 := by exact_mod_cast (by simpa [hz] using p8 : (z : ℝ) < 1)
   omega
