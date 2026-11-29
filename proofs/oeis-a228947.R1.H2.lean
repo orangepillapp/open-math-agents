@@ -37,6 +37,12 @@ lemma op_split {b x : ℤ} (j : ℕ) (hb : 1 < b) (hx : OP b x) (hle : b ^ (2 * 
     have : k = j := by omega
     rw [this]
 
+lemma op3 (x : ℤ) (hxo : OP 3 x) (hxq : 3 ≤ x) : x = 3 ∨ 27 ≤ x := by
+  have := op_split 0 (by norm_num) hxo (by norm_num; linarith); norm_num at this; exact this
+
+lemma op11 (y : ℤ) (hyo : OP 11 y) (hyq : 11 ≤ y) : y = 11 ∨ 1331 ≤ y := by
+  have := op_split 0 (by norm_num) hyo (by norm_num; linarith); norm_num at this; exact this
+
 lemma case11 (r y z : ℤ) (hr1 : 13 ≤ r) (hr2 : r ≤ 128) (hro : r % 2 = 1)
     (hyo : OP 11 y) (hzo : OP r z) (hyq : 11 ≤ y) (hzr : r ≤ z)
     (h : (9 * 11 ^ 2 * r ^ 2 - (3 * 11 * r + 2 * (11 - 1) * (r - 1)) * (2 * (11 - 1) * (r - 1))) * (3 * y * z) =
@@ -205,26 +211,22 @@ lemma case11 (r y z : ℤ) (hr1 : 13 ≤ r) (hr2 : r ≤ 128) (hro : r % 2 = 1)
     linarith [pr hyq hzr]
   · norm_num at hro
   · -- r = 121, leaves 2
-    rcases (show y = 11 ∨ 1331 ≤ y by
-        have := op_split 0 (by norm_num) hyo (by norm_num; linarith); norm_num at this; exact this) with rfl | hby1
+    rcases op11 y hyo hyq with rfl | hby1
     · linarith
     · linarith [pr hby1 hzr]
   · norm_num at hro
   · -- r = 123, leaves 2
-    rcases (show y = 11 ∨ 1331 ≤ y by
-        have := op_split 0 (by norm_num) hyo (by norm_num; linarith); norm_num at this; exact this) with rfl | hby1
+    rcases op11 y hyo hyq with rfl | hby1
     · linarith
     · linarith [pr hby1 hzr]
   · norm_num at hro
   · -- r = 125, leaves 2
-    rcases (show y = 11 ∨ 1331 ≤ y by
-        have := op_split 0 (by norm_num) hyo (by norm_num; linarith); norm_num at this; exact this) with rfl | hby1
+    rcases op11 y hyo hyq with rfl | hby1
     · linarith
     · linarith [pr hby1 hzr]
   · norm_num at hro
   · -- r = 127, leaves 2
-    rcases (show y = 11 ∨ 1331 ≤ y by
-        have := op_split 0 (by norm_num) hyo (by norm_num; linarith); norm_num at this; exact this) with rfl | hby1
+    rcases op11 y hyo hyq with rfl | hby1
     · linarith
     · linarith [pr hby1 hzr]
   · norm_num at hro
@@ -295,104 +297,87 @@ lemma case17 (r x y z : ℤ) (hr1 : 19 ≤ r) (hr2 : r ≤ 66) (hro : r % 2 = 1)
     linarith [pr hx3 hyq, pr hx3 hzr, pr hyq hzr, mul_nonneg (pr hx3 hyq) (sub_nonneg.2 hzr)]
   · norm_num at hro
   · -- r = 25, leaves 2
-    rcases (show x = 3 ∨ 27 ≤ x by
-        have := op_split 0 (by norm_num) hxo (by norm_num; linarith); norm_num at this; exact this) with rfl | hbx1
+    rcases op3 x hxo hx3 with rfl | hbx1
     · linarith [pr hyq hzr]
     · linarith [pr hbx1 hyq, pr hbx1 hzr, pr hyq hzr, mul_nonneg (pr hbx1 hyq) (sub_nonneg.2 hzr)]
   · norm_num at hro
   · -- r = 27, leaves 2
-    rcases (show x = 3 ∨ 27 ≤ x by
-        have := op_split 0 (by norm_num) hxo (by norm_num; linarith); norm_num at this; exact this) with rfl | hbx1
+    rcases op3 x hxo hx3 with rfl | hbx1
     · linarith [pr hyq hzr]
     · linarith [pr hbx1 hyq, pr hbx1 hzr, pr hyq hzr, mul_nonneg (pr hbx1 hyq) (sub_nonneg.2 hzr)]
   · norm_num at hro
   · -- r = 29, leaves 2
-    rcases (show x = 3 ∨ 27 ≤ x by
-        have := op_split 0 (by norm_num) hxo (by norm_num; linarith); norm_num at this; exact this) with rfl | hbx1
+    rcases op3 x hxo hx3 with rfl | hbx1
     · linarith [pr hyq hzr]
     · linarith [pr hbx1 hyq, pr hbx1 hzr, pr hyq hzr, mul_nonneg (pr hbx1 hyq) (sub_nonneg.2 hzr)]
   · norm_num at hro
   · -- r = 31, leaves 2
-    rcases (show x = 3 ∨ 27 ≤ x by
-        have := op_split 0 (by norm_num) hxo (by norm_num; linarith); norm_num at this; exact this) with rfl | hbx1
+    rcases op3 x hxo hx3 with rfl | hbx1
     · linarith [pr hyq hzr]
     · linarith [pr hbx1 hyq, pr hbx1 hzr, pr hyq hzr, mul_nonneg (pr hbx1 hyq) (sub_nonneg.2 hzr)]
   · norm_num at hro
   · -- r = 33, leaves 2
-    rcases (show x = 3 ∨ 27 ≤ x by
-        have := op_split 0 (by norm_num) hxo (by norm_num; linarith); norm_num at this; exact this) with rfl | hbx1
+    rcases op3 x hxo hx3 with rfl | hbx1
     · linarith [pr hyq hzr]
     · linarith [pr hbx1 hyq, pr hbx1 hzr, pr hyq hzr, mul_nonneg (pr hbx1 hyq) (sub_nonneg.2 hzr)]
   · norm_num at hro
   · -- r = 35, leaves 2
-    rcases (show x = 3 ∨ 27 ≤ x by
-        have := op_split 0 (by norm_num) hxo (by norm_num; linarith); norm_num at this; exact this) with rfl | hbx1
+    rcases op3 x hxo hx3 with rfl | hbx1
     · linarith [pr hyq hzr]
     · linarith [pr hbx1 hyq, pr hbx1 hzr, pr hyq hzr, mul_nonneg (pr hbx1 hyq) (sub_nonneg.2 hzr)]
   · norm_num at hro
   · -- r = 37, leaves 2
-    rcases (show x = 3 ∨ 27 ≤ x by
-        have := op_split 0 (by norm_num) hxo (by norm_num; linarith); norm_num at this; exact this) with rfl | hbx1
+    rcases op3 x hxo hx3 with rfl | hbx1
     · linarith [pr hyq hzr]
     · linarith [pr hbx1 hyq, pr hbx1 hzr, pr hyq hzr, mul_nonneg (pr hbx1 hyq) (sub_nonneg.2 hzr)]
   · norm_num at hro
   · -- r = 39, leaves 2
-    rcases (show x = 3 ∨ 27 ≤ x by
-        have := op_split 0 (by norm_num) hxo (by norm_num; linarith); norm_num at this; exact this) with rfl | hbx1
+    rcases op3 x hxo hx3 with rfl | hbx1
     · linarith [pr hyq hzr]
     · linarith [pr hbx1 hyq, pr hbx1 hzr, pr hyq hzr, mul_nonneg (pr hbx1 hyq) (sub_nonneg.2 hzr)]
   · norm_num at hro
   · -- r = 41, leaves 2
-    rcases (show x = 3 ∨ 27 ≤ x by
-        have := op_split 0 (by norm_num) hxo (by norm_num; linarith); norm_num at this; exact this) with rfl | hbx1
+    rcases op3 x hxo hx3 with rfl | hbx1
     · linarith [pr hyq hzr]
     · linarith [pr hbx1 hyq, pr hbx1 hzr, pr hyq hzr, mul_nonneg (pr hbx1 hyq) (sub_nonneg.2 hzr)]
   · norm_num at hro
   · -- r = 43, leaves 2
-    rcases (show x = 3 ∨ 27 ≤ x by
-        have := op_split 0 (by norm_num) hxo (by norm_num; linarith); norm_num at this; exact this) with rfl | hbx1
+    rcases op3 x hxo hx3 with rfl | hbx1
     · linarith [pr hyq hzr]
     · linarith [pr hbx1 hyq, pr hbx1 hzr, pr hyq hzr, mul_nonneg (pr hbx1 hyq) (sub_nonneg.2 hzr)]
   · norm_num at hro
   · -- r = 45, leaves 2
-    rcases (show x = 3 ∨ 27 ≤ x by
-        have := op_split 0 (by norm_num) hxo (by norm_num; linarith); norm_num at this; exact this) with rfl | hbx1
+    rcases op3 x hxo hx3 with rfl | hbx1
     · linarith [pr hyq hzr]
     · linarith [pr hbx1 hyq, pr hbx1 hzr, pr hyq hzr, mul_nonneg (pr hbx1 hyq) (sub_nonneg.2 hzr)]
   · norm_num at hro
   · -- r = 47, leaves 2
-    rcases (show x = 3 ∨ 27 ≤ x by
-        have := op_split 0 (by norm_num) hxo (by norm_num; linarith); norm_num at this; exact this) with rfl | hbx1
+    rcases op3 x hxo hx3 with rfl | hbx1
     · linarith [pr hyq hzr]
     · linarith [pr hbx1 hyq, pr hbx1 hzr, pr hyq hzr, mul_nonneg (pr hbx1 hyq) (sub_nonneg.2 hzr)]
   · norm_num at hro
   · -- r = 49, leaves 2
-    rcases (show x = 3 ∨ 27 ≤ x by
-        have := op_split 0 (by norm_num) hxo (by norm_num; linarith); norm_num at this; exact this) with rfl | hbx1
+    rcases op3 x hxo hx3 with rfl | hbx1
     · linarith [pr hyq hzr]
     · linarith [pr hbx1 hyq, pr hbx1 hzr, pr hyq hzr, mul_nonneg (pr hbx1 hyq) (sub_nonneg.2 hzr)]
   · norm_num at hro
   · -- r = 51, leaves 2
-    rcases (show x = 3 ∨ 27 ≤ x by
-        have := op_split 0 (by norm_num) hxo (by norm_num; linarith); norm_num at this; exact this) with rfl | hbx1
+    rcases op3 x hxo hx3 with rfl | hbx1
     · linarith [pr hyq hzr]
     · linarith [pr hbx1 hyq, pr hbx1 hzr, pr hyq hzr, mul_nonneg (pr hbx1 hyq) (sub_nonneg.2 hzr)]
   · norm_num at hro
   · -- r = 53, leaves 2
-    rcases (show x = 3 ∨ 27 ≤ x by
-        have := op_split 0 (by norm_num) hxo (by norm_num; linarith); norm_num at this; exact this) with rfl | hbx1
+    rcases op3 x hxo hx3 with rfl | hbx1
     · linarith [pr hyq hzr]
     · linarith [pr hbx1 hyq, pr hbx1 hzr, pr hyq hzr, mul_nonneg (pr hbx1 hyq) (sub_nonneg.2 hzr)]
   · norm_num at hro
   · -- r = 55, leaves 2
-    rcases (show x = 3 ∨ 27 ≤ x by
-        have := op_split 0 (by norm_num) hxo (by norm_num; linarith); norm_num at this; exact this) with rfl | hbx1
+    rcases op3 x hxo hx3 with rfl | hbx1
     · linarith [pr hyq hzr]
     · linarith [pr hbx1 hyq, pr hbx1 hzr, pr hyq hzr, mul_nonneg (pr hbx1 hyq) (sub_nonneg.2 hzr)]
   · norm_num at hro
   · -- r = 57, leaves 3
-    rcases (show x = 3 ∨ 27 ≤ x by
-        have := op_split 0 (by norm_num) hxo (by norm_num; linarith); norm_num at this; exact this) with rfl | hbx1
+    rcases op3 x hxo hx3 with rfl | hbx1
     · linarith [pr hyq hzr]
     · rcases (show x = 27 ∨ 243 ≤ x by
           have := op_split 1 (by norm_num) hxo (by norm_num; linarith); norm_num at this; exact this) with rfl | hbx2
@@ -400,8 +385,7 @@ lemma case17 (r x y z : ℤ) (hr1 : 19 ≤ r) (hr2 : r ≤ 66) (hro : r % 2 = 1)
       · linarith [pr hbx2 hyq, pr hbx2 hzr, pr hyq hzr, mul_nonneg (pr hbx2 hyq) (sub_nonneg.2 hzr)]
   · norm_num at hro
   · -- r = 59, leaves 3
-    rcases (show x = 3 ∨ 27 ≤ x by
-        have := op_split 0 (by norm_num) hxo (by norm_num; linarith); norm_num at this; exact this) with rfl | hbx1
+    rcases op3 x hxo hx3 with rfl | hbx1
     · linarith [pr hyq hzr]
     · rcases (show x = 27 ∨ 243 ≤ x by
           have := op_split 1 (by norm_num) hxo (by norm_num; linarith); norm_num at this; exact this) with rfl | hbx2
@@ -409,8 +393,7 @@ lemma case17 (r x y z : ℤ) (hr1 : 19 ≤ r) (hr2 : r ≤ 66) (hro : r % 2 = 1)
       · linarith [pr hbx2 hyq, pr hbx2 hzr, pr hyq hzr, mul_nonneg (pr hbx2 hyq) (sub_nonneg.2 hzr)]
   · norm_num at hro
   · -- r = 61, leaves 3
-    rcases (show x = 3 ∨ 27 ≤ x by
-        have := op_split 0 (by norm_num) hxo (by norm_num; linarith); norm_num at this; exact this) with rfl | hbx1
+    rcases op3 x hxo hx3 with rfl | hbx1
     · linarith [pr hyq hzr]
     · rcases (show x = 27 ∨ 243 ≤ x by
           have := op_split 1 (by norm_num) hxo (by norm_num; linarith); norm_num at this; exact this) with rfl | hbx2
@@ -418,8 +401,7 @@ lemma case17 (r x y z : ℤ) (hr1 : 19 ≤ r) (hr2 : r ≤ 66) (hro : r % 2 = 1)
       · linarith [pr hbx2 hyq, pr hbx2 hzr, pr hyq hzr, mul_nonneg (pr hbx2 hyq) (sub_nonneg.2 hzr)]
   · norm_num at hro
   · -- r = 63, leaves 3
-    rcases (show x = 3 ∨ 27 ≤ x by
-        have := op_split 0 (by norm_num) hxo (by norm_num; linarith); norm_num at this; exact this) with rfl | hbx1
+    rcases op3 x hxo hx3 with rfl | hbx1
     · linarith [pr hyq hzr]
     · rcases (show x = 27 ∨ 243 ≤ x by
           have := op_split 1 (by norm_num) hxo (by norm_num; linarith); norm_num at this; exact this) with rfl | hbx2
@@ -427,8 +409,7 @@ lemma case17 (r x y z : ℤ) (hr1 : 19 ≤ r) (hr2 : r ≤ 66) (hro : r % 2 = 1)
       · linarith [pr hbx2 hyq, pr hbx2 hzr, pr hyq hzr, mul_nonneg (pr hbx2 hyq) (sub_nonneg.2 hzr)]
   · norm_num at hro
   · -- r = 65, leaves 5
-    rcases (show x = 3 ∨ 27 ≤ x by
-        have := op_split 0 (by norm_num) hxo (by norm_num; linarith); norm_num at this; exact this) with rfl | hbx1
+    rcases op3 x hxo hx3 with rfl | hbx1
     · linarith [pr hyq hzr]
     · rcases (show x = 27 ∨ 243 ≤ x by
           have := op_split 1 (by norm_num) hxo (by norm_num; linarith); norm_num at this; exact this) with rfl | hbx2
@@ -448,68 +429,57 @@ lemma case19 (r x y z : ℤ) (hr1 : 21 ≤ r) (hr2 : r ≤ 46) (hro : r % 2 = 1)
       9 * 19 ^ 2 * (x * y) + 9 * r ^ 2 * (x * z) + 19 ^ 2 * r ^ 2 * (y * z) - 9 * x - 19 ^ 2 * y - r ^ 2 * z + 1) : False := by
   interval_cases r
   · -- r = 21, leaves 2
-    rcases (show x = 3 ∨ 27 ≤ x by
-        have := op_split 0 (by norm_num) hxo (by norm_num; linarith); norm_num at this; exact this) with rfl | hbx1
+    rcases op3 x hxo hx3 with rfl | hbx1
     · linarith [pr hyq hzr]
     · linarith [pr hbx1 hyq, pr hbx1 hzr, pr hyq hzr, mul_nonneg (pr hbx1 hyq) (sub_nonneg.2 hzr)]
   · norm_num at hro
   · -- r = 23, leaves 2
-    rcases (show x = 3 ∨ 27 ≤ x by
-        have := op_split 0 (by norm_num) hxo (by norm_num; linarith); norm_num at this; exact this) with rfl | hbx1
+    rcases op3 x hxo hx3 with rfl | hbx1
     · linarith [pr hyq hzr]
     · linarith [pr hbx1 hyq, pr hbx1 hzr, pr hyq hzr, mul_nonneg (pr hbx1 hyq) (sub_nonneg.2 hzr)]
   · norm_num at hro
   · -- r = 25, leaves 2
-    rcases (show x = 3 ∨ 27 ≤ x by
-        have := op_split 0 (by norm_num) hxo (by norm_num; linarith); norm_num at this; exact this) with rfl | hbx1
+    rcases op3 x hxo hx3 with rfl | hbx1
     · linarith [pr hyq hzr]
     · linarith [pr hbx1 hyq, pr hbx1 hzr, pr hyq hzr, mul_nonneg (pr hbx1 hyq) (sub_nonneg.2 hzr)]
   · norm_num at hro
   · -- r = 27, leaves 2
-    rcases (show x = 3 ∨ 27 ≤ x by
-        have := op_split 0 (by norm_num) hxo (by norm_num; linarith); norm_num at this; exact this) with rfl | hbx1
+    rcases op3 x hxo hx3 with rfl | hbx1
     · linarith [pr hyq hzr]
     · linarith [pr hbx1 hyq, pr hbx1 hzr, pr hyq hzr, mul_nonneg (pr hbx1 hyq) (sub_nonneg.2 hzr)]
   · norm_num at hro
   · -- r = 29, leaves 2
-    rcases (show x = 3 ∨ 27 ≤ x by
-        have := op_split 0 (by norm_num) hxo (by norm_num; linarith); norm_num at this; exact this) with rfl | hbx1
+    rcases op3 x hxo hx3 with rfl | hbx1
     · linarith [pr hyq hzr]
     · linarith [pr hbx1 hyq, pr hbx1 hzr, pr hyq hzr, mul_nonneg (pr hbx1 hyq) (sub_nonneg.2 hzr)]
   · norm_num at hro
   · -- r = 31, leaves 2
-    rcases (show x = 3 ∨ 27 ≤ x by
-        have := op_split 0 (by norm_num) hxo (by norm_num; linarith); norm_num at this; exact this) with rfl | hbx1
+    rcases op3 x hxo hx3 with rfl | hbx1
     · linarith [pr hyq hzr]
     · linarith [pr hbx1 hyq, pr hbx1 hzr, pr hyq hzr, mul_nonneg (pr hbx1 hyq) (sub_nonneg.2 hzr)]
   · norm_num at hro
   · -- r = 33, leaves 2
-    rcases (show x = 3 ∨ 27 ≤ x by
-        have := op_split 0 (by norm_num) hxo (by norm_num; linarith); norm_num at this; exact this) with rfl | hbx1
+    rcases op3 x hxo hx3 with rfl | hbx1
     · linarith [pr hyq hzr]
     · linarith [pr hbx1 hyq, pr hbx1 hzr, pr hyq hzr, mul_nonneg (pr hbx1 hyq) (sub_nonneg.2 hzr)]
   · norm_num at hro
   · -- r = 35, leaves 2
-    rcases (show x = 3 ∨ 27 ≤ x by
-        have := op_split 0 (by norm_num) hxo (by norm_num; linarith); norm_num at this; exact this) with rfl | hbx1
+    rcases op3 x hxo hx3 with rfl | hbx1
     · linarith [pr hyq hzr]
     · linarith [pr hbx1 hyq, pr hbx1 hzr, pr hyq hzr, mul_nonneg (pr hbx1 hyq) (sub_nonneg.2 hzr)]
   · norm_num at hro
   · -- r = 37, leaves 2
-    rcases (show x = 3 ∨ 27 ≤ x by
-        have := op_split 0 (by norm_num) hxo (by norm_num; linarith); norm_num at this; exact this) with rfl | hbx1
+    rcases op3 x hxo hx3 with rfl | hbx1
     · linarith [pr hyq hzr]
     · linarith [pr hbx1 hyq, pr hbx1 hzr, pr hyq hzr, mul_nonneg (pr hbx1 hyq) (sub_nonneg.2 hzr)]
   · norm_num at hro
   · -- r = 39, leaves 2
-    rcases (show x = 3 ∨ 27 ≤ x by
-        have := op_split 0 (by norm_num) hxo (by norm_num; linarith); norm_num at this; exact this) with rfl | hbx1
+    rcases op3 x hxo hx3 with rfl | hbx1
     · linarith [pr hyq hzr]
     · linarith [pr hbx1 hyq, pr hbx1 hzr, pr hyq hzr, mul_nonneg (pr hbx1 hyq) (sub_nonneg.2 hzr)]
   · norm_num at hro
   · -- r = 41, leaves 4
-    rcases (show x = 3 ∨ 27 ≤ x by
-        have := op_split 0 (by norm_num) hxo (by norm_num; linarith); norm_num at this; exact this) with rfl | hbx1
+    rcases op3 x hxo hx3 with rfl | hbx1
     · linarith [pr hyq hzr]
     · rcases (show x = 27 ∨ 243 ≤ x by
           have := op_split 1 (by norm_num) hxo (by norm_num; linarith); norm_num at this; exact this) with rfl | hbx2
@@ -520,8 +490,7 @@ lemma case19 (r x y z : ℤ) (hr1 : 21 ≤ r) (hr2 : r ≤ 46) (hro : r % 2 = 1)
       · linarith [pr hbx2 hyq, pr hbx2 hzr, pr hyq hzr, mul_nonneg (pr hbx2 hyq) (sub_nonneg.2 hzr)]
   · norm_num at hro
   · -- r = 43, leaves 3
-    rcases (show x = 3 ∨ 27 ≤ x by
-        have := op_split 0 (by norm_num) hxo (by norm_num; linarith); norm_num at this; exact this) with rfl | hbx1
+    rcases op3 x hxo hx3 with rfl | hbx1
     · linarith [pr hyq hzr]
     · rcases (show x = 27 ∨ 243 ≤ x by
           have := op_split 1 (by norm_num) hxo (by norm_num; linarith); norm_num at this; exact this) with rfl | hbx2
@@ -529,8 +498,7 @@ lemma case19 (r x y z : ℤ) (hr1 : 21 ≤ r) (hr2 : r ≤ 46) (hro : r % 2 = 1)
       · linarith [pr hbx2 hyq, pr hbx2 hzr, pr hyq hzr, mul_nonneg (pr hbx2 hyq) (sub_nonneg.2 hzr)]
   · norm_num at hro
   · -- r = 45, leaves 3
-    rcases (show x = 3 ∨ 27 ≤ x by
-        have := op_split 0 (by norm_num) hxo (by norm_num; linarith); norm_num at this; exact this) with rfl | hbx1
+    rcases op3 x hxo hx3 with rfl | hbx1
     · linarith [pr hyq hzr]
     · rcases (show x = 27 ∨ 243 ≤ x by
           have := op_split 1 (by norm_num) hxo (by norm_num; linarith); norm_num at this; exact this) with rfl | hbx2
@@ -544,26 +512,22 @@ lemma case23 (r x y z : ℤ) (hr1 : 25 ≤ r) (hr2 : r ≤ 32) (hro : r % 2 = 1)
       9 * 23 ^ 2 * (x * y) + 9 * r ^ 2 * (x * z) + 23 ^ 2 * r ^ 2 * (y * z) - 9 * x - 23 ^ 2 * y - r ^ 2 * z + 1) : False := by
   interval_cases r
   · -- r = 25, leaves 2
-    rcases (show x = 3 ∨ 27 ≤ x by
-        have := op_split 0 (by norm_num) hxo (by norm_num; linarith); norm_num at this; exact this) with rfl | hbx1
+    rcases op3 x hxo hx3 with rfl | hbx1
     · linarith [pr hyq hzr]
     · linarith [pr hbx1 hyq, pr hbx1 hzr, pr hyq hzr, mul_nonneg (pr hbx1 hyq) (sub_nonneg.2 hzr)]
   · norm_num at hro
   · -- r = 27, leaves 2
-    rcases (show x = 3 ∨ 27 ≤ x by
-        have := op_split 0 (by norm_num) hxo (by norm_num; linarith); norm_num at this; exact this) with rfl | hbx1
+    rcases op3 x hxo hx3 with rfl | hbx1
     · linarith [pr hyq hzr]
     · linarith [pr hbx1 hyq, pr hbx1 hzr, pr hyq hzr, mul_nonneg (pr hbx1 hyq) (sub_nonneg.2 hzr)]
   · norm_num at hro
   · -- r = 29, leaves 2
-    rcases (show x = 3 ∨ 27 ≤ x by
-        have := op_split 0 (by norm_num) hxo (by norm_num; linarith); norm_num at this; exact this) with rfl | hbx1
+    rcases op3 x hxo hx3 with rfl | hbx1
     · linarith [pr hyq hzr]
     · linarith [pr hbx1 hyq, pr hbx1 hzr, pr hyq hzr, mul_nonneg (pr hbx1 hyq) (sub_nonneg.2 hzr)]
   · norm_num at hro
   · -- r = 31, leaves 3
-    rcases (show x = 3 ∨ 27 ≤ x by
-        have := op_split 0 (by norm_num) hxo (by norm_num; linarith); norm_num at this; exact this) with rfl | hbx1
+    rcases op3 x hxo hx3 with rfl | hbx1
     · linarith [pr hyq hzr]
     · rcases (show x = 27 ∨ 243 ≤ x by
           have := op_split 1 (by norm_num) hxo (by norm_num; linarith); norm_num at this; exact this) with rfl | hbx2
