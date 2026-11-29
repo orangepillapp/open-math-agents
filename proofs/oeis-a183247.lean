@@ -317,7 +317,6 @@ private def decode (s n : ℕ) (x : Cells s (n+1)) : Option (Option (Cells s n))
       have := x.isLt
       split_ifs <;> omega⟩)
 
-set_option maxHeartbeats 2000000 in
 def rowEquiv (s n : ℕ) : Option (Option (Cells s n)) ≃ Cells s (n+1) where
   toFun := row s n
   invFun := decode s n
@@ -366,7 +365,6 @@ theorem high_col (s n : ℕ) (x : Option (Option (Cells s n))) :
   rcases x with _ | (_ | x) <;>
     simp [high,tag,col,swapSlots,row,embedVal] <;> (try split_ifs) <;> omega
 
-set_option maxHeartbeats 5000000 in
 theorem travel_grow (s n : ℕ) (hn : s ≤ n) (_hs : 0 < s)
     (x y : Option (Option (Cells s n))) :
     travel s (n+1) (rowEquiv s n x) (colEquiv s n y) ↔
@@ -758,13 +756,9 @@ private theorem L12 (i : Fin 5) (k l : Fin 5) :
     (if (src12 i).north=k.val ∧ (src12 i).south=l.val then 1 else 0) =
     if k.val+l.val=4 then v12 i k else 0) i k l
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 8000000 in
 private theorem hs11 : ∀ (i : Fin 45) (j : Fin 12), available 4 11 (src11 i) j.val →
     src12 (ch11 i j) = next 4 11 (src11 i) j.val := by decide +kernel
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 8000000 in
 private theorem hw11 : ∀ (i : Fin 45) (k : Fin 5),
     (∑ j : {j : Fin 12 // available 4 11 (src11 i) j.val}, v12 (ch11 i j.val) k) =
     v11 i k := by decide +kernel
@@ -776,28 +770,16 @@ private theorem L11 (i : Fin 45) (k l : Fin 5) :
 private abbrev hs10Cond (i : Fin 176) : Prop := ∀ (j : Fin 12), available 4 10 (src10 i) j.val →
     src11 (ch10 i j) = next 4 10 (src10 i) j.val
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 2000000 in
 private theorem hs10Chunk0 : ∀ j : Fin 32, hs10Cond (Fin.ofNat 176 (0 + j.val)) := by decide +kernel
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 2000000 in
 private theorem hs10Chunk1 : ∀ j : Fin 32, hs10Cond (Fin.ofNat 176 (32 + j.val)) := by decide +kernel
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 2000000 in
 private theorem hs10Chunk2 : ∀ j : Fin 32, hs10Cond (Fin.ofNat 176 (64 + j.val)) := by decide +kernel
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 2000000 in
 private theorem hs10Chunk3 : ∀ j : Fin 32, hs10Cond (Fin.ofNat 176 (96 + j.val)) := by decide +kernel
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 2000000 in
 private theorem hs10Chunk4 : ∀ j : Fin 32, hs10Cond (Fin.ofNat 176 (128 + j.val)) := by decide +kernel
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 2000000 in
 private theorem hs10Chunk5 : ∀ j : Fin 32, hs10Cond (Fin.ofNat 176 (160 + j.val)) := by decide +kernel
 
 private theorem hs10 : ∀ i, hs10Cond i := by
@@ -816,28 +798,16 @@ private abbrev hw10Cond (i : Fin 176) : Prop := ∀ (k : Fin 5),
     (∑ j : {j : Fin 12 // available 4 10 (src10 i) j.val}, v11 (ch10 i j.val) k) =
     v10 i k
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 2000000 in
 private theorem hw10Chunk0 : ∀ j : Fin 32, hw10Cond (Fin.ofNat 176 (0 + j.val)) := by decide +kernel
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 2000000 in
 private theorem hw10Chunk1 : ∀ j : Fin 32, hw10Cond (Fin.ofNat 176 (32 + j.val)) := by decide +kernel
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 2000000 in
 private theorem hw10Chunk2 : ∀ j : Fin 32, hw10Cond (Fin.ofNat 176 (64 + j.val)) := by decide +kernel
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 2000000 in
 private theorem hw10Chunk3 : ∀ j : Fin 32, hw10Cond (Fin.ofNat 176 (96 + j.val)) := by decide +kernel
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 2000000 in
 private theorem hw10Chunk4 : ∀ j : Fin 32, hw10Cond (Fin.ofNat 176 (128 + j.val)) := by decide +kernel
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 2000000 in
 private theorem hw10Chunk5 : ∀ j : Fin 32, hw10Cond (Fin.ofNat 176 (160 + j.val)) := by decide +kernel
 
 private theorem hw10 : ∀ i, hw10Cond i := by
@@ -859,56 +829,30 @@ private theorem L10 (i : Fin 176) (k l : Fin 5) :
 private abbrev hs9Cond (i : Fin 385) : Prop := ∀ (j : Fin 12), available 4 9 (src9 i) j.val →
     src10 (ch9 i j) = next 4 9 (src9 i) j.val
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 2000000 in
 private theorem hs9Chunk0 : ∀ j : Fin 32, hs9Cond (Fin.ofNat 385 (0 + j.val)) := by decide +kernel
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 2000000 in
 private theorem hs9Chunk1 : ∀ j : Fin 32, hs9Cond (Fin.ofNat 385 (32 + j.val)) := by decide +kernel
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 2000000 in
 private theorem hs9Chunk2 : ∀ j : Fin 32, hs9Cond (Fin.ofNat 385 (64 + j.val)) := by decide +kernel
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 2000000 in
 private theorem hs9Chunk3 : ∀ j : Fin 32, hs9Cond (Fin.ofNat 385 (96 + j.val)) := by decide +kernel
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 2000000 in
 private theorem hs9Chunk4 : ∀ j : Fin 32, hs9Cond (Fin.ofNat 385 (128 + j.val)) := by decide +kernel
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 2000000 in
 private theorem hs9Chunk5 : ∀ j : Fin 32, hs9Cond (Fin.ofNat 385 (160 + j.val)) := by decide +kernel
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 2000000 in
 private theorem hs9Chunk6 : ∀ j : Fin 32, hs9Cond (Fin.ofNat 385 (192 + j.val)) := by decide +kernel
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 2000000 in
 private theorem hs9Chunk7 : ∀ j : Fin 32, hs9Cond (Fin.ofNat 385 (224 + j.val)) := by decide +kernel
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 2000000 in
 private theorem hs9Chunk8 : ∀ j : Fin 32, hs9Cond (Fin.ofNat 385 (256 + j.val)) := by decide +kernel
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 2000000 in
 private theorem hs9Chunk9 : ∀ j : Fin 32, hs9Cond (Fin.ofNat 385 (288 + j.val)) := by decide +kernel
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 2000000 in
 private theorem hs9Chunk10 : ∀ j : Fin 32, hs9Cond (Fin.ofNat 385 (320 + j.val)) := by decide +kernel
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 2000000 in
 private theorem hs9Chunk11 : ∀ j : Fin 32, hs9Cond (Fin.ofNat 385 (352 + j.val)) := by decide +kernel
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 2000000 in
 private theorem hs9Chunk12 : ∀ j : Fin 32, hs9Cond (Fin.ofNat 385 (384 + j.val)) := by decide +kernel
 
 private theorem hs9 : ∀ i, hs9Cond i := by
@@ -934,56 +878,30 @@ private abbrev hw9Cond (i : Fin 385) : Prop := ∀ (k : Fin 5),
     (∑ j : {j : Fin 12 // available 4 9 (src9 i) j.val}, v10 (ch9 i j.val) k) =
     v9 i k
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 2000000 in
 private theorem hw9Chunk0 : ∀ j : Fin 32, hw9Cond (Fin.ofNat 385 (0 + j.val)) := by decide +kernel
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 2000000 in
 private theorem hw9Chunk1 : ∀ j : Fin 32, hw9Cond (Fin.ofNat 385 (32 + j.val)) := by decide +kernel
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 2000000 in
 private theorem hw9Chunk2 : ∀ j : Fin 32, hw9Cond (Fin.ofNat 385 (64 + j.val)) := by decide +kernel
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 2000000 in
 private theorem hw9Chunk3 : ∀ j : Fin 32, hw9Cond (Fin.ofNat 385 (96 + j.val)) := by decide +kernel
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 2000000 in
 private theorem hw9Chunk4 : ∀ j : Fin 32, hw9Cond (Fin.ofNat 385 (128 + j.val)) := by decide +kernel
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 2000000 in
 private theorem hw9Chunk5 : ∀ j : Fin 32, hw9Cond (Fin.ofNat 385 (160 + j.val)) := by decide +kernel
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 2000000 in
 private theorem hw9Chunk6 : ∀ j : Fin 32, hw9Cond (Fin.ofNat 385 (192 + j.val)) := by decide +kernel
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 2000000 in
 private theorem hw9Chunk7 : ∀ j : Fin 32, hw9Cond (Fin.ofNat 385 (224 + j.val)) := by decide +kernel
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 2000000 in
 private theorem hw9Chunk8 : ∀ j : Fin 32, hw9Cond (Fin.ofNat 385 (256 + j.val)) := by decide +kernel
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 2000000 in
 private theorem hw9Chunk9 : ∀ j : Fin 32, hw9Cond (Fin.ofNat 385 (288 + j.val)) := by decide +kernel
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 2000000 in
 private theorem hw9Chunk10 : ∀ j : Fin 32, hw9Cond (Fin.ofNat 385 (320 + j.val)) := by decide +kernel
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 2000000 in
 private theorem hw9Chunk11 : ∀ j : Fin 32, hw9Cond (Fin.ofNat 385 (352 + j.val)) := by decide +kernel
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 2000000 in
 private theorem hw9Chunk12 : ∀ j : Fin 32, hw9Cond (Fin.ofNat 385 (384 + j.val)) := by decide +kernel
 
 private theorem hw9 : ∀ i, hw9Cond i := by
@@ -1012,68 +930,36 @@ private theorem L9 (i : Fin 385) (k l : Fin 5) :
 private abbrev hs8Cond (i : Fin 495) : Prop := ∀ (j : Fin 12), available 4 8 (src8 i) j.val →
     src9 (ch8 i j) = next 4 8 (src8 i) j.val
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 2000000 in
 private theorem hs8Chunk0 : ∀ j : Fin 32, hs8Cond (Fin.ofNat 495 (0 + j.val)) := by decide +kernel
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 2000000 in
 private theorem hs8Chunk1 : ∀ j : Fin 32, hs8Cond (Fin.ofNat 495 (32 + j.val)) := by decide +kernel
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 2000000 in
 private theorem hs8Chunk2 : ∀ j : Fin 32, hs8Cond (Fin.ofNat 495 (64 + j.val)) := by decide +kernel
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 2000000 in
 private theorem hs8Chunk3 : ∀ j : Fin 32, hs8Cond (Fin.ofNat 495 (96 + j.val)) := by decide +kernel
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 2000000 in
 private theorem hs8Chunk4 : ∀ j : Fin 32, hs8Cond (Fin.ofNat 495 (128 + j.val)) := by decide +kernel
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 2000000 in
 private theorem hs8Chunk5 : ∀ j : Fin 32, hs8Cond (Fin.ofNat 495 (160 + j.val)) := by decide +kernel
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 2000000 in
 private theorem hs8Chunk6 : ∀ j : Fin 32, hs8Cond (Fin.ofNat 495 (192 + j.val)) := by decide +kernel
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 2000000 in
 private theorem hs8Chunk7 : ∀ j : Fin 32, hs8Cond (Fin.ofNat 495 (224 + j.val)) := by decide +kernel
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 2000000 in
 private theorem hs8Chunk8 : ∀ j : Fin 32, hs8Cond (Fin.ofNat 495 (256 + j.val)) := by decide +kernel
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 2000000 in
 private theorem hs8Chunk9 : ∀ j : Fin 32, hs8Cond (Fin.ofNat 495 (288 + j.val)) := by decide +kernel
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 2000000 in
 private theorem hs8Chunk10 : ∀ j : Fin 32, hs8Cond (Fin.ofNat 495 (320 + j.val)) := by decide +kernel
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 2000000 in
 private theorem hs8Chunk11 : ∀ j : Fin 32, hs8Cond (Fin.ofNat 495 (352 + j.val)) := by decide +kernel
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 2000000 in
 private theorem hs8Chunk12 : ∀ j : Fin 32, hs8Cond (Fin.ofNat 495 (384 + j.val)) := by decide +kernel
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 2000000 in
 private theorem hs8Chunk13 : ∀ j : Fin 32, hs8Cond (Fin.ofNat 495 (416 + j.val)) := by decide +kernel
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 2000000 in
 private theorem hs8Chunk14 : ∀ j : Fin 32, hs8Cond (Fin.ofNat 495 (448 + j.val)) := by decide +kernel
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 2000000 in
 private theorem hs8Chunk15 : ∀ j : Fin 32, hs8Cond (Fin.ofNat 495 (480 + j.val)) := by decide +kernel
 
 private theorem hs8 : ∀ i, hs8Cond i := by
@@ -1102,68 +988,36 @@ private abbrev hw8Cond (i : Fin 495) : Prop := ∀ (k : Fin 5),
     (∑ j : {j : Fin 12 // available 4 8 (src8 i) j.val}, v9 (ch8 i j.val) k) =
     v8 i k
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 2000000 in
 private theorem hw8Chunk0 : ∀ j : Fin 32, hw8Cond (Fin.ofNat 495 (0 + j.val)) := by decide +kernel
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 2000000 in
 private theorem hw8Chunk1 : ∀ j : Fin 32, hw8Cond (Fin.ofNat 495 (32 + j.val)) := by decide +kernel
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 2000000 in
 private theorem hw8Chunk2 : ∀ j : Fin 32, hw8Cond (Fin.ofNat 495 (64 + j.val)) := by decide +kernel
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 2000000 in
 private theorem hw8Chunk3 : ∀ j : Fin 32, hw8Cond (Fin.ofNat 495 (96 + j.val)) := by decide +kernel
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 2000000 in
 private theorem hw8Chunk4 : ∀ j : Fin 32, hw8Cond (Fin.ofNat 495 (128 + j.val)) := by decide +kernel
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 2000000 in
 private theorem hw8Chunk5 : ∀ j : Fin 32, hw8Cond (Fin.ofNat 495 (160 + j.val)) := by decide +kernel
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 2000000 in
 private theorem hw8Chunk6 : ∀ j : Fin 32, hw8Cond (Fin.ofNat 495 (192 + j.val)) := by decide +kernel
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 2000000 in
 private theorem hw8Chunk7 : ∀ j : Fin 32, hw8Cond (Fin.ofNat 495 (224 + j.val)) := by decide +kernel
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 2000000 in
 private theorem hw8Chunk8 : ∀ j : Fin 32, hw8Cond (Fin.ofNat 495 (256 + j.val)) := by decide +kernel
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 2000000 in
 private theorem hw8Chunk9 : ∀ j : Fin 32, hw8Cond (Fin.ofNat 495 (288 + j.val)) := by decide +kernel
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 2000000 in
 private theorem hw8Chunk10 : ∀ j : Fin 32, hw8Cond (Fin.ofNat 495 (320 + j.val)) := by decide +kernel
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 2000000 in
 private theorem hw8Chunk11 : ∀ j : Fin 32, hw8Cond (Fin.ofNat 495 (352 + j.val)) := by decide +kernel
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 2000000 in
 private theorem hw8Chunk12 : ∀ j : Fin 32, hw8Cond (Fin.ofNat 495 (384 + j.val)) := by decide +kernel
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 2000000 in
 private theorem hw8Chunk13 : ∀ j : Fin 32, hw8Cond (Fin.ofNat 495 (416 + j.val)) := by decide +kernel
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 2000000 in
 private theorem hw8Chunk14 : ∀ j : Fin 32, hw8Cond (Fin.ofNat 495 (448 + j.val)) := by decide +kernel
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 2000000 in
 private theorem hw8Chunk15 : ∀ j : Fin 32, hw8Cond (Fin.ofNat 495 (480 + j.val)) := by decide +kernel
 
 private theorem hw8 : ∀ i, hw8Cond i := by
@@ -1195,48 +1049,26 @@ private theorem L8 (i : Fin 495) (k l : Fin 5) :
 private abbrev hs7Cond (i : Fin 330) : Prop := ∀ (j : Fin 12), available 4 7 (src7 i) j.val →
     src8 (ch7 i j) = next 4 7 (src7 i) j.val
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 2000000 in
 private theorem hs7Chunk0 : ∀ j : Fin 32, hs7Cond (Fin.ofNat 330 (0 + j.val)) := by decide +kernel
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 2000000 in
 private theorem hs7Chunk1 : ∀ j : Fin 32, hs7Cond (Fin.ofNat 330 (32 + j.val)) := by decide +kernel
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 2000000 in
 private theorem hs7Chunk2 : ∀ j : Fin 32, hs7Cond (Fin.ofNat 330 (64 + j.val)) := by decide +kernel
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 2000000 in
 private theorem hs7Chunk3 : ∀ j : Fin 32, hs7Cond (Fin.ofNat 330 (96 + j.val)) := by decide +kernel
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 2000000 in
 private theorem hs7Chunk4 : ∀ j : Fin 32, hs7Cond (Fin.ofNat 330 (128 + j.val)) := by decide +kernel
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 2000000 in
 private theorem hs7Chunk5 : ∀ j : Fin 32, hs7Cond (Fin.ofNat 330 (160 + j.val)) := by decide +kernel
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 2000000 in
 private theorem hs7Chunk6 : ∀ j : Fin 32, hs7Cond (Fin.ofNat 330 (192 + j.val)) := by decide +kernel
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 2000000 in
 private theorem hs7Chunk7 : ∀ j : Fin 32, hs7Cond (Fin.ofNat 330 (224 + j.val)) := by decide +kernel
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 2000000 in
 private theorem hs7Chunk8 : ∀ j : Fin 32, hs7Cond (Fin.ofNat 330 (256 + j.val)) := by decide +kernel
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 2000000 in
 private theorem hs7Chunk9 : ∀ j : Fin 32, hs7Cond (Fin.ofNat 330 (288 + j.val)) := by decide +kernel
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 2000000 in
 private theorem hs7Chunk10 : ∀ j : Fin 32, hs7Cond (Fin.ofNat 330 (320 + j.val)) := by decide +kernel
 
 private theorem hs7 : ∀ i, hs7Cond i := by
@@ -1260,48 +1092,26 @@ private abbrev hw7Cond (i : Fin 330) : Prop := ∀ (k : Fin 5),
     (∑ j : {j : Fin 12 // available 4 7 (src7 i) j.val}, v8 (ch7 i j.val) k) =
     v7 i k
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 2000000 in
 private theorem hw7Chunk0 : ∀ j : Fin 32, hw7Cond (Fin.ofNat 330 (0 + j.val)) := by decide +kernel
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 2000000 in
 private theorem hw7Chunk1 : ∀ j : Fin 32, hw7Cond (Fin.ofNat 330 (32 + j.val)) := by decide +kernel
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 2000000 in
 private theorem hw7Chunk2 : ∀ j : Fin 32, hw7Cond (Fin.ofNat 330 (64 + j.val)) := by decide +kernel
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 2000000 in
 private theorem hw7Chunk3 : ∀ j : Fin 32, hw7Cond (Fin.ofNat 330 (96 + j.val)) := by decide +kernel
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 2000000 in
 private theorem hw7Chunk4 : ∀ j : Fin 32, hw7Cond (Fin.ofNat 330 (128 + j.val)) := by decide +kernel
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 2000000 in
 private theorem hw7Chunk5 : ∀ j : Fin 32, hw7Cond (Fin.ofNat 330 (160 + j.val)) := by decide +kernel
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 2000000 in
 private theorem hw7Chunk6 : ∀ j : Fin 32, hw7Cond (Fin.ofNat 330 (192 + j.val)) := by decide +kernel
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 2000000 in
 private theorem hw7Chunk7 : ∀ j : Fin 32, hw7Cond (Fin.ofNat 330 (224 + j.val)) := by decide +kernel
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 2000000 in
 private theorem hw7Chunk8 : ∀ j : Fin 32, hw7Cond (Fin.ofNat 330 (256 + j.val)) := by decide +kernel
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 2000000 in
 private theorem hw7Chunk9 : ∀ j : Fin 32, hw7Cond (Fin.ofNat 330 (288 + j.val)) := by decide +kernel
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 2000000 in
 private theorem hw7Chunk10 : ∀ j : Fin 32, hw7Cond (Fin.ofNat 330 (320 + j.val)) := by decide +kernel
 
 private theorem hw7 : ∀ i, hw7Cond i := by
@@ -1328,32 +1138,18 @@ private theorem L7 (i : Fin 330) (k l : Fin 5) :
 private abbrev hs6Cond (i : Fin 210) : Prop := ∀ (j : Fin 12), available 4 6 (src6 i) j.val →
     src7 (ch6 i j) = next 4 6 (src6 i) j.val
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 2000000 in
 private theorem hs6Chunk0 : ∀ j : Fin 32, hs6Cond (Fin.ofNat 210 (0 + j.val)) := by decide +kernel
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 2000000 in
 private theorem hs6Chunk1 : ∀ j : Fin 32, hs6Cond (Fin.ofNat 210 (32 + j.val)) := by decide +kernel
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 2000000 in
 private theorem hs6Chunk2 : ∀ j : Fin 32, hs6Cond (Fin.ofNat 210 (64 + j.val)) := by decide +kernel
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 2000000 in
 private theorem hs6Chunk3 : ∀ j : Fin 32, hs6Cond (Fin.ofNat 210 (96 + j.val)) := by decide +kernel
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 2000000 in
 private theorem hs6Chunk4 : ∀ j : Fin 32, hs6Cond (Fin.ofNat 210 (128 + j.val)) := by decide +kernel
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 2000000 in
 private theorem hs6Chunk5 : ∀ j : Fin 32, hs6Cond (Fin.ofNat 210 (160 + j.val)) := by decide +kernel
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 2000000 in
 private theorem hs6Chunk6 : ∀ j : Fin 32, hs6Cond (Fin.ofNat 210 (192 + j.val)) := by decide +kernel
 
 private theorem hs6 : ∀ i, hs6Cond i := by
@@ -1373,32 +1169,18 @@ private abbrev hw6Cond (i : Fin 210) : Prop := ∀ (k : Fin 5),
     (∑ j : {j : Fin 12 // available 4 6 (src6 i) j.val}, v7 (ch6 i j.val) k) =
     v6 i k
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 2000000 in
 private theorem hw6Chunk0 : ∀ j : Fin 32, hw6Cond (Fin.ofNat 210 (0 + j.val)) := by decide +kernel
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 2000000 in
 private theorem hw6Chunk1 : ∀ j : Fin 32, hw6Cond (Fin.ofNat 210 (32 + j.val)) := by decide +kernel
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 2000000 in
 private theorem hw6Chunk2 : ∀ j : Fin 32, hw6Cond (Fin.ofNat 210 (64 + j.val)) := by decide +kernel
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 2000000 in
 private theorem hw6Chunk3 : ∀ j : Fin 32, hw6Cond (Fin.ofNat 210 (96 + j.val)) := by decide +kernel
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 2000000 in
 private theorem hw6Chunk4 : ∀ j : Fin 32, hw6Cond (Fin.ofNat 210 (128 + j.val)) := by decide +kernel
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 2000000 in
 private theorem hw6Chunk5 : ∀ j : Fin 32, hw6Cond (Fin.ofNat 210 (160 + j.val)) := by decide +kernel
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 2000000 in
 private theorem hw6Chunk6 : ∀ j : Fin 32, hw6Cond (Fin.ofNat 210 (192 + j.val)) := by decide +kernel
 
 private theorem hw6 : ∀ i, hw6Cond i := by
@@ -1421,20 +1203,12 @@ private theorem L6 (i : Fin 210) (k l : Fin 5) :
 private abbrev hs5Cond (i : Fin 126) : Prop := ∀ (j : Fin 12), available 4 5 (src5 i) j.val →
     src6 (ch5 i j) = next 4 5 (src5 i) j.val
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 2000000 in
 private theorem hs5Chunk0 : ∀ j : Fin 32, hs5Cond (Fin.ofNat 126 (0 + j.val)) := by decide +kernel
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 2000000 in
 private theorem hs5Chunk1 : ∀ j : Fin 32, hs5Cond (Fin.ofNat 126 (32 + j.val)) := by decide +kernel
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 2000000 in
 private theorem hs5Chunk2 : ∀ j : Fin 32, hs5Cond (Fin.ofNat 126 (64 + j.val)) := by decide +kernel
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 2000000 in
 private theorem hs5Chunk3 : ∀ j : Fin 32, hs5Cond (Fin.ofNat 126 (96 + j.val)) := by decide +kernel
 
 private theorem hs5 : ∀ i, hs5Cond i := by
@@ -1451,20 +1225,12 @@ private abbrev hw5Cond (i : Fin 126) : Prop := ∀ (k : Fin 5),
     (∑ j : {j : Fin 12 // available 4 5 (src5 i) j.val}, v6 (ch5 i j.val) k) =
     v5 i k
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 2000000 in
 private theorem hw5Chunk0 : ∀ j : Fin 32, hw5Cond (Fin.ofNat 126 (0 + j.val)) := by decide +kernel
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 2000000 in
 private theorem hw5Chunk1 : ∀ j : Fin 32, hw5Cond (Fin.ofNat 126 (32 + j.val)) := by decide +kernel
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 2000000 in
 private theorem hw5Chunk2 : ∀ j : Fin 32, hw5Cond (Fin.ofNat 126 (64 + j.val)) := by decide +kernel
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 2000000 in
 private theorem hw5Chunk3 : ∀ j : Fin 32, hw5Cond (Fin.ofNat 126 (96 + j.val)) := by decide +kernel
 
 private theorem hw5 : ∀ i, hw5Cond i := by
@@ -1481,13 +1247,9 @@ private theorem L5 (i : Fin 126) (k l : Fin 5) :
     quantity 12 4 7 5 (src5 i) k.val l.val = if k.val+l.val=4 then v5 i k else 0 :=
   layer src5 src6 ch5 v5 v6 hs5 hw5 L6 i k l
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 8000000 in
 private theorem hs4 : ∀ (i : Fin 70) (j : Fin 12), available 4 4 (src4 i) j.val →
     src5 (ch4 i j) = next 4 4 (src4 i) j.val := by decide +kernel
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 8000000 in
 private theorem hw4 : ∀ (i : Fin 70) (k : Fin 5),
     (∑ j : {j : Fin 12 // available 4 4 (src4 i) j.val}, v5 (ch4 i j.val) k) =
     v4 i k := by decide +kernel
@@ -1496,13 +1258,9 @@ private theorem L4 (i : Fin 70) (k l : Fin 5) :
     quantity 12 4 8 4 (src4 i) k.val l.val = if k.val+l.val=4 then v4 i k else 0 :=
   layer src4 src5 ch4 v4 v5 hs4 hw4 L5 i k l
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 8000000 in
 private theorem hs3 : ∀ (i : Fin 56) (j : Fin 12), available 4 3 (src3 i) j.val →
     src4 (ch3 i j) = next 4 3 (src3 i) j.val := by decide +kernel
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 8000000 in
 private theorem hw3 : ∀ (i : Fin 56) (k : Fin 5),
     (∑ j : {j : Fin 12 // available 4 3 (src3 i) j.val}, v4 (ch3 i j.val) k) =
     v3 i k := by decide +kernel
@@ -1511,13 +1269,9 @@ private theorem L3 (i : Fin 56) (k l : Fin 5) :
     quantity 12 4 9 3 (src3 i) k.val l.val = if k.val+l.val=4 then v3 i k else 0 :=
   layer src3 src4 ch3 v3 v4 hs3 hw3 L4 i k l
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 8000000 in
 private theorem hs2 : ∀ (i : Fin 28) (j : Fin 12), available 4 2 (src2 i) j.val →
     src3 (ch2 i j) = next 4 2 (src2 i) j.val := by decide +kernel
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 8000000 in
 private theorem hw2 : ∀ (i : Fin 28) (k : Fin 5),
     (∑ j : {j : Fin 12 // available 4 2 (src2 i) j.val}, v3 (ch2 i j.val) k) =
     v2 i k := by decide +kernel
@@ -1526,13 +1280,9 @@ private theorem L2 (i : Fin 28) (k l : Fin 5) :
     quantity 12 4 10 2 (src2 i) k.val l.val = if k.val+l.val=4 then v2 i k else 0 :=
   layer src2 src3 ch2 v2 v3 hs2 hw2 L3 i k l
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 8000000 in
 private theorem hs1 : ∀ (i : Fin 8) (j : Fin 12), available 4 1 (src1 i) j.val →
     src2 (ch1 i j) = next 4 1 (src1 i) j.val := by decide +kernel
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 8000000 in
 private theorem hw1 : ∀ (i : Fin 8) (k : Fin 5),
     (∑ j : {j : Fin 12 // available 4 1 (src1 i) j.val}, v2 (ch1 i j.val) k) =
     v1 i k := by decide +kernel
@@ -1541,13 +1291,9 @@ private theorem L1 (i : Fin 8) (k l : Fin 5) :
     quantity 12 4 11 1 (src1 i) k.val l.val = if k.val+l.val=4 then v1 i k else 0 :=
   layer src1 src2 ch1 v1 v2 hs1 hw1 L2 i k l
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 8000000 in
 private theorem hs0 : ∀ (i : Fin 1) (j : Fin 12), available 4 0 (src0 i) j.val →
     src1 (ch0 i j) = next 4 0 (src0 i) j.val := by decide +kernel
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 8000000 in
 private theorem hw0 : ∀ (i : Fin 1) (k : Fin 5),
     (∑ j : {j : Fin 12 // available 4 0 (src0 i) j.val}, v1 (ch0 i j.val) k) =
     v0 i k := by decide +kernel
@@ -1679,12 +1425,8 @@ end OMA.PermBase
 namespace OMA.PermBase
 
 
-set_option maxRecDepth 60000 in
-set_option maxHeartbeats 5000000 in
 theorem base6 : expand 6 (gap 1 6) = 265 := by decide +kernel
 
-set_option maxRecDepth 60000 in
-set_option maxHeartbeats 5000000 in
 theorem base8 : expand 8 (gap 2 8) = 1708 := by decide +kernel
 end OMA.PermBase
 
@@ -1699,92 +1441,62 @@ private def second (i : Fin 10) (j : Fin 9) : ℕ :=
 
 
 private def values3 : List ℕ := [0, 0, 0, 285, 392, 418, 363, 274, 203]
-set_option maxRecDepth 60000 in
-set_option maxHeartbeats 5000000 in
 private theorem row3 (j : Fin 9) : second 3 j = values3[j.val]! := by
   fin_cases j <;> decide +kernel
-set_option maxRecDepth 60000 in
-set_option maxHeartbeats 5000000 in
 private theorem sum3 : expand 9 (first 3) = 1935 := by
   change (∑ j : Fin 9, second 3 j) = _
   simp only [row3]
   decide +kernel
 
 private def values4 : List ℕ := [0, 0, 0, 0, 500, 562, 501, 379, 308]
-set_option maxRecDepth 60000 in
-set_option maxHeartbeats 5000000 in
 private theorem row4 (j : Fin 9) : second 4 j = values4[j.val]! := by
   fin_cases j <;> decide +kernel
-set_option maxRecDepth 60000 in
-set_option maxHeartbeats 5000000 in
 private theorem sum4 : expand 9 (first 4) = 2250 := by
   change (∑ j : Fin 9, second 4 j) = _
   simp only [row4]
   decide +kernel
 
 private def values5 : List ℕ := [0, 0, 0, 500, 0, 618, 520, 420, 358]
-set_option maxRecDepth 60000 in
-set_option maxHeartbeats 5000000 in
 private theorem row5 (j : Fin 9) : second 5 j = values5[j.val]! := by
   fin_cases j <;> decide +kernel
-set_option maxRecDepth 60000 in
-set_option maxHeartbeats 5000000 in
 private theorem sum5 : expand 9 (first 5) = 2416 := by
   change (∑ j : Fin 9, second 5 j) = _
   simp only [row5]
   decide +kernel
 
 private def values6 : List ℕ := [0, 0, 0, 562, 618, 0, 374, 306, 266]
-set_option maxRecDepth 60000 in
-set_option maxHeartbeats 5000000 in
 private theorem row6 (j : Fin 9) : second 6 j = values6[j.val]! := by
   fin_cases j <;> decide +kernel
-set_option maxRecDepth 60000 in
-set_option maxHeartbeats 5000000 in
 private theorem sum6 : expand 9 (first 6) = 2126 := by
   change (∑ j : Fin 9, second 6 j) = _
   simp only [row6]
   decide +kernel
 
 private def values7 : List ℕ := [0, 0, 0, 501, 520, 374, 0, 237, 207]
-set_option maxRecDepth 60000 in
-set_option maxHeartbeats 5000000 in
 private theorem row7 (j : Fin 9) : second 7 j = values7[j.val]! := by
   fin_cases j <;> decide +kernel
-set_option maxRecDepth 60000 in
-set_option maxHeartbeats 5000000 in
 private theorem sum7 : expand 9 (first 7) = 1839 := by
   change (∑ j : Fin 9, second 7 j) = _
   simp only [row7]
   decide +kernel
 
 private def values8 : List ℕ := [0, 0, 0, 379, 420, 306, 237, 0, 159]
-set_option maxRecDepth 60000 in
-set_option maxHeartbeats 5000000 in
 private theorem row8 (j : Fin 9) : second 8 j = values8[j.val]! := by
   fin_cases j <;> decide +kernel
-set_option maxRecDepth 60000 in
-set_option maxHeartbeats 5000000 in
 private theorem sum8 : expand 9 (first 8) = 1501 := by
   change (∑ j : Fin 9, second 8 j) = _
   simp only [row8]
   decide +kernel
 
 private def values9 : List ℕ := [0, 0, 0, 308, 358, 266, 207, 159, 0]
-set_option maxRecDepth 60000 in
-set_option maxHeartbeats 5000000 in
 private theorem row9 (j : Fin 9) : second 9 j = values9[j.val]! := by
   fin_cases j <;> decide +kernel
-set_option maxRecDepth 60000 in
-set_option maxHeartbeats 5000000 in
 private theorem sum9 : expand 9 (first 9) = 1298 := by
   change (∑ j : Fin 9, second 9 j) = _
   simp only [row9]
   decide +kernel
 
 private def totals : List ℕ := [0, 0, 0, 1935, 2250, 2416, 2126, 1839, 1501, 1298]
-set_option maxRecDepth 60000 in
-set_option maxHeartbeats 5000000 in
 private theorem first_total (j : Fin 10) : (if gap 3 10 0 j then expand 9 (first j) else 0) = totals[j.val]! := by
   fin_cases j
   · decide +kernel
@@ -1805,8 +1517,6 @@ private theorem first_total (j : Fin 10) : (if gap 3 10 0 j then expand 9 (first
   · change (if true then expand 9 (first 9) else 0) = 1298
     exact sum9
 
-set_option maxRecDepth 60000 in
-set_option maxHeartbeats 5000000 in
 theorem base10 : expand 10 (gap 3 10) = 13365 := by
   change (∑ j : Fin 10, if gap 3 10 0 j then expand 9 (first j) else 0) = _
   simp only [first_total]
