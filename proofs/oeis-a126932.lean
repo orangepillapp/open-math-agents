@@ -33,29 +33,29 @@ theorem ode (S A : PowerSeries ℚ) (hS : S ^ 2 = 1 - 2 * X - 3 * X ^ 2)
     (hL : (4 - 26 * X + 42 * X ^ 2) * A = (3 - 9 * X) + (1) * S) :
     (-11 * X + 28 * X ^ 2 + 21 * X ^ 3) * (A) + (2 - 11 * X + 8 * X ^ 2 + 21 * X ^ 3) * (X * d⁄dX ℚ A) = -3 * X := by
   have hdD : d⁄dX ℚ (1 - 2 * X - 3 * X ^ 2 : PowerSeries ℚ) = -2 - 6 * X := by
-      simp [nC, Derivation.leibniz] <;> simp only [map_ofNat] <;> push_cast <;> ring
+      simp [nC, Derivation.leibniz] <;> simp only [map_ofNat] <;> ring
   have hS1 := sq_step S _ hS
   rw [hdD] at hS1
   have L0 := hL
   have dP1 : d⁄dX ℚ (4 - 26 * X + 42 * X ^ 2 : PowerSeries ℚ) = -26 + 84 * X := by
-      simp [nC, Derivation.leibniz] <;> simp only [map_ofNat] <;> push_cast <;> ring
+      simp [nC, Derivation.leibniz] <;> simp only [map_ofNat] <;> ring
   have dU1 : d⁄dX ℚ (3 - 9 * X : PowerSeries ℚ) = -9 := by
-      simp [nC, Derivation.leibniz] <;> simp only [map_ofNat] <;> push_cast <;> ring
+      simp [nC, Derivation.leibniz]
   have dV1 : d⁄dX ℚ (1 : PowerSeries ℚ) = 0 := by
-      simp [nC, Derivation.leibniz] <;> simp only [map_ofNat] <;> push_cast <;> ring
+      simp
   have E1 := th_step _ _ _ _ _ L0
   simp only [dP1, dU1, dV1] at E1
   have L1 : (-8 + 96 * X - 402 * X ^ 2 + 586 * X ^ 3 + 210 * X ^ 4 - 882 * X ^ 5) * (X * d⁄dX ℚ A) = (-21 * X + 105 * X ^ 2 - 63 * X ^ 3 - 189 * X ^ 4) + (-11 * X + 28 * X ^ 2 + 21 * X ^ 3) * S := by
     have hg : (2 : PowerSeries ℚ) ≠ 0 := by
       apply ne_of_coeff _ 0
-      simp [nC, coeff_X_pow, coeff_X, coeff_one, coeff_C_mul]
+      simp [nC]
     apply mul_left_cancel₀ hg
     linear_combination (-4 * X + 22 * X ^ 2 - 16 * X ^ 3 - 42 * X ^ 4) * E1 + (-26 * X + 58 * X ^ 2 + 84 * X ^ 3) * L0 + (-2 * X + 7 * X ^ 2) * hS1
   have key : (-8 + 96 * X - 402 * X ^ 2 + 586 * X ^ 3 + 210 * X ^ 4 - 882 * X ^ 5) * (((-11 * X + 28 * X ^ 2 + 21 * X ^ 3) * (A) + (2 - 11 * X + 8 * X ^ 2 + 21 * X ^ 3) * (X * d⁄dX ℚ A)) - (-3 * X)) = 0 := by
     linear_combination (22 * X - 177 * X ^ 2 + 354 * X ^ 3 + 238 * X ^ 4 - 756 * X ^ 5 - 441 * X ^ 6) * L0 + (2 - 11 * X + 8 * X ^ 2 + 21 * X ^ 3) * L1
   have hne : (-8 + 96 * X - 402 * X ^ 2 + 586 * X ^ 3 + 210 * X ^ 4 - 882 * X ^ 5 : PowerSeries ℚ) ≠ 0 := by
     apply ne_of_coeff _ 0
-    simp [nC, coeff_X_pow, coeff_X, coeff_one, coeff_C_mul]
+    simp [nC]
   exact sub_eq_zero.mp ((mul_eq_zero.mp key).resolve_left hne)
 
 theorem B_sq : (PowerSeries.binomialSeries ℚ (1 / 2 : ℚ)) ^ 2 = (1 + X : PowerSeries ℚ) := by
@@ -93,9 +93,8 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a126932.main := by
   obtain ⟨k, rfl⟩ : ∃ k, n = k + 3 := ⟨n - 3, by omega⟩
   simp only [show k + 3 - 1 = k + 2 by omega, show k + 3 - 2 = k + 1 by omega, show k + 3 - 3 = k by omega]
   simp only [ha, add_assoc]
-  norm_num only at e ⊢
   simp only [P126932.nC, sub_mul, add_mul, neg_mul, pow_succ, pow_zero, one_mul, mul_assoc, map_add,
-    map_sub, map_neg, coeff_C_mul, P126932.cXd, coeff_succ_X_mul, coeff_derivative, coeff_X, coeff_one] at e
+    map_sub, map_neg, coeff_C_mul, P126932.cXd, coeff_succ_X_mul, coeff_derivative, coeff_X] at e
   simp at e
   push_cast at e ⊢
   linear_combination e

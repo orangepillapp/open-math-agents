@@ -23,11 +23,6 @@ theorem OMA.solution : type_of% @WrittenOnTheWallII.Test.house_cvetkovic := by
     f.continuous.continuousOn (show 0 ∈ Set.Icc (f.eval 1) (f.eval (1/2)) by norm_num [f])
   obtain ⟨c, hc, hfc⟩ := intermediate_value_Icc (by norm_num : (2 : ℝ) ≤ 3)
     f.continuous.continuousOn (show 0 ∈ Set.Icc (f.eval 2) (f.eval 3) by norm_num [f])
-  have hlt : (-2 : ℝ) < a ∧ a < 0 ∧ 0 < b ∧ b < c := by
-    rcases ha with ⟨ha₁,ha₂⟩
-    rcases hb with ⟨hb₁,hb₂⟩
-    exact ⟨by linarith, by linarith, by linarith, by linarith [hc.1]⟩
-  rcases hlt with ⟨ha₁,ha₂,hb₁,hb₂⟩
   have hp' : A.charpoly.roots = (-2) ::ₘ a ::ₘ 0 ::ₘ b ::ₘ c ::ₘ 0 := by
     refine roots_eq_of_natDegree_le_card_of_ne_zero
       (S := ⟨(-2) ::ₘ a ::ₘ 0 ::ₘ b ::ₘ c ::ₘ 0, ?_⟩) ?_ (by change A.charpoly.natDegree ≤ 5; simp) (Matrix.charpoly_monic _).ne_zero
@@ -35,15 +30,14 @@ theorem OMA.solution : type_of% @WrittenOnTheWallII.Test.house_cvetkovic := by
         Multiset.nodup_zero, and_true]
       repeat' apply And.intro
       all_goals intro h
-      all_goals first | linarith | exact h
+      all_goals first | linarith [ha.1, ha.2, hb.1, hb.2, hc.1] | exact h
     · intro x hx
       simp only [Finset.mem_mk, Multiset.mem_cons, Multiset.notMem_zero, or_false] at hx
       rcases hx with rfl | rfl | rfl | rfl | rfl <;> simp [hp, hfa, hfb, hfc]
-  change A.charpoly.roots.countP (fun x => 0 = x) +
-     min (A.charpoly.roots.countP (fun x => 0 < x))
-         (A.charpoly.roots.countP (fun x => 0 > x)) = 3
+  change Multiset.countP (0 = ·) _ + min (Multiset.countP (0 < ·) _) (Multiset.countP (0 > ·) _) = 3
   rw [hp']
-  have hc₀ : 0 < c := hb₁.trans hb₂
+  have h1 : a < 0 := by linarith [ha.2]
+  have h2 : 0 < b := by linarith [hb.1]
+  have h3 : 0 < c := by linarith [hc.1]
   simp only [Multiset.countP_cons, Multiset.countP_zero]
-  norm_num [ha₂, ha₂.ne, ha₂.ne', ha₂.not_gt,
-    hb₁, hb₁.ne, hb₁.ne', hb₁.not_gt, hc₀, hc₀.ne, hc₀.ne', hc₀.not_gt]
+  norm_num [h1, h1.ne, h1.ne', h1.not_gt, h2, h2.ne, h2.ne', h2.not_gt, h3, h3.ne, h3.ne', h3.not_gt]

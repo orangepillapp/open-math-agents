@@ -29,50 +29,37 @@ open scoped BigOperators Topology
 open Filter Set Asymptotics Real
 namespace OMA.E691
 namespace DensityToDirichlet
-set_option maxHeartbeats 0 in
 noncomputable def countUpTo (B : Set ℕ) (N : ℕ) : ℕ := by
   classical
   exact ((Finset.Icc 1 N).filter fun n => n ∈ B).card
-set_option maxHeartbeats 0 in
 noncomputable def densSeq (B : Set ℕ) (N : ℕ) : ℝ :=
   (countUpTo B (N + 1) : ℝ) / (N + 1 : ℝ)
-set_option maxHeartbeats 0 in
 def HasNatDensity (B : Set ℕ) (δ : ℝ) : Prop :=
   Tendsto (densSeq B) atTop (𝓝 δ)
-set_option maxHeartbeats 0 in
 noncomputable def coeff (B : Set ℕ) (n : ℕ) : ℝ := by
   classical
   exact if 0 < n ∧ n ∈ B then 1 else 0
-set_option maxHeartbeats 0 in
 noncomputable def countingFn (B : Set ℕ) (x : ℝ) : ℝ :=
   countUpTo B ⌊x⌋₊
-set_option maxHeartbeats 0 in
 noncomputable def err (B : Set ℕ) (δ : ℝ) (x : ℝ) : ℝ :=
   countingFn B x - δ * x
-set_option maxHeartbeats 0 in
 noncomputable def numerator (s : ℝ) (B : Set ℕ) : ℝ :=
   ∑' n : ℕ, coeff B n / (n : ℝ) ^ s
-set_option maxHeartbeats 0 in
 noncomputable def zetaDenom (s : ℝ) : ℝ :=
   ∑' n : ℕ, 1 / (n : ℝ) ^ s
-set_option maxHeartbeats 0 in
 noncomputable def mu (s : ℝ) (B : Set ℕ) : ℝ :=
   numerator s B / zetaDenom s
 section EasyLemmas
-set_option maxHeartbeats 0 in
 lemma coeff_zero (B : Set ℕ) : coeff B 0 = 0 := by
   simp [coeff]
-set_option maxHeartbeats 0 in
 lemma coeff_nonneg (B : Set ℕ) (n : ℕ) : 0 ≤ coeff B n := by
   by_cases h : 0 < n ∧ n ∈ B
   · simp [coeff, h]
   · simp [coeff, h]
-set_option maxHeartbeats 0 in
 lemma countUpTo_le (B : Set ℕ) (N : ℕ) : countUpTo B N ≤ N := by
   classical
   rw [countUpTo]
   simpa using Finset.card_filter_le (Finset.Icc 1 N) (fun n => n ∈ B)
-set_option maxHeartbeats 0 in
 lemma countingFn_le (B : Set ℕ) {x : ℝ} (hx : 0 ≤ x) : countingFn B x ≤ x := by
   unfold countingFn
   have hfloor : (countUpTo B ⌊x⌋₊ : ℝ) ≤ ⌊x⌋₊ := by
@@ -80,7 +67,6 @@ lemma countingFn_le (B : Set ℕ) {x : ℝ} (hx : 0 ≤ x) : countingFn B x ≤ 
   exact hfloor.trans (Nat.floor_le hx)
 end EasyLemmas
 section DensityToErrorBounds
-set_option maxHeartbeats 0 in
 lemma eventually_abs_count_error_le
     {B : Set ℕ} {δ : ℝ} (hB : HasNatDensity B δ) :
     ∀ ε > 0, ∃ T : ℕ, ∀ n ≥ T,
@@ -105,7 +91,6 @@ lemma eventually_abs_count_error_le
   have hrewrite : (((countUpTo B n : ℝ) / n) - δ) * n = (countUpTo B n : ℝ) - δ * n := by
     field_simp [hn_pos.ne']
   exact le_of_lt (by simpa [hrewrite] using hmul)
-set_option maxHeartbeats 0 in
 lemma eventually_abs_err_le
     {B : Set ℕ} {δ : ℝ} (hB : HasNatDensity B δ) :
     ∀ ε > 0, ∃ T : ℕ, ∀ x : ℝ, (T : ℝ) ≤ x → |err B δ x| ≤ ε * x := by
@@ -166,7 +151,6 @@ lemma eventually_abs_err_le
     _ = ε * x := by ring
 end DensityToErrorBounds
 section AbelSummation
-set_option maxHeartbeats 0 in
 lemma numerator_summable {B : Set ℕ} {s : ℝ} (hs : 1 < s) :
     Summable (fun n : ℕ => coeff B n / (n : ℝ) ^ s) := by
   refine Summable.of_nonneg_of_le ?_ ?_ (summable_one_div_nat_rpow.mpr hs)
@@ -184,7 +168,6 @@ lemma numerator_summable {B : Set ℕ} {s : ℝ} (hs : 1 < s) :
     · simp [coeff, h]
     · have hnonneg : 0 ≤ 1 / (n : ℝ) ^ s := one_div_nonneg.mpr hpow_nonneg
       simpa [coeff, h] using hnonneg
-set_option maxHeartbeats 0 in
 lemma numerator_eq_integral {B : Set ℕ} {s : ℝ} (hs : 1 < s) :
     numerator s B =
       s * ∫ x in Set.Ioi (1 : ℝ), countingFn B x * x ^ (-(s + 1 : ℝ)) := by
@@ -261,7 +244,6 @@ lemma numerator_eq_integral {B : Set ℕ} {s : ℝ} (hs : 1 < s) :
     _ = ↑(s * ∫ x in Set.Ioi (1 : ℝ), countingFn B x * x ^ (-(s + 1 : ℝ))) := by
           exact (Complex.ofReal_mul s
             (∫ x in Set.Ioi (1 : ℝ), countingFn B x * x ^ (-(s + 1 : ℝ)))).symm
-set_option maxHeartbeats 0 in
 lemma numerator_eq_mainTerm_add_errorIntegral
     {B : Set ℕ} {δ s : ℝ} (hs : 1 < s) :
     numerator s B =
@@ -405,7 +387,6 @@ lemma numerator_eq_mainTerm_add_errorIntegral
       rfl
 end AbelSummation
 section ErrorIntegral
-set_option maxHeartbeats 0 in
 lemma tendsto_scaled_errorIntegral_zero
     {B : Set ℕ} {δ : ℝ} (hB : HasNatDensity B δ) :
     Tendsto
@@ -661,7 +642,6 @@ lemma tendsto_scaled_errorIntegral_zero
       linarith [hfin_scaled, htail_scaled']
     exact lt_of_le_of_lt hsplit_norm hsum_lt
   simpa [Real.dist_eq, Real.norm_eq_abs, fs] using hfinal
-set_option maxHeartbeats 0 in
 lemma tendsto_scaled_numerator
     {B : Set ℕ} {δ : ℝ} (hB : HasNatDensity B δ) :
     Tendsto (fun s : ℝ => (s - 1) * numerator s B) (𝓝[>] (1 : ℝ)) (𝓝 δ) := by
@@ -688,13 +668,11 @@ lemma tendsto_scaled_numerator
   simpa [one_mul] using hsum
 end ErrorIntegral
 section Denominator
-set_option maxHeartbeats 0 in
 lemma tendsto_scaled_zetaDenom :
     Tendsto (fun s : ℝ => (s - 1) * zetaDenom s) (𝓝[>] (1 : ℝ)) (𝓝 1) := by
   simpa [zetaDenom] using tendsto_sub_mul_tsum_nat_rpow
 end Denominator
-set_option maxHeartbeats 0 in
-theorem tendsto_mu_of_hasNatDensity
+lemma tendsto_mu_of_hasNatDensity
     {B : Set ℕ} {δ : ℝ} (hB : HasNatDensity B δ) :
     Tendsto (fun s : ℝ => mu s B) (𝓝[>] (1 : ℝ)) (𝓝 δ) := by
   have hquot :
@@ -718,77 +696,56 @@ open scoped BigOperators Classical
 open Filter
 noncomputable section
 namespace OMA.E691
-set_option maxHeartbeats 0 in
 def Multiples (A : Set ℕ) : Set ℕ :=
   {n | 0 < n ∧ ∃ a, a ∈ A ∧ 0 < a ∧ a ∣ n}
-set_option maxHeartbeats 0 in
 def trunc (A : Set ℕ) (N : ℕ) : Finset ℕ :=
   (Finset.Icc 1 N).filter fun n => n ∈ A
-set_option maxHeartbeats 0 in
 def countUpTo (S : Set ℕ) (N : ℕ) : ℕ :=
   ((Finset.Icc 1 N).filter fun n => n ∈ S).card
-set_option maxHeartbeats 0 in
 def densSeq (S : Set ℕ) (N : ℕ) : ℝ :=
   (countUpTo S (N + 1) : ℝ) / (N + 1 : ℝ)
-set_option maxHeartbeats 0 in
 def HasNatDensity (S : Set ℕ) (δ : ℝ) : Prop :=
   Tendsto (densSeq S) Filter.atTop (nhds δ)
-set_option maxHeartbeats 0 in
 def IsBehrend (A : Set ℕ) : Prop :=
   HasNatDensity (Multiples A) 1
-set_option maxHeartbeats 0 in
 def PositiveFinset (F : Finset ℕ) : Prop :=
   ∀ ⦃a : ℕ⦄, a ∈ F → 0 < a
-set_option maxHeartbeats 0 in
 noncomputable def zetaTerm (s : ℝ) (n : ℕ) : ℝ :=
   1 / Real.rpow (n + 1 : ℝ) s
-set_option maxHeartbeats 0 in
 noncomputable def zetaReal (s : ℝ) : ℝ :=
   ∑' n : ℕ, zetaTerm s n
-set_option maxHeartbeats 0 in
 noncomputable def mu (s : ℝ) (S : Set ℕ) : ℝ :=
   (∑' n : ℕ, if n + 1 ∈ S then zetaTerm s n else 0) / zetaReal s
-set_option maxHeartbeats 0 in
 def lcm0 (F : Finset ℕ) : ℕ :=
   F.lcm id
-set_option maxHeartbeats 0 in
 noncomputable def finiteAvoidDensity (F : Finset ℕ) : ℝ :=
   F.powerset.sum fun G => (-1 : ℝ) ^ G.card / (lcm0 G : ℝ)
-set_option maxHeartbeats 0 in
 noncomputable def finiteMultiplesDensity (F : Finset ℕ) : ℝ :=
   1 - finiteAvoidDensity F
-set_option maxHeartbeats 0 in
 def primitiveKernel (A : Set ℕ) : Set ℕ :=
   {a | a ∈ A ∧ 0 < a ∧ ∀ b, b ∈ A → 0 < b → b ∣ a → a ≤ b}
-set_option maxHeartbeats 0 in
 def primitiveTrunc (A : Set ℕ) (N : ℕ) : Finset ℕ :=
   trunc (primitiveKernel A) N
-set_option maxHeartbeats 0 in
 noncomputable def R (A : Set ℕ) (N : ℕ) : ℝ :=
   finiteAvoidDensity (primitiveTrunc A N)
-set_option maxHeartbeats 0 in
 lemma mem_trunc {A : Set ℕ} {N a : ℕ} :
     a ∈ trunc A N ↔ (1 ≤ a ∧ a ≤ N) ∧ a ∈ A := by
   simp [trunc]
-set_option maxHeartbeats 0 in
 lemma trunc_subset (A : Set ℕ) (N : ℕ) :
     (((trunc A N : Finset ℕ) : Set ℕ) ⊆ A) := by
   intro a ha
   have hmem : a ∈ trunc A N := ha
   exact ((mem_trunc (A := A) (N := N) (a := a)).1 hmem).2
-set_option maxHeartbeats 0 in
 lemma trunc_positive (A : Set ℕ) (N : ℕ) :
     PositiveFinset (trunc A N) := by
   intro a ha
   have hmem := (mem_trunc (A := A) (N := N) (a := a)).1 ha
   exact lt_of_lt_of_le Nat.zero_lt_one hmem.1.1
-set_option maxHeartbeats 0 in
 lemma Multiples_mono {A B : Set ℕ} (hAB : A ⊆ B) :
     Multiples A ⊆ Multiples B := by
   intro n hn
   rcases hn with ⟨hnpos, a, haA, hapos, hadiv⟩
   exact ⟨hnpos, a, hAB haA, hapos, hadiv⟩
-set_option maxHeartbeats 0 in
 lemma mem_Multiples_trunc_iff_of_le {A : Set ℕ} {n N : ℕ} (hnN : n ≤ N) :
     n ∈ Multiples A ↔ n ∈ Multiples (((trunc A N : Finset ℕ) : Set ℕ)) := by
   constructor
@@ -803,11 +760,9 @@ lemma mem_Multiples_trunc_iff_of_le {A : Set ℕ} {n N : ℕ} (hnN : n ≤ N) :
   · intro hn
     have hsubset : (((trunc A N : Finset ℕ) : Set ℕ) ⊆ A) := trunc_subset A N
     exact (Multiples_mono hsubset) hn
-set_option maxHeartbeats 0 in
 lemma hasNatDensity_iff_densityToDirichletHasNatDensity {S : Set ℕ} {δ : ℝ} :
     HasNatDensity S δ ↔ OMA.E691.DensityToDirichlet.HasNatDensity S δ := by
   rfl
-set_option maxHeartbeats 0 in
 lemma densityToDirichlet_numerator_eq {S : Set ℕ} {s : ℝ} (hs : 1 < s) :
     OMA.E691.DensityToDirichlet.numerator s S =
       ∑' n : ℕ, if n + 1 ∈ S then zetaTerm s n else 0 := by
@@ -827,7 +782,6 @@ lemma densityToDirichlet_numerator_eq {S : Set ℕ} {s : ℝ} (hs : 1 < s) :
           by_cases h : n + 1 ∈ S
           · simp [OMA.E691.DensityToDirichlet.coeff, zetaTerm, h]
           · simp [OMA.E691.DensityToDirichlet.coeff, zetaTerm, h]
-set_option maxHeartbeats 0 in
 lemma densityToDirichlet_zetaDenom_eq {s : ℝ} (hs : 1 < s) :
     OMA.E691.DensityToDirichlet.zetaDenom s = zetaReal s := by
   have hsum : Summable (fun n : ℕ => 1 / (n : ℝ) ^ s) :=
@@ -840,13 +794,11 @@ lemma densityToDirichlet_zetaDenom_eq {s : ℝ} (hs : 1 < s) :
       simpa using hsum.tsum_eq_zero_add
     _ = zetaReal s := by
       simp [zetaReal, zetaTerm, Real.zero_rpow hs0]
-set_option maxHeartbeats 0 in
 lemma mu_eq_densityToDirichlet_mu_of_gt_one {S : Set ℕ} {s : ℝ} (hs : 1 < s) :
     mu s S = OMA.E691.DensityToDirichlet.mu s S := by
   rw [mu, OMA.E691.DensityToDirichlet.mu, densityToDirichlet_numerator_eq (S := S) hs,
     densityToDirichlet_zetaDenom_eq hs]
-set_option maxHeartbeats 0 in
-theorem tendsto_mu_of_hasNatDensity
+lemma tendsto_mu_of_hasNatDensity
   {S : Set ℕ} {δ : ℝ} :
   HasNatDensity S δ →
     Tendsto (fun s : ℝ => mu s S)
@@ -861,7 +813,6 @@ theorem tendsto_mu_of_hasNatDensity
     exact mu_eq_densityToDirichlet_mu_of_gt_one (S := S) hs
   refine Tendsto.congr' hcompat.symm ?_
   simpa using OMA.E691.DensityToDirichlet.tendsto_mu_of_hasNatDensity (B := S) (δ := δ) hS'
-set_option maxHeartbeats 0 in
 lemma mem_Multiples_finset_iff
     {F : Finset ℕ} (hFpos : PositiveFinset F) {n : ℕ} (hn : 0 < n) :
     n ∈ Multiples ((F : Set ℕ)) ↔ ∃ a ∈ F, a ∣ n := by
@@ -870,7 +821,6 @@ lemma mem_Multiples_finset_iff
     exact ⟨a, haF, hadiv⟩
   · rintro ⟨a, haF, hadiv⟩
     exact ⟨hn, a, haF, hFpos haF, hadiv⟩
-set_option maxHeartbeats 0 in
 lemma countUpTo_eq_nat_count_shift (S : Set ℕ) (M : ℕ) :
     countUpTo S M = Nat.count (fun n => n + 1 ∈ S) M := by
   classical
@@ -890,14 +840,12 @@ lemma countUpTo_eq_nat_count_shift (S : Set ℕ) (M : ℕ) :
       refine ⟨by omega, ?_⟩
       simpa [Nat.sub_add_cancel hn1] using hnS
   rw [← hmap, Finset.card_map]
-set_option maxHeartbeats 0 in
 lemma card_univ_filter_subtype_eq_card_filter
     {α : Type*} [DecidableEq α]
     (s : Finset α) (p : α → Prop) [DecidablePred p] :
     (Finset.univ.filter (fun x : s => p x)).card = (s.filter p).card := by
   classical
   rw [Finset.univ_eq_attach, Finset.filter_attach, Finset.card_map, Finset.card_attach]
-set_option maxHeartbeats 0 in
 lemma mem_finsetInf
     {ι α : Type*} [Fintype α] [DecidableEq α]
     {s : Finset ι} {f : ι → Finset α} {a : α} :
@@ -907,15 +855,13 @@ lemma mem_finsetInf
   · simp
   · intro i s hi ih
     simp [Finset.inf_insert, hi, ih, and_left_comm, and_assoc]
-set_option maxHeartbeats 0 in
 lemma lcm0_pos (F : Finset ℕ) (hFpos : PositiveFinset F) : 0 < lcm0 F := by
   have hne : lcm0 F ≠ 0 := by
     simpa [lcm0] using
       (Finset.lcm_ne_zero_iff (s := F) (f := id)).2
         (fun a ha => Nat.ne_of_gt (hFpos ha))
   exact Nat.pos_of_ne_zero hne
-set_option maxHeartbeats 0 in
-theorem hasNatDensity_multiples_finset
+lemma hasNatDensity_multiples_finset
   (F : Finset ℕ) (hFpos : PositiveFinset F) :
     HasNatDensity (Multiples ((F : Set ℕ))) (finiteMultiplesDensity F) := by
   classical
@@ -1205,33 +1151,25 @@ theorem hasNatDensity_multiples_finset
       exact hsmall'
     exact lt_of_le_of_lt hdist_bound hsmall
   simpa [hd0_eq] using hlim
-set_option maxHeartbeats 0 in
 def UpwardClosed {α : Type*} [Preorder α] (U : Set α) : Prop :=
   ∀ ⦃x y : α⦄, x ≤ y → x ∈ U → y ∈ U
 section ProductGeometric
 variable {ι : Type*} [Fintype ι] [DecidableEq ι]
-set_option maxHeartbeats 0 in
 noncomputable def geomWeightOfRatio (q : ℝ) (k : ℕ) : ℝ :=
   (1 - q) * q ^ k
-set_option maxHeartbeats 0 in
 noncomputable def geomAverage (q : ℝ) (f : ℕ → ℝ) : ℝ :=
   ∑' k : ℕ, geomWeightOfRatio q k * f k
-set_option maxHeartbeats 0 in
 noncomputable def vecWeight (q : ι → ℝ) (v : ι → ℕ) : ℝ :=
   ∏ i, geomWeightOfRatio (q i) (v i)
-set_option maxHeartbeats 0 in
 noncomputable def nu (q : ι → ℝ) (U : Set (ι → ℕ)) : ℝ :=
   by
     classical
     exact ∑' v : (ι → ℕ), if v ∈ U then vecWeight q v else 0
-set_option maxHeartbeats 0 in
 def consVec {ι : Type*} (k : ℕ) (w : ι → ℕ) : Option ι → ℕ
   | none => k
   | some i => w i
-set_option maxHeartbeats 0 in
 def sectionAt {ι : Type*} (U : Set (Option ι → ℕ)) (k : ℕ) : Set (ι → ℕ) :=
   {w | consVec k w ∈ U}
-set_option maxHeartbeats 0 in
 def optionVecEquivProd (ι : Type*) : (Option ι → ℕ) ≃ ℕ × (ι → ℕ) where
   toFun v := (v none, fun i => v (some i))
   invFun x := fun
@@ -1243,7 +1181,6 @@ def optionVecEquivProd (ι : Type*) : (Option ι → ℕ) ≃ ℕ × (ι → ℕ
   right_inv x := by
     cases x
     rfl
-set_option maxHeartbeats 0 in
 lemma section_upwardClosed {ι : Type*} {U : Set (Option ι → ℕ)}
     (hU : UpwardClosed U) (k : ℕ) :
     UpwardClosed (sectionAt U k) := by
@@ -1255,7 +1192,6 @@ lemma section_upwardClosed {ι : Type*} {U : Set (Option ι → ℕ)}
       | none => exact le_rfl
       | some i => exact hwz i)
     (by simpa [sectionAt] using hw)
-set_option maxHeartbeats 0 in
 lemma section_mono {ι : Type*} {U : Set (Option ι → ℕ)}
     (hU : UpwardClosed U) :
     Monotone (sectionAt U) := by
@@ -1268,12 +1204,10 @@ lemma section_mono {ι : Type*} {U : Set (Option ι → ℕ)}
       | some i => exact le_rfl)
     (by simpa [sectionAt] using hw)
   simpa [sectionAt] using hmem
-set_option maxHeartbeats 0 in
 lemma geomWeight_nonneg {q : ℝ} (hq0 : 0 ≤ q) (hq1 : q ≤ 1) (k : ℕ) :
     0 ≤ geomWeightOfRatio q k := by
   dsimp [geomWeightOfRatio]
   exact mul_nonneg (sub_nonneg.mpr hq1) (pow_nonneg hq0 _)
-set_option maxHeartbeats 0 in
 lemma geomAverage_mono_right {q : ℝ} (hq0 : 0 ≤ q) (hq1 : q ≤ 1)
     {f g : ℕ → ℝ} (hfg : ∀ k, f k ≤ g k)
     (hf_bdd : ∀ k, 0 ≤ f k ∧ f k ≤ 1)
@@ -1305,31 +1239,26 @@ lemma geomAverage_mono_right {q : ℝ} (hq0 : 0 ≤ q) (hq1 : q ≤ 1)
     (fun k => mul_le_mul_of_nonneg_left (hfg k) (geomWeight_nonneg hq0 hq1 k))
     hs_g
 omit [DecidableEq ι] in
-set_option maxHeartbeats 0 in
 lemma vecWeight_nonneg {q : ι → ℝ}
     (hq0 : ∀ i, 0 ≤ q i) (hq1 : ∀ i, q i ≤ 1) (v : ι → ℕ) :
     0 ≤ vecWeight q v := by
   classical
   unfold vecWeight
   exact Finset.prod_nonneg fun i _ => geomWeight_nonneg (hq0 i) (hq1 i) (v i)
-set_option maxHeartbeats 0 in
 lemma summable_geomWeight {q : ℝ} (hq0 : 0 ≤ q) (hq1 : q < 1) :
     Summable (geomWeightOfRatio q) := by
   convert (summable_geometric_of_lt_one hq0 hq1).mul_left (1 - q) using 1 <;> rfl
-set_option maxHeartbeats 0 in
 lemma geomWeight_tsum_eq_one {q : ℝ} (hq0 : 0 ≤ q) (hq1 : q < 1) :
     ∑' k : ℕ, geomWeightOfRatio q k = 1 := by
   simp_rw [geomWeightOfRatio]
   rw [tsum_mul_left, tsum_geometric_of_lt_one hq0 hq1]
   exact mul_inv_cancel₀ (sub_ne_zero.mpr hq1.ne')
-set_option maxHeartbeats 0 in
 lemma vecWeight_consVec {ι : Type*} [Fintype ι] [DecidableEq ι]
     (q : Option ι → ℝ) (k : ℕ) (w : ι → ℕ) :
     vecWeight q (consVec k w) =
       geomWeightOfRatio (q none) k * vecWeight (fun i : ι => q (some i)) w := by
   unfold vecWeight consVec
   rw [Fintype.prod_option]
-set_option maxHeartbeats 0 in
 lemma summable_vecWeight (q : ι → ℝ)
     (hq : ∀ i, 0 ≤ q i ∧ q i < 1) :
     Summable (vecWeight q) := by
@@ -1374,7 +1303,6 @@ lemma summable_vecWeight (q : ι → ℝ)
       rcases x with ⟨k, w⟩
       convert (vecWeight_consVec q k w) using 1 <;> rfl
   exact hP q hq
-set_option maxHeartbeats 0 in
 lemma tsum_vecWeight_eq_one (q : ι → ℝ)
     (hq : ∀ i, 0 ≤ q i ∧ q i < 1) :
     ∑' v : ι → ℕ, vecWeight q v = 1 := by
@@ -1430,7 +1358,6 @@ lemma tsum_vecWeight_eq_one (q : ι → ℝ)
       simp_rw [hinner]
       exact geomWeight_tsum_eq_one hqnone0 hqnone1
   exact hP q hq
-set_option maxHeartbeats 0 in
 lemma summable_nuSummand (q : ι → ℝ)
     (hq : ∀ i, 0 ≤ q i ∧ q i < 1) (U : Set (ι → ℕ)) :
     by
@@ -1450,7 +1377,6 @@ lemma summable_nuSummand (q : ι → ℝ)
     · simp [hv]
     · simp [hv, hnonneg v]
 omit [DecidableEq ι] in
-set_option maxHeartbeats 0 in
 lemma nu_nonneg (q : ι → ℝ) (hq : ∀ i, 0 ≤ q i ∧ q i ≤ 1) (U : Set (ι → ℕ)) :
     0 ≤ nu q U := by
   unfold nu
@@ -1464,7 +1390,6 @@ lemma nu_nonneg (q : ι → ℝ) (hq : ∀ i, 0 ≤ q i ∧ q i ≤ 1) (U : Set 
       exact geomWeight_nonneg (hq i).1 (hq i).2 (v i)
     simpa [hv] using hw
   · simp [hv]
-set_option maxHeartbeats 0 in
 lemma nu_mono_set (q : ι → ℝ) (hq0 : ∀ i, 0 ≤ q i) (hq1 : ∀ i, q i ≤ 1)
     {U V : Set (ι → ℕ)} (hUV : U ⊆ V) :
     nu q U ≤ nu q V := by
@@ -1515,7 +1440,6 @@ lemma nu_mono_set (q : ι → ℝ) (hq0 : ∀ i, 0 ≤ q i) (hq1 : ∀ i, q i �
                 · simp [hmem]
         _ = 0 := tsum_zero
     rw [hUzero, hVzero]
-set_option maxHeartbeats 0 in
 lemma nu_le_one (q : ι → ℝ)
     (hq : ∀ i, 0 ≤ q i ∧ q i < 1) (U : Set (ι → ℕ)) :
     nu q U ≤ 1 := by
@@ -1526,8 +1450,7 @@ lemma nu_le_one (q : ι → ℝ)
       nu_mono_set q hq0 hq1 (by intro v hv; simp)
     _ = 1 := by
       simpa [nu] using tsum_vecWeight_eq_one q hq
-set_option maxHeartbeats 0 in
-theorem geomAverage_mono_of_monotone
+lemma geomAverage_mono_of_monotone
     {q₁ q₂ : ℝ} (hq₁ : 0 ≤ q₁) (hq₂ : 0 ≤ q₂)
     (hq21 : q₂ ≤ q₁) (hq1lt : q₁ < 1)
     {f : ℕ → ℝ}
@@ -1613,8 +1536,7 @@ theorem geomAverage_mono_of_monotone
       (hd_nonneg n)
   rw [htail hq₂ hq2lt, htail hq₁ hq1lt]
   simpa [d] using add_le_add_left hseries (f 0)
-set_option maxHeartbeats 0 in
-theorem nu_option_eq_geomAverage {ι : Type*} [Fintype ι] [DecidableEq ι]
+lemma nu_option_eq_geomAverage {ι : Type*} [Fintype ι] [DecidableEq ι]
     (q : Option ι → ℝ) (U : Set (Option ι → ℕ))
     (hq : ∀ i, 0 ≤ q i ∧ q i < 1) :
     nu q U = geomAverage (q none) (fun k => nu (fun i : ι => q (some i)) (sectionAt U k)) := by
@@ -1690,8 +1612,7 @@ theorem nu_option_eq_geomAverage {ι : Type*} [Fintype ι] [DecidableEq ι]
                 simp [nu, b]
     _ = geomAverage (q none) (fun k => nu (fun i : ι => q (some i)) (sectionAt U k)) := by
       simp [geomAverage, a]
-set_option maxHeartbeats 0 in
-theorem nu_mono_of_coordwise_le
+lemma nu_mono_of_coordwise_le
     {U : Set (ι → ℕ)} (hU : UpwardClosed U)
     {q₁ q₂ : ι → ℝ}
     (hq_nonneg : ∀ i, 0 ≤ q₂ i ∧ q₂ i ≤ q₁ i)
@@ -1810,27 +1731,21 @@ theorem nu_mono_of_coordwise_le
   exact hP U q₁ q₂ hU hq_nonneg hq_lt_one
 end ProductGeometric
 section MultipleEvent
-set_option maxHeartbeats 0 in
 noncomputable def supportPrimes (F : Finset ℕ) : Finset ℕ :=
   F.biUnion fun a => a.factorization.support
-set_option maxHeartbeats 0 in
 def expVec (P : Finset ℕ) (a : ℕ) : P.attach → ℕ :=
   fun p => a.factorization p.1
-set_option maxHeartbeats 0 in
 def multipleEvent (P F : Finset ℕ) : Set (P.attach → ℕ) :=
   {v | ∃ a ∈ F, 0 < a ∧ expVec P a ≤ v}
-set_option maxHeartbeats 0 in
 lemma multipleEvent_upwardClosed (P F : Finset ℕ) :
     UpwardClosed (multipleEvent P F) := by
   intro v w hvw hv
   rcases hv with ⟨a, haF, ha0, hva⟩
   exact ⟨a, haF, ha0, le_trans hva hvw⟩
-set_option maxHeartbeats 0 in
 lemma prime_of_mem_supportPrimes {F : Finset ℕ} {p : ℕ}
     (hp : p ∈ supportPrimes F) : Nat.Prime p := by
   rcases Finset.mem_biUnion.mp hp with ⟨a, haF, hp'⟩
   exact Nat.prime_of_mem_primeFactors (by simpa [Nat.support_factorization] using hp')
-set_option maxHeartbeats 0 in
 lemma primeRatio_antitone {p : ℕ} (hp : Nat.Prime p)
     {s t : ℝ} (hst : s ≤ t) :
     0 ≤ (p : ℝ) ^ (-t) ∧ (p : ℝ) ^ (-t) ≤ (p : ℝ) ^ (-s) := by
@@ -1841,7 +1756,6 @@ lemma primeRatio_antitone {p : ℕ} (hp : Nat.Prime p)
     have hneg : -t ≤ -s := by
       linarith
     simpa using Real.rpow_le_rpow_of_exponent_le hp1 hneg
-set_option maxHeartbeats 0 in
 lemma primeRatio_lt_one {p : ℕ} (hp : Nat.Prime p) {s : ℝ} (hs : 1 < s) :
     (p : ℝ) ^ (-s) < 1 := by
   have hp1 : (1 : ℝ) < (p : ℝ) := by
@@ -1849,8 +1763,7 @@ lemma primeRatio_lt_one {p : ℕ} (hp : Nat.Prime p) {s : ℝ} (hs : 1 < s) :
   have hneg : -s < 0 := by
     linarith
   simpa using Real.rpow_lt_rpow_of_exponent_lt hp1 hneg
-set_option maxHeartbeats 0 in
-theorem antitone_nu_multipleEvent
+lemma antitone_nu_multipleEvent
     (F : Finset ℕ) :
     AntitoneOn
       (fun s : ℝ =>
@@ -1867,8 +1780,7 @@ theorem antitone_nu_multipleEvent
   · intro p
     have hp : Nat.Prime p.1 := prime_of_mem_supportPrimes (F := F) p.1.2
     simpa using primeRatio_lt_one hp hs
-set_option maxHeartbeats 0 in
-theorem finiteDivisibilityMonotonePrecursor
+lemma finiteDivisibilityMonotonePrecursor
     (F : Finset ℕ) :
     AntitoneOn
       (fun s : ℝ =>
@@ -1878,20 +1790,16 @@ theorem finiteDivisibilityMonotonePrecursor
       (Set.Ioi (1 : ℝ)) :=
   antitone_nu_multipleEvent F
 end MultipleEvent
-set_option maxHeartbeats 0 in
 noncomputable def dirichletWeight (s : ℝ) (n : ℕ) : ℝ :=
   if n = 0 then 0 else (n : ℝ) ^ (-s)
-set_option maxHeartbeats 0 in
 lemma dirichletWeight_nonneg (s : ℝ) (n : ℕ) : 0 ≤ dirichletWeight s n := by
   by_cases hn : n = 0
   · simp [dirichletWeight, hn]
   · simp [dirichletWeight, hn, Real.rpow_nonneg (show 0 ≤ (n : ℝ) by positivity)]
-set_option maxHeartbeats 0 in
 lemma dirichletWeight_succ (s : ℝ) (n : ℕ) :
     dirichletWeight s (n + 1) = zetaTerm s n := by
   have hnonneg : 0 ≤ (n + 1 : ℝ) := by positivity
   simp [dirichletWeight, zetaTerm, Real.rpow_neg hnonneg, one_div]
-set_option maxHeartbeats 0 in
 lemma summable_dirichletWeight {s : ℝ} (hs : 1 < s) :
     Summable (dirichletWeight s) := by
   have hpowInv : Summable (fun n : ℕ => (((n + 1 : ℕ) : ℝ) ^ s)⁻¹) := by
@@ -1903,7 +1811,6 @@ lemma summable_dirichletWeight {s : ℝ} (hs : 1 < s) :
     have hnonneg : 0 ≤ (n + 1 : ℝ) := by positivity
     simp [dirichletWeight, Real.rpow_neg hnonneg]
   exact (summable_nat_add_iff (f := dirichletWeight s) 1).1 htail
-set_option maxHeartbeats 0 in
 lemma tsum_dirichletWeight_eq_zetaReal {s : ℝ} (hs : 1 < s) :
     ∑' n : ℕ, dirichletWeight s n = zetaReal s := by
   have hsum := summable_dirichletWeight hs
@@ -1917,7 +1824,6 @@ lemma tsum_dirichletWeight_eq_zetaReal {s : ℝ} (hs : 1 < s) :
       simpa using hsum.tsum_eq_zero_add
     _ = zetaReal s := by
       simpa [dirichletWeight] using congrArg (fun t : ℝ => dirichletWeight s 0 + t) htail
-set_option maxHeartbeats 0 in
 lemma dirichletWeight_mul {s : ℝ} {l : ℕ} (hl : 0 < l) (m : ℕ) :
     dirichletWeight s (l * m) = (l : ℝ) ^ (-s) * dirichletWeight s m := by
   by_cases hm : m = 0
@@ -1931,7 +1837,6 @@ lemma dirichletWeight_mul {s : ℝ} {l : ℕ} (hl : 0 < l) (m : ℕ) :
         rw [Real.mul_rpow (by positivity) (by positivity)]
       _ = (l : ℝ) ^ (-s) * dirichletWeight s m := by
         simp [dirichletWeight, hm]
-set_option maxHeartbeats 0 in
 def natEquivDvd (l : ℕ) (hl : 0 < l) : ℕ ≃ {n : ℕ // l ∣ n} where
   toFun m := ⟨l * m, dvd_mul_right l m⟩
   invFun n := n.1 / l
@@ -1940,7 +1845,6 @@ def natEquivDvd (l : ℕ) (hl : 0 < l) : ℕ ≃ {n : ℕ // l ∣ n} where
   right_inv n := by
     apply Subtype.ext
     simp [Nat.mul_div_cancel' n.2]
-set_option maxHeartbeats 0 in
 lemma tsum_dirichletWeight_dvd {s : ℝ} {l : ℕ} (hl : 0 < l) :
     ∑' n : ℕ, (if l ∣ n then dirichletWeight s n else 0) =
       (l : ℝ) ^ (-s) * ∑' n : ℕ, dirichletWeight s n := by
@@ -1964,11 +1868,9 @@ lemma tsum_dirichletWeight_dvd {s : ℝ} {l : ℕ} (hl : 0 < l) :
           simpa using dirichletWeight_mul (s := s) hl m
     _ = (l : ℝ) ^ (-s) * ∑' n : ℕ, dirichletWeight s n := by
           rw [tsum_mul_left]
-set_option maxHeartbeats 0 in
 noncomputable def finiteDirichletMultiples (F : Finset ℕ) (s : ℝ) : ℝ :=
   ∑ G ∈ F.powerset with G.Nonempty,
     (((((-1 : ℤ) ^ (G.card + 1) : ℤ) : ℝ) * (lcm0 G : ℝ) ^ (-s)))
-set_option maxHeartbeats 0 in
 def vecShiftEquiv {ι : Type*} [Fintype ι] [DecidableEq ι] (e : ι → ℕ) :
     (ι → ℕ) ≃ {v : ι → ℕ // e ≤ v} where
   toFun w := ⟨fun i => e i + w i, by intro i; exact Nat.le_add_right _ _⟩
@@ -1980,11 +1882,9 @@ def vecShiftEquiv {ι : Type*} [Fintype ι] [DecidableEq ι] (e : ι → ℕ) :
     apply Subtype.ext
     funext i
     simpa [add_comm] using Nat.sub_add_cancel (v.2 i)
-set_option maxHeartbeats 0 in
 lemma geomWeight_shift (q : ℝ) (e k : ℕ) :
     geomWeightOfRatio q (e + k) = q ^ e * geomWeightOfRatio q k := by
   simp [geomWeightOfRatio, pow_add, mul_assoc, mul_left_comm, mul_comm]
-set_option maxHeartbeats 0 in
 lemma vecWeight_shift {ι : Type*} [Fintype ι] [DecidableEq ι]
     (q : ι → ℝ) (e w : ι → ℕ) :
     vecWeight q (fun i => e i + w i) = (∏ i, q i ^ e i) * vecWeight q w := by
@@ -2000,7 +1900,6 @@ lemma vecWeight_shift {ι : Type*} [Fintype ι] [DecidableEq ι]
           rw [Finset.prod_mul_distrib]
     _ = (∏ i, q i ^ e i) * vecWeight q w := by
           rfl
-set_option maxHeartbeats 0 in
 lemma nu_Ici_eq_prod_pow {ι : Type*} [Fintype ι] [DecidableEq ι]
     (q : ι → ℝ) (e : ι → ℕ) (hq : ∀ i, 0 ≤ q i ∧ q i < 1) :
     nu q {v | e ≤ v} = ∏ i, q i ^ e i := by
@@ -2022,7 +1921,6 @@ lemma nu_Ici_eq_prod_pow {ι : Type*} [Fintype ι] [DecidableEq ι]
       rw [tsum_mul_left]
     _ = ∏ i, q i ^ e i := by
       rw [tsum_vecWeight_eq_one q hq, mul_one]
-set_option maxHeartbeats 0 in
 lemma mem_iInter_expVec_iff_lcm0_le (P G : Finset ℕ) (hGpos : PositiveFinset G)
     {v : P.attach → ℕ} :
     v ∈ ⋂ a ∈ G, {w : P.attach → ℕ | expVec P a ≤ w} ↔ expVec P (lcm0 G) ≤ v := by
@@ -2070,7 +1968,6 @@ lemma mem_iInter_expVec_iff_lcm0_le (P G : Finset ℕ) (hGpos : PositiveFinset G
         _ ↔ expVec P (Nat.lcm a (lcm0 G)) ≤ v := hstep.symm
         _ ↔ expVec P (lcm0 (insert a G)) ≤ v := by
               rw [hlcm_insert]
-set_option maxHeartbeats 0 in
 lemma factorizationSupport_lcm0_subset_supportPrimes
     {F G : Finset ℕ} (hFpos : PositiveFinset F) (hGF : G ⊆ F) :
     (lcm0 G).factorization.support ⊆ supportPrimes F := by
@@ -2105,7 +2002,6 @@ lemma factorizationSupport_lcm0_subset_supportPrimes
   exact hQ hGF (by
     intro a ha
     exact hFpos (hGF ha))
-set_option maxHeartbeats 0 in
 lemma finset_prod_rpow_natPow (s : Finset ℕ) (f : ℕ → ℕ) (r : ℝ) :
     Finset.prod s (fun p => (((p : ℝ) ^ f p) ^ r)) =
       (Finset.prod s (fun p => (p : ℝ) ^ f p)) ^ r := by
@@ -2127,7 +2023,6 @@ lemma finset_prod_rpow_natPow (s : Finset ℕ) (f : ℕ → ℕ) (r : ℝ) :
               rw [(Real.mul_rpow ha_nonneg hs_nonneg).symm]
         _ = (Finset.prod (insert a s) (fun p => (p : ℝ) ^ f p)) ^ r := by
               rw [Finset.prod_insert ha]
-set_option maxHeartbeats 0 in
 lemma mu_multiples_finset_eq_finiteDirichlet
     (F : Finset ℕ) (hFpos : PositiveFinset F) {s : ℝ} (hs : 1 < s) :
     mu s (Multiples ((F : Set ℕ))) = finiteDirichletMultiples F s := by
@@ -2277,7 +2172,6 @@ lemma mu_multiples_finset_eq_finiteDirichlet
     _ = finiteDirichletMultiples F s := by
           rw [tsum_dirichletWeight_eq_zetaReal hs]
           simpa [mul_comm] using (mul_div_cancel_left₀ (finiteDirichletMultiples F s) hzeta_pos.ne')
-set_option maxHeartbeats 0 in
 lemma nu_multipleEvent_eq_finiteDirichlet
     (F : Finset ℕ) (hFpos : PositiveFinset F) {s : ℝ} (hs : 1 < s) :
     nu (fun p : (supportPrimes F).attach => ((p.1 : ℝ) ^ (-s))) (multipleEvent (supportPrimes F) F)
@@ -2419,8 +2313,7 @@ lemma nu_multipleEvent_eq_finiteDirichlet
       _ = finiteDirichletMultiples F s := by
             rfl
   simpa [P, q] using hmain
-set_option maxHeartbeats 0 in
-theorem mu_multiples_finset_eq_nu
+lemma mu_multiples_finset_eq_nu
   (F : Finset ℕ) (hFpos : PositiveFinset F) {s : ℝ} (hs : 1 < s) :
     mu s (Multiples ((F : Set ℕ))) =
       nu
@@ -2433,16 +2326,14 @@ theorem mu_multiples_finset_eq_nu
           (fun p : (supportPrimes F).attach => ((p.1 : ℝ) ^ (-s)))
           (multipleEvent (supportPrimes F) F) :=
       (nu_multipleEvent_eq_finiteDirichlet F hFpos hs).symm
-set_option maxHeartbeats 0 in
-theorem mu_multiples_finset_antitone
+lemma mu_multiples_finset_antitone
   (F : Finset ℕ) (hFpos : PositiveFinset F) :
     AntitoneOn (fun s : ℝ => mu s (Multiples ((F : Set ℕ)))) (Set.Ioi (1 : ℝ)) := by
   intro s hs t ht hst
   simpa [mu_multiples_finset_eq_nu (F := F) hFpos hs,
     mu_multiples_finset_eq_nu (F := F) hFpos ht] using
     (finiteDivisibilityMonotonePrecursor F hs ht hst)
-set_option maxHeartbeats 0 in
-theorem mu_multiples_finset_le_density
+lemma mu_multiples_finset_le_density
   (F : Finset ℕ) (hFpos : PositiveFinset F) {s : ℝ} (hs : 1 < s) :
   mu s (Multiples ((F : Set ℕ))) ≤ finiteMultiplesDensity F := by
   have hdens :
@@ -2461,8 +2352,7 @@ theorem mu_multiples_finset_le_density
       simpa using (Ioc_mem_nhdsGT hs)] with r hr
     exact hmono hr.1 hs hr.2
   exact le_of_tendsto_of_tendsto tendsto_const_nhds hlim hEv
-set_option maxHeartbeats 0 in
-theorem natDensity_mono
+lemma natDensity_mono
   {S T : Set ℕ} {α β : ℝ}
   (hST : S ⊆ T)
   (hS : HasNatDensity S α)
@@ -2485,8 +2375,7 @@ theorem natDensity_mono
         (((Finset.Icc 1 (N + 1)).filter fun n => n ∈ T).card : ℝ) := by
     exact_mod_cast hcard_nat
   exact div_le_div_of_nonneg_right hcard (by positivity)
-set_option maxHeartbeats 0 in
-theorem finiteMultiplesDensity_mono_of_subset
+lemma finiteMultiplesDensity_mono_of_subset
   {F G : Finset ℕ}
   (hFG : ((F : Set ℕ) ⊆ (G : Set ℕ)))
   (hFpos : PositiveFinset F) (hGpos : PositiveFinset G) :
@@ -2494,8 +2383,7 @@ theorem finiteMultiplesDensity_mono_of_subset
   exact natDensity_mono (Multiples_mono hFG)
     (hasNatDensity_multiples_finset F hFpos)
     (hasNatDensity_multiples_finset G hGpos)
-set_option maxHeartbeats 0 in
-theorem finiteMultiplesDensity_trunc_mono (A : Set ℕ) :
+lemma finiteMultiplesDensity_trunc_mono (A : Set ℕ) :
     Monotone (fun N => finiteMultiplesDensity (trunc A N)) := by
   intro N M hNM
   have htrunc :
@@ -2506,8 +2394,7 @@ theorem finiteMultiplesDensity_trunc_mono (A : Set ℕ) :
       ⟨⟨ha'.1.1, le_trans ha'.1.2 hNM⟩, ha'.2⟩
   exact finiteMultiplesDensity_mono_of_subset htrunc
     (trunc_positive A N) (trunc_positive A M)
-set_option maxHeartbeats 0 in
-theorem densSeq_le_one (S : Set ℕ) (N : ℕ) :
+lemma densSeq_le_one (S : Set ℕ) (N : ℕ) :
     densSeq S N ≤ 1 := by
   unfold densSeq
   have hle_nat : countUpTo S (N + 1) ≤ N + 1 := by
@@ -2520,8 +2407,7 @@ theorem densSeq_le_one (S : Set ℕ) (N : ℕ) :
     exact_mod_cast hle_nat
   have hpos : 0 < (N + 1 : ℝ) := by positivity
   exact (div_le_one hpos).2 hle
-set_option maxHeartbeats 0 in
-theorem densSeq_mono_of_subset
+lemma densSeq_mono_of_subset
   {S T : Set ℕ} (hST : S ⊆ T) :
     ∀ N : ℕ, densSeq S N ≤ densSeq T N := by
   intro N
@@ -2541,8 +2427,7 @@ theorem densSeq_mono_of_subset
         (((Finset.Icc 1 (N + 1)).filter fun n => n ∈ T).card : ℝ) := by
     exact_mod_cast hcard_nat
   exact div_le_div_of_nonneg_right hcard (by positivity)
-set_option maxHeartbeats 0 in
-theorem hasNatDensity_one_of_eventually_ge
+lemma hasNatDensity_one_of_eventually_ge
   {S : Set ℕ}
   (hlower :
     ∀ ε > 0, ∃ N0 : ℕ, ∀ N ≥ N0, 1 - ε < densSeq S N)
@@ -2558,8 +2443,7 @@ theorem hasNatDensity_one_of_eventually_ge
       simpa [ε] using hN0 N hN⟩
   · intro a ha
     exact Filter.Eventually.of_forall fun N => lt_of_le_of_lt (hupper N) ha
-set_option maxHeartbeats 0 in
-theorem exists_s_gt_one_of_mu_gt
+lemma exists_s_gt_one_of_mu_gt
   {A : Set ℕ} {ε : ℝ}
   (hA : IsBehrend A) (hε : 0 < ε) :
     ∃ s : ℝ, 1 < s ∧ 1 - ε < mu s (Multiples A) := by
@@ -2573,8 +2457,7 @@ theorem exists_s_gt_one_of_mu_gt
     (tendsto_order.1 hmu).1 _ (by linarith)
   rcases (hgt.and self_mem_nhdsWithin).exists with ⟨s, hs, hsIoi⟩
   exact ⟨s, by simpa [Set.mem_Ioi] using hsIoi, hs⟩
-set_option maxHeartbeats 0 in
-theorem exists_trunc_of_mu_gt
+lemma exists_trunc_of_mu_gt
   {A : Set ℕ} {ε s : ℝ}
   (hs : 1 < s)
   (hmu : 1 - ε < mu s (Multiples A)) :
@@ -2658,8 +2541,7 @@ theorem exists_trunc_of_mu_gt
   have : 1 - ε < (∑' n : ℕ, g n) / zetaReal s := by
     exact (lt_div_iff₀ hzeta_pos).2 hnumT
   simpa [mu, T, g] using this
-set_option maxHeartbeats 0 in
-theorem behrend_iff_finiteApprox_eps (A : Set ℕ) :
+lemma behrend_iff_finiteApprox_eps (A : Set ℕ) :
     IsBehrend A ↔
       ∀ ε > 0, ∃ N : ℕ, 1 - ε < finiteMultiplesDensity (trunc A N) := by
   constructor
@@ -2689,8 +2571,7 @@ theorem behrend_iff_finiteApprox_eps (A : Set ℕ) :
       exact lt_of_lt_of_le (hN0 K hK) ((densSeq_mono_of_subset hsubset) K)
     · intro N
       exact densSeq_le_one (Multiples A) N
-set_option maxHeartbeats 0 in
-theorem behrend_iff_truncFiniteDensities_tendsto_one (A : Set ℕ) :
+lemma behrend_iff_truncFiniteDensities_tendsto_one (A : Set ℕ) :
     IsBehrend A ↔
       Tendsto (fun N : ℕ => finiteMultiplesDensity (trunc A N)) Filter.atTop (nhds 1) := by
   constructor
@@ -2726,8 +2607,7 @@ theorem behrend_iff_truncFiniteDensities_tendsto_one (A : Set ℕ) :
       (tendsto_order.1 hlim).1 _ (by linarith)
     rcases Filter.eventually_atTop.1 hEv with ⟨N, hN⟩
     exact ⟨N, hN N le_rfl⟩
-set_option maxHeartbeats 0 in
-theorem finiteMultiplesDensity_eq_nonempty_powerset_sum (F : Finset ℕ) :
+lemma finiteMultiplesDensity_eq_nonempty_powerset_sum (F : Finset ℕ) :
     finiteMultiplesDensity F =
       ∑ G ∈ F.powerset with G.Nonempty, (-1 : ℝ) ^ (G.card + 1) / (lcm0 G : ℝ) := by
   classical
@@ -2778,10 +2658,8 @@ open Filter Set
 namespace OMA.E691.Adaptive
 section WeightedPruning
 variable {α : Type*}
-set_option maxHeartbeats 0 in
 noncomputable def mass (w : α → ℝ) (s : Set α) : ℝ :=
   ∑' x, s.indicator w x
-set_option maxHeartbeats 0 in
 lemma finite_mass_approximation {w : α → ℝ} (hw : Summable w)
     (s : Set α) {b : ℝ} (hb : b < mass w s) :
     ∃ t : Finset α, (↑t : Set α) ⊆ s ∧ b < ∑ x ∈ t, w x := by
@@ -2792,7 +2670,6 @@ lemma finite_mass_approximation {w : α → ℝ} (hw : Summable w)
   · intro x hx
     exact (Finset.mem_filter.1 hx).2
   · simpa only [Finset.sum_filter, Set.indicator_apply] using ht
-set_option maxHeartbeats 0 in
 lemma low_score_mass_bound {w score : α → ℝ} {safe : Set α} {δ : ℝ}
     (hw : Summable w) (hw0 : ∀ x, 0 ≤ w x)
     (hscore : ∀ x, 0 ≤ score x ∧ score x ≤ 1) (hδ : 0 < δ)
@@ -2816,7 +2693,6 @@ lemma low_score_mass_bound {w score : α → ℝ} {safe : Set α} {δ : ℝ}
       exact Set.indicator_nonneg (fun x _ => mul_nonneg (hw0 x) (by linarith [(hscore x).2])) x
   have := lt_of_le_of_lt hcompare hdefect
   nlinarith
-set_option maxHeartbeats 0 in
 lemma high_score_mass_bound {w score : α → ℝ} {safe : Set α} {δ : ℝ}
     (hw : Summable w) (hw0 : ∀ x, 0 ≤ w x)
     (hscore : ∀ x, 0 ≤ score x ∧ score x ≤ 1) (hδ : 0 < δ)
@@ -2846,8 +2722,7 @@ lemma high_score_mass_bound {w score : α → ℝ} {safe : Set α} {δ : ℝ}
   have hbad := low_score_mass_bound hw hw0 hscore hδ hdefect
   change mass w bad < δ at hbad
   linarith
-set_option maxHeartbeats 0 in
-theorem finite_pruning {w score : α → ℝ} {safe : Set α} {δ : ℝ}
+lemma finite_pruning {w score : α → ℝ} {safe : Set α} {δ : ℝ}
     (hw : Summable w) (hw0 : ∀ x, 0 ≤ w x)
     (hscore : ∀ x, 0 ≤ score x ∧ score x ≤ 1) (hδ : 0 < δ)
     (hdefect : mass (fun x => w x * (1 - score x)) safe < δ * δ) :
@@ -2862,8 +2737,7 @@ theorem finite_pruning {w score : α → ℝ} {safe : Set α} {δ : ℝ}
 end WeightedPruning
 section DownwardClosure
 variable {α : Type*} [PartialOrder α] [LocallyFiniteOrderBot α]
-set_option maxHeartbeats 0 in
-theorem finite_lower_closure (s : Set α) (hs : IsLowerSet s) (t : Finset α)
+lemma finite_lower_closure (s : Set α) (hs : IsLowerSet s) (t : Finset α)
     (ht : (↑t : Set α) ⊆ s) :
     ∃ u : Finset α, (↑t : Set α) ⊆ u ∧ (↑u : Set α) ⊆ s ∧ IsLowerSet (↑u : Set α) := by
   classical
@@ -2878,8 +2752,7 @@ theorem finite_lower_closure (s : Set α) (hs : IsLowerSet s) (t : Finset α)
   · intro y x hxy hy
     obtain ⟨z, hz, hyz⟩ := (hmem y).1 hy
     exact (hmem x).2 ⟨z, hz, hxy.trans hyz⟩
-set_option maxHeartbeats 0 in
-theorem finite_lower_pruning {w score : α → ℝ} {safe : Set α} {δ : ℝ}
+lemma finite_lower_pruning {w score : α → ℝ} {safe : Set α} {δ : ℝ}
     (hw : Summable w) (hw0 : ∀ x, 0 ≤ w x)
     (hscore : ∀ x, 0 ≤ score x ∧ score x ≤ 1) (hδ : 0 < δ)
     (hdefect : mass (fun x => w x * (1 - score x)) safe < δ * δ)
@@ -2902,41 +2775,30 @@ end OMA.E691.Adaptive
 open scoped BigOperators Topology
 open Filter Set
 namespace OMA.E691.Adaptive
-set_option maxHeartbeats 0 in
 noncomputable def prime (i : ℕ) : ℕ := Nat.nth Nat.Prime i
-set_option maxHeartbeats 0 in
-theorem prime_is_prime (i : ℕ) : Nat.Prime (prime i) :=
+lemma prime_is_prime (i : ℕ) : Nat.Prime (prime i) :=
   Nat.nth_mem_of_infinite Nat.infinite_setOf_prime i
-set_option maxHeartbeats 0 in
-theorem prime_pos (i : ℕ) : 0 < prime i := (prime_is_prime i).pos
-set_option maxHeartbeats 0 in
+lemma prime_pos (i : ℕ) : 0 < prime i := (prime_is_prime i).pos
 noncomputable def primePrefix (l n : ℕ) : ℕ :=
   ∏ i ∈ Finset.range l, prime i ^ n.factorization (prime i)
-set_option maxHeartbeats 0 in
-theorem primePrefix_pos (l n : ℕ) : 0 < primePrefix l n := by
+lemma primePrefix_pos (l n : ℕ) : 0 < primePrefix l n := by
   apply Finset.prod_pos
   intro i _
   exact pow_pos (prime_pos i) _
-set_option maxHeartbeats 0 in
 def SupportedOn (lo hi n : ℕ) : Prop :=
   0 < n ∧ ∀ p ∈ n.primeFactors, ∃ i, lo ≤ i ∧ i < hi ∧ prime i = p
-set_option maxHeartbeats 0 in
-theorem supportedOn_one (lo hi : ℕ) : SupportedOn lo hi 1 := by
+lemma supportedOn_one (lo hi : ℕ) : SupportedOn lo hi 1 := by
   simp [SupportedOn]
-set_option maxHeartbeats 0 in
 noncomputable def blockNormalization (lo hi : ℕ) : ℝ :=
   ∏ i ∈ Finset.Ico lo hi, (1 - (1 : ℝ) / prime i)
-set_option maxHeartbeats 0 in
-theorem blockNormalization_pos (lo hi : ℕ) : 0 < blockNormalization lo hi := by
+lemma blockNormalization_pos (lo hi : ℕ) : 0 < blockNormalization lo hi := by
   apply Finset.prod_pos
   intro i _
   have hp : (1 : ℝ) < prime i := by exact_mod_cast (prime_is_prime i).one_lt
   have hpp : (0 : ℝ) < prime i := lt_trans zero_lt_one hp
   have : (1 : ℝ) / prime i < 1 := (div_lt_one hpp).2 hp
   linarith
-set_option maxHeartbeats 0 in
 noncomputable def loss (k : ℕ) : ℝ := (1 : ℝ) / 2 ^ (k + 3)
-set_option maxHeartbeats 0 in
 noncomputable def fiber (next : Finset ℕ) (oldCutoff parent : ℕ) : Finset ℕ := by
   classical
   exact (next.filter (fun m => primePrefix oldCutoff m = parent)).image (fun m => m / parent)
@@ -2951,51 +2813,41 @@ structure AdmissibleTest where
   retention : ∀ k, ∀ m ∈ level k,
     1 - loss k ≤ blockNormalization (cutoff k) (cutoff (k + 1)) *
       ∑ n ∈ fiber (level (k + 1)) (cutoff k) m, (1 : ℝ) / n
-set_option maxHeartbeats 0 in
 def MeetsEveryTest (A : Set ℕ) : Prop :=
   ∀ T : AdmissibleTest, ∃ k, ∃ m ∈ T.level k, m ∈ A
-set_option maxHeartbeats 0 in
 noncomputable def densitySequence (B : Set ℕ) (N : ℕ) : ℝ := by
   classical
   exact (((Finset.Icc 1 (N + 1)).filter (· ∈ B)).card : ℝ) / (N + 1)
-set_option maxHeartbeats 0 in
 def multiples (A : Set ℕ) : Set ℕ :=
   {n | 0 < n ∧ ∃ a ∈ A, 0 < a ∧ a ∣ n}
-set_option maxHeartbeats 0 in
 def HasMultiplesDensityOne (A : Set ℕ) : Prop :=
   Tendsto (densitySequence (multiples A)) atTop (𝓝 1)
 end OMA.E691.Adaptive
 open scoped BigOperators Topology
 open Filter
 namespace OMA.E691.Adaptive
-set_option maxHeartbeats 0 in
-theorem loss_eq_geometric (k : ℕ) : loss k = (1 / 8 : ℝ) * (1 / 2 : ℝ) ^ k := by
+lemma loss_eq_geometric (k : ℕ) : loss k = (1 / 8 : ℝ) * (1 / 2 : ℝ) ^ k := by
   simp only [loss, pow_add, div_pow]
   norm_num
-set_option maxHeartbeats 0 in
-theorem loss_nonneg (k : ℕ) : 0 ≤ loss k := by
+lemma loss_nonneg (k : ℕ) : 0 ≤ loss k := by
   rw [loss_eq_geometric]
   positivity
-set_option maxHeartbeats 0 in
-theorem loss_lt_one (k : ℕ) : loss k < 1 := by
+lemma loss_lt_one (k : ℕ) : loss k < 1 := by
   rw [loss_eq_geometric]
   have h : (1 / 2 : ℝ) ^ k ≤ 1 := pow_le_one₀ (by norm_num) (by norm_num)
   linarith
-set_option maxHeartbeats 0 in
-theorem sum_loss (n : ℕ) :
+lemma sum_loss (n : ℕ) :
     ∑ k ∈ Finset.range n, loss k = (1 / 4 : ℝ) * (1 - (1 / 2 : ℝ) ^ n) := by
   induction n with
   | zero => norm_num
   | succ n ih =>
     rw [Finset.sum_range_succ, ih, loss_eq_geometric, pow_succ]
     ring
-set_option maxHeartbeats 0 in
-theorem sum_loss_le_quarter (n : ℕ) : ∑ k ∈ Finset.range n, loss k ≤ (1 / 4 : ℝ) := by
+lemma sum_loss_le_quarter (n : ℕ) : ∑ k ∈ Finset.range n, loss k ≤ (1 / 4 : ℝ) := by
   rw [sum_loss]
   have h : 0 ≤ (1 / 2 : ℝ) ^ n := by positivity
   linarith
-set_option maxHeartbeats 0 in
-theorem product_retention_bound (n : ℕ) :
+lemma product_retention_bound (n : ℕ) :
     1 - ∑ k ∈ Finset.range n, loss k ≤ ∏ k ∈ Finset.range n, (1 - loss k) := by
   induction n with
   | zero => simp
@@ -3007,14 +2859,12 @@ theorem product_retention_bound (n : ℕ) :
     have hmul := mul_le_mul_of_nonneg_right ih hl
     have hcross := mul_nonneg hs (loss_nonneg n)
     nlinarith
-set_option maxHeartbeats 0 in
-theorem product_retention_ge_three_quarters (n : ℕ) :
+lemma product_retention_ge_three_quarters (n : ℕ) :
     (3 / 4 : ℝ) ≤ ∏ k ∈ Finset.range n, (1 - loss k) := by
   have hsum := sum_loss_le_quarter n
   have hprod := product_retention_bound n
   linarith
-set_option maxHeartbeats 0 in
-theorem positive_flow_lower_bound {M : ℕ → ℝ} {initial : ℝ}
+lemma positive_flow_lower_bound {M : ℕ → ℝ} {initial : ℝ}
     (hinit : 0 ≤ initial) (hzero : initial ≤ M 0)
     (hstep : ∀ k, (1 - loss k) * M k ≤ M (k + 1)) (n : ℕ) :
     initial * (3 / 4 : ℝ) ≤ M n := by
@@ -3028,14 +2878,11 @@ theorem positive_flow_lower_bound {M : ℕ → ℝ} {initial : ℝ}
       have hc := hb.trans (hstep n)
       simpa [Finset.prod_range_succ, mul_assoc, mul_comm, mul_left_comm] using hc
   exact (mul_le_mul_of_nonneg_left (product_retention_ge_three_quarters n) hinit).trans (hprod n)
-set_option maxHeartbeats 0 in
 noncomputable def constructionError (k : ℕ) : ℝ := (1 : ℝ) / 2 ^ (k + 5)
-set_option maxHeartbeats 0 in
-theorem constructionError_pos (k : ℕ) : 0 < constructionError k := by
+lemma constructionError_pos (k : ℕ) : 0 < constructionError k := by
   unfold constructionError
   positivity
-set_option maxHeartbeats 0 in
-theorem constructionError_budget (k : ℕ) :
+lemma constructionError_budget (k : ℕ) :
     constructionError k + 2 * constructionError (k + 1) ≤ loss k := by
   simp only [constructionError, loss, pow_add]
   norm_num
@@ -3046,8 +2893,7 @@ end OMA.E691.Adaptive
 open MeasureTheory Set
 open scoped ENNReal
 namespace OMA.E691.Adaptive
-set_option maxHeartbeats 0 in
-theorem infinitePi_sum_split {ι κ : Type*} {X : ι ⊕ κ → Type*}
+lemma infinitePi_sum_split {ι κ : Type*} {X : ι ⊕ κ → Type*}
     [∀ i, MeasurableSpace (X i)] (μ : ∀ i, Measure (X i))
     [∀ i, IsProbabilityMeasure (μ i)] :
     MeasurePreserving (MeasurableEquiv.sumPiEquivProdPi X).symm
@@ -3081,37 +2927,28 @@ theorem infinitePi_sum_split {ι κ : Type*} {X : ι ⊕ κ → Type*}
       Measure.infinitePi_pi _ (fun i _ => ht (.inl i)),
       Measure.infinitePi_pi _ (fun i _ => ht (.inr i)),
       Finset.prod_sum_eq_prod_toLeft_mul_prod_toRight]
-set_option maxHeartbeats 0 in
 abbrev ValuationSpace := ℕ → ℕ
-set_option maxHeartbeats 0 in
 def valuationPrefix (n : ℕ) (x : ValuationSpace) : Fin n → ℕ := fun i => x i
-set_option maxHeartbeats 0 in
 def reset (n : ℕ) (u : Fin n → ℕ) (x : ValuationSpace) : ValuationSpace :=
   fun i => if h : i < n then u ⟨i, h⟩ else x i
-set_option maxHeartbeats 0 in
 def zeroExtension (n : ℕ) (u : Fin n → ℕ) : ValuationSpace := reset n u 0
-set_option maxHeartbeats 0 in
-theorem reset_mono {n : ℕ} {u v : Fin n → ℕ} (h : u ≤ v) (x : ValuationSpace) :
+lemma reset_mono {n : ℕ} {u v : Fin n → ℕ} (h : u ≤ v) (x : ValuationSpace) :
     reset n u x ≤ reset n v x := by
   intro i
   by_cases hi : i < n
   · simpa only [reset, dif_pos hi] using h ⟨i, hi⟩
   · simp [reset, hi]
-set_option maxHeartbeats 0 in
-theorem zeroExtension_prefix_le (n : ℕ) (x : ValuationSpace) :
+lemma zeroExtension_prefix_le (n : ℕ) (x : ValuationSpace) :
     zeroExtension n (valuationPrefix n x) ≤ x := by
   intro i
   by_cases hi : i < n <;> simp [zeroExtension, reset, valuationPrefix, hi]
-set_option maxHeartbeats 0 in
 def prefixSafe (C : Set ValuationSpace) (n : ℕ) : Set ValuationSpace :=
   {x | zeroExtension n (valuationPrefix n x) ∈ C}
-set_option maxHeartbeats 0 in
-theorem subset_prefixSafe (C : Set ValuationSpace) (hC : IsLowerSet C) (n : ℕ) :
+lemma subset_prefixSafe (C : Set ValuationSpace) (hC : IsLowerSet C) (n : ℕ) :
     C ⊆ prefixSafe C n := by
   intro x hx
   exact hC (zeroExtension_prefix_le n x) hx
-set_option maxHeartbeats 0 in
-theorem prefixSafe_antitone (C : Set ValuationSpace) (hC : IsLowerSet C) :
+lemma prefixSafe_antitone (C : Set ValuationSpace) (hC : IsLowerSet C) :
     Antitone (prefixSafe C) := by
   intro n m hnm x hx
   apply hC _ hx
@@ -3124,12 +2961,10 @@ end OMA.E691.Adaptive
 open MeasureTheory Set
 open scoped ENNReal
 namespace OMA.E691.Adaptive
-set_option maxHeartbeats 0 in
 noncomputable def joinEquiv (n : ℕ) : ((Fin n → ℕ) × ValuationSpace) ≃ᵐ ValuationSpace :=
   (MeasurableEquiv.sumPiEquivProdPi (fun _ : Fin n ⊕ ℕ => ℕ)).symm.trans
     (MeasurableEquiv.piCongrLeft (fun _ : ℕ => ℕ) (finSumNatEquiv n))
-set_option maxHeartbeats 0 in
-theorem joinEquiv_apply (n : ℕ) (u : Fin n → ℕ) (x : ValuationSpace) (i : ℕ) :
+lemma joinEquiv_apply (n : ℕ) (u : Fin n → ℕ) (x : ValuationSpace) (i : ℕ) :
     joinEquiv n (u, x) i = if h : i < n then u ⟨i, h⟩ else x (i - n) := by
   by_cases h : i < n
   · simp [joinEquiv, MeasurableEquiv.piCongrLeft, Equiv.piCongrLeft_apply, h,
@@ -3138,40 +2973,30 @@ theorem joinEquiv_apply (n : ℕ) (u : Fin n → ℕ) (x : ValuationSpace) (i : 
   · simp [joinEquiv, MeasurableEquiv.piCongrLeft, Equiv.piCongrLeft_apply, h,
       finSumNatEquiv_symm_apply_of_ge (Nat.le_of_not_gt h)]
     rfl
-set_option maxHeartbeats 0 in
-theorem valuationPrefix_join (n : ℕ) (u : Fin n → ℕ) (x : ValuationSpace) :
+lemma valuationPrefix_join (n : ℕ) (u : Fin n → ℕ) (x : ValuationSpace) :
     valuationPrefix n (joinEquiv n (u, x)) = u := by
   funext i
   simp [valuationPrefix, joinEquiv_apply, i.isLt]
-set_option maxHeartbeats 0 in
 def prefixAtom (n : ℕ) (u : Fin n → ℕ) : Set ValuationSpace :=
   {x | valuationPrefix n x = u}
-set_option maxHeartbeats 0 in
-theorem measurable_prefixAtom (n : ℕ) (u : Fin n → ℕ) :
+lemma measurable_prefixAtom (n : ℕ) (u : Fin n → ℕ) :
     MeasurableSet (prefixAtom n u) := by
   have hm : Measurable (valuationPrefix n) := by
     unfold valuationPrefix
     fun_prop
   exact hm (measurableSet_singleton u)
-set_option maxHeartbeats 0 in
 noncomputable def fullLaw (μ : ℕ → Measure ℕ) : Measure ValuationSpace := Measure.infinitePi μ
-set_option maxHeartbeats 0 in
 noncomputable def headLaw (μ : ℕ → Measure ℕ) (n : ℕ) : Measure (Fin n → ℕ) :=
   Measure.infinitePi (fun i : Fin n => μ i)
-set_option maxHeartbeats 0 in
 noncomputable def tailLaw (μ : ℕ → Measure ℕ) (n : ℕ) : Measure ValuationSpace :=
   Measure.infinitePi (fun i => μ (n + i))
-set_option maxHeartbeats 0 in
 instance fullLaw_probability (μ : ℕ → Measure ℕ) [∀ i, IsProbabilityMeasure (μ i)] :
     IsProbabilityMeasure (fullLaw μ) := by unfold fullLaw; infer_instance
-set_option maxHeartbeats 0 in
 instance headLaw_probability (μ : ℕ → Measure ℕ) [∀ i, IsProbabilityMeasure (μ i)] (n : ℕ) :
     IsProbabilityMeasure (headLaw μ n) := by unfold headLaw; infer_instance
-set_option maxHeartbeats 0 in
 instance tailLaw_probability (μ : ℕ → Measure ℕ) [∀ i, IsProbabilityMeasure (μ i)] (n : ℕ) :
     IsProbabilityMeasure (tailLaw μ n) := by unfold tailLaw; infer_instance
-set_option maxHeartbeats 0 in
-theorem measurePreserving_join (μ : ℕ → Measure ℕ) [∀ i, IsProbabilityMeasure (μ i)]
+lemma measurePreserving_join (μ : ℕ → Measure ℕ) [∀ i, IsProbabilityMeasure (μ i)]
     (n : ℕ) :
     MeasurePreserving (joinEquiv n) ((headLaw μ n).prod (tailLaw μ n)) (fullLaw μ) := by
   let e := finSumNatEquiv n
@@ -3181,22 +3006,18 @@ theorem measurePreserving_join (μ : ℕ → Measure ℕ) [∀ i, IsProbabilityM
     ⟨(MeasurableEquiv.piCongrLeft (fun _ : ℕ => ℕ) e).measurable,
       Measure.infinitePi_map_piCongrLeft μ e⟩
   exact h1.trans h2
-set_option maxHeartbeats 0 in
 noncomputable def tailContinuation (μ : ℕ → Measure ℕ) (C : Set ValuationSpace)
     (n : ℕ) (u : Fin n → ℕ) : ℝ :=
   (tailLaw μ n).real {x | joinEquiv n (u, x) ∈ C}
-set_option maxHeartbeats 0 in
-theorem join_section_measurable (C : Set ValuationSpace) (hC : MeasurableSet C)
+lemma join_section_measurable (C : Set ValuationSpace) (hC : MeasurableSet C)
     (n : ℕ) (u : Fin n → ℕ) : MeasurableSet {x | joinEquiv n (u, x) ∈ C} := by
   exact hC.preimage ((joinEquiv n).measurable.comp (measurable_const.prodMk measurable_id))
-set_option maxHeartbeats 0 in
-theorem tailContinuation_bounds (μ : ℕ → Measure ℕ) [∀ i, IsProbabilityMeasure (μ i)]
+lemma tailContinuation_bounds (μ : ℕ → Measure ℕ) [∀ i, IsProbabilityMeasure (μ i)]
     (C : Set ValuationSpace) (n : ℕ) (u : Fin n → ℕ) :
     0 ≤ tailContinuation μ C n u ∧ tailContinuation μ C n u ≤ 1 := by
   haveI : IsProbabilityMeasure (tailLaw μ n) := by unfold tailLaw; infer_instance
   exact ⟨ENNReal.toReal_nonneg, measureReal_le_one⟩
-set_option maxHeartbeats 0 in
-theorem tailContinuation_antitone (μ : ℕ → Measure ℕ) [∀ i, IsProbabilityMeasure (μ i)]
+lemma tailContinuation_antitone (μ : ℕ → Measure ℕ) [∀ i, IsProbabilityMeasure (μ i)]
     (C : Set ValuationSpace) (hC : IsLowerSet C) (n : ℕ) :
     Antitone (tailContinuation μ C n) := by
   haveI : IsProbabilityMeasure (tailLaw μ n) := by unfold tailLaw; infer_instance
@@ -3209,8 +3030,7 @@ theorem tailContinuation_antitone (μ : ℕ → Measure ℕ) [∀ i, IsProbabili
     · simpa [joinEquiv_apply, hi] using huv ⟨i, hi⟩
     · simp [joinEquiv_apply, hi]
   · exact measure_ne_top _ _
-set_option maxHeartbeats 0 in
-theorem prefix_intersection_measure (μ : ℕ → Measure ℕ)
+lemma prefix_intersection_measure (μ : ℕ → Measure ℕ)
     [∀ i, IsProbabilityMeasure (μ i)] (C : Set ValuationSpace) (hC : MeasurableSet C)
     (n : ℕ) (u : Fin n → ℕ) :
     (fullLaw μ).real (C ∩ prefixAtom n u) =
@@ -3234,8 +3054,7 @@ end OMA.E691.Adaptive
 open MeasureTheory Set Filter
 open scoped ENNReal Topology Classical
 namespace OMA.E691.Adaptive
-set_option maxHeartbeats 0 in
-theorem real_measure_partition {α β : Type*} [MeasurableSpace α] [Countable β]
+lemma real_measure_partition {α β : Type*} [MeasurableSpace α] [Countable β]
     (μ : Measure α) [IsFiniteMeasure μ] (s : β → Set α)
     (hm : ∀ b, MeasurableSet (s b)) (hd : Pairwise (fun i j => Disjoint (s i) (s j))) :
     HasSum (fun b => μ.real (s b)) (μ.real (⋃ b, s b)) := by
@@ -3247,14 +3066,12 @@ theorem real_measure_partition {α β : Type*} [MeasurableSpace α] [Countable �
   · rfl
   · change (μ (⋃ b, s b)).toReal = ∑' b, (μ (s b)).toReal
     rw [measure_iUnion hd hm, ENNReal.tsum_toReal_eq (fun b => measure_ne_top μ (s b))]
-set_option maxHeartbeats 0 in
-theorem prefixAtoms_disjoint (n : ℕ) : Pairwise (fun u v => Disjoint (prefixAtom n u) (prefixAtom n v)) := by
+lemma prefixAtoms_disjoint (n : ℕ) : Pairwise (fun u v => Disjoint (prefixAtom n u) (prefixAtom n v)) := by
   intro u v huv
   apply Set.disjoint_left.2
   intro x hu hv
   exact huv (hu.symm.trans hv)
-set_option maxHeartbeats 0 in
-theorem union_prefix_intersections (C : Set ValuationSpace) (n : ℕ) :
+lemma union_prefix_intersections (C : Set ValuationSpace) (n : ℕ) :
     (⋃ u, C ∩ prefixAtom n u) = C := by
   ext x
   simp only [mem_iUnion, mem_inter_iff]
@@ -3263,21 +3080,18 @@ theorem union_prefix_intersections (C : Set ValuationSpace) (n : ℕ) :
     exact hx
   · intro hx
     exact ⟨valuationPrefix n x, hx, rfl⟩
-set_option maxHeartbeats 0 in
-theorem conditional_total_mass (μ : ℕ → Measure ℕ) [∀ i, IsProbabilityMeasure (μ i)]
+lemma conditional_total_mass (μ : ℕ → Measure ℕ) [∀ i, IsProbabilityMeasure (μ i)]
     (C : Set ValuationSpace) (hC : MeasurableSet C) (n : ℕ) :
     HasSum (fun u => (headLaw μ n).real {u} * tailContinuation μ C n u) ((fullLaw μ).real C) := by
   have h := real_measure_partition (fullLaw μ) (fun u => C ∩ prefixAtom n u)
     (fun u => hC.inter (measurable_prefixAtom n u))
     (fun u v huv => (prefixAtoms_disjoint n huv).mono inter_subset_right inter_subset_right)
   simpa only [union_prefix_intersections, prefix_intersection_measure μ C hC n] using h
-set_option maxHeartbeats 0 in
-theorem head_weights_sum_one (μ : ℕ → Measure ℕ) [∀ i, IsProbabilityMeasure (μ i)] (n : ℕ) :
+lemma head_weights_sum_one (μ : ℕ → Measure ℕ) [∀ i, IsProbabilityMeasure (μ i)] (n : ℕ) :
     HasSum (fun u : Fin n → ℕ => (headLaw μ n).real {u}) 1 := by
   have h := conditional_total_mass μ Set.univ MeasurableSet.univ n
   simpa [tailContinuation] using h
-set_option maxHeartbeats 0 in
-theorem tailContinuation_zero_of_unsafe (μ : ℕ → Measure ℕ)
+lemma tailContinuation_zero_of_unsafe (μ : ℕ → Measure ℕ)
     (C : Set ValuationSpace) (hC : IsLowerSet C) (n : ℕ) (u : Fin n → ℕ)
     (hu : zeroExtension n u ∉ C) : tailContinuation μ C n u = 0 := by
   have he : {x | joinEquiv n (u, x) ∈ C} = ∅ := by
@@ -3288,8 +3102,7 @@ theorem tailContinuation_zero_of_unsafe (μ : ℕ → Measure ℕ)
     intro i
     by_cases hi : i < n <;> simp [zeroExtension, reset, joinEquiv_apply, hi]
   simp [tailContinuation, he]
-set_option maxHeartbeats 0 in
-theorem prefixSafe_measurable (C : Set ValuationSpace) (hC : MeasurableSet C) (n : ℕ) :
+lemma prefixSafe_measurable (C : Set ValuationSpace) (hC : MeasurableSet C) (n : ℕ) :
     MeasurableSet (prefixSafe C n) := by
   apply hC.preimage
   apply measurable_pi_lambda
@@ -3299,8 +3112,7 @@ theorem prefixSafe_measurable (C : Set ValuationSpace) (hC : MeasurableSet C) (n
       (measurable_pi_apply i : Measurable (fun x : ValuationSpace => x i))
   · simpa [zeroExtension, reset, hi] using
       (measurable_const : Measurable (fun _ : ValuationSpace => (0 : ℕ)))
-set_option maxHeartbeats 0 in
-theorem tailContinuation_prefixSafe (μ : ℕ → Measure ℕ) [∀ i, IsProbabilityMeasure (μ i)]
+lemma tailContinuation_prefixSafe (μ : ℕ → Measure ℕ) [∀ i, IsProbabilityMeasure (μ i)]
     (C : Set ValuationSpace) (n : ℕ) (u : Fin n → ℕ) :
     tailContinuation μ (prefixSafe C n) n u = if zeroExtension n u ∈ C then 1 else 0 := by
   classical
@@ -3313,8 +3125,7 @@ theorem tailContinuation_prefixSafe (μ : ℕ → Measure ℕ) [∀ i, IsProbabi
       ext x
       simp [prefixSafe, valuationPrefix_join, hu]
     simp [tailContinuation, he, hu]
-set_option maxHeartbeats 0 in
-theorem prefixSafe_mass (μ : ℕ → Measure ℕ) [∀ i, IsProbabilityMeasure (μ i)]
+lemma prefixSafe_mass (μ : ℕ → Measure ℕ) [∀ i, IsProbabilityMeasure (μ i)]
     (C : Set ValuationSpace) (hC : MeasurableSet C) (n : ℕ) :
     (fullLaw μ).real (prefixSafe C n) =
       mass (fun u => (headLaw μ n).real {u}) {u | zeroExtension n u ∈ C} := by
@@ -3326,8 +3137,7 @@ theorem prefixSafe_mass (μ : ℕ → Measure ℕ) [∀ i, IsProbabilityMeasure 
   intro u
   rw [tailContinuation_prefixSafe]
   by_cases hu : zeroExtension n u ∈ C <;> simp [hu, Set.indicator]
-set_option maxHeartbeats 0 in
-theorem total_mass_le_zero_prefix (μ : ℕ → Measure ℕ) [∀ i, IsProbabilityMeasure (μ i)]
+lemma total_mass_le_zero_prefix (μ : ℕ → Measure ℕ) [∀ i, IsProbabilityMeasure (μ i)]
     (C : Set ValuationSpace) (hC : MeasurableSet C) (hdown : IsLowerSet C) (n : ℕ) :
     (fullLaw μ).real C ≤ tailContinuation μ C n 0 * (fullLaw μ).real (prefixSafe C n) := by
   classical
@@ -3345,18 +3155,15 @@ theorem total_mass_le_zero_prefix (μ : ℕ → Measure ℕ) [∀ i, IsProbabili
     exact (mul_le_mul_of_nonneg_left hh hnon).trans_eq (mul_comm _ _)
   · rw [Set.indicator_of_notMem hu, mul_zero]
     rw [tailContinuation_zero_of_unsafe μ C hdown n u hu, mul_zero]
-set_option maxHeartbeats 0 in
 def DeterminedByPrefixes (C : Set ValuationSpace) : Prop :=
   ∀ x, (∀ n, zeroExtension n (valuationPrefix n x) ∈ C) → x ∈ C
-set_option maxHeartbeats 0 in
-theorem intersection_prefixSafe (C : Set ValuationSpace) (hdown : IsLowerSet C)
+lemma intersection_prefixSafe (C : Set ValuationSpace) (hdown : IsLowerSet C)
     (hclosed : DeterminedByPrefixes C) : (⋂ n, prefixSafe C n) = C := by
   apply Set.Subset.antisymm
   · intro x hx
     exact hclosed x (mem_iInter.1 hx)
   · exact subset_iInter fun n => subset_prefixSafe C hdown n
-set_option maxHeartbeats 0 in
-theorem prefixSafe_mass_tendsto (μ : ℕ → Measure ℕ) [∀ i, IsProbabilityMeasure (μ i)]
+lemma prefixSafe_mass_tendsto (μ : ℕ → Measure ℕ) [∀ i, IsProbabilityMeasure (μ i)]
     (C : Set ValuationSpace) (hC : MeasurableSet C) (hdown : IsLowerSet C)
     (hclosed : DeterminedByPrefixes C) :
     Tendsto (fun n => (fullLaw μ).real (prefixSafe C n)) atTop (𝓝 ((fullLaw μ).real C)) := by
@@ -3365,8 +3172,7 @@ theorem prefixSafe_mass_tendsto (μ : ℕ → Measure ℕ) [∀ i, IsProbability
     (prefixSafe_antitone C hdown) (show ∃ n, (fullLaw μ) (prefixSafe C n) ≠ ∞ from ⟨0, measure_ne_top _ _⟩)
   rw [intersection_prefixSafe C hdown hclosed] at ht
   exact (ENNReal.continuousAt_toReal (measure_ne_top _ _)).tendsto.comp ht
-set_option maxHeartbeats 0 in
-theorem exists_zero_prefix_near_one (μ : ℕ → Measure ℕ) [∀ i, IsProbabilityMeasure (μ i)]
+lemma exists_zero_prefix_near_one (μ : ℕ → Measure ℕ) [∀ i, IsProbabilityMeasure (μ i)]
     (C : Set ValuationSpace) (hC : MeasurableSet C) (hdown : IsLowerSet C)
     (hclosed : DeterminedByPrefixes C) (hc : 0 < (fullLaw μ).real C)
     {δ : ℝ} (hδ : 0 < δ) (hδ1 : δ < 1) (N : ℕ) :
@@ -3394,27 +3200,21 @@ end OMA.E691.Adaptive
 open MeasureTheory Set Filter
 open scoped ENNReal Topology Classical
 namespace OMA.E691.Adaptive
-set_option maxHeartbeats 0 in
-theorem prime_index_le (i : ℕ) : i ≤ prime i := by
+lemma prime_index_le (i : ℕ) : i ≤ prime i := by
   exact (Nat.nth_strictMono Nat.infinite_setOfPred_prime).id_le i
-set_option maxHeartbeats 0 in
-theorem factorization_eventually_zero (a i : ℕ) (hi : a < i) :
+lemma factorization_eventually_zero (a i : ℕ) (hi : a < i) :
     a.factorization (prime i) = 0 :=
   Nat.factorization_eq_zero_of_lt (hi.trans_le (prime_index_le i))
-set_option maxHeartbeats 0 in
 def DividesValuation (a : ℕ) (x : ValuationSpace) : Prop :=
   ∀ i, a.factorization (prime i) ≤ x i
-set_option maxHeartbeats 0 in
 def avoidance (A : Set ℕ) : Set ValuationSpace :=
   {x | ∀ a ∈ A, 0 < a → ¬DividesValuation a x}
-set_option maxHeartbeats 0 in
-theorem avoidance_lower (A : Set ℕ) : IsLowerSet (avoidance A) := by
+lemma avoidance_lower (A : Set ℕ) : IsLowerSet (avoidance A) := by
   intro x y hyx hx a ha hapos hdiv
   apply hx a ha hapos
   intro i
   exact (hdiv i).trans (hyx i)
-set_option maxHeartbeats 0 in
-theorem avoidance_measurable (A : Set ℕ) : MeasurableSet (avoidance A) := by
+lemma avoidance_measurable (A : Set ℕ) : MeasurableSet (avoidance A) := by
   have hdiv (a : ℕ) : MeasurableSet {x : ValuationSpace | DividesValuation a x} := by
     have he : {x : ValuationSpace | DividesValuation a x} =
         ⋂ i, {x | a.factorization (prime i) ≤ x i} := by
@@ -3431,8 +3231,7 @@ theorem avoidance_measurable (A : Set ℕ) : MeasurableSet (avoidance A) := by
   rw [he]
   exact MeasurableSet.iInter fun a => MeasurableSet.iInter fun _ =>
     MeasurableSet.iInter fun _ => (hdiv a).compl
-set_option maxHeartbeats 0 in
-theorem avoidance_determined (A : Set ℕ) : DeterminedByPrefixes (avoidance A) := by
+lemma avoidance_determined (A : Set ℕ) : DeterminedByPrefixes (avoidance A) := by
   intro x hx a ha hapos hdiv
   apply hx (a + 1) a ha hapos
   intro i
@@ -3440,7 +3239,6 @@ theorem avoidance_determined (A : Set ℕ) : DeterminedByPrefixes (avoidance A) 
   · simpa [zeroExtension, reset, valuationPrefix, hi] using hdiv i
   · have hzero : a.factorization (prime i) = 0 := factorization_eventually_zero a i (by omega)
     simp [zeroExtension, reset, valuationPrefix, hi, hzero]
-set_option maxHeartbeats 0 in
 noncomputable def primeSuccess (i : ℕ) : unitInterval :=
   ⟨1 - (1 : ℝ) / prime i, by
     have hp : (1 : ℝ) < prime i := by exact_mod_cast (prime_is_prime i).one_lt
@@ -3449,30 +3247,25 @@ noncomputable def primeSuccess (i : ℕ) : unitInterval :=
       linarith
     · have h : (0 : ℝ) ≤ 1 / prime i := by positivity
       linarith⟩
-set_option maxHeartbeats 0 in
 noncomputable def primeLaw (i : ℕ) : Measure ℕ :=
   ProbabilityTheory.geometricMeasure (primeSuccess i)
-set_option maxHeartbeats 0 in
 instance primeLaw_probability (i : ℕ) : IsProbabilityMeasure (primeLaw i) := by
   unfold primeLaw
   infer_instance
-set_option maxHeartbeats 0 in
-theorem primeSuccess_ne_zero (i : ℕ) : primeSuccess i ≠ 0 := by
+lemma primeSuccess_ne_zero (i : ℕ) : primeSuccess i ≠ 0 := by
   intro h
   have hval := congrArg Subtype.val h
   have hp : (1 : ℝ) < prime i := by exact_mod_cast (prime_is_prime i).one_lt
   have hlt : (1 : ℝ) / prime i < 1 := (div_lt_one (by linarith)).2 hp
   change 1 - (1 : ℝ) / prime i = 0 at hval
   linarith
-set_option maxHeartbeats 0 in
-theorem primeLaw_singleton (i e : ℕ) :
+lemma primeLaw_singleton (i e : ℕ) :
     (primeLaw i).real {e} = (1 - (1 : ℝ) / prime i) * ((1 : ℝ) / prime i) ^ e := by
   unfold primeLaw
   rw [ProbabilityTheory.geometricMeasure_real_singleton (primeSuccess_ne_zero i)]
   change (1 - (1 - (1 : ℝ) / prime i)) ^ e * (1 - (1 : ℝ) / prime i) = _
   ring
-set_option maxHeartbeats 0 in
-theorem avoidance_zero_prefix (A : Set ℕ)
+lemma avoidance_zero_prefix (A : Set ℕ)
     (hA : 0 < (fullLaw primeLaw).real (avoidance A))
     {δ : ℝ} (hδ : 0 < δ) (hδ1 : δ < 1) (N : ℕ) :
     ∃ n ≥ N, 1 - δ < tailContinuation primeLaw (avoidance A) n 0 :=
@@ -3482,11 +3275,9 @@ end OMA.E691.Adaptive
 open MeasureTheory Set Filter
 open scoped BigOperators ENNReal Topology Classical
 namespace OMA.E691.Adaptive
-set_option maxHeartbeats 0 in
-theorem prime_injective : Function.Injective prime :=
+lemma prime_injective : Function.Injective prime :=
   (Nat.nth_strictMono Nat.infinite_setOfPred_prime).injective
-set_option maxHeartbeats 0 in
-theorem primeFactors_subset_initial (a : ℕ) :
+lemma primeFactors_subset_initial (a : ℕ) :
     a.primeFactors ⊆ (Finset.range (a + 1)).image prime := by
   intro p hp
   have hpprime : Nat.Prime p := Nat.prime_of_mem_primeFactors hp
@@ -3497,8 +3288,7 @@ theorem primeFactors_subset_initial (a : ℕ) :
   have hle : i ≤ p := hi' ▸ prime_index_le i
   have hp_le : p ≤ a := Nat.le_of_mem_primeFactors hp
   omega
-set_option maxHeartbeats 0 in
-theorem reconstruct_from_initial_primes (a : ℕ) (ha : a ≠ 0) :
+lemma reconstruct_from_initial_primes (a : ℕ) (ha : a ≠ 0) :
     (∏ i ∈ Finset.range (a + 1), prime i ^ a.factorization (prime i)) = a := by
   have hp : (∏ p ∈ (Finset.range (a + 1)).image prime, p ^ a.factorization p) =
       ∏ p ∈ a.primeFactors, p ^ a.factorization p := by
@@ -3510,16 +3300,14 @@ theorem reconstruct_from_initial_primes (a : ℕ) (ha : a ≠ 0) :
   rw [Finset.prod_image] at hp
   · exact hp.trans (Nat.prod_primeFactors_pow_factorization ha).symm
   · exact fun i _ j _ h => prime_injective h
-set_option maxHeartbeats 0 in
-theorem geometric_prefix_sum (q : ℝ) (n : ℕ) :
+lemma geometric_prefix_sum (q : ℝ) (n : ℕ) :
     (∑ k ∈ Finset.range n, (1 - q) * q ^ k) = 1 - q ^ n := by
   induction n with
   | zero => simp
   | succ n ih =>
     rw [Finset.sum_range_succ, ih, pow_succ]
     ring
-set_option maxHeartbeats 0 in
-theorem primeLaw_tail (i e : ℕ) :
+lemma primeLaw_tail (i e : ℕ) :
     (primeLaw i).real (Set.Ici e) = ((1 : ℝ) / prime i) ^ e := by
   have hs : (primeLaw i).real (Set.Iio e) = 1 - ((1 : ℝ) / prime i) ^ e := by
     rw [← Finset.coe_range, ← sum_measureReal_singleton]
@@ -3528,8 +3316,7 @@ theorem primeLaw_tail (i e : ℕ) :
   have hc := measureReal_add_measureReal_compl (μ := primeLaw i) (s := Set.Iio e) measurableSet_Iio
   rw [Set.compl_Iio, probReal_univ, hs] at hc
   linarith
-set_option maxHeartbeats 0 in
-theorem divisibility_event_is_cylinder (a : ℕ) :
+lemma divisibility_event_is_cylinder (a : ℕ) :
     {x : ValuationSpace | DividesValuation a x} =
       Set.pi (↑(Finset.range (a + 1))) (fun i => Set.Ici (a.factorization (prime i))) := by
   ext x
@@ -3541,13 +3328,11 @@ theorem divisibility_event_is_cylinder (a : ℕ) :
     · exact hx i (Finset.mem_range.2 hi)
     · rw [factorization_eventually_zero a i (by omega)]
       exact Nat.zero_le _
-set_option maxHeartbeats 0 in
-theorem divisibility_event_measurable (a : ℕ) :
+lemma divisibility_event_measurable (a : ℕ) :
     MeasurableSet {x : ValuationSpace | DividesValuation a x} := by
   rw [divisibility_event_is_cylinder]
   exact MeasurableSet.pi (Finset.countable_toSet _) (fun _ _ => measurableSet_Ici)
-set_option maxHeartbeats 0 in
-theorem divisibility_probability (a : ℕ) (ha : 0 < a) :
+lemma divisibility_probability (a : ℕ) (ha : 0 < a) :
     (fullLaw primeLaw).real {x | DividesValuation a x} = (1 : ℝ) / a := by
   rw [divisibility_event_is_cylinder, fullLaw, measureReal_def,
     Measure.infinitePi_pi primeLaw (fun i _ => measurableSet_Ici)]
@@ -3560,8 +3345,7 @@ theorem divisibility_probability (a : ℕ) (ha : 0 < a) :
   have hrec : (∏ i ∈ Finset.range (a + 1), (prime i : ℝ) ^ a.factorization (prime i)) = a := by
     exact_mod_cast reconstruct_from_initial_primes a (Nat.ne_of_gt ha)
   rw [hrec, one_div]
-set_option maxHeartbeats 0 in
-theorem factorization_lcm_bound (F : Finset ℕ) (hF : OMA.E691.PositiveFinset F)
+lemma factorization_lcm_bound (F : Finset ℕ) (hF : OMA.E691.PositiveFinset F)
     (p b : ℕ) : (OMA.E691.lcm0 F).factorization p ≤ b ↔ ∀ a ∈ F, a.factorization p ≤ b := by
   classical
   induction F using Finset.induction_on with
@@ -3576,8 +3360,7 @@ theorem factorization_lcm_bound (F : Finset ℕ) (hF : OMA.E691.PositiveFinset F
     rw [he, Nat.factorization_lcm ha0 hL0]
     simpa only [Finsupp.sup_apply, sup_le_iff, ih hF0, Finset.mem_insert,
       forall_eq_or_imp]
-set_option maxHeartbeats 0 in
-theorem intersection_divisibility_events (F : Finset ℕ) (hF : OMA.E691.PositiveFinset F) :
+lemma intersection_divisibility_events (F : Finset ℕ) (hF : OMA.E691.PositiveFinset F) :
     (⋂ a ∈ F, {x : ValuationSpace | DividesValuation a x}) =
       {x | DividesValuation (OMA.E691.lcm0 F) x} := by
   ext x
@@ -3587,8 +3370,7 @@ theorem intersection_divisibility_events (F : Finset ℕ) (hF : OMA.E691.Positiv
     exact (factorization_lcm_bound F hF (prime i) (x i)).2 (fun a ha => h a ha i)
   · intro h a ha i
     exact (factorization_lcm_bound F hF (prime i) (x i)).1 (h i) a ha
-set_option maxHeartbeats 0 in
-theorem finite_multiple_probability (F : Finset ℕ) (hF : OMA.E691.PositiveFinset F) :
+lemma finite_multiple_probability (F : Finset ℕ) (hF : OMA.E691.PositiveFinset F) :
     (fullLaw primeLaw).real (⋃ a ∈ F, {x | DividesValuation a x}) =
       OMA.E691.finiteMultiplesDensity F := by
   rw [measureReal_biUnion_eq_sum_powerset (fun a _ => divisibility_event_measurable a),
@@ -3600,8 +3382,7 @@ theorem finite_multiple_probability (F : Finset ℕ) (hF : OMA.E691.PositiveFins
   rw [intersection_divisibility_events G hGpos,
     divisibility_probability _ (OMA.E691.lcm0_pos G hGpos)]
   ring
-set_option maxHeartbeats 0 in
-theorem finite_avoidance_probability (F : Finset ℕ) (hF : OMA.E691.PositiveFinset F) :
+lemma finite_avoidance_probability (F : Finset ℕ) (hF : OMA.E691.PositiveFinset F) :
     (fullLaw primeLaw).real (avoidance (↑F)) = OMA.E691.finiteAvoidDensity F := by
   have he : avoidance (↑F) = (⋃ a ∈ F, {x | DividesValuation a x})ᶜ := by
     ext x
@@ -3617,8 +3398,7 @@ theorem finite_avoidance_probability (F : Finset ℕ) (hF : OMA.E691.PositiveFin
     probReal_univ, finite_multiple_probability F hF]
   unfold OMA.E691.finiteMultiplesDensity
   ring
-set_option maxHeartbeats 0 in
-theorem avoidance_truncation_antitone (A : Set ℕ) :
+lemma avoidance_truncation_antitone (A : Set ℕ) :
     Antitone (fun n => avoidance ((OMA.E691.trunc A n : Finset ℕ) : Set ℕ)) := by
   intro n m hnm x hx a ha hapos
   apply hx a _ hapos
@@ -3626,8 +3406,7 @@ theorem avoidance_truncation_antitone (A : Set ℕ) :
   change a ∈ OMA.E691.trunc A m
   rw [OMA.E691.mem_trunc] at ha ⊢
   exact ⟨⟨ha.1.1, ha.1.2.trans hnm⟩, ha.2⟩
-set_option maxHeartbeats 0 in
-theorem intersection_truncated_avoidance (A : Set ℕ) :
+lemma intersection_truncated_avoidance (A : Set ℕ) :
     (⋂ n, avoidance ((OMA.E691.trunc A n : Finset ℕ) : Set ℕ)) = avoidance A := by
   ext x
   simp only [mem_iInter, avoidance, mem_setOf_eq, Finset.mem_coe]
@@ -3636,8 +3415,7 @@ theorem intersection_truncated_avoidance (A : Set ℕ) :
     exact h a a ((OMA.E691.mem_trunc).2 ⟨⟨hapos, le_rfl⟩, ha⟩) hapos
   · intro h n a ha hapos
     exact h a (OMA.E691.trunc_subset A n ha) hapos
-set_option maxHeartbeats 0 in
-theorem truncated_avoidance_tendsto (A : Set ℕ) :
+lemma truncated_avoidance_tendsto (A : Set ℕ) :
     Tendsto (fun n => (fullLaw primeLaw).real (avoidance ((OMA.E691.trunc A n : Finset ℕ) : Set ℕ)))
       atTop (𝓝 ((fullLaw primeLaw).real (avoidance A))) := by
   have ht := tendsto_measure_iInter_atTop
@@ -3646,8 +3424,7 @@ theorem truncated_avoidance_tendsto (A : Set ℕ) :
     (show ∃ n, (fullLaw primeLaw) (avoidance (↑(OMA.E691.trunc A n))) ≠ ∞ from ⟨0, measure_ne_top _ _⟩)
   rw [intersection_truncated_avoidance] at ht
   exact (ENNReal.continuousAt_toReal (measure_ne_top _ _)).tendsto.comp ht
-set_option maxHeartbeats 0 in
-theorem density_one_iff_avoidance_zero (A : Set ℕ) :
+lemma density_one_iff_avoidance_zero (A : Set ℕ) :
     HasMultiplesDensityOne A ↔ (fullLaw primeLaw).real (avoidance A) = 0 := by
   have hclassical : HasMultiplesDensityOne A ↔ OMA.E691.IsBehrend A := by rfl
   rw [hclassical, OMA.E691.behrend_iff_truncFiniteDensities_tendsto_one]
@@ -3668,8 +3445,7 @@ end OMA.E691.Adaptive
 open MeasureTheory Set Filter
 open scoped ENNReal Topology Classical
 namespace OMA.E691.Adaptive
-set_option maxHeartbeats 0 in
-theorem safe_prefix_defect (μ : ℕ → Measure ℕ) [∀ i, IsProbabilityMeasure (μ i)]
+lemma safe_prefix_defect (μ : ℕ → Measure ℕ) [∀ i, IsProbabilityMeasure (μ i)]
     (C : Set ValuationSpace) (hC : MeasurableSet C) (hdown : IsLowerSet C) (n : ℕ) :
     mass (fun u => (headLaw μ n).real {u} * (1 - tailContinuation μ C n u))
       {u | zeroExtension n u ∈ C} =
@@ -3694,8 +3470,7 @@ theorem safe_prefix_defect (μ : ℕ → Measure ℕ) [∀ i, IsProbabilityMeasu
   have ht : (∑' u, w u * h u) = (fullLaw μ).real C :=
     (conditional_total_mass μ C hC n).tsum_eq
   rw [hm, ht]
-set_option maxHeartbeats 0 in
-theorem good_prefixes_eventually (μ : ℕ → Measure ℕ) [∀ i, IsProbabilityMeasure (μ i)]
+lemma good_prefixes_eventually (μ : ℕ → Measure ℕ) [∀ i, IsProbabilityMeasure (μ i)]
     (C : Set ValuationSpace) (hC : MeasurableSet C) (hdown : IsLowerSet C)
     (hclosed : DeterminedByPrefixes C) {δ : ℝ} (hδ : 0 < δ) :
     ∀ᶠ n : ℕ in atTop, ∃ S : Finset (Fin n → ℕ),
@@ -3727,19 +3502,15 @@ end OMA.E691.Adaptive
 open MeasureTheory Set Filter
 open scoped ENNReal Topology Classical
 namespace OMA.E691.Adaptive
-set_option maxHeartbeats 0 in
 def appendPrefix {n m : ℕ} (u : Fin n → ℕ) (v : Fin m → ℕ) : Fin (n + m) → ℕ :=
   fun i => if h : i.val < n then u ⟨i.val, h⟩ else v ⟨i.val - n, by omega⟩
-set_option maxHeartbeats 0 in
 def restrictPrefix {n m : ℕ} (hnm : n ≤ m) (v : Fin m → ℕ) : Fin n → ℕ :=
   fun i => v ⟨i, i.isLt.trans_le hnm⟩
-set_option maxHeartbeats 0 in
-theorem restrict_append {n m : ℕ} (u : Fin n → ℕ) (v : Fin m → ℕ) :
+lemma restrict_append {n m : ℕ} (u : Fin n → ℕ) (v : Fin m → ℕ) :
     restrictPrefix (Nat.le_add_right n m) (appendPrefix u v) = u := by
   funext i
   simp [restrictPrefix, appendPrefix, i.isLt]
-set_option maxHeartbeats 0 in
-theorem join_append {n m : ℕ} (u : Fin n → ℕ) (v : Fin m → ℕ) (x : ValuationSpace) :
+lemma join_append {n m : ℕ} (u : Fin n → ℕ) (v : Fin m → ℕ) (x : ValuationSpace) :
     joinEquiv (n + m) (appendPrefix u v, x) = joinEquiv n (u, joinEquiv m (v, x)) := by
   funext i
   by_cases hi : i < n
@@ -3750,13 +3521,11 @@ theorem join_append {n m : ℕ} (u : Fin n → ℕ) (v : Fin m → ℕ) (x : Val
       simp [joinEquiv_apply, appendPrefix, hi, him, hdiff]
     · have hdiff : ¬ i - n < m := by omega
       simp [joinEquiv_apply, hi, him, hdiff, Nat.sub_sub]
-set_option maxHeartbeats 0 in
-theorem zeroExtension_eq_join (n : ℕ) (u : Fin n → ℕ) :
+lemma zeroExtension_eq_join (n : ℕ) (u : Fin n → ℕ) :
     zeroExtension n u = joinEquiv n (u, 0) := by
   funext i
   simp [zeroExtension, reset, joinEquiv_apply]
-set_option maxHeartbeats 0 in
-theorem join_prefix_zero (n m : ℕ) (u : Fin n → ℕ) (x : ValuationSpace) :
+lemma join_prefix_zero (n m : ℕ) (u : Fin n → ℕ) (x : ValuationSpace) :
     zeroExtension (n + m) (valuationPrefix (n + m) (joinEquiv n (u, x))) =
       joinEquiv n (u, zeroExtension m (valuationPrefix m x)) := by
   funext i
@@ -3768,11 +3537,9 @@ theorem join_prefix_zero (n m : ℕ) (u : Fin n → ℕ) (x : ValuationSpace) :
       simp [zeroExtension, reset, valuationPrefix, joinEquiv_apply, hi, him, hdiff]
     · have hdiff : ¬ i - n < m := by omega
       simp [zeroExtension, reset, valuationPrefix, joinEquiv_apply, hi, him, hdiff]
-set_option maxHeartbeats 0 in
 def prefixSection (C : Set ValuationSpace) {n : ℕ} (u : Fin n → ℕ) : Set ValuationSpace :=
   {x | joinEquiv n (u, x) ∈ C}
-set_option maxHeartbeats 0 in
-theorem prefixSection_lower (C : Set ValuationSpace) (hC : IsLowerSet C)
+lemma prefixSection_lower (C : Set ValuationSpace) (hC : IsLowerSet C)
     {n : ℕ} (u : Fin n → ℕ) : IsLowerSet (prefixSection C u) := by
   intro x y hyx hx
   apply hC _ hx
@@ -3780,8 +3547,7 @@ theorem prefixSection_lower (C : Set ValuationSpace) (hC : IsLowerSet C)
   by_cases hi : i < n
   · simp [joinEquiv_apply, hi]
   · simpa [joinEquiv_apply, hi] using hyx (i - n)
-set_option maxHeartbeats 0 in
-theorem prefixSection_determined (C : Set ValuationSpace) (hdown : IsLowerSet C)
+lemma prefixSection_determined (C : Set ValuationSpace) (hdown : IsLowerSet C)
     (hclosed : DeterminedByPrefixes C) {n : ℕ} (u : Fin n → ℕ) :
     DeterminedByPrefixes (prefixSection C u) := by
   intro x hx
@@ -3793,8 +3559,7 @@ theorem prefixSection_determined (C : Set ValuationSpace) (hdown : IsLowerSet C)
     exact hx m
   have hmono := prefixSafe_antitone C hdown (show m ≤ n + m by omega)
   exact hmono hbig
-set_option maxHeartbeats 0 in
-theorem tailContinuation_append (μ : ℕ → Measure ℕ) (C : Set ValuationSpace)
+lemma tailContinuation_append (μ : ℕ → Measure ℕ) (C : Set ValuationSpace)
     {n m : ℕ} (u : Fin n → ℕ) (v : Fin m → ℕ) :
     tailContinuation (fun i => μ (n + i)) (prefixSection C u) m v =
       tailContinuation μ C (n + m) (appendPrefix u v) := by
@@ -3808,8 +3573,7 @@ theorem tailContinuation_append (μ : ℕ → Measure ℕ) (C : Set ValuationSpa
   congr 1
   ext x
   simp [prefixSection, join_append]
-set_option maxHeartbeats 0 in
-theorem parent_extensions_eventually (μ : ℕ → Measure ℕ)
+lemma parent_extensions_eventually (μ : ℕ → Measure ℕ)
     [∀ i, IsProbabilityMeasure (μ i)]
     (C : Set ValuationSpace) (hC : MeasurableSet C) (hdown : IsLowerSet C)
     (hclosed : DeterminedByPrefixes C) {n : ℕ} (u : Fin n → ℕ)
@@ -3836,19 +3600,15 @@ end OMA.E691.Adaptive
 open MeasureTheory Set
 open scoped BigOperators ENNReal Classical
 namespace OMA.E691.Adaptive
-set_option maxHeartbeats 0 in
 noncomputable def encodeBlock (lo len : ℕ) (u : Fin len → ℕ) : ℕ :=
   ∏ i : Fin len, prime (lo + i) ^ u i
-set_option maxHeartbeats 0 in
 noncomputable def decodePrefix (len a : ℕ) : Fin len → ℕ :=
   fun i => a.factorization (prime i)
-set_option maxHeartbeats 0 in
-theorem encodeBlock_pos (lo len : ℕ) (u : Fin len → ℕ) : 0 < encodeBlock lo len u := by
+lemma encodeBlock_pos (lo len : ℕ) (u : Fin len → ℕ) : 0 < encodeBlock lo len u := by
   apply Finset.prod_pos
   intro i _
   exact pow_pos (prime_pos _) _
-set_option maxHeartbeats 0 in
-theorem encodeBlock_factorization (lo len p : ℕ) (u : Fin len → ℕ) :
+lemma encodeBlock_factorization (lo len p : ℕ) (u : Fin len → ℕ) :
     (encodeBlock lo len u).factorization p =
       ∑ i : Fin len, if prime (lo + i) = p then u i else 0 := by
   have h := congrArg (fun f : ℕ →₀ ℕ => f p)
@@ -3856,8 +3616,7 @@ theorem encodeBlock_factorization (lo len p : ℕ) (u : Fin len → ℕ) :
       (fun i _ => (pow_pos (prime_pos _) _).ne'))
   simpa only [encodeBlock, Finsupp.finset_sum_apply,
     (prime_is_prime _).factorization_pow, Finsupp.single_apply] using h
-set_option maxHeartbeats 0 in
-theorem encodeBlock_factorization_inside (lo len : ℕ) (u : Fin len → ℕ) (i : Fin len) :
+lemma encodeBlock_factorization_inside (lo len : ℕ) (u : Fin len → ℕ) (i : Fin len) :
     (encodeBlock lo len u).factorization (prime (lo + i)) = u i := by
   rw [encodeBlock_factorization]
   have he (j : Fin len) : prime (lo + j) = prime (lo + i) ↔ j = i := by
@@ -3869,18 +3628,15 @@ theorem encodeBlock_factorization_inside (lo len : ℕ) (u : Fin len → ℕ) (i
       rfl
   simp only [he]
   simp
-set_option maxHeartbeats 0 in
-theorem decode_encode (n : ℕ) (u : Fin n → ℕ) : decodePrefix n (encodeBlock 0 n u) = u := by
+lemma decode_encode (n : ℕ) (u : Fin n → ℕ) : decodePrefix n (encodeBlock 0 n u) = u := by
   funext i
   simpa [decodePrefix] using encodeBlock_factorization_inside 0 n u i
-set_option maxHeartbeats 0 in
-theorem encodeBlock_injective (lo len : ℕ) : Function.Injective (encodeBlock lo len) := by
+lemma encodeBlock_injective (lo len : ℕ) : Function.Injective (encodeBlock lo len) := by
   intro u v huv
   funext i
   have h := congrArg (fun a : ℕ => a.factorization (prime (lo + i))) huv
   simpa only [encodeBlock_factorization_inside] using h
-set_option maxHeartbeats 0 in
-theorem encodeBlock_supported (lo len : ℕ) (u : Fin len → ℕ) :
+lemma encodeBlock_supported (lo len : ℕ) (u : Fin len → ℕ) :
     SupportedOn lo (lo + len) (encodeBlock lo len u) := by
   refine ⟨encodeBlock_pos lo len u, ?_⟩
   intro p hp
@@ -3893,8 +3649,7 @@ theorem encodeBlock_supported (lo len : ℕ) (u : Fin len → ℕ) :
   intro i _
   have he : prime (lo + i) ≠ p := h (lo + i) (by omega) (by have hi := i.isLt; omega)
   simp [he]
-set_option maxHeartbeats 0 in
-theorem encode_decode_of_supported {n a : ℕ} (ha : SupportedOn 0 n a) :
+lemma encode_decode_of_supported {n a : ℕ} (ha : SupportedOn 0 n a) :
     encodeBlock 0 n (decodePrefix n a) = a := by
   have hsub : a.primeFactors ⊆ (Finset.univ : Finset (Fin n)).image (fun i : Fin n => prime i) := by
     intro p hp
@@ -3911,8 +3666,7 @@ theorem encode_decode_of_supported {n a : ℕ} (ha : SupportedOn 0 n a) :
   · simpa [encodeBlock, decodePrefix] using hp.trans (Nat.prod_primeFactors_pow_factorization ha.1.ne').symm
   · intro i _ j _ hij
     exact Fin.ext (prime_injective hij)
-set_option maxHeartbeats 0 in
-theorem encode_prefix (n : ℕ) (u : Fin n → ℕ) (l : ℕ) (hl : l ≤ n) :
+lemma encode_prefix (n : ℕ) (u : Fin n → ℕ) (l : ℕ) (hl : l ≤ n) :
     primePrefix l (encodeBlock 0 n u) = encodeBlock 0 l (restrictPrefix hl u) := by
   unfold primePrefix encodeBlock
   rw [← Fin.prod_univ_eq_prod_range]
@@ -3922,8 +3676,7 @@ theorem encode_prefix (n : ℕ) (u : Fin n → ℕ) (l : ℕ) (hl : l ≤ n) :
   congr 1
   simpa only [Nat.zero_add, restrictPrefix, encodeBlock] using
     encodeBlock_factorization_inside 0 n u ⟨i, i.isLt.trans_le hl⟩
-set_option maxHeartbeats 0 in
-theorem headLaw_singleton_formula (lo len : ℕ) (u : Fin len → ℕ) :
+lemma headLaw_singleton_formula (lo len : ℕ) (u : Fin len → ℕ) :
     (headLaw (fun i => primeLaw (lo + i)) len).real {u} =
       blockNormalization lo (lo + len) / encodeBlock lo len u := by
   unfold headLaw
@@ -3944,23 +3697,20 @@ end OMA.E691.Adaptive
 open MeasureTheory Set
 open scoped BigOperators ENNReal Classical
 namespace OMA.E691.Adaptive
-set_option maxHeartbeats 0 in
-theorem supported_weaken {a lo hi lo' hi' : ℕ} (ha : SupportedOn lo hi a)
+lemma supported_weaken {a lo hi lo' hi' : ℕ} (ha : SupportedOn lo hi a)
     (hl : lo' ≤ lo) (hh : hi ≤ hi') : SupportedOn lo' hi' a := by
   refine ⟨ha.1, ?_⟩
   intro p hp
   obtain ⟨i, hli, hih, he⟩ := ha.2 p hp
   exact ⟨i, hl.trans hli, hih.trans_le hh, he⟩
-set_option maxHeartbeats 0 in
-theorem supported_divisor {a d lo hi : ℕ} (ha : SupportedOn lo hi a)
+lemma supported_divisor {a d lo hi : ℕ} (ha : SupportedOn lo hi a)
     (hd : 0 < d) (hda : d ∣ a) : SupportedOn lo hi d := by
   refine ⟨hd, ?_⟩
   intro p hp
   have hpp : Nat.Prime p := Nat.prime_of_mem_primeFactors hp
   have hpa : p ∣ a := (Nat.dvd_of_mem_primeFactors hp).trans hda
   exact ha.2 p (hpp.mem_primeFactors hpa ha.1.ne')
-set_option maxHeartbeats 0 in
-theorem supported_mul {a b lo hi : ℕ} (ha : SupportedOn lo hi a) (hb : SupportedOn lo hi b) :
+lemma supported_mul {a b lo hi : ℕ} (ha : SupportedOn lo hi a) (hb : SupportedOn lo hi b) :
     SupportedOn lo hi (a * b) := by
   refine ⟨Nat.mul_pos ha.1 hb.1, ?_⟩
   intro p hp
@@ -3968,8 +3718,7 @@ theorem supported_mul {a b lo hi : ℕ} (ha : SupportedOn lo hi a) (hb : Support
   obtain hp | hp := hpp.dvd_mul.1 (Nat.dvd_of_mem_primeFactors hp)
   · exact ha.2 p (hpp.mem_primeFactors hp ha.1.ne')
   · exact hb.2 p (hpp.mem_primeFactors hp hb.1.ne')
-set_option maxHeartbeats 0 in
-theorem encode_append {n m : ℕ} (u : Fin n → ℕ) (v : Fin m → ℕ) :
+lemma encode_append {n m : ℕ} (u : Fin n → ℕ) (v : Fin m → ℕ) :
     encodeBlock 0 (n + m) (appendPrefix u v) = encodeBlock 0 n u * encodeBlock n m v := by
   unfold encodeBlock
   rw [Fin.prod_univ_add]
@@ -3980,28 +3729,24 @@ theorem encode_append {n m : ℕ} (u : Fin n → ℕ) (v : Fin m → ℕ) :
   · apply Finset.prod_congr rfl
     intro i _
     simp [appendPrefix]
-set_option maxHeartbeats 0 in
-theorem prefix_dvd_of_dvd {d a : ℕ} (hd : 0 < d) (ha : 0 < a) (hda : d ∣ a) (n : ℕ) :
+lemma prefix_dvd_of_dvd {d a : ℕ} (hd : 0 < d) (ha : 0 < a) (hda : d ∣ a) (n : ℕ) :
     primePrefix n d ∣ primePrefix n a := by
   have hf := (Nat.factorization_le_iff_dvd hd.ne' ha.ne').2 hda
   apply Finset.prod_dvd_prod_of_dvd
   intro i _
   exact pow_dvd_pow (prime i) (hf _)
-set_option maxHeartbeats 0 in
-theorem prefix_extended_parent {lo n m a : ℕ} (ha : SupportedOn lo n a)
+lemma prefix_extended_parent {lo n m a : ℕ} (ha : SupportedOn lo n a)
     (v : Fin m → ℕ) : primePrefix n (a * encodeBlock n m v) = a := by
   have har : encodeBlock 0 n (decodePrefix n a) = a :=
     encode_decode_of_supported (supported_weaken ha (Nat.zero_le _) le_rfl)
   rw [← har, ← encode_append, encode_prefix _ _ _ (Nat.le_add_right n m), restrict_append, har]
-set_option maxHeartbeats 0 in
-theorem extended_parent_supported {lo n m a : ℕ} (hlo : lo ≤ n)
+lemma extended_parent_supported {lo n m a : ℕ} (hlo : lo ≤ n)
     (ha : SupportedOn lo n a) (v : Fin m → ℕ) :
     SupportedOn lo (n + m) (a * encodeBlock n m v) := by
   apply supported_mul
   · exact supported_weaken ha le_rfl (Nat.le_add_right n m)
   · exact supported_weaken (encodeBlock_supported n m v) hlo le_rfl
-set_option maxHeartbeats 0 in
-theorem avoidance_excludes_its_supported_members (A : Set ℕ) {n a : ℕ}
+lemma avoidance_excludes_its_supported_members (A : Set ℕ) {n a : ℕ}
     (ha : SupportedOn 0 n a) (hA : a ∈ A) :
     zeroExtension n (decodePrefix n a) ∉ avoidance A := by
   intro hC
@@ -4016,8 +3761,7 @@ theorem avoidance_excludes_its_supported_members (A : Set ℕ) {n a : ℕ}
       have he' := prime_injective he
       omega
     simp [zeroExtension, reset, hi, hz]
-set_option maxHeartbeats 0 in
-theorem high_score_excludes_members (A : Set ℕ) {n a : ℕ}
+lemma high_score_excludes_members (A : Set ℕ) {n a : ℕ}
     (ha : SupportedOn 0 n a) (hscore : 0 < tailContinuation primeLaw (avoidance A) n (decodePrefix n a)) :
     a ∉ A := by
   intro hA
@@ -4037,26 +3781,21 @@ end OMA.E691.Adaptive
 open MeasureTheory Set Filter
 open scoped BigOperators ENNReal Topology Classical
 namespace OMA.E691.Adaptive
-set_option maxHeartbeats 0 in
 def divisorClosure (R : Finset ℕ) : Finset ℕ := R.biUnion Nat.divisors
-set_option maxHeartbeats 0 in
-theorem mem_divisorClosure {R : Finset ℕ} {d : ℕ} :
+lemma mem_divisorClosure {R : Finset ℕ} {d : ℕ} :
     d ∈ divisorClosure R ↔ ∃ r ∈ R, d ∣ r ∧ r ≠ 0 := by
   simp [divisorClosure, Nat.mem_divisors]
-set_option maxHeartbeats 0 in
-theorem constructionError_lt_one (k : ℕ) : constructionError k < 1 := by
+lemma constructionError_lt_one (k : ℕ) : constructionError k < 1 := by
   have hb := constructionError_budget k
   have hp := constructionError_pos (k + 1)
   have hl := loss_lt_one k
   linarith
-set_option maxHeartbeats 0 in
 def GoodLevel (A : Set ℕ) (base k n : ℕ) (S : Finset ℕ) : Prop :=
   base ≤ n ∧ 1 ∈ S ∧
   (∀ a ∈ S, SupportedOn base n a) ∧
   (∀ a ∈ S, ∀ d, 0 < d → d ∣ a → d ∈ S) ∧
   (∀ a ∈ S, 1 - constructionError k ≤ tailContinuation primeLaw (avoidance A) n (decodePrefix n a))
-set_option maxHeartbeats 0 in
-theorem extend_good_level (A : Set ℕ) {base k n : ℕ} {S : Finset ℕ}
+lemma extend_good_level (A : Set ℕ) {base k n : ℕ} {S : Finset ℕ}
     (hS : GoodLevel A base k n S) :
     ∃ m > 0, ∃ T : Finset ℕ, GoodLevel A base (k + 1) (n + m) T ∧
       (∀ a ∈ T, primePrefix n a ∈ S) ∧
@@ -4165,31 +3904,26 @@ structure LevelState (A : Set ℕ) (base k : ℕ) where
   cutoff : ℕ
   elements : Finset ℕ
   good : GoodLevel A base k cutoff elements
-set_option maxHeartbeats 0 in
-theorem successor_exists (A : Set ℕ) (base k : ℕ) (s : LevelState A base k) :
+lemma successor_exists (A : Set ℕ) (base k : ℕ) (s : LevelState A base k) :
     ∃ t : LevelState A base (k + 1), s.cutoff < t.cutoff ∧
       (∀ a ∈ t.elements, primePrefix s.cutoff a ∈ s.elements) ∧
       (∀ a ∈ s.elements, 1 - loss k ≤ blockNormalization s.cutoff t.cutoff *
         ∑ b ∈ fiber t.elements s.cutoff a, (1 : ℝ) / b) := by
   obtain ⟨m, hm, T, hgood, hproject, hret⟩ := extend_good_level A s.good
   exact ⟨⟨s.cutoff + m, T, hgood⟩, by change s.cutoff < s.cutoff + m; omega, hproject, hret⟩
-set_option maxHeartbeats 0 in
 noncomputable def nextLevel (A : Set ℕ) (base k : ℕ) (s : LevelState A base k) :
     LevelState A base (k + 1) := Classical.choose (successor_exists A base k s)
-set_option maxHeartbeats 0 in
-theorem nextLevel_spec (A : Set ℕ) (base k : ℕ) (s : LevelState A base k) :
+lemma nextLevel_spec (A : Set ℕ) (base k : ℕ) (s : LevelState A base k) :
     s.cutoff < (nextLevel A base k s).cutoff ∧
       (∀ a ∈ (nextLevel A base k s).elements, primePrefix s.cutoff a ∈ s.elements) ∧
       (∀ a ∈ s.elements, 1 - loss k ≤
         blockNormalization s.cutoff (nextLevel A base k s).cutoff *
         ∑ b ∈ fiber (nextLevel A base k s).elements s.cutoff a, (1 : ℝ) / b) :=
   Classical.choose_spec (successor_exists A base k s)
-set_option maxHeartbeats 0 in
 noncomputable def levelSequence (A : Set ℕ) (base : ℕ) (s₀ : LevelState A base 0) :
     (k : ℕ) → LevelState A base k
   | 0 => s₀
   | k + 1 => nextLevel A base k (levelSequence A base s₀ k)
-set_option maxHeartbeats 0 in
 noncomputable def testFromRoot (A : Set ℕ) (base : ℕ) (s₀ : LevelState A base 0)
     (hbase : s₀.cutoff = base) (hstart : s₀.elements = {1}) : AdmissibleTest where
   cutoff k := (levelSequence A base s₀ k).cutoff
@@ -4203,8 +3937,7 @@ noncomputable def testFromRoot (A : Set ℕ) (base : ℕ) (s₀ : LevelState A b
   downward k a ha d hd hda := (levelSequence A base s₀ k).good.2.2.2.1 a ha d hd hda
   projects k a ha := (nextLevel_spec A base k _).2.1 a ha
   retention k a ha := (nextLevel_spec A base k _).2.2 a ha
-set_option maxHeartbeats 0 in
-theorem testFromRoot_avoids (A : Set ℕ) (base : ℕ) (s₀ : LevelState A base 0)
+lemma testFromRoot_avoids (A : Set ℕ) (base : ℕ) (s₀ : LevelState A base 0)
     (hbase : s₀.cutoff = base) (hstart : s₀.elements = {1}) :
     ∀ k, ∀ a ∈ (testFromRoot A base s₀ hbase hstart).level k, a ∉ A := by
   intro k a ha
@@ -4214,8 +3947,7 @@ theorem testFromRoot_avoids (A : Set ℕ) (base : ℕ) (s₀ : LevelState A base
   apply high_score_excludes_members A (supported_weaken hsupport (Nat.zero_le _) le_rfl)
   have hpos : 0 < 1 - constructionError k := sub_pos.2 (constructionError_lt_one k)
   exact hpos.trans_le hscore
-set_option maxHeartbeats 0 in
-theorem exists_avoiding_test (A : Set ℕ)
+lemma exists_avoiding_test (A : Set ℕ)
     (hA : 0 < (fullLaw primeLaw).real (avoidance A)) :
     ∃ T : AdmissibleTest, ∀ k, ∀ a ∈ T.level k, a ∉ A := by
   obtain ⟨base, _, hb⟩ := avoidance_zero_prefix A hA (constructionError_pos 0)
@@ -4238,8 +3970,7 @@ theorem exists_avoiding_test (A : Set ℕ)
       exact hb.le
   let s₀ : LevelState A base 0 := ⟨base, {1}, hgood⟩
   exact ⟨testFromRoot A base s₀ rfl rfl, testFromRoot_avoids A base s₀ rfl rfl⟩
-set_option maxHeartbeats 0 in
-theorem density_one_of_meets_every_test (A : Set ℕ) (hA : MeetsEveryTest A) :
+lemma density_one_of_meets_every_test (A : Set ℕ) (hA : MeetsEveryTest A) :
     HasMultiplesDensityOne A := by
   rw [density_one_iff_avoidance_zero]
   by_contra hz
@@ -4252,8 +3983,7 @@ end OMA.E691.Adaptive
 open MeasureTheory Set Filter
 open scoped BigOperators ENNReal Topology Classical
 namespace OMA.E691.Adaptive
-set_option maxHeartbeats 0 in
-theorem encode_dvd_iff (lo len : ℕ) (u : Fin len → ℕ) {a : ℕ} (ha : 0 < a) :
+lemma encode_dvd_iff (lo len : ℕ) (u : Fin len → ℕ) {a : ℕ} (ha : 0 < a) :
     encodeBlock lo len u ∣ a ↔ ∀ i, u i ≤ a.factorization (prime (lo + i)) := by
   rw [← Nat.factorization_le_iff_dvd (encodeBlock_pos lo len u).ne' ha.ne']
   constructor
@@ -4270,27 +4000,22 @@ theorem encode_dvd_iff (lo len : ℕ) (u : Fin len → ℕ) {a : ℕ} (ha : 0 < 
         simp [show prime (lo + i) ≠ p from fun hp => hex ⟨i, hp⟩]
       rw [hz]
       exact Nat.zero_le _
-set_option maxHeartbeats 0 in
-theorem primePrefix_eq_encode (n a : ℕ) :
+lemma primePrefix_eq_encode (n a : ℕ) :
     primePrefix n a = encodeBlock 0 n (decodePrefix n a) := by
   unfold primePrefix encodeBlock decodePrefix
   simp only [Nat.zero_add]
   exact (Fin.prod_univ_eq_prod_range (fun i : ℕ => prime i ^ a.factorization (prime i)) n).symm
-set_option maxHeartbeats 0 in
-theorem primePrefix_dvd (n : ℕ) {a : ℕ} (ha : 0 < a) : primePrefix n a ∣ a := by
+lemma primePrefix_dvd (n : ℕ) {a : ℕ} (ha : 0 < a) : primePrefix n a ∣ a := by
   rw [primePrefix_eq_encode, encode_dvd_iff _ _ _ ha]
   intro i
   simp [decodePrefix]
-set_option maxHeartbeats 0 in
-theorem decode_primePrefix (n a : ℕ) : decodePrefix n (primePrefix n a) = decodePrefix n a := by
+lemma decode_primePrefix (n a : ℕ) : decodePrefix n (primePrefix n a) = decodePrefix n a := by
   rw [primePrefix_eq_encode, decode_encode]
-set_option maxHeartbeats 0 in
-theorem blockNormalization_split {n m : ℕ} (hnm : n ≤ m) :
+lemma blockNormalization_split {n m : ℕ} (hnm : n ≤ m) :
     blockNormalization 0 m = blockNormalization 0 n * blockNormalization n m := by
   unfold blockNormalization
   exact (Finset.prod_Ico_consecutive (fun i : ℕ => 1 - (1 : ℝ) / prime i) (Nat.zero_le n) hnm).symm
-set_option maxHeartbeats 0 in
-theorem reciprocal_sum_by_fibers (n : ℕ) (S T : Finset ℕ)
+lemma reciprocal_sum_by_fibers (n : ℕ) (S T : Finset ℕ)
     (hpos : ∀ a ∈ T, 0 < a) (hproject : ∀ a ∈ T, primePrefix n a ∈ S) :
     (∑ x ∈ T, (1 : ℝ) / x) =
       ∑ a ∈ S, ((1 : ℝ) / a) * ∑ b ∈ fiber T n a, (1 : ℝ) / b := by
@@ -4315,11 +4040,9 @@ theorem reciprocal_sum_by_fibers (n : ℕ) (S T : Finset ℕ)
   · intro x hx y hy he
     change x / a = y / a at he
     rw [← hmul x hx, ← hmul y hy, he]
-set_option maxHeartbeats 0 in
 noncomputable def levelMass (n : ℕ) (S : Finset ℕ) : ℝ :=
   blockNormalization 0 n * ∑ a ∈ S, (1 : ℝ) / a
-set_option maxHeartbeats 0 in
-theorem test_mass_step (T : AdmissibleTest) (k : ℕ) :
+lemma test_mass_step (T : AdmissibleTest) (k : ℕ) :
     (1 - loss k) * levelMass (T.cutoff k) (T.level k) ≤
       levelMass (T.cutoff (k + 1)) (T.level (k + 1)) := by
   have hmono : T.cutoff k ≤ T.cutoff (k + 1) := T.increasing.monotone (Nat.le_succ k)
@@ -4336,23 +4059,18 @@ theorem test_mass_step (T : AdmissibleTest) (k : ℕ) :
     exact mul_nonneg (blockNormalization_pos _ _).le (by positivity)
   have h := mul_le_mul_of_nonneg_left hret hp
   nlinarith
-set_option maxHeartbeats 0 in
-theorem test_mass_initial (T : AdmissibleTest) :
+lemma test_mass_initial (T : AdmissibleTest) :
     levelMass (T.cutoff 0) (T.level 0) = blockNormalization 0 (T.cutoff 0) := by
   simp [levelMass, T.start]
-set_option maxHeartbeats 0 in
-theorem test_mass_lower_bound (T : AdmissibleTest) (k : ℕ) :
+lemma test_mass_lower_bound (T : AdmissibleTest) (k : ℕ) :
     blockNormalization 0 (T.cutoff 0) * (3 / 4 : ℝ) ≤ levelMass (T.cutoff k) (T.level k) := by
   exact positive_flow_lower_bound (blockNormalization_pos _ _).le (test_mass_initial T).ge
     (test_mass_step T) k
-set_option maxHeartbeats 0 in
 def levelEvent (n : ℕ) (S : Finset ℕ) : Set ValuationSpace :=
   ⋃ a ∈ S, prefixAtom n (decodePrefix n a)
-set_option maxHeartbeats 0 in
-theorem levelEvent_measurable (n : ℕ) (S : Finset ℕ) : MeasurableSet (levelEvent n S) :=
+lemma levelEvent_measurable (n : ℕ) (S : Finset ℕ) : MeasurableSet (levelEvent n S) :=
   MeasurableSet.biUnion (Finset.countable_toSet S) (fun a _ => measurable_prefixAtom n _)
-set_option maxHeartbeats 0 in
-theorem levelEvent_mass (n : ℕ) (S : Finset ℕ)
+lemma levelEvent_mass (n : ℕ) (S : Finset ℕ)
     (hS : ∀ a ∈ S, SupportedOn 0 n a) :
     (fullLaw primeLaw).real (levelEvent n S) = levelMass n S := by
   have hd : Set.PairwiseDisjoint (↑S) (fun a => prefixAtom n (decodePrefix n a)) := by
@@ -4377,8 +4095,7 @@ end OMA.E691.Adaptive
 open MeasureTheory Set Filter
 open scoped BigOperators ENNReal Topology Classical
 namespace OMA.E691.Adaptive
-set_option maxHeartbeats 0 in
-theorem test_events_step (T : AdmissibleTest) (k : ℕ) :
+lemma test_events_step (T : AdmissibleTest) (k : ℕ) :
     levelEvent (T.cutoff (k + 1)) (T.level (k + 1)) ⊆ levelEvent (T.cutoff k) (T.level k) := by
   intro x hx
   obtain ⟨a, ha, hxa⟩ : ∃ a ∈ T.level (k + 1), x ∈ prefixAtom (T.cutoff (k + 1))
@@ -4390,12 +4107,10 @@ theorem test_events_step (T : AdmissibleTest) (k : ℕ) :
   funext i
   have hi : i.val < T.cutoff (k + 1) := i.isLt.trans_le (T.increasing.monotone (Nat.le_succ k))
   exact congrFun hxa ⟨i, hi⟩
-set_option maxHeartbeats 0 in
-theorem test_events_antitone (T : AdmissibleTest) :
+lemma test_events_antitone (T : AdmissibleTest) :
     Antitone (fun k => levelEvent (T.cutoff k) (T.level k)) :=
   antitone_nat_of_succ_le (test_events_step T)
-set_option maxHeartbeats 0 in
-theorem test_intersection_avoids (A : Set ℕ) (T : AdmissibleTest)
+lemma test_intersection_avoids (A : Set ℕ) (T : AdmissibleTest)
     (hmiss : ∀ k, ∀ a ∈ T.level k, a ∉ A) :
     (⋂ k, levelEvent (T.cutoff k) (T.level k)) ⊆ avoidance A := by
   intro x hx a ha hapos hdiv
@@ -4421,8 +4136,7 @@ theorem test_intersection_avoids (A : Set ℕ) (T : AdmissibleTest)
     · rw [Nat.factorization_eq_zero_of_not_prime a hp]
       exact Nat.zero_le _
   exact hmiss (a + 1) a (T.downward (a + 1) b hb a hapos hab) ha
-set_option maxHeartbeats 0 in
-theorem missing_test_positive_avoidance (A : Set ℕ) (T : AdmissibleTest)
+lemma missing_test_positive_avoidance (A : Set ℕ) (T : AdmissibleTest)
     (hmiss : ∀ k, ∀ a ∈ T.level k, a ∉ A) :
     0 < (fullLaw primeLaw).real (avoidance A) := by
   let E : ℕ → Set ValuationSpace := fun k => levelEvent (T.cutoff k) (T.level k)
@@ -4444,8 +4158,7 @@ theorem missing_test_positive_avoidance (A : Set ℕ) (T : AdmissibleTest)
   have hmono : (fullLaw primeLaw).real (⋂ k, E k) ≤ (fullLaw primeLaw).real (avoidance A) :=
     measureReal_mono (test_intersection_avoids A T hmiss)
   exact hc.trans_le (hcE.trans hmono)
-set_option maxHeartbeats 0 in
-theorem meets_every_test_of_density_one (A : Set ℕ) (hA : HasMultiplesDensityOne A) :
+lemma meets_every_test_of_density_one (A : Set ℕ) (hA : HasMultiplesDensityOne A) :
     MeetsEveryTest A := by
   intro T
   by_contra h
@@ -4453,8 +4166,7 @@ theorem meets_every_test_of_density_one (A : Set ℕ) (hA : HasMultiplesDensityO
   have hp := missing_test_positive_avoidance A T hmiss
   have hz := (density_one_iff_avoidance_zero A).1 hA
   linarith
-set_option maxHeartbeats 0 in
-theorem erdos691 (A : Set ℕ) : HasMultiplesDensityOne A ↔ MeetsEveryTest A :=
+lemma erdos691 (A : Set ℕ) : HasMultiplesDensityOne A ↔ MeetsEveryTest A :=
   ⟨meets_every_test_of_density_one A, density_one_of_meets_every_test A⟩
 end OMA.E691.Adaptive
 open scoped BigOperators Classical
@@ -4467,7 +4179,7 @@ namespace OMA.E691.Bridge
 
 open Filter Topology
 
-theorem multiples_eq (A : Set ℕ) :
+lemma multiples_eq (A : Set ℕ) :
     Erdos691.multiples A = OMA.E691.Adaptive.multiples A := by
   ext n
   simp only [Erdos691.multiples, OMA.E691.Adaptive.multiples, Set.mem_setOf_eq]
@@ -4478,7 +4190,7 @@ theorem multiples_eq (A : Set ℕ) :
     exact ⟨hn, a, ha, hd⟩
 
 open Classical in
-theorem ncard_eq (B : Set ℕ) (hB : ∀ n ∈ B, 0 < n) (N : ℕ) :
+lemma ncard_eq (B : Set ℕ) (hB : ∀ n ∈ B, 0 < n) (N : ℕ) :
     (B ∩ Set.Iio (N + 2)).ncard =
       ((Finset.Icc 1 (N + 1)).filter (fun n => n ∈ B)).card := by
   classical
@@ -4492,10 +4204,10 @@ theorem ncard_eq (B : Set ℕ) (hB : ∀ n ∈ B, 0 < n) (N : ℕ) :
   · rintro ⟨⟨h1, h2⟩, h3⟩
     exact ⟨h3, by omega⟩
 
-theorem univ_ncard (N : ℕ) : (Set.univ ∩ Set.Iio (N + 2)).ncard = N + 2 := by
+lemma univ_ncard (N : ℕ) : (Set.univ ∩ Set.Iio (N + 2)).ncard = N + 2 := by
   rw [Set.univ_inter, ← Finset.coe_range, Set.ncard_coe_finset, Finset.card_range]
 
-theorem ratio_tendsto :
+lemma ratio_tendsto :
     Tendsto (fun N : ℕ => ((N : ℝ) + 1) / ((N : ℝ) + 2)) atTop (𝓝 1) := by
   have h0 := (tendsto_const_nhds (x := (1 : ℝ))).sub
     (tendsto_one_div_add_atTop_nhds_zero_nat.comp (tendsto_add_atTop_nat 1))
@@ -4505,7 +4217,7 @@ theorem ratio_tendsto :
   field_simp
   ring
 
-theorem density_iff (B : Set ℕ) (hB : ∀ n ∈ B, 0 < n) :
+lemma density_iff (B : Set ℕ) (hB : ∀ n ∈ B, 0 < n) :
     B.HasDensity 1 ↔ Tendsto (OMA.E691.Adaptive.densitySequence B) atTop (𝓝 1) := by
   classical
   have key : ∀ N : ℕ, B.partialDensity Set.univ (N + 2) =

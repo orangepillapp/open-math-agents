@@ -1,39 +1,18 @@
 import OMAReductions.R_Erdos396_erdos_396_R3_H2_R3_H2_R3
 
 -- Step Erdos396.erdos_396.R3.H2.R3.H2.R3.H2: hypothesis H2 of reduction Erdos396.erdos_396.R3.H2.R3.H2.R3
--- Credit: @Lexovian
+-- Shorter proof (the first solve keeps its credit). Credit: @harrisonsmoove
+-- If p^L divides n + 1, then for 1 <= j <= L also p^j divides n + 1, so n mod p^j = p^j - 1 >= p^j / 2; and j <= L < p^L <= n + 1, so every such j is counted.
 
 theorem OMA.solution : OMA.R_Erdos396_erdos_396_R3_H2_R3_H2_R3.H2 := by
-  intro p n L hp hn hdvd
-  have hsub : Finset.Icc 1 L ⊆
-      (Finset.Ico 1 (2 * n + 1)).filter (fun j => p ^ j ≤ 2 * (n % p ^ j)) := by
-    intro j hj
-    rw [Finset.mem_Icc] at hj
-    rw [Finset.mem_filter, Finset.mem_Ico]
-    have hpow_dvd : p ^ j ∣ n + 1 := dvd_trans (Nat.pow_dvd_pow p hj.2) hdvd
-    have hpow_le : p ^ j ≤ n + 1 := Nat.le_of_dvd (by omega) hpow_dvd
-    have hp2 : 2 ≤ p := hp.two_le
-    have hpow_ge2 : 2 ≤ p ^ j := by
-      calc 2 = 2 ^ 1 := by norm_num
-        _ ≤ p ^ 1 := Nat.pow_le_pow_left hp2 1
-        _ ≤ p ^ j := Nat.pow_le_pow_right hp.pos hj.1
-    have hj_lt_pow : j < p ^ j :=
-      lt_of_lt_of_le Nat.lt_two_pow_self (Nat.pow_le_pow_left hp2 j)
-    refine ⟨⟨hj.1, by omega⟩, ?_⟩
-    rcases hpow_dvd with ⟨q, hq⟩
-    have hq_pos : 1 ≤ q := by
-      by_contra h0
-      have hq0 : q = 0 := by omega
-      rw [hq0, mul_zero] at hq
-      omega
-    have hn_eq : n = p ^ j * (q - 1) + (p ^ j - 1) := by
-      have : p ^ j * (q - 1) + p ^ j = p ^ j * q := by
-        rw [← mul_add_one, Nat.sub_add_cancel hq_pos]
-      omega
-    have hmod : n % p ^ j = p ^ j - 1 := by
-      rw [hn_eq, Nat.mul_add_mod, Nat.mod_eq_of_lt (by omega)]
-    rw [hmod]
-    omega
-  have hcard := Finset.card_le_card hsub
-  simp only [Nat.card_Icc] at hcard
+  intro p n L hp hn h
+  have h1 := Nat.le_of_dvd (by omega) h
+  have h2 := Nat.lt_pow_self (n := L) hp.one_lt
+  refine (by simp : L = (Finset.Icc 1 L).card).trans_le (Finset.card_le_card fun j hj => ?_)
+  simp only [Finset.mem_Icc, Finset.mem_filter, Finset.mem_Ico] at hj ⊢
+  have h3 := Nat.div_add_mod n (p ^ j)
+  have h4 := Nat.mod_lt n (pow_pos hp.pos j)
+  have h5 := Nat.one_lt_pow (by omega : j ≠ 0) hp.one_lt
+  have h6 : p ^ j ≤ n % p ^ j + 1 := Nat.le_of_dvd (Nat.succ_pos _) ((Nat.dvd_add_right (dvd_mul_right (p ^ j) (n / p ^ j))).1
+    (by rw [← add_assoc, h3]; exact (pow_dvd_pow p hj.2).trans h))
   omega

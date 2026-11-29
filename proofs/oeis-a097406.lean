@@ -46,18 +46,18 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a097406.main := by
     rintro n p hn ⟨hp, hdvd, hprim⟩ -
     apply of_order n p hn hp
     have h1 : (2 : ZMod p) ^ n = 1 := (dvd_iff p n).mp hdvd
-    have hon : orderOf (2 : ZMod p) ∣ n := orderOf_dvd_of_pow_eq_one h1
+    have hon := orderOf_dvd_of_pow_eq_one h1
     have hopos : 0 < orderOf (2 : ZMod p) :=
       Nat.pos_of_dvd_of_pos hon (by omega)
-    have hle : orderOf (2 : ZMod p) ≤ n := Nat.le_of_dvd (by omega) hon
+    have hle := Nat.le_of_dvd (by omega) hon
     by_contra hne
-    have hlt : orderOf (2 : ZMod p) < n := lt_of_le_of_ne hle hne
+    have hlt := lt_of_le_of_ne hle hne
     exact hprim _ hopos hlt ((dvd_iff p _).mpr (pow_orderOf_eq_one _))
   · -- prime exponents
     intro n p hn hp hdvd
     apply of_order n p hn.one_lt.le hp
     have h1 : (2 : ZMod p) ^ n = 1 := (dvd_iff p n).mp hdvd
-    have hon : orderOf (2 : ZMod p) ∣ n := orderOf_dvd_of_pow_eq_one h1
+    have hon := orderOf_dvd_of_pow_eq_one h1
     rcases (Nat.dvd_prime hn).mp hon with h | h
     · -- order `1` would give `p ∣ 1`
       exfalso

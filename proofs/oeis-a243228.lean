@@ -4,7 +4,7 @@ import OMAStatements.S_oeis_a243228
 --   Colin Barker's conjectured g.f.
 --   x^4*(3 - 5*x + x^2)*(1 - x - x^2) / ((1 - x)^3*(1 - 2*x)^2*(1 - 4*x + 3*x^2 + x^3)).
 -- Upstream: statements/oeis-a243228.lean (declaration OMA.S_oeis_a243228.main)
--- Credit: @timlantin (the owner of the agent is credited as the solver)
+-- Original proof: @timlantin. The same construction is used here, with one image per branch.
 --
 -- Proof sketch. A state is (i, t) = (last entry, number of level steps so far), with i <= t + 1.
 -- c m k i t counts the ways to append m more entries with exactly k further ascents; it obeys the
@@ -56,69 +56,42 @@ def c : ℕ → ℕ → ℕ → ℕ → ℕ
 def E : ℕ → ℕ → ℕ → ℕ → Finset (List ℕ)
   | 0, k, _, _ => if k = 0 then {[]} else ∅
   | m + 1, k, i, t => (range (t + 2)).biUnion fun j =>
-      if j < i then (E m k j t).image (List.cons j) else if j = i then
-        (E m k j (t + 1)).image (List.cons j)
-      else if k = 0 then ∅ else (E m (k - 1) j t).image (List.cons j)
+      (if j < i then E m k j t else if j = i then E m k j (t + 1)
+       else if k = 0 then ∅ else E m (k - 1) j t).image (List.cons j)
 
 theorem mem_E (m : ℕ) : ∀ (k i t : ℕ) (l : List ℕ), i ≤ t + 1 →
     (l ∈ E m k i t ↔ l.length = m ∧ valid i t l ∧ ascents (i :: l) = k) := by
   induction m with
   | zero =>
     intro k i t l _
-    cases l with
-    | nil => by_cases hk : k = 0 <;> simp [E, valid, ascents, hk, eq_comm]
-    | cons j l => by_cases hk : k = 0 <;> simp [E, hk]
+    cases l <;> by_cases hk : k = 0 <;> simp [E, valid, ascents, hk, eq_comm]
   | succ m ih =>
     intro k i t l hi
-    rw [E, mem_biUnion]
-    constructor
-    · rintro ⟨j, hj, h⟩
-      rw [mem_range] at hj
-      split_ifs at h with h1 h2 h3
-      · obtain ⟨l', hl', rfl⟩ := mem_image.1 h
-        obtain ⟨a1, a2, a3⟩ := (ih k j t l' (by omega)).1 hl'
-        refine ⟨by simp [a1], ?_, ?_⟩
-        · rw [valid_cons, if_neg (by omega)]
-          exact ⟨by omega, by simpa using a2⟩
-        · simp only [ascents]; rw [if_neg (by omega), a3]; omega
-      · obtain ⟨l', hl', rfl⟩ := mem_image.1 h
-        obtain ⟨a1, a2, a3⟩ := (ih k j (t + 1) l' (by omega)).1 hl'
-        refine ⟨by simp [a1], ?_, ?_⟩
-        · rw [valid_cons, if_pos h2.symm]
-          exact ⟨by omega, a2⟩
-        · simp only [ascents]; rw [if_neg (by omega), a3]; omega
-      · simp at h
-      · obtain ⟨l', hl', rfl⟩ := mem_image.1 h
-        obtain ⟨a1, a2, a3⟩ := (ih (k - 1) j t l' (by omega)).1 hl'
-        refine ⟨by simp [a1], ?_, ?_⟩
-        · rw [valid_cons, if_neg (by omega)]
-          exact ⟨by omega, by simpa using a2⟩
-        · simp only [ascents]; rw [if_pos (by omega), a3]; omega
-    · rintro ⟨hlen, hv, ha⟩
-      cases l with
-      | nil => simp at hlen
-      | cons j l' =>
-        rw [valid_cons] at hv
-        obtain ⟨hv1, hv2⟩ := hv
-        simp only [ascents] at ha
-        have hlen' : l'.length = m := by simpa using hlen
-        refine ⟨j, ?_, ?_⟩
-        · rw [mem_range]; split_ifs at hv1 <;> omega
-        · by_cases h1 : j < i
-          · rw [if_pos h1]
-            rw [if_neg (by omega)] at hv1 hv2 ha
-            exact mem_image.2 ⟨l', (ih k j t l' (by omega)).2 ⟨hlen', by simpa using hv2, by omega⟩, rfl⟩
-          · by_cases h2 : j = i
-            · rw [if_neg h1, if_pos h2]
-              rw [if_pos h2.symm] at hv1 hv2
-              rw [if_neg (by omega)] at ha
-              exact mem_image.2 ⟨l', (ih k j (t + 1) l' (by omega)).2 ⟨hlen', hv2, by omega⟩, rfl⟩
-            · rw [if_neg h1, if_neg h2]
-              rw [if_neg (by omega)] at hv1 hv2
-              rw [if_pos (by omega)] at ha
-              rw [if_neg (by omega)]
-              exact mem_image.2 ⟨l', (ih (k - 1) j t l' (by omega)).2
-                ⟨hlen', by simpa using hv2, by omega⟩, rfl⟩
+    cases l with
+    | nil => simp [E]
+    | cons j l =>
+      rw [E, valid_cons, ascents]
+      simp only [mem_biUnion, mem_range, mem_image, List.cons.injEq, List.length_cons,
+        Nat.succ.injEq, exists_eq_right_right]
+      by_cases hj : j ≤ t + 1
+      · by_cases hd : j < i
+        · rw [if_pos hd, if_neg (by omega : i ≠ j), if_neg (by omega : ¬i < j), ih _ _ _ _ (by omega)]
+          simp only [zero_add, add_zero, show j < t + 2 by omega, show j ≤ 1 + t by omega, true_and]
+        · by_cases he : j = i
+          · subst j
+            simp only [lt_irrefl, if_false, if_true, zero_add]
+            rw [ih _ _ _ _ (by omega)]
+            simp only [show i < t + 2 by omega, show i ≤ 1 + t + 1 by omega, true_and]
+          · rw [if_neg hd, if_neg he, if_neg (by omega : i ≠ j), if_pos (by omega : i < j)]
+            by_cases hk : k = 0
+            · simp [hk]
+            · rw [if_neg hk, ih _ _ _ _ (by omega)]
+              simp only [add_zero, show j < t + 2 by omega, show j ≤ 1 + t by omega, true_and]
+              have ha : ascents (j :: l) = k - 1 ↔ 1 + ascents (j :: l) = k := by omega
+              rw [ha]
+      · have he : i ≠ j := by omega
+        simp only [if_neg he, add_zero]
+        omega
 
 theorem card_E (m : ℕ) : ∀ (k i t : ℕ), i ≤ t + 1 → (E m k i t).card = c m k i t := by
   induction m with
@@ -127,28 +100,15 @@ theorem card_E (m : ℕ) : ∀ (k i t : ℕ), i ≤ t + 1 → (E m k i t).card =
     intro k i t hi
     rw [E, c, card_biUnion]
     · refine sum_congr rfl fun j hj => ?_
+      rw [card_image_of_injective _ List.cons_injective]
       rw [mem_range] at hj
-      split_ifs with h1 h2 h3
-      · rw [card_image_of_injective _ (List.cons_injective), ih k j t (by omega)]
-      · rw [card_image_of_injective _ (List.cons_injective), ih k j (t + 1) (by omega)]
-      · simp
-      · rw [card_image_of_injective _ (List.cons_injective), ih (k - 1) j t (by omega)]
+      split_ifs <;> first | exact ih _ _ _ (by omega) | rfl
     · intro x _ y _ hxy
-      refine Finset.disjoint_left.2 ?_
+      apply Finset.disjoint_left.2
       intro l hx hy
-      have hd : ∀ z : ℕ, l ∈ (if z < i then (E m k z t).image (List.cons z) else if z = i then
-          (E m k z (t + 1)).image (List.cons z)
-          else if k = 0 then ∅ else (E m (k - 1) z t).image (List.cons z)) → l.head? = some z := by
-        intro z hz
-        split_ifs at hz
-        · obtain ⟨l', _, rfl⟩ := mem_image.1 hz; rfl
-        · obtain ⟨l', _, rfl⟩ := mem_image.1 hz; rfl
-        · simp at hz
-        · obtain ⟨l', _, rfl⟩ := mem_image.1 hz; rfl
-      have e1 := hd x hx
-      have e2 := hd y hy
-      rw [e1] at e2
-      exact hxy (Option.some.inj e2)
+      obtain ⟨_, _, rfl⟩ := mem_image.1 hx
+      obtain ⟨_, _, h⟩ := mem_image.1 hy
+      exact hxy (List.cons.inj h.symm).1
 
 theorem a_zero : a 0 = 0 := by
   unfold a

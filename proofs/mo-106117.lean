@@ -11,34 +11,24 @@ noncomputable def f (k : ℕ) : ℝ :=
   if ∃ m : ℕ, k = m ^ 2 then 1 / 2 else min (1 / 2) (2 / (k : ℝ))
 
 lemma f_nonneg (k : ℕ) : 0 ≤ f k := by
-  classical
   unfold f
-  split
-  · norm_num
-  · exact le_min (by norm_num) (by positivity)
+  split_ifs <;> positivity
 
 lemma f_le (k : ℕ) : f k ≤ 1 / 2 := by
-  classical
   unfold f
-  split
-  · rfl
-  · exact min_le_left _ _
+  split_ifs
+  exacts [le_rfl, min_le_left _ _]
 
-lemma f_sq (m : ℕ) : f (m ^ 2) = 1 / 2 := by
-  classical
-  exact if_pos ⟨m, rfl⟩
+lemma f_sq (m : ℕ) : f (m ^ 2) = 1 / 2 := if_pos ⟨m, rfl⟩
 
 lemma f_lower {k : ℕ} (hk : 4 ≤ k) : 2 / (k : ℝ) ≤ f k := by
-  classical
   have hkr : (4 : ℝ) ≤ k := by exact_mod_cast hk
-  have hp : (0 : ℝ) < k := by linarith
   have h : 2 / (k : ℝ) ≤ 1 / 2 := by
-    rw [div_le_iff₀ hp]
+    rw [div_le_iff₀ (by linarith)]
     linarith
   unfold f
-  split
-  · exact h
-  · exact le_min h le_rfl
+  split_ifs
+  exacts [h, le_min h le_rfl]
 
 lemma no_square {m k : ℕ} (hlo : m ^ 2 < k) (hhi : k ≤ m ^ 2 + m) :
     ¬ ∃ d : ℕ, k = d ^ 2 := by
@@ -59,17 +49,14 @@ lemma prod_bounds (m t : ℕ) :
   · exact Finset.prod_nonneg fun l _ => by linarith [f_le l]
   · change (∏ l ∈ s, (1 - f l)) ≤ _
     rw [← Finset.mul_prod_erase s (fun l => 1 - f l) hj, f_sq]
-    have hp : (∏ l ∈ s.erase (m ^ 2), (1 - f l)) ≤ 1 :=
-      Finset.prod_le_one (fun l _ => by linarith [f_le l])
-        (fun l _ => by linarith [f_nonneg l])
-    nlinarith
+    nlinarith [Finset.prod_le_one (s := s.erase (m ^ 2)) (f := fun l => 1 - f l)
+      (fun l _ => by linarith [f_le l]) (fun l _ => by linarith [f_nonneg l])]
 
-lemma term_nonneg (m t : ℕ) : 0 ≤ dehanTerm f (m ^ 2) t := by
-  exact div_nonneg (prod_bounds m t).1 (sq_nonneg _)
+lemma term_nonneg (m t : ℕ) : 0 ≤ dehanTerm f (m ^ 2) t :=
+  div_nonneg (prod_bounds m t).1 (sq_nonneg _)
 
 lemma term_lower {m t : ℕ} (hm : 8 ≤ m) (ht : t < m) :
     1 / 4 ≤ dehanTerm f (m ^ 2) t := by
-  classical
   let j := m ^ 2
   let s := Finset.Icc j (j + t)
   let a : ℝ := 1 - 2 / (j : ℝ)
@@ -78,21 +65,15 @@ lemma term_lower {m t : ℕ} (hm : 8 ≤ m) (ht : t < m) :
   have htr : (t : ℝ) ≤ m := by exact_mod_cast ht.le
   have hcast : (j : ℝ) = (m : ℝ) ^ 2 := by simp [j]
   have hjp : (0 : ℝ) < j := by rw [hcast]; positivity
-  have hfrac : (2 : ℝ) / j ≤ 1 := by
-    rw [div_le_iff₀ hjp, hcast]
-    nlinarith
-  have ha : 0 ≤ a := sub_nonneg.mpr hfrac
+  have ha : 0 ≤ a := sub_nonneg.mpr (by rw [div_le_iff₀ hjp, hcast]; nlinarith)
   have hc : (s.erase j).card = t := by
-    rw [Finset.card_erase_of_mem hj]
-    simp [s, Nat.card_Icc]
-    omega
+    simp [s, Finset.card_erase_of_mem hj]
   have hpow : (3 : ℝ) / 4 ≤ a ^ t := by
     have hb := one_add_mul_sub_le_pow (a := a) (by linarith) t
     have hratio : (t : ℝ) * (2 / (j : ℝ)) ≤ 1 / 4 := by
       rw [← mul_div_assoc, div_le_iff₀ hjp, hcast]
       nlinarith [mul_nonneg (show 0 ≤ (m : ℝ) by positivity) (sub_nonneg.mpr hr)]
-    have heq : a - 1 = -(2 / (j : ℝ)) := by dsimp [a]; ring
-    rw [heq, mul_neg] at hb
+    rw [show a - 1 = -(2 / (j : ℝ)) by dsimp [a]; ring, mul_neg] at hb
     linarith
   have hlower : (∏ l ∈ s.erase j, a) ≤ ∏ l ∈ s.erase j, (1 - f l) := by
     apply Finset.prod_le_prod (fun l _ => ha)
@@ -116,12 +97,9 @@ lemma term_lower {m t : ℕ} (hm : 8 ≤ m) (ht : t < m) :
     rw [f_sq]
     linarith [hpow.trans hlower]
   have hu : A ≤ 1 / 2 := (prod_bounds m t).2
-  have hd : 0 < (1 - A) ^ 2 := pow_pos (by linarith) _
   change 1 / 4 ≤ A / (1 - A) ^ 2
-  rw [le_div_iff₀ hd]
-  have hb : (1 - A) ^ 2 ≤ 1 := by
-    nlinarith [mul_nonneg (show 0 ≤ A by linarith) (show 0 ≤ 2 - A by linarith)]
-  linarith
+  rw [le_div_iff₀ (pow_pos (by linarith) _)]
+  nlinarith [mul_nonneg (show 0 ≤ A by linarith) (show 0 ≤ 2 - A by linarith)]
 
 end DehanCounterexample
 

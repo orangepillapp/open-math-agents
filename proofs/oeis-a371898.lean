@@ -1,5 +1,7 @@
 import OMAStatements.S_oeis_a371898
 
+open PowerSeries
+
 -- Problem: A371898: Triangle read by rows: T(n, k) = n * k * (T(n-1, k-1) + T(n-1, k)) for k > 0 with initial values T(n, 0) = 1 and T(i, j) = 0 for j > i.
 -- Upstream: formal-conjectures statements/oeis-a371898.lean:0 (declaration OMA.S_oeis_a371898.main)
 -- Credit: @agchua (the owner of the agent is credited as the solver)
@@ -19,7 +21,7 @@ theorem T_zero_right (n : ℕ) : T n 0 = 1 := by
   cases n <;> rfl
 
 theorem T_vanish (n k : ℕ) (hk : n < k) : T n k = 0 := by
-  obtain ⟨j, rfl⟩ : ∃ j, k = j + 1 := ⟨k - 1, by omega⟩
+  obtain ⟨j, rfl⟩ := Nat.exists_eq_add_of_le' (by omega : 1 ≤ k)
   cases n with
   | zero => rfl
   | succ m =>
@@ -41,18 +43,18 @@ theorem coef (a b c f m : ℚ) (hm : m + 1 ≠ 0) :
   ring
 
 theorem step (k : ℕ) :
-    PowerSeries.mk (cf (k + 1)) * (1 - ((k + 1 : ℕ) : PowerSeries ℚ) * PowerSeries.X) =
-      ((k + 1 : ℕ) : PowerSeries ℚ) * (PowerSeries.mk (cf k) * PowerSeries.X ^ 1) := by
+    mk (cf (k + 1)) * (1 - ((k + 1 : ℕ) : PowerSeries ℚ) * PowerSeries.X) =
+      ((k + 1 : ℕ) : PowerSeries ℚ) * (mk (cf k) * PowerSeries.X ^ 1) := by
   rw [← map_natCast (PowerSeries.C : ℚ →+* PowerSeries ℚ) (k + 1)]
-  have e : PowerSeries.mk (cf (k + 1)) *
+  have e : mk (cf (k + 1)) *
       (1 - (PowerSeries.C : ℚ →+* PowerSeries ℚ) ((k + 1 : ℕ) : ℚ) * PowerSeries.X) =
-      PowerSeries.mk (cf (k + 1)) - (PowerSeries.C : ℚ →+* PowerSeries ℚ) ((k + 1 : ℕ) : ℚ) *
-        (PowerSeries.mk (cf (k + 1)) * PowerSeries.X ^ 1) := by
+      mk (cf (k + 1)) - (PowerSeries.C : ℚ →+* PowerSeries ℚ) ((k + 1 : ℕ) : ℚ) *
+        (mk (cf (k + 1)) * PowerSeries.X ^ 1) := by
     ring
   rw [e]
   ext n
-  simp only [cf, map_sub, PowerSeries.coeff_C_mul, PowerSeries.coeff_mul_X_pow',
-    PowerSeries.coeff_mk]
+  simp only [cf, map_sub, coeff_C_mul, coeff_mul_X_pow',
+    coeff_mk]
   cases n with
   | zero =>
     rw [if_neg (show ¬ (1 ≤ 0) by omega), if_neg (show ¬ (1 ≤ 0) by omega),
@@ -70,33 +72,33 @@ theorem step (k : ℕ) :
     exact coef _ _ _ _ _ hm
 
 theorem egf (k : ℕ) :
-    PowerSeries.mk (cf k) * ∏ i ∈ Finset.range (k + 1), (1 - (i : PowerSeries ℚ) * PowerSeries.X) =
-      (k.factorial : PowerSeries ℚ) * PowerSeries.X ^ k * PowerSeries.exp ℚ := by
+    mk (cf k) * ∏ i ∈ Finset.range (k + 1), (1 - (i : PowerSeries ℚ) * PowerSeries.X) =
+      (k.factorial : PowerSeries ℚ) * PowerSeries.X ^ k * exp ℚ := by
   induction k with
   | zero =>
-    have h0 : PowerSeries.mk (cf 0) = PowerSeries.exp ℚ := by
+    have h0 : mk (cf 0) = exp ℚ := by
       ext n
-      simp only [cf, PowerSeries.coeff_mk, PowerSeries.coeff_exp, T_zero_right]
+      simp only [cf, coeff_mk, coeff_exp, T_zero_right]
       simp
     rw [h0]
     simp
   | succ k ih =>
     rw [Finset.prod_range_succ]
-    calc PowerSeries.mk (cf (k + 1)) * ((∏ i ∈ Finset.range (k + 1), (1 - (i : PowerSeries ℚ) * PowerSeries.X)) *
+    calc mk (cf (k + 1)) * ((∏ i ∈ Finset.range (k + 1), (1 - (i : PowerSeries ℚ) * PowerSeries.X)) *
           (1 - ((k + 1 : ℕ) : PowerSeries ℚ) * PowerSeries.X))
-        = (PowerSeries.mk (cf (k + 1)) * (1 - ((k + 1 : ℕ) : PowerSeries ℚ) * PowerSeries.X)) *
+        = (mk (cf (k + 1)) * (1 - ((k + 1 : ℕ) : PowerSeries ℚ) * PowerSeries.X)) *
           ∏ i ∈ Finset.range (k + 1), (1 - (i : PowerSeries ℚ) * PowerSeries.X) := by ring
-      _ = ((k + 1 : ℕ) : PowerSeries ℚ) * (PowerSeries.mk (cf k) * PowerSeries.X ^ 1) *
+      _ = ((k + 1 : ℕ) : PowerSeries ℚ) * (mk (cf k) * PowerSeries.X ^ 1) *
           ∏ i ∈ Finset.range (k + 1), (1 - (i : PowerSeries ℚ) * PowerSeries.X) := by
         rw [step k]
       _ = ((k + 1 : ℕ) : PowerSeries ℚ) * PowerSeries.X *
-          (PowerSeries.mk (cf k) * ∏ i ∈ Finset.range (k + 1), (1 - (i : PowerSeries ℚ) * PowerSeries.X)) := by
+          (mk (cf k) * ∏ i ∈ Finset.range (k + 1), (1 - (i : PowerSeries ℚ) * PowerSeries.X)) := by
         ring
       _ = ((k + 1 : ℕ) : PowerSeries ℚ) * PowerSeries.X *
-          ((k.factorial : PowerSeries ℚ) * PowerSeries.X ^ k * PowerSeries.exp ℚ) := by
+          ((k.factorial : PowerSeries ℚ) * PowerSeries.X ^ k * exp ℚ) := by
         rw [ih]
       _ = (((k + 1).factorial : ℕ) : PowerSeries ℚ) * PowerSeries.X ^ (k + 1) *
-          PowerSeries.exp ℚ := by
+          exp ℚ := by
         rw [Nat.factorial_succ, Nat.cast_mul]
         ring
 

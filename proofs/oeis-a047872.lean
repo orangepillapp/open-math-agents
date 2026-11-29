@@ -108,39 +108,6 @@ theorem target_of_bounds {n : ℕ} (hn : n ≠ 0) (ε : ℝ)
 lemma one_le_evenZeta {n : ℕ} (hn : n ≠ 0) : 1 ≤ evenZeta n := by
   simpa [evenZeta] using (hasSum_zeta_nat hn).summable.le_tsum 1 (fun _ _ => by positivity)
 
-lemma scaled_zeta_difference_lt_two {n : ℕ} (hn : n ≠ 0) :
-    (4 : ℝ) ^ (n - 1) * (evenZeta n - evenZeta (n + 1)) < 2 := by
-  have hs {k : ℕ} (hk : k ≠ 0) : HasSum (fun j : ℕ => 1 / (j : ℝ) ^ (2 * k)) (evenZeta k) :=
-    (hasSum_zeta_nat hk).summable.hasSum
-  have hpi : Real.pi ^ 2 < (3.15 : ℝ) ^ 2 := by gcongr; exact Real.pi_lt_d2
-  refine lt_of_le_of_lt (hasSum_le ?_ (((hs hn).sub (hs (Nat.succ_ne_zero n))).mul_left _)
-    hasSum_zeta_two) (by linarith)
-  intro j
-  by_cases hj : j < 2
-  · interval_cases j <;> simp [show 2 * n ≠ 0 by omega, show 2 * (n + 1) ≠ 0 by omega]
-  · have hj' : (2 : ℝ) ≤ j := by exact_mod_cast (show 2 ≤ j by omega)
-    have hjpos : (0 : ℝ) < j := by linarith
-    have hbase : 4 ≤ (j : ℝ) ^ 2 := by nlinarith [sq_nonneg ((j : ℝ) - 2)]
-    calc
-      _ ≤ 4 ^ (n - 1) * (1 / (j : ℝ) ^ (2 * n)) :=
-        mul_le_mul_of_nonneg_left (sub_le_self _ (by positivity)) (by positivity)
-      _ ≤ 1 / (j : ℝ) ^ 2 := by
-        rw [mul_one_div, div_le_div_iff₀ (by positivity) (by positivity), one_mul,
-          show 2 * n = 2 * (n - 1) + 2 by omega, pow_add, pow_mul]
-        exact mul_le_mul_of_nonneg_right (pow_le_pow_left₀ (by norm_num) hbase _) (by positivity)
-
-theorem target_of_separation {n : ℕ} (hn : n ≠ 0)
-    (hsep : ∀ m : ℤ, 0 ≤ ((n + 1) * (2 * n + 1) : ℝ) - (2 * Real.pi ^ 2) * m →
-      2 * ((n + 1) * (2 * n + 1) : ℝ) / 4 ^ (n - 1) ≤
-        ((n + 1) * (2 * n + 1) : ℝ) - (2 * Real.pi ^ 2) * m) :
-    OMA.S_oeis_a047872.a n = ⌊center n⌋ := by
-  apply target_of_bounds hn _ _ hsep
-  have hz := one_le_evenZeta hn
-  have hgap := scaled_zeta_difference_lt_two hn
-  have hpos : 0 < ((n + 1) * (2 * n + 1) : ℝ) := by positivity
-  apply (div_lt_div_iff₀ (evenZeta_pos hn) (by positivity)).mpr
-  nlinarith [mul_lt_mul_of_pos_left hgap hpos, mul_le_mul_of_nonneg_left hz (le_of_lt hpos)]
-
 /-- It suffices to separate the multiples of ζ(2) with positive denominator at most
 `(n+1)(2n+1)`. The second hypothesis has exactly the shape of the Beukers bound. -/
 theorem target_of_large_gap {n : ℕ} (hn : n ≠ 0)
@@ -324,20 +291,6 @@ theorem finite_target {n : ℕ} (hn : n < 2048) :
   apply A047872.FiniteMargin.floor_stable hn
   · exact mul_le_mul_of_nonneg_left (zeta_ratio_lower h) hc
   · exact mul_le_of_le_one_right hc ((div_le_one (evenZeta_pos h)).mpr (evenZeta_succ_le h))
-
-/-- The error in the unnormalized difference is less than (3V/4^n). -/
-theorem sharp_zeta_error {n : ℕ} (hn : n ≠ 0) :
-    ((n + 1) * (2 * n + 1) : ℝ) * (evenZeta n - evenZeta (n + 1)) / evenZeta n <
-      3 * ((n + 1) * (2 * n + 1) : ℝ) / 4 ^ n := by
-  have hscale : 0 < (4 : ℝ) ^ n := by positivity
-  have htail := scaled_zeta_tail_lt_three hn
-  have hnext := one_le_evenZeta (Nat.succ_ne_zero n)
-  have diff : (4 : ℝ) ^ n * (evenZeta n - evenZeta (n + 1)) < 3 := by
-    nlinarith only [htail, mul_le_mul_of_nonneg_left hnext hscale.le]
-  have hpos : 0 < ((n + 1) * (2 * n + 1) : ℝ) := by positivity
-  apply (div_lt_div_iff₀ (evenZeta_pos hn) hscale).mpr
-  nlinarith only [mul_lt_mul_of_pos_left diff hpos,
-    mul_le_mul_of_nonneg_left (one_le_evenZeta hn) hpos.le]
 
 end A047872Certificate
 
@@ -698,30 +651,6 @@ theorem beukersKernel_nonneg {x y : ℝ}
   have hxy : x * y ≤ 1 := by simpa using mul_le_mul hx.2 hy.2 hy.1 zero_le_one
   exact div_nonneg (mul_nonneg (mul_nonneg (mul_nonneg hx.1 (sub_nonneg.mpr hx.2))
     hy.1) (sub_nonneg.mpr hy.2)) (sub_nonneg.mpr hxy)
-
-/-- On the unit square the Beukers factor is bounded by one tenth,
-including its Lean value at the removable corner `(1,1)`. -/
-theorem beukersKernel_le_tenth {x y : ℝ}
-    (hx : x ∈ Set.Icc 0 1) (hy : y ∈ Set.Icc 0 1) : beukersKernel x y ≤ 1 / 10 := by
-  have hxy : x * y ≤ 1 := by simpa using mul_le_mul hx.2 hy.2 hy.1 zero_le_one
-  rcases hxy.eq_or_lt with hcorner | hxy'
-  · simp [beukersKernel, hcorner]
-  let t := Real.sqrt (x * y)
-  have ht0 : 0 ≤ t := Real.sqrt_nonneg _
-  have ht1 : t ≤ 1 := Real.sqrt_le_one.mpr hxy
-  have ht2 : t ^ 2 = x * y := Real.sq_sqrt (mul_nonneg hx.1 hy.1)
-  have ham : 2 * t ≤ x + y := by
-    apply le_of_sq_le_sq _ (add_nonneg hx.1 hy.1)
-    nlinarith only [sq_nonneg (x - y), ht2]
-  have hfac : (1 - x) * (1 - y) ≤ (1 - t) ^ 2 := by nlinarith only [ham, ht2]
-  have hcubic : t ^ 2 * (1 - t) ≤ (1 / 10) * (1 + t) := by
-    nlinarith only [mul_nonneg (show 0 ≤ 10 * t + 2 by linarith) (sq_nonneg (t - 3/5)), ht1]
-  apply (div_le_iff₀ (sub_pos.mpr hxy')).mpr
-  calc
-    x * (1 - x) * y * (1 - y) = t ^ 2 * ((1 - x) * (1 - y)) := by rw [ht2]; ring
-    _ ≤ t ^ 2 * (1 - t) ^ 2 := mul_le_mul_of_nonneg_left hfac (sq_nonneg _)
-    _ ≤ 1 / 10 * (1 - x * y) := by
-      nlinarith only [mul_le_mul_of_nonneg_right hcubic (sub_nonneg.mpr ht1), ht2]
 
 /-- On the smaller square used for the lower integral estimate. -/
 theorem beukersKernel_ge_one_thirtysecond {x y : ℝ}
@@ -1087,13 +1016,6 @@ theorem integrable_monomialKernel (r s : ℕ) : IntegrableOn (monomialKernel r s
   by_contra hn
   rw [← integral_monomialKernel, integral_undef hn] at hpos
   exact lt_irrefl _ hpos
-
-/-- Denominator clearing for the actual monomial integral. -/
-theorem integral_monomial_linear_form {m r s : ℕ} (hr : r ≤ m) (hs : s ≤ m) :
-    ∃ b : ℤ, (Nat.lcmUpto m : ℝ) ^ 2 * (∫ p in unitSquare, monomialKernel r s p) =
-      (if r = s then (Nat.lcmUpto m : ℝ) ^ 2 else 0) * (Real.pi ^ 2 / 6) + b := by
-  rw [integral_monomialKernel]
-  exact moment_linear_form hr hs
 
 end A047872.Moments
 
