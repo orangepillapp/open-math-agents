@@ -31,9 +31,7 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a106505.main := by
           rw [hP]
           ring
         left
-        constructor
-        · omega
-        · omega
+        omega
       · right
         rcases Nat.even_or_odd' r with ⟨g, rfl | rfl⟩
         · exfalso
@@ -48,18 +46,14 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a106505.main := by
               ring
             have h2 : (2 * f + 1) * (g + f + 1) = (g + f + 1) + 2 * f * (g + f + 1) := by
               ring
-            constructor
-            · omega
-            · omega
+            omega
           · have h1 : P = 8 * ((f + 1) * (2 * g + 2 * f + 3)) := by
               rw [hP]
               ring
             have h2 : (f + 1) * (2 * g + 2 * f + 3) =
                 (2 * g + 2 * f + 3) + f * (2 * g + 2 * f + 3) := by
               ring
-            constructor
-            · omega
-            · omega
+            omega
     · rintro (⟨_, _⟩ | ⟨_, _⟩)
       · obtain ⟨j, rfl⟩ : ∃ j, m = 2 * j + 1 := ⟨m / 2, by omega⟩
         refine ⟨j, j + 1, by omega, by omega,
@@ -78,23 +72,11 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a106505.main := by
     | zero => simp
     | succ m ih =>
       rw [Nat.count_succ, ih]
-      by_cases h : IsTerm m
-      · rw [if_pos h]
-        rcases (hchar m).mp h with ⟨_, _⟩ | ⟨_, _⟩
-        · omega
-        · omega
-      · rw [if_neg h]
-        rw [hchar] at h
-        omega
+      split_ifs with h <;> rw [hchar] at h <;> omega
   have hinf : (Set.ofPred IsTerm).Infinite := by
-    have hm : StrictMono (fun j : ℕ => 2 * j + 5) := by
-      apply strictMono_nat_of_lt_succ
-      intro j
-      show 2 * j + 5 < 2 * (j + 1) + 5
-      omega
-    exact Set.infinite_of_injective_forall_mem hm.injective (fun j =>
-      show 2 * j + 5 ∈ Set.ofPred IsTerm from
-        (hchar (2 * j + 5)).mpr (Or.inl ⟨by omega, by omega⟩))
+    exact Set.infinite_of_injective_forall_mem (f := fun j : ℕ => 2 * j + 5)
+      (fun a b h => by dsimp at h; omega) (fun j =>
+      show 2 * j + 5 ∈ Set.ofPred IsTerm from (hchar (2 * j + 5)).mpr (by omega))
   intro n hn
   obtain ⟨k, rfl⟩ : ∃ k, n = k + 3 := ⟨n - 3, by omega⟩
   show Nat.nth IsTerm (k + 3 + 5 - 1) = Nat.nth IsTerm (k + 3 - 1) + 8
@@ -109,15 +91,10 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a106505.main := by
     exact Nat.count_nth_of_infinite hinf (k + 2)
   rw [hcount] at hct
   have hq := (hchar t).mp hpt
-  have ht9 : 9 ≤ t := by
-    rcases hq with ⟨_, _⟩ | ⟨_, _⟩
-    · omega
-    · omega
+  have ht9 : 9 ≤ t := by omega
   have hpt8 : IsTerm (t + 8) := by
     rw [hchar]
-    rcases hq with ⟨_, _⟩ | ⟨_, _⟩
-    · exact Or.inl ⟨by omega, by omega⟩
-    · exact Or.inr ⟨by omega, by omega⟩
+    omega
   have hc8 : Nat.count IsTerm (t + 8) = k + 2 + 5 := by
     rw [hcount]
     omega
