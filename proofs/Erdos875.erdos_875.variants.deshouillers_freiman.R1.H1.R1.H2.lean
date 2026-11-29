@@ -77,172 +77,6 @@ lemma gap_tele {n : ℕ} {b : ℕ → ℕ} (hb : ∀ i, i + 1 < n → b i < b (i
     rw [Finset.sum_range_succ]
     omega
 
-lemma cnt_succ {S : Finset ℕ} {x y : ℕ} (hy : y ∈ S) (hxy : x < y) :
-    (S.filter (· ≤ x)).card + 1 ≤ (S.filter (· ≤ y)).card := by
-  have hn : y ∉ S.filter (· ≤ x) := by
-    intro h
-    have := (Finset.mem_filter.mp h).2
-    omega
-  rw [← Finset.card_insert_of_notMem hn]
-  apply Finset.card_le_card
-  intro z hz
-  rcases Finset.mem_insert.mp hz with rfl | hz
-  · exact Finset.mem_filter.mpr ⟨hy, le_refl _⟩
-  · have h := Finset.mem_filter.mp hz
-    exact Finset.mem_filter.mpr ⟨h.1, by have := h.2; omega⟩
-
-lemma cnt_succ' {S : Finset ℕ} {x y : ℕ} (hy : y ∈ S) (hxy : x < y) :
-    (S.filter (y < ·)).card + 1 ≤ (S.filter (x < ·)).card := by
-  have hn : y ∉ S.filter (y < ·) := by
-    intro h
-    have := (Finset.mem_filter.mp h).2
-    omega
-  rw [← Finset.card_insert_of_notMem hn]
-  apply Finset.card_le_card
-  intro z hz
-  rcases Finset.mem_insert.mp hz with rfl | hz
-  · exact Finset.mem_filter.mpr ⟨hy, hxy⟩
-  · have h := Finset.mem_filter.mp hz
-    exact Finset.mem_filter.mpr ⟨h.1, by have := h.2; omega⟩
-
-lemma cnt_fill {S : Finset ℕ} {x y : ℕ} (hxy : x ≤ y) (h : ∀ v, x < v → v ≤ y → v ∈ S) :
-    (S.filter (· ≤ x)).card + y ≤ (S.filter (· ≤ y)).card + x := by
-  have hd : Disjoint (S.filter (· ≤ x)) (Finset.Ioc x y) := by
-    refine Finset.disjoint_left.mpr fun z hz hz2 => ?_
-    have h1 := (Finset.mem_filter.mp hz).2
-    have h2 := (Finset.mem_Ioc.mp hz2).1
-    omega
-  have hsub : S.filter (· ≤ x) ∪ Finset.Ioc x y ⊆ S.filter (· ≤ y) := by
-    intro z hz
-    rcases Finset.mem_union.mp hz with hz | hz
-    · have h1 := Finset.mem_filter.mp hz
-      exact Finset.mem_filter.mpr ⟨h1.1, by have := h1.2; omega⟩
-    · have h1 := Finset.mem_Ioc.mp hz
-      exact Finset.mem_filter.mpr ⟨h z h1.1 h1.2, h1.2⟩
-  have hc := Finset.card_le_card hsub
-  rw [Finset.card_union_of_disjoint hd, Nat.card_Ioc] at hc
-  omega
-
-/-- If `I` is not the bottom set, an element can move one step down. -/
-lemma exists_down {k : ℕ} {I : Finset ℕ} (hk : I.card = k) (hne : I ≠ range k) :
-    ∃ i, i ∉ I ∧ i + 1 ∈ I := by
-  by_contra hcon
-  push Not at hcon
-  have h1 : ∃ j, j < k ∧ j ∉ I := by
-    by_contra h
-    push Not at h
-    have hsub : range k ⊆ I := fun j hj => h j (Finset.mem_range.mp hj)
-    exact hne (Finset.eq_of_subset_of_card_le hsub (by simp [hk])).symm
-  obtain ⟨j, hjk, hj⟩ := h1
-  have h2 : ∀ x, j ≤ x → x ∉ I := by
-    intro x hx
-    induction x, hx using Nat.le_induction with
-    | base => exact hj
-    | succ x _ ih => exact hcon x ih
-  have hsub : I ⊆ range j := by
-    intro x hx
-    by_contra h
-    exact h2 x (by simpa using h) hx
-  have := Finset.card_le_card hsub
-  simp at this
-  omega
-
-/-- If `I` is not the top set, an element can move one step up. -/
-lemma exists_up {n k : ℕ} {I : Finset ℕ} (hI : I ⊆ range n) (hk : I.card = k) (hkn : k ≤ n)
-    (hne : I ≠ Finset.Ico (n - k) n) : ∃ p, p ∈ dset n I := by
-  by_contra hcon
-  push Not at hcon
-  have hup : ∀ p, p ∈ I → p + 1 < n → p + 1 ∈ I := by
-    intro p hp hp1
-    by_contra h
-    exact hcon p (mem_dset.mpr ⟨hp, hp1, h⟩)
-  have h1 : ∃ j, n - k ≤ j ∧ j < n ∧ j ∉ I := by
-    by_contra h
-    push Not at h
-    have hsub : Finset.Ico (n - k) n ⊆ I := fun j hj => by
-      have := Finset.mem_Ico.mp hj
-      exact h j this.1 this.2
-    exact hne (Finset.eq_of_subset_of_card_le hsub (by simp [hk]; omega)).symm
-  obtain ⟨j, hj1, hj2, hj⟩ := h1
-  have h2 : ∀ d x, x + d = j → x ∉ I := by
-    intro d
-    induction d with
-    | zero => intro x hx; simpa [← hx] using hj
-    | succ d ih =>
-      intro x hx hxI
-      exact ih (x + 1) (by omega) (hup x hxI (by omega))
-  have hsub : I ⊆ Finset.Ico (j + 1) n := by
-    intro x hx
-    have hxn := Finset.mem_range.mp (hI hx)
-    refine Finset.mem_Ico.mpr ⟨?_, hxn⟩
-    by_contra h
-    exact h2 (j - x) x (by omega) hx
-  have := Finset.card_le_card hsub
-  simp at this
-  omega
-
-
-/-- Every index set lies above the bottom set, and the sums up to it are numerous. -/
-lemma down_chain {n k : ℕ} {b : ℕ → ℕ} {S : Finset ℕ} (hb : ∀ i, i + 1 < n → b i < b (i + 1))
-    (hS : ∀ I : Finset ℕ, I ⊆ range n → I.card = k → ∑ i ∈ I, b i ∈ S) :
-    ∀ m, ∀ I : Finset ℕ, I ⊆ range n → I.card = k → ∑ i ∈ I, i = m →
-      (∑ i ∈ range k, b i ≤ ∑ i ∈ I, b i) ∧
-      m + 1 ≤ (S.filter (· ≤ ∑ i ∈ I, b i)).card + ∑ i ∈ range k, i := by
-  intro m
-  induction m using Nat.strong_induction_on with
-  | _ m ih =>
-    intro I hI hk hm
-    by_cases hbot : I = range k
-    · subst hbot
-      refine ⟨le_refl _, ?_⟩
-      have hmem : ∑ i ∈ range k, b i ∈ S.filter (· ≤ ∑ i ∈ range k, b i) :=
-        Finset.mem_filter.mpr ⟨hS _ hI hk, le_refl _⟩
-      have := Finset.card_pos.mpr ⟨_, hmem⟩
-      omega
-    · obtain ⟨i, hi, hi1⟩ := exists_down hk hbot
-      have hi1n : i + 1 < n := Finset.mem_range.mp (hI hi1)
-      have hsub := sw_sub (x := i + 1) hI (show i < n by omega)
-      have hcard := (sw_card hi1 hi).trans hk
-      have hsum := sw_sum hi1 hi b
-      have hsumi := sw_sum hi1 hi (fun j => j)
-      have hbi := hb i hi1n
-      obtain ⟨h1, h2⟩ := ih (m - 1) (by omega) (sw I (i + 1) i) hsub hcard (by omega)
-      have hc := cnt_succ (S := S) (x := ∑ j ∈ sw I (i + 1) i, b j) (y := ∑ j ∈ I, b j)
-        (hS I hI hk) (by omega)
-      refine ⟨by omega, by omega⟩
-
-/-- Every index set lies below the top set, and the sums above it are numerous. -/
-lemma up_chain {n k : ℕ} {b : ℕ → ℕ} {S : Finset ℕ} (hb : ∀ i, i + 1 < n → b i < b (i + 1))
-    (hkn : k ≤ n)
-    (hS : ∀ I : Finset ℕ, I ⊆ range n → I.card = k → ∑ i ∈ I, b i ∈ S) :
-    ∀ m, ∀ I : Finset ℕ, I ⊆ range n → I.card = k → n * k - ∑ i ∈ I, i = m →
-      (∑ i ∈ I, b i ≤ ∑ i ∈ Finset.Ico (n - k) n, b i) ∧
-      ∑ i ∈ Finset.Ico (n - k) n, i ≤ (S.filter (∑ i ∈ I, b i < ·)).card + ∑ i ∈ I, i := by
-  intro m
-  induction m using Nat.strong_induction_on with
-  | _ m ih =>
-    intro I hI hk hm
-    by_cases htop : I = Finset.Ico (n - k) n
-    · subst htop
-      exact ⟨le_refl _, by omega⟩
-    · obtain ⟨p, hp⟩ := exists_up hI hk hkn htop
-      obtain ⟨hpI, hp1, hp1I⟩ := mem_dset.mp hp
-      have hsub := sw_sub (x := p) hI hp1
-      have hcard := (sw_card hpI hp1I).trans hk
-      have hsum := sw_sum hpI hp1I b
-      have hsumi := sw_sum hpI hp1I (fun j => j)
-      have hbi := hb p hp1
-      have hbound : ∑ i ∈ sw I p (p + 1), i ≤ n * k := by
-        calc ∑ i ∈ sw I p (p + 1), i ≤ ∑ _i ∈ sw I p (p + 1), n :=
-              Finset.sum_le_sum fun i hi => (Finset.mem_range.mp (hsub hi)).le
-          _ = k * n := by simp [hcard]
-          _ = n * k := Nat.mul_comm _ _
-      obtain ⟨h1, h2⟩ := ih (n * k - ∑ i ∈ sw I p (p + 1), i) (by omega) (sw I p (p + 1))
-        hsub hcard rfl
-      have hc := cnt_succ' (S := S) (x := ∑ j ∈ I, b j) (y := ∑ j ∈ sw I p (p + 1), b j)
-        (hS _ hsub hcard) (by omega)
-      refine ⟨by omega, by omega⟩
-
 /-- Shift a set `A` of elements with a free adjacent value: the sum grows by `|A|`. -/
 lemma shift_mem {n k : ℕ} {b : ℕ → ℕ} {S : Finset ℕ}
     (hS : ∀ I : Finset ℕ, I ⊆ range n → I.card = k → ∑ i ∈ I, b i ∈ S)
@@ -390,7 +224,6 @@ lemma good_move {n R : ℕ} {I : Finset ℕ} (hR : R ≤ (dset n I).card) (hR1 :
       by_contra h2
       exact hex ⟨p, hp, Or.inr ⟨h1, h2⟩⟩
 
-
 /-- The explicit form of a terminal set. -/
 lemma terminal_form {n k R : ℕ} {I : Finset ℕ} (hI : I ⊆ range n) (hk : I.card = k)
     (hR1 : 1 ≤ R) (hc : (dset n I).card = R)
@@ -514,43 +347,6 @@ lemma terminal_form {n k R : ℕ} {I : Finset ℕ} (hI : I ⊆ range n) (hk : I.
 def qset (n k g : ℕ) : Finset ℕ :=
   (range (g + 1)).image (fun i => (n + g - 1 - k) - 2 * i) ∪ Finset.Ico (n + g + 1 - k) n
 
-/-- Middle phase: from a set with at least `g + 1` free successors up to `qset`, no hole. -/
-lemma phaseB {n k g : ℕ} {b : ℕ → ℕ} {S : Finset ℕ} (hb : ∀ i, i + 1 < n → b i < b (i + 1))
-    (hn : 1 ≤ n) (hkn : k + 1 ≤ n) (hg : b (n - 1) = b 0 + (n - 1) + g)
-    (hS : ∀ I : Finset ℕ, I ⊆ range n → I.card = k → ∑ i ∈ I, b i ∈ S) :
-    ∀ m, ∀ I : Finset ℕ, I ⊆ range n → I.card = k → g + 1 ≤ (dset n I).card →
-      n * k - ∑ i ∈ I, i = m →
-      (S.filter (· ≤ ∑ i ∈ I, b i)).card + ∑ i ∈ qset n k g, b i ≤
-        (S.filter (· ≤ ∑ i ∈ qset n k g, b i)).card + ∑ i ∈ I, b i := by
-  intro m
-  induction m using Nat.strong_induction_on with
-  | _ m ih =>
-    intro I hI hk hD hm
-    rcases good_move hD (by omega) with ⟨p, hp, hp2⟩ | ⟨hc, hst⟩
-    · obtain ⟨hpI, hp1, hp1I⟩ := mem_dset.mp hp
-      have hsub := sw_sub (x := p) hI hp1
-      have hcard := (sw_card hpI hp1I).trans hk
-      have hsum := sw_sum hpI hp1I b
-      have hsumi := sw_sum hpI hp1I (fun j => j)
-      have hbi := hb p hp1
-      have hbound : ∑ i ∈ sw I p (p + 1), i ≤ n * k := by
-        calc ∑ i ∈ sw I p (p + 1), i ≤ ∑ _i ∈ sw I p (p + 1), n :=
-              Finset.sum_le_sum fun i hi => (Finset.mem_range.mp (hsub hi)).le
-          _ = k * n := by simp [hcard]
-          _ = n * k := Nat.mul_comm _ _
-      have h1 := ih (n * k - ∑ i ∈ sw I p (p + 1), i) (by omega) (sw I p (p + 1))
-        hsub hcard hp2 rfl
-      have h2 := cnt_fill (S := S) (x := ∑ i ∈ I, b i) (y := ∑ i ∈ sw I p (p + 1), b i)
-        (by omega) (fill hb hn hg hS hI hk hD hp)
-      omega
-    · obtain ⟨d, hd1, hd2, hd3⟩ := terminal_form hI hk (by omega) hc hst
-      have hd : d = n + g - 1 - k := by omega
-      have hd' : d + 2 = n + g + 1 - k := by omega
-      have : I = qset n k g := by
-        rw [hd3, qset, hd', hd]
-      rw [this]
-
-
 /-- The start set of the middle phase: a bottom run and `g` single elements. -/
 def pset (k g : ℕ) : Finset ℕ :=
   range (k - g) ∪ (range g).image (fun u => k - g + 1 + 2 * u)
@@ -633,20 +429,6 @@ lemma qset_sum (n k g : ℕ) (h1 : g + 1 ≤ k) (h2 : k + g + 1 ≤ n) (f : ℕ 
     ∑ i ∈ qset n k g, f i = ∑ i ∈ range (g + 1), f ((n + g - 1 - k) - 2 * i) +
       ∑ i ∈ Finset.Ico (n + g + 1 - k) n, f i := by
   rw [qset, Finset.sum_union (qset_disj n k g h1 h2), Finset.sum_image (qset_inj n k g h2)]
-
-lemma qset_sub {n k g : ℕ} (h1 : g + 1 ≤ k) (h2 : k + g + 1 ≤ n) : qset n k g ⊆ range n := by
-  intro x hx
-  rcases Finset.mem_union.mp hx with hx | hx
-  · obtain ⟨u, _, rfl⟩ := Finset.mem_image.mp hx
-    exact Finset.mem_range.mpr (by omega)
-  · exact Finset.mem_range.mpr (Finset.mem_Ico.mp hx).2
-
-lemma qset_card {n k g : ℕ} (h1 : g + 1 ≤ k) (h2 : k + g + 1 ≤ n) : (qset n k g).card = k := by
-  rw [qset, Finset.card_union_of_disjoint (qset_disj n k g h1 h2),
-    Finset.card_image_of_injOn (fun x hx y hy hxy => qset_inj n k g h2 x hx y hy hxy),
-    Finset.card_range, Nat.card_Ico]
-  omega
-
 
 /-- Middle phase in pointwise form: every number from the sum of `I` up to the sum of the
 terminal set is a sum. -/

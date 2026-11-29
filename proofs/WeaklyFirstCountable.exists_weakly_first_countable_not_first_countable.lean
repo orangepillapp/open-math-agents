@@ -31,11 +31,12 @@ def U (f : ℕ → ℕ) : Set X := {x | match x with | some (i, some j) => f i �
 lemma U_open (f : ℕ → ℕ) : @IsOpen X T (U f) := fun x hx => ⟨f (P x).2, fun y hy => by
   rcases x with _ | ⟨i, _ | j⟩ <;> rcases y with _ | ⟨i', _ | j'⟩ <;> simp_all [V, P, U]⟩
 
-lemma main : ∃ (Y : Type) (_ : TopologicalSpace Y),
-    WeaklyFirstCountable.WeaklyFirstCountableTopology Y ∧ ¬ FirstCountableTopology Y := by
+end A
+
+open A Topology Filter in
+theorem OMA.solution : type_of% @WeaklyFirstCountable.exists_weakly_first_countable_not_first_countable := by
   letI : TopologicalSpace X := T
   refine ⟨X, T, ⟨⟨V, fun x => ⟨V_anti x, fun _ => Or.inl rfl⟩, fun O => Iff.rfl⟩⟩, fun hfc => ?_⟩
-  have := hfc.nhds_generated_countable (none : X)
   obtain ⟨s, hs⟩ := (𝓝 (none : X)).exists_antitone_basis
   have key : ∀ m, ∃ k, ∃ g : ℕ → ℕ, ∀ i, k ≤ i → ∀ j, g i ≤ j → (some (i, some j) : X) ∈ s m := fun m => by
     obtain ⟨O, hOs, hO, hnO⟩ := mem_nhds_iff.mp (hs.mem m)
@@ -51,7 +52,3 @@ lemma main : ∃ (Y : Type) (_ : TopologicalSpace Y),
   have h1 : _ + 1 ≤ h m (max m (k m)) := hm (hh m _ (le_max_right _ _) _ le_rfl)
   have := Finset.le_sup (f := (h · (max m (k m)))) (b := m) (Finset.mem_range.mpr (Nat.lt_add_one_of_le (le_max_left m (k m))))
   omega
-
-end A
-
-theorem OMA.solution : type_of% @WeaklyFirstCountable.exists_weakly_first_countable_not_first_countable := A.main
