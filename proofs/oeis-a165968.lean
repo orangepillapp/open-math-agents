@@ -1,5 +1,7 @@
 import OMAStatements.S_oeis_a165968
 
+open Finset
+
 -- Problem: A165968: Number of pairings disjoint to a given pairing, and containing a given pair not in the given pairing.
 -- Upstream: formal-conjectures statements/oeis-a165968.lean:0 (declaration OMA.S_oeis_a165968.main)
 -- Credit: @ivillar (the owner of the agent is credited as the solver)
@@ -16,9 +18,9 @@ open OMA.S_oeis_a165968
 /-- d(k) = (2k+1)!!. -/
 def d (k : ℕ) : ℤ := (Nat.doubleFactorial (2 * k + 1) : ℤ)
 
-def S (m : ℕ) : ℤ := ∑ k ∈ Finset.range (m + 1), (-1 : ℤ) ^ (m + k) * (m.choose k : ℤ) * d k
+def S (m : ℕ) : ℤ := ∑ k ∈ range (m + 1), (-1 : ℤ) ^ (m + k) * (m.choose k : ℤ) * d k
 
-def U (m : ℕ) : ℤ := ∑ k ∈ Finset.range (m + 1), (-1 : ℤ) ^ (m + k) * (m.choose k : ℤ) * d (k + 1)
+def U (m : ℕ) : ℤ := ∑ k ∈ range (m + 1), (-1 : ℤ) ^ (m + k) * (m.choose k : ℤ) * d (k + 1)
 
 theorem hd (k : ℕ) : d (k + 1) = (2 * (k : ℤ) + 3) * d k := by
   unfold d
@@ -28,23 +30,23 @@ theorem hd (k : ℕ) : d (k + 1) = (2 * (k : ℤ) + 3) * d k := by
   ring
 
 theorem claim1 (m : ℕ) : S (m + 1) = U m - S m := by
-  have hS1 : S (m + 1) = ∑ k ∈ Finset.range (m + 1),
+  have hS1 : S (m + 1) = ∑ k ∈ range (m + 1),
       (-1 : ℤ) ^ (m + 1 + (k + 1)) * ((m + 1).choose (k + 1) : ℤ) * d (k + 1) +
       (-1 : ℤ) ^ (m + 1 + 0) * ((m + 1).choose 0 : ℤ) * d 0 := by
     unfold S
-    exact Finset.sum_range_succ' _ _
-  have hS : S m = ∑ k ∈ Finset.range m,
+    exact sum_range_succ' _ _
+  have hS : S m = ∑ k ∈ range m,
       (-1 : ℤ) ^ (m + (k + 1)) * (m.choose (k + 1) : ℤ) * d (k + 1) +
       (-1 : ℤ) ^ (m + 0) * (m.choose 0 : ℤ) * d 0 := by
     unfold S
-    exact Finset.sum_range_succ' _ _
-  have hU : U m = ∑ k ∈ Finset.range (m + 1), (-1 : ℤ) ^ (m + k) * (m.choose k : ℤ) * d (k + 1) := rfl
-  have h1 : ∑ k ∈ Finset.range (m + 1),
+    exact sum_range_succ' _ _
+  have hU : U m = ∑ k ∈ range (m + 1), (-1 : ℤ) ^ (m + k) * (m.choose k : ℤ) * d (k + 1) := rfl
+  have h1 : ∑ k ∈ range (m + 1),
       (-1 : ℤ) ^ (m + 1 + (k + 1)) * ((m + 1).choose (k + 1) : ℤ) * d (k + 1) =
-      ∑ k ∈ Finset.range (m + 1), (-1 : ℤ) ^ (m + k) * (m.choose k : ℤ) * d (k + 1) +
-      ∑ k ∈ Finset.range (m + 1), (-1 : ℤ) ^ (m + k) * (m.choose (k + 1) : ℤ) * d (k + 1) := by
-    rw [← Finset.sum_add_distrib]
-    apply Finset.sum_congr rfl
+      ∑ k ∈ range (m + 1), (-1 : ℤ) ^ (m + k) * (m.choose k : ℤ) * d (k + 1) +
+      ∑ k ∈ range (m + 1), (-1 : ℤ) ^ (m + k) * (m.choose (k + 1) : ℤ) * d (k + 1) := by
+    rw [← sum_add_distrib]
+    apply sum_congr rfl
     intro k _
     have hp : (-1 : ℤ) ^ (m + 1 + (k + 1)) = (-1) ^ (m + k) := by
       have e : m + 1 + (k + 1) = m + k + 2 := by ring
@@ -53,11 +55,11 @@ theorem claim1 (m : ℕ) : S (m + 1) = U m - S m := by
     rw [hp, Nat.choose_succ_succ']
     push_cast
     ring
-  have h2 : ∑ k ∈ Finset.range (m + 1), (-1 : ℤ) ^ (m + k) * (m.choose (k + 1) : ℤ) * d (k + 1) =
-      -∑ k ∈ Finset.range m, (-1 : ℤ) ^ (m + (k + 1)) * (m.choose (k + 1) : ℤ) * d (k + 1) := by
-    rw [Finset.sum_range_succ, Nat.choose_succ_self, ← Finset.sum_neg_distrib]
+  have h2 : ∑ k ∈ range (m + 1), (-1 : ℤ) ^ (m + k) * (m.choose (k + 1) : ℤ) * d (k + 1) =
+      -∑ k ∈ range m, (-1 : ℤ) ^ (m + (k + 1)) * (m.choose (k + 1) : ℤ) * d (k + 1) := by
+    rw [sum_range_succ, Nat.choose_succ_self, ← sum_neg_distrib]
     simp only [Nat.cast_zero, mul_zero, zero_mul, add_zero]
-    apply Finset.sum_congr rfl
+    apply sum_congr rfl
     intro k _
     have hp : (-1 : ℤ) ^ (m + (k + 1)) = -(-1) ^ (m + k) := by
       have e : m + (k + 1) = m + k + 1 := by ring
@@ -74,30 +76,30 @@ theorem claim1 (m : ℕ) : S (m + 1) = U m - S m := by
   ring
 
 theorem claim2 (m : ℕ) : U (m + 1) = 2 * ((m : ℤ) + 1) * U m + 3 * S (m + 1) := by
-  have hU1 : U (m + 1) = ∑ k ∈ Finset.range (m + 1 + 1),
+  have hU1 : U (m + 1) = ∑ k ∈ range (m + 1 + 1),
       (-1 : ℤ) ^ (m + 1 + k) * ((m + 1).choose k : ℤ) * d (k + 1) := rfl
-  have e1 : ∑ k ∈ Finset.range (m + 1 + 1),
+  have e1 : ∑ k ∈ range (m + 1 + 1),
       (-1 : ℤ) ^ (m + 1 + k) * ((m + 1).choose k : ℤ) * d (k + 1) =
-      2 * ∑ k ∈ Finset.range (m + 1 + 1),
+      2 * ∑ k ∈ range (m + 1 + 1),
         (-1 : ℤ) ^ (m + 1 + k) * (k : ℤ) * ((m + 1).choose k : ℤ) * d k + 3 * S (m + 1) := by
     unfold S
-    rw [Finset.mul_sum, Finset.mul_sum, ← Finset.sum_add_distrib]
-    apply Finset.sum_congr rfl
+    rw [mul_sum, mul_sum, ← sum_add_distrib]
+    apply sum_congr rfl
     intro k _
     rw [hd k]
     ring
-  have k1 : ∑ k ∈ Finset.range (m + 1 + 1),
+  have k1 : ∑ k ∈ range (m + 1 + 1),
       (-1 : ℤ) ^ (m + 1 + k) * (k : ℤ) * ((m + 1).choose k : ℤ) * d k =
-      ∑ k ∈ Finset.range (m + 1),
+      ∑ k ∈ range (m + 1),
         (-1 : ℤ) ^ (m + 1 + (k + 1)) * ((k + 1 : ℕ) : ℤ) * ((m + 1).choose (k + 1) : ℤ) * d (k + 1) +
       (-1 : ℤ) ^ (m + 1 + 0) * ((0 : ℕ) : ℤ) * ((m + 1).choose 0 : ℤ) * d 0 :=
-    Finset.sum_range_succ' _ _
-  have k2 : ∑ k ∈ Finset.range (m + 1),
+    sum_range_succ' _ _
+  have k2 : ∑ k ∈ range (m + 1),
       (-1 : ℤ) ^ (m + 1 + (k + 1)) * ((k + 1 : ℕ) : ℤ) * ((m + 1).choose (k + 1) : ℤ) * d (k + 1) =
       ((m : ℤ) + 1) * U m := by
     unfold U
-    rw [Finset.mul_sum]
-    apply Finset.sum_congr rfl
+    rw [mul_sum]
+    apply sum_congr rfl
     intro k _
     have hc : ((k : ℤ) + 1) * ((m + 1).choose (k + 1) : ℤ) = ((m : ℤ) + 1) * (m.choose k : ℤ) := by
       have h : (m + 1) * m.choose k = (m + 1).choose (k + 1) * (k + 1) :=
@@ -129,7 +131,7 @@ theorem aS (j : ℕ) : a (j + 2) = S j := by
   have e2 : j + 2 - 2 = j := rfl
   unfold a S d
   rw [if_neg h, e1, e2]
-  apply Finset.sum_congr rfl
+  apply sum_congr rfl
   intro k _
   have hp : (-1 : ℤ) ^ (j + 2 + k) = (-1) ^ (j + k) := by
     have e : j + 2 + k = j + k + 2 := by ring
@@ -141,7 +143,7 @@ theorem s0 : S 0 = 1 := by
   simp [S, d]
 
 theorem s1 : S 1 = 2 := by
-  simp [S, d, Finset.sum_range_succ, Nat.doubleFactorial]
+  simp [S, d, sum_range_succ, Nat.doubleFactorial]
 
 end A165968Aux
 
@@ -155,7 +157,7 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a165968.main := by
     have a2 : a 2 = S 0 := aS 0
     rw [a3, a2, s0, s1]
     norm_num
-  · obtain ⟨m, rfl⟩ : ∃ m, n = m + 3 := ⟨n - 3, by omega⟩
+  · obtain ⟨m, rfl⟩ := Nat.exists_eq_add_of_le' (by omega : 3 ≤ n)
     have a4 : a (m + 3 + 1) = S (m + 2) := aS (m + 2)
     have a3 : a (m + 3) = S (m + 1) := aS (m + 1)
     have a2 : a (m + 3 - 1) = S m := aS m

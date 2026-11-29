@@ -15,8 +15,6 @@ open OMA.S_oeis_a091680
 
 def times : Finset ℕ := {0, 3, 15, 25, 26, 28, 30, 31, 33, 36, 46, 51, 60}
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 theorem palindrome_at (t : ℕ) (ht : t ∈ times) : IsPalin4 (revAdd4^[t] 9183438626) := by
   simp only [times, Finset.mem_insert, Finset.mem_singleton] at ht
   rcases ht with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl

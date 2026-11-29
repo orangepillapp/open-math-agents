@@ -62,11 +62,9 @@ private lemma det_pivot (x y : V) (hxy : x ≠ y) (M : Matrix V V ℤ) (hxx : M 
     rcases i with i|i <;> rcases j with j|j
     · change M (pairAt x y i) (pairAt x y j) = A i j
       fin_cases i <;> fin_cases j <;> simp [pairAt,A,hxx,hyy,h₁,h₂]
-    · rfl
-    · rfl
-    · rfl
-  have hd : A.det = -1 := by norm_num [A, Matrix.det_fin_two]
-  rw [← Matrix.det_submatrix_equiv_self e M, he, Matrix.det_fromBlocks₁₁, hd, neg_one_mul]
+    all_goals rfl
+  rw [← Matrix.det_submatrix_equiv_self e M, he, Matrix.det_fromBlocks₁₁,
+    show A.det = -1 by norm_num [A, Matrix.det_fin_two], neg_one_mul]
   congr 1
   apply congrArg Matrix.det
   change D - C * A * B = _
@@ -75,10 +73,6 @@ private lemma det_pivot (x y : V) (hxy : x ≠ y) (M : Matrix V V ℤ) (hxx : M 
     Fin.sum_univ_two, Fin.sum_univ_two]
   simp [pivot, D, C, A, B, pairAt]
   ring
-
-private lemma remaining_card (x y : V) (hxy : x ≠ y) :
-    Fintype.card (Others x y) + 2 = Fintype.card V := by
-  simpa [Nat.add_comm] using Fintype.card_congr (partition x y hxy)
 
 
 private lemma fib_window (v : ℕ) (h : 2 ≤ v) :
@@ -146,12 +140,8 @@ private lemma pivot_good {z : V → ℕ} (hz : Function.Injective z) {M : Matrix
   · intro a b u v k hab hab' hau hbv
     rcases changeEdge a b with he|⟨_,l,hl,hx|hy⟩
     · exact he.trans (H.base _ _ _ _ k (Subtype.val_injective.ne hab) hab' hau hbv)
-    · have hlk : l = k := Nat.fib_add_two_strictMono.injective (hl.symm.trans hab')
-      subst l
-      exact (u.2.1 (hz (Nat.add_left_cancel (hau.trans hx.symm)))).elim
-    · have hlk : l = k := Nat.fib_add_two_strictMono.injective (hl.symm.trans hab')
-      subst l
-      exact (u.2.2 (hz (Nat.add_left_cancel (hau.trans hy.symm)))).elim
+    all_goals cases Nat.fib_add_two_strictMono.injective (hl.symm.trans hab')
+    exacts [(u.2.1 (hz (by omega))).elim, (u.2.2 (hz (by omega))).elim]
 
 
 omit [Fintype V] [DecidableEq V] in
@@ -244,23 +234,22 @@ private theorem determinant_bound (m : ℕ) :
       · exact Or.inl (Matrix.det_eq_zero_of_row_eq_zero x hr)
       · obtain ⟨w,hw⟩ := not_forall.mp hr
         obtain ⟨y,hxy,he,hG⟩ := find_pivot hz hpos H x (fun i => hx i (Finset.mem_univ _)) w hw
-        have hc := (remaining_card x y hxy).trans hv
+        have hc := (Fintype.card_congr (partition x y hxy)).trans hv
+        simp at hc
         rw [det_pivot x y hxy M (H.diag _) (H.diag _) he ((H.symm y x).trans he)]
-        obtain he' | ⟨hem, h₁ | h₂⟩ := ih _ (by omega) (Others x y) rfl
+        obtain he' | ⟨⟨t, ht⟩, h₁ | h₂⟩ := ih _ (by omega) (Others x y) rfl
           (fun a => z a.val) (hz.comp Subtype.val_injective) (fun a => hpos a.val) _ hG
         · exact Or.inl (by rw [he', neg_zero])
-        · obtain ⟨t, ht⟩ := hem
-          exact Or.inr ⟨⟨t+1, by omega⟩, Or.inr (by rw [h₁])⟩
-        · obtain ⟨t, ht⟩ := hem
-          exact Or.inr ⟨⟨t+1, by omega⟩, Or.inl (by rw [h₂,neg_neg])⟩
+        · exact Or.inr ⟨⟨t+1, by omega⟩, Or.inr (by rw [h₁])⟩
+        · exact Or.inr ⟨⟨t+1, by omega⟩, Or.inl (by rw [h₂,neg_neg])⟩
 
-theorem graph_determinant (n : ℕ) :
-    (adjacency n).det = 0 ∨ (Even n ∧ ((adjacency n).det = 1 ∨ (adjacency n).det = -1)) := by
-  classical
-  let z (i : Fin n) := i.val + 1
-  apply determinant_bound n (Fin n) (Fintype.card_fin n) z
-  · intro i j h; exact Fin.ext (Nat.add_right_cancel h)
-  · intro i; exact Nat.zero_lt_succ _
+end OMA.S_mo_121243
+
+theorem OMA.solution : type_of% @OMA.S_mo_121243.main := by
+  intro n _
+  open OMA.S_mo_121243 in
+  rcases determinant_bound n (Fin n) (Fintype.card_fin n) (fun i => i.val + 1)
+    (fun i j h => Fin.ext (Nat.add_right_cancel h)) (fun _ => Nat.zero_lt_succ _) (adjacency n) (by
   constructor
   · intro i j
     simp only [adjacency,Matrix.of_apply]
@@ -270,13 +259,5 @@ theorem graph_determinant (n : ℕ) :
   · intro i j; simp only [adjacency, Matrix.of_apply]; split <;> simp
   · intro i j h; simp [adjacency] at h; exact h.2
   · intro i j u v k hij he _ _
-    simp [adjacency,hij, show ∃ l, i.val+1+(j.val+1)=Nat.fib l from ⟨k+2,he⟩]
-
-end OMA.S_mo_121243
-
-theorem OMA.solution : type_of% @OMA.S_mo_121243.main := by
-  intro n _
-  rcases OMA.S_mo_121243.graph_determinant n with h|⟨he,h|h⟩
-  · exact ⟨fun _ => h, fun _ => Or.inr (Or.inr h)⟩
-  · exact ⟨fun ho => (Nat.not_even_iff_odd.mpr ho he).elim, fun _ => Or.inl h⟩
-  · exact ⟨fun ho => (Nat.not_even_iff_odd.mpr ho he).elim, fun _ => Or.inr (Or.inl h)⟩
+    simp [adjacency,hij, show ∃ l, i.val+1+(j.val+1)=Nat.fib l from ⟨k+2,he⟩]) with
+    h|⟨he,h|h⟩ <;> simp_all [← Nat.not_even_iff_odd]

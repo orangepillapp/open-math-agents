@@ -23,14 +23,10 @@ private noncomputable def forbidden {n : ℕ} (c : Fin n → Fin 5) : Finset (Fi
 private lemma rectangle {n : ℕ} (c : Fin n → Fin 5) (A B : Finset (Fin n))
     (h : ∀ a ∈ A, ∀ b ∈ B, near (c a) (c b)) :
     2 * A.card * B.card ≤ (forbidden c).card := by
-  classical
   have inc : (A ×ˢ B) ∪ (B ×ˢ A) ⊆ forbidden c := by
     rintro ⟨a,b⟩ hab
-    apply Finset.mem_filter.mpr
-    refine ⟨Finset.mem_univ _,?_⟩
-    rcases Finset.mem_union.mp hab with ab | ba
-    · exact h a (Finset.mem_product.mp ab).1 b (Finset.mem_product.mp ab).2
-    · exact Or.symm (h b (Finset.mem_product.mp ba).2 a (Finset.mem_product.mp ba).1)
+    simp only [Finset.mem_union,Finset.mem_product] at hab
+    exact Finset.mem_filter.mpr ⟨Finset.mem_univ _,hab.elim (fun p => h a p.1 b p.2) fun p => Or.symm (h b p.2 a p.1)⟩
   have dis : Disjoint (A ×ˢ B) (B ×ˢ A) := by
     refine Finset.disjoint_left.mpr ?_
     rintro ⟨a,b⟩ ab ba
@@ -43,7 +39,6 @@ private lemma rectangle {n : ℕ} (c : Fin n → Fin 5) (A B : Finset (Fin n))
 -- a tenth of all vertices, or the two opposite (adjacent) classes are large.
 private lemma manyForbidden {n : ℕ} (hn : 200 ≤ n) (c : Fin n → Fin 5)
     (cap : ∀ i, (cls c i).card ≤ (2*n+4)/5) : n^2 ≤ 25*(forbidden c).card := by
-  classical
   obtain ⟨i,_,largest⟩ := Finset.exists_max_image Finset.univ (fun j => (cls c j).card)
     ⟨(0 : Fin 5),Finset.mem_univ _⟩
   let A (j : Fin 5) := cls c (i+j)
@@ -60,11 +55,7 @@ private lemma manyForbidden {n : ℕ} (hn : 200 ≤ n) (c : Fin n → Fin 5)
       simp [A,cls,sub_eq_iff_eq_add,add_comm]
     simpa [a,eq] using fib
   simp [Fin.sum_univ_succ] at total
-  have m0 := mx 1
-  have m1 := mx 2
-  have m2 := mx 3
-  have m3 := mx 4
-  have maxbig : n ≤ 5*a 0 := by omega
+  have maxbig : n ≤ 5*a 0 := by linarith [mx 1,mx 2,mx 3,mx 4]
   have member {x j} (hx : x ∈ A j) : c x = i+j := (Finset.mem_filter.mp hx).2
   by_cases h : n ≤ 10*(a 1 + a 4)
   · have cross := rectangle c (A 0) (A 1 ∪ A 4) (by
@@ -97,7 +88,6 @@ private lemma manyForbidden {n : ℕ} (hn : 200 ≤ n) (c : Fin n → Fin 5)
 private lemma hitting {n : ℕ} (hn : 200 ≤ n) :
     ∃ L : Fin (45*n) → Fin n × Fin n, ∀ c : Fin n → Fin 5,
       (∀ i, (cls c i).card ≤ (2*n+4)/5) → ∃ t, L t ∈ forbidden c := by
-  classical
   let m := 45*n
   let K := 24*n^2/25
   let P := Finset.univ.filter (fun c : Fin n → Fin 5 => ∀ i, (cls c i).card ≤ (2*n+4)/5)
@@ -110,27 +100,21 @@ private lemma hitting {n : ℕ} (hn : 200 ≤ n) :
       apply (Nat.le_div_iff_mul_le (by decide : 0 < 25)).mpr
       omega
     simpa [miss] using Nat.pow_le_pow_left bound m
-  have pcount : P.card ≤ 5^n := by simpa using (Finset.card_filter_le _ _ : P.card ≤ _)
   have union : (P.biUnion miss).card ≤ 5^n * K^m := by
     calc
       _ ≤ ∑ c ∈ P, (miss c).card := Finset.card_biUnion_le
       _ ≤ ∑ _c ∈ P, K^m := Finset.sum_le_sum one
       _ = P.card * K^m := by simp
-      _ ≤ _ := Nat.mul_le_mul_right _ pcount
+      _ ≤ _ := Nat.mul_le_mul_right _ ((Finset.card_filter_le _ _).trans_eq (by simp))
   have gap : 5^n * K^m < (n^2)^m := by
-    have base : 5*(24:ℕ)^45 < 25^45 := by norm_num1
-    have exp := Nat.pow_lt_pow_left base (show n ≠ 0 by omega)
+    have exp := Nat.pow_lt_pow_left (by norm_num1 : 5*(24:ℕ)^45 < 25^45) (show n ≠ 0 by omega)
     rw [mul_pow, ← pow_mul, ← pow_mul] at exp
-    have keep : K*25 ≤ 24*n^2 := Nat.div_mul_le_self _ _
-    have powers := Nat.pow_le_pow_left keep m
-    rw [mul_pow,mul_pow] at powers
-    have scaled : (5^n * K^m)*25^m < (n^2)^m*25^m := calc
-      _ = 5^n*(K^m*25^m) := Nat.mul_assoc ..
-      _ ≤ 5^n*(24^m*(n^2)^m) := Nat.mul_le_mul_left _ powers
-      _ = (5^n*24^m)*(n^2)^m := (Nat.mul_assoc ..).symm
-      _ < 25^m*(n^2)^m := Nat.mul_lt_mul_of_pos_right exp (pow_pos (pow_pos (by omega : 0 < n) _) _)
-      _ = _ := Nat.mul_comm ..
-    exact Nat.lt_of_mul_lt_mul_right scaled
+    refine Nat.lt_of_mul_lt_mul_right (a := 25^m) (calc
+      _ = 5^n*(K*25)^m := by ring
+      _ ≤ 5^n*(24*n^2)^m := Nat.mul_le_mul_left _ (Nat.pow_le_pow_left (Nat.div_mul_le_self _ _) _)
+      _ = 5^n*24^m*(n^2)^m := by ring
+      _ < 25^m*(n^2)^m := Nat.mul_lt_mul_of_pos_right exp (by positivity)
+      _ = _ := by ring)
   have all : (Finset.univ : Finset (Fin m → Fin n × Fin n)).card = (n^2)^m := by simp [pow_two]
   obtain ⟨L,_,out⟩ := Finset.exists_mem_notMem_of_card_lt_card (union.trans_lt (gap.trans_eq all.symm))
   refine ⟨L,fun c cap => ?_⟩
@@ -141,7 +125,6 @@ private lemma hitting {n : ℕ} (hn : 200 ≤ n) :
 
 private lemma graph_exists {n : ℕ} (hn : 200 ≤ n) :
     ∃ G : SimpleGraph (Fin n), G.Connected ∧ G.edgeSet.ncard ≤ 46*n ∧ ¬ IsTriangleGood G := by
-  classical
   obtain ⟨L,hit⟩ := hitting hn
   let root : Fin n := ⟨0,by omega⟩
   let listed := Finset.univ.image fun t => s((L t).1,(L t).2)
@@ -180,10 +163,8 @@ private lemma graph_exists {n : ℕ} (hn : 200 ≤ n) :
       loopless := ⟨fun _ => irref _⟩ }
     rcases minimal D with red | blue
     · let T := red.some
-      exact noTriangle _ _ _
-        (T.toHom.map_rel' (show (⊤ : SimpleGraph (Fin 3)).Adj 0 1 by decide))
-        (T.toHom.map_rel' (show (⊤ : SimpleGraph (Fin 3)).Adj 1 2 by decide))
-        (T.toHom.map_rel' (show (⊤ : SimpleGraph (Fin 3)).Adj 0 2 by decide))
+      exact noTriangle _ _ _ (T.toHom.map_rel' (a := 0) (b := 1) (by decide))
+        (T.toHom.map_rel' (a := 1) (b := 2) (by decide)) (T.toHom.map_rel' (a := 0) (b := 2) (by decide))
     · let f := blue.some
       let c (x : Fin n) := (e (f x)).1
       have cap (i : Fin 5) : (cls c i).card ≤ (2*n+4)/5 := by
@@ -213,13 +194,10 @@ end OMA.FiveCycleBound
 
 theorem OMA.solution : type_of% @Erdos1182.erdos_1182.variants.befrs_upper := by
   intro ε hε
-  have logs : Filter.Tendsto (fun n : ℕ => Real.log (n : ℝ)) Filter.atTop Filter.atTop :=
-    Real.tendsto_log_atTop.comp tendsto_natCast_atTop_atTop
-  filter_upwards [Filter.eventually_ge_atTop 200,logs.eventually_ge_atTop 4] with n hn hl
+  filter_upwards [Filter.eventually_ge_atTop 200,
+    (Real.tendsto_log_atTop.comp tendsto_natCast_atTop_atTop).eventually_ge_atTop 4] with n hn hl
+  rw [Function.comp_apply] at hl
   have pos : (0 : ℝ) < n := by exact_mod_cast (show 0 < n by omega)
   have bound : (Erdos1182.F n : ℝ) ≤ 46*(n : ℝ) := by exact_mod_cast OMA.FiveCycleBound.linear_bound hn
-  have strict : (46 : ℝ) < (27/4+ε) * (Real.log (n : ℝ))^2 := calc
-    46 < (27/4 : ℝ) * 4^2 := by norm_num
-    _ ≤ _ := mul_le_mul (by linarith) (pow_le_pow_left₀ (by norm_num) hl 2) (by norm_num) (by linarith)
-  have := mul_lt_mul_of_pos_right strict pos
-  nlinarith only [this,bound]
+  have h16 : (16 : ℝ) ≤ Real.log n ^ 2 := by nlinarith
+  nlinarith [mul_pos (mul_pos hε pos) (by positivity : 0 < Real.log n ^ 2),mul_le_mul_of_nonneg_left h16 pos.le]

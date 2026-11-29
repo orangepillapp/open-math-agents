@@ -39,14 +39,11 @@ theorem OMA.solution : type_of% @OMA.S_mo_295663.main := by
       · intro j
         rw [Fin.sum_univ_succ]
         refine Fin.cases ?_ (fun j' => ?_) j
-        · simp only [Matrix.of_apply, Fin.cases_zero, Fin.cases_succ]
+        · simp
           linarith
-        · simp only [Matrix.of_apply, Fin.cases_zero, Fin.cases_succ]
-          simp
+        · simp
       · intro i
         rw [Fin.sum_univ_succ]
         refine Fin.cases ?_ (fun i' => ?_) i
-        · simp only [Matrix.of_apply, Fin.cases_zero, Fin.cases_succ]
-          ring
-        · simp only [Matrix.of_apply, Fin.cases_zero, Fin.cases_succ]
-          simp
+        · simp
+        · simp

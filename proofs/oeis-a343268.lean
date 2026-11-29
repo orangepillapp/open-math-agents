@@ -43,11 +43,9 @@ certificate below checks its asserted bit directly. -/
 private def pairBit (s : ℕ) : Bool :=
   Nat.testBit 0x40000000200000001000000008000000040000000200000001000000008000000040000000200000001000000008000000040000000200000001000000008000000040000000200000001000000008000000040000000200000001000000008040002040300018201c000e100f000788078003c403c001e241e010f920f04a7c1078253e083c129f041e094f820f04a7c1078253e083c129f041e094f820f04a7c1038251e080c128704020941820104a04100825020804128100000840800004000200010000800040002000100008000400020001000084024301a180d4e062703138189c0c4e0623031081084080040201008040243251289408042142040 s
 
-set_option maxRecDepth 6000 in
 private theorem pair_present :
     ∀ a ∈ values, ∀ b ∈ values, pairBit (a + b) = true := by decide +kernel
 
-set_option maxRecDepth 6000 in
 private theorem complement_absent :
     ∀ c ∈ values, ∀ d ∈ values, c + d ≤ 1772 → pairBit (1772 - (c + d)) = false := by
   decide +kernel
@@ -297,12 +295,8 @@ private def data0 : Array ℕ := #[
     0x771efb55ba92f9136ecdb497981b916ce2ba447cb36101fdc5dd8fe68b96,
     0x17ed]
 private def pred0 := rowOK data0 5 7 1 10001 17465
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000 in
 private theorem b0part0 : IntervalOK pred0 0 128 :=
   checked pred0 0 128 (by decide +kernel)
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000 in
 private theorem b0part1 : IntervalOK pred0 128 129 :=
   checked pred0 128 1 (by decide +kernel)
 private theorem band0 (n : ℕ) (hl : 10001 ≤ n) (hh : n ≤ 17465) : repr n :=
@@ -320,12 +314,8 @@ private def data1 : Array ℕ := #[
     0x500d83844c3be7c0a0970b0890a8058142260601b0514708824c0c12e2220e36fdf01844ccbe7c0628e,
     0x1228d]
 private def pred1 := rowOK data1 7 7 1 17466 23699
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000 in
 private theorem b1part0 : IntervalOK pred1 0 128 :=
   checked pred1 0 128 (by decide +kernel)
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000 in
 private theorem b1part1 : IntervalOK pred1 128 129 :=
   checked pred1 128 1 (by decide +kernel)
 private theorem band1 (n : ℕ) (hl : 17466 ≤ n) (hh : n ≤ 23699) : repr n :=
@@ -343,12 +333,8 @@ private def data2 : Array ℕ := #[
     0xd44cc4c44bc4f8df0de8dfc9e74fecf6cd33e6cee8fa3cec,
     0xdc4]
 private def pred2 := rowOK data2 6 7 2 23700 35857
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000 in
 private theorem b2part0 : IntervalOK pred2 0 128 :=
   checked pred2 0 128 (by decide +kernel)
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000 in
 private theorem b2part1 : IntervalOK pred2 128 129 :=
   checked pred2 128 1 (by decide +kernel)
 private theorem band2 (n : ℕ) (hl : 23700 ≤ n) (hh : n ≤ 35857) : repr n :=
@@ -374,16 +360,10 @@ private def data3 : Array ℕ := #[
     0xeb0c1a0d1282c39c3069242ac30e83038d01614c28160ab082a0c06b0cc8100a92069cd,
     0x49cf]
 private def pred3 := rowOK data3 6 8 1 35858 67990
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000 in
 private theorem b3part0 : IntervalOK pred3 0 128 :=
   checked pred3 0 128 (by decide +kernel)
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000 in
 private theorem b3part1 : IntervalOK pred3 128 256 :=
   checked pred3 128 128 (by decide +kernel)
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000 in
 private theorem b3part2 : IntervalOK pred3 256 257 :=
   checked pred3 256 1 (by decide +kernel)
 private theorem band3 (n : ℕ) (hl : 35858 ≤ n) (hh : n ≤ 67990) : repr n :=
@@ -409,16 +389,10 @@ private def data4 : Array ℕ := #[
     0x1841f017c7903870e0e85100c851107870b05870c0185171f801f1b7e7e1b7d7d1b7e7a0f841707851501870e04870c,
     0x8841b]
 private def pred4 := rowOK data4 8 8 1 67991 95443
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000 in
 private theorem b4part0 : IntervalOK pred4 0 128 :=
   checked pred4 0 128 (by decide +kernel)
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000 in
 private theorem b4part1 : IntervalOK pred4 128 256 :=
   checked pred4 128 128 (by decide +kernel)
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000 in
 private theorem b4part2 : IntervalOK pred4 256 257 :=
   checked pred4 256 1 (by decide +kernel)
 private theorem band4 (n : ℕ) (hl : 67991 ≤ n) (hh : n ≤ 95443) : repr n :=
@@ -444,16 +418,10 @@ private def data5 : Array ℕ := #[
     0xfe1fe87f61fc87ee1ff0bfc77e1df477f99fa67d99e7cbfe4e9b7c67,
     0x340c]
 private def pred5 := rowOK data5 7 8 2 95444 144561
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000 in
 private theorem b5part0 : IntervalOK pred5 0 128 :=
   checked pred5 0 128 (by decide +kernel)
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000 in
 private theorem b5part1 : IntervalOK pred5 128 256 :=
   checked pred5 128 128 (by decide +kernel)
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000 in
 private theorem b5part2 : IntervalOK pred5 256 257 :=
   checked pred5 256 1 (by decide +kernel)
 private theorem band5 (n : ℕ) (hl : 95444 ≤ n) (hh : n ≤ 144561) : repr n :=
@@ -495,24 +463,14 @@ private def data6 : Array ℕ := #[
     0x94d001bc544c868264b2037c88996b8163080e2bc03885038ee01c86c0a23e0515e01c610147700a436,
     0x12922]
 private def pred6 := rowOK data6 7 9 1 144562 274865
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000 in
 private theorem b6part0 : IntervalOK pred6 0 128 :=
   checked pred6 0 128 (by decide +kernel)
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000 in
 private theorem b6part1 : IntervalOK pred6 128 256 :=
   checked pred6 128 128 (by decide +kernel)
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000 in
 private theorem b6part2 : IntervalOK pred6 256 384 :=
   checked pred6 256 128 (by decide +kernel)
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000 in
 private theorem b6part3 : IntervalOK pred6 384 512 :=
   checked pred6 384 128 (by decide +kernel)
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000 in
 private theorem b6part4 : IntervalOK pred6 512 513 :=
   checked pred6 512 1 (by decide +kernel)
 private theorem band6 (n : ℕ) (hl : 144562 ≤ n) (hh : n ≤ 274865) : repr n :=
@@ -554,24 +512,14 @@ private def data7 : Array ℕ := #[
     0x5c00b4078114c1b121202e025600c3c7e098909407111781a0257044406a07878f80d0229806203705c5432038909c2efd7c822222d,
     0xe2037]
 private def pred7 := rowOK data7 9 9 1 274866 390572
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000 in
 private theorem b7part0 : IntervalOK pred7 0 128 :=
   checked pred7 0 128 (by decide +kernel)
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000 in
 private theorem b7part1 : IntervalOK pred7 128 256 :=
   checked pred7 128 128 (by decide +kernel)
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000 in
 private theorem b7part2 : IntervalOK pred7 256 384 :=
   checked pred7 256 128 (by decide +kernel)
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000 in
 private theorem b7part3 : IntervalOK pred7 384 512 :=
   checked pred7 384 128 (by decide +kernel)
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000 in
 private theorem b7part4 : IntervalOK pred7 512 513 :=
   checked pred7 512 1 (by decide +kernel)
 private theorem band7 (n : ℕ) (hl : 274866 ≤ n) (hh : n ≤ 390572) : repr n :=
@@ -613,24 +561,14 @@ private def data8 : Array ℕ := #[
     0xed08eb08e908e708e508e308fbf6f8f7faf3ffecffeafaedffe6f8ebf7eafbe4,
     0xef08]
 private def pred8 := rowOK data8 8 9 2 390573 582761
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000 in
 private theorem b8part0 : IntervalOK pred8 0 128 :=
   checked pred8 0 128 (by decide +kernel)
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000 in
 private theorem b8part1 : IntervalOK pred8 128 256 :=
   checked pred8 128 128 (by decide +kernel)
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000 in
 private theorem b8part2 : IntervalOK pred8 256 384 :=
   checked pred8 256 128 (by decide +kernel)
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000 in
 private theorem b8part3 : IntervalOK pred8 384 512 :=
   checked pred8 384 128 (by decide +kernel)
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000 in
 private theorem b8part4 : IntervalOK pred8 512 513 :=
   checked pred8 512 1 (by decide +kernel)
 private theorem band8 (n : ℕ) (hl : 390573 ≤ n) (hh : n ≤ 582761) : repr n :=
@@ -704,40 +642,22 @@ private def data9 : Array ℕ := #[
     0x4ac6604ad6404ae6204af6001dd1204b15c04df0504b35804b45603df0703a17c03a27a03a37803a47602df0702a17c,
     0x4ab68]
 private def pred9 := rowOK data9 8 10 1 582762 1105513
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000 in
 private theorem b9part0 : IntervalOK pred9 0 128 :=
   checked pred9 0 128 (by decide +kernel)
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000 in
 private theorem b9part1 : IntervalOK pred9 128 256 :=
   checked pred9 128 128 (by decide +kernel)
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000 in
 private theorem b9part2 : IntervalOK pred9 256 384 :=
   checked pred9 256 128 (by decide +kernel)
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000 in
 private theorem b9part3 : IntervalOK pred9 384 512 :=
   checked pred9 384 128 (by decide +kernel)
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000 in
 private theorem b9part4 : IntervalOK pred9 512 640 :=
   checked pred9 512 128 (by decide +kernel)
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000 in
 private theorem b9part5 : IntervalOK pred9 640 768 :=
   checked pred9 640 128 (by decide +kernel)
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000 in
 private theorem b9part6 : IntervalOK pred9 768 896 :=
   checked pred9 768 128 (by decide +kernel)
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000 in
 private theorem b9part7 : IntervalOK pred9 896 1024 :=
   checked pred9 896 128 (by decide +kernel)
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000 in
 private theorem b9part8 : IntervalOK pred9 1024 1025 :=
   checked pred9 1024 1 (by decide +kernel)
 private theorem band9 (n : ℕ) (hl : 582762 ≤ n) (hh : n ≤ 1105513) : repr n :=
@@ -811,40 +731,22 @@ private def data10 : Array ℕ := #[
     0xb01bce259b08ac1bcf219708d41acb219308d01ac7218f08cc1ad5128b08c81a,
     0x9f08]
 private def pred10 := rowOK data10 8 10 2 1105514 2109425
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000 in
 private theorem b10part0 : IntervalOK pred10 0 128 :=
   checked pred10 0 128 (by decide +kernel)
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000 in
 private theorem b10part1 : IntervalOK pred10 128 256 :=
   checked pred10 128 128 (by decide +kernel)
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000 in
 private theorem b10part2 : IntervalOK pred10 256 384 :=
   checked pred10 256 128 (by decide +kernel)
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000 in
 private theorem b10part3 : IntervalOK pred10 384 512 :=
   checked pred10 384 128 (by decide +kernel)
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000 in
 private theorem b10part4 : IntervalOK pred10 512 640 :=
   checked pred10 512 128 (by decide +kernel)
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000 in
 private theorem b10part5 : IntervalOK pred10 640 768 :=
   checked pred10 640 128 (by decide +kernel)
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000 in
 private theorem b10part6 : IntervalOK pred10 768 896 :=
   checked pred10 768 128 (by decide +kernel)
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000 in
 private theorem b10part7 : IntervalOK pred10 896 1024 :=
   checked pred10 896 128 (by decide +kernel)
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000 in
 private theorem b10part8 : IntervalOK pred10 1024 1025 :=
   checked pred10 1024 1 (by decide +kernel)
 private theorem band10 (n : ℕ) (hl : 1105514 ≤ n) (hh : n ≤ 2109425) : repr n :=
@@ -982,72 +884,38 @@ private def data11 : Array ℕ := #[
     0xb3840194546c63c2e31f032c88d8e6814f081a39f03385049c202cd1e3649217249819e1054c1e19fbe,
     0x2a510]
 private def pred11 := rowOK data11 7 11 1 2109426 4197800
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000 in
 private theorem b11part0 : IntervalOK pred11 0 128 :=
   checked pred11 0 128 (by decide +kernel)
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000 in
 private theorem b11part1 : IntervalOK pred11 128 256 :=
   checked pred11 128 128 (by decide +kernel)
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000 in
 private theorem b11part2 : IntervalOK pred11 256 384 :=
   checked pred11 256 128 (by decide +kernel)
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000 in
 private theorem b11part3 : IntervalOK pred11 384 512 :=
   checked pred11 384 128 (by decide +kernel)
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000 in
 private theorem b11part4 : IntervalOK pred11 512 640 :=
   checked pred11 512 128 (by decide +kernel)
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000 in
 private theorem b11part5 : IntervalOK pred11 640 768 :=
   checked pred11 640 128 (by decide +kernel)
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000 in
 private theorem b11part6 : IntervalOK pred11 768 896 :=
   checked pred11 768 128 (by decide +kernel)
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000 in
 private theorem b11part7 : IntervalOK pred11 896 1024 :=
   checked pred11 896 128 (by decide +kernel)
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000 in
 private theorem b11part8 : IntervalOK pred11 1024 1152 :=
   checked pred11 1024 128 (by decide +kernel)
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000 in
 private theorem b11part9 : IntervalOK pred11 1152 1280 :=
   checked pred11 1152 128 (by decide +kernel)
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000 in
 private theorem b11part10 : IntervalOK pred11 1280 1408 :=
   checked pred11 1280 128 (by decide +kernel)
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000 in
 private theorem b11part11 : IntervalOK pred11 1408 1536 :=
   checked pred11 1408 128 (by decide +kernel)
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000 in
 private theorem b11part12 : IntervalOK pred11 1536 1664 :=
   checked pred11 1536 128 (by decide +kernel)
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000 in
 private theorem b11part13 : IntervalOK pred11 1664 1792 :=
   checked pred11 1664 128 (by decide +kernel)
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000 in
 private theorem b11part14 : IntervalOK pred11 1792 1920 :=
   checked pred11 1792 128 (by decide +kernel)
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000 in
 private theorem b11part15 : IntervalOK pred11 1920 2048 :=
   checked pred11 1920 128 (by decide +kernel)
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000 in
 private theorem b11part16 : IntervalOK pred11 2048 2049 :=
   checked pred11 2048 1 (by decide +kernel)
 private theorem band11 (n : ℕ) (hl : 2109426 ≤ n) (hh : n ≤ 4197800) : repr n :=
@@ -1185,72 +1053,38 @@ private def data12 : Array ℕ := #[
     0x2ff9fc81f7feffc0fbfe7fc07dffbfb03eff5fd81f7f6fec0fbfb7f207dfd3f803efe9fb01f7f2fd40fbf97e607dfabf503eff1f601f7f2fb40fbfe7cc07dff3e4,
     0x5febfc]
 private def pred12 := rowOK data12 11 11 1 4197801 6161633
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000 in
 private theorem b12part0 : IntervalOK pred12 0 128 :=
   checked pred12 0 128 (by decide +kernel)
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000 in
 private theorem b12part1 : IntervalOK pred12 128 256 :=
   checked pred12 128 128 (by decide +kernel)
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000 in
 private theorem b12part2 : IntervalOK pred12 256 384 :=
   checked pred12 256 128 (by decide +kernel)
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000 in
 private theorem b12part3 : IntervalOK pred12 384 512 :=
   checked pred12 384 128 (by decide +kernel)
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000 in
 private theorem b12part4 : IntervalOK pred12 512 640 :=
   checked pred12 512 128 (by decide +kernel)
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000 in
 private theorem b12part5 : IntervalOK pred12 640 768 :=
   checked pred12 640 128 (by decide +kernel)
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000 in
 private theorem b12part6 : IntervalOK pred12 768 896 :=
   checked pred12 768 128 (by decide +kernel)
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000 in
 private theorem b12part7 : IntervalOK pred12 896 1024 :=
   checked pred12 896 128 (by decide +kernel)
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000 in
 private theorem b12part8 : IntervalOK pred12 1024 1152 :=
   checked pred12 1024 128 (by decide +kernel)
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000 in
 private theorem b12part9 : IntervalOK pred12 1152 1280 :=
   checked pred12 1152 128 (by decide +kernel)
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000 in
 private theorem b12part10 : IntervalOK pred12 1280 1408 :=
   checked pred12 1280 128 (by decide +kernel)
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000 in
 private theorem b12part11 : IntervalOK pred12 1408 1536 :=
   checked pred12 1408 128 (by decide +kernel)
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000 in
 private theorem b12part12 : IntervalOK pred12 1536 1664 :=
   checked pred12 1536 128 (by decide +kernel)
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000 in
 private theorem b12part13 : IntervalOK pred12 1664 1792 :=
   checked pred12 1664 128 (by decide +kernel)
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000 in
 private theorem b12part14 : IntervalOK pred12 1792 1920 :=
   checked pred12 1792 128 (by decide +kernel)
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000 in
 private theorem b12part15 : IntervalOK pred12 1920 2048 :=
   checked pred12 1920 128 (by decide +kernel)
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000 in
 private theorem b12part16 : IntervalOK pred12 2048 2049 :=
   checked pred12 2048 1 (by decide +kernel)
 private theorem band12 (n : ℕ) (hl : 4197801 ≤ n) (hh : n ≤ 6161633) : repr n :=
@@ -1388,72 +1222,38 @@ private def data13 : Array ℕ := #[
     0xf7410f6c10f6410f5c10f5410f4c10f4410f3c10f3410f2c10ff837ff037ff87bff07bfe87bfe07b,
     0xf7c10]
 private def pred13 := rowOK data13 10 11 2 6161634 9384409
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000 in
 private theorem b13part0 : IntervalOK pred13 0 128 :=
   checked pred13 0 128 (by decide +kernel)
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000 in
 private theorem b13part1 : IntervalOK pred13 128 256 :=
   checked pred13 128 128 (by decide +kernel)
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000 in
 private theorem b13part2 : IntervalOK pred13 256 384 :=
   checked pred13 256 128 (by decide +kernel)
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000 in
 private theorem b13part3 : IntervalOK pred13 384 512 :=
   checked pred13 384 128 (by decide +kernel)
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000 in
 private theorem b13part4 : IntervalOK pred13 512 640 :=
   checked pred13 512 128 (by decide +kernel)
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000 in
 private theorem b13part5 : IntervalOK pred13 640 768 :=
   checked pred13 640 128 (by decide +kernel)
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000 in
 private theorem b13part6 : IntervalOK pred13 768 896 :=
   checked pred13 768 128 (by decide +kernel)
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000 in
 private theorem b13part7 : IntervalOK pred13 896 1024 :=
   checked pred13 896 128 (by decide +kernel)
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000 in
 private theorem b13part8 : IntervalOK pred13 1024 1152 :=
   checked pred13 1024 128 (by decide +kernel)
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000 in
 private theorem b13part9 : IntervalOK pred13 1152 1280 :=
   checked pred13 1152 128 (by decide +kernel)
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000 in
 private theorem b13part10 : IntervalOK pred13 1280 1408 :=
   checked pred13 1280 128 (by decide +kernel)
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000 in
 private theorem b13part11 : IntervalOK pred13 1408 1536 :=
   checked pred13 1408 128 (by decide +kernel)
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000 in
 private theorem b13part12 : IntervalOK pred13 1536 1664 :=
   checked pred13 1536 128 (by decide +kernel)
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000 in
 private theorem b13part13 : IntervalOK pred13 1664 1792 :=
   checked pred13 1664 128 (by decide +kernel)
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000 in
 private theorem b13part14 : IntervalOK pred13 1792 1920 :=
   checked pred13 1792 128 (by decide +kernel)
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000 in
 private theorem b13part15 : IntervalOK pred13 1920 2048 :=
   checked pred13 1920 128 (by decide +kernel)
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000 in
 private theorem b13part16 : IntervalOK pred13 2048 2049 :=
   checked pred13 2048 1 (by decide +kernel)
 private theorem band13 (n : ℕ) (hl : 6161634 ≤ n) (hh : n ≤ 9384409) : repr n :=
@@ -1719,136 +1519,70 @@ private def data14 : Array ℕ := #[
     0x16cb7e005b31f6016cd7d005b39f2007c509005b41ee012c87f804b25fc012ca7e804b2df8012cc7d804b35f4012ce7c804b3df0012d07b804b45ec,
     0x5b29fa]
 private def pred14 := rowOK data14 10 12 1 9384410 17766873
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000 in
 private theorem b14part0 : IntervalOK pred14 0 128 :=
   checked pred14 0 128 (by decide +kernel)
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000 in
 private theorem b14part1 : IntervalOK pred14 128 256 :=
   checked pred14 128 128 (by decide +kernel)
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000 in
 private theorem b14part2 : IntervalOK pred14 256 384 :=
   checked pred14 256 128 (by decide +kernel)
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000 in
 private theorem b14part3 : IntervalOK pred14 384 512 :=
   checked pred14 384 128 (by decide +kernel)
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000 in
 private theorem b14part4 : IntervalOK pred14 512 640 :=
   checked pred14 512 128 (by decide +kernel)
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000 in
 private theorem b14part5 : IntervalOK pred14 640 768 :=
   checked pred14 640 128 (by decide +kernel)
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000 in
 private theorem b14part6 : IntervalOK pred14 768 896 :=
   checked pred14 768 128 (by decide +kernel)
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000 in
 private theorem b14part7 : IntervalOK pred14 896 1024 :=
   checked pred14 896 128 (by decide +kernel)
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000 in
 private theorem b14part8 : IntervalOK pred14 1024 1152 :=
   checked pred14 1024 128 (by decide +kernel)
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000 in
 private theorem b14part9 : IntervalOK pred14 1152 1280 :=
   checked pred14 1152 128 (by decide +kernel)
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000 in
 private theorem b14part10 : IntervalOK pred14 1280 1408 :=
   checked pred14 1280 128 (by decide +kernel)
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000 in
 private theorem b14part11 : IntervalOK pred14 1408 1536 :=
   checked pred14 1408 128 (by decide +kernel)
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000 in
 private theorem b14part12 : IntervalOK pred14 1536 1664 :=
   checked pred14 1536 128 (by decide +kernel)
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000 in
 private theorem b14part13 : IntervalOK pred14 1664 1792 :=
   checked pred14 1664 128 (by decide +kernel)
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000 in
 private theorem b14part14 : IntervalOK pred14 1792 1920 :=
   checked pred14 1792 128 (by decide +kernel)
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000 in
 private theorem b14part15 : IntervalOK pred14 1920 2048 :=
   checked pred14 1920 128 (by decide +kernel)
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000 in
 private theorem b14part16 : IntervalOK pred14 2048 2176 :=
   checked pred14 2048 128 (by decide +kernel)
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000 in
 private theorem b14part17 : IntervalOK pred14 2176 2304 :=
   checked pred14 2176 128 (by decide +kernel)
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000 in
 private theorem b14part18 : IntervalOK pred14 2304 2432 :=
   checked pred14 2304 128 (by decide +kernel)
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000 in
 private theorem b14part19 : IntervalOK pred14 2432 2560 :=
   checked pred14 2432 128 (by decide +kernel)
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000 in
 private theorem b14part20 : IntervalOK pred14 2560 2688 :=
   checked pred14 2560 128 (by decide +kernel)
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000 in
 private theorem b14part21 : IntervalOK pred14 2688 2816 :=
   checked pred14 2688 128 (by decide +kernel)
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000 in
 private theorem b14part22 : IntervalOK pred14 2816 2944 :=
   checked pred14 2816 128 (by decide +kernel)
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000 in
 private theorem b14part23 : IntervalOK pred14 2944 3072 :=
   checked pred14 2944 128 (by decide +kernel)
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000 in
 private theorem b14part24 : IntervalOK pred14 3072 3200 :=
   checked pred14 3072 128 (by decide +kernel)
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000 in
 private theorem b14part25 : IntervalOK pred14 3200 3328 :=
   checked pred14 3200 128 (by decide +kernel)
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000 in
 private theorem b14part26 : IntervalOK pred14 3328 3456 :=
   checked pred14 3328 128 (by decide +kernel)
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000 in
 private theorem b14part27 : IntervalOK pred14 3456 3584 :=
   checked pred14 3456 128 (by decide +kernel)
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000 in
 private theorem b14part28 : IntervalOK pred14 3584 3712 :=
   checked pred14 3584 128 (by decide +kernel)
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000 in
 private theorem b14part29 : IntervalOK pred14 3712 3840 :=
   checked pred14 3712 128 (by decide +kernel)
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000 in
 private theorem b14part30 : IntervalOK pred14 3840 3968 :=
   checked pred14 3840 128 (by decide +kernel)
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000 in
 private theorem b14part31 : IntervalOK pred14 3968 4096 :=
   checked pred14 3968 128 (by decide +kernel)
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000 in
 private theorem b14part32 : IntervalOK pred14 4096 4097 :=
   checked pred14 4096 1 (by decide +kernel)
 private theorem band14 (n : ℕ) (hl : 9384410 ≤ n) (hh : n ≤ 17766873) : repr n :=
@@ -2114,136 +1848,70 @@ private def data15 : Array ℕ := #[
     0xe784aee034e4452e684aed034e3452e584aec034e2452e484aeb034e1452e384aef424e0452e284a,
     0xe5452]
 private def pred15 := rowOK data15 10 12 2 17766874 34078720
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000 in
 private theorem b15part0 : IntervalOK pred15 0 128 :=
   checked pred15 0 128 (by decide +kernel)
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000 in
 private theorem b15part1 : IntervalOK pred15 128 256 :=
   checked pred15 128 128 (by decide +kernel)
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000 in
 private theorem b15part2 : IntervalOK pred15 256 384 :=
   checked pred15 256 128 (by decide +kernel)
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000 in
 private theorem b15part3 : IntervalOK pred15 384 512 :=
   checked pred15 384 128 (by decide +kernel)
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000 in
 private theorem b15part4 : IntervalOK pred15 512 640 :=
   checked pred15 512 128 (by decide +kernel)
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000 in
 private theorem b15part5 : IntervalOK pred15 640 768 :=
   checked pred15 640 128 (by decide +kernel)
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000 in
 private theorem b15part6 : IntervalOK pred15 768 896 :=
   checked pred15 768 128 (by decide +kernel)
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000 in
 private theorem b15part7 : IntervalOK pred15 896 1024 :=
   checked pred15 896 128 (by decide +kernel)
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000 in
 private theorem b15part8 : IntervalOK pred15 1024 1152 :=
   checked pred15 1024 128 (by decide +kernel)
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000 in
 private theorem b15part9 : IntervalOK pred15 1152 1280 :=
   checked pred15 1152 128 (by decide +kernel)
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000 in
 private theorem b15part10 : IntervalOK pred15 1280 1408 :=
   checked pred15 1280 128 (by decide +kernel)
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000 in
 private theorem b15part11 : IntervalOK pred15 1408 1536 :=
   checked pred15 1408 128 (by decide +kernel)
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000 in
 private theorem b15part12 : IntervalOK pred15 1536 1664 :=
   checked pred15 1536 128 (by decide +kernel)
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000 in
 private theorem b15part13 : IntervalOK pred15 1664 1792 :=
   checked pred15 1664 128 (by decide +kernel)
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000 in
 private theorem b15part14 : IntervalOK pred15 1792 1920 :=
   checked pred15 1792 128 (by decide +kernel)
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000 in
 private theorem b15part15 : IntervalOK pred15 1920 2048 :=
   checked pred15 1920 128 (by decide +kernel)
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000 in
 private theorem b15part16 : IntervalOK pred15 2048 2176 :=
   checked pred15 2048 128 (by decide +kernel)
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000 in
 private theorem b15part17 : IntervalOK pred15 2176 2304 :=
   checked pred15 2176 128 (by decide +kernel)
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000 in
 private theorem b15part18 : IntervalOK pred15 2304 2432 :=
   checked pred15 2304 128 (by decide +kernel)
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000 in
 private theorem b15part19 : IntervalOK pred15 2432 2560 :=
   checked pred15 2432 128 (by decide +kernel)
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000 in
 private theorem b15part20 : IntervalOK pred15 2560 2688 :=
   checked pred15 2560 128 (by decide +kernel)
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000 in
 private theorem b15part21 : IntervalOK pred15 2688 2816 :=
   checked pred15 2688 128 (by decide +kernel)
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000 in
 private theorem b15part22 : IntervalOK pred15 2816 2944 :=
   checked pred15 2816 128 (by decide +kernel)
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000 in
 private theorem b15part23 : IntervalOK pred15 2944 3072 :=
   checked pred15 2944 128 (by decide +kernel)
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000 in
 private theorem b15part24 : IntervalOK pred15 3072 3200 :=
   checked pred15 3072 128 (by decide +kernel)
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000 in
 private theorem b15part25 : IntervalOK pred15 3200 3328 :=
   checked pred15 3200 128 (by decide +kernel)
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000 in
 private theorem b15part26 : IntervalOK pred15 3328 3456 :=
   checked pred15 3328 128 (by decide +kernel)
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000 in
 private theorem b15part27 : IntervalOK pred15 3456 3584 :=
   checked pred15 3456 128 (by decide +kernel)
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000 in
 private theorem b15part28 : IntervalOK pred15 3584 3712 :=
   checked pred15 3584 128 (by decide +kernel)
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000 in
 private theorem b15part29 : IntervalOK pred15 3712 3840 :=
   checked pred15 3712 128 (by decide +kernel)
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000 in
 private theorem b15part30 : IntervalOK pred15 3840 3968 :=
   checked pred15 3840 128 (by decide +kernel)
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000 in
 private theorem b15part31 : IntervalOK pred15 3968 4096 :=
   checked pred15 3968 128 (by decide +kernel)
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000 in
 private theorem b15part32 : IntervalOK pred15 4096 4097 :=
   checked pred15 4096 1 (by decide +kernel)
 private theorem band15 (n : ℕ) (hl : 17766874 ≤ n) (hh : n ≤ 34078720) : repr n :=

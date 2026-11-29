@@ -14,9 +14,6 @@ namespace A258490AuxT
 
 open PowerSeries
 
-theorem cnum (n : ℕ) [n.AtLeastTwo] :
-    constantCoeff (OfNat.ofNat n : ℚ⟦X⟧) = (OfNat.ofNat n : ℚ) := map_ofNat constantCoeff n
-
 theorem dnum (n : ℕ) [n.AtLeastTwo] : derivative ℚ (OfNat.ofNat n : ℚ⟦X⟧) = 0 := by
   rw [← Nat.cast_ofNat (R := ℚ⟦X⟧)]
   exact Derivation.map_natCast _ n
@@ -106,18 +103,11 @@ namespace A258490AuxC
 
 open PowerSeries
 
-theorem cnum (n : ℕ) [n.AtLeastTwo] :
-    constantCoeff (OfNat.ofNat n : ℚ⟦X⟧) = (OfNat.ofNat n : ℚ) := map_ofNat constantCoeff n
-
-theorem dnum (n : ℕ) [n.AtLeastTwo] : derivative ℚ (OfNat.ofNat n : ℚ⟦X⟧) = 0 := by
-  rw [← Nat.cast_ofNat (R := ℚ⟦X⟧)]
-  exact Derivation.map_natCast _ n
-
 set_option maxHeartbeats 4000000 in
 theorem key (S G : ℚ⟦X⟧) (hS : S ^ 2 = 1 - 4 * X)
     (hG : G * (0 + (1) * S) = 1 + (0) * S) :
     (2 - 8 * X) * derivative ℚ G + (-4) * G = 0 := by
-  have d4 : derivative ℚ (4 : ℚ⟦X⟧) = 0 := dnum 4
+  have d4 : derivative ℚ (4 : ℚ⟦X⟧) = 0 := A258490AuxT.dnum 4
   have hS2 : S * S = (1 - 4 * X : ℚ⟦X⟧) := by linear_combination hS
   have hk : (-1 + 4 * X) * G = (0 : ℚ⟦X⟧) + (-1) * S := by
     linear_combination (0 - (1) * S) * hG + (1) * ((1) * G - (0)) * hS
@@ -263,15 +253,9 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a258490.main := by
   have c2 := hrc (j + 6) (by omega)
   have c3 := hrc (j + 5) (by omega)
   have c4 := hrc (j + 4) (by omega)
-  rw [show j + 8 - 1 = j + 7 from rfl] at t0
-  rw [show j + 7 - 1 = j + 6 from rfl] at t1
-  rw [show j + 6 - 1 = j + 5 from rfl] at t2
-  rw [show j + 5 - 1 = j + 4 from rfl] at t3
-  rw [show j + 8 - 1 = j + 7 from rfl] at c0
-  rw [show j + 7 - 1 = j + 6 from rfl] at c1
-  rw [show j + 6 - 1 = j + 5 from rfl] at c2
-  rw [show j + 5 - 1 = j + 4 from rfl] at c3
-  rw [show j + 4 - 1 = j + 3 from rfl] at c4
+  simp only [show j + 8 - 1 = j + 7 from rfl, show j + 7 - 1 = j + 6 from rfl,
+    show j + 6 - 1 = j + 5 from rfl, show j + 5 - 1 = j + 4 from rfl,
+    show j + 4 - 1 = j + 3 from rfl] at t0 t1 t2 t3 c0 c1 c2 c3 c4
   simp only [Nat.add_assoc, Nat.reduceAdd] at u0 u1 u2 u3
   push_cast at t0 t1 t2 t3 c0 c1 c2 c3 c4 ⊢
   linear_combination (644812 * ((j : ℚ) + 8) - 832128 * ((j : ℚ) + 8) ^ 2 + 187316 * ((j : ℚ) + 8) ^ 3) / 48 * u0 +

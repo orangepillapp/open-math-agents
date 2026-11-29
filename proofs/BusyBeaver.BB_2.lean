@@ -16,43 +16,15 @@ namespace OMA.BB2
 
 /-! ### Table codes -/
 
-abbrev Code := Option (Option Bool × Bool × Bool)
-
-def dirOf (b : Bool) : Dir := match b with
-  | true => Dir.right
-  | false => Dir.left
-
-def dirCode (d : Dir) : Bool := match d with
-  | Dir.right => true
-  | Dir.left => false
-
-def dec (e : Code) : Option (Option Bool × Stmt Bool) :=
-  e.map fun x => (x.1, ⟨x.2.1, dirOf x.2.2⟩)
-
-def enc (x : Option (Option Bool × Stmt Bool)) : Code :=
-  x.map fun p => (p.1, p.2.symbol, dirCode p.2.dir)
-
-lemma dec_enc (x : Option (Option Bool × Stmt Bool)) : dec (enc x) = x := by
-  rcases x with _ | ⟨q, ⟨a, d⟩⟩
-  · rfl
-  · cases d <;> rfl
+abbrev Code := Option (Option Bool × Stmt Bool)
 
 abbrev Table := Code × Code × Code × Code
 
-def entry (e : Table) (q a : Bool) : Code := match q, a with
+def entry (e : Table) : Machine Bool Bool := fun q a => match q, a with
   | false, false => e.1
   | false, true => e.2.1
   | true, false => e.2.2.1
   | true, true => e.2.2.2
-
-def mkM (e : Table) : Machine Bool Bool := fun q a => dec (entry e q a)
-
-def tableOf (M : Machine Bool Bool) : Table :=
-  (enc (M false false), enc (M false true), enc (M true false), enc (M true true))
-
-lemma mkM_tableOf (M : Machine Bool Bool) : mkM (tableOf M) = M := by
-  funext q a
-  cases q <;> cases a <;> simp [mkM, tableOf, entry, dec_enc]
 
 def init0 : Cfg Bool Bool := Machine.init []
 
@@ -78,12 +50,8 @@ def pop (s : Side) : List (Bool × Side) := match s with
   | some (b, true) => [(b, blankSide)]
   | some (b, false) => [(b, none)]
 
-lemma eq_emp_of (l : ListBlank Bool) (h1 : l.head = false) (h2 : l.tail = emp) : l = emp := by
-  rw [← ListBlank.cons_head_tail l, h1, h2]
-  exact ListBlank.cons_head_tail emp
-
 lemma gam_blank (l : ListBlank Bool) : gam blankSide l ↔ l = emp :=
-  ⟨fun h => eq_emp_of l h.1 (h.2 rfl), fun h => h.symm ▸ ⟨rfl, fun _ => rfl⟩⟩
+  ⟨fun h => by rw [← ListBlank.cons_head_tail l, h.1, h.2 rfl]; exact ListBlank.cons_head_tail emp, fun h => h.symm ▸ ⟨rfl, fun _ => rfl⟩⟩
 
 lemma gam_push (w : Bool) (s : Side) (l : ListBlank Bool) (h : gam s l) :
     gam (push w s) (l.cons w) := by
@@ -104,45 +72,31 @@ lemma gam_pop (s : Side) (l : ListBlank Bool) (h : gam s l) :
 def astep (e : Table) (c : ACfg) : Option (List ACfg) :=
   match entry e c.1 c.2.2.1 with
   | none => none
-  | some (none, _, _) => none
-  | some (some q', w, true) => some ((pop c.2.2.2).map fun p => (q', push w c.2.1, p.1, p.2))
-  | some (some q', w, false) => some ((pop c.2.1).map fun p => (q', p.2, p.1, push w c.2.2.2))
+  | some (none, _) => none
+  | some (some q', ⟨w, .right⟩) => some ((pop c.2.2.2).map fun p => (q', push w c.2.1, p.1, p.2))
+  | some (some q', ⟨w, .left⟩) => some ((pop c.2.1).map fun p => (q', p.2, p.1, push w c.2.2.2))
 
 def gamC (a : ACfg) (c : Cfg Bool Bool) : Prop :=
   c.q = some a.1 ∧ gam a.2.1 c.tape.left ∧ c.tape.head = a.2.2.1 ∧ gam a.2.2.2 c.tape.right
 
 lemma astep_sound (e : Table) (a : ACfg) (c : Cfg Bool Bool) (h : gamC a c) (ss : List ACfg)
     (hs : astep e a = some ss) :
-    ∃ c', Machine.step (mkM e) c = some c' ∧ ∃ a' ∈ ss, gamC a' c' := by
+    ∃ c', Machine.step (entry e) c = some c' ∧ ∃ a' ∈ ss, gamC a' c' := by
   obtain ⟨q, L, hd, R⟩ := a
   obtain ⟨cq, ⟨th, tl, tr⟩⟩ := c
   obtain ⟨hq, hL, hh, hR⟩ := h
   simp only at hq hL hh hR
   subst hq
   subst hh
-  unfold astep at hs
-  simp only at hs
-  rcases he : entry e q th with _ | ⟨q', w, d⟩
-  · rw [he] at hs
-    simp at hs
-  · rw [he] at hs
-    rcases q' with _ | q'
-    · simp at hs
-    · cases d
-      · simp only [Option.some.injEq] at hs
-        subst hs
-        obtain ⟨p, hp, hp1, hp2⟩ := gam_pop L tl hL
-        refine ⟨⟨some q', ⟨tl.head, tl.tail, tr.cons w⟩⟩, ?_, (q', p.2, p.1, push w R), ?_, ?_⟩
-        · simp [Machine.step, mkM, he, dec, dirOf, Tape.write, Tape.move]
-        · exact List.mem_map.2 ⟨p, hp, rfl⟩
-        · exact ⟨rfl, hp2, hp1, gam_push w R tr hR⟩
-      · simp only [Option.some.injEq] at hs
-        subst hs
-        obtain ⟨p, hp, hp1, hp2⟩ := gam_pop R tr hR
-        refine ⟨⟨some q', ⟨tr.head, tl.cons w, tr.tail⟩⟩, ?_, (q', push w L, p.1, p.2), ?_, ?_⟩
-        · simp [Machine.step, mkM, he, dec, dirOf, Tape.write, Tape.move]
-        · exact List.mem_map.2 ⟨p, hp, rfl⟩
-        · exact ⟨rfl, gam_push w L tl hL, hp1, hp2⟩
+  rcases he : entry e q th with _ | ⟨_ | q', ⟨w, _ | _⟩⟩ <;> simp [astep, he] at hs <;> subst hs
+  · obtain ⟨p, hp, hp1, hp2⟩ := gam_pop L tl hL
+    exact ⟨⟨some q', ⟨tl.head, tl.tail, tr.cons w⟩⟩,
+      by simp [Machine.step, he, Tape.write, Tape.move], (q', p.2, p.1, push w R),
+      List.mem_map.2 ⟨p, hp, rfl⟩, rfl, hp2, hp1, gam_push w R tr hR⟩
+  · obtain ⟨p, hp, hp1, hp2⟩ := gam_pop R tr hR
+    exact ⟨⟨some q', ⟨tr.head, tl.cons w, tr.tail⟩⟩,
+      by simp [Machine.step, he, Tape.write, Tape.move], (q', push w L, p.1, p.2),
+      List.mem_map.2 ⟨p, hp, rfl⟩, rfl, gam_push w L tl hL, hp1, hp2⟩
 
 def a0 : ACfg := (false, blankSide, false, blankSide)
 
@@ -168,7 +122,7 @@ def check (e : Table) (S : List ACfg) : Bool :=
     | some ss => ss.all fun x => S.contains x
 
 lemma check_sound (e : Table) (S : List ACfg) (h : check e S = true) (n : ℕ) :
-    ∃ c a, Machine.multiStep (mkM e) init0 n = some c ∧ a ∈ S ∧ gamC a c := by
+    ∃ c a, Machine.multiStep (entry e) init0 n = some c ∧ a ∈ S ∧ gamC a c := by
   simp only [check, Bool.and_eq_true, List.all_eq_true, List.contains_iff_mem] at h
   obtain ⟨h0, hS⟩ := h
   induction n with
@@ -184,19 +138,16 @@ lemma check_sound (e : Table) (S : List ACfg) (h : check e S = true) (n : ℕ) :
       refine ⟨c', a', ?_, ?_, hg'⟩
       · rw [Machine.multiStep_succ, hc]
         exact hc'
-      · have := List.all_eq_true.1 hSa a' ha'
-        simpa using this
+      · simpa using List.all_eq_true.1 hSa a' ha'
 
-def halts7 (e : Table) : Bool := (Machine.multiStep (mkM e) init0 7).isNone
-
-def ok (e : Table) : Bool := halts7 e || check e (bfs e 40 [a0] [a0])
+def ok (e : Table) : Bool := (Machine.multiStep (entry e) init0 7).isNone || check e (bfs e 40 [a0] [a0])
 
 def allE : List Code :=
   none :: ([none, some false, some true].flatMap fun q =>
-    [false, true].flatMap fun w => [false, true].map fun d => some (q, w, d))
+    [false, true].flatMap fun w => [Dir.left, Dir.right].map fun d => some (q, ⟨w, d⟩))
 
 lemma mem_allE (e : Code) : e ∈ allE := by
-  rcases e with _ | ⟨q, w, d⟩
+  rcases e with _ | ⟨q, ⟨w, d⟩⟩
   · simp [allE]
   · rcases q with _ | q <;> [skip; cases q] <;> cases w <;> cases d <;> simp [allE]
 
@@ -214,11 +165,14 @@ lemma ok_all (e : Table) : ok e = true := by
 /-- A two-state, two-symbol machine on `Bool` that ever halts, halts within 7 steps. -/
 lemma key (M : Machine Bool Bool) (n : ℕ) (h : Machine.multiStep M init0 (n + 1) = none) :
     Machine.multiStep M init0 7 = none := by
-  rw [← mkM_tableOf M] at h ⊢
-  have hok := ok_all (tableOf M)
+  have : entry (M false false, M false true, M true false, M true true) = M := by
+    funext q a
+    cases q <;> cases a <;> rfl
+  rw [← this] at h ⊢
+  have hok := ok_all (M false false, M false true, M true false, M true true)
   simp only [ok, Bool.or_eq_true] at hok
   rcases hok with h7 | hc
-  · simpa [halts7] using h7
+  · simpa using h7
   · obtain ⟨c, a, hc', -, -⟩ := check_sound _ _ hc (n + 1)
     rw [h] at hc'
     simp at hc'
@@ -286,18 +240,18 @@ lemma halts_within (C : _root_.BusyBeaver.Candidate 2) :
 /-! ### The champion: 1RB1LB_1LA1RZ -/
 
 def champT : Table :=
-  (some (some true, true, true), some (some true, true, false),
-    some (some false, true, false), some (none, true, true))
+  (some (some true, ⟨true, .right⟩), some (some true, ⟨true, .left⟩),
+    some (some false, ⟨true, .left⟩), some (none, ⟨true, .right⟩))
 
-lemma champ7 : Machine.multiStep (mkM champT) init0 7 = none :=
+lemma champ7 : Machine.multiStep (entry champT) init0 7 = none :=
   Option.isNone_iff_eq_none.1 (by decide +kernel)
 
 def champ : _root_.BusyBeaver.Candidate 2 :=
   ⟨Bool, Bool, inferInstance, rfl, inferInstance, inferInstance, rfl, inferInstance,
-    mkM champT, (Machine.isHalting_iff_exists_haltsAt _).2 ⟨6, champ7⟩⟩
+    entry champT, (Machine.isHalting_iff_exists_haltsAt _).2 ⟨6, champ7⟩⟩
 
 lemma champ_number : champ.M.haltingNumber = ((6 : ℕ) : ENat) :=
-  Machine.haltingNumber_def (mkM champT) 6 (Option.isSome_iff_exists.1 (by decide +kernel)) champ7
+  Machine.haltingNumber_def (entry champT) 6 (Option.isSome_iff_exists.1 (by decide +kernel)) champ7
 
 end OMA.BB2
 

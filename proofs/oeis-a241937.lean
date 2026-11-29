@@ -1,182 +1,58 @@
 import OMAStatements.S_oeis_a241937
 import Mathlib
 
-namespace OMA.Tuples241937
+open Finset OMA OMA.S_oeis_a241937 PowerSeries
 
-open Finset OMA.S_oeis_a241937 PowerSeries
+abbrev T (t : ℕ) := {x : Fin 6 → ℕ // ∑ i, x i = t}
 
-private abbrev Simplex (t : ℕ) := {x : Fin 5 → ℕ // ∑ i, x i ≤ t}
+instance (t : ℕ) : Finite (T t) := .of_equiv _ (Sym.equivNatSumOfFintype _ _)
 
-private def slack (t : ℕ) : Simplex t ≃
-    {x : Fin 6 → ℕ // ∑ i, x i = t} where
-  toFun x := ⟨Fin.cons (t-∑ i, x.val i) x.val, by
-    rw [Fin.sum_univ_succ]; simp [Nat.sub_add_cancel x.property]⟩
-  invFun x := ⟨fun i => x.val i.succ, by
-    change ∑ i : Fin 5, x.val i.succ ≤ t
-    have h := x.property
-    rw [Fin.sum_univ_succ] at h
-    omega⟩
-  left_inv x := by rfl
-  right_inv x := by
-    apply Subtype.ext
-    funext i
-    refine Fin.cases ?_ (fun j => rfl) i
-    change t - ∑ j : Fin 5, x.val j.succ = x.val 0
-    have h := x.property
-    rw [Fin.sum_univ_succ] at h
-    omega
-
-private noncomputable def exactSum (t : ℕ) :
-    {x : Fin 6 → ℕ // ∑ i, x i = t} ≃
-      ↥((univ : Finset (Fin 6)).finsuppAntidiag t) where
-  toFun x := ⟨Finsupp.equivFunOnFinite.symm x.val, by simpa using x.property⟩
-  invFun x := ⟨x.val, (Finset.mem_finsuppAntidiag.mp x.property).1⟩
-  left_inv _ := by rfl
-  right_inv _ := by ext; rfl
-
-private noncomputable instance (t : ℕ) : Fintype (Simplex t) :=
-  Fintype.ofEquiv _ ((slack t).trans (exactSum t)).symm
-
-private theorem simplex_card (t : ℕ) : Fintype.card (Simplex t) = (t+5).choose 5 := by
-  rw [Fintype.card_congr ((slack t).trans (exactSum t)),Fintype.card_coe,
-    Finset.card_finsuppAntidiag_nat_eq_choose]
-  simp only [Finset.card_univ,Fintype.card_fin]
-  rw [show 6+t-1=t+5 by omega,Nat.choose_symm_add]
-
-private theorem coord {t : ℕ} (x : Simplex t) (i : Fin 5) : x.val i ≤ t :=
-  (single_le_sum (f := x.val) (fun _ _ => Nat.zero_le _) (mem_univ i)).trans x.property
-
-private def small {t : ℕ} (n : ℕ) (x : Simplex t) := ∀ i, x.val i ≤ n
-
-private theorem valid {n : ℕ} (x : Fin 5 → Fin (n+1)) :
-    good x = true ↔ ∑ i, (x i).val ≤ 2*n := by
-  simp only [good,decide_eq_true_eq,Nat.lt_one_iff,forall_eq,zero_add]
-  rw [← Fin.sum_univ_eq_sum_range]
-  simp [OMA.S_oeis_a241937.get]
-
-private def bounded (n : ℕ) :
-    {x : Fin 5 → Fin (n+1) // good x = true} ≃ {x : Simplex (2*n) // small n x} where
-  toFun x := ⟨⟨fun i => (x.val i).val,(valid x.val).mp x.property⟩,
-    fun i => Nat.le_of_lt_succ (x.val i).isLt⟩
-  invFun x := ⟨fun i => ⟨x.val.val i, Nat.lt_succ_of_le (x.property i)⟩,
-    (valid _).mpr x.val.property⟩
-  left_inv _ := rfl
-  right_inv _ := rfl
-
-private def inc (n : ℕ) (i : Fin 5) (x : Fin 5 → ℕ) (j : Fin 5) :=
-  x j + if j = i then n+1 else 0
-
-private theorem inc_sum (n : ℕ) (i : Fin 5) (x : Fin 5 → ℕ) :
-    ∑ j, inc n i x j = (∑ j, x j) + (n+1) := by simp [inc,sum_add_distrib]
-
-private def largeMap (n : ℕ) (hn : 0 < n) (z : Fin 5 × Simplex (n-1)) :
-    {x : Simplex (2*n) // ¬ small n x} :=
-  ⟨⟨inc n z.1 z.2.val,by
-    rw [inc_sum]
-    have := z.2.property
-    omega⟩,by
-    intro h
-    have hh := h z.1
-    change inc n z.1 z.2.val z.1 ≤ n at hh
-    simp [inc] at hh
-    omega⟩
-
-private theorem large_bij (n : ℕ) (hn : 0 < n) : Function.Bijective (largeMap n hn) := by
-  constructor
-  · rintro ⟨i,x⟩ ⟨j,y⟩ hh
-    have eqn (k : Fin 5) : inc n i x.val k = inc n j y.val k :=
-      congrArg (fun z => z.val.val k) hh
-    have hij : i=j := by
-      by_contra ne
-      have h := eqn i
-      simp [inc,ne] at h
-      have := coord y i
-      omega
-    subst j
-    have hxy : x=y := Subtype.ext (funext fun k => Nat.add_right_cancel (eqn k))
-    rw [hxy]
-  · intro z
-    obtain ⟨i,hi⟩ : ∃ i, n < z.val.val i := by
-      simpa [small, not_forall] using z.property
-    let y (j : Fin 5) := z.val.val j - if j=i then n+1 else 0
-    have restore : inc n i y = z.val.val := by
-      funext j
-      by_cases h : j=i
-      · subst j; simp [inc,y,Nat.sub_add_cancel hi]
-      · simp [inc,y,h]
-    have hy : ∑ j, y j ≤ n-1 := by
-      have h := inc_sum n i y
-      rw [restore] at h
-      have := z.val.property
-      omega
-    exact ⟨⟨i,⟨y,hy⟩⟩,Subtype.ext (Subtype.ext restore)⟩
-
-private theorem count (n : ℕ) (hn : 0 < n) :
-    a n + 5*((n-1+5).choose 5 : ℤ) = (2*n+5).choose 5 := by
-  classical
-  have split := Fintype.card_congr (Equiv.sumCompl (small n (t := 2*n)))
-  rw [Fintype.card_sum,← Fintype.card_congr (bounded n),
-    ← Fintype.card_congr (Equiv.ofBijective _ (large_bij n hn)),Fintype.card_prod,
-    Fintype.card_fin,simplex_card,simplex_card,Fintype.card_subtype] at split
-  unfold a
-  exact_mod_cast split
-
-private def rise (x : ℚ) : ℚ := (x+1)*(x+2)*(x+3)*(x+4)*(x+5)
-
-private theorem choose_five (k : ℕ) : 120*((k+5).choose 5 : ℚ) = rise k := by
-  have h := Nat.ascFactorial_eq_factorial_mul_choose k 5
-  norm_num [Nat.ascFactorial,Nat.factorial] at h
-  unfold rise
-  exact_mod_cast (show 120*(k+5).choose 5 = _ from by rw [← h]; ring)
-
-private def P (x : ℚ) : ℚ := (rise (2*x) - 5*rise (x-1))/120
-
-private theorem value (k : ℕ) : (a (k+1) : ℚ) = P (k+1) := by
-  have h : (a (k+1) : ℚ) + 5*((k+5).choose 5 : ℚ) = ((2*(k+1)+5).choose 5 : ℚ) := by
-    exact_mod_cast count (k+1) (by omega)
-  have h1 := choose_five (2*(k+1))
-  have h2 := choose_five k
-  push_cast at h1
-  unfold P
-  rw [add_sub_cancel_right]
-  linarith
-
-private theorem recurrence (n : ℕ) (hn : 7 ≤ n) :
-    (a n : ℚ) = 6*a (n-1)-15*a (n-2)+20*a (n-3)-15*a (n-4)+6*a (n-5)-a (n-6) := by
-  obtain ⟨m,rfl⟩ : ∃ m, n=m+7 := ⟨n-7,by omega⟩
-  simp [value,P,rise]
+theorem cT (t : ℕ) : (Nat.card (T t) : ℚ) = (t+1)*(t+2)*(t+3)*(t+4)*(t+5)/120 := by
+  simp [← Nat.card_congr (Sym.equivNatSumOfFintype _ _), Sym.card_sym_eq_choose, add_comm 5 t,
+    Nat.cast_choose ℚ (by omega : t ≤ t+5), Nat.factorial]
+  field_simp
   ring
 
-private theorem generating :
-    mk (fun n => if n < 1 then 0 else (a n : ℚ)) * ((1-X)^6 : PowerSeries ℚ) =
-    X*(16+21*X^2-15*X^3+6*X^4-X^5) := by
-  let S := mk (fun n => if n < 1 then 0 else (a n : ℚ))
-  change S * _ = _
-  have lhs : S*(1-X)^6 = S - (6:ℕ) • (S*X^1) + (15:ℕ) • (S*X^2)
-      - (20:ℕ) • (S*X^3) + (15:ℕ) • (S*X^4) - (6:ℕ) • (S*X^5) + S*X^6 := by
-    simp only [nsmul_eq_mul]; ring
-  have rhs : (X*(16+21*X^2-15*X^3+6*X^4-X^5) : PowerSeries ℚ) =
-      (16:ℕ) • X^1 + (21:ℕ) • X^3 - (15:ℕ) • X^4 + (6:ℕ) • X^5 - X^6 := by
-    simp only [nsmul_eq_mul]; ring
-  rw [lhs,rhs]
-  ext n
-  simp only [map_add,map_sub,map_nsmul,coeff_mul_X_pow',coeff_X_pow,S,coeff_mk]
-  by_cases h : 7 ≤ n
-  · have recn := recurrence n h
-    simp (disch := omega) only [if_pos, if_neg, nsmul_eq_mul]
-    norm_num
-    linarith
-  · have e1 := value 0
-    have e2 := value 1
-    have e3 := value 2
-    have e4 := value 3
-    have e5 := value 4
-    have e6 := value 5
-    norm_num [P,rise] at e1 e2 e3 e4 e5 e6
-    interval_cases n <;> norm_num [e1,e2,e3,e4,e5,e6]
+def B (n : ℕ) : {x : Fin 5 → Fin (n+1) // good x} ≃
+    {y : T (2*n) // ∀ i : Fin 5, y.1 i.succ ≤ n} where
+  toFun x := ⟨⟨Fin.cons (2*n - ∑ i, (x.1 i : ℕ)) (fun i => x.1 i), by
+    have := x.2; simp [good, S_oeis_a241937.get, sum_range_succ, Fin.sum_univ_succ] at *; omega⟩,
+    fun i => (x.1 i).is_le⟩
+  invFun y := ⟨fun i => ⟨_, Nat.lt_succ_of_le (y.2 i)⟩, by
+    have := y.1.2; simp [good, S_oeis_a241937.get, sum_range_succ, Fin.sum_univ_succ] at *; omega⟩
+  left_inv _ := rfl
+  right_inv y := by
+    ext i; refine Fin.cases ?_ (fun _ => rfl) i; have := y.1.2; simp [Fin.sum_univ_succ] at *; omega
 
-theorem result : type_of% @OMA.S_oeis_a241937.main := ⟨generating,recurrence⟩
+theorem L (k : ℕ) : Nat.card (Fin 5 × T k) =
+    Nat.card {y : T (2*(k+1)) // ∃ i : Fin 5, k+1 < y.1 i.succ} := by
+  refine Nat.card_eq_of_bijective (fun z => ⟨⟨z.2.1 + Pi.single z.1.succ (k+2), by
+    simp [sum_add_distrib, z.2.2]; omega⟩, z.1, by simp; omega⟩) ⟨?_, ?_⟩
+  · rintro ⟨i, x⟩ ⟨j, y⟩ h
+    simp [funext_iff] at h
+    obtain rfl : i = j := by
+      by_contra ne
+      have := h i.succ
+      have := (single_le_sum (fun _ _ => Nat.zero_le _) (mem_univ i.succ)).trans y.2.le
+      simp [ne] at *
+      omega
+    simp [Subtype.ext (funext fun k => Nat.add_right_cancel (h k))]
+  · rintro ⟨z, i, hi⟩
+    have hr : z.1 - Pi.single i.succ (k+2) + Pi.single i.succ (k+2) = z.1 := by
+      funext k; by_cases h : k = i.succ <;> simp [h]; omega
+    refine ⟨⟨i, _, ?_⟩, Subtype.ext (Subtype.ext hr)⟩
+    have := hr ▸ z.2
+    simp [sum_add_distrib] at this ⊢
+    omega
 
-end OMA.Tuples241937
+theorem V (k : ℕ) : (a (k+1) : ℚ) = Nat.card (T (2*(k+1))) - 5 * Nat.card (T k) := by
+  simp [a, ← Nat.card_congr (Equiv.sumCompl fun y : T (2*(k+1)) => ∀ i : Fin 5, y.1 i.succ ≤ k+1),
+    Nat.card_sum, ← Nat.card_congr (B _), ← L k, Fintype.card_subtype]
 
-theorem OMA.solution : type_of% @OMA.S_oeis_a241937.main := OMA.Tuples241937.result
+theorem OMA.solution : type_of% @OMA.S_oeis_a241937.main := by
+  refine ⟨?_, fun n hn => ?_⟩
+  · ext n
+    rcases n with _|_|_|_|_|_|_|n <;> simp [pow_succ, mul_sub, mul_add, ← mul_assoc, ← map_ofNat C, coeff_X] <;> simp [V, cT] <;> ring
+  · obtain ⟨m, rfl⟩ := Nat.exists_eq_add_of_le' hn
+    simp [V, cT]
+    ring

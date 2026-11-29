@@ -169,26 +169,6 @@ variable {ι κ ν : Type*} [Fintype ι] [Fintype κ] [DecidableEq κ]
 variable (L : Type*) [Field L] [CharZero L]
 variable (f : F →+* K) (bF : Basis ι ℤ (FreeUnits F)) (bK : Basis κ ℤ (FreeUnits K))
 
-def coeff : Matrix κ ι L := fun i j => (bK.equivFun (freeMap f (bF j)) i : ℤ)
-
-theorem coeff_independent :
-    LinearIndependent L (fun j i => coeff L f bF bK i j) := by
-  let v : ι → κ → ℤ := fun j => bK.equivFun (freeMap f (bF j))
-  change LinearIndependent L (fun j => algebraMap ℤ L ∘ v j)
-  apply linearIndependent_algebraMap_comp_iff.mpr
-  apply bF.linearIndependent.map' (bK.equivFun.toLinearMap.comp (freeMap f))
-  apply LinearMap.ker_eq_bot_of_injective
-  exact bK.equivFun.injective.comp (freeMap_injective f)
-
-theorem eval_mul_coeff (ev : ν → FreeUnits K →ₗ[ℤ] L) (q : ν) (j : ι) :
-    (Matrix.of (fun i k => ev i (bK k)) * coeff L f bF bK) q j =
-      ev q (freeMap f (bF j)) := by
-  rw [Matrix.mul_apply]
-  conv_rhs => rw [← bK.sum_repr (freeMap f (bF j)), map_sum]
-  apply Finset.sum_congr rfl
-  intro i _
-  simp [coeff, zsmul_eq_mul, mul_comm, Matrix.of_apply]
-
 end
 end LoeUnits
 
@@ -216,14 +196,6 @@ def evalChar (ℓ : Lˣ →* Multiplicative L) (σ : K →+* L) : FreeUnits K �
 @[simp] theorem evalChar_mk (ℓ : Lˣ →* Multiplicative L) (σ : K →+* L) (u : (𝓞 K)ˣ) :
     evalChar ℓ σ (Additive.ofMul ((QuotientGroup.mk u : (𝓞 K)ˣ ⧸ NumberField.Units.torsion K))) =
       (ℓ (embUnit σ u)).toAdd := rfl
-
-theorem evalChar_restrict (ℓ : Lˣ →* Multiplicative L) (σ : K →+* L) (f : F →+* K)
-    (x : FreeUnits F) :
-    evalChar ℓ σ (freeMap f x) = evalChar ℓ (σ.comp f) x := by
-  obtain ⟨u, hu⟩ := QuotientGroup.mk'_surjective (NumberField.Units.torsion F) x.toMul
-  have h : Additive.ofMul ((QuotientGroup.mk u : (𝓞 F)ˣ ⧸ NumberField.Units.torsion F)) = x := hu
-  subst x
-  rfl
 
 end
 end LoeUnits
@@ -316,34 +288,6 @@ theorem signs :
   constructor
   · linarith
   constructor <;> linarith
-
-/-- The first three columns are the logarithms of subfield units and therefore repeat
-in pairs of rows. No restriction on the fourth unit or its logarithms is needed. -/
-theorem paired_minor {R : Type*} [CommRing R] (a b c d e f g h i j : R) :
-    Matrix.det !![a, b, c, g; a, b, c, h; d, e, f, i; d, e, f, j] = 0 := by
-  rw [Matrix.det_succ_column _ 3]
-  apply Finset.sum_eq_zero
-  intro row _
-  apply mul_eq_zero_of_right
-  fin_cases row
-  · apply Matrix.det_zero_of_row_eq (show (1 : Fin 3) ≠ 2 by decide)
-    funext k; fin_cases k <;> rfl
-  · apply Matrix.det_zero_of_row_eq (show (1 : Fin 3) ≠ 2 by decide)
-    funext k; fin_cases k <;> rfl
-  · apply Matrix.det_zero_of_row_eq (show (0 : Fin 3) ≠ 1 by decide)
-    funext k; fin_cases k <;> rfl
-  · apply Matrix.det_zero_of_row_eq (show (0 : Fin 3) ≠ 1 by decide)
-    funext k; fin_cases k <;> rfl
-
-/-- A finite-index change of the unit lattice preserves singularity in characteristic
-zero. This form works over any integral domain once the change determinant is nonzero. -/
-theorem original_minor {R : Type*} [CommRing R] [IsDomain R]
-    (M C : Matrix (Fin 4) (Fin 4) R) (hC : C.det ≠ 0)
-    (a b c d e f g h i j : R)
-    (hshape : M*C = !![a,b,c,g; a,b,c,h; d,e,f,i; d,e,f,j]) : M.det = 0 := by
-  have hz : M.det * C.det = 0 := by
-    rw [← Matrix.det_mul, hshape, paired_minor]
-  exact (mul_eq_zero.mp hz).resolve_right hC
 
 /-- A three-element selection covers the three columns other than a suitable omitted one. -/
 private theorem cover_succAbove : ∀ q : Fin 3 ↪ Fin 4,

@@ -2,13 +2,6 @@ import OMAStatements.S_oeis_a283589
 
 namespace OMA.S_oeis_a283589
 
-
-
-
-
-
-
-
 /-! ## A finite certificate: stages `0..4` on the window `[-4, 4]²` -/
 
 /-- The background (the state of every cell far from the origin). -/
@@ -113,8 +106,6 @@ def stages : List (Bool × List ℕ) :=
     (true, [511, 511, 511, 511, 495, 511, 511, 511, 511]),
     (true, [511, 511, 511, 511, 495, 511, 511, 511, 511])]
 
-
-
 /-! ## The periodic regime: the window border shows the background -/
 
 def borderOK (s : Bool × List ℕ) : Bool :=
@@ -153,7 +144,6 @@ lemma step_border (t : ℕ) (s s' : Bool × List ℕ) (hs : ∀ p, state t p = d
     rw [hs, show (fun q => state t q) = decode s from funext hs, hp, countP_const p _ s.1 hn]
     unfold decode
     rw [if_neg hw, hbg]
-
 
 lemma stages_ok : initOK (stages.getD 0 default) = true ∧
     (∀ t < 4, stepOK (stages.getD t default) (stages.getD (t + 1) default) = true) ∧
@@ -241,16 +231,6 @@ lemma v3 : a 3 = 1110 := vals 3 (by norm_num)
 lemma v4 : a 4 = 11110 := vals 4 (by norm_num)
 lemma v5 : a 5 = 111110 := vals 5 (by norm_num)
 lemma v6 : a 6 = 1111110 := vals 6 (by norm_num)
-lemma v7 : a 7 = 11111110 := vals 7 (by norm_num)
-lemma v8 : a 8 = 111111110 := vals 8 (by norm_num)
-lemma v9 : a 9 = 1111111110 := vals 9 (by norm_num)
-lemma v10 : a 10 = 11111111110 := vals 10 (by norm_num)
-lemma v11 : a 11 = 111111111110 := vals 11 (by norm_num)
-lemma v12 : a 12 = 1111111111110 := vals 12 (by norm_num)
-lemma v13 : a 13 = 11111111111110 := vals 13 (by norm_num)
-lemma v14 : a 14 = 111111111111110 := vals 14 (by norm_num)
-lemma v15 : a 15 = 1111111111111110 := vals 15 (by norm_num)
-lemma v16 : a 16 = 11111111111111110 := vals 16 (by norm_num)
 
 lemma low_form (n : ℕ) :
     a n = ∑ d ∈ Finset.range (n + 1), if state n (-(d : ℤ), 0) then 10 ^ d else 0 := by
@@ -262,7 +242,6 @@ lemma low_form (n : ℕ) :
   congr 2
   push_cast [show d ≤ n by omega]
   ring
-
 
 lemma rel (n : ℕ) (hn : 4 ≤ n) :
     a (n + 1) = a n + (if bgOf n then ∑ j ∈ Finset.range 1, 10 ^ (n + 1 + j) else 0) := by
@@ -276,7 +255,6 @@ lemma rel (n : ℕ) (hn : 4 ≤ n) :
     rw [outside n (by omega) _ (by unfold W; push_cast; omega)]
   rw [Finset.sum_congr rfl h]
   cases bgOf n <;> simp
-
 
 lemma cf0 (m : ℕ) : ((10 : ℚ) - 1) * (a (4 + 1 * m) : ℚ) = 1 * (10 : ℚ) ^ (4 + 1 * m + 1) + (-10 : ℚ) := by
   have hb : ∀ m, bgOf (4 + 1 * m) = true := by
@@ -297,7 +275,6 @@ lemma cf0 (m : ℕ) : ((10 : ℚ) - 1) * (a (4 + 1 * m) : ℚ) = 1 * (10 : ℚ) 
 lemma cfn0 (n : ℕ) (h1 : 4 ≤ n) (h2 : n % 1 = 0) : ((10 : ℚ) - 1) * (a n : ℚ) = 1 * (10 : ℚ) ^ (n + 1) + (-10 : ℚ) := by
   obtain ⟨m, rfl⟩ : ∃ m, n = 4 + 1 * m := ⟨(n - 4) / 1, by omega⟩
   exact cf0 m
-
 
 lemma gfrec0 (n : ℕ) (hn : 5 ≤ n) : (a n : ℚ) = ((11 : ℚ)) * (a (n - 1) : ℚ) + ((-10 : ℚ)) * (a (n - 2) : ℚ) := by
   rcases Nat.lt_or_ge n 6 with hlt | hge
@@ -332,7 +309,6 @@ theorem gf0 : PowerSeries.mk (fun n => (a n : ℚ)) = ((1 - 11*X + 111*X ^ 2 - X
       linear_combination ((1 : ℚ)) * hr
   rw [← key, mul_assoc, PowerSeries.mul_inv_cancel _ hden, mul_one]
 
-
 /-- a(n) = 10*(10^n - 1)/9 for n>2 -/
 theorem closed1 (n : ℕ) (hn : 3 ≤ n) : (a n : ℚ) = (((10 : ℚ) * (((10 : ℚ) ^ n) - (1 : ℚ))) / (9 : ℚ)) := by
   rcases Nat.lt_or_ge n 4 with hlt | hge
@@ -342,7 +318,6 @@ theorem closed1 (n : ℕ) (hn : 3 ≤ n) : (a n : ℚ) = (((10 : ℚ) * (((10 : 
     simp only [pow_add, pow_mul, neg_one_sq, one_pow, mul_one, one_mul] at c0 ⊢
     push_cast at c0 ⊢
     linear_combination (1 / ((10 : ℚ) - 1)) * c0
-
 
 /-- a(n) = 11*a(n-1) - 10*a(n-2) for n>4 -/
 theorem recurrence2 (n : ℕ) (hn : 5 ≤ n) : (a n : ℤ) = (((11 : ℤ) * (a (n - 1) : ℤ)) - ((10 : ℤ) * (a (n - 2) : ℤ))) := by
@@ -359,20 +334,9 @@ theorem recurrence2 (n : ℕ) (hn : 5 ≤ n) : (a n : ℤ) = (((11 : ℤ) * (a (
     push_cast at c0 c1 c2 ⊢
     linear_combination (1 / ((10 : ℚ) - 1)) * c0 + (-((11 : ℚ)) / ((10 : ℚ) - 1)) * c1 + (-((-10 : ℚ)) / ((10 : ℚ) - 1)) * c2
 
-
-open PowerSeries in
-/-- All the proved formula lines of the entry, together. -/
-theorem formulas :
-    (PowerSeries.mk (fun n => (a n : ℚ)) = ((1 - 11*X + 111*X ^ 2 - X ^ 3 - 90*X ^ 4)) * (((1 - X)*(1 - 10*X)))⁻¹) ∧
-    (∀ n : ℕ, 3 ≤ n → (a n : ℚ) = (((10 : ℚ) * (((10 : ℚ) ^ n) - (1 : ℚ))) / (9 : ℚ))) ∧
-    (∀ n : ℕ, 5 ≤ n → (a n : ℤ) = (((11 : ℤ) * (a (n - 1) : ℤ)) - ((10 : ℤ) * (a (n - 2) : ℤ)))) :=
-  ⟨gf0, closed1, recurrence2⟩
-
-
 /-! ## The statement's definitions and the bridge -/
 
 open PowerSeries
-
 
 /-- The site's problem, as stated in `main`. -/
 theorem conj :

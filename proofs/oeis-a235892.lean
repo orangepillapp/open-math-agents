@@ -4,8 +4,6 @@ namespace OMA.S_oeis_a235892
 
 open PowerSeries Finset
 
-
-
 /-! ## Blocks: two equal pairs -/
 
 /-- `medEq` holds exactly when the four values form two equal pairs. -/
@@ -452,31 +450,6 @@ theorem gf : PowerSeries.mk (fun n => if n = 0 then (0 : ℚ) else (a n : ℚ)) 
       show 2 ≤ k + 4 by omega, show 3 ≤ k + 4 by omega, show ¬ (k + 4 = 1) by omega,
       show ¬ (k + 4 = 2) by omega, show ¬ (k + 4 = 3) by omega, if_true, if_false]
     linear_combination h'
-
-/-- Controls: the entry's data. -/
-theorem controls : a 1 = 67072 ∧ a 2 = 70168 ∧ a 3 = 76456 ∧ a 4 = 89416 ∧ a 5 = 116872 ∧ a 6 = 177928 ∧ a 7 = 324616 ∧ a 8 = 716296 ∧ a 9 = 1892872 ∧ a 10 = 5818888 ∧ a 11 = 19962376 ∧ a 12 = 73415176 ∧ a 13 = 280984072 ∧ a 14 = 1098775048 ∧ a 15 = 4344969736 ∧ a 16 = 17279810056 ∧ a 17 = 68919294472 ∧ a 18 = 275277478408 ∧ a 19 = 1100310706696 ∧ a 20 = 4399644604936 ∧ a 21 = 17595382168072 := by
-  have v1 : (a 1 : ℚ) = 67072 := by rw [a_closed]; norm_num
-  have v2 : (a 2 : ℚ) = 70168 := by rw [a_closed]; norm_num
-  have v3 : (a 3 : ℚ) = 76456 := by rw [a_closed]; norm_num
-  have v4 : (a 4 : ℚ) = 89416 := by rw [a_closed]; norm_num
-  have v5 : (a 5 : ℚ) = 116872 := by rw [a_closed]; norm_num
-  have v6 : (a 6 : ℚ) = 177928 := by rw [a_closed]; norm_num
-  have v7 : (a 7 : ℚ) = 324616 := by rw [a_closed]; norm_num
-  have v8 : (a 8 : ℚ) = 716296 := by rw [a_closed]; norm_num
-  have v9 : (a 9 : ℚ) = 1892872 := by rw [a_closed]; norm_num
-  have v10 : (a 10 : ℚ) = 5818888 := by rw [a_closed]; norm_num
-  have v11 : (a 11 : ℚ) = 19962376 := by rw [a_closed]; norm_num
-  have v12 : (a 12 : ℚ) = 73415176 := by rw [a_closed]; norm_num
-  have v13 : (a 13 : ℚ) = 280984072 := by rw [a_closed]; norm_num
-  have v14 : (a 14 : ℚ) = 1098775048 := by rw [a_closed]; norm_num
-  have v15 : (a 15 : ℚ) = 4344969736 := by rw [a_closed]; norm_num
-  have v16 : (a 16 : ℚ) = 17279810056 := by rw [a_closed]; norm_num
-  have v17 : (a 17 : ℚ) = 68919294472 := by rw [a_closed]; norm_num
-  have v18 : (a 18 : ℚ) = 275277478408 := by rw [a_closed]; norm_num
-  have v19 : (a 19 : ℚ) = 1100310706696 := by rw [a_closed]; norm_num
-  have v20 : (a 20 : ℚ) = 4399644604936 := by rw [a_closed]; norm_num
-  have v21 : (a 21 : ℚ) = 17595382168072 := by rw [a_closed]; norm_num
-  exact ⟨by exact_mod_cast v1, by exact_mod_cast v2, by exact_mod_cast v3, by exact_mod_cast v4, by exact_mod_cast v5, by exact_mod_cast v6, by exact_mod_cast v7, by exact_mod_cast v8, by exact_mod_cast v9, by exact_mod_cast v10, by exact_mod_cast v11, by exact_mod_cast v12, by exact_mod_cast v13, by exact_mod_cast v14, by exact_mod_cast v15, by exact_mod_cast v16, by exact_mod_cast v17, by exact_mod_cast v18, by exact_mod_cast v19, by exact_mod_cast v20, by exact_mod_cast v21⟩
 
 /-- The conjunction stated as `main`. -/
 theorem conjecture :
