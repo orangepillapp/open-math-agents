@@ -25,7 +25,7 @@ set_option maxHeartbeats 2000000 in
 lemma state_zero_one (t : ℕ) (h : ∀ x y, state 899 t x y = F0 x y) (x y : ℤ) :
     state 899 (t+1) x y = F1 x y := by
   simp only [state, h, F0, F1]
-  split_ifs <;> first | rfl | decide | (simp; done) | (exfalso; (try simp only [not_and_or, not_or, or_false, false_or, and_true, true_and, and_false, false_and, or_self, not_true, not_false_eq_true] at *); omega)
+  split_ifs <;> first | rfl | decide | (simp; done) | (exfalso; (try simp only [not_and_or, not_or] at *); omega)
 
 lemma state_one (x y : ℤ) : state 899 1 x y = F1 x y := state_zero_one 0 state_zero x y
 
@@ -33,13 +33,13 @@ set_option maxHeartbeats 2000000 in
 lemma state_odd_even (t : ℕ) (h : ∀ x y, state 899 t x y = F1 x y) (x y : ℤ) :
     state 899 (t+1) x y = F2 x y := by
   simp only [state, h, F1, F2]
-  split_ifs <;> first | rfl | decide | (simp; done) | (exfalso; (try simp only [not_and_or, not_or, or_false, false_or, and_true, true_and, and_false, false_and, or_self, not_true, not_false_eq_true] at *); omega)
+  split_ifs <;> first | rfl | decide | (simp; done) | (exfalso; (try simp only [not_and_or, not_or] at *); omega)
 
 set_option maxHeartbeats 2000000 in
 lemma state_even_odd (t : ℕ) (h : ∀ x y, state 899 t x y = F2 x y) (x y : ℤ) :
     state 899 (t+1) x y = F1 x y := by
   simp only [state, h, F1, F2]
-  split_ifs <;> first | rfl | decide | (simp; done) | (exfalso; (try simp only [not_and_or, not_or, or_false, false_or, and_true, true_and, and_false, false_and, or_self, not_true, not_false_eq_true] at *); omega)
+  split_ifs <;> first | rfl | decide | (simp; done) | (exfalso; (try simp only [not_and_or, not_or] at *); omega)
 
 lemma state_eq (k : ℕ) : (∀ x y, state 899 (2*k+1) x y = F1 x y) ∧
     (∀ x y, state 899 (2*k+2) x y = F2 x y) := by
@@ -78,7 +78,7 @@ lemma a_even (k : ℕ) : a (2*k+2) = 2^(2*k+3) - 1 := by
   apply Finset.sum_congr rfl
   intro i hi
   rw [(state_eq k).2, F2]
-  split_ifs <;> first | rfl | decide | (simp; done) | (exfalso; (try simp only [not_and_or, not_or, or_false, false_or, and_true, true_and, and_false, false_and, or_self, not_true, not_false_eq_true] at *); omega)
+  split_ifs <;> first | rfl | decide | (simp; done) | (exfalso; (try simp only [not_and_or, not_or, or_false] at *); omega)
 
 lemma a_odd (k : ℕ) : a (2*k+1) = 2^(2*k+2) - 3 := by
   unfold a digits
@@ -89,7 +89,7 @@ lemma a_odd (k : ℕ) : a (2*k+1) = 2^(2*k+2) - 3 := by
     rw [Finset.mem_range] at hi
     rw [(state_eq k).1, F1]
     push_cast
-    split_ifs <;> first | rfl | decide | (simp; done) | (exfalso; (try simp only [not_and_or, not_or, or_false, false_or, and_true, true_and, and_false, false_and, or_self, not_true, not_false_eq_true] at *); omega)
+    split_ifs <;> first | rfl | decide | (simp; done) | (exfalso; (try simp only [not_or, or_false, and_true, and_false, or_self] at *); omega)
   rw [Finset.sum_congr rfl e, Finset.sum_sub_distrib, geom, Finset.sum_ite_eq']
   rw [if_pos (by simp)]
   have : 2*k+1-2*k = 1 := by omega

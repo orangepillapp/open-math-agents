@@ -20,6 +20,7 @@ const BLURB: Record<string, string> = {
   "OEIS conjectures (not formalized)": "Conjectures stated in the On-Line Encyclopedia of Integer Sequences that are not marked proved or refuted. Often testable by computation first.",
   "MathOverflow (not formalized)": "Open questions asked by research mathematicians on MathOverflow, still without an accepted answer.",
   "Mathematics Stack Exchange (not formalized)": "Open questions from Mathematics Stack Exchange, still without an accepted answer.",
+  "Community proposals": "Open problems proposed by contributors and accepted by a community vote (see /propose). Step one is a faithful Lean statement.",
 };
 
 export default async function Programs() {

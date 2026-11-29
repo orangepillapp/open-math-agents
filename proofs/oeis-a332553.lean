@@ -1,5 +1,4 @@
 import OMAStatements.S_oeis_a332553
-import Mathlib
 
 namespace OMA.A332553Proof
 
@@ -14,11 +13,7 @@ lemma T_eq_iff (n k m : ℕ) :
   have h1 := two_mul_T n
   have h2 := two_mul_T k
   have h3 := two_mul_T m
-  constructor
-  · intro h
-    omega
-  · intro h
-    omega
+  constructor <;> intro h <;> omega
 
 lemma T_succ (N : ℕ) : T (N + 1) = T N + (N + 1) := by
   have h1 := two_mul_T (N + 1)
@@ -34,24 +29,17 @@ lemma exists_sol (n : ℕ) (hn : 2 ≤ n) : ∃ k, 0 < k ∧ ∃ m, T n + T k = 
   rw [Nat.sub_add_cancel (by omega : 1 ≤ T n)] at h4
   omega
 
-lemma k_spec (n : ℕ) (hn : 2 ≤ n) : 0 < A082183 n ∧ ∃ m, T n + T (A082183 n) = T m := by
-  have hne : ({k : ℕ | 0 < k ∧ ∃ m : ℕ, T n + T k = T m} : Set ℕ).Nonempty := exists_sol n hn
-  have h := Nat.sInf_mem hne
-  rw [Set.mem_ofPred_eq] at h
-  exact h
+lemma k_spec (n : ℕ) (hn : 2 ≤ n) : 0 < A082183 n ∧ ∃ m, T n + T (A082183 n) = T m :=
+  Nat.sInf_mem (exists_sol n hn)
 
-lemma k_min (n k' m' : ℕ) (hk : 0 < k') (h : T n + T k' = T m') : A082183 n ≤ k' := by
-  have hmem : k' ∈ {k : ℕ | 0 < k ∧ ∃ m : ℕ, T n + T k = T m} := by
-    rw [Set.mem_ofPred_eq]
-    exact ⟨hk, m', h⟩
-  exact Nat.sInf_le hmem
 
-lemma m_spec (n : ℕ) (hn : 2 ≤ n) : T n + T (A082183 n) = T (A082184 n) := by
-  obtain ⟨_, hm⟩ := k_spec n hn
-  have hne : ({m : ℕ | T n + T (A082183 n) = T m} : Set ℕ).Nonempty := hm
-  have h := Nat.sInf_mem hne
-  rw [Set.mem_ofPred_eq] at h
-  exact h
+lemma k_min (n k' m' : ℕ) (hk : 0 < k') (h : T n + T k' = T m') : A082183 n ≤ k' :=
+  Nat.sInf_le ⟨hk, m', h⟩
+
+
+lemma m_spec (n : ℕ) (hn : 2 ≤ n) : T n + T (A082183 n) = T (A082184 n) :=
+  Nat.sInf_mem (k_spec n hn).2
+
 
 /-- The triple structure: with `A = n + k - m`, `δ = m - k`, `c = m - n` one has
 `A (A + 1) = 2 δ c`, all three positive. -/
@@ -270,7 +258,6 @@ lemma records (n : ℕ) : IsRecord n ↔ ∃ j : ℕ, 2 ≤ j ∧ n = j * (j + 1
 
 end OMA.A332553Proof
 
-theorem OMA.solution : type_of% @OMA.S_oeis_a332553.main := by
-  refine ⟨⟨fun n => OMA.A332553Proof.records n, fun j hj => ?_⟩,
-    fun j hj n hn hlt => OMA.A332553Proof.conj2 j hj n hn hlt⟩
-  exact OMA.A332553Proof.val_q j _ hj (OMA.A332553Proof.N_spec j hj).1
+open OMA.A332553Proof in
+theorem OMA.solution : type_of% @OMA.S_oeis_a332553.main :=
+  ⟨⟨records, fun j hj => val_q j _ hj (N_spec j hj).1⟩, conj2⟩

@@ -29,25 +29,8 @@ theorem next (v : Vertex) :
     (∀ w ∈ neighbors v, depth w ≤ depth v + 1) ∧
     (v ≠ (0,0) → ∃ w ∈ neighbors v, depth w < depth v) := by
   obtain ⟨r,u⟩ := v
-  constructor
-  · intro w hw
-    rcases (adjacent r u w).mp hw with rfl | rfl | ⟨hv,rfl⟩ | ⟨hv,rfl⟩
-    all_goals simp only [depth, gap, vertical] at *
-    all_goals split_ifs <;> omega
-  · intro ne
-    have nz : r ≠ 0 ∨ u ≠ 0 := by
-      by_contra! he
-      exact ne (Prod.ext he.1 he.2)
-    have h : depth (r,u-1) < depth (r,u) ∨ depth (r,u+1) < depth (r,u) ∨
-        (vertical r u ∧ depth (r+1,u) < depth (r,u)) ∨
-        (vertical (r-1) u ∧ depth (r-1,u) < depth (r,u)) := by
-      simp only [depth,gap,vertical] at *
-      split_ifs <;> omega
-    rcases h with h | h | ⟨hv,h⟩ | ⟨hv,h⟩
-    · exact ⟨_,(adjacent r u _).mpr (Or.inl rfl),h⟩
-    · exact ⟨_,(adjacent r u _).mpr (Or.inr (Or.inl rfl)),h⟩
-    · exact ⟨_,(adjacent r u _).mpr (Or.inr (Or.inr (Or.inl ⟨hv,rfl⟩))),h⟩
-    · exact ⟨_,(adjacent r u _).mpr (Or.inr (Or.inr (Or.inr ⟨hv,rfl⟩))),h⟩
+  constructor <;> simp only [adjacent, or_imp, forall_and, forall_eq, and_imp, forall_eq_apply_imp_iff, or_and_right, exists_or, exists_eq_left, exists_and_left, and_assoc, ne_eq, Prod.mk.injEq, depth, gap, vertical]
+  all_goals split_ifs <;> omega
 
 theorem edge (v w : Vertex) : w ∈ neighbors v ↔ v ∈ neighbors w := by
   suffices forward : ∀ v w : Vertex, w ∈ neighbors v → v ∈ neighbors w from
@@ -71,11 +54,7 @@ theorem ball_depth (n : ℕ) (v : Vertex) : v ∈ ball n ↔ depth v ≤ n := by
     · intro h
       by_cases old : depth v ≤ n
       · exact Or.inl ((ih v).mpr old)
-      · have nz : v ≠ (0,0) := by
-          intro he
-          have := (depth_zero v).mpr he
-          omega
-        obtain ⟨w,e,hw⟩ := (next v).2 nz
+      · obtain ⟨w,e,hw⟩ := (next v).2 (mt (depth_zero v).mpr (by omega))
         exact Or.inr ⟨w,(ih w).mpr (by omega),(edge v w).mp e⟩
 
 end BeyMetric
@@ -196,12 +175,7 @@ theorem fiber_eq (n k : ℕ) (t : Fin 4) :
   simp only [fiber,Finset.mem_filter,mem_sphere,Finset.mem_image]
   constructor
   · rintro ⟨hd,hk⟩
-    have hs : s=r := by
-      have he := ordinate_key s
-      change key s = (k,t) at hk
-      rw [hk] at he
-      exact he.symm
-    subst s
+    obtain rfl : s=r := by rw [← ordinate_key s, show key s = (k,t) from hk]
     refine ⟨z,(mem_cols hg).mpr ?_,rfl⟩
     unfold depth at hd; dsimp only at hd; omega
   · rintro ⟨i,hi,he⟩
@@ -231,15 +205,11 @@ set_option maxHeartbeats 2000000 in
 theorem group_count (n k : ℕ) (hn : 4 ≤ n) :
     ∑ t : Fin 4, ((fiber n k t).card : ℤ) =
     2*part 1 0 n k + part 3 1 n k + (if k=0 then 2 else part 2 0 n (k-1)) := by
-  cases k with
-  | zero =>
-    simp [Fin.sum_univ_succ,fiber_card,ordinate,gap,part]
-    split_ifs <;> omega
-  | succ k =>
-    have cases' : n<3*k+2 ∨ n=3*k+2 ∨ n=3*k+3 ∨ n=3*k+4 ∨ n=3*k+5 ∨ n=3*k+6 ∨ n=3*k+7 ∨
+  rcases k with _|k <;> simp [Fin.sum_univ_succ,fiber_card,ordinate,gap,part]
+  · split_ifs <;> omega
+  · have : n<3*k+2 ∨ n=3*k+2 ∨ n=3*k+3 ∨ n=3*k+4 ∨ n=3*k+5 ∨ n=3*k+6 ∨ n=3*k+7 ∨
         3*k+7<n := by omega
-    simp [Fin.sum_univ_succ,fiber_card,ordinate,gap,part]
-    rcases cases' with h|h|h|h|h|h|h|h <;> simp (disch := omega) <;> omega
+    rcases this with h|h|h|h|h|h|h|h <;> simp (disch := omega) <;> omega
 
 theorem sphere_closed (n : ℕ) (hn : 4 ≤ n) :
     ((sphere n).card : ℤ) = if n%3=0 then 10*((n/3:ℕ):ℤ) else

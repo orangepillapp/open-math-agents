@@ -64,6 +64,12 @@ theorem posV (s : ℕ → ℤ) (hs : ∀ q, s (q + 3) = 2 * s (q + 2) + 2 * s (q
   · obtain ⟨i, rfl⟩ : ∃ i, q = r + i := ⟨q - r, by omega⟩
     exact (key i).1
 
+
+theorem pos4 (c0 c1 c2 : ℤ) (q : ℕ) (hq : 4 ≤ q)
+    (h0 : 0 ≤ V c0 c1 c2 4 := by decide) (h1 : 0 ≤ V c0 c1 c2 5 := by decide)
+    (h2 : 0 ≤ V c0 c1 c2 6 := by decide) : 0 ≤ V c0 c1 c2 q :=
+  posV (V c0 c1 c2) (V_rec _ _ _) 4 4 (fun z hz hzmin => False.elim (by omega)) h0 h1 h2 q hq
+
 /-- Transposes of the two steps. -/
 def G0 (f : ℤ × ℤ × ℤ) : ℤ × ℤ × ℤ := (f.1, f.2.2, f.1 + f.2.1)
 
@@ -160,15 +166,15 @@ def psiR (r j q : ℕ) : ℤ × ℤ × ℤ :=
 theorem cR00_0 (q : ℕ) (hq : 4 ≤ q) :
     dom (G0 (psiR 0 0 q)) (psiR 1 1 q) := by
   refine ⟨?_, ?_, ?_⟩
-  · have h := posV (V (-1) (4) (-1)) (V_rec _ _ _) 4 4 (by decide) (by decide) (by decide) (by decide) q hq
+  · have h := pos4 (-1) (4) (-1) q hq
     simp only [V] at h
     simp only [psiR, G0, V, add_assoc, Nat.reduceAdd]
     linarith [U_rec q]
-  · have h := posV (V (-3) (4) (-1)) (V_rec _ _ _) 4 4 (by decide) (by decide) (by decide) (by decide) q hq
+  · have h := pos4 (-3) (4) (-1) q hq
     simp only [V] at h
     simp only [psiR, G0, V, add_assoc, Nat.reduceAdd]
     linarith [U_rec q]
-  · have h := posV (V (0) (6) (-2)) (V_rec _ _ _) 4 4 (by decide) (by decide) (by decide) (by decide) q hq
+  · have h := pos4 (0) (6) (-2) q hq
     simp only [V] at h
     simp only [psiR, G0, V, add_assoc, Nat.reduceAdd]
     linarith [U_rec q]
@@ -176,15 +182,15 @@ theorem cR00_0 (q : ℕ) (hq : 4 ≤ q) :
 theorem cR00_1 (q : ℕ) (hq : 4 ≤ q) :
     dom (G0 (psiR 0 1 q)) (psiR 1 0 q) := by
   refine ⟨?_, ?_, ?_⟩
-  · have h := posV (V (-1) (-8) (3)) (V_rec _ _ _) 4 4 (by decide) (by decide) (by decide) (by decide) q hq
+  · have h := pos4 (-1) (-8) (3) q hq
     simp only [V] at h
     simp only [psiR, G0, V, add_assoc, Nat.reduceAdd]
     linarith [U_rec q]
-  · have h := posV (V (-9) (-19) (8)) (V_rec _ _ _) 4 4 (by decide) (by decide) (by decide) (by decide) q hq
+  · have h := pos4 (-9) (-19) (8) q hq
     simp only [V] at h
     simp only [psiR, G0, V, add_assoc, Nat.reduceAdd]
     linarith [U_rec q]
-  · have h := posV (V (-3) (-13) (5)) (V_rec _ _ _) 4 4 (by decide) (by decide) (by decide) (by decide) q hq
+  · have h := pos4 (-3) (-13) (5) q hq
     simp only [V] at h
     simp only [psiR, G0, V, add_assoc, Nat.reduceAdd]
     linarith [U_rec q]
@@ -192,15 +198,15 @@ theorem cR00_1 (q : ℕ) (hq : 4 ≤ q) :
 theorem cR00_2 (q : ℕ) (hq : 4 ≤ q) :
     dom (G0 (psiR 0 2 q)) (psiR 1 0 q) := by
   refine ⟨?_, ?_, ?_⟩
-  · have h := posV (V (-10) (-2) (2)) (V_rec _ _ _) 4 4 (by decide) (by decide) (by decide) (by decide) q hq
+  · have h := pos4 (-10) (-2) (2) q hq
     simp only [V] at h
     simp only [psiR, G0, V, add_assoc, Nat.reduceAdd]
     linarith [U_rec q]
-  · have h := posV (V (-12) (-1) (2)) (V_rec _ _ _) 4 4 (by decide) (by decide) (by decide) (by decide) q hq
+  · have h := pos4 (-12) (-1) (2) q hq
     simp only [V] at h
     simp only [psiR, G0, V, add_assoc, Nat.reduceAdd]
     linarith [U_rec q]
-  · have h := posV (V (-28) (-7) (6)) (V_rec _ _ _) 4 4 (by decide) (by decide) (by decide) (by decide) q hq
+  · have h := pos4 (-28) (-7) (6) q hq
     simp only [V] at h
     simp only [psiR, G0, V, add_assoc, Nat.reduceAdd]
     linarith [U_rec q]
@@ -208,15 +214,15 @@ theorem cR00_2 (q : ℕ) (hq : 4 ≤ q) :
 theorem cR00_3 (q : ℕ) (hq : 4 ≤ q) :
     dom (G0 (psiR 0 3 q)) (psiR 1 0 q) := by
   refine ⟨?_, ?_, ?_⟩
-  · have h := posV (V (0) (0) (0)) (V_rec _ _ _) 4 4 (by decide) (by decide) (by decide) (by decide) q hq
+  · have h := pos4 (0) (0) (0) q hq
     simp only [V] at h
     simp only [psiR, G0, V, add_assoc, Nat.reduceAdd]
     linarith [U_rec q]
-  · have h := posV (V (0) (0) (0)) (V_rec _ _ _) 4 4 (by decide) (by decide) (by decide) (by decide) q hq
+  · have h := pos4 (0) (0) (0) q hq
     simp only [V] at h
     simp only [psiR, G0, V, add_assoc, Nat.reduceAdd]
     linarith [U_rec q]
-  · have h := posV (V (0) (0) (0)) (V_rec _ _ _) 4 4 (by decide) (by decide) (by decide) (by decide) q hq
+  · have h := pos4 (0) (0) (0) q hq
     simp only [V] at h
     simp only [psiR, G0, V, add_assoc, Nat.reduceAdd]
     linarith [U_rec q]
@@ -224,15 +230,15 @@ theorem cR00_3 (q : ℕ) (hq : 4 ≤ q) :
 theorem cR00_4 (q : ℕ) (hq : 4 ≤ q) :
     dom (G0 (psiR 0 4 q)) (psiR 1 10 q) := by
   refine ⟨?_, ?_, ?_⟩
-  · have h := posV (V (1) (1) (0)) (V_rec _ _ _) 4 4 (by decide) (by decide) (by decide) (by decide) q hq
+  · have h := pos4 (1) (1) (0) q hq
     simp only [V] at h
     simp only [psiR, G0, V, add_assoc, Nat.reduceAdd]
     linarith [U_rec q]
-  · have h := posV (V (1) (0) (0)) (V_rec _ _ _) 4 4 (by decide) (by decide) (by decide) (by decide) q hq
+  · have h := pos4 (1) (0) (0) q hq
     simp only [V] at h
     simp only [psiR, G0, V, add_assoc, Nat.reduceAdd]
     linarith [U_rec q]
-  · have h := posV (V (1) (3) (-1)) (V_rec _ _ _) 4 4 (by decide) (by decide) (by decide) (by decide) q hq
+  · have h := pos4 (1) (3) (-1) q hq
     simp only [V] at h
     simp only [psiR, G0, V, add_assoc, Nat.reduceAdd]
     linarith [U_rec q]
@@ -240,15 +246,15 @@ theorem cR00_4 (q : ℕ) (hq : 4 ≤ q) :
 theorem cR00_5 (q : ℕ) (hq : 4 ≤ q) :
     dom (G0 (psiR 0 5 q)) (psiR 1 1 q) := by
   refine ⟨?_, ?_, ?_⟩
-  · have h := posV (V (-2) (1) (0)) (V_rec _ _ _) 4 4 (by decide) (by decide) (by decide) (by decide) q hq
+  · have h := pos4 (-2) (1) (0) q hq
     simp only [V] at h
     simp only [psiR, G0, V, add_assoc, Nat.reduceAdd]
     linarith [U_rec q]
-  · have h := posV (V (-2) (5) (-1)) (V_rec _ _ _) 4 4 (by decide) (by decide) (by decide) (by decide) q hq
+  · have h := pos4 (-2) (5) (-1) q hq
     simp only [V] at h
     simp only [psiR, G0, V, add_assoc, Nat.reduceAdd]
     linarith [U_rec q]
-  · have h := posV (V (-2) (-2) (1)) (V_rec _ _ _) 4 4 (by decide) (by decide) (by decide) (by decide) q hq
+  · have h := pos4 (-2) (-2) (1) q hq
     simp only [V] at h
     simp only [psiR, G0, V, add_assoc, Nat.reduceAdd]
     linarith [U_rec q]
@@ -256,15 +262,15 @@ theorem cR00_5 (q : ℕ) (hq : 4 ≤ q) :
 theorem cR00_6 (q : ℕ) (hq : 4 ≤ q) :
     dom (G0 (psiR 0 6 q)) (psiR 1 10 q) := by
   refine ⟨?_, ?_, ?_⟩
-  · have h := posV (V (5) (8) (-3)) (V_rec _ _ _) 4 4 (by decide) (by decide) (by decide) (by decide) q hq
+  · have h := pos4 (5) (8) (-3) q hq
     simp only [V] at h
     simp only [psiR, G0, V, add_assoc, Nat.reduceAdd]
     linarith [U_rec q]
-  · have h := posV (V (1) (6) (-2)) (V_rec _ _ _) 4 4 (by decide) (by decide) (by decide) (by decide) q hq
+  · have h := pos4 (1) (6) (-2) q hq
     simp only [V] at h
     simp only [psiR, G0, V, add_assoc, Nat.reduceAdd]
     linarith [U_rec q]
-  · have h := posV (V (3) (5) (-2)) (V_rec _ _ _) 4 4 (by decide) (by decide) (by decide) (by decide) q hq
+  · have h := pos4 (3) (5) (-2) q hq
     simp only [V] at h
     simp only [psiR, G0, V, add_assoc, Nat.reduceAdd]
     linarith [U_rec q]
@@ -272,15 +278,15 @@ theorem cR00_6 (q : ℕ) (hq : 4 ≤ q) :
 theorem cR00_7 (q : ℕ) (hq : 4 ≤ q) :
     dom (G0 (psiR 0 7 q)) (psiR 1 10 q) := by
   refine ⟨?_, ?_, ?_⟩
-  · have h := posV (V (1) (-2) (1)) (V_rec _ _ _) 4 4 (by decide) (by decide) (by decide) (by decide) q hq
+  · have h := pos4 (1) (-2) (1) q hq
     simp only [V] at h
     simp only [psiR, G0, V, add_assoc, Nat.reduceAdd]
     linarith [U_rec q]
-  · have h := posV (V (2) (0) (0)) (V_rec _ _ _) 4 4 (by decide) (by decide) (by decide) (by decide) q hq
+  · have h := pos4 (2) (0) (0) q hq
     simp only [V] at h
     simp only [psiR, G0, V, add_assoc, Nat.reduceAdd]
     linarith [U_rec q]
-  · have h := posV (V (2) (-6) (2)) (V_rec _ _ _) 4 4 (by decide) (by decide) (by decide) (by decide) q hq
+  · have h := pos4 (2) (-6) (2) q hq
     simp only [V] at h
     simp only [psiR, G0, V, add_assoc, Nat.reduceAdd]
     linarith [U_rec q]
@@ -288,15 +294,15 @@ theorem cR00_7 (q : ℕ) (hq : 4 ≤ q) :
 theorem cR00_8 (q : ℕ) (hq : 4 ≤ q) :
     dom (G0 (psiR 0 8 q)) (psiR 1 1 q) := by
   refine ⟨?_, ?_, ?_⟩
-  · have h := posV (V (0) (0) (0)) (V_rec _ _ _) 4 4 (by decide) (by decide) (by decide) (by decide) q hq
+  · have h := pos4 (0) (0) (0) q hq
     simp only [V] at h
     simp only [psiR, G0, V, add_assoc, Nat.reduceAdd]
     linarith [U_rec q]
-  · have h := posV (V (0) (0) (0)) (V_rec _ _ _) 4 4 (by decide) (by decide) (by decide) (by decide) q hq
+  · have h := pos4 (0) (0) (0) q hq
     simp only [V] at h
     simp only [psiR, G0, V, add_assoc, Nat.reduceAdd]
     linarith [U_rec q]
-  · have h := posV (V (0) (0) (0)) (V_rec _ _ _) 4 4 (by decide) (by decide) (by decide) (by decide) q hq
+  · have h := pos4 (0) (0) (0) q hq
     simp only [V] at h
     simp only [psiR, G0, V, add_assoc, Nat.reduceAdd]
     linarith [U_rec q]
@@ -304,15 +310,15 @@ theorem cR00_8 (q : ℕ) (hq : 4 ≤ q) :
 theorem cR00_9 (q : ℕ) (hq : 4 ≤ q) :
     dom (G0 (psiR 0 9 q)) (psiR 1 2 q) := by
   refine ⟨?_, ?_, ?_⟩
-  · have h := posV (V (0) (0) (0)) (V_rec _ _ _) 4 4 (by decide) (by decide) (by decide) (by decide) q hq
+  · have h := pos4 (0) (0) (0) q hq
     simp only [V] at h
     simp only [psiR, G0, V, add_assoc, Nat.reduceAdd]
     linarith [U_rec q]
-  · have h := posV (V (0) (0) (0)) (V_rec _ _ _) 4 4 (by decide) (by decide) (by decide) (by decide) q hq
+  · have h := pos4 (0) (0) (0) q hq
     simp only [V] at h
     simp only [psiR, G0, V, add_assoc, Nat.reduceAdd]
     linarith [U_rec q]
-  · have h := posV (V (0) (0) (0)) (V_rec _ _ _) 4 4 (by decide) (by decide) (by decide) (by decide) q hq
+  · have h := pos4 (0) (0) (0) q hq
     simp only [V] at h
     simp only [psiR, G0, V, add_assoc, Nat.reduceAdd]
     linarith [U_rec q]
@@ -320,15 +326,15 @@ theorem cR00_9 (q : ℕ) (hq : 4 ≤ q) :
 theorem cR00_10 (q : ℕ) (hq : 4 ≤ q) :
     dom (G0 (psiR 0 10 q)) (psiR 1 10 q) := by
   refine ⟨?_, ?_, ?_⟩
-  · have h := posV (V (0) (1) (0)) (V_rec _ _ _) 4 4 (by decide) (by decide) (by decide) (by decide) q hq
+  · have h := pos4 (0) (1) (0) q hq
     simp only [V] at h
     simp only [psiR, G0, V, add_assoc, Nat.reduceAdd]
     linarith [U_rec q]
-  · have h := posV (V (0) (0) (0)) (V_rec _ _ _) 4 4 (by decide) (by decide) (by decide) (by decide) q hq
+  · have h := pos4 (0) (0) (0) q hq
     simp only [V] at h
     simp only [psiR, G0, V, add_assoc, Nat.reduceAdd]
     linarith [U_rec q]
-  · have h := posV (V (2) (3) (-1)) (V_rec _ _ _) 4 4 (by decide) (by decide) (by decide) (by decide) q hq
+  · have h := pos4 (2) (3) (-1) q hq
     simp only [V] at h
     simp only [psiR, G0, V, add_assoc, Nat.reduceAdd]
     linarith [U_rec q]
@@ -336,15 +342,15 @@ theorem cR00_10 (q : ℕ) (hq : 4 ≤ q) :
 theorem cR00_11 (q : ℕ) (hq : 4 ≤ q) :
     dom (G0 (psiR 0 11 q)) (psiR 1 10 q) := by
   refine ⟨?_, ?_, ?_⟩
-  · have h := posV (V (0) (1) (0)) (V_rec _ _ _) 4 4 (by decide) (by decide) (by decide) (by decide) q hq
+  · have h := pos4 (0) (1) (0) q hq
     simp only [V] at h
     simp only [psiR, G0, V, add_assoc, Nat.reduceAdd]
     linarith [U_rec q]
-  · have h := posV (V (1) (3) (-1)) (V_rec _ _ _) 4 4 (by decide) (by decide) (by decide) (by decide) q hq
+  · have h := pos4 (1) (3) (-1) q hq
     simp only [V] at h
     simp only [psiR, G0, V, add_assoc, Nat.reduceAdd]
     linarith [U_rec q]
-  · have h := posV (V (-1) (1) (0)) (V_rec _ _ _) 4 4 (by decide) (by decide) (by decide) (by decide) q hq
+  · have h := pos4 (-1) (1) (0) q hq
     simp only [V] at h
     simp only [psiR, G0, V, add_assoc, Nat.reduceAdd]
     linarith [U_rec q]
@@ -352,15 +358,15 @@ theorem cR00_11 (q : ℕ) (hq : 4 ≤ q) :
 theorem cR00_12 (q : ℕ) (hq : 4 ≤ q) :
     dom (G0 (psiR 0 12 q)) (psiR 1 3 q) := by
   refine ⟨?_, ?_, ?_⟩
-  · have h := posV (V (0) (0) (0)) (V_rec _ _ _) 4 4 (by decide) (by decide) (by decide) (by decide) q hq
+  · have h := pos4 (0) (0) (0) q hq
     simp only [V] at h
     simp only [psiR, G0, V, add_assoc, Nat.reduceAdd]
     linarith [U_rec q]
-  · have h := posV (V (0) (0) (0)) (V_rec _ _ _) 4 4 (by decide) (by decide) (by decide) (by decide) q hq
+  · have h := pos4 (0) (0) (0) q hq
     simp only [V] at h
     simp only [psiR, G0, V, add_assoc, Nat.reduceAdd]
     linarith [U_rec q]
-  · have h := posV (V (0) (0) (0)) (V_rec _ _ _) 4 4 (by decide) (by decide) (by decide) (by decide) q hq
+  · have h := pos4 (0) (0) (0) q hq
     simp only [V] at h
     simp only [psiR, G0, V, add_assoc, Nat.reduceAdd]
     linarith [U_rec q]
@@ -368,15 +374,15 @@ theorem cR00_12 (q : ℕ) (hq : 4 ≤ q) :
 theorem cR00_13 (q : ℕ) (hq : 4 ≤ q) :
     dom (G0 (psiR 0 13 q)) (psiR 1 10 q) := by
   refine ⟨?_, ?_, ?_⟩
-  · have h := posV (V (-8) (43) (-14)) (V_rec _ _ _) 4 4 (by decide) (by decide) (by decide) (by decide) q hq
+  · have h := pos4 (-8) (43) (-14) q hq
     simp only [V] at h
     simp only [psiR, G0, V, add_assoc, Nat.reduceAdd]
     linarith [U_rec q]
-  · have h := posV (V (1) (6) (-2)) (V_rec _ _ _) 4 4 (by decide) (by decide) (by decide) (by decide) q hq
+  · have h := pos4 (1) (6) (-2) q hq
     simp only [V] at h
     simp only [psiR, G0, V, add_assoc, Nat.reduceAdd]
     linarith [U_rec q]
-  · have h := posV (V (-11) (75) (-25)) (V_rec _ _ _) 4 4 (by decide) (by decide) (by decide) (by decide) q hq
+  · have h := pos4 (-11) (75) (-25) q hq
     simp only [V] at h
     simp only [psiR, G0, V, add_assoc, Nat.reduceAdd]
     linarith [U_rec q]
@@ -384,15 +390,15 @@ theorem cR00_13 (q : ℕ) (hq : 4 ≤ q) :
 theorem cR00_14 (q : ℕ) (hq : 4 ≤ q) :
     dom (G0 (psiR 0 14 q)) (psiR 1 10 q) := by
   refine ⟨?_, ?_, ?_⟩
-  · have h := posV (V (104) (128) (-58)) (V_rec _ _ _) 4 4 (by decide) (by decide) (by decide) (by decide) q hq
+  · have h := pos4 (104) (128) (-58) q hq
     simp only [V] at h
     simp only [psiR, G0, V, add_assoc, Nat.reduceAdd]
     linarith [U_rec q]
-  · have h := posV (V (33) (40) (-18)) (V_rec _ _ _) 4 4 (by decide) (by decide) (by decide) (by decide) q hq
+  · have h := pos4 (33) (40) (-18) q hq
     simp only [V] at h
     simp only [psiR, G0, V, add_assoc, Nat.reduceAdd]
     linarith [U_rec q]
-  · have h := posV (V (157) (194) (-88)) (V_rec _ _ _) 4 4 (by decide) (by decide) (by decide) (by decide) q hq
+  · have h := pos4 (157) (194) (-88) q hq
     simp only [V] at h
     simp only [psiR, G0, V, add_assoc, Nat.reduceAdd]
     linarith [U_rec q]
@@ -400,15 +406,15 @@ theorem cR00_14 (q : ℕ) (hq : 4 ≤ q) :
 theorem cR00_15 (q : ℕ) (hq : 4 ≤ q) :
     dom (G0 (psiR 0 15 q)) (psiR 1 10 q) := by
   refine ⟨?_, ?_, ?_⟩
-  · have h := posV (V (1) (0) (0)) (V_rec _ _ _) 4 4 (by decide) (by decide) (by decide) (by decide) q hq
+  · have h := pos4 (1) (0) (0) q hq
     simp only [V] at h
     simp only [psiR, G0, V, add_assoc, Nat.reduceAdd]
     linarith [U_rec q]
-  · have h := posV (V (2) (0) (0)) (V_rec _ _ _) 4 4 (by decide) (by decide) (by decide) (by decide) q hq
+  · have h := pos4 (2) (0) (0) q hq
     simp only [V] at h
     simp only [psiR, G0, V, add_assoc, Nat.reduceAdd]
     linarith [U_rec q]
-  · have h := posV (V (0) (0) (0)) (V_rec _ _ _) 4 4 (by decide) (by decide) (by decide) (by decide) q hq
+  · have h := pos4 (0) (0) (0) q hq
     simp only [V] at h
     simp only [psiR, G0, V, add_assoc, Nat.reduceAdd]
     linarith [U_rec q]
@@ -416,15 +422,15 @@ theorem cR00_15 (q : ℕ) (hq : 4 ≤ q) :
 theorem cR00_16 (q : ℕ) (hq : 4 ≤ q) :
     dom (G0 (psiR 0 16 q)) (psiR 1 10 q) := by
   refine ⟨?_, ?_, ?_⟩
-  · have h := posV (V (0) (0) (0)) (V_rec _ _ _) 4 4 (by decide) (by decide) (by decide) (by decide) q hq
+  · have h := pos4 (0) (0) (0) q hq
     simp only [V] at h
     simp only [psiR, G0, V, add_assoc, Nat.reduceAdd]
     linarith [U_rec q]
-  · have h := posV (V (0) (0) (0)) (V_rec _ _ _) 4 4 (by decide) (by decide) (by decide) (by decide) q hq
+  · have h := pos4 (0) (0) (0) q hq
     simp only [V] at h
     simp only [psiR, G0, V, add_assoc, Nat.reduceAdd]
     linarith [U_rec q]
-  · have h := posV (V (0) (0) (0)) (V_rec _ _ _) 4 4 (by decide) (by decide) (by decide) (by decide) q hq
+  · have h := pos4 (0) (0) (0) q hq
     simp only [V] at h
     simp only [psiR, G0, V, add_assoc, Nat.reduceAdd]
     linarith [U_rec q]
@@ -432,15 +438,15 @@ theorem cR00_16 (q : ℕ) (hq : 4 ≤ q) :
 theorem cR00_17 (q : ℕ) (hq : 4 ≤ q) :
     dom (G0 (psiR 0 17 q)) (psiR 1 10 q) := by
   refine ⟨?_, ?_, ?_⟩
-  · have h := posV (V (0) (0) (0)) (V_rec _ _ _) 4 4 (by decide) (by decide) (by decide) (by decide) q hq
+  · have h := pos4 (0) (0) (0) q hq
     simp only [V] at h
     simp only [psiR, G0, V, add_assoc, Nat.reduceAdd]
     linarith [U_rec q]
-  · have h := posV (V (0) (0) (0)) (V_rec _ _ _) 4 4 (by decide) (by decide) (by decide) (by decide) q hq
+  · have h := pos4 (0) (0) (0) q hq
     simp only [V] at h
     simp only [psiR, G0, V, add_assoc, Nat.reduceAdd]
     linarith [U_rec q]
-  · have h := posV (V (0) (0) (0)) (V_rec _ _ _) 4 4 (by decide) (by decide) (by decide) (by decide) q hq
+  · have h := pos4 (0) (0) (0) q hq
     simp only [V] at h
     simp only [psiR, G0, V, add_assoc, Nat.reduceAdd]
     linarith [U_rec q]
@@ -470,15 +476,15 @@ theorem closeR00 (j q : ℕ) (hj : j < 18) (hq : 4 ≤ q) :
 theorem cR01_0 (q : ℕ) (hq : 4 ≤ q) :
     dom (G1 (psiR 0 0 q)) (psiR 1 16 q) := by
   refine ⟨?_, ?_, ?_⟩
-  · have h := posV (V (0) (0) (0)) (V_rec _ _ _) 4 4 (by decide) (by decide) (by decide) (by decide) q hq
+  · have h := pos4 (0) (0) (0) q hq
     simp only [V] at h
     simp only [psiR, G1, V, add_assoc, Nat.reduceAdd]
     linarith [U_rec q]
-  · have h := posV (V (1) (0) (0)) (V_rec _ _ _) 4 4 (by decide) (by decide) (by decide) (by decide) q hq
+  · have h := pos4 (1) (0) (0) q hq
     simp only [V] at h
     simp only [psiR, G1, V, add_assoc, Nat.reduceAdd]
     linarith [U_rec q]
-  · have h := posV (V (1) (0) (0)) (V_rec _ _ _) 4 4 (by decide) (by decide) (by decide) (by decide) q hq
+  · have h := pos4 (1) (0) (0) q hq
     simp only [V] at h
     simp only [psiR, G1, V, add_assoc, Nat.reduceAdd]
     linarith [U_rec q]
@@ -486,15 +492,15 @@ theorem cR01_0 (q : ℕ) (hq : 4 ≤ q) :
 theorem cR01_1 (q : ℕ) (hq : 4 ≤ q) :
     dom (G1 (psiR 0 1 q)) (psiR 1 12 q) := by
   refine ⟨?_, ?_, ?_⟩
-  · have h := posV (V (0) (0) (0)) (V_rec _ _ _) 4 4 (by decide) (by decide) (by decide) (by decide) q hq
+  · have h := pos4 (0) (0) (0) q hq
     simp only [V] at h
     simp only [psiR, G1, V, add_assoc, Nat.reduceAdd]
     linarith [U_rec q]
-  · have h := posV (V (0) (0) (0)) (V_rec _ _ _) 4 4 (by decide) (by decide) (by decide) (by decide) q hq
+  · have h := pos4 (0) (0) (0) q hq
     simp only [V] at h
     simp only [psiR, G1, V, add_assoc, Nat.reduceAdd]
     linarith [U_rec q]
-  · have h := posV (V (0) (0) (0)) (V_rec _ _ _) 4 4 (by decide) (by decide) (by decide) (by decide) q hq
+  · have h := pos4 (0) (0) (0) q hq
     simp only [V] at h
     simp only [psiR, G1, V, add_assoc, Nat.reduceAdd]
     linarith [U_rec q]
@@ -502,15 +508,15 @@ theorem cR01_1 (q : ℕ) (hq : 4 ≤ q) :
 theorem cR01_2 (q : ℕ) (hq : 4 ≤ q) :
     dom (G1 (psiR 0 2 q)) (psiR 1 14 q) := by
   refine ⟨?_, ?_, ?_⟩
-  · have h := posV (V (0) (0) (0)) (V_rec _ _ _) 4 4 (by decide) (by decide) (by decide) (by decide) q hq
+  · have h := pos4 (0) (0) (0) q hq
     simp only [V] at h
     simp only [psiR, G1, V, add_assoc, Nat.reduceAdd]
     linarith [U_rec q]
-  · have h := posV (V (0) (0) (0)) (V_rec _ _ _) 4 4 (by decide) (by decide) (by decide) (by decide) q hq
+  · have h := pos4 (0) (0) (0) q hq
     simp only [V] at h
     simp only [psiR, G1, V, add_assoc, Nat.reduceAdd]
     linarith [U_rec q]
-  · have h := posV (V (0) (0) (0)) (V_rec _ _ _) 4 4 (by decide) (by decide) (by decide) (by decide) q hq
+  · have h := pos4 (0) (0) (0) q hq
     simp only [V] at h
     simp only [psiR, G1, V, add_assoc, Nat.reduceAdd]
     linarith [U_rec q]
@@ -518,15 +524,15 @@ theorem cR01_2 (q : ℕ) (hq : 4 ≤ q) :
 theorem cR01_3 (q : ℕ) (hq : 4 ≤ q) :
     dom (G1 (psiR 0 3 q)) (psiR 1 16 q) := by
   refine ⟨?_, ?_, ?_⟩
-  · have h := posV (V (0) (0) (0)) (V_rec _ _ _) 4 4 (by decide) (by decide) (by decide) (by decide) q hq
+  · have h := pos4 (0) (0) (0) q hq
     simp only [V] at h
     simp only [psiR, G1, V, add_assoc, Nat.reduceAdd]
     linarith [U_rec q]
-  · have h := posV (V (0) (0) (0)) (V_rec _ _ _) 4 4 (by decide) (by decide) (by decide) (by decide) q hq
+  · have h := pos4 (0) (0) (0) q hq
     simp only [V] at h
     simp only [psiR, G1, V, add_assoc, Nat.reduceAdd]
     linarith [U_rec q]
-  · have h := posV (V (0) (0) (0)) (V_rec _ _ _) 4 4 (by decide) (by decide) (by decide) (by decide) q hq
+  · have h := pos4 (0) (0) (0) q hq
     simp only [V] at h
     simp only [psiR, G1, V, add_assoc, Nat.reduceAdd]
     linarith [U_rec q]
@@ -534,15 +540,15 @@ theorem cR01_3 (q : ℕ) (hq : 4 ≤ q) :
 theorem cR01_4 (q : ℕ) (hq : 4 ≤ q) :
     dom (G1 (psiR 0 4 q)) (psiR 1 11 q) := by
   refine ⟨?_, ?_, ?_⟩
-  · have h := posV (V (0) (0) (0)) (V_rec _ _ _) 4 4 (by decide) (by decide) (by decide) (by decide) q hq
+  · have h := pos4 (0) (0) (0) q hq
     simp only [V] at h
     simp only [psiR, G1, V, add_assoc, Nat.reduceAdd]
     linarith [U_rec q]
-  · have h := posV (V (0) (0) (0)) (V_rec _ _ _) 4 4 (by decide) (by decide) (by decide) (by decide) q hq
+  · have h := pos4 (0) (0) (0) q hq
     simp only [V] at h
     simp only [psiR, G1, V, add_assoc, Nat.reduceAdd]
     linarith [U_rec q]
-  · have h := posV (V (0) (0) (0)) (V_rec _ _ _) 4 4 (by decide) (by decide) (by decide) (by decide) q hq
+  · have h := pos4 (0) (0) (0) q hq
     simp only [V] at h
     simp only [psiR, G1, V, add_assoc, Nat.reduceAdd]
     linarith [U_rec q]
@@ -550,15 +556,15 @@ theorem cR01_4 (q : ℕ) (hq : 4 ≤ q) :
 theorem cR01_5 (q : ℕ) (hq : 4 ≤ q) :
     dom (G1 (psiR 0 5 q)) (psiR 1 5 q) := by
   refine ⟨?_, ?_, ?_⟩
-  · have h := posV (V (1) (-6) (2)) (V_rec _ _ _) 4 4 (by decide) (by decide) (by decide) (by decide) q hq
+  · have h := pos4 (1) (-6) (2) q hq
     simp only [V] at h
     simp only [psiR, G1, V, add_assoc, Nat.reduceAdd]
     linarith [U_rec q]
-  · have h := posV (V (-1) (-5) (2)) (V_rec _ _ _) 4 4 (by decide) (by decide) (by decide) (by decide) q hq
+  · have h := pos4 (-1) (-5) (2) q hq
     simp only [V] at h
     simp only [psiR, G1, V, add_assoc, Nat.reduceAdd]
     linarith [U_rec q]
-  · have h := posV (V (1) (-3) (1)) (V_rec _ _ _) 4 4 (by decide) (by decide) (by decide) (by decide) q hq
+  · have h := pos4 (1) (-3) (1) q hq
     simp only [V] at h
     simp only [psiR, G1, V, add_assoc, Nat.reduceAdd]
     linarith [U_rec q]
@@ -566,15 +572,15 @@ theorem cR01_5 (q : ℕ) (hq : 4 ≤ q) :
 theorem cR01_6 (q : ℕ) (hq : 4 ≤ q) :
     dom (G1 (psiR 0 6 q)) (psiR 1 9 q) := by
   refine ⟨?_, ?_, ?_⟩
-  · have h := posV (V (0) (0) (0)) (V_rec _ _ _) 4 4 (by decide) (by decide) (by decide) (by decide) q hq
+  · have h := pos4 (0) (0) (0) q hq
     simp only [V] at h
     simp only [psiR, G1, V, add_assoc, Nat.reduceAdd]
     linarith [U_rec q]
-  · have h := posV (V (0) (0) (0)) (V_rec _ _ _) 4 4 (by decide) (by decide) (by decide) (by decide) q hq
+  · have h := pos4 (0) (0) (0) q hq
     simp only [V] at h
     simp only [psiR, G1, V, add_assoc, Nat.reduceAdd]
     linarith [U_rec q]
-  · have h := posV (V (0) (0) (0)) (V_rec _ _ _) 4 4 (by decide) (by decide) (by decide) (by decide) q hq
+  · have h := pos4 (0) (0) (0) q hq
     simp only [V] at h
     simp only [psiR, G1, V, add_assoc, Nat.reduceAdd]
     linarith [U_rec q]
@@ -582,15 +588,15 @@ theorem cR01_6 (q : ℕ) (hq : 4 ≤ q) :
 theorem cR01_7 (q : ℕ) (hq : 4 ≤ q) :
     dom (G1 (psiR 0 7 q)) (psiR 1 7 q) := by
   refine ⟨?_, ?_, ?_⟩
-  · have h := posV (V (0) (0) (0)) (V_rec _ _ _) 4 4 (by decide) (by decide) (by decide) (by decide) q hq
+  · have h := pos4 (0) (0) (0) q hq
     simp only [V] at h
     simp only [psiR, G1, V, add_assoc, Nat.reduceAdd]
     linarith [U_rec q]
-  · have h := posV (V (0) (0) (0)) (V_rec _ _ _) 4 4 (by decide) (by decide) (by decide) (by decide) q hq
+  · have h := pos4 (0) (0) (0) q hq
     simp only [V] at h
     simp only [psiR, G1, V, add_assoc, Nat.reduceAdd]
     linarith [U_rec q]
-  · have h := posV (V (0) (0) (0)) (V_rec _ _ _) 4 4 (by decide) (by decide) (by decide) (by decide) q hq
+  · have h := pos4 (0) (0) (0) q hq
     simp only [V] at h
     simp only [psiR, G1, V, add_assoc, Nat.reduceAdd]
     linarith [U_rec q]
@@ -598,15 +604,15 @@ theorem cR01_7 (q : ℕ) (hq : 4 ≤ q) :
 theorem cR01_8 (q : ℕ) (hq : 4 ≤ q) :
     dom (G1 (psiR 0 8 q)) (psiR 1 15 q) := by
   refine ⟨?_, ?_, ?_⟩
-  · have h := posV (V (0) (0) (0)) (V_rec _ _ _) 4 4 (by decide) (by decide) (by decide) (by decide) q hq
+  · have h := pos4 (0) (0) (0) q hq
     simp only [V] at h
     simp only [psiR, G1, V, add_assoc, Nat.reduceAdd]
     linarith [U_rec q]
-  · have h := posV (V (0) (0) (0)) (V_rec _ _ _) 4 4 (by decide) (by decide) (by decide) (by decide) q hq
+  · have h := pos4 (0) (0) (0) q hq
     simp only [V] at h
     simp only [psiR, G1, V, add_assoc, Nat.reduceAdd]
     linarith [U_rec q]
-  · have h := posV (V (0) (0) (0)) (V_rec _ _ _) 4 4 (by decide) (by decide) (by decide) (by decide) q hq
+  · have h := pos4 (0) (0) (0) q hq
     simp only [V] at h
     simp only [psiR, G1, V, add_assoc, Nat.reduceAdd]
     linarith [U_rec q]
@@ -614,15 +620,15 @@ theorem cR01_8 (q : ℕ) (hq : 4 ≤ q) :
 theorem cR01_9 (q : ℕ) (hq : 4 ≤ q) :
     dom (G1 (psiR 0 9 q)) (psiR 1 13 q) := by
   refine ⟨?_, ?_, ?_⟩
-  · have h := posV (V (-2) (-2) (1)) (V_rec _ _ _) 4 4 (by decide) (by decide) (by decide) (by decide) q hq
+  · have h := pos4 (-2) (-2) (1) q hq
     simp only [V] at h
     simp only [psiR, G1, V, add_assoc, Nat.reduceAdd]
     linarith [U_rec q]
-  · have h := posV (V (2) (5) (-2)) (V_rec _ _ _) 4 4 (by decide) (by decide) (by decide) (by decide) q hq
+  · have h := pos4 (2) (5) (-2) q hq
     simp only [V] at h
     simp only [psiR, G1, V, add_assoc, Nat.reduceAdd]
     linarith [U_rec q]
-  · have h := posV (V (-4) (-1) (1)) (V_rec _ _ _) 4 4 (by decide) (by decide) (by decide) (by decide) q hq
+  · have h := pos4 (-4) (-1) (1) q hq
     simp only [V] at h
     simp only [psiR, G1, V, add_assoc, Nat.reduceAdd]
     linarith [U_rec q]
@@ -630,15 +636,15 @@ theorem cR01_9 (q : ℕ) (hq : 4 ≤ q) :
 theorem cR01_10 (q : ℕ) (hq : 4 ≤ q) :
     dom (G1 (psiR 0 10 q)) (psiR 1 8 q) := by
   refine ⟨?_, ?_, ?_⟩
-  · have h := posV (V (0) (0) (0)) (V_rec _ _ _) 4 4 (by decide) (by decide) (by decide) (by decide) q hq
+  · have h := pos4 (0) (0) (0) q hq
     simp only [V] at h
     simp only [psiR, G1, V, add_assoc, Nat.reduceAdd]
     linarith [U_rec q]
-  · have h := posV (V (0) (0) (0)) (V_rec _ _ _) 4 4 (by decide) (by decide) (by decide) (by decide) q hq
+  · have h := pos4 (0) (0) (0) q hq
     simp only [V] at h
     simp only [psiR, G1, V, add_assoc, Nat.reduceAdd]
     linarith [U_rec q]
-  · have h := posV (V (0) (0) (0)) (V_rec _ _ _) 4 4 (by decide) (by decide) (by decide) (by decide) q hq
+  · have h := pos4 (0) (0) (0) q hq
     simp only [V] at h
     simp only [psiR, G1, V, add_assoc, Nat.reduceAdd]
     linarith [U_rec q]
@@ -646,15 +652,15 @@ theorem cR01_10 (q : ℕ) (hq : 4 ≤ q) :
 theorem cR01_11 (q : ℕ) (hq : 4 ≤ q) :
     dom (G1 (psiR 0 11 q)) (psiR 1 5 q) := by
   refine ⟨?_, ?_, ?_⟩
-  · have h := posV (V (0) (0) (0)) (V_rec _ _ _) 4 4 (by decide) (by decide) (by decide) (by decide) q hq
+  · have h := pos4 (0) (0) (0) q hq
     simp only [V] at h
     simp only [psiR, G1, V, add_assoc, Nat.reduceAdd]
     linarith [U_rec q]
-  · have h := posV (V (0) (0) (0)) (V_rec _ _ _) 4 4 (by decide) (by decide) (by decide) (by decide) q hq
+  · have h := pos4 (0) (0) (0) q hq
     simp only [V] at h
     simp only [psiR, G1, V, add_assoc, Nat.reduceAdd]
     linarith [U_rec q]
-  · have h := posV (V (0) (0) (0)) (V_rec _ _ _) 4 4 (by decide) (by decide) (by decide) (by decide) q hq
+  · have h := pos4 (0) (0) (0) q hq
     simp only [V] at h
     simp only [psiR, G1, V, add_assoc, Nat.reduceAdd]
     linarith [U_rec q]
@@ -662,15 +668,15 @@ theorem cR01_11 (q : ℕ) (hq : 4 ≤ q) :
 theorem cR01_12 (q : ℕ) (hq : 4 ≤ q) :
     dom (G1 (psiR 0 12 q)) (psiR 1 13 q) := by
   refine ⟨?_, ?_, ?_⟩
-  · have h := posV (V (0) (0) (0)) (V_rec _ _ _) 4 4 (by decide) (by decide) (by decide) (by decide) q hq
+  · have h := pos4 (0) (0) (0) q hq
     simp only [V] at h
     simp only [psiR, G1, V, add_assoc, Nat.reduceAdd]
     linarith [U_rec q]
-  · have h := posV (V (0) (0) (0)) (V_rec _ _ _) 4 4 (by decide) (by decide) (by decide) (by decide) q hq
+  · have h := pos4 (0) (0) (0) q hq
     simp only [V] at h
     simp only [psiR, G1, V, add_assoc, Nat.reduceAdd]
     linarith [U_rec q]
-  · have h := posV (V (0) (0) (0)) (V_rec _ _ _) 4 4 (by decide) (by decide) (by decide) (by decide) q hq
+  · have h := pos4 (0) (0) (0) q hq
     simp only [V] at h
     simp only [psiR, G1, V, add_assoc, Nat.reduceAdd]
     linarith [U_rec q]
@@ -678,15 +684,15 @@ theorem cR01_12 (q : ℕ) (hq : 4 ≤ q) :
 theorem cR01_13 (q : ℕ) (hq : 4 ≤ q) :
     dom (G1 (psiR 0 13 q)) (psiR 1 4 q) := by
   refine ⟨?_, ?_, ?_⟩
-  · have h := posV (V (-3) (38) (-13)) (V_rec _ _ _) 4 4 (by decide) (by decide) (by decide) (by decide) q hq
+  · have h := pos4 (-3) (38) (-13) q hq
     simp only [V] at h
     simp only [psiR, G1, V, add_assoc, Nat.reduceAdd]
     linarith [U_rec q]
-  · have h := posV (V (-9) (43) (-14)) (V_rec _ _ _) 4 4 (by decide) (by decide) (by decide) (by decide) q hq
+  · have h := pos4 (-9) (43) (-14) q hq
     simp only [V] at h
     simp only [psiR, G1, V, add_assoc, Nat.reduceAdd]
     linarith [U_rec q]
-  · have h := posV (V (-2) (32) (-11)) (V_rec _ _ _) 4 4 (by decide) (by decide) (by decide) (by decide) q hq
+  · have h := pos4 (-2) (32) (-11) q hq
     simp only [V] at h
     simp only [psiR, G1, V, add_assoc, Nat.reduceAdd]
     linarith [U_rec q]
@@ -694,15 +700,15 @@ theorem cR01_13 (q : ℕ) (hq : 4 ≤ q) :
 theorem cR01_14 (q : ℕ) (hq : 4 ≤ q) :
     dom (G1 (psiR 0 14 q)) (psiR 1 4 q) := by
   refine ⟨?_, ?_, ?_⟩
-  · have h := posV (V (85) (106) (-48)) (V_rec _ _ _) 4 4 (by decide) (by decide) (by decide) (by decide) q hq
+  · have h := pos4 (85) (106) (-48) q hq
     simp only [V] at h
     simp only [psiR, G1, V, add_assoc, Nat.reduceAdd]
     linarith [U_rec q]
-  · have h := posV (V (103) (128) (-58)) (V_rec _ _ _) 4 4 (by decide) (by decide) (by decide) (by decide) q hq
+  · have h := pos4 (103) (128) (-58) q hq
     simp only [V] at h
     simp only [psiR, G1, V, add_assoc, Nat.reduceAdd]
     linarith [U_rec q]
-  · have h := posV (V (54) (66) (-30)) (V_rec _ _ _) 4 4 (by decide) (by decide) (by decide) (by decide) q hq
+  · have h := pos4 (54) (66) (-30) q hq
     simp only [V] at h
     simp only [psiR, G1, V, add_assoc, Nat.reduceAdd]
     linarith [U_rec q]
@@ -710,15 +716,15 @@ theorem cR01_14 (q : ℕ) (hq : 4 ≤ q) :
 theorem cR01_15 (q : ℕ) (hq : 4 ≤ q) :
     dom (G1 (psiR 0 15 q)) (psiR 1 4 q) := by
   refine ⟨?_, ?_, ?_⟩
-  · have h := posV (V (0) (0) (0)) (V_rec _ _ _) 4 4 (by decide) (by decide) (by decide) (by decide) q hq
+  · have h := pos4 (0) (0) (0) q hq
     simp only [V] at h
     simp only [psiR, G1, V, add_assoc, Nat.reduceAdd]
     linarith [U_rec q]
-  · have h := posV (V (0) (0) (0)) (V_rec _ _ _) 4 4 (by decide) (by decide) (by decide) (by decide) q hq
+  · have h := pos4 (0) (0) (0) q hq
     simp only [V] at h
     simp only [psiR, G1, V, add_assoc, Nat.reduceAdd]
     linarith [U_rec q]
-  · have h := posV (V (0) (0) (0)) (V_rec _ _ _) 4 4 (by decide) (by decide) (by decide) (by decide) q hq
+  · have h := pos4 (0) (0) (0) q hq
     simp only [V] at h
     simp only [psiR, G1, V, add_assoc, Nat.reduceAdd]
     linarith [U_rec q]
@@ -726,15 +732,15 @@ theorem cR01_15 (q : ℕ) (hq : 4 ≤ q) :
 theorem cR01_16 (q : ℕ) (hq : 4 ≤ q) :
     dom (G1 (psiR 0 16 q)) (psiR 1 6 q) := by
   refine ⟨?_, ?_, ?_⟩
-  · have h := posV (V (0) (0) (0)) (V_rec _ _ _) 4 4 (by decide) (by decide) (by decide) (by decide) q hq
+  · have h := pos4 (0) (0) (0) q hq
     simp only [V] at h
     simp only [psiR, G1, V, add_assoc, Nat.reduceAdd]
     linarith [U_rec q]
-  · have h := posV (V (0) (0) (0)) (V_rec _ _ _) 4 4 (by decide) (by decide) (by decide) (by decide) q hq
+  · have h := pos4 (0) (0) (0) q hq
     simp only [V] at h
     simp only [psiR, G1, V, add_assoc, Nat.reduceAdd]
     linarith [U_rec q]
-  · have h := posV (V (0) (0) (0)) (V_rec _ _ _) 4 4 (by decide) (by decide) (by decide) (by decide) q hq
+  · have h := pos4 (0) (0) (0) q hq
     simp only [V] at h
     simp only [psiR, G1, V, add_assoc, Nat.reduceAdd]
     linarith [U_rec q]
@@ -742,15 +748,15 @@ theorem cR01_16 (q : ℕ) (hq : 4 ≤ q) :
 theorem cR01_17 (q : ℕ) (hq : 4 ≤ q) :
     dom (G1 (psiR 0 17 q)) (psiR 1 6 q) := by
   refine ⟨?_, ?_, ?_⟩
-  · have h := posV (V (0) (0) (0)) (V_rec _ _ _) 4 4 (by decide) (by decide) (by decide) (by decide) q hq
+  · have h := pos4 (0) (0) (0) q hq
     simp only [V] at h
     simp only [psiR, G1, V, add_assoc, Nat.reduceAdd]
     linarith [U_rec q]
-  · have h := posV (V (0) (0) (0)) (V_rec _ _ _) 4 4 (by decide) (by decide) (by decide) (by decide) q hq
+  · have h := pos4 (0) (0) (0) q hq
     simp only [V] at h
     simp only [psiR, G1, V, add_assoc, Nat.reduceAdd]
     linarith [U_rec q]
-  · have h := posV (V (0) (0) (0)) (V_rec _ _ _) 4 4 (by decide) (by decide) (by decide) (by decide) q hq
+  · have h := pos4 (0) (0) (0) q hq
     simp only [V] at h
     simp only [psiR, G1, V, add_assoc, Nat.reduceAdd]
     linarith [U_rec q]
@@ -2019,126 +2025,126 @@ theorem closeR21 (j q : ℕ) (hj : j < 18) (hq : 3 ≤ q) :
 
 theorem sR0_0 (q : ℕ) (hq : 4 ≤ q) :
     (psiR 0 0 q).1 + (psiR 0 0 q).2.1 + (psiR 0 0 q).2.2 ≤ V (-1) (0) (2) q := by
-  have h := posV (V (-1) (-2) (1)) (V_rec _ _ _) 4 4 (by decide) (by decide) (by decide) (by decide) q hq
+  have h := pos4 (-1) (-2) (1) q hq
   simp only [V] at h
   simp only [psiR, V]
   linarith
 
 theorem sR0_1 (q : ℕ) (hq : 4 ≤ q) :
     (psiR 0 1 q).1 + (psiR 0 1 q).2.1 + (psiR 0 1 q).2.2 ≤ V (-1) (0) (2) q := by
-  have h := posV (V (-14) (-34) (14)) (V_rec _ _ _) 4 4 (by decide) (by decide) (by decide) (by decide) q hq
+  have h := pos4 (-14) (-34) (14) q hq
   simp only [V] at h
   simp only [psiR, V]
   linarith
 
 theorem sR0_2 (q : ℕ) (hq : 4 ≤ q) :
     (psiR 0 2 q).1 + (psiR 0 2 q).2.1 + (psiR 0 2 q).2.2 ≤ V (-1) (0) (2) q := by
-  have h := posV (V (-42) (-10) (9)) (V_rec _ _ _) 4 4 (by decide) (by decide) (by decide) (by decide) q hq
+  have h := pos4 (-42) (-10) (9) q hq
   simp only [V] at h
   simp only [psiR, V]
   linarith
 
 theorem sR0_3 (q : ℕ) (hq : 4 ≤ q) :
     (psiR 0 3 q).1 + (psiR 0 3 q).2.1 + (psiR 0 3 q).2.2 ≤ V (-1) (0) (2) q := by
-  have h := posV (V (-2) (-2) (1)) (V_rec _ _ _) 4 4 (by decide) (by decide) (by decide) (by decide) q hq
+  have h := pos4 (-2) (-2) (1) q hq
   simp only [V] at h
   simp only [psiR, V]
   linarith
 
 theorem sR0_4 (q : ℕ) (hq : 4 ≤ q) :
     (psiR 0 4 q).1 + (psiR 0 4 q).2.1 + (psiR 0 4 q).2.2 ≤ V (-1) (0) (2) q := by
-  have h := posV (V (0) (1) (0)) (V_rec _ _ _) 4 4 (by decide) (by decide) (by decide) (by decide) q hq
+  have h := pos4 (0) (1) (0) q hq
   simp only [V] at h
   simp only [psiR, V]
   linarith
 
 theorem sR0_5 (q : ℕ) (hq : 4 ≤ q) :
     (psiR 0 5 q).1 + (psiR 0 5 q).2.1 + (psiR 0 5 q).2.2 ≤ V (-1) (0) (2) q := by
-  have h := posV (V (-2) (-9) (4)) (V_rec _ _ _) 4 4 (by decide) (by decide) (by decide) (by decide) q hq
+  have h := pos4 (-2) (-9) (4) q hq
   simp only [V] at h
   simp only [psiR, V]
   linarith
 
 theorem sR0_6 (q : ℕ) (hq : 4 ≤ q) :
     (psiR 0 6 q).1 + (psiR 0 6 q).2.1 + (psiR 0 6 q).2.2 ≤ V (-1) (0) (2) q := by
-  have h := posV (V (2) (9) (-3)) (V_rec _ _ _) 4 4 (by decide) (by decide) (by decide) (by decide) q hq
+  have h := pos4 (2) (9) (-3) q hq
   simp only [V] at h
   simp only [psiR, V]
   linarith
 
 theorem sR0_7 (q : ℕ) (hq : 4 ≤ q) :
     (psiR 0 7 q).1 + (psiR 0 7 q).2.1 + (psiR 0 7 q).2.2 ≤ V (-1) (0) (2) q := by
-  have h := posV (V (2) (-8) (3)) (V_rec _ _ _) 4 4 (by decide) (by decide) (by decide) (by decide) q hq
+  have h := pos4 (2) (-8) (3) q hq
   simp only [V] at h
   simp only [psiR, V]
   linarith
 
 theorem sR0_8 (q : ℕ) (hq : 4 ≤ q) :
     (psiR 0 8 q).1 + (psiR 0 8 q).2.1 + (psiR 0 8 q).2.2 ≤ V (-1) (0) (2) q := by
-  have h := posV (V (2) (-12) (4)) (V_rec _ _ _) 4 4 (by decide) (by decide) (by decide) (by decide) q hq
+  have h := pos4 (2) (-12) (4) q hq
   simp only [V] at h
   simp only [psiR, V]
   linarith
 
 theorem sR0_9 (q : ℕ) (hq : 4 ≤ q) :
     (psiR 0 9 q).1 + (psiR 0 9 q).2.1 + (psiR 0 9 q).2.2 ≤ V (-1) (0) (2) q := by
-  have h := posV (V (0) (3) (-1)) (V_rec _ _ _) 4 4 (by decide) (by decide) (by decide) (by decide) q hq
+  have h := pos4 (0) (3) (-1) q hq
   simp only [V] at h
   simp only [psiR, V]
   linarith
 
 theorem sR0_10 (q : ℕ) (hq : 4 ≤ q) :
     (psiR 0 10 q).1 + (psiR 0 10 q).2.1 + (psiR 0 10 q).2.2 ≤ V (-1) (0) (2) q := by
-  have h := posV (V (0) (1) (0)) (V_rec _ _ _) 4 4 (by decide) (by decide) (by decide) (by decide) q hq
+  have h := pos4 (0) (1) (0) q hq
   simp only [V] at h
   simp only [psiR, V]
   linarith
 
 theorem sR0_11 (q : ℕ) (hq : 4 ≤ q) :
     (psiR 0 11 q).1 + (psiR 0 11 q).2.1 + (psiR 0 11 q).2.2 ≤ V (-1) (0) (2) q := by
-  have h := posV (V (-2) (2) (0)) (V_rec _ _ _) 4 4 (by decide) (by decide) (by decide) (by decide) q hq
+  have h := pos4 (-2) (2) (0) q hq
   simp only [V] at h
   simp only [psiR, V]
   linarith
 
 theorem sR0_12 (q : ℕ) (hq : 4 ≤ q) :
     (psiR 0 12 q).1 + (psiR 0 12 q).2.1 + (psiR 0 12 q).2.2 ≤ V (-1) (0) (2) q := by
-  have h := posV (V (0) (0) (0)) (V_rec _ _ _) 4 4 (by decide) (by decide) (by decide) (by decide) q hq
+  have h := pos4 (0) (0) (0) q hq
   simp only [V] at h
   simp only [psiR, V]
   linarith
 
 theorem sR0_13 (q : ℕ) (hq : 4 ≤ q) :
     (psiR 0 13 q).1 + (psiR 0 13 q).2.1 + (psiR 0 13 q).2.2 ≤ V (-1) (0) (2) q := by
-  have h := posV (V (-12) (79) (-26)) (V_rec _ _ _) 4 4 (by decide) (by decide) (by decide) (by decide) q hq
+  have h := pos4 (-12) (79) (-26) q hq
   simp only [V] at h
   simp only [psiR, V]
   linarith
 
 theorem sR0_14 (q : ℕ) (hq : 4 ≤ q) :
     (psiR 0 14 q).1 + (psiR 0 14 q).2.1 + (psiR 0 14 q).2.2 ≤ V (-1) (0) (2) q := by
-  have h := posV (V (188) (232) (-105)) (V_rec _ _ _) 4 4 (by decide) (by decide) (by decide) (by decide) q hq
+  have h := pos4 (188) (232) (-105) q hq
   simp only [V] at h
   simp only [psiR, V]
   linarith
 
 theorem sR0_15 (q : ℕ) (hq : 4 ≤ q) :
     (psiR 0 15 q).1 + (psiR 0 15 q).2.1 + (psiR 0 15 q).2.2 ≤ V (-1) (0) (2) q := by
-  have h := posV (V (0) (-2) (1)) (V_rec _ _ _) 4 4 (by decide) (by decide) (by decide) (by decide) q hq
+  have h := pos4 (0) (-2) (1) q hq
   simp only [V] at h
   simp only [psiR, V]
   linarith
 
 theorem sR0_16 (q : ℕ) (hq : 4 ≤ q) :
     (psiR 0 16 q).1 + (psiR 0 16 q).2.1 + (psiR 0 16 q).2.2 ≤ V (-1) (0) (2) q := by
-  have h := posV (V (-2) (-2) (1)) (V_rec _ _ _) 4 4 (by decide) (by decide) (by decide) (by decide) q hq
+  have h := pos4 (-2) (-2) (1) q hq
   simp only [V] at h
   simp only [psiR, V]
   linarith
 
 theorem sR0_17 (q : ℕ) (hq : 4 ≤ q) :
     (psiR 0 17 q).1 + (psiR 0 17 q).2.1 + (psiR 0 17 q).2.2 ≤ V (-1) (0) (2) q := by
-  have h := posV (V (-2) (-2) (1)) (V_rec _ _ _) 4 4 (by decide) (by decide) (by decide) (by decide) q hq
+  have h := pos4 (-2) (-2) (1) q hq
   simp only [V] at h
   simp only [psiR, V]
   linarith

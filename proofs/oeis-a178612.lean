@@ -21,10 +21,6 @@ point, and supplies the doubling height estimate and the application
 to the OEIS statement. The upstream license is reproduced at the end.
 -/
 
-
-
-
-
 open Polynomial
 
 private theorem noRationalCubicRootModThree (A B Cc : ℤ)
@@ -64,16 +60,6 @@ private theorem optimal35_completedOrdinate_ne_zero {x y : ℚ}
     linear_combination -64*h
   exact noRationalCubicRootModThree 4 144 80 (by decide) (t := 4*x) heq
 
-private theorem source35_completedOrdinate_ne_zero {x y : ℚ}
-    (h : y^2+4*x*y+7*y = x^3) : 2*y+4*x+7 ≠ 0 := by
-  intro h0
-  have hy : y = -2*x - 7/2 := by linarith
-  rw [hy] at h
-  have heq : (4*x)^3 + 16*(4*x)^2 + 224*(4*x) + 784 = 0 := by
-    linear_combination -64*h
-  exact noRationalCubicRootModThree 16 224 784 (by decide) (t := 4*x) heq
-
-
 /- Source: MazurTorsion/Foundations/NaiveHeightDescent.lean -/
 
 section
@@ -83,7 +69,6 @@ Copyright (c) 2026 Michael Stoll. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Michael Stoll, Vasily Ilin
 -/
-
 
 /-!
 # Naïve-height descent for rational elliptic curves
@@ -191,12 +176,6 @@ lemma Point.xRep_add_self_of_Y_ne {x y : F}
       ![(x ^ 4 - W.b₄ * x ^ 2 - 2 * W.b₆ * x - W.b₈) /
           (4 * x ^ 3 + W.b₂ * x ^ 2 + 2 * W.b₄ * x + W.b₆), 1] := by
   simp only [add_self_of_Y_ne hn, ← addX_self_of_Y_ne h.1 hn, xRep_some]
-
-lemma Point.xRep_add_self_of_Y_eq {x y : F}
-    (h : W.toAffine.Nonsingular x y)
-    (hn : y = W.toAffine.negY x y) :
-    (some x y h + some x y h).xRep = ![1, 0] := by
-  simp only [add_self_of_Y_eq hn, xRep_zero]
 
 lemma Point.xRep_add_of_X_ne {xP yP xQ yQ : F}
     (hP : W.toAffine.Nonsingular xP yP)
@@ -427,16 +406,6 @@ instance [Northcott (logHeight₁ (K := F))] :
 variable [Northcott (logHeight₁ (K := F))]
 variable [DecidableEq F]
 
-theorem fg_point_of_finiteIndex_two
-    (hindex :
-      (nsmulAddMonoidHom (α := W.toAffine.Point) 2).range.FiniteIndex) :
-    AddGroup.FG W.toAffine.Point := by
-  have hnonneg (P : W.toAffine.Point) : 0 ≤ P.naiveHeight := by
-    rw [Point.naiveHeight_eq_logHeight P]
-    positivity
-  obtain ⟨C, hC⟩ := approx_parallelogram_law W
-  exact AddCommGroup.fg_of_descent' hindex hnonneg hC
-
 /-- The approximate parallelogram law runs naïve-height descent with
 multiplication by three. -/
 theorem fg_point_of_finiteIndex_three
@@ -496,7 +465,6 @@ Copyright (c) 2026 Michael Stoll. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Michael Stoll
 -/
-
 
 /-!
 # The index of multiplication on a finitely generated abelian group
@@ -661,7 +629,6 @@ Copyright (c) 2026 Victor Aguiar. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Victor Aguiar
 -/
-
 
 /-!
 # The full rational three-torsion obstruction
@@ -874,318 +841,6 @@ theorem three_nsmul_some_eq_zero_iff
     · rw [show (3 : ℕ) = 2 + 1 by norm_num, add_nsmul, one_nsmul,
         hdouble, neg_add_cancel]
 
-private noncomputable def threeTorsionRootMap
-    (W : WeierstrassCurve.Affine ℚ) :
-    {P : W.Point // (3 : ℕ) • P = 0} →
-      Option (W.Ψ₃.rootSet ℚ × Bool)
-  | ⟨0, _⟩ => none
-  | ⟨WeierstrassCurve.Affine.Point.some x y hP, hthree⟩ =>
-      some (⟨x, by
-        rw [Polynomial.mem_rootSet_of_ne (W.Ψ₃_ne_zero (by norm_num))]
-        exact (three_nsmul_some_eq_zero_iff W hP).mp hthree⟩,
-        decide (y ≤ W.negY x y))
-
-private theorem threeTorsionRootMap_injective
-    (W : WeierstrassCurve.Affine ℚ) :
-    Function.Injective (threeTorsionRootMap W) := by
-  rintro ⟨P, hP⟩ ⟨Q, hQ⟩ hmap
-  apply Subtype.ext
-  cases P with
-  | zero =>
-      cases Q with
-      | zero => rfl
-      | some x y hxy => simp [threeTorsionRootMap] at hmap
-  | some x y hxy =>
-      cases Q with
-      | zero => simp [threeTorsionRootMap] at hmap
-      | some x' y' hxy' =>
-          have hpair :
-              ((⟨x, by
-                rw [Polynomial.mem_rootSet_of_ne (W.Ψ₃_ne_zero (by norm_num))]
-                exact (three_nsmul_some_eq_zero_iff W hxy).mp hP⟩,
-                decide (y ≤ W.negY x y)) : W.Ψ₃.rootSet ℚ × Bool) =
-              ((⟨x', by
-                rw [Polynomial.mem_rootSet_of_ne (W.Ψ₃_ne_zero (by norm_num))]
-                exact (three_nsmul_some_eq_zero_iff W hxy').mp hQ⟩,
-                decide (y' ≤ W.negY x' y')) : W.Ψ₃.rootSet ℚ × Bool) := by
-            simpa only [threeTorsionRootMap, Option.some.injEq] using hmap
-          have hx : x = x' :=
-            congrArg (fun z : W.Ψ₃.rootSet ℚ × Bool ↦ z.1.1) hpair
-          have hbool :
-              decide (y ≤ W.negY x y) =
-                decide (y' ≤ W.negY x' y') :=
-            congrArg (fun z : W.Ψ₃.rootSet ℚ × Bool ↦ z.2) hpair
-          subst x'
-          have hxrep :
-              (WeierstrassCurve.Affine.Point.some x y hxy).xRep =
-                (WeierstrassCurve.Affine.Point.some x y' hxy').xRep := by
-            simp
-          rcases
-              WeierstrassCurve.Affine.Point.eq_or_eq_neg_of_xRep_eq_xRep hxrep
-            with heq | heq
-          · exact heq
-          · have hy : y = W.negY x y' :=
-              (WeierstrassCurve.Affine.Point.some.inj heq).2
-            have hy' : y' = W.negY x y := by
-              rw [hy, WeierstrassCurve.Affine.negY_negY]
-            have hbool' : (y ≤ y') ↔ (y' ≤ y) := by
-              rw [hy'.symm, hy.symm] at hbool
-              exact decide_eq_decide.mp hbool
-            have hyy : y = y' := by
-              by_contra hne
-              rcases lt_or_gt_of_ne hne with hlt | hgt
-              · exact (not_le_of_gt hlt) (hbool'.mp (le_of_lt hlt))
-              · exact (not_le_of_gt hgt) (hbool'.mpr (le_of_lt hgt))
-            simp only [WeierstrassCurve.Affine.Point.some.injEq]
-            exact ⟨trivial, hyy⟩
-
-/-- The rational three-torsion of a Weierstrass curve has at most nine
-points. -/
-theorem ncard_three_torsion_le_nine
-    (W : WeierstrassCurve.Affine ℚ) :
-    Set.ncard {P : W.Point | (3 : ℕ) • P = 0} ≤ 9 := by
-  rw [← Nat.card_coe_set_eq]
-  calc
-    Nat.card {P : W.Point // (3 : ℕ) • P = 0}
-        ≤ Nat.card (Option (W.Ψ₃.rootSet ℚ × Bool)) :=
-      Nat.card_le_card_of_injective (threeTorsionRootMap W)
-        (threeTorsionRootMap_injective W)
-    _ = Nat.card (W.Ψ₃.rootSet ℚ) * Nat.card Bool + 1 := by
-      rw [Finite.card_option, Nat.card_prod]
-    _ ≤ 4 * 2 + 1 := by
-      gcongr
-      · rw [Nat.card_coe_set_eq]
-        exact (W.Ψ₃.ncard_rootSet_le ℚ).trans_eq
-          (W.natDegree_Ψ₃ (by norm_num))
-      · norm_num
-    _ = 9 := by norm_num
-
-lemma quartic_coefficients_of_four_distinct_roots
-    {b₂ b₄ b₆ b₈ r₁ r₂ r₃ r₄ : ℚ}
-    (hne₁₂ : r₁ ≠ r₂) (hne₁₃ : r₁ ≠ r₃) (hne₁₄ : r₁ ≠ r₄)
-    (hne₂₃ : r₂ ≠ r₃) (hne₂₄ : r₂ ≠ r₄) (hne₃₄ : r₃ ≠ r₄)
-    (h₁ : 3 * r₁ ^ 4 + b₂ * r₁ ^ 3 + 3 * b₄ * r₁ ^ 2 +
-      3 * b₆ * r₁ + b₈ = 0)
-    (h₂ : 3 * r₂ ^ 4 + b₂ * r₂ ^ 3 + 3 * b₄ * r₂ ^ 2 +
-      3 * b₆ * r₂ + b₈ = 0)
-    (h₃ : 3 * r₃ ^ 4 + b₂ * r₃ ^ 3 + 3 * b₄ * r₃ ^ 2 +
-      3 * b₆ * r₃ + b₈ = 0)
-    (h₄ : 3 * r₄ ^ 4 + b₂ * r₄ ^ 3 + 3 * b₄ * r₄ ^ 2 +
-      3 * b₆ * r₄ + b₈ = 0) :
-    b₂ = -3 * (r₁ + r₂ + r₃ + r₄) ∧
-      b₄ = r₁ * r₂ + r₁ * r₃ + r₁ * r₄ +
-        r₂ * r₃ + r₂ * r₄ + r₃ * r₄ ∧
-      b₆ = -(r₁ * r₂ * r₃ + r₁ * r₂ * r₄ +
-        r₁ * r₃ * r₄ + r₂ * r₃ * r₄) ∧
-      b₈ = 3 * (r₁ * r₂ * r₃ * r₄) := by
-  have g₁₂ :
-      3 * (r₁ ^ 3 + r₁ ^ 2 * r₂ + r₁ * r₂ ^ 2 + r₂ ^ 3) +
-        b₂ * (r₁ ^ 2 + r₁ * r₂ + r₂ ^ 2) +
-        3 * b₄ * (r₁ + r₂) + 3 * b₆ = 0 := by
-    have hfactor : (r₁ - r₂) * (
-        3 * (r₁ ^ 3 + r₁ ^ 2 * r₂ + r₁ * r₂ ^ 2 + r₂ ^ 3) +
-          b₂ * (r₁ ^ 2 + r₁ * r₂ + r₂ ^ 2) +
-          3 * b₄ * (r₁ + r₂) + 3 * b₆) = 0 := by
-      linear_combination h₁ - h₂
-    exact (mul_eq_zero.mp hfactor).resolve_left (sub_ne_zero.mpr hne₁₂)
-  have g₁₃ :
-      3 * (r₁ ^ 3 + r₁ ^ 2 * r₃ + r₁ * r₃ ^ 2 + r₃ ^ 3) +
-        b₂ * (r₁ ^ 2 + r₁ * r₃ + r₃ ^ 2) +
-        3 * b₄ * (r₁ + r₃) + 3 * b₆ = 0 := by
-    have hfactor : (r₁ - r₃) * (
-        3 * (r₁ ^ 3 + r₁ ^ 2 * r₃ + r₁ * r₃ ^ 2 + r₃ ^ 3) +
-          b₂ * (r₁ ^ 2 + r₁ * r₃ + r₃ ^ 2) +
-          3 * b₄ * (r₁ + r₃) + 3 * b₆) = 0 := by
-      linear_combination h₁ - h₃
-    exact (mul_eq_zero.mp hfactor).resolve_left (sub_ne_zero.mpr hne₁₃)
-  have g₁₄ :
-      3 * (r₁ ^ 3 + r₁ ^ 2 * r₄ + r₁ * r₄ ^ 2 + r₄ ^ 3) +
-        b₂ * (r₁ ^ 2 + r₁ * r₄ + r₄ ^ 2) +
-        3 * b₄ * (r₁ + r₄) + 3 * b₆ = 0 := by
-    have hfactor : (r₁ - r₄) * (
-        3 * (r₁ ^ 3 + r₁ ^ 2 * r₄ + r₁ * r₄ ^ 2 + r₄ ^ 3) +
-          b₂ * (r₁ ^ 2 + r₁ * r₄ + r₄ ^ 2) +
-          3 * b₄ * (r₁ + r₄) + 3 * b₆) = 0 := by
-      linear_combination h₁ - h₄
-    exact (mul_eq_zero.mp hfactor).resolve_left (sub_ne_zero.mpr hne₁₄)
-  have q₁₂₃ :
-      3 * (r₁ ^ 2 + r₁ * r₂ + r₁ * r₃ +
-        r₂ ^ 2 + r₂ * r₃ + r₃ ^ 2) +
-        b₂ * (r₁ + r₂ + r₃) + 3 * b₄ = 0 := by
-    have hfactor : (r₂ - r₃) * (
-        3 * (r₁ ^ 2 + r₁ * r₂ + r₁ * r₃ +
-          r₂ ^ 2 + r₂ * r₃ + r₃ ^ 2) +
-          b₂ * (r₁ + r₂ + r₃) + 3 * b₄) = 0 := by
-      linear_combination g₁₂ - g₁₃
-    exact (mul_eq_zero.mp hfactor).resolve_left (sub_ne_zero.mpr hne₂₃)
-  have q₁₂₄ :
-      3 * (r₁ ^ 2 + r₁ * r₂ + r₁ * r₄ +
-        r₂ ^ 2 + r₂ * r₄ + r₄ ^ 2) +
-        b₂ * (r₁ + r₂ + r₄) + 3 * b₄ = 0 := by
-    have hfactor : (r₂ - r₄) * (
-        3 * (r₁ ^ 2 + r₁ * r₂ + r₁ * r₄ +
-          r₂ ^ 2 + r₂ * r₄ + r₄ ^ 2) +
-          b₂ * (r₁ + r₂ + r₄) + 3 * b₄) = 0 := by
-      linear_combination g₁₂ - g₁₄
-    exact (mul_eq_zero.mp hfactor).resolve_left (sub_ne_zero.mpr hne₂₄)
-  have hb₂ : b₂ = -3 * (r₁ + r₂ + r₃ + r₄) := by
-    have hfactor : (r₃ - r₄) *
-        (3 * (r₁ + r₂ + r₃ + r₄) + b₂) = 0 := by
-      linear_combination q₁₂₃ - q₁₂₄
-    have := (mul_eq_zero.mp hfactor).resolve_left (sub_ne_zero.mpr hne₃₄)
-    linarith
-  have hb₄ : b₄ = r₁ * r₂ + r₁ * r₃ + r₁ * r₄ +
-      r₂ * r₃ + r₂ * r₄ + r₃ * r₄ := by
-    have h := q₁₂₃
-    rw [hb₂] at h
-    linear_combination (1 : ℚ) / 3 * h
-  have hb₆ : b₆ = -(r₁ * r₂ * r₃ + r₁ * r₂ * r₄ +
-      r₁ * r₃ * r₄ + r₂ * r₃ * r₄) := by
-    have h := g₁₂
-    rw [hb₂, hb₄] at h
-    linear_combination (1 : ℚ) / 3 * h
-  have hb₈ : b₈ = 3 * (r₁ * r₂ * r₃ * r₄) := by
-    have h := h₁
-    rw [hb₂, hb₄, hb₆] at h
-    linear_combination h
-  exact ⟨hb₂, hb₄, hb₆, hb₈⟩
-
-lemma four_distinct_roots_invariant_impossible
-    {b₂ b₄ b₆ b₈ r₁ r₂ r₃ r₄ : ℚ}
-    (hne₁₂ : r₁ ≠ r₂) (hne₃₄ : r₃ ≠ r₄)
-    (hb₂ : b₂ = -3 * (r₁ + r₂ + r₃ + r₄))
-    (hb₄ : b₄ =
-      r₁ * r₂ + r₁ * r₃ + r₁ * r₄ + r₂ * r₃ + r₂ * r₄ + r₃ * r₄)
-    (hb₆ : b₆ = -(r₁ * r₂ * r₃ + r₁ * r₂ * r₄ +
-      r₁ * r₃ * r₄ + r₂ * r₃ * r₄))
-    (hb₈ : b₈ = 3 * (r₁ * r₂ * r₃ * r₄))
-    (hrel : 4 * b₈ = b₂ * b₆ - b₄ ^ 2) :
-    False := by
-  subst b₂
-  subst b₄
-  subst b₆
-  subst b₈
-  have hid :
-      2 * (12 * (r₁ * r₂ * r₃ * r₄) -
-          (-3 * (r₁ + r₂ + r₃ + r₄)) *
-            (-(r₁ * r₂ * r₃ + r₁ * r₂ * r₄ +
-              r₁ * r₃ * r₄ + r₂ * r₃ * r₄)) +
-          (r₁ * r₂ + r₁ * r₃ + r₁ * r₄ +
-            r₂ * r₃ + r₂ * r₄ + r₃ * r₄) ^ 2) =
-        ((r₁ - r₂) * (r₃ - r₄)) ^ 2 +
-          ((r₁ - r₃) * (r₂ - r₄)) ^ 2 +
-          ((r₁ - r₄) * (r₂ - r₃)) ^ 2 := by
-    ring
-  have hpair : (r₁ - r₂) * (r₃ - r₄) ≠ 0 :=
-    mul_ne_zero (sub_ne_zero.mpr hne₁₂) (sub_ne_zero.mpr hne₃₄)
-  have hpos : 0 < ((r₁ - r₂) * (r₃ - r₄)) ^ 2 :=
-    sq_pos_of_ne_zero hpair
-  have hnonneg₁ : 0 ≤ ((r₁ - r₃) * (r₂ - r₄)) ^ 2 := sq_nonneg _
-  have hnonneg₂ : 0 ≤ ((r₁ - r₄) * (r₂ - r₃)) ^ 2 := sq_nonneg _
-  nlinarith
-
-private lemma abscissa_ne_of_independent_images
-    (W : WeierstrassCurve.Affine ℚ)
-    (φ : (ZMod 3 × ZMod 3) →+ W.Point) (hφ : Function.Injective φ)
-    {z w : ZMod 3 × ZMod 3} (hzw : z ≠ w) (hznegw : z ≠ -w)
-    {xz yz xw yw : ℚ}
-    {hz : W.Nonsingular xz yz} {hw : W.Nonsingular xw yw}
-    (hPz : φ z = .some xz yz hz) (hPw : φ w = .some xw yw hw) :
-    xz ≠ xw := by
-  intro hx
-  have hxrep :
-      (WeierstrassCurve.Affine.Point.some xz yz hz).xRep =
-        (WeierstrassCurve.Affine.Point.some xw yw hw).xRep := by
-    simp [hx]
-  rcases WeierstrassCurve.Affine.Point.eq_or_eq_neg_of_xRep_eq_xRep hxrep
-    with heq | heq
-  · apply hzw
-    exact hφ (hPz.trans (heq.trans hPw.symm))
-  · apply hznegw
-    apply hφ
-    calc
-      φ z = WeierstrassCurve.Affine.Point.some xz yz hz := hPz
-      _ = -WeierstrassCurve.Affine.Point.some xw yw hw := heq
-      _ = -φ w := congrArg Neg.neg hPw.symm
-      _ = φ (-w) := (map_neg φ w).symm
-
-/-- There is no full rational three-torsion subgroup on a Weierstrass curve
-over `ℚ`. -/
-theorem not_injective_zmod_three_square
-    (E : WeierstrassCurve ℚ)
-    (φ : (ZMod 3 × ZMod 3) →+ (E⁄ℚ).Point) :
-    ¬ Function.Injective φ := by
-  intro hφ
-  let z₁ : ZMod 3 × ZMod 3 := (1, 0)
-  let z₂ : ZMod 3 × ZMod 3 := (0, 1)
-  let z₃ : ZMod 3 × ZMod 3 := (1, 1)
-  let z₄ : ZMod 3 × ZMod 3 := (1, 2)
-  let P₁ : (E⁄ℚ).Point := φ z₁
-  let P₂ : (E⁄ℚ).Point := φ z₂
-  let P₃ : (E⁄ℚ).Point := φ z₃
-  let P₄ : (E⁄ℚ).Point := φ z₄
-  have hthree (z : ZMod 3 × ZMod 3) : (3 : ℕ) • φ z = 0 := by
-    have hz : (3 : ℕ) • z = 0 := by
-      rcases z with ⟨a, b⟩
-      apply Prod.ext
-      · change (3 : ℕ) • a = 0
-        rw [nsmul_eq_mul]
-        rw [show ((3 : ℕ) : ZMod 3) = 0 by decide, zero_mul]
-      · change (3 : ℕ) • b = 0
-        rw [nsmul_eq_mul]
-        rw [show ((3 : ℕ) : ZMod 3) = 0 by decide, zero_mul]
-    rw [← map_nsmul, hz, map_zero]
-  have hn₁ : P₁ ≠ 0 := by
-    intro h
-    exact (by decide : z₁ ≠ 0) (hφ (by simpa [P₁] using h))
-  have hn₂ : P₂ ≠ 0 := by
-    intro h
-    exact (by decide : z₂ ≠ 0) (hφ (by simpa [P₂] using h))
-  have hn₃ : P₃ ≠ 0 := by
-    intro h
-    exact (by decide : z₃ ≠ 0) (hφ (by simpa [P₃] using h))
-  have hn₄ : P₄ ≠ 0 := by
-    intro h
-    exact (by decide : z₄ ≠ 0) (hφ (by simpa [P₄] using h))
-  obtain ⟨r₁, y₁, hP₁, hP₁eq, hr₁⟩ :=
-    nonzero_three_torsion_abscissa (E⁄ℚ) P₁ (hthree z₁) hn₁
-  obtain ⟨r₂, y₂, hP₂, hP₂eq, hr₂⟩ :=
-    nonzero_three_torsion_abscissa (E⁄ℚ) P₂ (hthree z₂) hn₂
-  obtain ⟨r₃, y₃, hP₃, hP₃eq, hr₃⟩ :=
-    nonzero_three_torsion_abscissa (E⁄ℚ) P₃ (hthree z₃) hn₃
-  obtain ⟨r₄, y₄, hP₄, hP₄eq, hr₄⟩ :=
-    nonzero_three_torsion_abscissa (E⁄ℚ) P₄ (hthree z₄) hn₄
-  have hrepr₁ : φ z₁ = .some r₁ y₁ hP₁ := by simpa [P₁] using hP₁eq
-  have hrepr₂ : φ z₂ = .some r₂ y₂ hP₂ := by simpa [P₂] using hP₂eq
-  have hrepr₃ : φ z₃ = .some r₃ y₃ hP₃ := by simpa [P₃] using hP₃eq
-  have hrepr₄ : φ z₄ = .some r₄ y₄ hP₄ := by simpa [P₄] using hP₄eq
-  have hr₁₂ : r₁ ≠ r₂ :=
-    abscissa_ne_of_independent_images (E⁄ℚ) φ hφ
-      (by decide) (by decide) hrepr₁ hrepr₂
-  have hr₁₃ : r₁ ≠ r₃ :=
-    abscissa_ne_of_independent_images (E⁄ℚ) φ hφ
-      (by decide) (by decide) hrepr₁ hrepr₃
-  have hr₁₄ : r₁ ≠ r₄ :=
-    abscissa_ne_of_independent_images (E⁄ℚ) φ hφ
-      (by decide) (by decide) hrepr₁ hrepr₄
-  have hr₂₃ : r₂ ≠ r₃ :=
-    abscissa_ne_of_independent_images (E⁄ℚ) φ hφ
-      (by decide) (by decide) hrepr₂ hrepr₃
-  have hr₂₄ : r₂ ≠ r₄ :=
-    abscissa_ne_of_independent_images (E⁄ℚ) φ hφ
-      (by decide) (by decide) hrepr₂ hrepr₄
-  have hr₃₄ : r₃ ≠ r₄ :=
-    abscissa_ne_of_independent_images (E⁄ℚ) φ hφ
-      (by decide) (by decide) hrepr₃ hrepr₄
-  simp only [WeierstrassCurve.Ψ₃, Polynomial.eval_add,
-    Polynomial.eval_mul, Polynomial.eval_pow, Polynomial.eval_C,
-    Polynomial.eval_X, Polynomial.eval_ofNat] at hr₁ hr₂ hr₃ hr₄
-  obtain ⟨hb₂, hb₄, hb₆, hb₈⟩ :=
-    quartic_coefficients_of_four_distinct_roots
-      hr₁₂ hr₁₃ hr₁₄ hr₂₃ hr₂₄ hr₃₄ hr₁ hr₂ hr₃ hr₄
-  exact four_distinct_roots_invariant_impossible hr₁₂ hr₃₄
-    hb₂ hb₄ hb₆ hb₈ (E⁄ℚ).b_relation
-
 end MazurTorsion.ThreeTorsion
 
 end
@@ -1199,7 +854,6 @@ Copyright (c) 2026 Kevin Buzzard, Vasily Ilin. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Michael Stoll, Claude, Vasily Ilin
 -/
-
 
 /-!
 # Isomorphism of point groups induced by a change of variables
@@ -1471,7 +1125,6 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Vasily Ilin
 -/
 
-
 /-!
 # The fixed elliptic model expected at level 35
 
@@ -1507,23 +1160,6 @@ namespace MazurTorsion.OrderThirtyFive
 No modular interpretation is part of this definition. -/
 def optimalQuotientModel : WeierstrassCurve ℚ :=
   ⟨0, 1, 1, 9, 1⟩
-
-/-- The integral model underlying `optimalQuotientModel`. -/
-def optimalQuotientModelIntegral : WeierstrassCurve ℤ :=
-  ⟨0, 1, 1, 9, 1⟩
-
-/-- The discriminant of the selected integral model is `-5³7³`. -/
-theorem optimalQuotientModelIntegral_discriminant :
-    optimalQuotientModelIntegral.Δ = -42875 := by
-  norm_num [optimalQuotientModelIntegral, WeierstrassCurve.Δ,
-    WeierstrassCurve.b₂, WeierstrassCurve.b₄,
-    WeierstrassCurve.b₆, WeierstrassCurve.b₈]
-
-/-- The integral and rational definitions are literally compatible. -/
-theorem map_optimalQuotientModelIntegral :
-    (optimalQuotientModelIntegral.map (algebraMap ℤ ℚ)).toAffine =
-      optimalQuotientModel.toAffine := by
-  ext <;> simp [optimalQuotientModelIntegral, optimalQuotientModel]
 
 instance optimalQuotientModel_isElliptic : optimalQuotientModel.IsElliptic := by
   rw [WeierstrassCurve.isElliptic_iff]
@@ -1665,7 +1301,6 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Vasily Ilin
 -/
 
-
 /-!
 # An equation-checked Vélu three-isogeny candidate
 
@@ -1709,25 +1344,6 @@ open WeierstrassCurve.Affine
 visible order-three subgroup. -/
 def veluThreeCandidateTarget : WeierstrassCurve ℚ :=
   ⟨4, 0, 7, -140, -791⟩
-
-/-- The integral model of the candidate target. -/
-def veluThreeCandidateTargetIntegral : WeierstrassCurve ℤ :=
-  ⟨4, 0, 7, -140, -791⟩
-
-/-- The candidate target discriminant is `-5⁹7`. -/
-theorem veluThreeCandidateTargetIntegral_discriminant :
-    veluThreeCandidateTargetIntegral.Δ = -13671875 := by
-  norm_num [veluThreeCandidateTargetIntegral,
-    WeierstrassCurve.Δ, WeierstrassCurve.b₂,
-    WeierstrassCurve.b₄, WeierstrassCurve.b₆,
-    WeierstrassCurve.b₈]
-
-theorem map_veluThreeCandidateTargetIntegral :
-    (veluThreeCandidateTargetIntegral.map
-      (algebraMap ℤ ℚ)).toAffine =
-        veluThreeCandidateTarget.toAffine := by
-  ext <;> simp [veluThreeCandidateTargetIntegral,
-    veluThreeCandidateTarget]
 
 instance veluThreeCandidateTarget_isElliptic :
     veluThreeCandidateTarget.IsElliptic := by
@@ -1859,107 +1475,6 @@ theorem veluThreeCandidatePointFun_eq_zero_iff
 
 /-! ## The candidate target has no rational three-torsion -/
 
-/-- Evaluation of the third division polynomial on the candidate target. -/
-theorem eval_veluThreeCandidateTarget_Psi_three (x : ℚ) :
-    Polynomial.eval x veluThreeCandidateTarget.Ψ₃ =
-      (3 * x + 16) * (x ^ 3 - 252 * x - 1771) := by
-  simp only [WeierstrassCurve.Ψ₃, Polynomial.eval_add,
-    Polynomial.eval_mul, Polynomial.eval_pow, Polynomial.eval_C,
-    Polynomial.eval_X, Polynomial.eval_ofNat,
-    veluThreeCandidateTarget, WeierstrassCurve.b₂,
-    WeierstrassCurve.b₄, WeierstrassCurve.b₆,
-    WeierstrassCurve.b₈]
-  ring
-
-private theorem cubic_threeKernel_ne_zero (x : ℚ) :
-    x ^ 3 - 252 * x - 1771 ≠ 0 := by
-  intro hx
-  let p : Polynomial ℤ :=
-    Polynomial.X ^ 3 - Polynomial.C 252 * Polynomial.X -
-      Polynomial.C 1771
-  have hroot : Polynomial.aeval x p = 0 := by
-    simpa [p, map_ofNat] using hx
-  have hdeg : p.natDegree = 3 := by
-    dsimp only [p]
-    compute_degree <;> norm_num
-  have hlc : p.leadingCoeff = 1 := by
-    rw [Polynomial.leadingCoeff, hdeg]
-    norm_num [p, Polynomial.coeff_X_pow,
-      Polynomial.coeff_X, Polynomial.coeff_one]
-  have hd : ((IsFractionRing.den ℤ x : ℤ)) ∣ 1 := by
-    simpa only [hlc] using den_dvd_of_is_root hroot
-  have hdAbs :
-      ((IsFractionRing.den ℤ x : ℤ)).natAbs = 1 := by
-    simpa using (Int.natAbs_dvd_natAbs.mpr hd)
-  have hdCases :
-      (IsFractionRing.den ℤ x : ℤ) = 1 ∨
-        (IsFractionRing.den ℤ x : ℤ) = -1 := by
-    rcases Int.natAbs_eq
-      (IsFractionRing.den ℤ x : ℤ) with h | h
-    · left
-      rw [hdAbs] at h
-      norm_num at h ⊢
-      exact h
-    · right
-      rw [hdAbs] at h
-      norm_num at h ⊢
-      exact h
-  have hnoRoot :
-      ∀ z : ZMod 13,
-        z ^ 3 - 252 * z - 1771 ≠ 0 := by
-    decide
-  have noIntRoot (m : ℤ) :
-      m ^ 3 - 252 * m - 1771 ≠ 0 := by
-    intro hm
-    have hmMod :=
-      congrArg (fun z : ℤ ↦ (z : ZMod 13)) hm
-    push_cast at hmMod
-    exact hnoRoot _ hmMod
-  have hrepr := IsFractionRing.mk'_num_den' ℤ x
-  rcases hdCases with hdOne | hdNeg
-  · rw [hdOne] at hrepr
-    norm_num at hrepr
-    apply noIntRoot (IsFractionRing.num ℤ x)
-    rw [← hrepr] at hx
-    exact_mod_cast hx
-  · rw [hdNeg] at hrepr
-    norm_num at hrepr
-    apply noIntRoot (-IsFractionRing.num ℤ x)
-    rw [← hrepr] at hx
-    have hdiv :
-        (IsFractionRing.num ℤ x : ℚ) / (-1 : ℚ) =
-          -(IsFractionRing.num ℤ x : ℚ) := by
-      ring
-    rw [hdiv] at hx
-    exact_mod_cast hx
-
-private theorem linear_threeKernel_impossible
-    {x y : ℚ}
-    (hP : veluThreeCandidateTarget.toAffine.Nonsingular x y)
-    (hx : 3 * x + 16 = 0) : False := by
-  have hx' : x = -16 / 3 := by linarith
-  have hcurve := hP.1
-  rw [WeierstrassCurve.Affine.equation_iff] at hcurve
-  norm_num [veluThreeCandidateTarget, hx'] at hcurve
-  nlinarith [sq_nonneg (6 * y - 43)]
-
-/-- The candidate target has no nonidentity rational point killed by three. -/
-theorem veluThreeCandidateTarget_eq_zero_of_three_nsmul_eq_zero
-    (P : veluThreeCandidateTarget.toAffine.Point)
-    (hP : (3 : ℕ) • P = 0) :
-    P = 0 := by
-  cases P with
-  | zero => rfl
-  | some x y hxy =>
-      exfalso
-      have hroot :=
-        (MazurTorsion.ThreeTorsion.three_nsmul_some_eq_zero_iff
-          veluThreeCandidateTarget hxy).mp hP
-      rw [eval_veluThreeCandidateTarget_Psi_three] at hroot
-      rcases mul_eq_zero.mp hroot with hlinear | hcubic
-      · exact linear_threeKernel_impossible hxy hlinear
-      · exact cubic_threeKernel_ne_zero x hcubic
-
 end MazurTorsion.OrderThirtyFive
 
 end
@@ -1973,7 +1488,6 @@ Copyright (c) 2026 Vasily Ilin. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Vasily Ilin
 -/
-
 
 /-!
 # The equation-checked dual three-isogeny candidate at level 35
@@ -2676,7 +2190,6 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Vasily Ilin
 -/
 
-
 /-!
 # Northcott's property for the rational logarithmic height
 
@@ -2741,7 +2254,6 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Vasily Ilin
 -/
 
-
 /-!
 # The exact order-35 three-descent boundary
 
@@ -2765,31 +2277,6 @@ open WeierstrassCurve
 namespace MazurTorsion.OrderThirtyFive
 
 open WeierstrassCurve.Affine
-
-/-- Multiplication by three on the normalized source model. -/
-def normalizedThreeRange : AddSubgroup threeTorsionCurve.toAffine.Point :=
-  (nsmulAddMonoidHom
-    (α := threeTorsionCurve.toAffine.Point) 3).range
-
-/-- Membership in three times the normalized point group is equivalently
-membership in the image of the checked dual-after-candidate composite.  This
-is the bridge from the explicit point functions to the Selmer coset
-boundary; it uses only the proved composite identity, not unproved
-additivity of either factor. -/
-theorem mem_normalizedThreeRange_iff_exists_candidateComposite
-    (P : threeTorsionCurve.toAffine.Point) :
-    P ∈ normalizedThreeRange ↔
-      ∃ Q : threeTorsionCurve.toAffine.Point,
-        P = veluThreeDualCandidatePointFun
-          (veluThreeCandidatePointFun Q) := by
-  constructor
-  · rintro ⟨Q, hQ⟩
-    refine ⟨Q, ?_⟩
-    rw [veluThreeDualCandidatePointFun_candidate]
-    exact hQ.symm
-  · rintro ⟨Q, rfl⟩
-    refine ⟨Q, ?_⟩
-    exact (veluThreeDualCandidatePointFun_candidate Q).symm
 
 /-- The three visible representatives on the normalized source model. -/
 def normalizedThreeRepresentative (i : Fin 3) :
@@ -2953,7 +2440,6 @@ Copyright (c) 2026 Vasily Ilin. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Vasily Ilin
 -/
-
 
 /-!
 # The rational three-cover attached to the order-35 dual candidate
@@ -3765,31 +3251,6 @@ theorem threeCosetBound_of_targetCandidateSurjective
     ThreeCosetBound :=
   threeCosetBound_of_descent_inputs sourceThreeCubeClassBound htarget
 
-/-- End-to-end rank-zero consumer of the two isolated fixed descent
-calculations. -/
-theorem optimalQuotientModel_rank_zero_of_three_descent_inputs
-    (hsource : SourceThreeCubeClassBound)
-    (htarget : TargetThreeCandidateSurjective) :
-    Module.finrank ℤ optimalQuotientModel.toAffine.Point = 0 :=
-  optimalQuotientModel_point_rank_zero_of_cosetBound
-    (threeCosetBound_of_descent_inputs hsource htarget)
-
-/-- End-to-end finiteness consumer of the two isolated fixed descent
-calculations. -/
-theorem optimalQuotientModel_finite_of_three_descent_inputs
-    (hsource : SourceThreeCubeClassBound)
-    (htarget : TargetThreeCandidateSurjective) :
-    Finite optimalQuotientModel.toAffine.Point :=
-  optimalQuotientModel_point_finite_of_cosetBound
-    (threeCosetBound_of_descent_inputs hsource htarget)
-
-/-- Rank-zero consumer with the source local calculation fully discharged. -/
-theorem optimalQuotientModel_rank_zero_of_targetCandidateSurjective
-    (htarget : TargetThreeCandidateSurjective) :
-    Module.finrank ℤ optimalQuotientModel.toAffine.Point = 0 :=
-  optimalQuotientModel_point_rank_zero_of_cosetBound
-    (threeCosetBound_of_targetCandidateSurjective htarget)
-
 /-- Finiteness consumer with the source local calculation fully discharged. -/
 theorem optimalQuotientModel_finite_of_targetCandidateSurjective
     (htarget : TargetThreeCandidateSurjective) :
@@ -3810,7 +3271,6 @@ Copyright (c) 2026 Vasily Ilin. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Vasily Ilin
 -/
-
 
 /-!
 # The cyclic cubic fibre of the order-35 three-isogeny candidate
@@ -3841,20 +3301,6 @@ abscissa `X`. -/
 def targetCubicFibre (X t : ℚ) : ℚ :=
   t ^ 3 - X * t ^ 2 + 28 * t + 49
 
-/-- The standard coefficient discriminant of a cubic
-`a*t^3+b*t^2+c*t+d`. -/
-def targetCubicDiscriminant (a b c d : ℚ) : ℚ :=
-  b ^ 2 * c ^ 2 - 4 * a * c ^ 3 - 4 * b ^ 3 * d -
-    27 * a ^ 2 * d ^ 2 + 18 * a * b * c * d
-
-/-- The fibre discriminant is `49` times the target completed-square
-polynomial. -/
-theorem targetCubicFibre_discriminant (X : ℚ) :
-    targetCubicDiscriminant 1 (-X) 28 49 =
-      49 * (4 * X ^ 3 + 16 * X ^ 2 - 504 * X - 3115) := by
-  simp only [targetCubicDiscriminant]
-  ring
-
 /-- The target equation in completed-ordinate coordinates. -/
 theorem veluThreeCandidateTarget_completedEquation
     {X Y : ℚ}
@@ -3865,17 +3311,6 @@ theorem veluThreeCandidateTarget_completedEquation
   rw [WeierstrassCurve.Affine.equation_iff] at hcurve
   norm_num [veluThreeCandidateTarget] at hcurve
   linear_combination 4 * hcurve
-
-/-- At a target point the fibre discriminant has the displayed rational
-square root. -/
-theorem targetCubicFibre_discriminant_eq_square
-    {X Y : ℚ}
-    (hP : veluThreeCandidateTarget.toAffine.Nonsingular X Y) :
-    targetCubicDiscriminant 1 (-X) 28 49 =
-      (7 * (2 * Y + 4 * X + 7)) ^ 2 := by
-  rw [targetCubicFibre_discriminant,
-    ← veluThreeCandidateTarget_completedEquation hP]
-  ring
 
 /-- The completed ordinate of an affine target point is nonzero.  A zero
 would make the point rational two-torsion, whereas the checked target
@@ -3888,15 +3323,6 @@ theorem veluThreeCandidateTarget_completedOrdinate_ne_zero
     simpa [WeierstrassCurve.Affine.equation_iff, veluThreeCandidateTarget,
       add_comm, add_left_comm, add_assoc, sub_eq_add_neg] using hP.1
   exact normalized35_completedOrdinate_ne_zero hxy
-
-/-- The fibre discriminant at an affine target point is nonzero. -/
-theorem targetCubicFibre_discriminant_ne_zero
-    {X Y : ℚ}
-    (hP : veluThreeCandidateTarget.toAffine.Nonsingular X Y) :
-    targetCubicDiscriminant 1 (-X) 28 49 ≠ 0 := by
-  rw [targetCubicFibre_discriminant_eq_square hP]
-  exact pow_ne_zero 2 (mul_ne_zero (by norm_num)
-    (veluThreeCandidateTarget_completedOrdinate_ne_zero hP))
 
 /-- A root of the fibre is nonzero, since its constant term is `49`. -/
 theorem targetCubicFibre_root_ne_zero
@@ -3914,18 +3340,6 @@ theorem veluThreeCandidateX_eq_of_targetCubicFibre_root
   simp only [targetCubicFibre, veluThreeCandidateX] at hroot ⊢
   field_simp [ht]
   linear_combination hroot
-
-/-- The formal derivative of the fibre, written as a rational function at
-a root.  This identity exhibits directly why the inverse ordinate
-denominator is the nonvanishing derivative factor. -/
-theorem targetCubicFibre_derivative_at_root
-    {X t : ℚ} (hroot : targetCubicFibre X t = 0) :
-    3 * t ^ 2 - 2 * X * t + 28 =
-      (t ^ 3 - 28 * t - 98) / t := by
-  have ht := targetCubicFibre_root_ne_zero hroot
-  simp only [targetCubicFibre] at hroot
-  field_simp [ht]
-  linear_combination 2 * hroot
 
 /-- The completed-square polynomial transforms by the square of the
 completed-ordinate multiplier of the first candidate. -/
@@ -4068,42 +3482,6 @@ theorem targetThreeCandidateSurjective_of_cubicFibreRoots
       obtain ⟨t, ht⟩ := hroots hP
       exact exists_veluThreeCandidate_preimage_of_targetCubicFibre_root
         hP ht
-
-/-- Conversely, any candidate preimage exposes a rational root of the
-cubic fibre. -/
-theorem exists_targetCubicFibre_root_of_candidate_preimage
-    {X Y : ℚ}
-    (hP : veluThreeCandidateTarget.toAffine.Nonsingular X Y)
-    (hpreimage : ∃ Q : threeTorsionCurve.toAffine.Point,
-      veluThreeCandidatePointFun Q =
-        WeierstrassCurve.Affine.Point.some X Y hP) :
-    ∃ t : ℚ, targetCubicFibre X t = 0 := by
-  obtain ⟨Q, hQ⟩ := hpreimage
-  cases Q with
-  | zero =>
-      simp only [veluThreeCandidatePointFun] at hQ
-      exact (WeierstrassCurve.Affine.Point.some_ne_zero hP hQ.symm).elim
-  | some t y htPoint =>
-      by_cases ht : t = 0
-      · simp only [veluThreeCandidatePointFun, ht] at hQ
-        exact (WeierstrassCurve.Affine.Point.some_ne_zero hP hQ.symm).elim
-      · have hX : veluThreeCandidateX t = X := by
-          simp only [veluThreeCandidatePointFun, ht] at hQ
-          exact (WeierstrassCurve.Affine.Point.some.inj hQ).1
-        refine ⟨t, ?_⟩
-        simp only [targetCubicFibre, veluThreeCandidateX] at hX ⊢
-        field_simp [ht] at hX
-        linear_combination hX
-
-/-- The cubic rational-root condition is exactly the target-surjectivity
-condition already consumed by the order-35 rank boundary. -/
-theorem targetCubicFibreRoots_iff_targetThreeCandidateSurjective :
-    TargetCubicFibreRoots ↔ TargetThreeCandidateSurjective := by
-  constructor
-  · exact targetThreeCandidateSurjective_of_cubicFibreRoots
-  · intro hsurj X Y hP
-    exact exists_targetCubicFibre_root_of_candidate_preimage hP
-      (hsurj (WeierstrassCurve.Affine.Point.some X Y hP))
 
 /-! ## The nontrivial Eisenstein-unit cover
 
@@ -4294,22 +3672,6 @@ theorem targetCubicFibreRoots_of_eisensteinDescentReduction
       (targetEisensteinConjugateUnitCover_no_nonzero_integer_solution
         A B C hcover)).elim
 
-/-- The exact global Eisenstein reduction has a checked end-to-end
-rank-zero consumer. -/
-theorem optimalQuotientModel_rank_zero_of_eisensteinDescentReduction
-    (hdescent : TargetEisensteinDescentReduction) :
-    Module.finrank ℤ optimalQuotientModel.toAffine.Point = 0 :=
-  optimalQuotientModel_rank_zero_of_targetCandidateSurjective
-    (targetThreeCandidateSurjective_of_cubicFibreRoots
-      (targetCubicFibreRoots_of_eisensteinDescentReduction hdescent))
-
-/-- The cubic-fibre input has a checked end-to-end rank-zero consumer. -/
-theorem optimalQuotientModel_rank_zero_of_targetCubicFibreRoots
-    (hroots : TargetCubicFibreRoots) :
-    Module.finrank ℤ optimalQuotientModel.toAffine.Point = 0 :=
-  optimalQuotientModel_rank_zero_of_targetCandidateSurjective
-    (targetThreeCandidateSurjective_of_cubicFibreRoots hroots)
-
 /-- The cubic-fibre input has a checked end-to-end finiteness consumer. -/
 theorem optimalQuotientModel_finite_of_targetCubicFibreRoots
     (hroots : TargetCubicFibreRoots) :
@@ -4330,7 +3692,6 @@ Copyright (c) 2026 Vasily Ilin. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Vasily Ilin
 -/
-
 
 /-!
 # Eisenstein factor arithmetic for the order-35 target descent
@@ -4526,16 +3887,6 @@ theorem targetEisensteinNormalizedIntegralData
   apply targetEisensteinNormalizedIntegralData_of_equation
   exact targetThreeDescent_equation hP
 
-/-- Forgetting primitivity recovers the original denominator-cleared
-interface. -/
-theorem targetEisensteinIntegralData
-    {X Y : ℚ}
-    (hP : veluThreeCandidateTarget.toAffine.Nonsingular X Y) :
-    Nonempty (TargetEisensteinIntegralData (targetThreeDescentU X)
-      (targetThreeDescentV X Y)) := by
-  obtain ⟨D⟩ := targetEisensteinNormalizedIntegralData hP
-  exact ⟨D.toTargetEisensteinIntegralData⟩
-
 end MazurTorsion.OrderThirtyFive
 
 namespace MazurTorsion.OrderThirtyFive
@@ -4591,13 +3942,6 @@ private theorem eisensteinEtaCoords_zero_field [CharZero K]
   subst b
   norm_num at hnormZ
   exact ⟨hnormZ, rfl⟩
-
-private theorem eisensteinEtaCoords_zero [CharZero K] {a b : ℤ}
-    (h : (a : 𝓞 K) + b * hζ.toInteger = 0) :
-    a = 0 ∧ b = 0 := by
-  have hK := congrArg (fun z : 𝓞 K ↦ (z : K)) h
-  change (a : K) + b * ζ = 0 at hK
-  exact eisensteinEtaCoords_zero_field hζ hK
 
 /-- Equality in the integral basis `(1, ζ₃)` is coordinatewise. -/
 theorem eisensteinEtaCoords_injective [CharZero K] {a b c d : ℤ}
@@ -4802,19 +4146,6 @@ theorem TargetEisensteinIntegralData.factors_mul {U V : ℚ}
   rw [D.norm_eq]
   push_cast
   ring
-
-/-- If the conjugate factors are coprime, unique factorization in the
-class-number-one third cyclotomic ring makes the negative factor an
-associated cube.  The remaining global support argument must handle the
-nonsplit common-prime case as well. -/
-theorem TargetEisensteinIntegralData.exists_associated_cube_of_isCoprime
-    [NumberField K] [IsCyclotomicExtension {3} ℚ K]
-    {U V : ℚ} (D : TargetEisensteinIntegralData U V)
-    (hcoprime : IsCoprime (D.minusFactor hζ) (D.plusFactor hζ)) :
-    ∃ z : 𝓞 K, Associated (z ^ 3) (D.minusFactor hζ) := by
-  letI : IsPrincipalIdealRing (𝓞 K) :=
-    IsCyclotomicExtension.Rat.three_pid K
-  exact exists_associated_pow_of_mul_eq_pow' hcoprime (D.factors_mul hζ)
 
 /-- Every Eisenstein integer has coordinates in the integral basis
 `(1, ζ₃)`. -/
@@ -5103,14 +4434,6 @@ theorem targetCubicFibreRoots_of_associatedCube
   targetCubicFibreRoots_of_eisensteinDescentReduction
     (targetEisensteinDescentReduction_of_associatedCube hfactor)
 
-/-- End-to-end rank-zero consumer of the exact remaining ideal-support
-statement. -/
-theorem optimalQuotientModel_rank_zero_of_associatedCube
-    (hfactor : TargetEisensteinAssociatedCube) :
-    Module.finrank ℤ optimalQuotientModel.toAffine.Point = 0 :=
-  optimalQuotientModel_rank_zero_of_targetCubicFibreRoots
-    (targetCubicFibreRoots_of_associatedCube hfactor)
-
 /-- End-to-end finiteness consumer of the associated-cube ideal-support
 statement. -/
 theorem optimalQuotientModel_finite_of_associatedCube
@@ -5132,7 +4455,6 @@ Copyright (c) 2026 Vasily Ilin. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Vasily Ilin
 -/
-
 
 /-!
 # Ideal support for the order-35 Eisenstein descent
@@ -5160,7 +4482,6 @@ open IsCyclotomicExtension.Rat.Three
 variable {K : Type*} [Field K] [NumberField K]
 variable [IsCyclotomicExtension {3} ℚ K]
 variable {ζ : K} (hζ : IsPrimitiveRoot ζ 3)
-
 
 private def eisensteinCoordinateNorm (a b : ℤ) : ℤ := a ^ 2 - a * b + b ^ 2
 
@@ -5731,12 +5052,6 @@ theorem targetEisensteinAssociatedCube : TargetEisensteinAssociatedCube := by
   obtain ⟨z, hz⟩ := exists_associated_cube hζ D
   exact ⟨D, z, hz⟩
 
-/-- The explicit optimal quotient used at level `35` has Mordell--Weil rank
-zero, with no remaining arithmetic hypothesis. -/
-theorem optimalQuotientModel_rank_zero :
-    Module.finrank ℤ optimalQuotientModel.toAffine.Point = 0 :=
-  optimalQuotientModel_rank_zero_of_associatedCube targetEisensteinAssociatedCube
-
 /-- The rational point group of the fixed explicit level-`35` model is finite,
 with no remaining arithmetic hypothesis.  Identifying this model with the
 required modular quotient is a separate geometric step. -/
@@ -5748,16 +5063,9 @@ end MazurTorsion.OrderThirtyFive
 
 end
 
-
 private def dupNum (x : ℚ) : ℚ := x^4 - 18*x^2 - 10*x + 76
 
 private def dupDen (x : ℚ) : ℚ := 4*x^3 + 4*x^2 + 36*x + 5
-
-private theorem dupBezout (x : ℚ) :
-    (560 + 32*x + 48*x^2) * dupNum x +
-      (63 + 180*x + 4*x^2 - 12*x^3) * dupDen x = 42875 := by
-  unfold dupNum dupDen
-  ring
 
 private theorem dupHeightReal (x : ℚ) :
     (max |x| 1)^4 / 5 ≤ max |dupNum x| |dupDen x| := by
@@ -5815,7 +5123,6 @@ private theorem dupHeightReal (x : ℚ) :
       have hn : 0 ≤ (4/5:ℚ)*s^4 + 16*s^3 + 102*s^2 + 210*s + 76 := by positivity
       linarith
 
-
 private def height35 (x : ℚ) : ℚ := max |(x.num : ℚ)| (x.den : ℚ)
 
 private theorem height35_scale (x : ℚ) :
@@ -5827,7 +5134,6 @@ private theorem height35_scale (x : ℚ) :
       _ = |x * (x.den : ℚ)| := by rw [abs_mul, abs_of_nonneg hd.le]
       _ = _ := by rw [← he]
   rw [height35, max_mul_of_nonneg _ _ hd.le, one_mul, habs]
-
 
 private theorem height35_dup (x : ℚ) (hg : dupDen x ≠ 0) :
     height35 x ^ 4 ≤ 214375 * height35 (dupNum x / dupDen x) := by
@@ -5907,8 +5213,6 @@ private theorem height35_dup (x : ℚ) (hg : dupDen x ≠ 0) :
   change height35 x ^ 4 ≤ 214375 * height35 z
   linarith
 
-
-
 open WeierstrassCurve.Affine in
 private def pointHeight35 : MazurTorsion.OrderThirtyFive.optimalQuotientModel.toAffine.Point → ℕ
   | .zero => 0
@@ -5969,8 +5273,6 @@ private theorem pointHeight35_le_59 (hfin : Finite optimalQuotientModel.toAffine
   have hN := h4.trans hbound
   omega
 
-
-
 private def completedNumerator (a b : ℤ) : ℤ :=
   b * (4*a^3 + 4*a^2*b + 36*a*b^2 + 5*b^3)
 
@@ -6009,7 +5311,6 @@ private theorem optimal35_smallHeight {a : ℤ} {b : ℕ} {x y : ℚ} (hb : 0 < 
   rw [hx, squareAtSmallHeight ha hb hb' hs]
   push_cast
   exact div_self hbq
-
 
 open Polynomial
 
@@ -6062,7 +5363,6 @@ private theorem a178612_bridge
   obtain ⟨c, hc⟩ := hz1
   obtain rfl | rfl := Int.eq_one_or_neg_one_of_mul_eq_one hc.symm <;> norm_num at hcubic
 
-
 open WeierstrassCurve.Affine MazurTorsion.OrderThirtyFive in
 private theorem rationalPoints35 (x y : ℚ) (h : y^2+y = x^3+x^2+9*x+1) : x = 1 := by
   have hN : optimalQuotientModel.toAffine.Nonsingular x y :=
@@ -6076,7 +5376,6 @@ private theorem rationalPoints35 (x y : ℚ) (h : y^2+y = x^3+x^2+9*x+1) : x = 1
 
 theorem OMA.solution : type_of% @OMA.S_oeis_a178612.main :=
   a178612_bridge rationalPoints35
-
 
 /-
                                  Apache License

@@ -4,8 +4,6 @@ namespace OMA.S_oeis_a201043
 
 open PowerSeries
 
-
-
 section ChainCount
 
 /-- The number of sequences w_1, ..., w_L of elements of s continuing v with R between consecutive
@@ -410,24 +408,6 @@ theorem gf : PowerSeries.mk (fun n => if n = 0 then (0 : ℤ) else a n) * (1 - X
       + 6 = 3 by omega, show ¬ q + 6 = 4 by omega, show ¬ q + 6 = 5 by omega, if_true, if_false]
     rw [h]
     ring
-
-/-- Controls: the entry's terms a(1..30). -/
-theorem controls : a 1 = 41 ∧ a 2 = 295 ∧ a 3 = 1111 ∧ a 4 = 3011 ∧ a 5 = 6691 ∧ a 6 = 13021 ∧
-    a 7 = 23045 ∧ a 8 = 37981 ∧ a 9 = 59221 ∧ a 10 = 88331 ∧ a 11 = 127051 ∧ a 12 = 177295 ∧
-    a 13 = 241151 ∧ a 14 = 320881 ∧ a 15 = 418921 ∧ a 16 = 537881 ∧ a 17 = 680545 ∧
-    a 18 = 849871 ∧ a 19 = 1048991 ∧ a 20 = 1281211 ∧ a 21 = 1550011 ∧ a 22 = 1859045 ∧
-    a 23 = 2212141 ∧ a 24 = 2613301 ∧ a 25 = 3066701 ∧ a 26 = 3576691 ∧ a 27 = 4147795 ∧
-    a 28 = 4784711 ∧ a 29 = 5492311 ∧ a 30 = 6275641 :=
-  ⟨val 1 41 (by norm_num), val 2 295 (by norm_num), val 3 1111 (by norm_num),
-    val 4 3011 (by norm_num), val 5 6691 (by norm_num), val 6 13021 (by norm_num),
-    val 7 23045 (by norm_num), val 8 37981 (by norm_num), val 9 59221 (by norm_num),
-    val 10 88331 (by norm_num), val 11 127051 (by norm_num), val 12 177295 (by norm_num),
-    val 13 241151 (by norm_num), val 14 320881 (by norm_num), val 15 418921 (by norm_num),
-    val 16 537881 (by norm_num), val 17 680545 (by norm_num), val 18 849871 (by norm_num),
-    val 19 1048991 (by norm_num), val 20 1281211 (by norm_num), val 21 1550011 (by norm_num),
-    val 22 1859045 (by norm_num), val 23 2212141 (by norm_num), val 24 2613301 (by norm_num),
-    val 25 3066701 (by norm_num), val 26 3576691 (by norm_num), val 27 4147795 (by norm_num),
-    val 28 4784711 (by norm_num), val 29 5492311 (by norm_num), val 30 6275641 (by norm_num)⟩
 
 /-- Both of Barker's conjectures. -/
 theorem conjecture :

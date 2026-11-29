@@ -20,16 +20,10 @@ theorem Azero (i k : ℕ) (h : i < k) : A i k = 0 := by
 
 theorem sum3 (m : ℕ) (g : ℕ → ℚ) (hg : ∀ l, l ≤ m → g l = 0) :
     ∑ l ∈ Finset.Icc 1 (m + 3), g l = g (m + 1) + g (m + 2) + g (m + 3) := by
-  have h0 : ∑ l ∈ Finset.Icc 1 m, g l = 0 :=
-    Finset.sum_eq_zero (fun l hl => hg l (Finset.mem_Icc.mp hl).2)
-  have h1 : ∑ l ∈ Finset.Icc 1 (m + 1), g l = g (m + 1) := by
-    rw [Finset.sum_Icc_succ_top (show 1 ≤ m + 1 by omega), h0, zero_add]
-  have h2 : ∑ l ∈ Finset.Icc 1 (m + 1 + 1), g l = g (m + 1) + g (m + 1 + 1) := by
-    rw [Finset.sum_Icc_succ_top (show 1 ≤ m + 1 + 1 by omega), h1]
-  have h3 : ∑ l ∈ Finset.Icc 1 (m + 1 + 1 + 1), g l =
-      g (m + 1) + g (m + 1 + 1) + g (m + 1 + 1 + 1) := by
-    rw [Finset.sum_Icc_succ_top (show 1 ≤ m + 1 + 1 + 1 by omega), h2]
-  exact h3
+  rw [Finset.sum_Icc_succ_top (by omega), Finset.sum_Icc_succ_top (by omega),
+    Finset.sum_Icc_succ_top (by omega),
+    Finset.sum_eq_zero (fun l hl => hg l (Finset.mem_Icc.mp hl).2)]
+  ring
 
 theorem dsum (m : ℕ) (f : ℕ → ℕ → ℚ) (hz : ∀ k l, l ≤ m ∨ k < l → f k l = 0) :
     ∑ k ∈ Finset.Icc 1 (m + 3), ∑ l ∈ Finset.Icc 1 (m + 3), f k l =
@@ -57,17 +51,10 @@ theorem s2 (n : ℕ) : (Nat.stirlingFirst (n + 2) n : ℚ) =
     rw [show Nat.stirlingFirst (0 + 2) 0 = 0 from rfl]
     simp
   | succ k ih =>
-    have h : Nat.stirlingFirst (k + 1 + 2) (k + 1) =
-        (k + 2) * Nat.stirlingFirst (k + 2) (k + 1) + Nat.stirlingFirst (k + 2) k :=
-      Nat.stirlingFirst_succ_succ (k + 2) k
-    have h1 : (Nat.stirlingFirst (k + 2) (k + 1) : ℚ) = ((k : ℚ) + 2) * ((k : ℚ) + 1) / 2 := by
-      have h' : (Nat.stirlingFirst (k + 2) (k + 1) : ℚ) =
-          (((k + 1 : ℕ) : ℚ) + 1) * ((k + 1 : ℕ) : ℚ) / 2 := s1 (k + 1)
-      rw [h', Nat.cast_add_one]
-      ring
-    rw [h]
+    rw [Nat.stirlingFirst_succ_succ (k + 2) k]
     push_cast
-    rw [h1, ih]
+    rw [s1 (k + 1), ih]
+    push_cast
     ring
 
 /-- a(m+3) as an explicit polynomial in m. -/
@@ -81,48 +68,15 @@ theorem a_closed (m : ℕ) : a (m + 3) = P m := by
   have hz : ∀ k l, l ≤ m ∨ k < l → A (m + 3) k * A k l * A l (m + 1) = 0 := by
     intro k l h
     rcases h with h | h
-    · rw [Azero l (m + 1) (by omega), mul_zero]
-    · rw [Azero k l h, mul_zero, zero_mul]
-  have f1 : ((m + 1).factorial : ℚ) = ((m : ℚ) + 1) * (m.factorial : ℚ) := by
-    exact_mod_cast Nat.factorial_succ m
-  have f2 : ((m + 2).factorial : ℚ) = ((m : ℚ) + 2) * ((m + 1).factorial : ℚ) := by
-    exact_mod_cast Nat.factorial_succ (m + 1)
-  have f3 : ((m + 3).factorial : ℚ) = ((m : ℚ) + 3) * ((m + 2).factorial : ℚ) := by
-    exact_mod_cast Nat.factorial_succ (m + 2)
-  have c11 : (Nat.stirlingFirst (m + 1) (m + 1) : ℚ) = 1 := by
-    rw [Nat.stirlingFirst_self, Nat.cast_one]
-  have c22 : (Nat.stirlingFirst (m + 2) (m + 2) : ℚ) = 1 := by
-    rw [Nat.stirlingFirst_self, Nat.cast_one]
-  have c33 : (Nat.stirlingFirst (m + 3) (m + 3) : ℚ) = 1 := by
-    rw [Nat.stirlingFirst_self, Nat.cast_one]
-  have c21 : (Nat.stirlingFirst (m + 2) (m + 1) : ℚ) = ((m : ℚ) + 2) * ((m : ℚ) + 1) / 2 := by
-    have h' : (Nat.stirlingFirst (m + 2) (m + 1) : ℚ) =
-        (((m + 1 : ℕ) : ℚ) + 1) * ((m + 1 : ℕ) : ℚ) / 2 := s1 (m + 1)
-    rw [h', Nat.cast_add_one]
-    ring
-  have c32 : (Nat.stirlingFirst (m + 3) (m + 2) : ℚ) = ((m : ℚ) + 3) * ((m : ℚ) + 2) / 2 := by
-    have h' : (Nat.stirlingFirst (m + 3) (m + 2) : ℚ) =
-        (((m + 2 : ℕ) : ℚ) + 1) * ((m + 2 : ℕ) : ℚ) / 2 := s1 (m + 2)
-    rw [h']
-    push_cast
-    ring
-  have c31 : (Nat.stirlingFirst (m + 3) (m + 1) : ℚ) =
-      ((m : ℚ) + 3) * ((m : ℚ) + 2) * ((m : ℚ) + 1) * (3 * (m : ℚ) + 8) / 24 := by
-    have h' : (Nat.stirlingFirst (m + 3) (m + 1) : ℚ) =
-        (((m + 1 : ℕ) : ℚ) + 2) * (((m + 1 : ℕ) : ℚ) + 1) * ((m + 1 : ℕ) : ℚ) *
-          (3 * ((m + 1 : ℕ) : ℚ) + 5) / 24 := s2 (m + 1)
-    rw [h', Nat.cast_add_one]
-    ring
-  have hF : (m.factorial : ℚ) ≠ 0 := by exact_mod_cast Nat.factorial_ne_zero m
-  have h1 : (m : ℚ) + 1 ≠ 0 := by positivity
-  have h2 : (m : ℚ) + 2 ≠ 0 := by positivity
-  have h3 : (m : ℚ) + 3 ≠ 0 := by positivity
+    · simp [Azero l (m + 1) (by omega)]
+    · simp [Azero k l h]
   show ((m + 3).factorial : ℚ) ^ 3 * ∑ k ∈ Finset.Icc 1 (m + 3), ∑ l ∈ Finset.Icc 1 (m + 3),
     A (m + 3) k * A k l * A l (m + 3 - 2) = P m
   rw [show m + 3 - 2 = m + 1 by omega, dsum m (fun k l => A (m + 3) k * A k l * A l (m + 1)) hz]
-  unfold A
-  rw [c11, c22, c33, c21, c32, c31, f3, f2, f1]
-  unfold P
+  unfold A P
+  rw [s1 (m + 1), s1 (m + 2), s2 (m + 1)]
+  simp only [Nat.stirlingFirst_self, Nat.factorial_succ]
+  push_cast
   field_simp
   ring
 
@@ -164,18 +118,9 @@ theorem gf : PowerSeries.mk P * (1 - PowerSeries.X) ^ 9 =
   simp only [map_add, map_sub, PowerSeries.coeff_C_mul, PowerSeries.coeff_mul_X_pow',
     PowerSeries.coeff_mk, PowerSeries.coeff_C, PowerSeries.coeff_X_pow]
   rcases Nat.lt_or_ge n 9 with hn | hn
-  · interval_cases n
-    · norm_num [P]
-    · norm_num [P]
-    · norm_num [P]
-    · norm_num [P]
-    · norm_num [P]
-    · norm_num [P]
-    · norm_num [P]
-    · norm_num [P]
-    · norm_num [P]
+  · interval_cases n <;> norm_num [P]
   · obtain ⟨k, rfl⟩ := Nat.exists_eq_add_of_le' (by omega : 9 ≤ n)
-    simp (disch := omega) only [if_pos, if_neg, Nat.add_sub_assoc, Nat.reduceSub, Nat.add_zero]
+    simp (disch := omega) only [if_pos, if_neg, Nat.add_sub_assoc, Nat.reduceSub]
     linear_combination Prec k
 
 end P1A027483
@@ -184,29 +129,9 @@ open OMA.S_oeis_a027483 P1A027483 in
 theorem OMA.solution : type_of% @OMA.S_oeis_a027483.main := by
   refine ⟨fun n hn => ?_, ?_⟩
   · obtain ⟨m, rfl⟩ := Nat.exists_eq_add_of_le' (by omega : 12 ≤ n)
-    simp (disch := omega) only [Nat.add_sub_assoc, Nat.reduceSub, Nat.add_zero]
-    have q0 : a (m + 3) = P m := a_closed m
-    have q1 : a (m + 4) = P (m + 1) := a_closed (m + 1)
-    have q2 : a (m + 5) = P (m + 2) := a_closed (m + 2)
-    have q3 : a (m + 6) = P (m + 3) := a_closed (m + 3)
-    have q4 : a (m + 7) = P (m + 4) := a_closed (m + 4)
-    have q5 : a (m + 8) = P (m + 5) := a_closed (m + 5)
-    have q6 : a (m + 9) = P (m + 6) := a_closed (m + 6)
-    have q7 : a (m + 10) = P (m + 7) := a_closed (m + 7)
-    have q8 : a (m + 11) = P (m + 8) := a_closed (m + 8)
-    have q9 : a (m + 12) = P (m + 9) := a_closed (m + 9)
-    rw [q0, q1, q2, q3, q4, q5, q6, q7, q8, q9]
+    simp (disch := omega) only [Nat.add_sub_assoc, Nat.reduceSub]
+    rw [a_closed m, a_closed (m + 1), a_closed (m + 2), a_closed (m + 3), a_closed (m + 4),
+      a_closed (m + 5), a_closed (m + 6), a_closed (m + 7), a_closed (m + 8), a_closed (m + 9)]
     linear_combination Prec m
-  · have e1 : PowerSeries.mk (fun n => a (n + 3)) = PowerSeries.mk P := by
-      congr 1
-      funext n
-      exact a_closed n
-    rw [e1]
-    calc PowerSeries.X ^ 3 * PowerSeries.mk P * (1 - PowerSeries.X) ^ 9
-        = PowerSeries.X ^ 3 * (PowerSeries.mk P * (1 - PowerSeries.X) ^ 9) := by ring
-      _ = PowerSeries.X ^ 3 * ((176 : PowerSeries ℚ) + 1367 * PowerSeries.X +
-          2312 * PowerSeries.X ^ 2 + 1072 * PowerSeries.X ^ 3 + 112 * PowerSeries.X ^ 4 +
-          PowerSeries.X ^ 5) := by rw [gf]
-      _ = PowerSeries.X ^ 3 * (PowerSeries.X ^ 5 + 112 * PowerSeries.X ^ 4 +
-          1072 * PowerSeries.X ^ 3 + 2312 * PowerSeries.X ^ 2 + 1367 * PowerSeries.X + 176) := by
-        ring
+  · rw [show (fun n => a (n + 3)) = P from funext a_closed, mul_assoc, gf]
+    ring

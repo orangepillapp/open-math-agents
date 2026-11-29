@@ -49,26 +49,23 @@ abbrev R := ↥S
 
 lemma mem_S {M : Matrix (Fin 2) (Fin 2) ℚ_[2]} : M ∈ S ↔ M 1 0 = 0 ∧ ‖M 0 0‖ ≤ 1 := Iff.rfl
 
-
-lemma two_norm_lt : ‖(2 : ℚ_[2])‖ < 1 := by
-  simpa using Padic.norm_p_lt_one (p := 2)
+lemma two_norm_lt : ‖(2 : ℚ_[2])‖ < 1 := by simpa using Padic.norm_p_lt_one (p := 2)
 
 /-- Every element with top-left entry in `2ℤ_[2]` and bottom-right entry `0` lies in the
 Jacobson radical: `1 + y * M` has an explicit left inverse in `R`. -/
 lemma mem_jac (M : R) (h0 : ‖M.1 0 0‖ < 1) (h11 : M.1 1 1 = 0) : M ∈ Ring.jacobson R := by
   rw [← Ideal.jacobson_bot, Ideal.mem_jacobson_iff]
   intro y
-  have hy10 : y.1 1 0 = 0 := y.2.1
-  have hy00 : ‖y.1 0 0‖ ≤ 1 := y.2.2
-  have hM10 : M.1 1 0 = 0 := M.2.1
+  have hy10 := y.2.1
+  have hy00 := y.2.2
+  have hM10 := M.2.1
   set t := y.1 0 0 * M.1 0 0 with ht_def
   have ht : ‖t‖ < 1 := by
     rw [ht_def, norm_mul]
     exact mul_lt_one_of_nonneg_of_lt_one_right hy00 (norm_nonneg _) h0
   have h1t : ‖1 + t‖ = 1 := by
     rw [Padic.add_eq_max_of_ne] <;> simp [ht.le, ht.ne']
-  have hne : 1 + t ≠ 0 := by
-    intro h; rw [h] at h1t; simp at h1t
+  have hne : 1 + t ≠ 0 := fun h => by simp [h] at h1t
   refine ⟨⟨!![(1 + t)⁻¹, -((1 + t)⁻¹ * (y.1 0 0 * M.1 0 1)); 0, 1], by
     simp [mem_S, norm_inv, h1t]⟩, ?_⟩
   rw [Submodule.mem_bot]
@@ -85,27 +82,17 @@ noncomputable def e (β : ℚ_[2]) : R := ⟨!![0, β; 0, 0], by simp [mem_S]⟩
 
 noncomputable def x2 : R := ⟨!![2, 0; 0, 0], by simp [mem_S, two_norm_lt.le]⟩
 
-lemma e_mem_succ (n : ℕ) : ∀ β, e β ∈ Ring.jacobson R ^ (n + 1) := by
-  induction n with
-  | zero =>
-    intro β
-    rw [Submodule.pow_one]
-    exact mem_jac _ (by simp [e]) (by simp [e])
-  | succ n ih =>
-    intro β
-    rw [Submodule.pow_succ' _ (Nat.succ_ne_zero n)]
-    have hx : x2 ∈ Ring.jacobson R := mem_jac _ (by simpa [x2] using two_norm_lt) (by simp [x2])
-    have := Submodule.mul_mem_mul hx (ih (β / 2))
-    convert this using 1
+lemma e_mem : ∀ (n : ℕ) (β : ℚ_[2]), e β ∈ Ring.jacobson R ^ n
+  | 0, _ => by rw [Submodule.pow_zero, Ideal.one_eq_top]; trivial
+  | 1, _ => by rw [Submodule.pow_one]; exact mem_jac _ (by simp [e]) (by simp [e])
+  | n + 2, β => by
+    rw [Submodule.pow_succ' _ n.succ_ne_zero]
+    convert Submodule.mul_mem_mul (mem_jac x2 (by simpa [x2] using two_norm_lt) (by simp [x2]))
+      (e_mem (n + 1) (β / 2)) using 1
     apply Subtype.ext
     ext i j
     fin_cases i <;> fin_cases j <;> simp [e, x2, Matrix.mul_apply, Fin.sum_univ_two]
     field_simp
-
-lemma e_mem (n : ℕ) (β : ℚ_[2]) : e β ∈ Ring.jacobson R ^ n := by
-  cases n with
-  | zero => rw [Submodule.pow_zero, Ideal.one_eq_top]; trivial
-  | succ n => exact e_mem_succ n β
 
 lemma not_jac : ¬ Jacobson.JacobsonConjectureFor R := by
   intro h
@@ -114,8 +101,6 @@ lemma not_jac : ¬ Jacobson.JacobsonConjectureFor R := by
   rw [h, Submodule.zero_eq_bot, Submodule.mem_bot] at he
   have := congrArg (fun M : R => M.1 0 1) he
   simp [e] at this
-
-section Noetherian
 
 lemma smul_eq (N : Submodule Rᵐᵒᵖ R) {m : R} (hm : m ∈ N) (r : R) : m * r ∈ N := by
   have := N.smul_mem (MulOpposite.op r) hm
@@ -161,18 +146,14 @@ lemma PQ_strictMono : StrictMono (fun N : Submodule Rᵐᵒᵖ R => (P N, Q N)) 
     intro m' hm'
     have hP : P N = P N' := congrArg Prod.fst heq
     have hQ : Q N = Q N' := congrArg Prod.snd heq
-    have ha : (⟨m'.1 0 0, m'.2.2⟩ : ℤ_[2]) ∈ P N' := ⟨m', hm', rfl⟩
-    rw [← hP] at ha
-    obtain ⟨m, hm, hmm⟩ := ha
+    obtain ⟨m, hm, hmm⟩ : (⟨m'.1 0 0, m'.2.2⟩ : ℤ_[2]) ∈ P N := hP ▸ ⟨m', hm', rfl⟩
     have hd : m' - m ∈ N' := N'.sub_mem hm' (hle hm)
-    have hv : ((m' - m).1 0 1, (m' - m).1 1 1) ∈ Q N' :=
-      ⟨m' - m, hd, by simp [hmm], rfl, rfl⟩
-    rw [← hQ] at hv
-    obtain ⟨d, hdN, d1, d2, d3⟩ := hv
+    obtain ⟨d, hdN, d1, d2, d3⟩ : ((m' - m).1 0 1, (m' - m).1 1 1) ∈ Q N :=
+      hQ ▸ ⟨m' - m, hd, by simp [hmm], rfl, rfl⟩
     have hdeq : d = m' - m := by
       apply Subtype.ext
-      have e10 : d.1 1 0 = 0 := d.2.1
-      have f10 : (m' - m).1 1 0 = 0 := (m' - m).2.1
+      have e10 := d.2.1
+      have f10 := (m' - m).2.1
       ext i j
       fin_cases i <;> fin_cases j
       · simpa [hmm] using d1
@@ -183,14 +164,10 @@ lemma PQ_strictMono : StrictMono (fun N : Submodule Rᵐᵒᵖ R => (P N, Q N)) 
     rw [this]
     exact N.add_mem hdN hm
 
-theorem noeth : IsRightNoetherianRing R :=
-  isNoetherian_iff'.mpr PQ_strictMono.wellFoundedGT
-
-end Noetherian
-
 end HersteinRing
 
 theorem OMA.solution : type_of% @Jacobson.jacobson_conjecture_of_right_noetherian := by
   intro h
-  haveI := HersteinRing.noeth
+  haveI : IsRightNoetherianRing HersteinRing.R :=
+    isNoetherian_iff'.mpr HersteinRing.PQ_strictMono.wellFoundedGT
   exact HersteinRing.not_jac (h HersteinRing.R)
