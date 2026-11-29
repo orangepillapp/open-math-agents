@@ -74,7 +74,7 @@ def recover(root, now, active):
     # A row outlives a killed worker. Feed it back through the ordinary spool.
     # Keep the row until an attempt finishes; a crash at any point can replay it.
     directory = root / "review-rows"
-    attempts = 0
+    eligible = []
     for key, row in saved_rows(directory).items():
         name = key.decode("ascii")
         if name in active:
@@ -83,9 +83,18 @@ def recover(root, now, active):
         # The run title is a scheduling hint. Only the worker that resolves the
         # trusted PR number acknowledges the row, including on an already-done head.
         try:
-            if now - item.stat().st_mtime < 120:
-                continue
-            os.utime(item, None)
+            modified = item.stat().st_mtime
+        except FileNotFoundError:
+            continue
+        if now - modified >= 120:
+            eligible.append((modified, name, row))
+
+    # Repeated failures at the beginning of the directory can fill every sweep. Rotate the bounded
+    # retry allowance by last attempt; normal dispatch still sorts the spool.
+    attempts = 0
+    for _, name, row in sorted(eligible):
+        try:
+            os.utime(directory / name, None)
         except FileNotFoundError:
             continue
         with tempfile.NamedTemporaryFile(dir=root / "spool", prefix=".retry-", delete=False) as staged:

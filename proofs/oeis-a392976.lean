@@ -62,29 +62,8 @@ noncomputable def P2d : Polynomial ℤ :=
   -Fp * Fp * U2 + U0 * U0 * U0
 
 /-- Auxiliary polynomial. -/
-noncomputable def P2dd : Polynomial ℤ :=
-  -Fp * Fp * U3 - 2 * (Fp * U0 * U2) + 3 * (U0 * U0 * U1)
-
-/-- Auxiliary polynomial. -/
-noncomputable def P2ddd : Polynomial ℤ :=
-  -Fp * Fp * U4 - 4 * (Fp * U0 * U3) - 2 * (Fp * U1 * U2) + U0 * U0 * U2 + 6 * (U0 * U1 * U1)
-
 lemma dP2 : derivative P2 = P2d := by
   unfold P2 P2d
-  simp only [derivative_mul, derivative_add, derivative_sub, derivative_X, derivative_ofNat,
-    derivative_neg, derivative_one, derivative_zero,
-    dFp, dU0, dU1, dU2, dU3]
-  ring
-
-lemma dP2d : derivative P2d = P2dd := by
-  unfold P2d P2dd
-  simp only [derivative_mul, derivative_add, derivative_sub, derivative_X, derivative_ofNat,
-    derivative_neg, derivative_one, derivative_zero,
-    dFp, dU0, dU1, dU2, dU3]
-  ring
-
-lemma dP2dd : derivative P2dd = P2ddd := by
-  unfold P2dd P2ddd
   simp only [derivative_mul, derivative_add, derivative_sub, derivative_X, derivative_ofNat,
     derivative_neg, derivative_one, derivative_zero,
     dFp, dU0, dU1, dU2, dU3]
@@ -101,20 +80,8 @@ noncomputable def P3d : Polynomial ℤ :=
       * (Fp * Fp * U0 * U1 * U1) - 2 * (Fp * U0 * U0 * U0 * U1) + U0 * U0 * U0 * U0 * U0
 
 /-- Auxiliary polynomial. -/
-noncomputable def P3dd : Polynomial ℤ :=
-  -Fp * Fp * Fp * U0 * U4 + 4 * (Fp * Fp * Fp * U1 * U3) + 5 * (Fp * Fp * Fp * U2 * U2) - 9
-      * (Fp * Fp * U0 * U0 * U3) + 9 * (Fp * Fp * U0 * U1 * U2) + 3 * (Fp * Fp * U1 * U1 * U1)
-      - 14 * (Fp * U0 * U0 * U0 * U2) + 3 * (U0 * U0 * U0 * U0 * U1)
-
 lemma dP3 : derivative P3 = P3d := by
   unfold P3 P3d
-  simp only [derivative_mul, derivative_add, derivative_sub, derivative_X, derivative_ofNat,
-    derivative_neg, derivative_one, derivative_zero,
-    dFp, dU0, dU1, dU2, dU3]
-  ring
-
-lemma dP3d : derivative P3d = P3dd := by
-  unfold P3d P3dd
   simp only [derivative_mul, derivative_add, derivative_sub, derivative_X, derivative_ofNat,
     derivative_neg, derivative_one, derivative_zero,
     dFp, dU0, dU1, dU2, dU3]

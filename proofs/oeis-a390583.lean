@@ -20,23 +20,14 @@ open OMA.S_oeis_a390583
 lemma key {x y R : ℕ} (hx : 0 < x) (hxy : x ≤ y) (hR : 0 < R) (hd : descartes x y R R) :
     R * (y - x) ^ 2 = 4 * x * y * (x + y) := by
   unfold descartes at hd
-  have hx' : (x : ℚ) ≠ 0 := by positivity
-  have hy0 : 0 < y := by omega
-  have hy' : (y : ℚ) ≠ 0 := by positivity
-  have hR' : (R : ℚ) ≠ 0 := by positivity
-  have h2 : (1 / (x : ℚ) - 1 / y) ^ 2 = 4 * (1 / R) * (1 / x + 1 / y) := by
-    linear_combination (-1 : ℚ) * hd
-  have e1 : (y : ℚ) - x = x * y * (1 / x - 1 / y) := by field_simp
-  have e2 : (x : ℚ) + y = x * y * (1 / x + 1 / y) := by field_simp; ring
-  have hq : (R : ℚ) * ((y : ℚ) - x) ^ 2 = 4 * (x : ℚ) * y * (x + y) := by
-    rw [e1]
-    have h3 : (R : ℚ) * ((x : ℚ) * y * (1 / x - 1 / y)) ^ 2 =
-        (R : ℚ) * ((x : ℚ) * y) ^ 2 * (1 / (x : ℚ) - 1 / y) ^ 2 := by ring
-    rw [h3, h2]
+  have : (x : ℚ) ≠ 0 := by positivity
+  have : (y : ℚ) ≠ 0 := Nat.cast_ne_zero.2 (by omega)
+  have : (R : ℚ) ≠ 0 := by positivity
+  have : ((R * (y - x) ^ 2 : ℕ) : ℚ) = ((4 * x * y * (x + y) : ℕ) : ℚ) := by
+    push_cast [Nat.cast_sub hxy]
+    linear_combination (norm := skip) (-(x : ℚ) ^ 2 * y ^ 2 * R) * hd
     field_simp
     ring
-  have : ((R * (y - x) ^ 2 : ℕ) : ℚ) = ((4 * x * y * (x + y) : ℕ) : ℚ) := by
-    push_cast [Nat.cast_sub hxy]; exact hq
   exact_mod_cast this
 
 theorem main' : ∀ x y R : ℕ, 0 < x → x ≤ y → y ≤ R →

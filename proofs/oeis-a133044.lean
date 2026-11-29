@@ -28,25 +28,25 @@ lemma ca (n : ℕ) : a n = 2 * q (n + 4) * q (n + 5) - q (n + 2) ^ 2 := by
 
 lemma rec (n : ℕ) (hn : 7 ≤ n) :
     a n = a (n - 1) + a (n - 2) + a (n - 3) - a (n - 4) + a (n - 5) - a (n - 6) := by
-  obtain ⟨m, rfl⟩ : ∃ m, n = m + 7 := ⟨n - 7, by omega⟩
+  obtain ⟨m, rfl⟩ := Nat.exists_eq_add_of_le' (by omega : 7 ≤ n)
   simp only [Nat.reduceSubDiff, ca, Nat.add_assoc, Nat.reduceAdd, hq]
   ring
 
 lemma cm (f : ℕ → ℚ) (d n : ℕ) :
-    coeff n (PowerSeries.mk f * X ^ d) = if d ≤ n then f (n - d) else 0 := by
+    coeff n (mk f * X ^ d) = if d ≤ n then f (n - d) else 0 := by
   rw [coeff_mul_X_pow', coeff_mk]
 
-lemma gf : PowerSeries.mk (fun n => (a n : ℚ)) * ((X ^ 3 - X ^ 2 + 2 * X - 1) * (X ^ 3 - X - 1) : ℚ⟦X⟧) =
+lemma gf : mk (fun n => (a n : ℚ)) * ((X ^ 3 - X ^ 2 + 2 * X - 1) * (X ^ 3 - X - 1) : ℚ⟦X⟧) =
       X * (X ^ 3 + X + 1) := by
   set f : ℕ → ℚ := fun n => (a n : ℚ) with hf
-  have key : PowerSeries.mk f * ((X ^ 3 - X ^ 2 + 2 * X - 1) * (X ^ 3 - X - 1) : ℚ⟦X⟧) =
-      PowerSeries.mk f - PowerSeries.mk f * X ^ 1 - PowerSeries.mk f * X ^ 2 - PowerSeries.mk f * X ^ 3
-        + PowerSeries.mk f * X ^ 4 - PowerSeries.mk f * X ^ 5 + PowerSeries.mk f * X ^ 6 := by ring
+  have key : mk f * ((X ^ 3 - X ^ 2 + 2 * X - 1) * (X ^ 3 - X - 1) : ℚ⟦X⟧) =
+      mk f - mk f * X ^ 1 - mk f * X ^ 2 - mk f * X ^ 3
+        + mk f * X ^ 4 - mk f * X ^ 5 + mk f * X ^ 6 := by ring
   rw [key, show (X * (X ^ 3 + X + 1) : ℚ⟦X⟧) = X ^ 1 + X ^ 2 + X ^ 4 by ring]
   ext n
   simp only [map_sub, map_add, cm, coeff_mk, coeff_X_pow]
   by_cases hn : 7 ≤ n
-  · obtain ⟨m, rfl⟩ : ∃ m, n = m + 7 := ⟨n - 7, by omega⟩
+  · obtain ⟨m, rfl⟩ := Nat.exists_eq_add_of_le' (by omega : 7 ≤ n)
     have r := rec (m + 7) hn
     simp (disch := omega) only [hf, if_pos, if_neg]
     rw [r]

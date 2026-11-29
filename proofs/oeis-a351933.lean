@@ -95,25 +95,13 @@ private theorem coeff_balance (k : ℕ) :
 
 private def fac (n : ℕ) : ℚ := n.factorial
 
-private theorem fac_succ (n : ℕ) : fac (n+1) = (n+1 : ℚ) * fac n := by
-  unfold fac
-  rw [Nat.factorial_succ, Nat.cast_mul]
-  push_cast
-  rfl
-
 private theorem recurrence (k : ℕ) :
     4*a (k+4) - 4*a (k+3) - 4*(k+3 : ℚ)*(k+2 : ℚ)*a (k+2) -
       2*(k+3 : ℚ)*(k+2 : ℚ)*a (k+1) +
       (k+3 : ℚ)*(k+2 : ℚ)*(k+1 : ℚ)*k*a k = 0 := by
   have h := congrArg (fun x : ℚ => fac (k+3)*x) (coeff_balance k)
-  simp only [mul_zero] at h
   have definition (n : ℕ) : a n = fac n * c n := rfl
-  simp only [definition]
-  rw [show k+4 = (k+3)+1 by omega, fac_succ (k+3),
-    show k+3 = (k+2)+1 by omega, fac_succ (k+2),
-    show k+2 = (k+1)+1 by omega, fac_succ (k+1), fac_succ k]
-  rw [show k+3 = (k+2)+1 by omega, fac_succ (k+2),
-    show k+2 = (k+1)+1 by omega, fac_succ (k+1), fac_succ k] at h
+  simp only [mul_zero, definition, fac, Nat.factorial_succ] at h ⊢
   push_cast at h ⊢
   linear_combination h
 

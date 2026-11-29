@@ -5,8 +5,6 @@ namespace A262959
 private def disc (x y : ℕ) : ℕ :=
   8 * (9052 - x ^ 4 - y ^ 2) + 1
 
-set_option maxRecDepth 15000 in
-set_option maxHeartbeats 4000000 in
 private theorem nonsquare (x : Fin 10) (y : Fin 96) :
     x.val ^ 4 + y.val ^ 2 ≤ 9052 →
       (Nat.sqrt (disc x.val y.val)) ^ 2 ≠ disc x.val y.val := by

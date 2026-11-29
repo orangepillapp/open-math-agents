@@ -364,44 +364,6 @@ theorem lower_half {n : ℕ} {B : Finset ℕ} (hn : 12 ≤ n) (hB : Erdos542.IsL
   have h := (charge_family hsep hs).trans (total_regular hn he)
   rwa [sum_union hdis] at h
 
-/-- For all n ≥ 12 an LCM-free family containing five has reciprocal sum at most one. -/
-theorem five_mem {n : ℕ} {A : Finset ℕ} (hn : 12 ≤ n) (hA : Erdos542.IsLcmFree n A)
-    (h5 : 5 ∈ A) : ∑ a ∈ A, (1:ℚ)/a ≤ 1 := by
-  let T := A.erase 5
-  let B := T.filter (fun b => b ≤ n/2)
-  have hBA {b : ℕ} (hb : b ∈ B) : b ∈ A := (mem_erase.mp (mem_filter.mp hb).1).2
-  have hfree : Erdos542.IsLcmFree n B :=
-    ⟨fun _ h => hA.1 (hBA h), fun _ ha _ hb hab => hA.2 (hBA ha) (hBA hb) hab⟩
-  have hmem (b : ℕ) (hb : b ∈ T) : n < 5*b ∧ ¬ 5 ∣ b := by
-    obtain ⟨hne,ha⟩ := mem_erase.mp hb
-    obtain ⟨hbpos,hbn⟩ := mem_Icc.mp (hA.1 ha)
-    have hlt := hA.2 h5 ha hne.symm
-    refine ⟨hlt.trans_le (Nat.le_of_dvd (by omega : 0 < 5*b) (Nat.lcm_dvd_mul 5 b)),fun hd => ?_⟩
-    have hle := Nat.le_of_dvd hbpos (Nat.lcm_dvd hd (dvd_refl b))
-    omega
-  have hcore (b : ℕ) (hb : b ∈ B) : n < 5*b ∧ b ≤ n/2 ∧ ¬ 5 ∣ b := by
-    obtain ⟨hT,hlo⟩ := mem_filter.mp hb
-    exact ⟨(hmem b hT).1,hlo,(hmem b hT).2⟩
-  have hsu : T.filter (fun m => ¬ m ≤ n/2) ⊆ upper n B := by
-    intro m hm
-    obtain ⟨hT,hhi⟩ := mem_filter.mp hm
-    obtain ⟨_,hmA⟩ := mem_erase.mp hT
-    have hI := mem_Icc.mp (hA.1 hmA)
-    refine mem_filter.mpr ⟨mem_Icc.mpr ⟨by omega,hI.2⟩,(hmem m hT).2,?_⟩
-    intro b hb hd
-    have hlo := (hcore b hb).2.1
-    have hlt := hA.2 (hBA hb) hmA (by omega : b ≠ m)
-    have hle := Nat.le_of_dvd hI.1 (Nat.lcm_dvd hd (dvd_refl m))
-    omega
-  have htail : ∑ m ∈ T.filter (fun m => ¬ m ≤ n/2), (1:ℚ)/m ≤ ∑ m ∈ upper n B, (1:ℚ)/m :=
-    sum_le_sum_of_subset_of_nonneg hsu (fun _ _ _ => by positivity)
-  have hbound := lower_half hn hfree hcore
-  have hsplit := sum_filter_add_sum_filter_not T (fun b => b ≤ n/2) (fun b => (1:ℚ)/b)
-  change (∑ b ∈ B, (1:ℚ)/b) + _ = _ at hsplit
-  rw [← add_sum_erase A _ h5]
-  change (1:ℚ)/(5:ℕ) + (∑ b ∈ T, (1:ℚ)/b) ≤ 1
-  linarith
-
 theorem five : OMA.R_Erdos542_erdos_542_variants_only_two_R1_H2_R1.H1 :=
   fun _ _ hn hB hb => lower_half (by omega) hB hb
 

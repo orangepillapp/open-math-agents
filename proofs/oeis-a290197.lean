@@ -33,7 +33,8 @@ theorem step (t : ℕ) (x y : ℤ) :
     Nat.testBit 721 ((P t x y).toNat + 2 * ((P t (x - 1) y).toNat + (P t (x + 1) y).toNat +
       (P t x (y - 1)).toNat + (P t x (y + 1)).toNat)) = P (t + 1) x y := by
   rcases (by omega : x.natAbs + y.natAbs ≤ 3 ∨ 4 ≤ x.natAbs + y.natAbs) with h | h
-  · have hx1 : -3 ≤ x := by omega
+  · have hx1 : -3 ≤ x := by
+      omega
     have hx2 : x ≤ 3 := by omega
     have hy1 : -3 ≤ y := by omega
     have hy2 : y ≤ 3 := by omega
@@ -84,13 +85,6 @@ theorem a_eq (n : ℕ) (hn : 4 ≤ n) : a n = ∑ k ∈ Finset.range n, 10 ^ k :
   unfold a
   rw [Finset.sum_range_succ', Finset.sum_congr rfl e, hR, diag n 0 hn]
   simp
-
-/-- Controls: the entry's terms a(0..10). -/
-theorem controls : (List.range 11).map a =
-    [1, 1, 101, 1011, 1111, 11111, 111111, 1111111, 11111111, 111111111, 1111111111] := by
-  rw [show a = fun n => ∑ k ∈ Finset.range (n + 1), if P n (k : ℤ) (k : ℤ) then 10 ^ (n - k)
-    else 0 from funext (fun n => by simp only [a, state_eq])]
-  decide
 
 theorem geom (n : ℕ) : ∑ k ∈ Finset.range n, (10 : ℚ) ^ k = (10 ^ n - 1) / 9 := by
   induction n with

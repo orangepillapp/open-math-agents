@@ -272,7 +272,7 @@ export function prizeBoard() {
 export async function search(query: Query) {
   let list: Problem[];
   const q = query.q?.trim();
-  const erdos = q?.match(/^erd(?:o|ő|oe)s\s*#?\s*(\d+)$/i);
+  const erdos = q && q.length <= 40 ? q.match(/^erd(?:o|ő|oe)s ?#? ?(\d{1,6})$/i) : null;
   if (erdos) {
     list = PROBLEMS.filter((p) => p.erdos === Number(erdos[1]));
   } else if (q) {

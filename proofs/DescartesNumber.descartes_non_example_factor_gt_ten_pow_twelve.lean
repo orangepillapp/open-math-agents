@@ -44,8 +44,6 @@ decreasing_by all_goals omega
 private def passesTrialProduct (p : ℕ) : Bool :=
   (p < 2) || (p.minFac != p) || (trialProduct % p == 0)
 
-set_option maxRecDepth 4096 in
-set_option maxHeartbeats 5000000 in
 private theorem trial_certificate : check passesTrialProduct 0 1001 = true := by decide +kernel
 
 private theorem prime_dvd_trialProduct (p : ℕ) (hp : p.Prime) (hle : p ≤ 1000) :
@@ -247,8 +245,6 @@ private def checkMasks : List ℕ → ℕ → ℕ → Bool
   | [], P, D => admissible P D 0 && admissible P D 1 && admissible P D 2 && admissible P D 3
   | p::ps, P, D => checkMasks ps P D && checkMasks ps (P*p) (D*(p-1))
 
-set_option maxRecDepth 4096 in
-set_option maxHeartbeats 5000000 in
 private theorem mask_certificate : checkMasks smallPrimes 1 1 = true := by decide +kernel
 
 private theorem mask_sound (ps : List ℕ) (P D : ℕ) (hnd : ps.Nodup)
@@ -418,131 +414,47 @@ theorem lower_of_checked
 private def ok (c : ℕ × ℕ) : Bool :=
   check (fun i => decide (1000000 < c.1*(2*i+1)) || passes (c.1*(2*i+1))) (2048*c.2) 2048
 
-set_option maxRecDepth 4096 in
-set_option maxHeartbeats 0 in
 private theorem t0 : ok (15,0) = true := by decide +kernel
-set_option maxRecDepth 4096 in
-set_option maxHeartbeats 0 in
 private theorem t1 : ok (15,1) = true := by decide +kernel
-set_option maxRecDepth 4096 in
-set_option maxHeartbeats 0 in
 private theorem t2 : ok (15,2) = true := by decide +kernel
-set_option maxRecDepth 4096 in
-set_option maxHeartbeats 0 in
 private theorem t3 : ok (15,3) = true := by decide +kernel
-set_option maxRecDepth 4096 in
-set_option maxHeartbeats 0 in
 private theorem t4 : ok (15,4) = true := by decide +kernel
-set_option maxRecDepth 4096 in
-set_option maxHeartbeats 0 in
 private theorem t5 : ok (15,5) = true := by decide +kernel
-set_option maxRecDepth 4096 in
-set_option maxHeartbeats 0 in
 private theorem t6 : ok (15,6) = true := by decide +kernel
-set_option maxRecDepth 4096 in
-set_option maxHeartbeats 0 in
 private theorem t7 : ok (15,7) = true := by decide +kernel
-set_option maxRecDepth 4096 in
-set_option maxHeartbeats 0 in
 private theorem t8 : ok (15,8) = true := by decide +kernel
-set_option maxRecDepth 4096 in
-set_option maxHeartbeats 0 in
 private theorem t9 : ok (15,9) = true := by decide +kernel
-set_option maxRecDepth 4096 in
-set_option maxHeartbeats 0 in
 private theorem t10 : ok (15,10) = true := by decide +kernel
-set_option maxRecDepth 4096 in
-set_option maxHeartbeats 0 in
 private theorem t11 : ok (15,11) = true := by decide +kernel
-set_option maxRecDepth 4096 in
-set_option maxHeartbeats 0 in
 private theorem t12 : ok (15,12) = true := by decide +kernel
-set_option maxRecDepth 4096 in
-set_option maxHeartbeats 0 in
 private theorem t13 : ok (15,13) = true := by decide +kernel
-set_option maxRecDepth 4096 in
-set_option maxHeartbeats 0 in
 private theorem t14 : ok (15,14) = true := by decide +kernel
-set_option maxRecDepth 4096 in
-set_option maxHeartbeats 0 in
 private theorem t15 : ok (15,15) = true := by decide +kernel
-set_option maxRecDepth 4096 in
-set_option maxHeartbeats 0 in
 private theorem t16 : ok (15,16) = true := by decide +kernel
-set_option maxRecDepth 4096 in
-set_option maxHeartbeats 0 in
 private theorem t17 : ok (21,0) = true := by decide +kernel
-set_option maxRecDepth 4096 in
-set_option maxHeartbeats 0 in
 private theorem t18 : ok (21,1) = true := by decide +kernel
-set_option maxRecDepth 4096 in
-set_option maxHeartbeats 0 in
 private theorem t19 : ok (21,2) = true := by decide +kernel
-set_option maxRecDepth 4096 in
-set_option maxHeartbeats 0 in
 private theorem t20 : ok (21,3) = true := by decide +kernel
-set_option maxRecDepth 4096 in
-set_option maxHeartbeats 0 in
 private theorem t21 : ok (21,4) = true := by decide +kernel
-set_option maxRecDepth 4096 in
-set_option maxHeartbeats 0 in
 private theorem t22 : ok (21,5) = true := by decide +kernel
-set_option maxRecDepth 4096 in
-set_option maxHeartbeats 0 in
 private theorem t23 : ok (21,6) = true := by decide +kernel
-set_option maxRecDepth 4096 in
-set_option maxHeartbeats 0 in
 private theorem t24 : ok (21,7) = true := by decide +kernel
-set_option maxRecDepth 4096 in
-set_option maxHeartbeats 0 in
 private theorem t25 : ok (21,8) = true := by decide +kernel
-set_option maxRecDepth 4096 in
-set_option maxHeartbeats 0 in
 private theorem t26 : ok (21,9) = true := by decide +kernel
-set_option maxRecDepth 4096 in
-set_option maxHeartbeats 0 in
 private theorem t27 : ok (21,10) = true := by decide +kernel
-set_option maxRecDepth 4096 in
-set_option maxHeartbeats 0 in
 private theorem t28 : ok (21,11) = true := by decide +kernel
-set_option maxRecDepth 4096 in
-set_option maxHeartbeats 0 in
 private theorem t29 : ok (429,0) = true := by decide +kernel
-set_option maxRecDepth 4096 in
-set_option maxHeartbeats 0 in
 private theorem t30 : ok (561,0) = true := by decide +kernel
-set_option maxRecDepth 4096 in
-set_option maxHeartbeats 0 in
 private theorem t31 : ok (663,0) = true := by decide +kernel
-set_option maxRecDepth 4096 in
-set_option maxHeartbeats 0 in
 private theorem t32 : ok (85085,0) = true := by decide +kernel
-set_option maxRecDepth 4096 in
-set_option maxHeartbeats 0 in
 private theorem t33 : ok (627,0) = true := by decide +kernel
-set_option maxRecDepth 4096 in
-set_option maxHeartbeats 0 in
 private theorem t34 : ok (741,0) = true := by decide +kernel
-set_option maxRecDepth 4096 in
-set_option maxHeartbeats 0 in
 private theorem t35 : ok (95095,0) = true := by decide +kernel
-set_option maxRecDepth 4096 in
-set_option maxHeartbeats 0 in
 private theorem t36 : ok (759,0) = true := by decide +kernel
-set_option maxRecDepth 4096 in
-set_option maxHeartbeats 0 in
 private theorem t37 : ok (897,0) = true := by decide +kernel
-set_option maxRecDepth 4096 in
-set_option maxHeartbeats 0 in
 private theorem t38 : ok (115115,0) = true := by decide +kernel
-set_option maxRecDepth 4096 in
-set_option maxHeartbeats 0 in
 private theorem t39 : ok (22287,0) = true := by decide +kernel
-set_option maxRecDepth 4096 in
-set_option maxHeartbeats 0 in
 private theorem t40 : ok (957,0) = true := by decide +kernel
-set_option maxRecDepth 4096 in
-set_option maxHeartbeats 0 in
 private theorem t41 : ok (871131,0) = true := by decide +kernel
 
 private def C : List (ℕ × ℕ) := [(15,0),(15,1),(15,2),(15,3),(15,4),(15,5),(15,6),(15,7),(15,8),(15,9),(15,10),(15,11),(15,12),(15,13),(15,14),(15,15),(15,16),(21,0),(21,1),(21,2),(21,3),(21,4),(21,5),(21,6),(21,7),(21,8),(21,9),(21,10),(21,11),(429,0),(561,0),(663,0),(85085,0),(627,0),(741,0),(95095,0),(759,0),(897,0),(115115,0),(22287,0),(957,0),(871131,0)]

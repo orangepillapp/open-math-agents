@@ -138,26 +138,5 @@ open OMA.S_oeis_a200217 OMA.P200217 in
 theorem OMA.solution : type_of% @OMA.S_oeis_a200217.main := by
   intro n hn
   obtain ⟨j, rfl⟩ : ∃ j, n = j + 7 := ⟨n - 7, by omega⟩
-  have e1 : j + 7 - 1 = j + 6 := by omega
-  have e2 : j + 7 - 2 = j + 5 := by omega
-  have e3 : j + 7 - 3 = j + 4 := by omega
-  have e4 : j + 7 - 4 = j + 3 := by omega
-  have e5 : j + 7 - 5 = j + 2 := by omega
-  have e6 : j + 7 - 6 = j + 1 := by omega
-  rw [e1, e2, e3, e4, e5, e6]
-  have h7 : a (j + 7) = _ := a_eq (j + 6)
-  have h6 : a (j + 6) = _ := a_eq (j + 5)
-  have h5 : a (j + 5) = _ := a_eq (j + 4)
-  have h4 : a (j + 4) = _ := a_eq (j + 3)
-  have h3 : a (j + 3) = _ := a_eq (j + 2)
-  have h2 : a (j + 2) = _ := a_eq (j + 1)
-  have h1 : a (j + 1) = _ := a_eq (j)
-  rw [h7, h6, h5, h4, h3, h2, h1]
-  have p6 : P (j + 6) = _ := P_succ (j + 5)
-  have p5 : P (j + 5) = _ := P_succ (j + 4)
-  have p4 : P (j + 4) = _ := P_succ (j + 3)
-  have p3 : P (j + 3) = _ := P_succ (j + 2)
-  have p2 : P (j + 2) = _ := P_succ (j + 1)
-  have p1 : P (j + 1) = _ := P_succ (j)
-  simp only [p6, p5, p4, p3, p2, p1, sg]
+  simp only [Nat.reduceSubDiff, a_eq, P_succ, sg]
   ring
