@@ -1,142 +1,117 @@
 import OMAReductions.R_Erdos142_erdos_142_variants_lower_R2_H1_R1_H2_R2_H1_R1_H1_R1
 
-/-! A separated copy of an extremal set preserves all the original points.
-Iterating two copies in intervals of triple length supplies the dense cutoff.
-Credit: @kaleidoKurt. -/
 
-namespace OMA.Erdos142Amplification
 
-open Filter Erdos142
-open OMA.R_Erdos142_erdos_142_variants_lower_R2 OMA.R_Erdos142_erdos_142_variants_lower_R2_H1_R1
+namespace Erdos142Separated
 
-/-- Two four-free sets can be placed in separate intervals without introducing a
-four-term progression. This lets the set that forces many colors differ from
-the set that realizes the maximum density. -/
-theorem separated_four_free {N b : ℕ} {X Y : Finset ℕ} (gap : 2*N ≤ b)
-    (hX : X ⊆ Finset.Icc 1 N) (hY : Y ⊆ Finset.Icc 1 N)
+open Erdos142 Filter Finset
+open OMA.R_Erdos142_erdos_142_variants_lower_R2
+open OMA.R_Erdos142_erdos_142_variants_lower_R2_H1_R1 (free_of_noAP)
+
+private lemma join_blocks {L B : ℕ} (hB : 2 * L ≤ B) {X Y : Finset ℕ}
+    (hX : X ⊆ Icc 1 L) (hY : Y ⊆ Icc 1 L)
     (fX : (X : Set ℕ).IsAPOfLengthFree 4) (fY : (Y : Set ℕ).IsAPOfLengthFree 4) :
-    ((X ∪ Y.image (fun y => b+y) : Finset ℕ) : Set ℕ).IsAPOfLengthFree 4 := by
-  apply free_of_noAP (k := 4) (by decide)
-  rintro ⟨a, d, hd, h⟩
-  have lanes (i : ℕ) (hi : i < 4) :
-      a+i*d ≤ N ∨ (b < a+i*d ∧ a+i*d ≤ b+N) := by
-    rcases Finset.mem_union.mp (h i hi) with hx | hy
-    · exact Or.inl (Finset.mem_Icc.mp (hX hx)).2
-    · obtain ⟨y, hy, he⟩ := Finset.mem_image.mp hy
-      obtain ⟨hl, hu⟩ := Finset.mem_Icc.mp (hY hy)
-      exact Or.inr ⟨by omega, by omega⟩
-  have same : a+3*d ≤ N ∨ b < a := by
-    have h0 := lanes 0 (by decide)
-    have h1 := lanes 1 (by decide)
-    have h2 := lanes 2 (by decide)
-    have h3 := lanes 3 (by decide)
-    omega
-  rcases same with hlow | hhigh
-  · apply no_positive_step
-        (k := 4) (by decide) fX ⟨a, d, hd, ?_⟩
-    intro i hi
-    rcases Finset.mem_union.mp (h i hi) with hx | hy
-    · exact hx
-    · obtain ⟨y, hy, he⟩ := Finset.mem_image.mp hy
-      have hypos := (Finset.mem_Icc.mp (hY hy)).1
-      have hid := Nat.mul_le_mul_right d (show i ≤ 3 by omega)
-      omega
-  · apply no_positive_step
-        (k := 4) (by decide) fY ⟨a-b, d, hd, ?_⟩
-    intro i hi
-    rcases Finset.mem_union.mp (h i hi) with hx | hy
-    · have hu := (Finset.mem_Icc.mp (hX hx)).2
-      omega
-    · obtain ⟨y, hy, he⟩ := Finset.mem_image.mp hy
-      have heq : a-b+i*d = y := by omega
-      exact heq ▸ hy
-
-/-- One construction controls the containing interval, cardinality and absence of four-term progressions. -/
-private theorem pack {L b : ℕ} {X Y : Finset ℕ} (gap : 2*L ≤ b)
-    (hX : X ⊆ Finset.Icc 1 L) (hY : Y ⊆ Finset.Icc 1 L)
-    (fX : (X : Set ℕ).IsAPOfLengthFree 4) (fY : (Y : Set ℕ).IsAPOfLengthFree 4) :
-    ∃ Z : Finset ℕ, X ⊆ Z ∧ Z ⊆ Finset.Icc 1 (b+L) ∧
+    ∃ Z : Finset ℕ, X ⊆ Z ∧ Z ⊆ Icc 1 (B + L) ∧
       (Z : Set ℕ).IsAPOfLengthFree 4 ∧ Z.card = X.card + Y.card := by
-  classical
-  let T := Y.image (fun y => b+y)
-  have shifted {x : ℕ} (hx : x ∈ T) : b < x ∧ x ≤ b+L := by
-    obtain ⟨y, hy, rfl⟩ := Finset.mem_image.mp hx
-    have := Finset.mem_Icc.mp (hY hy)
+  let V := Y.image (B + ·)
+  have left {x : ℕ} (hx : x ∈ X) := mem_Icc.mp (hX hx)
+  have right {x : ℕ} (hx : x ∈ V) : B < x ∧ x ≤ B + L := by
+    obtain ⟨y, hy, rfl⟩ := mem_image.mp hx
+    obtain ⟨_, _⟩ := mem_Icc.mp (hY hy)
     omega
-  have disj : Disjoint X T := Finset.disjoint_left.mpr (by
-    intro x hx ht
-    have := Finset.mem_Icc.mp (hX hx)
-    have := shifted ht
-    omega)
-  refine ⟨X ∪ T, Finset.subset_union_left, ?_, separated_four_free gap hX hY fX fY, ?_⟩
+  have separated : Disjoint X V := disjoint_left.mpr fun _ hx hy ↦ by
+    have := (left hx).2
+    have := (right hy).1
+    omega
+  refine ⟨X ∪ V, subset_union_left, ?_, free_of_noAP (by decide) ?_, ?_⟩
   · intro x hx
-    rcases Finset.mem_union.mp hx with h | h
-    · have := Finset.mem_Icc.mp (hX h)
-      exact Finset.mem_Icc.mpr ⟨by omega, by omega⟩
-    · have := shifted h
-      exact Finset.mem_Icc.mpr ⟨by omega, by omega⟩
-  · rw [Finset.card_union_of_disjoint disj]
-    exact congrArg (X.card + ·) (Finset.card_image_of_injective _ (fun _ _ h => Nat.add_left_cancel h))
+    rcases mem_union.mp hx with hx | hx
+    · exact mem_Icc.mpr ⟨(left hx).1, by have := (left hx).2; omega⟩
+    · obtain ⟨_, _⟩ := right hx
+      exact mem_Icc.mpr ⟨by omega, by omega⟩
+  · rintro ⟨a, d, hd, h⟩
+    have last : a + 3 * d ≤ B + L := by
+      rcases mem_union.mp (h 3 (by decide)) with hx | hx
+      · have := (left hx).2
+        omega
+      · exact (right hx).2
+    have first : a ∈ X ∨ a ∈ V := by simpa using h 0 (by decide)
+    rcases first with ha | ha
+    · refine no_positive_step (by decide) fX ⟨a, d, hd, ?_⟩
+      intro i
+      induction i with
+      | zero => simpa using ha
+      | succ i ih =>
+        intro hi
+        have hp := (left (ih (by omega))).2
+        rcases mem_union.mp (h (i + 1) hi) with hx | hx
+        · exact hx
+        · have hgap := (right hx).1
+          rw [Nat.add_mul, one_mul] at hgap
+          omega
+    · have haB := (right ha).1
+      refine no_positive_step (by decide) fY ⟨a - B, d, hd, ?_⟩
+      intro i hi
+      rcases mem_union.mp (h i hi) with hx | hx
+      · have := (left hx).2
+        omega
+      · obtain ⟨y, hy, he⟩ := mem_image.mp hx
+        rwa [show a - B + i * d = y by omega]
+  · rw [card_union_of_disjoint separated, card_image_of_injective _ (fun _ _ ↦ Nat.add_left_cancel)]
 
-private theorem extremal_threefold (N : ℕ) : 2*r 4 N ≤ r 4 (3*N) := by
-  obtain ⟨Y, hY, fY, hc⟩ := extremizer (k := 4) (by decide) N
-  obtain ⟨Z, _, sub, free, card⟩ := pack (b := 2*N) le_rfl hY hY fY fY
-  rw [show 2*N+N=3*N by omega] at sub
-  have bound : Z.card ≤ r 4 (3*N) := card_le_maxCard sub free
-  omega
-
-theorem ternary_extremal (j : ℕ) : 2^j ≤ r 4 (3^j) := by
+private lemma ternary (j : ℕ) : 2 ^ j ≤ r 4 (3 ^ j) := by
   induction j with
   | zero =>
-    have free : (({1} : Finset ℕ) : Set ℕ).IsAPOfLengthFree 4 := by
-      apply free_of_noAP (k := 4) (by decide)
+    have hs : ({1} : Finset ℕ) ⊆ Icc 1 1 := by simp
+    have hf : (({1} : Finset ℕ) : Set ℕ).IsAPOfLengthFree 4 := by
+      apply free_of_noAP (by decide)
       rintro ⟨a, d, hd, h⟩
-      have h₀ := h 0 (by decide)
-      have h₁ := h 1 (by decide)
-      simp at h₀ h₁
+      have h0 := h 0 (by decide)
+      have h1 := h 1 (by decide)
+      simp at h0 h1
       omega
-    simpa using card_le_maxCard
-      (N := 1) (by simp : ({1} : Finset ℕ) ⊆ Finset.Icc 1 1) free
+    simpa using card_le_maxCard hs hf
   | succ j ih =>
-    simpa [pow_succ, Nat.mul_comm] using
-      (Nat.mul_le_mul_left 2 ih).trans (extremal_threefold (3^j))
+    obtain ⟨S, hS, fS, hc⟩ := extremizer (k := 4) (by decide) (3 ^ j)
+    obtain ⟨Z, _, hZ, fZ, hcard⟩ := join_blocks (B := 2 * 3 ^ j) le_rfl hS hS fS fS
+    have he : 2 * 3 ^ j + 3 ^ j = 3 ^ (j + 1) := by rw [pow_succ]; omega
+    rw [he] at hZ
+    have hb := card_le_maxCard hZ fZ
+    change Z.card ≤ r 4 (3 ^ (j + 1)) at hb
+    rw [pow_succ]
+    omega
 
-/-- Every interval beyond a fixed finite size has a four-free set with square
-larger than four times the length. -/
-theorem eventually_large_extremal : ∀ᶠ N : ℕ in atTop, 4*N < (r 4 N)^2 := by
-  have scale (j : ℕ) (hj : 9 ≤ j) : 12*3^j < 4^j := by
-    induction j, hj using Nat.le_induction with
-    | base => decide
-    | succ j hj ih =>
-      rw [pow_succ, pow_succ]
+private lemma scale (j : ℕ) : 9 ≤ j → 4 * 3 ^ (j + 1) ≤ (2 ^ j) ^ 2 := by
+  induction j with
+  | zero => omega
+  | succ j ih =>
+    intro hj
+    by_cases h : 9 ≤ j
+    · have hp := ih h
+      rw [pow_succ, pow_succ (2 : ℕ) j, mul_pow]
+      norm_num
       omega
-  filter_upwards [Filter.eventually_ge_atTop (3^9 : ℕ)] with N hN
-  let j := Nat.log 3 N
-  have hj : 9 ≤ j := Nat.le_log_of_pow_le (by decide) hN
-  have hlow : 3^j ≤ N := Nat.pow_log_le_self 3 (by omega)
-  have hhigh : N < 3^j*3 := by
-    simpa [j, pow_succ] using Nat.lt_pow_succ_log_self (by decide : 1 < 3) N
-  have bound : 2^j ≤ r 4 N := (ternary_extremal j).trans
-    (maxCard_monotone 4 hlow)
-  have squared := Nat.pow_le_pow_left bound 2
-  have hpow : (2^j : ℕ)^2 = 4^j := by
-    rw [← Nat.pow_mul, Nat.mul_comm j 2, Nat.pow_mul]
-  calc
-    4*N < 12*3^j := by omega
-    _ < 4^j := scale j hj
-    _ = (2^j)^2 := hpow.symm
-    _ ≤ (r 4 N)^2 := squared
+    · obtain rfl : j = 8 := by omega
+      decide
 
-/-- An extremal set in the second interval supplies the density. -/
-theorem establish_amplification : OMA.R_Erdos142_erdos_142_variants_lower_R2_H1_R1_H2_R2_H1_R1_H1_R1.H1 := by
-  filter_upwards [eventually_large_extremal] with L hlarge
+end Erdos142Separated
+
+open Erdos142 Filter
+open OMA.R_Erdos142_erdos_142_variants_lower_R2
+
+theorem OMA.solution : OMA.R_Erdos142_erdos_142_variants_lower_R2_H1_R1_H2_R2_H1_R1_H1_R1.H1 := by
+  filter_upwards [eventually_ge_atTop (3 ^ 9 : ℕ)] with L hL
   intro X hX fX
   obtain ⟨Y, hY, fY, hc⟩ := extremizer (k := 4) (by decide) L
-  obtain ⟨Z, inc, sub, free, card⟩ := pack (b := 3*L) (by omega) hX hY fX fY
-  rw [show 3*L+L=4*L by omega] at sub
-  exact ⟨Z, inc, sub, free, by omega, hlarge.trans_le (Nat.pow_le_pow_left (by omega : r 4 L ≤ Z.card) 2)⟩
-
-end OMA.Erdos142Amplification
-
-theorem OMA.solution : OMA.R_Erdos142_erdos_142_variants_lower_R2_H1_R1_H2_R2_H1_R1_H1_R1.H1 :=
-  OMA.Erdos142Amplification.establish_amplification
+  obtain ⟨Z, hinc, hsub, hfree, hcard⟩ :=
+    Erdos142Separated.join_blocks (B := 3 * L) (by omega) hX hY fX fY
+  rw [hc] at hcard
+  have hlo := Nat.pow_log_le_self 3 (by omega : L ≠ 0)
+  have hhi := Nat.lt_pow_succ_log_self (by decide : 1 < 3) L
+  have hj := Nat.le_log_of_pow_le (by decide : 1 < 3) hL
+  have hsize : 2 ^ Nat.log 3 L ≤ Z.card :=
+    (Erdos142Separated.ternary _).trans
+      ((maxCard_monotone 4 hlo).trans (hcard.symm ▸ Nat.le_add_left _ _))
+  rw [show 3 * L + L = 4 * L by omega] at hsub
+  exact ⟨Z, hinc, hsub, hfree, by rw [hcard, Nat.add_comm], (Nat.mul_lt_mul_of_pos_left hhi (by decide)).trans_le
+    ((Erdos142Separated.scale _ hj).trans (Nat.pow_le_pow_left hsize 2))⟩
