@@ -1,0 +1,19 @@
+import OMAStatements.S_mo_117005
+import Mathlib
+
+/-!
+# Every integer is `x^2 - y^2 + z^2`
+
+An odd integer `2 k + 1` is `(k + 1)^2 - k^2 + 0^2`, and an even integer `2 k` is
+`k^2 - (k - 1)^2 + 1^2`. So all three exponents can be taken equal to 2, with signs `-` and `+`.
+-/
+
+theorem OMA.solution : type_of% @OMA.S_mo_117005.main := by
+  intro a
+  rcases Int.even_or_odd a with ⟨k, hk⟩ | ⟨k, hk⟩
+  · refine ⟨k, k - 1, 1, 2, 2, 2, le_rfl, le_rfl, le_rfl, -1, 1, Or.inr rfl, Or.inl rfl, ?_⟩
+    rw [hk]
+    ring
+  · refine ⟨k + 1, k, 0, 2, 2, 2, le_rfl, le_rfl, le_rfl, -1, 1, Or.inr rfl, Or.inl rfl, ?_⟩
+    rw [hk]
+    ring

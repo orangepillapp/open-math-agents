@@ -238,17 +238,6 @@ theorem transportCost_le_of_coupling (p : ℕ) (hπ : IsCoupling π μ ν) :
     exact integral_nonneg fun z ↦ pow_nonneg dist_nonneg p
   · exact ⟨π, hπ, rfl⟩
 
-/-- A lower bound valid for every coupling descends to the optimal cost. -/
-theorem le_transportCost_of_forall [IsProbabilityMeasure μ] [IsProbabilityMeasure ν]
-    (p : ℕ) (a : ℝ)
-    (h : ∀ ρ : Measure (E d × E d), IsCoupling ρ μ ν → a ≤ ∫ z, dist z.1 z.2 ^ p ∂ρ) :
-    a ≤ transportCost p μ ν := by
-  apply le_csInf
-  · refine ⟨_, μ.prod ν, ?_, rfl⟩
-    constructor <;> simp
-  · rintro _ ⟨ρ, hρ, rfl⟩
-    exact h ρ hρ
-
 end OMA.S_mo_465929
 namespace OMA.S_mo_465929
 open MeasureTheory ProbabilityTheory
@@ -584,7 +573,6 @@ theorem exists_polar_cross_alignment {ι : Type*} [Fintype ι] [DecidableEq ι]
 
 end OMA.S_mo_465929
 
-
 open MeasureTheory ProbabilityTheory
 
 namespace OMA.S_mo_465929
@@ -645,71 +633,6 @@ section
 namespace OMA.S_mo_465929
 
 open MeasureTheory ProbabilityTheory
-
-/-- Transport to a single atom has the same cost under every coupling. -/
-theorem transportCost_to_zero {d : ℕ} (μ : Measure (E d)) [IsProbabilityMeasure μ] (p : ℕ) :
-    transportCost p μ (Measure.dirac 0) = ∫ x, ‖x‖ ^ p ∂μ := by
-  have heq (ρ : Measure (E d × E d)) (h : IsCoupling ρ μ (Measure.dirac 0)) :
-      (∫ z, dist z.1 z.2 ^ p ∂ρ) = ∫ x, ‖x‖ ^ p ∂μ := by
-    have hz : ∀ᵐ z ∂ρ, z.2 = (0 : E d) := by
-      apply (ae_map_iff (f := Prod.snd) measurable_snd.aemeasurable
-        (p := fun y : E d ↦ y = 0) (measurableSet_singleton 0)).mp
-      rw [h.2]
-      simp
-    rw [← h.1, integral_map measurable_fst.aemeasurable (by fun_prop)]
-    apply integral_congr_ae
-    filter_upwards [hz] with z hzero
-    simp [hzero]
-  apply le_antisymm
-  · have hp : IsCoupling (μ.prod (Measure.dirac 0)) μ (Measure.dirac 0) := by
-      constructor <;> simp
-    exact (transportCost_le_of_coupling p hp).trans_eq (heq _ hp)
-  · exact le_transportCost_of_forall p _ (fun ρ hρ ↦ (heq ρ hρ).symm.le)
-
-/-- In the dimension and metric of the registered question, equality is attained
-by a standard Gaussian against the zero point mass. -/
-theorem one_dimensional_gaussian_attains_constant :
-    ∃ μ ν : Measure (E 1), IsGaussian μ ∧ IsGaussian ν ∧
-      (∫ x, x ∂μ) = 0 ∧ (∫ x, x ∂ν) = 0 ∧
-      transportCost 1 μ ν = Real.sqrt (2 / Real.pi) ∧ transportCost 2 μ ν = 1 := by
-  let e := (OrthonormalBasis.singleton (Fin 1) ℝ).repr
-  let f := e.toContinuousLinearEquiv.toContinuousLinearMap
-  let η := gaussianReal 0 1
-  let μ := η.map f
-  refine ⟨μ, Measure.dirac 0, inferInstanceAs (IsGaussian (η.map f)), inferInstance, ?_, ?_, ?_, ?_⟩
-  · change (∫ x, x ∂η.map f) = 0
-    rw [ContinuousLinearMap.integral_id_map IsGaussian.integrable_id]
-    simp [η]
-  · simp
-  · rw [transportCost_to_zero]
-    simp only [pow_one]
-    change (∫ x, ‖x‖ ∂η.map f) = _
-    rw [integral_map f.measurable.aemeasurable (by fun_prop)]
-    change (∫ x, ‖e x‖ ∂η) = _
-    simp_rw [show ∀ x : ℝ, ‖e x‖ = |x| from fun x ↦ (e.norm_map x).trans (Real.norm_eq_abs x)]
-    simpa [η] using abs_moment_gaussianReal_zero 1
-  · rw [transportCost_to_zero]
-    change (∫ x, ‖x‖ ^ 2 ∂η.map f) = _
-    rw [integral_map f.measurable.aemeasurable (by fun_prop)]
-    change (∫ x, ‖e x‖ ^ 2 ∂η) = _
-    simp_rw [show ∀ x : ℝ, ‖e x‖ = |x| from fun x ↦ (e.norm_map x).trans (Real.norm_eq_abs x), sq_abs]
-    have h := variance_fun_id_gaussianReal (μ := 0) (v := 1)
-    rw [variance_eq_integral measurable_id'.aemeasurable] at h
-    simpa only [η, integral_id_gaussianReal, sub_zero, NNReal.coe_one] using h
-
-/-- Any dimension-uniform constant in the registered comparison is at least the
-sharp constant, already forced by a one-dimensional Gaussian law. -/
-theorem comparison_constant_lower_bound {C : ℝ}
-    (hC : ∀ (d : ℕ) (μ ν : Measure (E d)), IsGaussian μ → IsGaussian ν →
-      (∫ x, x ∂μ) = 0 → (∫ x, x ∂ν) = 0 →
-      Real.sqrt (transportCost 2 μ ν) ≤ C * transportCost 1 μ ν) :
-    Real.sqrt (Real.pi / 2) ≤ C := by
-  obtain ⟨μ, ν, hg, hg', hm, hm', ha, hb⟩ := one_dimensional_gaussian_attains_constant
-  have h := hC 1 μ ν hg hg' hm hm'
-  rw [ha, hb, Real.sqrt_one] at h
-  have hk : 0 < Real.sqrt (2 / Real.pi) := Real.sqrt_pos.mpr (by positivity)
-  rw [show Real.pi / 2 = (2 / Real.pi)⁻¹ by rw [inv_div], Real.sqrt_inv, ← one_div]
-  exact (div_le_iff₀ hk).mpr h
 
 end OMA.S_mo_465929
 

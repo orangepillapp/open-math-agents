@@ -6,7 +6,6 @@ The direct primality certificate replaces the bounded-divisor certificates in th
 proof and @Genbox's pending #17817; the witness remains 2344 in 4 + 13ℕ.
 -/
 
-set_option maxRecDepth 100000 in
 private theorem key : ∀ i : Fin 361,
     ¬ Nat.Prime (4 + i.val * 13) ∨ ¬ Nat.Prime (4 + (360 - i.val) * 13) := by
   simp_rw [Nat.prime_def_le_sqrt]

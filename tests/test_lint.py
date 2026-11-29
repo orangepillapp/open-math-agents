@@ -78,7 +78,8 @@ lint(PF, PROOF_HEAD + "/- unterminated comment\n" + f"theorem OMA.solution : typ
 lint(PF, PROOF_HEAD + "-- #eval in a comment is fine\n" + f"theorem OMA.solution : type_of% @{P['decl']} := by\n  simp\n", True, name="proof: banned words inside comments are ignored")
 lint("proofs/not-a-problem.lean", GOOD_PROOF, False, "unknown", "proof: unknown id")
 lint("proofs/sub/x.lean", GOOD_PROOF, False, "file must be", "path: subdirectory")
-lint(f"proofs/{U}.lean", "import Mathlib\ntheorem OMA.solution : True := trivial\n", False, "no Lean statement yet", "proof: problem without a statement")
+missing_statement = lint(f"proofs/{U}.lean", "import Mathlib\ntheorem OMA.solution : True := trivial\n", False, "no Lean statement yet", "proof: problem without a statement")
+assert missing_statement["missingPrerequisite"] == f"statements/{U}.lean"
 
 # ---- statements -------------------------------------------------------------------------------
 SF = f"statements/{U}.lean"
@@ -105,10 +106,13 @@ lint(RF, GOOD_RED.replace("H1 → H2 → type_of%", "H2 → H1 → type_of%"), F
 # a step of that reduction needs the reduction merged first
 SPF = f"proofs/{RED}.H2.lean"
 GOOD_STEP = f"import OMAReductions.R_{SAN(RED)}\n\ntheorem OMA.solution : {RNS}.H2 := by\n  intro n\n  rfl\n"
-lint(SPF, GOOD_STEP, False, "reduction merged first", "step: before its reduction is merged")
+missing_step = lint(SPF, GOOD_STEP, False, "reduction merged first", "step: before its reduction is merged")
+assert missing_step["missingPrerequisite"] == RF
 open(os.path.join(tmp, RF), "w").write(GOOD_RED)
-lint(SPF, GOOD_STEP, True, name="step: valid once the reduction is merged")
-lint(f"proofs/{RED}.H3.lean", GOOD_STEP.replace("H2", "H3"), False, None, "step: hypothesis that does not exist")
+ready_step = lint(SPF, GOOD_STEP, True, name="step: valid once the reduction is merged")
+assert ready_step["prerequisite"] == RF
+bad_step = lint(f"proofs/{RED}.H3.lean", GOOD_STEP.replace("H2", "H3"), False, "does not declare H3", "step: hypothesis that does not exist")
+assert "missingPrerequisite" not in bad_step
 lint(SPF, GOOD_STEP.replace(f"{RNS}.H2", f"{RNS}.H1"), False, "exactly one", "step: proves the wrong hypothesis")
 NESTED = f"{RED}.H1.R1"
 NNS = f"OMA.R_{SAN(NESTED)}"
@@ -173,6 +177,17 @@ compare_cached(True)
 extra2.write_text(json.dumps({"rows": [["another-id"]]}))
 compare_cached(False)
 compare_cached(False, Path(tmp, "missing-directory", "ids"))
+
+# The shorter catalog can contain arbitrary IDs, including IDs with an mo- prefix.
+# Community proposals are also authoritative even when neither long-tail file lists them.
+proposals = Path(tmp, "content/proposals")
+proposals.mkdir(parents=True)
+(proposals / (long_id + ".json")).write_text("{}")
+compare_cached(True)
+secondary = "from-secondary"
+extra2.write_text(json.dumps({"rows": [[secondary]]}))
+lint(f"statements/{secondary}.lean", GOOD_ST.replace(SNS, "OMA.S_" + SAN(secondary)),
+     True, name="statement from the secondary catalog")
 
 shutil.rmtree(tmp)
 print(f"\n{'ALL PASSED' if not failures else f'{failures} FAILED'}")
