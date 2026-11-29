@@ -474,12 +474,6 @@ theorem pi_domain {A B : Expr S} (h : StronglyNormalizing (.pi A B)) :
 theorem pi_body {A B : Expr S} (h : StronglyNormalizing (.pi A B)) :
     StronglyNormalizing B := of_map (fun h => Beta.pi_body h) h
 
-theorem of_subst (σ : Nat → Expr S) (h : StronglyNormalizing (M.subst σ)) :
-    StronglyNormalizing M := of_map (fun h => h.subst σ) h
-
-theorem of_rename (ρ : Nat → Nat) (h : StronglyNormalizing (M.rename ρ)) :
-    StronglyNormalizing M := of_map (fun h => h.rename ρ) h
-
 theorem lam {A b : Expr S} (hA : StronglyNormalizing A) (hb : StronglyNormalizing b) :
     StronglyNormalizing (.lam A b) := by
   induction hA generalizing b with
@@ -518,12 +512,6 @@ def apps (f : Expr S) : List (Expr S) → Expr S
 @[simp] theorem apps_cons (f a : Expr S) (as : List (Expr S)) :
     apps f (a :: as) = apps (.app f a) as := rfl
 
-theorem apps_append (f : Expr S) (as bs : List (Expr S)) :
-    apps f (as ++ bs) = apps (apps f as) bs := by
-  induction as generalizing f with
-  | nil => rfl
-  | cons a as ih => exact ih (.app f a)
-
 end Expr
 
 /-- Exactly one reduction step in one term of an argument list. -/
@@ -543,22 +531,6 @@ theorem apps (h : Beta f f') (as : List (Expr S)) :
   induction as generalizing f f' with
   | nil => exact h
   | cons a as ih => exact ih (.app_left h)
-
-/-- If the head is not a lambda, a spine step comes from its head or an argument. -/
-theorem apps_inv {as : List (Expr S)} {N : Expr S}
-    (hf : ∀ A b, f ≠ .lam A b) (h : Beta (f.apps as) N) :
-    (∃ f', Beta f f' ∧ N = f'.apps as) ∨
-    (∃ as', ArgsStep as as' ∧ N = f.apps as') := by
-  induction as generalizing f N with
-  | nil => exact .inl ⟨N, h, rfl⟩
-  | cons a as ih =>
-      obtain ⟨g, hg, rfl⟩ | ⟨as', has, rfl⟩ :=
-        ih (f := .app f a) (by intro A b heq; cases heq) h
-      · cases hg with
-        | head A b a => exact False.elim (hf A b rfl)
-        | app_left hg => exact .inl ⟨_, hg, rfl⟩
-        | app_right hg => exact .inr ⟨_, .head hg, rfl⟩
-      · exact .inr ⟨_, .tail has, rfl⟩
 
 end Beta
 
@@ -603,13 +575,6 @@ theorem cons {a : Expr S} {as : List (Expr S)} (ha : StronglyNormalizing a)
           | head h => exact iha _ h (Acc.intro _ has)
           | tail h => exact ihas _ h
 
-theorem of_forall {as : List (Expr S)} (h : ∀ a ∈ as, StronglyNormalizing a) :
-    StronglyNormalizingArgs as := by
-  induction as with
-  | nil => exact nil
-  | cons a as ih =>
-      exact cons (h a (by simp)) (ih (fun b hb => h b (by simp [hb])))
-
 theorem head {a : Expr S} {as : List (Expr S)}
     (h : StronglyNormalizingArgs (a :: as)) : StronglyNormalizing a :=
   Subrelation.accessible (fun h => ArgsStep.head h)
@@ -620,15 +585,6 @@ theorem tail {a : Expr S} {as : List (Expr S)}
   Subrelation.accessible (fun h => ArgsStep.tail h)
     (InvImage.accessible (fun as => a :: as) h)
 
-theorem of_mem {a : Expr S} {as : List (Expr S)}
-    (h : StronglyNormalizingArgs as) (ha : a ∈ as) : StronglyNormalizing a := by
-  induction as with
-  | nil => cases ha
-  | cons b bs ih =>
-      rcases List.mem_cons.mp ha with rfl | ha
-      · exact h.head
-      · exact ih h.tail ha
-
 end StronglyNormalizingArgs
 
 namespace StronglyNormalizing
@@ -638,53 +594,6 @@ variable {S : Type u}
 theorem apps_head {f : Expr S} {as : List (Expr S)}
     (h : StronglyNormalizing (f.apps as)) : StronglyNormalizing f :=
   of_map (fun h => h.apps as) h
-
-theorem var_apps (n : Nat) {as : List (Expr S)} (has : StronglyNormalizingArgs as) :
-    StronglyNormalizing ((Expr.var n : Expr S).apps as) := by
-  induction has with
-  | intro as has ih =>
-      apply Acc.intro
-      intro N hN
-      obtain ⟨f, hf, rfl⟩ | ⟨bs, hbs, rfl⟩ :=
-        hN.apps_inv (by intro A b heq; cases heq)
-      · cases hf
-      · exact ih _ hbs
-
-/-- The source's head-expansion lemma, with any finite argument spine.
-The proof uses nested accessibility induction, not a raised recursion budget
-or an assumed maximal reduction height. -/
-theorem head_expansion {A b a : Expr S} {as : List (Expr S)}
-    (hA : StronglyNormalizing A) (hb : StronglyNormalizing b)
-    (ha : StronglyNormalizing a) (has : StronglyNormalizingArgs as)
-    (hc : StronglyNormalizing ((b.instantiate a).apps as)) :
-    StronglyNormalizing ((Expr.app (.lam A b) a).apps as) := by
-  induction hA generalizing b a as with
-  | intro A hA ihA =>
-      induction hb generalizing a as with
-      | intro b hb ihb =>
-          induction ha generalizing as with
-          | intro a ha iha =>
-              induction has with
-              | intro as has ihas =>
-                  apply Acc.intro
-                  intro N hN
-                  obtain ⟨f, hf, rfl⟩ | ⟨bs, hbs, rfl⟩ :=
-                    hN.apps_inv (by intro D c heq; cases heq)
-                  · cases hf with
-                    | head => exact hc
-                    | app_left hf =>
-                        cases hf with
-                        | lam_domain h =>
-                            exact ihA _ h (Acc.intro _ hb) (Acc.intro _ ha)
-                              (Acc.intro _ has) hc
-                        | lam_body h =>
-                            exact ihb _ h (Acc.intro _ ha) (Acc.intro _ has)
-                              (hc.step ((h.subst (Expr.single a)).apps as))
-                    | app_right h =>
-                        exact iha _ h (Acc.intro _ has)
-                          (hc.reduces ((Parallel.instantiate (Parallel.refl b)
-                            (Parallel.of_beta h)).reduces.apps as))
-                  · exact ihas _ hbs (hc.step (hbs.apps _))
 
 end StronglyNormalizing
 
@@ -752,67 +661,6 @@ end Expr
 
 namespace StronglyNormalizing
 variable {S : Type u}
-/-- The manuscript's simultaneous reduction-height/syntax-size induction,
-proved directly from accessibility, without choosing a height or raising limits. -/
-theorem induction_subterms {Q : Expr S → Prop}
-    (step : ∀ M, StronglyNormalizing M → (∀ N, Beta M N → Q N) →
-      (∀ N, Expr.Child N M → Q N) → Q M)
-    {M : Expr S} (hs : StronglyNormalizing M) : Q M := by
-  have aux : ∀ M : Expr S, StronglyNormalizing M → ∀ N, Expr.Subterm N M → Q N := by
-    intro M hs
-    induction hs with
-    | intro M hred ih =>
-      intro N
-      have hreds (N : Expr S) (hNM : Expr.Subterm N M) : ∀ L, Beta N L → Q L := by
-        intro L hr
-        obtain ⟨M',hr',hLM'⟩ := hNM.beta_lift hr
-        exact ih M' hr' L hLM'
-      induction N with
-      | var n =>
-        intro hn
-        exact step _ (hn.sn (.intro M hred)) (hreds _ hn) (fun _ hc => by cases hc)
-      | sort s =>
-        intro hn
-        exact step _ (hn.sn (.intro M hred)) (hreds _ hn) (fun _ hc => by cases hc)
-      | app f a ihf iha =>
-        intro hn
-        apply step _ (hn.sn (.intro M hred)) (hreds _ hn)
-        intro L hc
-        cases hc with
-        | app_left => exact ihf ((Expr.Subterm.of_child (.app_left f a)).trans hn)
-        | app_right => exact iha ((Expr.Subterm.of_child (.app_right f a)).trans hn)
-      | lam D m ihD ihm =>
-        intro hn
-        apply step _ (hn.sn (.intro M hred)) (hreds _ hn)
-        intro L hc
-        cases hc with
-        | lam_domain => exact ihD ((Expr.Subterm.of_child (.lam_domain D m)).trans hn)
-        | lam_body => exact ihm ((Expr.Subterm.of_child (.lam_body D m)).trans hn)
-      | pi D E ihD ihE =>
-        intro hn
-        apply step _ (hn.sn (.intro M hred)) (hreds _ hn)
-        intro L hc
-        cases hc with
-        | pi_domain => exact ihD ((Expr.Subterm.of_child (.pi_domain D E)).trans hn)
-        | pi_body => exact ihE ((Expr.Subterm.of_child (.pi_body D E)).trans hn)
-  exact aux M hs M (.refl M)
-/-- The child hypothesis can equivalently cover every proper syntactic part. -/
-theorem induction_descendants {Q : Expr S → Prop}
-    (step : ∀ M, StronglyNormalizing M → (∀ N, Beta M N → Q N) →
-      (∀ N, (∃ K, Expr.Child K M ∧ Expr.Subterm N K) → Q N) → Q M)
-    {M : Expr S} (hs : StronglyNormalizing M) : Q M := by
-  have h : Q M ∧ ∀ N, Expr.Subterm N M → Q N := by
-    apply induction_subterms (Q := fun M => Q M ∧ ∀ N, Expr.Subterm N M → Q N) _ hs
-    intro M hM hr hc
-    have hq : Q M := step M hM (fun N h => (hr N h).1) (by
-      rintro N ⟨K,hK,hN⟩
-      exact (hc K hK).2 N hN)
-    refine ⟨hq, ?_⟩
-    intro N hN
-    cases hN with
-    | refl => exact hq
-    | tail hN hK => exact (hc _ hK).2 _ hN
-  exact h.1
 end StronglyNormalizing
 end S_wpc_barendregt_geuvers_klop
 
@@ -984,11 +832,6 @@ end HasType
 namespace TypedSubstitution
 
 variable {S : Type u} {P : Specification S}
-
-theorem identity {Γ : List (Expr S)} (hΓ : ValidContext P Γ) :
-    TypedSubstitution P Γ Γ Expr.var := by
-  intro n A hn
-  simpa only [Expr.subst_var] using HasType.lookup hΓ hn
 
 theorem weaken {Γ : List (Expr S)} {A : Expr S} {s : S}
     (hA : HasType P Γ A (.sort s)) :
@@ -1333,19 +1176,6 @@ theorem normalForm_eq {M N : Expr S} (hr : Reduces M N) (hn : Normal N) :
 @[simp] theorem normalForm_of_normal {M : Expr S} (h : Normal M) : M.normalForm = M :=
   normalForm_eq .refl h
 
-theorem normalForm_converts {M N : Expr S} (hM : WeaklyNormalizing M)
-    (hN : WeaklyNormalizing N) (hc : Converts M N) : M.normalForm = N.normalForm := by
-  obtain ⟨hm, hnm⟩ := normalForm_spec hM
-  obtain ⟨hn, hnn⟩ := normalForm_spec hN
-  exact hnm.eq_of_converts hnn (.trans _ _ _ (.symm _ _ hm.converts)
-    (.trans _ _ _ hc hn.converts))
-
-theorem normalForm_pi {A B : Expr S}
-    (hA : WeaklyNormalizing A) (hB : WeaklyNormalizing B) :
-    (Expr.pi A B).normalForm = .pi A.normalForm B.normalForm :=
-  normalForm_eq ((normalForm_spec hA).1.pi (normalForm_spec hB).1)
-    ((normalForm_spec hA).2.pi (normalForm_spec hB).2)
-
 end Expr
 
 namespace HasType
@@ -1355,19 +1185,9 @@ variable {S : Type u} {P : Specification S} {Γ : List (Expr S)} {M A : Expr S}
 theorem weaklyNormalizing (h : HasType P Γ M A) (hw : SystemWeaklyNormalizing P) :
     WeaklyNormalizing M := hw Γ h.valid M ⟨A, .inl h⟩
 
-theorem type_weaklyNormalizing (h : HasType P Γ M A) (hw : SystemWeaklyNormalizing P) :
-    WeaklyNormalizing A := hw Γ h.valid A ⟨M, .inr h⟩
-
 theorem normalForm (h : HasType P Γ M A) (hw : SystemWeaklyNormalizing P) :
     HasType P Γ M.normalForm A :=
   h.subject_reduces (Expr.normalForm_spec (h.weaklyNormalizing hw)).1
-
-theorem normalize_type (h : HasType P Γ M A) (hw : SystemWeaklyNormalizing P) :
-    HasType P Γ M A.normalForm := by
-  obtain ⟨s, rfl⟩ | ⟨s, hA⟩ := h.regularity
-  · simpa only [Expr.normalForm_of_normal (Normal.sort s)] using h
-  · exact .conversion h (hA.normalForm hw)
-      (Expr.normalForm_spec (h.type_weaklyNormalizing hw)).1.converts
 
 end HasType
 
@@ -1379,69 +1199,6 @@ inductive Neutral {S : Type u} : Expr S → Prop
 namespace HasType
 
 variable {S : Type u} {P : Specification S} {Γ : List (Expr S)}
-
-theorem sort_cannot_have_product_type {s : S} {A B : Expr S}
-    (h : HasType P Γ (.sort s) (.pi A B)) : False := by
-  obtain ⟨t, ht, hc⟩ := h.generation
-  exact Converts.pi_not_sort hc
-
-theorem product_cannot_have_product_type {A B D E : Expr S}
-    (h : HasType P Γ (.pi A B) (.pi D E)) : False := by
-  obtain ⟨s₁, s₂, s₃, hA, hB, hr, hc⟩ := h.generation_pi
-  exact Converts.pi_not_sort hc
-
-theorem lambda_cannot_have_sort_type {A b : Expr S} {s : S}
-    (h : HasType P Γ (.lam A b) (.sort s)) : False := by
-  obtain ⟨B, t, hb, hPi, hc⟩ := h.generation_lam
-  exact Converts.pi_not_sort (.symm _ _ hc)
-
-/-- No functionality is needed for neutral uniqueness: the declaration fixes
-its head type, and product compatibility fixes every successive codomain. -/
-theorem neutral_unique {M A B : Expr S} (hn : Neutral M)
-    (hA : HasType P Γ M A) (hB : HasType P Γ M B) : Converts A B := by
-  induction hn generalizing A B with
-  | var n =>
-      obtain ⟨D, hD, hcD⟩ := hA.generation
-      obtain ⟨E, hE, hcE⟩ := hB.generation
-      have heq : D = E := by
-        clear hA hB hcD hcE
-        induction hD generalizing E with
-        | zero A Γ => cases hE; rfl
-        | succ C hD ih =>
-            cases hE with
-            | succ _ hE => exact congrArg (Expr.rename Nat.succ) (ih _ hE)
-      subst E
-      exact .trans _ _ _ hcD (.symm _ _ hcE)
-  | @app f a hn ih =>
-      obtain ⟨D, E, hf, ha, hc⟩ := hA.generation_app
-      obtain ⟨D', E', hf', ha', hc'⟩ := hB.generation_app
-      have he := (ih hf hf').product_compatibility.2
-      exact .trans _ _ _ hc (.trans _ _ _ (he.subst (Expr.single a)) (.symm _ _ hc'))
-
-theorem normal_shape {M T : Expr S} (h : HasType P Γ M T) (hn : Normal M) :
-    (∃ s, M = .sort s) ∨ Neutral M ∨ (∃ A B, M = .pi A B) ∨
-      (∃ A b, M = .lam A b) := by
-  induction M generalizing T with
-  | var n => exact .inr (.inl (.var n))
-  | sort s => exact .inl ⟨s, rfl⟩
-  | lam A b ihA ihb => exact .inr (.inr (.inr ⟨A, b, rfl⟩))
-  | pi A B ihA ihB => exact .inr (.inr (.inl ⟨A, B, rfl⟩))
-  | app f a ihf iha =>
-      obtain ⟨D, E, hf, ha, hc⟩ := h.generation_app
-      obtain ⟨s, rfl⟩ | hnf | ⟨A, B, rfl⟩ | ⟨A, b, rfl⟩ := ihf hf hn.app_left
-      · exact False.elim hf.sort_cannot_have_product_type
-      · exact .inr (.inl (.app hnf))
-      · exact False.elim hf.product_cannot_have_product_type
-      · exact False.elim (hn _ (.head A b a))
-
-theorem sorted_normal_shape {M : Expr S} {s : S}
-    (h : HasType P Γ M (.sort s)) (hn : Normal M) :
-    (∃ t, M = .sort t) ∨ Neutral M ∨ (∃ A B, M = .pi A B) := by
-  obtain h | h | h | ⟨A, b, rfl⟩ := h.normal_shape hn
-  · exact .inl h
-  · exact .inr (.inl h)
-  · exact .inr (.inr h)
-  · exact False.elim h.lambda_cannot_have_sort_type
 
 end HasType
 
@@ -1486,29 +1243,6 @@ def retarget {T' : Expr S} (t : TypingTree P Γ M T)
   | product _ d b hr he => exact .product ht d b hr (.trans _ _ _ hc he)
   | abstraction _ d b hp he => exact .abstraction ht d b hp (.trans _ _ _ hc he)
   | application _ f a he => exact .application ht f a (.trans _ _ _ hc he)
-
-/-- Generation proves existence of finite stored trees without eliminating a
-Prop-valued typing derivation into data or assuming unique formation triples. -/
-theorem nonempty (h : HasType P Γ M T) : Nonempty (TypingTree P Γ M T) := by
-  induction M generalizing Γ T with
-  | var n =>
-      obtain ⟨A, hd, hc⟩ := h.generation
-      exact ⟨.var h hd hc⟩
-  | sort s =>
-      obtain ⟨t, ha, hc⟩ := h.generation
-      exact ⟨.sort h ha hc⟩
-  | pi A B ihA ihB =>
-      obtain ⟨a, b, c, hA, hB, hr, hc⟩ := h.generation_pi
-      exact ⟨.product h (ihA hA).some (ihB hB).some hr hc⟩
-  | lam A b ihA ihb =>
-      obtain ⟨B, s, hb, hp, hc⟩ := h.generation_lam
-      obtain ⟨a, a', c, hA, _, _, _⟩ := hp.generation_pi
-      exact ⟨.abstraction h (ihA hA).some (ihb hb).some hp hc⟩
-  | app f a ihf iha =>
-      obtain ⟨A, B, hf, ha, hc⟩ := h.generation_app
-      exact ⟨.application h (ihf hf).some (iha ha).some hc⟩
-
-noncomputable def ofTyping (h : HasType P Γ M T) : TypingTree P Γ M T := (nonempty h).some
 
 /-- A genuine variable renaming sends declarations to declarations, rather
 than merely to terms that happen to have convertible types. -/
@@ -1629,9 +1363,6 @@ theorem trans_right (h : ProperPart N M) (hML : Subterm M L) : ProperPart N L :=
   induction hML with
   | refl => exact h
   | tail hML hL ih => exact ⟨_,hL,h.subterm.trans hML⟩
-theorem trans_left (hNM : Subterm N M) (h : ProperPart M L) : ProperPart N L := by
-  obtain ⟨K,hK,hM⟩ := h
-  exact ⟨K,hK,hNM.trans hM⟩
 end ProperPart
 namespace Subterm
 variable {M : Expr S}
@@ -1659,34 +1390,6 @@ end Expr
 
 namespace HasType
 variable {S : Type u} {P : Specification S} {Γ : List (Expr S)}
-theorem spine_shape {M T : Expr S} (h : HasType P Γ M T) :
-    (∃ s, M = .sort s) ∨ Neutral M ∨ (∃ A B, M = .pi A B) ∨
-      (∃ A b ns, M = (Expr.lam A b).apps ns) := by
-  induction M generalizing T with
-  | var n => exact .inr (.inl (.var n))
-  | sort s => exact .inl ⟨s,rfl⟩
-  | lam A b => exact .inr (.inr (.inr ⟨A,b,[],rfl⟩))
-  | pi A B => exact .inr (.inr (.inl ⟨A,B,rfl⟩))
-  | app f a ihf iha =>
-    obtain ⟨D,E,hf,_,_⟩ := h.generation_app
-    rcases ihf hf with ⟨s,rfl⟩ | hn | ⟨A,B,rfl⟩ | ⟨A,b,ns,rfl⟩
-    · exact False.elim hf.sort_cannot_have_product_type
-    · exact .inr (.inl (.app hn))
-    · exact False.elim hf.product_cannot_have_product_type
-    · exact .inr (.inr (.inr ⟨A,b,ns ++ [a],by simp only [Expr.apps_append,Expr.apps]⟩))
-
-theorem app_spine {f a T : Expr S} (h : HasType P Γ (.app f a) T) :
-    Neutral f ∨ ∃ D b n ns, Expr.app f a = (Expr.app (.lam D b) n).apps ns := by
-  obtain ⟨D,E,hf,_,_⟩ := h.generation_app
-  rcases hf.spine_shape with ⟨s,rfl⟩ | hn | ⟨A,B,rfl⟩ | ⟨A,b,ns,rfl⟩
-  · exact False.elim hf.sort_cannot_have_product_type
-  · exact .inl hn
-  · exact False.elim hf.product_cannot_have_product_type
-  · right
-    cases ns with
-    | nil => exact ⟨A,b,a,[],rfl⟩
-    | cons n ns => exact ⟨A,b,n,ns ++ [a],by simp only [Expr.apps_append,Expr.apps]⟩
-
 theorem apps_head {M T : Expr S} {ns : List (Expr S)} (h : HasType P Γ (M.apps ns) T) :
     ∃ A, HasType P Γ M A := by
   induction ns generalizing M T with

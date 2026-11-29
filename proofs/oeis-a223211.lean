@@ -70,7 +70,6 @@ lemma W_zero (x : Fin 6) : W 0 x = 1 := by
   · rintro rfl
     refine ⟨?_, rfl⟩
     intro i j hij
-    have := j.isLt
     omega
 
 /-- Prepending x to an array of length n + 1. -/
@@ -181,36 +180,12 @@ theorem gf : PowerSeries.mk (fun n => if n = 0 then (0 : ℚ) else (a n : ℚ)) 
 theorem closed_form : ∀ n : ℕ, 1 ≤ n → (a n : ℝ) =
     3 * ((1 - Real.sqrt 5) ^ n * (-3 + Real.sqrt 5) + (1 + Real.sqrt 5) ^ n * (3 + Real.sqrt 5)) /
       (4 * Real.sqrt 5) := by
-  have s5 : Real.sqrt 5 ^ 2 = 5 := Real.sq_sqrt (by norm_num)
-  have hpos : 0 < Real.sqrt 5 := Real.sqrt_pos.2 (by norm_num)
   set F : ℕ → ℝ := fun n =>
     3 * ((1 - Real.sqrt 5) ^ n * (-3 + Real.sqrt 5) + (1 + Real.sqrt 5) ^ n * (3 + Real.sqrt 5)) /
       (4 * Real.sqrt 5) with hF
-  have F1 : F 1 = 6 := by
-    simp only [hF]
-    field_simp
-    nlinarith [s5]
-  have F2 : F 2 = 18 := by
-    simp only [hF]
-    field_simp
-    nlinarith [s5]
-  have Frec : ∀ n, F (n + 3) = 2 * F (n + 2) + 4 * F (n + 1) := by
-    intro n
-    simp only [hF]
-    have r1 : (1 - Real.sqrt 5) ^ (n + 3) =
-        2 * (1 - Real.sqrt 5) ^ (n + 2) + 4 * (1 - Real.sqrt 5) ^ (n + 1) := by
-      have : (1 - Real.sqrt 5) ^ 2 = 2 * (1 - Real.sqrt 5) + 4 := by nlinarith [s5]
-      calc (1 - Real.sqrt 5) ^ (n + 3) = (1 - Real.sqrt 5) ^ (n + 1) * (1 - Real.sqrt 5) ^ 2 := by
-            ring
-        _ = _ := by rw [this]; ring
-    have r2 : (1 + Real.sqrt 5) ^ (n + 3) =
-        2 * (1 + Real.sqrt 5) ^ (n + 2) + 4 * (1 + Real.sqrt 5) ^ (n + 1) := by
-      have : (1 + Real.sqrt 5) ^ 2 = 2 * (1 + Real.sqrt 5) + 4 := by nlinarith [s5]
-      calc (1 + Real.sqrt 5) ^ (n + 3) = (1 + Real.sqrt 5) ^ (n + 1) * (1 + Real.sqrt 5) ^ 2 := by
-            ring
-        _ = _ := by rw [this]; ring
-    rw [r1, r2]
-    ring
+  have F1 : F 1 = 6 := by grind
+  have F2 : F 2 = 18 := by grind
+  have Frec : ∀ n, F (n + 3) = 2 * F (n + 2) + 4 * F (n + 1) := by grind
   have key : ∀ n, (a (n + 1) : ℝ) = F (n + 1) ∧ (a (n + 2) : ℝ) = F (n + 2) := by
     intro n
     induction n with
@@ -224,16 +199,8 @@ theorem closed_form : ∀ n : ℕ, 1 ≤ n → (a n : ℝ) =
   obtain ⟨k, rfl⟩ : ∃ k, n = k + 1 := ⟨n - 1, by omega⟩
   exact (key k).1
 
-/-- Both of Barker's conjectures. -/
-theorem conjecture :
-    PowerSeries.mk (fun n => if n = 0 then (0 : ℚ) else (a n : ℚ)) * (1 - 2 * X - 4 * X ^ 2) =
-      6 * X * (1 + X) ∧
-    ∀ n : ℕ, 1 ≤ n → (a n : ℝ) =
-      3 * ((1 - Real.sqrt 5) ^ n * (-3 + Real.sqrt 5) + (1 + Real.sqrt 5) ^ n * (3 + Real.sqrt 5)) /
-        (4 * Real.sqrt 5) :=
-  ⟨gf, closed_form⟩
-
 end OMA.S_oeis_a223211
 
+open OMA.S_oeis_a223211 PowerSeries Finset in
 theorem OMA.solution : type_of% @OMA.S_oeis_a223211.main :=
-  OMA.S_oeis_a223211.conjecture
+  ⟨gf, closed_form⟩

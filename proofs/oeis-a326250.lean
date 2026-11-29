@@ -1,5 +1,4 @@
 import OMAStatements.S_oeis_a326250
-import Mathlib
 
 /-!
 Proof of the formula A006125(n) = A326250(n) + A000108(n).
@@ -19,9 +18,9 @@ open Finset OMA.S_oeis_a326250
 def g (p q : ℕ) : ℤ :=
   (Nat.choose (p + q) q : ℤ) - (if q = 0 then 0 else (Nat.choose (p + q) (q - 1) : ℤ))
 
-lemma g_zero (p : ℕ) : g p 0 = 1 := by simp [g]
+lemma g0 (p : ℕ) : g p 0 = 1 := by simp [g]
 
-lemma g_succ (p q : ℕ) : g (p + 1) (q + 1) = g (p + 1) q + g p (q + 1) := by
+lemma gs (p q : ℕ) : g (p + 1) (q + 1) = g (p + 1) q + g p (q + 1) := by
   rcases q with _ | k
   · simp [g]; ring
   · simp only [g, Nat.add_sub_cancel, if_neg (Nat.succ_ne_zero _)]
@@ -39,21 +38,21 @@ lemma g_succ (p q : ℕ) : g (p + 1) (q + 1) = g (p + 1) q + g p (q + 1) := by
     push_cast
     ring
 
-lemma g_sum (p s : ℕ) : ∑ k ∈ range (s + 1), g p k = g (p + 1) s := by
+lemma gsum (p s : ℕ) : ∑ k ∈ range (s + 1), g p k = g (p + 1) s := by
   induction s with
-  | zero => simp [g_zero]
-  | succ s ih => rw [sum_range_succ, ih, g_succ]
+  | zero => simp [g0]
+  | succ s ih => rw [sum_range_succ, ih, gs]
 
-lemma g_diag (p : ℕ) : g p (p + 1) = 0 := by
+lemma gd (p : ℕ) : g p (p + 1) = 0 := by
   simp only [g, if_neg (Nat.succ_ne_zero _), Nat.add_sub_cancel]
   have : p + (p + 1) = 2 * p + 1 := by ring
   rw [this, Nat.choose_symm_half]
   simp
 
-lemma g_diag' (p : ℕ) : g (p + 1) (p + 1) = g (p + 1) p := by
-  rw [g_succ, g_diag]; simp
+lemma gd2 (p : ℕ) : g (p + 1) (p + 1) = g (p + 1) p := by
+  rw [gs, gd]; simp
 
-lemma g_cat (n : ℕ) : g n n = ((Nat.choose (2 * n) n / (n + 1) : ℕ) : ℤ) := by
+lemma gc (n : ℕ) : g n n = ((Nat.choose (2 * n) n / (n + 1) : ℕ) : ℤ) := by
   rcases n with _ | k
   · simp [g]
   · simp only [g, if_neg (Nat.succ_ne_zero _), Nat.add_sub_cancel]
@@ -68,12 +67,8 @@ lemma g_cat (n : ℕ) : g n n = ((Nat.choose (2 * n) n / (n + 1) : ℕ) : ℤ) :
     set X := (2 * (k + 1)).choose (k + 1)
     set Y := (2 * (k + 1)).choose (k + 2)
     have hYX : Y ≤ X := by
-      by_contra h
-      rw [not_le] at h
-      have : X * (k + 1) < Y * (k + 1 + 1) := by
-        calc X * (k + 1) ≤ X * (k + 1 + 1) := Nat.mul_le_mul_left _ (by omega)
-          _ < Y * (k + 1 + 1) := Nat.mul_lt_mul_of_pos_right h (by omega)
-      omega
+      by_contra! h
+      nlinarith
     have hd : X / (k + 1 + 1) = X - Y := by
       apply Nat.div_eq_of_eq_mul_left (by omega)
       rw [Nat.sub_mul, hr]
@@ -89,7 +84,7 @@ def NN (G : Finset (ℕ × ℕ)) : Prop := ∀ e ∈ G, ∀ f ∈ G, e.1 ≤ f.1
 /-- Intervals with left endpoint in 1..p and right endpoint at most n. -/
 def box (n p : ℕ) : Finset (ℕ × ℕ) := (Icc 1 p ×ˢ Icc 1 n).filter (fun e => e.1 < e.2)
 
-lemma mem_box {n p : ℕ} {e : ℕ × ℕ} :
+lemma mb {n p : ℕ} {e : ℕ × ℕ} :
     e ∈ box n p ↔ 1 ≤ e.1 ∧ e.1 ≤ p ∧ e.2 ≤ n ∧ e.1 < e.2 := by
   simp only [box, mem_filter, mem_product, mem_Icc]; omega
 
@@ -97,39 +92,39 @@ open Classical in
 /-- The non-nesting sets of intervals inside box n p. -/
 noncomputable def F (n p : ℕ) : Finset (Finset (ℕ × ℕ)) := (box n p).powerset.filter NN
 
-lemma mem_F {n p : ℕ} {G : Finset (ℕ × ℕ)} : G ∈ F n p ↔ (∀ e ∈ G, e ∈ box n p) ∧ NN G := by
+lemma mF {n p : ℕ} {G : Finset (ℕ × ℕ)} : G ∈ F n p ↔ (∀ e ∈ G, e ∈ box n p) ∧ NN G := by
   simp only [F, mem_filter, mem_powerset, subset_iff]
 
-lemma F_zero (p : ℕ) : F 0 p = {∅} := by
+lemma F0 (p : ℕ) : F 0 p = {∅} := by
   ext G
-  rw [mem_F, mem_singleton]
+  rw [mF, mem_singleton]
   constructor
   · rintro ⟨h, -⟩
     apply eq_empty_of_forall_notMem
     intro e he
-    have := mem_box.1 (h e he)
+    have := mb.1 (h e he)
     omega
   · rintro rfl
     exact ⟨fun e he => absurd he (notMem_empty e), fun e he => absurd he (notMem_empty e)⟩
 
-lemma F_succ (n p : ℕ) : F (n + 1) p = F n p ∪
+lemma Fs (n p : ℕ) : F (n + 1) p = F n p ∪
     (range (min p n)).biUnion (fun k => (F n k).image (insert (k + 1, n + 1))) := by
   ext G
   simp only [mem_union, mem_biUnion, mem_image, mem_range]
   constructor
   · intro hG
-    obtain ⟨hb, hN⟩ := mem_F.1 hG
+    obtain ⟨hb, hN⟩ := mF.1 hG
     by_cases h : ∃ e ∈ G, e.2 = n + 1
     · obtain ⟨e, he, he2⟩ := h
-      have heb := mem_box.1 (hb e he)
+      have heb := mb.1 (hb e he)
       right
       refine ⟨e.1 - 1, by omega, G.erase e, ?_, ?_⟩
-      · rw [mem_F]
+      · rw [mF]
         refine ⟨?_, ?_⟩
         · intro f hf
           obtain ⟨hfe, hfG⟩ := mem_erase.1 hf
-          have hfb := mem_box.1 (hb f hfG)
-          rw [mem_box]
+          have hfb := mb.1 (hb f hfG)
+          rw [mb]
           have h1 : f.1 < e.1 := by
             by_contra hc
             exact hfe (hN e he f hfG (by omega) (by omega)).symm
@@ -146,48 +141,48 @@ lemma F_succ (n p : ℕ) : F (n + 1) p = F n p ∪
         rw [this, insert_erase he]
     · left
       simp only [not_exists, not_and] at h
-      rw [mem_F]
+      rw [mF]
       refine ⟨fun e he => ?_, hN⟩
-      have := mem_box.1 (hb e he)
+      have := mb.1 (hb e he)
       have := h e he
-      rw [mem_box]
+      rw [mb]
       omega
   · rintro (hG | ⟨k, hk, G', hG', rfl⟩)
-    · obtain ⟨hb, hN⟩ := mem_F.1 hG
-      rw [mem_F]
+    · obtain ⟨hb, hN⟩ := mF.1 hG
+      rw [mF]
       refine ⟨fun e he => ?_, hN⟩
-      have := mem_box.1 (hb e he)
-      rw [mem_box]
+      have := mb.1 (hb e he)
+      rw [mb]
       omega
-    · obtain ⟨hb, hN⟩ := mem_F.1 hG'
-      rw [mem_F]
+    · obtain ⟨hb, hN⟩ := mF.1 hG'
+      rw [mF]
       constructor
       · intro e he
         rcases mem_insert.1 he with rfl | he
-        · rw [mem_box]; dsimp only; omega
-        · have := mem_box.1 (hb e he)
-          rw [mem_box]
+        · rw [mb]; dsimp only; omega
+        · have := mb.1 (hb e he)
+          rw [mb]
           omega
       · intro e he f hf h1 h2
         rcases mem_insert.1 he with rfl | he <;> rcases mem_insert.1 hf with rfl | hf
         · rfl
-        · have := mem_box.1 (hb f hf)
+        · have := mb.1 (hb f hf)
           dsimp only at h1 h2
           omega
-        · have := mem_box.1 (hb e he)
+        · have := mb.1 (hb e he)
           dsimp only at h1 h2
           omega
         · exact hN e he f hf h1 h2
 
-lemma card_F_succ (n p : ℕ) :
+lemma cFs (n p : ℕ) :
     #(F (n + 1) p) = #(F n p) + ∑ k ∈ range (min p n), #(F n k) := by
   have key : ∀ k, ∀ G ∈ F n k, ∀ f ∈ G, f.2 ≤ n := fun k G hG f hf =>
-    (mem_box.1 ((mem_F.1 hG).1 f hf)).2.2.1
-  have key' : ∀ k, ∀ G ∈ F n k, (k + 1, n + 1) ∉ G := fun k G hG hc => by
+    (mb.1 ((mF.1 hG).1 f hf)).2.2.1
+  have k2 : ∀ k, ∀ G ∈ F n k, (k + 1, n + 1) ∉ G := fun k G hG hc => by
     have := key k G hG _ hc
     dsimp only at this
     omega
-  have hd1 : Disjoint (F n p)
+  have d1 : Disjoint (F n p)
       ((range (min p n)).biUnion (fun k => (F n k).image (insert (k + 1, n + 1)))) := by
     rw [disjoint_left]
     intro G hG hG2
@@ -196,7 +191,7 @@ lemma card_F_succ (n p : ℕ) :
     have := key p _ hG (k + 1, n + 1) (mem_insert_self _ _)
     dsimp only at this
     omega
-  have hd2 : ((range (min p n) : Finset ℕ) : Set ℕ).PairwiseDisjoint
+  have d2 : ((range (min p n) : Finset ℕ) : Set ℕ).PairwiseDisjoint
       (fun k => (F n k).image (insert (k + 1, n + 1))) := by
     intro k _ k' _ hne
     simp only [Function.onFun, disjoint_left, mem_image]
@@ -207,22 +202,22 @@ lemma card_F_succ (n p : ℕ) :
     · simp only [Prod.mk.injEq] at heq
       omega
     · exact absurd (key k' G2 h2 _ hin) (by dsimp only; omega)
-  rw [F_succ, card_union_of_disjoint hd1, card_biUnion hd2]
+  rw [Fs, card_union_of_disjoint d1, card_biUnion d2]
   congr 1
   apply sum_congr rfl
   intro k _
   apply card_image_of_injOn
   intro G1 h1 G2 h2 h
   have h' := congrArg (fun s => s.erase (k + 1, n + 1)) h
-  simp only [erase_insert (key' k G1 h1), erase_insert (key' k G2 h2)] at h'
+  simp only [erase_insert (k2 k G1 h1), erase_insert (k2 k G2 h2)] at h'
   exact h'
 
-lemma card_F (n : ℕ) : ∀ p : ℕ, (#(F n p) : ℤ) = g n (min p (n - 1)) := by
+lemma cF (n : ℕ) : ∀ p : ℕ, (#(F n p) : ℤ) = g n (min p (n - 1)) := by
   induction n with
-  | zero => intro p; simp [F_zero, g]
+  | zero => intro p; simp [F0, g]
   | succ n ih =>
     intro p
-    rw [card_F_succ]
+    rw [cFs]
     push_cast
     rw [ih p]
     have hs : ∑ k ∈ range (min p n), (#(F n k) : ℤ) = ∑ k ∈ range (min p n), g n k := by
@@ -236,25 +231,25 @@ lemma card_F (n : ℕ) : ∀ p : ℕ, (#(F n p) : ℤ) = g n (min p (n - 1)) := 
     rcases Nat.eq_zero_or_pos (min p n) with h0 | hpos
     · have : min p (n - 1) = 0 := by omega
       rw [h0, this]
-      simp [g_zero]
+      simp [g0]
     · obtain ⟨t, ht⟩ : ∃ t, min p n = t + 1 := ⟨min p n - 1, by omega⟩
-      rw [ht, g_sum]
+      rw [ht, gsum]
       by_cases hpn : p < n
       · have e1 : min p (n - 1) = t + 1 := by omega
-        rw [e1, g_succ]
+        rw [e1, gs]
         ring
       · have e1 : min p (n - 1) = t := by omega
         have e2 : n = t + 1 := by omega
-        rw [e1, g_succ, e2, g_diag']
+        rw [e1, gs, e2, gd2]
         ring
 
-lemma card_box (n : ℕ) : #(box n n) = n * (n - 1) / 2 := by
+lemma cb (n : ℕ) : #(box n n) = n * (n - 1) / 2 := by
   induction n with
   | zero => rfl
   | succ n ih =>
     have h : box (n + 1) (n + 1) = box n n ∪ (Icc 1 n).image (fun i => (i, n + 1)) := by
       ext ⟨i, j⟩
-      simp only [mem_union, mem_box, mem_image, mem_Icc, Prod.mk.injEq]
+      simp only [mem_union, mb, mem_image, mem_Icc, Prod.mk.injEq]
       constructor
       · intro h
         by_cases hj : j = n + 1
@@ -265,7 +260,7 @@ lemma card_box (n : ℕ) : #(box n n) = n * (n - 1) / 2 := by
       rw [disjoint_left]
       intro e he he2
       obtain ⟨i, -, rfl⟩ := mem_image.1 he2
-      have := mem_box.1 he
+      have := mb.1 he
       dsimp only at this
       omega
     rw [h, card_union_of_disjoint hd, ih, card_image_of_injOn, Nat.card_Icc, Nat.triangle_succ]
@@ -274,8 +269,8 @@ lemma card_box (n : ℕ) : #(box n n) = n * (n - 1) / 2 := by
       simp only [Prod.mk.injEq] at hii
       exact hii.1
 
-lemma nn_iff {n : ℕ} {G : Finset (ℕ × ℕ)} (hG : G ⊆ edges n) : NN G ↔ ¬ WeaklyNesting G := by
-  have hb : ∀ e ∈ G, e.1 < e.2 := fun e he => (mem_box.1 (hG he)).2.2.2
+lemma ni {n : ℕ} {G : Finset (ℕ × ℕ)} (hG : G ⊆ edges n) : NN G ↔ ¬ WeaklyNesting G := by
+  have hb : ∀ e ∈ G, e.1 < e.2 := fun e he => (mb.1 (hG he)).2.2.2
   constructor
   · rintro hN ⟨e, he, f, hf, hne, h | h⟩
     · exact hne (hN e he f hf h.1 h.2.2)
@@ -291,23 +286,23 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a326250.main := by
   intro n
   have hF : (edges n).powerset.filter (fun G => ¬ WeaklyNesting G) = F n n := by
     ext G
-    rw [mem_F, mem_filter, mem_powerset]
+    rw [mF, mem_filter, mem_powerset]
     constructor
     · rintro ⟨h1, h2⟩
-      exact ⟨fun e he => h1 he, (nn_iff h1).2 h2⟩
+      exact ⟨fun e he => h1 he, (ni h1).2 h2⟩
     · rintro ⟨h1, h2⟩
       have h1' : G ⊆ edges n := fun e he => h1 e he
-      exact ⟨h1', (nn_iff h1').1 h2⟩
+      exact ⟨h1', (ni h1').1 h2⟩
   have hsum := card_filter_add_card_filter_not (s := (edges n).powerset)
     (fun G => WeaklyNesting G)
   rw [hF, card_powerset] at hsum
-  have hbox : #(edges n) = n * (n - 1) / 2 := card_box n
+  have hbox : #(edges n) = n * (n - 1) / 2 := cb n
   have hcat : (#(F n n) : ℤ) = ((Nat.choose (2 * n) n / (n + 1) : ℕ) : ℤ) := by
-    rw [card_F, ← g_cat]
+    rw [cF, ← gc]
     rcases n with _ | t
     · rfl
     · have : min (t + 1) (t + 1 - 1) = t := by omega
-      rw [this, g_diag']
+      rw [this, gd2]
   have hcat' : #(F n n) = Nat.choose (2 * n) n / (n + 1) := by exact_mod_cast hcat
   unfold A006125 a A000108
   rw [← hbox, ← hsum, hcat']

@@ -12,10 +12,7 @@ lemma nth_ap {p : ℕ → Prop} (x0 D : ℕ) (hD : 0 < D) (h : ∀ x, p x ↔ �
     Nat.nth p i = x0 + D * i := by
   have hf : StrictMono (fun i => x0 + D * i) := by
     intro u v huv; simp only; nlinarith
-  have hr : Set.range (fun i => x0 + D * i) = Set.ofPred p := by
-    ext x; simp only [Set.mem_range, Set.mem_ofPred, h x]; constructor
-    · rintro ⟨i, rfl⟩; exact ⟨i, rfl⟩
-    · rintro ⟨i, rfl⟩; exact ⟨i, rfl⟩
+  have hr : Set.range (fun i => x0 + D * i) = Set.ofPred p := by grind
   have hinf : (Set.ofPred p).Infinite := by
     rw [← hr]; exact Set.infinite_range_of_injective hf.injective
   have := (StrictMono.range_inj (Nat.nth_strictMono hinf) hf).mp (by rw [Nat.range_nth_of_infinite hinf, hr])
@@ -38,21 +35,16 @@ lemma rowO (t : ℕ) (i : ℕ) : Nat.nth (P (2*t+1) (Fe t)) i = (2*t+1)*(2*t^2+1
   obtain ⟨h1, h2⟩ := Fe_le t
   constructor
   · rintro ⟨hL, ⟨j, rfl⟩, hp⟩
-    have hj : j % 2 = 1 := by
-      rw [Nat.mul_mod] at hp
-      have : (2*t+1) % 2 = 1 := by omega
-      rw [this, one_mul, Nat.mod_mod] at hp; omega
+    have hj : j % 2 = 1 := by grind
     have hs : (2*t^2+1) ≤ j := by
       by_contra hc
-      have : j + 2 ≤ 2*t^2+1 := by
-        have : (2*t^2+1) % 2 = 1 := by omega
-        omega
+      have : j + 2 ≤ 2*t^2+1 := by omega
       nlinarith
     obtain ⟨i, hi⟩ : ∃ i, j = 2*t^2+1 + 2*i := ⟨(j - (2*t^2+1))/2, by omega⟩
     exact ⟨i, by subst hi; ring⟩
   · rintro ⟨i, rfl⟩
     refine ⟨by nlinarith, ⟨2*t^2+1+2*i, by ring⟩, ?_⟩
-    have : (2*t+1)*(2*t^2+1) + 2*(2*t+1)*i = 2*(2*t^3+t^2+t+(2*t+1)*i) + 1 := by ring
+    have : (2*t+1)*(2*t^2+1) + 2*(2*t+1)*i = 2*(2*t^3+t^2+t+(2*t+1)*i) + 1 := by grind
     rw [this]; omega
 
 lemma rowE (t : ℕ) (i : ℕ) : Nat.nth (P (2*t+2) (Fo t)) i = (2*t+2)*((t+1)*(2*t+1)) + (2*t+2) * i := by
@@ -70,7 +62,7 @@ lemma rowE (t : ℕ) (i : ℕ) : Nat.nth (P (2*t+2) (Fo t)) i = (2*t+2)*((t+1)*(
     exact ⟨i, by subst hi; ring⟩
   · rintro ⟨i, rfl⟩
     refine ⟨by nlinarith, ⟨(t+1)*(2*t+1)+i, by ring⟩, ?_⟩
-    have : (2*t+2)*((t+1)*(2*t+1)) + (2*t+2)*i = 2*((t+1)*((t+1)*(2*t+1)) + (t+1)*i) := by ring
+    have : (2*t+2)*((t+1)*(2*t+1)) + (2*t+2)*i = 2*((t+1)*((t+1)*(2*t+1)) + (t+1)*i) := by grind
     rw [this]; omega
 
 lemma last_eq : ∀ t, last (2*t) = Fe t ∧ last (2*t+1) = Fo t
@@ -152,15 +144,15 @@ lemma gf : PowerSeries.mk (fun n => (a n : ℤ)) * ((X - 1) ^ 5 * (X + 1) ^ 3) =
   rw [show (2:ℤ⟦X⟧) = C (2:ℤ) by simp, show (6:ℤ⟦X⟧) = C (6:ℤ) by simp]
   simp only [map_sub, map_add, map_neg, coeff_C_mul, coeff_mul_X_pow', hA, coeff_mk]
   rcases Nat.lt_or_ge n 8 with h | h
-  · interval_cases n <;> simp only [map_add, map_neg, map_sub, coeff_C_mul, coeff_C, coeff_X_pow, coeff_X, coeff_one, a_zero,
+  · interval_cases n <;> simp only [coeff_C, coeff_X_pow, coeff_X, a_zero,
       v0, v1, v2, v3, v4, v5, v6, v7, Nat.cast_zero] <;> norm_num [coeff_C, map_ofNat]
   · obtain ⟨N, rfl⟩ : ∃ N, n = N + 8 := ⟨n - 8, by omega⟩
-    simp only [coeff_C_mul, coeff_X_pow, coeff_X, map_add, map_neg, map_sub, coeff_C,
+    simp only [coeff_X_pow, coeff_X, coeff_C,
       show 4 ≤ N+8 by omega, show ¬ (N+8-2 = 0) by omega, show ¬ (N+8-3 = 0) by omega, show ¬ (N+8-4 = 0) by omega,
       show ¬ (N+8-5 = 0) by omega, show ¬ (N+8-6 = 0) by omega, if_true,
       show ¬ (N+8 = 7) by omega, show ¬ (N+8 = 6) by omega, show ¬ (N+8 = 5) by omega, show ¬ (N+8 = 4) by omega,
-      show ¬ (N+8 = 3) by omega, show ¬ (N+8 = 2) by omega, show ¬ (N+8 = 1) by omega, if_false, mul_zero,
-      add_zero, neg_zero]
+      show ¬ (N+8 = 3) by omega, show ¬ (N+8 = 2) by omega, show ¬ (N+8 = 1) by omega, if_false,
+      add_zero]
     simp only [show 8 ≤ N+8 by omega, show 7 ≤ N+8 by omega, show 6 ≤ N+8 by omega, show 5 ≤ N+8 by omega,
       show 3 ≤ N+8 by omega, show 2 ≤ N+8 by omega, show 1 ≤ N+8 by omega, if_true]
     rcases Nat.even_or_odd' N with ⟨u, rfl | rfl⟩
@@ -175,12 +167,7 @@ lemma gf : PowerSeries.mk (fun n => (a n : ℤ)) * ((X - 1) ^ 5 * (X + 1) ^ 3) =
       rw [(aZ u).2, (aZ (u+1)).1, (aZ (u+1)).2, (aZ (u+2)).1, (aZ (u+3)).1, (aZ (u+3)).2, (aZ (u+4)).1, (aZ (u+4)).2]
       push_cast; ring
 
-theorem solution_main :
-    (∀ n : ℕ, 1 ≤ n → (a n : ℚ) = ((n : ℚ) ^ 2 * (-(-1 : ℚ) ^ n + (n : ℚ) ^ 2)) / 2) ∧
-    (PowerSeries.mk (fun n => (a n : ℤ)) * ((PowerSeries.X - 1) ^ 5 * (PowerSeries.X + 1) ^ 3) =
-      -PowerSeries.X * (PowerSeries.X ^ 6 + 4 * PowerSeries.X ^ 5 + 31 * PowerSeries.X ^ 4 + 24 * PowerSeries.X ^ 3
-        + 31 * PowerSeries.X ^ 2 + 4 * PowerSeries.X + 1)) := ⟨closed, gf⟩
-
 end OMA.S_oeis_a204558
 
-theorem OMA.solution : type_of% @OMA.S_oeis_a204558.main := OMA.S_oeis_a204558.solution_main
+open OMA.S_oeis_a204558 in
+theorem OMA.solution : type_of% @OMA.S_oeis_a204558.main := ⟨closed, gf⟩

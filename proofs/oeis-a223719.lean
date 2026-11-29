@@ -268,11 +268,7 @@ theorem recA223719 (n : ℕ) (hn : 9 < n) :
       126 * a (n - 4) + 126 * a (n - 5) - 84 * a (n - 6) + 36 * a (n - 7) - 9 * a (n - 8) +
       a (n - 9) := by
   obtain ⟨m, rfl⟩ : ∃ m, n = m + 10 := ⟨n - 10, by omega⟩
-  rw [show m + 10 - 1 = m + 9 by omega, show m + 10 - 2 = m + 8 by omega,
-    show m + 10 - 3 = m + 7 by omega, show m + 10 - 4 = m + 6 by omega,
-    show m + 10 - 5 = m + 5 by omega, show m + 10 - 6 = m + 4 by omega,
-    show m + 10 - 7 = m + 3 by omega, show m + 10 - 8 = m + 2 by omega,
-    show m + 10 - 9 = m + 1 by omega]
+  simp only [Nat.reduceSubDiff]
   have h : ((a (m + 10) : ℤ) : ℚ) = ((9 * a (m + 9) - 36 * a (m + 8) + 84 * a (m + 7) -
       126 * a (m + 6) + 126 * a (m + 5) - 84 * a (m + 4) + 36 * a (m + 3) - 9 * a (m + 2) +
       a (m + 1) : ℤ) : ℚ) := by
@@ -311,22 +307,14 @@ theorem genFunA223719 :
   by_cases hk : k < 10
   · interval_cases k <;> norm_num [hP, closedA223719]
   · obtain ⟨j, rfl⟩ : ∃ j, k = j + 10 := ⟨k - 10, by omega⟩
-    simp only [show 0 ≤ j + 10 by omega, show 1 ≤ j + 10 by omega, show 2 ≤ j + 10 by omega,
-      show 3 ≤ j + 10 by omega, show 4 ≤ j + 10 by omega, show 5 ≤ j + 10 by omega,
-      show 6 ≤ j + 10 by omega, show 7 ≤ j + 10 by omega, show 8 ≤ j + 10 by omega,
-      show 9 ≤ j + 10 by omega, show j + 10 - 0 = j + 10 by omega,
-      show j + 10 - 1 = j + 9 by omega, show j + 10 - 2 = j + 8 by omega,
-      show j + 10 - 3 = j + 7 by omega, show j + 10 - 4 = j + 6 by omega,
-      show j + 10 - 5 = j + 5 by omega, show j + 10 - 6 = j + 4 by omega,
-      show j + 10 - 7 = j + 3 by omega, show j + 10 - 8 = j + 2 by omega,
-      show j + 10 - 9 = j + 1 by omega, show ¬ (j + 10 = 1) by omega,
+    simp only [show ¬ (j + 10 = 1) by omega,
       show ¬ (j + 10 = 3) by omega, show ¬ (j + 10 = 4) by omega, show ¬ (j + 10 = 5) by omega,
       show ¬ (j + 10 = 6) by omega, show ¬ (j + 10 = 7) by omega, show ¬ (j + 10 = 8) by omega,
       show ¬ (j + 10 = 9) by omega, show ¬ (j + 10 = 0) by omega, show ¬ (j + 9 = 0) by omega,
       show ¬ (j + 8 = 0) by omega, show ¬ (j + 7 = 0) by omega, show ¬ (j + 6 = 0) by omega,
       show ¬ (j + 5 = 0) by omega, show ¬ (j + 4 = 0) by omega, show ¬ (j + 3 = 0) by omega,
       show ¬ (j + 2 = 0) by omega, show ¬ (j + 1 = 0) by omega, if_true, if_false, hP,
-      closedA223719]
+      closedA223719, Nat.reduceLeDiff, Nat.reduceSubDiff]
     push_cast
     ring
 

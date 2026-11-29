@@ -7,18 +7,7 @@ import Mathlib.Tactic.Ring
 
 namespace OpenMath.A018917
 
-/-- Greatest integer strictly below the square quotient at each step. -/
-def a : ℕ → ℕ
-  | 0 => 3
-  | 1 => 5
-  | n + 2 => (a (n + 1) ^ 2 - 1) / a n
-
-/-- Padovan numbers with the initial values of OEIS A000931. -/
-def padovan : ℕ → ℕ
-  | 0 => 1
-  | 1 => 0
-  | 2 => 0
-  | n + 3 => padovan (n + 1) + padovan n
+open OMA.S_oeis_a018917
 
 private def b : ℕ → ℤ
   | 0 => 3
@@ -223,28 +212,4 @@ theorem main :
 
 end OpenMath.A018917
 
-private theorem source_a_eq : OMA.S_oeis_a018917.a = OpenMath.A018917.a := by
-  funext n
-  induction n using Nat.strong_induction_on with
-  | h n ih =>
-      by_cases h : n < 2
-      · interval_cases n <;> rfl
-      obtain ⟨k, rfl⟩ : ∃ k, n = k + 2 := ⟨n - 2, by omega⟩
-      change (OMA.S_oeis_a018917.a (k + 1) ^ 2 - 1) / OMA.S_oeis_a018917.a k =
-        (OpenMath.A018917.a (k + 1) ^ 2 - 1) / OpenMath.A018917.a k
-      rw [ih (k + 1) (by omega), ih k (by omega)]
-
-private theorem source_padovan_eq : OMA.S_oeis_a018917.padovan = OpenMath.A018917.padovan := by
-  funext n
-  induction n using Nat.strong_induction_on with
-  | h n ih =>
-      by_cases h : n < 3
-      · interval_cases n <;> rfl
-      obtain ⟨k, rfl⟩ : ∃ k, n = k + 3 := ⟨n - 3, by omega⟩
-      change OMA.S_oeis_a018917.padovan (k + 1) + OMA.S_oeis_a018917.padovan k =
-        OpenMath.A018917.padovan (k + 1) + OpenMath.A018917.padovan k
-      rw [ih (k + 1) (by omega), ih k (by omega)]
-
-theorem OMA.solution : type_of% @OMA.S_oeis_a018917.main := by
-  rw [source_a_eq, source_padovan_eq]
-  exact OpenMath.A018917.main
+theorem OMA.solution : type_of% @OMA.S_oeis_a018917.main := OpenMath.A018917.main

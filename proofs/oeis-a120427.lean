@@ -76,15 +76,8 @@ lemma inj (p r p' r' : ℕ)
   simp only [Prod.mk.injEq] at h
   obtain ⟨h1, h2⟩ := h
   have hr : r ^ 2 = r' ^ 2 := by nlinarith
-  have hr' : r = r' := by
-    have := (Nat.pow_left_injective (n := 2) (by norm_num)) hr
-    exact this
-  subst hr'
-  refine ⟨?_, rfl⟩
-  rcases lt_trichotomy p p' with hlt | heq | hgt
-  · exfalso; nlinarith
-  · exact heq
-  · exfalso; nlinarith
+  obtain rfl := Nat.pow_left_injective (n := 2) (by norm_num) hr
+  exact ⟨le_antisymm (by nlinarith) (by nlinarith), rfl⟩
 
 lemma fin (N : ℕ) : {q : ℕ × ℕ | q ∈ P ∧ q.2 ≤ N}.Finite := by
   apply (Set.Finite.subset (Finset.finite_toSet (range (4 * N ^ 2 + 1) ×ˢ range (N + 1))))
@@ -97,14 +90,11 @@ lemma fin (N : ℕ) : {q : ℕ × ℕ | q ∈ P ∧ q.2 ≤ N}.Finite := by
   have habs : |s| < |(t : ℤ)| := by
     apply sq_lt_sq.1; nlinarith
   have hts : (|(t : ℤ)| - |s|) * (|(t : ℤ)| + |s|) = 2 * y := by
-    have e1 : |s| * |s| = s * s := abs_mul_abs_self s
-    have e2 : |(t : ℤ)| * |(t : ℤ)| = (t : ℤ) * t := abs_mul_abs_self _
-    nlinarith
+    nlinarith [abs_mul_abs_self (t : ℤ), abs_mul_abs_self s]
   have hs0 := abs_nonneg s
   have hu : |(t : ℤ)| ≤ 2 * y := by nlinarith
-  have e2 : |(t : ℤ)| * |(t : ℤ)| = (t : ℤ) * t := abs_mul_abs_self _
   have hyN : (y : ℤ) ≤ N := by exact_mod_cast hN
-  have : (x : ℤ) < 4 * N ^ 2 + 1 := by nlinarith
+  have : (x : ℤ) < 4 * N ^ 2 + 1 := by nlinarith [abs_mul_abs_self (t : ℤ)]
   exact_mod_cast this
 
 
@@ -138,9 +128,8 @@ lemma lowerC (S : Finset ℕ) (hS : ∀ p ∈ S, p.Prime ∧ 3 ≤ p) (N : ℕ) 
     have hD : N / (4 * p ^ 2) * (4 * p ^ 2) ≤ N := Nat.div_mul_le_self _ _
     set D := N / (4 * p ^ 2)
     have hT : 1 ≤ D - 1 := by
-      rcases Nat.eq_zero_or_pos (D - 1) with h0 | h0
-      · rw [h0] at hr; simp at hr
-      · exact h0
+      by_contra! h0
+      rw [Nat.lt_one_iff.1 h0] at hr; simp at hr
     obtain ⟨T, hTD⟩ : ∃ T, D = T + 1 := ⟨D - 1, by omega⟩
     rw [hTD, Nat.add_sub_cancel] at hr
     rw [hTD] at hD
@@ -208,23 +197,15 @@ theorem OMA.disproof : ¬ (type_of% @OMA.S_oeis_a120427.main) := by
     rw [lt_div_iff₀ pi_pos]; nlinarith [pi_lt_d2]
   have ev := h.eventually (lt_mem_nhds hπ)
   obtain ⟨n0, hn0⟩ := eventually_atTop.1 ev
+  have hc := Nat.le_ceil (∑ p ∈ S, (2 * p : ℝ))
+  have hz := Nat.cast_nonneg (α := ℝ) ⌈∑ p ∈ S, (2 * p : ℝ)⌉₊
+  have hy := Nat.cast_nonneg (α := ℝ) n0
   set N : ℕ := n0 + 1 + ⌈∑ p ∈ S, (2 * p : ℝ)⌉₊
-  have hKN : (∑ p ∈ S, (2 * p : ℝ)) ≤ N := by
-    have := Nat.le_ceil (∑ p ∈ S, (2 * p : ℝ))
-    have : (⌈∑ p ∈ S, (2 * p : ℝ)⌉₊ : ℝ) ≤ N := by
-      simp only [N]; push_cast; linarith
-    linarith
-  have h4 := hC N hKN
+  have hN : (N : ℝ) = n0 + 1 + ⌈∑ p ∈ S, (2 * p : ℝ)⌉₊ := by simp [N]
+  have h4 := hC N (by linarith)
   set n := OMA.S_oeis_a120427.C N
   have ha : OMA.S_oeis_a120427.a n ≤ N := Nat.sInf_le (show n ≤ OMA.S_oeis_a120427.C N from le_rfl)
-  have hNpos : (1 : ℝ) ≤ N := by
-    simp only [N]; push_cast
-    linarith [Nat.cast_nonneg (α := ℝ) ⌈∑ p ∈ S, (2 * p : ℝ)⌉₊, Nat.cast_nonneg (α := ℝ) n0]
-  have hn : n0 ≤ n := by
-    have : (n0 : ℝ) ≤ n := by
-      have : (n0 : ℝ) + 1 ≤ N := by simp only [N]; push_cast; linarith [Nat.cast_nonneg (α := ℝ) ⌈∑ p ∈ S, (2 * p : ℝ)⌉₊]
-      linarith
-    exact_mod_cast this
+  have hn : n0 ≤ n := by exact_mod_cast (by linarith : (n0 : ℝ) ≤ n)
   have h5 := hn0 n hn
   have ha' : (OMA.S_oeis_a120427.a n : ℝ) ≤ N := by exact_mod_cast ha
   have hnpos : (0 : ℝ) < n := by linarith

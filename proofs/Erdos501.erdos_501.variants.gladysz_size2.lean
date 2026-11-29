@@ -15,8 +15,7 @@ theorem OMA.solution : type_of% @Erdos501.erdos_501.variants.gladysz_size2 := by
       first | exact (hab rfl).elim | assumption
   by_contra hbad
   let D x : Set ℝ := insert x (A x)
-  have hDc x : IsClosed (D x) := by
-    change IsClosed (insert x (A x)); rw [← singleton_union]; exact isClosed_singleton.union (hcl x)
+  have hDc x : IsClosed (D x) := isClosed_singleton.union (hcl x)
   have hor {x y} (hy : y ∉ D x) : x ∈ D y := by
     by_contra hx
     exact hbad ⟨x, y, fun h => hy (Or.inl h.symm), fun h => hx (Or.inr h), fun h => hy (Or.inr h)⟩
@@ -29,24 +28,21 @@ theorem OMA.solution : type_of% @Erdos501.erdos_501.variants.gladysz_size2 := by
     obtain ⟨i, hx', hy'⟩ := mem_iUnion.mp hx
     exact closure_minimal (s := {z | I i ⊆ (D z)ᶜ}) (fun z hz => hor (hz hy')) (hDc y) hx'
   have hV x : (D x)ᶜ ⊆ Prod.mk x ⁻¹' B := fun y hy => by
-    obtain ⟨ε, hε, hball⟩ := Metric.isOpen_iff.mp (hDc x).isOpen_compl y hy
-    obtain ⟨a, hay, ha⟩ := exists_rat_btwn (show y - ε < y by linarith)
-    obtain ⟨b, hb, hby⟩ := exists_rat_btwn (show y < y + ε by linarith)
-    exact mem_iUnion.mpr ⟨(a, b), subset_closure fun z hz => hball <| by
-      rw [Metric.mem_ball, Real.dist_eq, abs_lt]; constructor <;> linarith [hz.1, hz.2], ha, hb⟩
+    obtain ⟨t, ht, hya, hsub⟩ := Real.isTopologicalBasis_Ioo_rat.isOpen_iff.1 (hDc x).isOpen_compl y hy
+    simp only [Set.mem_iUnion, Set.mem_singleton_iff] at ht
+    obtain ⟨a, b, -, rfl⟩ := ht
+    exact mem_iUnion.mpr ⟨(a, b), subset_closure hsub, hya⟩
   let μ : Measure ℝ := volume.restrict (Icc (0 : ℝ) 3)
   have hμ : μ univ = 3 := by norm_num [μ, Measure.restrict_apply, Real.volume_Icc]
   have hDs x : μ (D x) ≤ 1 := (Measure.restrict_le_self (D x)).trans <|
     (show volume (D x) ≤ volume (A x) by
       change volume (insert x (A x)) ≤ _; rw [← singleton_union]
       exact (measure_union_le _ _).trans_eq (by simp)).trans (hvol x).le
-  have hDl x : (2 : ℝ≥0∞) ≤ μ (D x)ᶜ := by
-    have hs := measure_add_measure_compl (μ := μ) (hDc x).measurableSet
-    have hsum : (3 : ℝ≥0∞) ≤ μ (D x)ᶜ + 1 := by
-      rw [← hμ, ← hs, add_comm (μ (D x)ᶜ)]; exact add_le_add (hDs x) le_rfl
-    exact (show (2 : ℝ≥0∞) = 3 - 1 by
-      rw [show (3 : ℝ≥0∞) = 2 + 1 by norm_num]
-      exact (ENNReal.add_sub_cancel_right ENNReal.one_ne_top).symm) ▸ tsub_le_iff_right.mpr hsum
+  have hDl x : (2 : ℝ≥0∞) ≤ μ (D x)ᶜ :=
+    (ENNReal.add_le_add_iff_left ENNReal.one_ne_top).1 <| calc
+      (1 : ℝ≥0∞) + 2 = μ univ := by rw [hμ]; norm_num
+      _ = μ (D x) + μ (D x)ᶜ := (measure_add_measure_compl (hDc x).measurableSet).symm
+      _ ≤ 1 + μ (D x)ᶜ := by gcongr; exact hDs x
   have hlo : (6 : ℝ≥0∞) ≤ μ.prod μ B := by
     rw [Measure.prod_apply hB]
     exact (show (6 : ℝ≥0∞) = ∫⁻ _, 2 ∂μ by norm_num [lintegral_const, hμ]) ▸

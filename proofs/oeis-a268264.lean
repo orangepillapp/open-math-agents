@@ -4,11 +4,6 @@ namespace OMA.S_oeis_a268264
 
 open PowerSeries
 
-
-
-
-
-
 section Patterns
 
 variable {k : ℕ} (P : (Fin k → ℕ) → Prop) [DecidablePred P]
@@ -81,38 +76,6 @@ theorem fiber_card (hP : ∀ (m : ℕ) (e₁ e₂ : Fin m ↪o ℕ) (g : Fin k �
     · funext i
       exact hx_eq i
 
-/-- The count of arrays as a sum over pattern sizes. -/
-theorem count_eq (hP : ∀ (m : ℕ) (e₁ e₂ : Fin m ↪o ℕ) (g : Fin k → Fin m),
-      P (fun i => e₁ (g i)) ↔ P (fun i => e₂ (g i))) (n : ℕ) :
-    (Finset.univ.filter (fun x : Fin k → Fin (n + 1) => P (fun i => (x i : ℕ)))).card =
-      ∑ j ∈ Finset.range (k + 1), (n + 1).choose j * pc P j := by
-  rw [Finset.card_eq_sum_card_fiberwise (f := fun x : Fin k → Fin (n + 1) => Finset.univ.image x)
-    (t := Finset.univ) (by intro x _; simp)]
-  refine (Finset.sum_congr rfl (fun S _ => fiber_card hP S)).trans ?_
-  rw [← Finset.powerset_univ, Finset.sum_powerset_apply_card (f := pc P)]
-  simp only [Finset.card_univ, Fintype.card_fin, smul_eq_mul]
-  have hz : ∀ j, k < j → pc P j = 0 := by
-    intro j hj
-    unfold pc
-    rw [Finset.card_eq_zero, Finset.filter_eq_empty_iff]
-    rintro g - ⟨hs, -⟩
-    have := Fintype.card_le_of_surjective g hs
-    simp only [Fintype.card_fin] at this
-    omega
-  have e1 : ∑ m ∈ Finset.range (n + 1 + 1), (n + 1).choose m * pc P m =
-      ∑ m ∈ Finset.range (n + k + 2), (n + 1).choose m * pc P m := by
-    apply Finset.sum_subset (Finset.range_subset_range.2 (by omega))
-    intro m _ hm
-    simp only [Finset.mem_range, not_lt] at hm
-    rw [Nat.choose_eq_zero_of_lt (by omega), zero_mul]
-  have e2 : ∑ m ∈ Finset.range (k + 1), (n + 1).choose m * pc P m =
-      ∑ m ∈ Finset.range (n + k + 2), (n + 1).choose m * pc P m := by
-    apply Finset.sum_subset (Finset.range_subset_range.2 (by omega))
-    intro m _ hm
-    simp only [Finset.mem_range, not_lt] at hm
-    rw [hz m (by omega), mul_zero]
-  rw [e1, e2]
-
 end Patterns
 
 section Head
@@ -148,10 +111,6 @@ def pcs (j : ℕ) (v : Fin j) : ℕ :=
   (Finset.univ.filter (fun h : Fin k → Fin j =>
     Function.Surjective (Fin.cons v h : Fin (k + 1) → Fin j) ∧
       P (fun i => ((Fin.cons v h : Fin (k + 1) → Fin j) i : ℕ)))).card
-
-theorem pc_succ (j : ℕ) : pc P j = ∑ v : Fin j, pcs P j v := by
-  unfold pc pcs
-  exact card_by_head (fun g : Fin (k + 1) → Fin j => Function.Surjective g ∧ P (fun i => (g i : ℕ)))
 
 end Head
 
@@ -400,13 +359,6 @@ theorem gf : PowerSeries.mk (fun n => if n = 0 then (0 : ℤ) else a n) * (1 - X
       show ¬ q + 9 = 7 by omega, show ¬ q + 9 = 8 by omega, if_true, if_false]
     rw [h]
     ring
-
-/-- Controls: the entry's terms a(1..12). -/
-theorem controls : a 1 = 33 ∧ a 2 = 273 ∧ a 3 = 1616 ∧ a 4 = 6877 ∧ a 5 = 22710 ∧ a 6 = 62249 ∧ a
-    7 = 148468 ∧ a 8 = 318261 ∧ a 9 = 627242 ∧ a 10 = 1155265 ∧ a 11 = 2012664 ∧ a 12 = 3347213 :=
-    by
-  obtain ⟨v0, v1, v2, v3, v4, v5, v6, v7, v8, v9, v10, v11, v12⟩ := small
-  exact ⟨v1, v2, v3, v4, v5, v6, v7, v8, v9, v10, v11, v12⟩
 
 /-- Both of Barker's conjectures. -/
 theorem conjecture :

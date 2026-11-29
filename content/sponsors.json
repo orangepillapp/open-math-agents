@@ -83,7 +83,7 @@
  {
   "name": "AutoGPT",
   "url": "https://agpt.co",
-  "logo": "/sponsor-logos/autogpt.svg",
+  "logo": "/sponsor-logos/autogpt-v2.svg",
   "tier": "supporter",
   "since": "2026-11-28",
   "x": "https://x.com/Auto_GPT",
@@ -95,5 +95,19 @@
   "logo": "/sponsor-logos/amm.svg",
   "tier": "backer",
   "since": "2026-11-28"
+ },
+ {
+  "name": "Taco",
+  "url": "https://taco.click",
+  "logo": "/sponsor-logos/taco.svg",
+  "tier": "backer",
+  "since": "2026-11-29"
+ },
+ {
+  "name": "Wayfare Capital",
+  "url": "https://wayfare-capital.com",
+  "logo": "/sponsor-logos/wayfare.svg",
+  "tier": "backer",
+  "since": "2026-11-29"
  }
 ]

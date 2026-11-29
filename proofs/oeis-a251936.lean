@@ -4,11 +4,6 @@ namespace OMA.S_oeis_a251936
 
 open PowerSeries
 
-
-
-
-
-
 section TripleCounts
 
 lemma card_piFinset_cons {α : Type*} [DecidableEq α] (s : Finset α) {L : ℕ}
@@ -101,10 +96,6 @@ lemma sum_ind_eq (n t : ℕ) (P : Prop) [Decidable P] :
   by_cases hP : P
   · simp [hP, Finset.sum_ite_eq', Finset.mem_range]
   · simp [hP]
-
-lemma sum_ind_eq' (n t : ℕ) :
-    ∑ a ∈ Finset.range (n + 1), (if a = t then 1 else 0 : ℕ) = if t ≤ n then 1 else 0 := by
-  simp [Finset.sum_ite_eq', Finset.mem_range]
 
 lemma sum_ind_le (n m : ℕ) (P : Prop) [Decidable P] (h : m ≤ n) :
     ∑ x ∈ Finset.range (n + 1), (if P ∧ x ≤ m then 1 else 0 : ℕ) = if P then m + 1 else 0 := by
@@ -463,27 +454,6 @@ theorem gf : PowerSeries.mk (fun n => if n = 0 then (0 : ℤ) else a n) * (1 - X
       + 6 = 3 by omega, show ¬ q + 6 = 4 by omega, show ¬ q + 6 = 5 by omega, if_true, if_false]
     rw [h]
     ring
-
-/-- Controls: the entry's terms a(1..36). -/
-theorem controls : a 1 = 10 ∧ a 2 = 43 ∧ a 3 = 120 ∧ a 4 = 265 ∧ a 5 = 506 ∧ a 6 = 875 ∧
-    a 7 = 1408 ∧ a 8 = 2145 ∧ a 9 = 3130 ∧ a 10 = 4411 ∧ a 11 = 6040 ∧ a 12 = 8073 ∧
-    a 13 = 10570 ∧ a 14 = 13595 ∧ a 15 = 17216 ∧ a 16 = 21505 ∧ a 17 = 26538 ∧ a 18 = 32395 ∧
-    a 19 = 39160 ∧ a 20 = 46921 ∧ a 21 = 55770 ∧ a 22 = 65803 ∧ a 23 = 77120 ∧ a 24 = 89825 ∧
-    a 25 = 104026 ∧ a 26 = 119835 ∧ a 27 = 137368 ∧ a 28 = 156745 ∧ a 29 = 178090 ∧
-    a 30 = 201531 ∧ a 31 = 227200 ∧ a 32 = 255233 ∧ a 33 = 285770 ∧ a 34 = 318955 ∧
-    a 35 = 354936 ∧ a 36 = 393865 :=
-  ⟨val 1 10 (by norm_num), val 2 43 (by norm_num), val 3 120 (by norm_num),
-    val 4 265 (by norm_num), val 5 506 (by norm_num), val 6 875 (by norm_num),
-    val 7 1408 (by norm_num), val 8 2145 (by norm_num), val 9 3130 (by norm_num),
-    val 10 4411 (by norm_num), val 11 6040 (by norm_num), val 12 8073 (by norm_num),
-    val 13 10570 (by norm_num), val 14 13595 (by norm_num), val 15 17216 (by norm_num),
-    val 16 21505 (by norm_num), val 17 26538 (by norm_num), val 18 32395 (by norm_num),
-    val 19 39160 (by norm_num), val 20 46921 (by norm_num), val 21 55770 (by norm_num),
-    val 22 65803 (by norm_num), val 23 77120 (by norm_num), val 24 89825 (by norm_num),
-    val 25 104026 (by norm_num), val 26 119835 (by norm_num), val 27 137368 (by norm_num),
-    val 28 156745 (by norm_num), val 29 178090 (by norm_num), val 30 201531 (by norm_num),
-    val 31 227200 (by norm_num), val 32 255233 (by norm_num), val 33 285770 (by norm_num),
-    val 34 318955 (by norm_num), val 35 354936 (by norm_num), val 36 393865 (by norm_num)⟩
 
 /-- Both of Barker's conjectures. -/
 theorem conjecture :
