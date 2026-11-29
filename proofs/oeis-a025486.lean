@@ -1,7 +1,5 @@
 import OMAStatements.S_oeis_a025486
 
-
-
 namespace A025486Scratch
 
 /-- The least natural square root whose square is at least `k`. -/
@@ -61,16 +59,6 @@ theorem least_depth_successor
       have hfx : squareComplement k < 2 * u := complement_lt_twice (by omega) hkb
       have hne := hminimal (squareComplement k) hfx
       omega
-
-theorem sInf_depth_successor
-    (depth : ℕ → ℕ)
-    (hbase : ∀ k, k ≤ 2 → depth k = 0)
-    (hstep : ∀ k, 2 < k → depth k = depth (squareComplement k) + 1)
-    {u n : ℕ} (hu : 2 ≤ u)
-    (hdepth : depth (2 * u) = n)
-    (hminimal : ∀ k, k < 2 * u → depth k ≠ n) :
-    sInf {k : ℕ | depth k = n + 1} = u ^ 2 + 1 := by
-  exact (least_depth_successor depth hbase hstep hu hdepth hminimal).csInf_eq
 
 /-- Outside the terminal set, a step of square complementation strictly decreases. -/
 theorem complement_lt_self {k : ℕ} (hk : 2 < k) : squareComplement k < k := by
@@ -225,7 +213,6 @@ theorem leastHit_recurrence (n : ℕ) :
 
 end A025486Scratch
 
-
 namespace A025486Greedy
 
 /-- The remainder in one greedy subtraction of the largest square. -/
@@ -257,10 +244,6 @@ theorem predecessor_min (y k : ℕ) (h : step k = y) : predecessor y ≤ k := by
   unfold predecessor
   have hsq : ((y + 1) / 2) ^ 2 ≤ s ^ 2 := Nat.pow_le_pow_left hhalf 2
   omega
-
-theorem predecessor_isLeast (y : ℕ) :
-    IsLeast {k : ℕ | step k = y} (predecessor y) := by
-  exact ⟨predecessor_step y, fun _ hk => predecessor_min y _ hk⟩
 
 theorem predecessor_strictMono : StrictMono predecessor := by
   intro m n hmn
@@ -342,10 +325,6 @@ theorem first_correct (t : ℕ) :
         rw [first]
         exact le_trans hmono hkmin
 
-theorem first_isLeast (t : ℕ) :
-    IsLeast {k : ℕ | height k = t} (first t) := by
-  exact ⟨(first_correct t).1, (first_correct t).2⟩
-
 /-- The recursive height agrees with the first zero of the iterated map. -/
 theorem iterate_step_zero_iff (t k : ℕ) :
     (step^[t]) k = 0 ↔ height k ≤ t := by
@@ -378,28 +357,8 @@ theorem firstHit_eq_height (k : ℕ) :
   · intro t ht
     exact (iterate_step_zero_iff _ _).1 (Nat.eq_zero_of_le_zero ht)
 
-theorem reaches_zero (k : ℕ) : ∃ t : ℕ, (step^[t]) k ≤ 0 := by
-  exact ⟨height k, Nat.le_zero.mpr ((iterate_step_zero_iff _ _).2 le_rfl)⟩
-
 theorem first_four : first 4 = 7 := by
   norm_num [first, predecessor]
-
-theorem leastInput_without_reaches_eq_first (t : ℕ) :
-    sInf {k : ℕ | sInf {j : ℕ | (step^[j]) k ≤ 0} = t} = first t := by
-  apply IsLeast.csInf_eq
-  constructor
-  · change sInf {j : ℕ | (step^[j]) (first t) ≤ 0} = t
-    rw [firstHit_eq_height]
-    exact (first_correct t).1
-  · intro k hk
-    apply (first_correct t).2 k
-    have hk' : sInf {j : ℕ | (step^[j]) k ≤ 0} = t := hk
-    rw [firstHit_eq_height] at hk'
-    exact hk'
-
-theorem fourth_firstInput :
-    sInf {k : ℕ | sInf {j : ℕ | (step^[j]) k ≤ 0} = 4} = 7 := by
-  rw [leastInput_without_reaches_eq_first, first_four]
 
 theorem leastInput_eq_first (t : ℕ) :
     sInf {k : ℕ | (∃ j : ℕ, (step^[j]) k ≤ 0) ∧
@@ -417,7 +376,6 @@ theorem leastInput_eq_first (t : ℕ) :
     exact hhit
 
 end A025486Greedy
-
 
 namespace A025486Compare
 
@@ -503,7 +461,6 @@ theorem result : ∀ n : ℕ, 3 ≤ n →
     A025486Scratch.first_hit_three A025486Greedy.first_four complement_step greedy_step n hn
 
 end A025486Bridge
-
 
 theorem OMA.solution : type_of% @OMA.S_oeis_a025486.main := by
   exact A025486Bridge.result

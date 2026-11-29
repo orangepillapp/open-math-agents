@@ -285,19 +285,6 @@ theorem gf : PowerSeries.mk (fun n => (a n : ℚ)) =
       ring
   rw [← key, mul_assoc, PowerSeries.mul_inv_cancel _ hden, mul_one]
 
-/-- Controls: the entry's data a(0..19). -/
-theorem controls : a 0 = 1 ∧ a 1 = 10 ∧ a 2 = 100 ∧ a 3 = 1000 ∧ a 4 = 10001 ∧ a 5 = 100010 ∧
-    a 6 = 1000101 ∧ a 7 = 10001010 ∧ a 8 = 100010101 ∧ a 9 = 1000101011 ∧
-    a 10 = 10001010110 ∧ a 11 = 100010101100 ∧ a 12 = 1000101011000 ∧
-    a 13 = 10001010110001 ∧ a 14 = 100010101100010 ∧ a 15 = 1000101011000101 ∧
-    a 16 = 10001010110001010 ∧ a 17 = 100010101100010101 ∧ a 18 = 1000101011000101010 ∧
-    a 19 = 10001010110001010101 := by
-  refine ⟨values.1, values.2.1, values.2.2.1, values.2.2.2.1, values.2.2.2.2.1,
-    values.2.2.2.2.2.1, values.2.2.2.2.2.2.1, values.2.2.2.2.2.2.2.1, values.2.2.2.2.2.2.2.2.1,
-    values.2.2.2.2.2.2.2.2.2.1, values.2.2.2.2.2.2.2.2.2.2.1, values.2.2.2.2.2.2.2.2.2.2.2.1,
-    values.2.2.2.2.2.2.2.2.2.2.2.2.1, values.2.2.2.2.2.2.2.2.2.2.2.2.2, ?_, ?_, ?_, ?_, ?_, ?_⟩ <;>
-    rw [keller] <;> norm_num
-
 /-- Barker's two conjectures and Keller's. -/
 theorem conjecture :
     (∀ n : ℕ, 10 < n →

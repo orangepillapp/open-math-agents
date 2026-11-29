@@ -15,13 +15,7 @@ theorem OMA.solution : type_of% @Erdos939.erdos_939.variants.triples := by
     intro N
     induction N with
     | zero =>
-      refine ⟨-271, 919, by decide, by decide, by decide, ?_, by decide⟩
-      change (3 : ℕ).Full (146 ^ 3 * 3 ^ 3 * 9)
-      have h243 : (3 : ℕ).Full (3 ^ 5) := fun p hp => by
-        obtain ⟨hp, hd, _⟩ := Nat.mem_primeFactors.mp hp
-        have h3 : p = 3 := (Nat.prime_dvd_prime_iff_eq hp Nat.prime_three).mp (hp.dvd_of_dvd_pow hd)
-        subst h3; exact pow_dvd_pow 3 (by decide)
-      simpa [show (146 ^ 3 * 3 ^ 3 * 9 : ℕ) = 146 ^ 3 * 3 ^ 5 by norm_num] using hf 146 (3 ^ 5) h243
+      exact ⟨-271, 919, by decide, by decide, by decide, by decide +kernel, by decide⟩
     | succ N ih =>
       obtain ⟨x, y, hxy, hx, hy, hfc, hN⟩ := ih
       let A := x ^ 3 + 2 * y ^ 3
