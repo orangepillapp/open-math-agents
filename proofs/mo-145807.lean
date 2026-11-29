@@ -69,17 +69,8 @@ lemma bound (x : ℝ) (n : ℕ) :
 
 lemma abs_sum (x : ℝ) : |a.eval x| + |b.eval x| = max 1 |x| := by
   simp [a,b]
-  rcases le_total x (-1) with h|h
-  · rw [abs_of_nonpos (by linarith : x ≤ 0), max_eq_right (by linarith)]
-    rw [abs_of_nonpos (by linarith : x+1 ≤ 0), abs_of_nonpos (by linarith : x-1 ≤ 0)]
-    ring
-  · rcases le_total x 1 with h'|h'
-    · rw [max_eq_left (abs_le.mpr ⟨by linarith, h'⟩),
-        abs_of_nonneg (by linarith : 0 ≤ x+1), abs_of_nonpos (by linarith : x-1 ≤ 0)]
-      ring
-    · rw [abs_of_nonneg (by linarith : 0 ≤ x), max_eq_right h',
-        abs_of_nonneg (by linarith : 0 ≤ x+1), abs_of_nonneg (by linarith : 0 ≤ x-1)]
-      ring
+  rcases abs_cases (x+1) with ⟨h1, _⟩ | ⟨h1, _⟩ <;> rcases abs_cases (x-1) with ⟨h2, _⟩ | ⟨h2, _⟩ <;>
+    rcases abs_cases x with ⟨h3, _⟩ | ⟨h3, _⟩ <;> simp only [max_def, h3] <;> split_ifs <;> linarith
 
 noncomputable def witness (n : ℕ) := a^2 * (pair n).2
 

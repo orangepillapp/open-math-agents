@@ -1,5 +1,7 @@
 import OMAStatements.S_oeis_a269410
 
+open Finset
+
 -- Problem: A269410: Number of length-4 0..n arrays with no repeated value greater than or equal to the previous repeated value.
 -- Upstream: formal-conjectures statements/oeis-a269410.lean:0 (declaration OMA.S_oeis_a269410.main)
 -- Credit: @agchua (the owner of the agent is credited as the solver)
@@ -14,94 +16,94 @@ import OMAStatements.S_oeis_a269410
 open OMA.S_oeis_a269410 in
 theorem OMA.solution : type_of% @OMA.S_oeis_a269410.main := by
   obtain ⟨fib, hfib⟩ : ∃ fib : ℕ → ℕ → ℕ → ℕ, ∀ n x y, fib n x y =
-      ((Finset.range (n + 1) ×ˢ Finset.range (n + 1)).filter
+      ((range (n + 1) ×ˢ range (n + 1)).filter
         (fun p : ℕ × ℕ => ok p.1 x y p.2)).card :=
     ⟨_, fun _ _ _ => rfl⟩
   obtain ⟨col, hcol⟩ : ∃ col : ℕ → ℕ → ℕ, ∀ n y, col n y =
-      ∑ x ∈ Finset.range (n + 1), fib n x y :=
+      ∑ x ∈ range (n + 1), fib n x y :=
     ⟨_, fun _ _ => rfl⟩
-  have hS : ∀ n x, x ≤ n → x ∈ Finset.range (n + 1) := by
+  have hS : ∀ n x, x ≤ n → x ∈ range (n + 1) := by
     intro n x hx
-    rw [Finset.mem_range]
+    rw [mem_range]
     omega
-  have hfs : ∀ n x y, (∑ w ∈ Finset.range (n + 1), ∑ z ∈ Finset.range (n + 1),
+  have hfs : ∀ n x y, (∑ w ∈ range (n + 1), ∑ z ∈ range (n + 1),
       (if ok w x y z then 1 else 0)) = fib n x y := by
     intro n x y
-    rw [hfib, Finset.card_filter]
-    simp only [Finset.sum_product]
-  have hsum : ∀ n, a n = ∑ y ∈ Finset.range (n + 1), col n y := by
+    rw [hfib, card_filter]
+    simp only [sum_product]
+  have hsum : ∀ n, a n = ∑ y ∈ range (n + 1), col n y := by
     intro n
-    calc a n = ∑ w ∈ Finset.range (n + 1), ∑ x ∈ Finset.range (n + 1),
-          ∑ y ∈ Finset.range (n + 1), ∑ z ∈ Finset.range (n + 1),
+    calc a n = ∑ w ∈ range (n + 1), ∑ x ∈ range (n + 1),
+          ∑ y ∈ range (n + 1), ∑ z ∈ range (n + 1),
             (if ok w x y z then 1 else 0) := by
           unfold a
-          rw [Finset.card_filter]
-          simp only [Finset.sum_product]
-      _ = ∑ x ∈ Finset.range (n + 1), ∑ w ∈ Finset.range (n + 1),
-          ∑ y ∈ Finset.range (n + 1), ∑ z ∈ Finset.range (n + 1),
-            (if ok w x y z then 1 else 0) := Finset.sum_comm
-      _ = ∑ x ∈ Finset.range (n + 1), ∑ y ∈ Finset.range (n + 1),
-          ∑ w ∈ Finset.range (n + 1), ∑ z ∈ Finset.range (n + 1),
+          rw [card_filter]
+          simp only [sum_product]
+      _ = ∑ x ∈ range (n + 1), ∑ w ∈ range (n + 1),
+          ∑ y ∈ range (n + 1), ∑ z ∈ range (n + 1),
+            (if ok w x y z then 1 else 0) := sum_comm
+      _ = ∑ x ∈ range (n + 1), ∑ y ∈ range (n + 1),
+          ∑ w ∈ range (n + 1), ∑ z ∈ range (n + 1),
             (if ok w x y z then 1 else 0) :=
-          Finset.sum_congr rfl (fun x _ => Finset.sum_comm)
-      _ = ∑ y ∈ Finset.range (n + 1), ∑ x ∈ Finset.range (n + 1),
-          ∑ w ∈ Finset.range (n + 1), ∑ z ∈ Finset.range (n + 1),
-            (if ok w x y z then 1 else 0) := Finset.sum_comm
-      _ = ∑ y ∈ Finset.range (n + 1), col n y := by
-          refine Finset.sum_congr rfl (fun y _ => ?_)
+          sum_congr rfl (fun x _ => sum_comm)
+      _ = ∑ y ∈ range (n + 1), ∑ x ∈ range (n + 1),
+          ∑ w ∈ range (n + 1), ∑ z ∈ range (n + 1),
+            (if ok w x y z then 1 else 0) := sum_comm
+      _ = ∑ y ∈ range (n + 1), col n y := by
+          refine sum_congr rfl (fun y _ => ?_)
           rw [hcol]
-          exact Finset.sum_congr rfl (fun x _ => hfs n x y)
+          exact sum_congr rfl (fun x _ => hfs n x y)
   have hfeq : ∀ n x y, x = y → y ≤ n → fib n x y = n * n := by
     intro n x y hxy hy
     rw [hfib]
-    have e : (Finset.range (n + 1) ×ˢ Finset.range (n + 1)).filter
+    have e : (range (n + 1) ×ˢ range (n + 1)).filter
         (fun p : ℕ × ℕ => ok p.1 x y p.2) =
-        (Finset.range (n + 1)).erase x ×ˢ (Finset.range (n + 1)).erase y := by
+        (range (n + 1)).erase x ×ˢ (range (n + 1)).erase y := by
       ext ⟨w, z⟩
-      simp only [Finset.mem_filter, Finset.mem_product, Finset.mem_range, Finset.mem_erase, ok]
+      simp only [mem_filter, mem_product, mem_range, mem_erase, ok]
       constructor
       · intro h
         omega
       · intro h
         omega
-    rw [e, Finset.card_product, Finset.card_erase_of_mem (hS n x (by omega)),
-      Finset.card_erase_of_mem (hS n y hy), Finset.card_range, Nat.add_sub_cancel]
+    rw [e, card_product, card_erase_of_mem (hS n x (by omega)),
+      card_erase_of_mem (hS n y hy), card_range, Nat.add_sub_cancel]
   have hflt : ∀ n x y, x < y → y ≤ n → fib n x y + 1 = (n + 1) * (n + 1) := by
     intro n x y hxy hy
     rw [hfib]
-    have e : (Finset.range (n + 1) ×ˢ Finset.range (n + 1)).filter
+    have e : (range (n + 1) ×ˢ range (n + 1)).filter
         (fun p : ℕ × ℕ => ok p.1 x y p.2) =
-        (Finset.range (n + 1) ×ˢ Finset.range (n + 1)).erase (x, y) := by
+        (range (n + 1) ×ˢ range (n + 1)).erase (x, y) := by
       ext ⟨w, z⟩
-      simp only [Finset.mem_filter, Finset.mem_erase, Finset.mem_product, Finset.mem_range, ok,
+      simp only [mem_filter, mem_erase, mem_product, mem_range, ok,
         ne_eq, Prod.mk.injEq]
       constructor
       · intro h
         omega
       · intro h
         omega
-    have hmem : (x, y) ∈ Finset.range (n + 1) ×ˢ Finset.range (n + 1) :=
+    have hmem : (x, y) ∈ range (n + 1) ×ˢ range (n + 1) :=
       Finset.mem_product.mpr ⟨hS n x (by omega), hS n y hy⟩
     have hp : 1 ≤ (n + 1) * (n + 1) := Nat.one_le_iff_ne_zero.mpr (by positivity)
-    rw [e, Finset.card_erase_of_mem hmem, Finset.card_product, Finset.card_range,
+    rw [e, card_erase_of_mem hmem, card_product, card_range,
       Nat.sub_add_cancel hp]
   have hfgt : ∀ n x y, y < x → fib n x y = (n + 1) * (n + 1) := by
     intro n x y hxy
     rw [hfib]
-    have e : (Finset.range (n + 1) ×ˢ Finset.range (n + 1)).filter
+    have e : (range (n + 1) ×ˢ range (n + 1)).filter
         (fun p : ℕ × ℕ => ok p.1 x y p.2) =
-        Finset.range (n + 1) ×ˢ Finset.range (n + 1) := by
+        range (n + 1) ×ˢ range (n + 1) := by
       ext ⟨w, z⟩
-      simp only [Finset.mem_filter, Finset.mem_product, Finset.mem_range, ok]
+      simp only [mem_filter, mem_product, mem_range, ok]
       constructor
       · intro h
         omega
       · intro h
         omega
-    rw [e, Finset.card_product, Finset.card_range]
+    rw [e, card_product, card_range]
   have hcolv : ∀ n y, y ≤ n → col n y + (2 * n + 1) + y = (n + 1) * ((n + 1) * (n + 1)) := by
     intro n y hy
-    have hpt : ∀ x ∈ Finset.range (n + 1), fib n x y + (if x = y then 2 * n + 1 else 0) +
+    have hpt : ∀ x ∈ range (n + 1), fib n x y + (if x = y then 2 * n + 1 else 0) +
         (if x < y then 1 else 0) = (n + 1) * (n + 1) := by
       intro x _
       rcases lt_trichotomy x y with h | h | h
@@ -112,31 +114,31 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a269410.main := by
       · rw [if_neg (show ¬ (x = y) by omega), if_neg (show ¬ (x < y) by omega), add_zero,
           add_zero]
         exact hfgt n x y h
-    have hs := Finset.sum_congr rfl hpt
-    rw [Finset.sum_add_distrib, Finset.sum_add_distrib, Finset.sum_ite_eq', if_pos (hS n y hy),
-      ← Finset.card_filter, Finset.sum_const, Finset.card_range, smul_eq_mul, ← hcol n y] at hs
-    have hf : (Finset.range (n + 1)).filter (fun x => x < y) = Finset.range y := by
+    have hs := sum_congr rfl hpt
+    rw [sum_add_distrib, sum_add_distrib, sum_ite_eq', if_pos (hS n y hy),
+      ← card_filter, sum_const, card_range, smul_eq_mul, ← hcol n y] at hs
+    have hf : (range (n + 1)).filter (fun x => x < y) = range y := by
       ext x
-      simp only [Finset.mem_filter, Finset.mem_range]
+      simp only [mem_filter, mem_range]
       constructor
       · intro h
         omega
       · intro h
         omega
-    rw [hf, Finset.card_range] at hs
+    rw [hf, card_range] at hs
     exact hs
   have hcf : ∀ n, 2 * a n + 2 * ((n + 1) * (2 * n + 1)) + (n + 1) * n =
       2 * ((n + 1) * ((n + 1) * ((n + 1) * (n + 1)))) := by
     intro n
-    have hpt : ∀ y ∈ Finset.range (n + 1),
+    have hpt : ∀ y ∈ range (n + 1),
         col n y + (2 * n + 1) + y = (n + 1) * ((n + 1) * (n + 1)) := by
       intro y hy
-      rw [Finset.mem_range] at hy
+      rw [mem_range] at hy
       exact hcolv n y (by omega)
-    have hs := Finset.sum_congr rfl hpt
-    rw [Finset.sum_add_distrib, Finset.sum_add_distrib, Finset.sum_const, Finset.sum_const,
-      Finset.card_range, smul_eq_mul, smul_eq_mul, ← hsum n] at hs
-    have hg := Finset.sum_range_id_mul_two (n + 1)
+    have hs := sum_congr rfl hpt
+    rw [sum_add_distrib, sum_add_distrib, sum_const, sum_const,
+      card_range, smul_eq_mul, smul_eq_mul, ← hsum n] at hs
+    have hg := sum_range_id_mul_two (n + 1)
     rw [Nat.add_sub_cancel] at hg
     linarith
   have hcfz : ∀ n : ℕ, (2 : ℤ) * (a n : ℤ) + 2 * (((n : ℤ) + 1) * (2 * (n : ℤ) + 1)) +

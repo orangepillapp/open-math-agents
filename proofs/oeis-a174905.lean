@@ -68,22 +68,9 @@ lemma K_pw : K.Pairwise (· < ·) := by
 lemma K_chain : K.IsChain (fun x y => r x y = true) :=
   List.isChain_of_mem_splitBy (l := l) (by rw [hb]; simp)
 
-lemma lt_K {x y : ℕ} (hx : x ∈ P.flatten) (hy : y ∈ K) : x < y := by
-  have h := hl; rw [l_eq hl hb, List.pairwise_append, List.pairwise_append] at h
-  exact h.1.2.2 x hx y hy
-
 lemma K_lt {x y : ℕ} (hx : x ∈ K) (hy : y ∈ T.flatten) : x < y := by
   have h := hl; rw [l_eq hl hb, List.pairwise_append] at h
   exact h.2.2 x (by simp [hx]) y hy
-
-lemma mem_K_of_between {x : ℕ} (hx : x ∈ l) (h1 : K.head (K_ne hl hb) ≤ x)
-    (h2 : x ≤ K.getLast (K_ne hl hb)) : x ∈ K := by
-  rw [l_eq hl hb] at hx
-  rcases List.mem_append.mp hx with h | h
-  · rcases List.mem_append.mp h with h | h
-    · have := lt_K hl hb h (List.head_mem (K_ne hl hb)); omega
-    · exact h
-  · have := K_lt hl hb (List.getLast_mem (K_ne hl hb)) h; omega
 
 lemma gap_before (hP : P ≠ []) {x : ℕ} (hx : x ∈ l) (hlt : x < K.head (K_ne hl hb)) :
     2 * x < K.head (K_ne hl hb) := by
@@ -113,34 +100,6 @@ lemma gap_before (hP : P ≠ []) {x : ℕ} (hx : x ∈ l) (hlt : x < K.head (K_n
     · rw [List.pairwise_append] at hpw
       exact (hpw.2.2 x h _ (List.getLast_mem hQne)).le
     · exact le_getLast_of_pw (List.pairwise_append.mp hpw).2.1 hQne h
-  omega
-
-lemma gap_after (hT : T ≠ []) {x : ℕ} (hx : x ∈ l) (hlt : K.getLast (K_ne hl hb) < x) :
-    2 * K.getLast (K_ne hl hb) < x := by
-  have hxT : x ∈ T.flatten := by
-    rw [l_eq hl hb] at hx
-    rcases List.mem_append.mp hx with h | h
-    · rcases List.mem_append.mp h with h | h
-      · have := lt_K hl hb h (List.getLast_mem (K_ne hl hb)); omega
-      · have := le_getLast_of_pw (K_pw hl hb) (K_ne hl hb) h; omega
-    · exact h
-  obtain ⟨U, T', rfl⟩ := List.exists_cons_of_ne_nil hT
-  have hUne : U ≠ [] := List.ne_nil_of_mem_splitBy (r := r) (l := l) (by rw [hb]; simp)
-  have hch := List.isChain_getLast_head_splitBy r l
-  rw [hb, List.isChain_append] at hch
-  have hch2 := hch.2.1
-  rw [List.isChain_cons_cons] at hch2
-  obtain ⟨_, _, hrel⟩ := hch2.1
-  simp only [r, decide_eq_false_iff_not, not_le] at hrel
-  have hpw : (U ++ T'.flatten).Pairwise (· < ·) := by
-    have h := hl; rw [l_eq hl hb, List.pairwise_append] at h
-    simpa using h.2.1
-  have hxge : U.head hUne ≤ x := by
-    have hxT' : x ∈ U ++ T'.flatten := by simpa using hxT
-    rcases List.mem_append.mp hxT' with h | h
-    · exact head_le_of_pw (List.pairwise_append.mp hpw).1 hUne h
-    · rw [List.pairwise_append] at hpw
-      exact (hpw.2.2 _ (List.head_mem hUne) x h).le
   omega
 
 end blocks

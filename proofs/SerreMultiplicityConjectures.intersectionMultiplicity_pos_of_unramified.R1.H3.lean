@@ -9,7 +9,6 @@ open IsLocalRing Module Ideal TensorProduct CategoryTheory Limits MonoidalCatego
 
 namespace SerreCohenStructure
 
-
 lemma exists_ltSeries_of_krullDim_eq_natCast {α : Type*} [Preorder α] {n : ℕ}
     (h : Order.krullDim α = (n : WithBot ℕ∞)) :
     ∃ c : LTSeries α, c.length = n := by
@@ -430,14 +429,6 @@ noncomputable def z14 (C:Type) [CommRing C] :
  | n+1,i =>
   Fin.lastCases (PowerSeries.X:PowerSeries (z0 C n))
    (fun j=>PowerSeries.C (z14 C j)) i
-noncomputable def z15 {C D:Type} [CommRing C] [CommRing D] (f:C →+* D) :
-  ∀ n : ℕ,z0 C n →+* z0 D n
- | 0=>f
- | n+1=>PowerSeries.map (z15 f n)
-lemma z16 (C:Type) [CommRing C] :
-  ∀ n : ℕ,Injective (z13 C n)
- | 0=>Function.injective_id
- | n+1=>(PowerSeries.C_injective (R:=z0 C n)).comp (z16 C n)
 lemma z17 {C:Type} [CommRing C] [IsLocalRing C] :
   ∀ (n : ℕ) {c:C},c∈maximalIdeal C→z13 C n c∈maximalIdeal (z0 C n)
  | 0,_,hc=>hc
@@ -452,43 +443,6 @@ lemma z18 {C:Type} [CommRing C] [IsLocalRing C] :
    simp only [z14,Fin.lastCases_last];exact z4
   ·
    intro j;simp only [z14,Fin.lastCases_castSucc];rw [z3,PowerSeries.constantCoeff_C];exact z18 j
-lemma z19 {C D:Type} [CommRing C] [CommRing D] (f:C →+* D) :
-  ∀ (n : ℕ) (c:C),z15 f n (z13 C n c)=z13 D n (f c)
- | 0,_=>rfl
- | n+1,c=>by
-  change PowerSeries.map (z15 f n) (PowerSeries.C (z13 C n c))=PowerSeries.C (z13 D n (f c));rw [PowerSeries.map_C,z19 f n c]
-lemma z20 {C D:Type} [CommRing C] [CommRing D] (f:C →+* D) :
-  ∀ {n : ℕ} (i:Fin n),z15 f n (z14 C i)=z14 D i
- | 0,i=>Fin.elim0 i
- | n+1,i=>by
-  refine Fin.lastCases ?_ ?_ i
-  ·
-   simp only [z14,Fin.lastCases_last,z15];exact PowerSeries.map_X (z15 f n)
-  ·
-   intro j;simp only [z14,Fin.lastCases_castSucc,z15];rw [PowerSeries.map_C,z20 f j]
-lemma z21 {C D:Type} [CommRing C] [CommRing D] {f:C →+* D}
-  (hf:Injective f) :
-  ∀ n : ℕ,Injective (z15 f n)
- | 0=>hf
- | n+1=>by
-  intro a b hab;ext k;have hk:=congrArg (PowerSeries.coeff k) hab;change z15 f n (PowerSeries.coeff k a)=z15 f n (PowerSeries.coeff k b) at hk;exact z21 hf n hk
-lemma z22 {C D:Type} [CommRing C] [CommRing D] {f:C →+* D}
-  (hf:Surjective f) :
-  ∀ n : ℕ,Surjective (z15 f n)
- | 0=>hf
- | n+1=>by
-  intro b;have ih:=z22 hf n
-  refine ⟨PowerSeries.mk fun k=>(ih (PowerSeries.coeff k b)).choose,?_⟩
-  ext k;simp only [z15,PowerSeries.coeff_map,PowerSeries.coeff_mk];exact (ih (PowerSeries.coeff k b)).choose_spec
-lemma z23 {C D:Type} [CommRing C] [IsLocalRing C] [CommRing D] [IsLocalRing D]
-  {f:C →+* D} (hf:∀ c∈maximalIdeal C,f c∈maximalIdeal D) :
-  ∀ (n : ℕ) {x:z0 C n},x∈maximalIdeal (z0 C n)→z15 f n x∈maximalIdeal (z0 D n)
- | 0,_,hx=>hf _ hx
- | n+1,x,hx=>by
-  change PowerSeries.map (z15 f n) x∈maximalIdeal (PowerSeries (z0 D n));rw [z3];have hx0:PowerSeries.constantCoeff x∈maximalIdeal (z0 C n):=(z3 x).mp hx
-  have q0:PowerSeries.constantCoeff (PowerSeries.map (z15 f n) x)=z15 f n (PowerSeries.constantCoeff x):=by
-   rw [← PowerSeries.coeff_zero_eq_constantCoeff,PowerSeries.coeff_map,PowerSeries.coeff_zero_eq_constantCoeff]
-  rw [q0];exact z23 hf n hx0
 lemma z24 {C R:Type} [CommRing C] [IsLocalRing C]
   [CommRing R] [IsLocalRing R] [IsAdicComplete (maximalIdeal R) R]
   (phi:C →+* R) (q0:∀ c∈maximalIdeal C,phi c∈maximalIdeal R) :
@@ -513,184 +467,6 @@ lemma z24 {C R:Type} [CommRing C] [IsLocalRing C]
     simp only [z14,Fin.lastCases_last];exact hf1_X
    ·
     intro j;simp only [z14,Fin.lastCases_castSucc];rw [hf1_C,hf0_var]
-lemma z25 {S:Type*} [CommRing S] [IsNoetherianRing S] (I:Ideal S) :
-  RingHom.ker (PowerSeries.map (Ideal.Quotient.mk I))=I.map (PowerSeries.C (R:=S)):=by
- refine le_antisymm ?_ ?_
- ·
-  intro f hf;rw [RingHom.mem_ker] at hf
-  have q0:∀ k : ℕ,PowerSeries.coeff k f∈I:=fun k=>by
-   have hk:=congrArg (PowerSeries.coeff k) hf;rw [PowerSeries.coeff_map,map_zero,Ideal.Quotient.eq_zero_iff_mem] at hk;exact hk
-  obtain ⟨T,hT⟩:=IsNoetherian.noetherian I
-  have q2:∀ k : ℕ,∃ c:T→S,∑ t:T,c t*(t:S)=PowerSeries.coeff k f:=fun k=>by
-   have h1:PowerSeries.coeff k f∈Submodule.span S (T:Set S):=hT▸q0 k;rw [Submodule.mem_span_finset] at h1;obtain ⟨g,_,hg⟩:=h1
-   refine ⟨fun t=>g t.1,?_⟩
-   simpa [smul_eq_mul] using (Finset.sum_coe_sort T (fun x=>g x*x)).trans hg
-  let ps:T→PowerSeries S:=fun t=>PowerSeries.mk fun k=>(q2 k).choose t
-  have q1:f = ∑ t:T,ps t*PowerSeries.C (t:S):=by
-   ext k;rw [map_sum]
-   have q3 : ∑ t:T,PowerSeries.coeff k (ps t*PowerSeries.C (t:S)) = ∑ t:T,(q2 k).choose t*(t:S):=by
-    refine Finset.sum_congr rfl fun t _ => ?_
-    rw [PowerSeries.coeff_mul_C];simp [ps]
-   rw [q3,(q2 k).choose_spec]
-  rw [q1]
-  refine Ideal.sum_mem _ fun t _ => ?_
-  refine Ideal.mul_mem_left _ _ ?_
-  exact mem_map_of_mem PowerSeries.C (hT▸subset_span t.2)
- ·
-  rw [map_le_iff_le_comap];intro a ha;rw [mem_comap,RingHom.mem_ker,PowerSeries.map_C];have ha0:Ideal.Quotient.mk I a=0:=Ideal.Quotient.eq_zero_iff_mem.mpr ha;rw [ha0,map_zero]
-lemma z26 {S:Type} [CommRing S] [IsNoetherianRing S] (I:Ideal S) :
-  ∀ n : ℕ,RingHom.ker (z15 (Ideal.Quotient.mk I) n)=I.map (z13 S n)
- | 0=>by
-  change RingHom.ker (Ideal.Quotient.mk I)=I.map (RingHom.id S);rw [mk_ker,Ideal.map_id]
- | n+1=>by
-  let _:=instIsNoetherianRingIterPowerSeries S n;let g:=z15 (Ideal.Quotient.mk I) n;have q0:Surjective g:=z22 Ideal.Quotient.mk_surjective n;have q3:RingHom.ker g=I.map (z13 S n):=z26 I n;let J:Ideal (z0 S n):=I.map (z13 S n);let eQ:(z0 S n⧸J) ≃+* z0 (S⧸I) n:=(Ideal.quotEquivOfEq q3.symm).trans (RingHom.quotientKerEquivOfSurjective q0)
-  have q4:g=eQ.toRingHom.comp (Ideal.Quotient.mk J):=by
-   ext x;rfl
-  change RingHom.ker (PowerSeries.map g)=I.map ((PowerSeries.C).comp (z13 S n));rw [← Ideal.map_map,q4]
-  have q1:PowerSeries.map (eQ.toRingHom.comp (Ideal.Quotient.mk J))=(PowerSeries.map eQ.toRingHom).comp (PowerSeries.map (Ideal.Quotient.mk J)):=by
-   ext f k;simp [PowerSeries.coeff_map]
-  rw [q1];ext f;rw [RingHom.mem_ker,RingHom.comp_apply]
-  have q2:Injective (PowerSeries.map eQ.toRingHom):=by
-   intro a b hab;ext k;have hk:=congrArg (PowerSeries.coeff k) hab;rw [PowerSeries.coeff_map,PowerSeries.coeff_map] at hk;exact eQ.injective hk
-  rw [map_eq_zero_iff _ q2,← RingHom.mem_ker,z25 J]
-noncomputable def z27 {S:Type} [CommRing S] [IsNoetherianRing S] (I:Ideal S) (n : ℕ) :
-  (z0 S n⧸I.map (z13 S n)) ≃+* z0 (S⧸I) n :=
- (Ideal.quotEquivOfEq (z26 I n).symm).trans
-  (RingHom.quotientKerEquivOfSurjective (z22 Ideal.Quotient.mk_surjective n))
-noncomputable def z28 {A B:Type*} [CommRing A] [CommRing B]
-  (f:A →+* B) (c:B) (k : ℕ) (hc:c ^ k=0) :
-  PowerSeries A →+* B where
- toFun F := ∑ i∈Finset.range k,f (PowerSeries.coeff i F)*c ^ i
- map_zero':=by simp
- map_add' F G:=by simp [map_add,add_mul,Finset.sum_add_distrib]
- map_one':=by
-  cases k with
-  | zero =>
-   rw [pow_zero] at hc;have : Subsingleton B:=subsingleton_of_zero_eq_one hc.symm;exact Subsingleton.elim _ _
-  | succ k =>
-   rw [Finset.sum_eq_single 0]
-   · simp
-   · intro i _ hi0;simp [PowerSeries.coeff_one,hi0]
-   · intro h0;exact absurd (Finset.mem_range.mpr (Nat.succ_pos k)) h0
- map_mul' F G:=by
-  have hcn:∀ m,k ≤ m→c ^ m=0:=fun m hm=>by
-   rw [← Nat.add_sub_of_le hm,pow_add,hc,zero_mul]
-  have q4 : ∑ i∈Finset.range k,f (PowerSeries.coeff i (F*G))*c ^ i =
-    ∑ i∈Finset.range k,∑ p∈Finset.HasAntidiagonal.antidiagonal i,(f (PowerSeries.coeff p.1 F)*c ^ p.1)*(f (PowerSeries.coeff p.2 G)*c ^ p.2):=by
-   refine Finset.sum_congr rfl fun i _ => ?_
-   rw [PowerSeries.coeff_mul,map_sum,Finset.sum_mul]
-   refine Finset.sum_congr rfl fun p hp => ?_
-   rw [Finset.HasAntidiagonal.mem_antidiagonal] at hp;rw [← hp,pow_add,map_mul];ring
-  rw [q4,Finset.sum_mul];simp_rw [Finset.mul_sum]
-  have q0 : ∑ a∈Finset.range k,∑ b∈Finset.range k,(f (PowerSeries.coeff a F)*c ^ a)*(f (PowerSeries.coeff b G)*c ^ b) =
-    ∑ p∈(Finset.range k ×ˢ Finset.range k).filter (fun p=>p.1+p.2 < k),(f (PowerSeries.coeff p.1 F)*c ^ p.1)*(f (PowerSeries.coeff p.2 G)*c ^ p.2):=by
-   rw [← Finset.sum_product']
-   symm
-   refine Finset.sum_subset (Finset.filter_subset _ _) fun p hp hpnot => ?_
-   have hge:k ≤ p.1+p.2:=by
-    by_contra hlt;push Not at hlt
-    exact hpnot (Finset.mem_filter.mpr ⟨hp,hlt⟩)
-   have q3:(f (PowerSeries.coeff p.1 F)*c ^ p.1)*(f (PowerSeries.coeff p.2 G)*c ^ p.2)=(f (PowerSeries.coeff p.1 F)*f (PowerSeries.coeff p.2 G))*c ^ (p.1+p.2):=by
-    rw [pow_add];ring
-   rw [q3,hcn _ hge,mul_zero]
-  rw [q0,Finset.sum_sigma']
-  refine Finset.sum_bij (fun q _=>q.2) ?_ ?_ ?_ ?_
-  ·
-   intro q hq;rw [Finset.mem_sigma,Finset.mem_range,Finset.HasAntidiagonal.mem_antidiagonal] at hq;rw [Finset.mem_filter,Finset.mem_product,Finset.mem_range,Finset.mem_range];exact ⟨⟨by omega,by omega⟩,by omega⟩
-  ·
-   intro q1 hq1 q2 hq2 heq;rw [Finset.mem_sigma,Finset.HasAntidiagonal.mem_antidiagonal] at hq1 hq2
-   refine Sigma.ext ?_ (heq_of_eq heq)
-   rw [← hq1.2,← hq2.2,heq]
-  ·
-   intro p hp;rw [Finset.mem_filter,Finset.mem_product,Finset.mem_range,Finset.mem_range] at hp
-   refine ⟨⟨p.1+p.2,p⟩,?_,rfl⟩
-   rw [Finset.mem_sigma,Finset.mem_range,Finset.HasAntidiagonal.mem_antidiagonal];exact ⟨hp.2,rfl⟩
-  · intro _ _;rfl
-lemma z29 {A B:Type*} [CommRing A] [CommRing B]
-  (f:A →+* B) (c:B) (k : ℕ) (hc:c ^ k=0) (a:A) :
-  z28 f c k hc (PowerSeries.C a)=f a:=by
- cases k with
- | zero =>
-  rw [pow_zero] at hc;have : Subsingleton B:=subsingleton_of_zero_eq_one hc.symm;exact Subsingleton.elim _ _
- | succ k =>
-  change ∑ i∈Finset.range (k+1),f (PowerSeries.coeff i (PowerSeries.C a))*c ^ i=f a;rw [Finset.sum_eq_single 0]
-  · simp
-  · intro i _ hi0;simp [PowerSeries.coeff_C,hi0]
-  · intro h0;exact absurd (Finset.mem_range.mpr (Nat.succ_pos k)) h0
-lemma z30 {A B:Type*} [CommRing A] [CommRing B]
-  (f:A →+* B) (c:B) (k : ℕ) (hc:c ^ k=0) :
-  z28 f c k hc PowerSeries.X=c:=by
- cases k with
- | zero =>
-  rw [pow_zero] at hc;have : Subsingleton B:=subsingleton_of_zero_eq_one hc.symm;exact Subsingleton.elim _ _
- | succ k =>
-  cases k with
-  | zero =>
-   rw [pow_one] at hc;change ∑ i∈Finset.range 1,f (PowerSeries.coeff i PowerSeries.X)*c ^ i=c;simp [hc]
-  | succ k =>
-   change ∑ i∈Finset.range (k+2),f (PowerSeries.coeff i PowerSeries.X)*c ^ i=c;rw [Finset.sum_eq_single 1]
-   · simp
-   · intro i _ hi1;simp [PowerSeries.coeff_X,hi1]
-   · intro h1;exact absurd (Finset.mem_range.mpr (by omega)) h1
-lemma z31 {A B:Type*} [CommRing A] [CommRing B]
-    (g₁ g₂ : PowerSeries A →+* B)
-    (hC:∀ a:A,g₁ (PowerSeries.C a)=g₂ (PowerSeries.C a))
-    (hX:g₁ PowerSeries.X=g₂ PowerSeries.X)
-    {k : ℕ} (q1:g₁ PowerSeries.X ^ k=0) :
-    g₁ = g₂ := by
-  ext F;let q2:PowerSeries A := ∑ i∈Finset.range k,PowerSeries.C (PowerSeries.coeff i F)*PowerSeries.X ^ i
-  have q0:∀ i < k,PowerSeries.coeff i (F - q2)=0:=fun i hi=>by
-    rw [map_sub,map_sum]
-    have q3 : ∑ j∈Finset.range k,PowerSeries.coeff i (PowerSeries.C (PowerSeries.coeff j F)*PowerSeries.X ^ j)=PowerSeries.coeff i F:=by
-      rw [Finset.sum_eq_single i]
-      · rw [PowerSeries.coeff_C_mul_X_pow,if_pos rfl]
-      · intro j _ hji;rw [PowerSeries.coeff_C_mul_X_pow,if_neg (Ne.symm hji)]
-      · intro hni;exact absurd (Finset.mem_range.mpr hi) hni
-    rw [q3,sub_self]
-  obtain ⟨q,hq⟩:=mem_span_singleton.mp
-    (z6 k (F - q2) q0)
-  have hF:F=q2+PowerSeries.X ^ k*q:=by
-    calc F=q2+(F - q2):=by ring
-      _=q2+PowerSeries.X ^ k*q:=by rw [hq]
-  rw [hF,map_add,map_add,map_mul,map_mul,map_pow,map_pow,q1,← hX,q1,zero_mul,zero_mul,add_zero,add_zero];simp only [q2,map_sum,map_mul,map_pow,hC,hX]
-lemma z32 {C B:Type} [CommRing C] [CommRing B] :
-  ∀ {n : ℕ} (g₁ g₂ : z0 C n →+* B),(∀ c:C,g₁ (z13 C n c)=g₂ (z13 C n c))→(∀ i:Fin n,g₁ (z14 C i)=g₂ (z14 C i))→(∀ i:Fin n,∃ k : ℕ,g₁ (z14 C i) ^ k=0) → g₁ = g₂
- | 0,g₁,g₂,hC,_,_=>RingHom.ext hC
- | n+1,g₁,g₂,hC,hvar,hnilp=>by
-  let g₁':z0 C n →+* B:=g₁.comp PowerSeries.C;let g₂':z0 C n →+* B:=g₂.comp PowerSeries.C
-  have q2:g₁'=g₂':=z32 g₁' g₂'
-   (fun c=>hC c)
-   (fun j=>by simpa [g₁',g₂',z14] using hvar j.castSucc)
-   (fun j=>by simpa [g₁',z14] using hnilp j.castSucc)
-  obtain ⟨k,hk⟩:=hnilp (Fin.last n)
-  have q1:g₁ (PowerSeries.X:PowerSeries (z0 C n))=g₂ (PowerSeries.X:PowerSeries (z0 C n)):=by
-   simpa [z14] using hvar (Fin.last n)
-  have q0:g₁ (PowerSeries.X:PowerSeries (z0 C n)) ^ k=0:=by
-   simpa [z14] using hk
-  exact z31 g₁ g₂ (fun a=>RingHom.congr_fun q2 a) q1 q0
-lemma z33 {C B:Type} [CommRing C] [CommRing B]
-  (f:C →+* B) :
-  ∀ (n : ℕ) (cs:Fin n→B),(∀ i,∃ k : ℕ,cs i ^ k=0) →
-   ∃ g:z0 C n →+* B,(∀ c:C,g (z13 C n c)=f c)∧(∀ i:Fin n,g (z14 C i)=cs i):=by
- intro n
- induction n with
- | zero =>
-  intro cs _
-  exact ⟨f,fun _=>rfl,fun i=>Fin.elim0 i⟩
- | succ n ih =>
-  intro cs hcs
-  obtain ⟨g0,hg0_C,hg0_var⟩:=ih (fun j=>cs j.castSucc) (fun j=>hcs j.castSucc)
-  obtain ⟨k,hk⟩:=hcs (Fin.last n)
-  refine ⟨z28 g0 (cs (Fin.last n)) k hk,?_,?_⟩
-  ·
-   intro c;change z28 g0 (cs (Fin.last n)) k hk (PowerSeries.C (z13 C n c))=f c;rw [z29,hg0_C]
-  ·
-   intro i
-   refine Fin.lastCases ?_ ?_ i
-   ·
-    simp only [z14,Fin.lastCases_last];exact z30 g0 (cs (Fin.last n)) k hk
-   ·
-    intro j;simp only [z14,Fin.lastCases_castSucc];rw [z29,hg0_var]
 lemma z34 {C:Type} [CommRing C] [IsLocalRing C] :
   ∀ n : ℕ,maximalIdeal (z0 C n)=(maximalIdeal C).map (z13 C n)⊔span (Set.range (z14 C (n:=n)))
  | 0=>by
@@ -731,34 +507,8 @@ lemma z34 {C:Type} [CommRing C] [IsLocalRing C] :
     rw [map_le_iff_le_comap];intro c hc;exact z17 (n+1) hc
    ·
     rw [span_le];rintro _ ⟨i,rfl⟩;exact z18 i
-lemma z35 {C:Type} [CommRing C] [IsLocalRing C] :
-  ∀ n : ℕ,Surjective ((residue (z0 C n)).comp (z13 C n))
- | 0=>residue_surjective
- | n+1=>by
-  intro y;obtain ⟨f,rfl⟩:=residue_surjective y
-  have q2:f - PowerSeries.C (PowerSeries.constantCoeff f) ∈
-    maximalIdeal (PowerSeries (z0 C n)):=by
-   rw [z3,map_sub,PowerSeries.constantCoeff_C,sub_self];exact (maximalIdeal _).zero_mem
-  obtain ⟨c,hc⟩:=z35 n (residue _ (PowerSeries.constantCoeff f))
-  have q0:PowerSeries.constantCoeff f - z13 C n c∈maximalIdeal (z0 C n):=by
-   rw [← residue_eq_zero_iff,map_sub]
-   change residue _ (PowerSeries.constantCoeff f) -
-    ((residue _).comp (z13 C n)) c=0
-   rw [hc,sub_self]
-  refine ⟨c,?_⟩
-  change residue _ (PowerSeries.C (z13 C n c))=residue _ f
-  symm
-  rw [← sub_eq_zero,← map_sub,residue_eq_zero_iff]
-  have q1:f - PowerSeries.C (z13 C n c)=(f - PowerSeries.C (PowerSeries.constantCoeff f))+PowerSeries.C (PowerSeries.constantCoeff f - z13 C n c):=by
-   rw [map_sub];ring
-  rw [q1]
-  refine (maximalIdeal _).add_mem q2 ?_
-  rw [z3,PowerSeries.constantCoeff_C];exact q0
 end BasicIterPowerSeries
 
-lemma z36 {S:Type*} [CommRing S] [IsLocalRing S]
-  (I:Ideal S) [Nontrivial (S⧸I)] : IsLocalRing (S⧸I) :=
- IsLocalRing.of_surjective' (Ideal.Quotient.mk I) Ideal.Quotient.mk_surjective
 lemma z38 {A:Type*} [CommRing A] [IsDomain A]
   [IsLocalRing A] [IsNoetherianRing A] {I:Ideal A} (q4:I ≠ ⊥) (q3:I ≠ ⊤) :
   ringKrullDim (A⧸I) < ringKrullDim A:=by
@@ -2676,7 +2426,6 @@ private lemma z227 (R:Type) [CommRing R] [IsRegularLocalRing R]
     rwa [RingHom.mem_ker,map_one] at h1)
   have hlt:=z38 (I:=RingHom.ker f) hne q0;have heq:=ringKrullDim_eq_of_ringEquiv (RingHom.quotientKerEquivOfSurjective q10);rw [heq,q31,q22] at hlt;exact lt_irrefl _ hlt
  exact ⟨C,inferInstance,inferInstance,‹IsDiscreteValuationRing C›,‹IsAdicComplete (maximalIdeal C) C›,n,q17,⟨RingEquiv.ofBijective f ⟨(RingHom.injective_iff_ker_eq_bot f).mpr q5,q10⟩⟩⟩
-
 
 noncomputable def powerSeriesMapEquiv {A B : Type*} [CommRing A] [CommRing B] (e : A ≃+* B) :
     PowerSeries A ≃+* PowerSeries B where

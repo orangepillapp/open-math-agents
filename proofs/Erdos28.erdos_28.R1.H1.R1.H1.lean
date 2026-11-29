@@ -17,7 +17,6 @@ The inclusion test extracts six distinct first coordinates and checks their
 reflected partners. Each surviving choice is explored through the endpoint.
 -/
 
-
 namespace OMA.Erdos28Five
 
 private def pick (v : Nat) : Nat := ((0x14293caa19f60aca4480811b172b07150b15341248462414c9a3a00b5b0f0059e0633180273b097937e89c0d089488b12cc03500ecc0038b9f370640400005cdbd041c01a0200000 : Nat) >>> (7*((v ^^^ (v-1))%83)))%128
@@ -192,31 +191,7 @@ end OMA.Erdos28Five
 
 namespace OMA.Erdos28Endpoint
 
-/-- A cover of 0 through 69 with at most five ordered representations per sum. -/
-def lastCover : Finset ℕ :=
-  {0, 1, 3, 4, 5, 6, 10, 15, 17, 23, 31, 39, 47, 55, 63}
-
-def countAt (n : ℕ) : ℕ :=
-  ((Finset.HasAntidiagonal.antidiagonal n).filter (fun p => p.1 ∈ lastCover ∧ p.2 ∈ lastCover)).card
-
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 9000000 in
-theorem last_counts : ∀ n : Fin 70, 0 < countAt n ∧ countAt n ≤ 5 := by
-  decide
-
-theorem last_subset : lastCover ⊆ Finset.Iic 69 := by decide
-
-theorem last_covers (n : ℕ) (hn : n ≤ 69) :
-    ∃ a ∈ lastCover, ∃ b ∈ lastCover, a+b=n := by
-  have h := (last_counts ⟨n, by omega⟩).1
-  change 0 < ((Finset.HasAntidiagonal.antidiagonal n).filter
-    (fun p => p.1 ∈ lastCover ∧ p.2 ∈ lastCover)).card at h
-  obtain ⟨p,hp⟩ := Finset.card_pos.mp h
-  obtain ⟨hs, ha, hb⟩ := Finset.mem_filter.mp hp
-  exact ⟨p.1, ha, p.2, hb, Finset.HasAntidiagonal.mem_antidiagonal.mp hs⟩
-
 end OMA.Erdos28Endpoint
-
 
 theorem OMA.solution : OMA.R_Erdos28_erdos_28_R1_H1_R1.H1 := by
   classical

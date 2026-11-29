@@ -8,7 +8,8 @@ def pm (a m : ℕ) : ℕ → ℕ → ℕ
 
 theorem pm_eq (a m : ℕ) : ∀ f e, e < 2^f → pm a m f e ≡ a^e [MOD m]
   | 0, e, h => by
-    obtain rfl : e = 0 := by simpa using h
+    obtain rfl : e = 0 := by
+      simpa using h
     rfl
   | f+1, e, h => by
     have ih := pm_eq a m f (e/2) (by rw [pow_succ] at h; omega)
@@ -45,13 +46,6 @@ theorem derivative_of_factors (n : ℕ) (l : List ℕ) (hp : l.prod = n)
 theorem multiple_of_five : arithmeticDerivative 32442711864461575 = primorial 43 := by
   have h := derivative_of_factors 32442711864461575 [5, 5, 307, 4227063435109]
     (by decide) (by simp [prime_4227063435109]; norm_num)
-  rw [h]
-  decide +kernel
-
--- A multiple of three other than nine whose derivative is the product of the primes through 47.
-theorem multiple_of_three : arithmeticDerivative 922334641167462111 = primorial 47 := by
-  have h := derivative_of_factors 922334641167462111 [3, 3, 43054087, 2380299617]
-    (by decide) (by simp [prime_2380299617]; norm_num)
   rw [h]
   decide +kernel
 

@@ -876,50 +876,6 @@ theorem closed (n : ℕ) (hn : 1 ≤ n) : (a n : ℝ) = -1 * (2 ^ ((1 : ℤ) - n
       push_cast
       linear_combination ((-1 / 80 : ℝ) * Real.sqrt 5 ^ 4 * (3 - Real.sqrt 5) ^ k * (1 / 2 : ℝ) ^ k * (k : ℝ) + (-13 / 200 : ℝ) * Real.sqrt 5 ^ 4 * (3 - Real.sqrt 5) ^ k * (1 / 2 : ℝ) ^ k + (-1 / 80 : ℝ) * Real.sqrt 5 ^ 4 * (3 + Real.sqrt 5) ^ k * (1 / 2 : ℝ) ^ k * (k : ℝ) + (-13 / 200 : ℝ) * Real.sqrt 5 ^ 4 * (3 + Real.sqrt 5) ^ k * (1 / 2 : ℝ) ^ k + (1 / 80 : ℝ) * Real.sqrt 5 ^ 3 * (3 - Real.sqrt 5) ^ k * (1 / 2 : ℝ) ^ k * (k : ℝ) + (11 / 50 : ℝ) * Real.sqrt 5 ^ 3 * (3 - Real.sqrt 5) ^ k * (1 / 2 : ℝ) ^ k + (-1 / 80 : ℝ) * Real.sqrt 5 ^ 3 * (3 + Real.sqrt 5) ^ k * (1 / 2 : ℝ) ^ k * (k : ℝ) + (-11 / 50 : ℝ) * Real.sqrt 5 ^ 3 * (3 + Real.sqrt 5) ^ k * (1 / 2 : ℝ) ^ k + (11 / 80 : ℝ) * Real.sqrt 5 ^ 2 * (3 - Real.sqrt 5) ^ k * (1 / 2 : ℝ) ^ k * (k : ℝ) + (3 / 10 : ℝ) * Real.sqrt 5 ^ 2 * (3 - Real.sqrt 5) ^ k * (1 / 2 : ℝ) ^ k + (11 / 80 : ℝ) * Real.sqrt 5 ^ 2 * (3 + Real.sqrt 5) ^ k * (1 / 2 : ℝ) ^ k * (k : ℝ) + (3 / 10 : ℝ) * Real.sqrt 5 ^ 2 * (3 + Real.sqrt 5) ^ k * (1 / 2 : ℝ) ^ k + (-1 / 16 : ℝ) * Real.sqrt 5 * (3 - Real.sqrt 5) ^ k * (1 / 2 : ℝ) ^ k * (k : ℝ) + (-1 : ℝ) * Real.sqrt 5 * (3 - Real.sqrt 5) ^ k * (1 / 2 : ℝ) ^ k + (1 / 16 : ℝ) * Real.sqrt 5 * (3 + Real.sqrt 5) ^ k * (1 / 2 : ℝ) ^ k * (k : ℝ) + (1 : ℝ) * Real.sqrt 5 * (3 + Real.sqrt 5) ^ k * (1 / 2 : ℝ) ^ k + (-3 / 8 : ℝ) * (3 - Real.sqrt 5) ^ k * (1 / 2 : ℝ) ^ k * (k : ℝ) + (-3 / 8 : ℝ) * (3 - Real.sqrt 5) ^ k * (1 / 2 : ℝ) ^ k + (-3 / 8 : ℝ) * (3 + Real.sqrt 5) ^ k * (1 / 2 : ℝ) ^ k * (k : ℝ) + (-3 / 8 : ℝ) * (3 + Real.sqrt 5) ^ k * (1 / 2 : ℝ) ^ k) * hs
 
-/-- Controls: the entry's data a(1..14). -/
-theorem controls : a 1 = 0 ∧ a 2 = 2 ∧ a 3 = 8 ∧ a 4 = 26 ∧ a 5 = 80 ∧ a 6 = 240 ∧ a 7 = 708 ∧ a 8 = 2062 ∧ a 9 = 5944 ∧ a 10 = 16990 ∧ a 11 = 48220 ∧ a 12 = 136032 ∧ a 13 = 381768 ∧ a 14 = 1066586 := by
-  have v5 : a 5 = 80 := by
-    have h : (a 5 : ℤ) = (6 : ℤ) * (a 4 : ℤ) + (-11 : ℤ) * (a 3 : ℤ) + (6 : ℤ) * (a 2 : ℤ) + (-1 : ℤ) * (a 1 : ℤ) := a_rec 0
-    rw [v4, v3, v2, v1] at h
-    omega
-  have v6 : a 6 = 240 := by
-    have h : (a 6 : ℤ) = (6 : ℤ) * (a 5 : ℤ) + (-11 : ℤ) * (a 4 : ℤ) + (6 : ℤ) * (a 3 : ℤ) + (-1 : ℤ) * (a 2 : ℤ) := a_rec 1
-    rw [v5, v4, v3, v2] at h
-    omega
-  have v7 : a 7 = 708 := by
-    have h : (a 7 : ℤ) = (6 : ℤ) * (a 6 : ℤ) + (-11 : ℤ) * (a 5 : ℤ) + (6 : ℤ) * (a 4 : ℤ) + (-1 : ℤ) * (a 3 : ℤ) := a_rec 2
-    rw [v6, v5, v4, v3] at h
-    omega
-  have v8 : a 8 = 2062 := by
-    have h : (a 8 : ℤ) = (6 : ℤ) * (a 7 : ℤ) + (-11 : ℤ) * (a 6 : ℤ) + (6 : ℤ) * (a 5 : ℤ) + (-1 : ℤ) * (a 4 : ℤ) := a_rec 3
-    rw [v7, v6, v5, v4] at h
-    omega
-  have v9 : a 9 = 5944 := by
-    have h : (a 9 : ℤ) = (6 : ℤ) * (a 8 : ℤ) + (-11 : ℤ) * (a 7 : ℤ) + (6 : ℤ) * (a 6 : ℤ) + (-1 : ℤ) * (a 5 : ℤ) := a_rec 4
-    rw [v8, v7, v6, v5] at h
-    omega
-  have v10 : a 10 = 16990 := by
-    have h : (a 10 : ℤ) = (6 : ℤ) * (a 9 : ℤ) + (-11 : ℤ) * (a 8 : ℤ) + (6 : ℤ) * (a 7 : ℤ) + (-1 : ℤ) * (a 6 : ℤ) := a_rec 5
-    rw [v9, v8, v7, v6] at h
-    omega
-  have v11 : a 11 = 48220 := by
-    have h : (a 11 : ℤ) = (6 : ℤ) * (a 10 : ℤ) + (-11 : ℤ) * (a 9 : ℤ) + (6 : ℤ) * (a 8 : ℤ) + (-1 : ℤ) * (a 7 : ℤ) := a_rec 6
-    rw [v10, v9, v8, v7] at h
-    omega
-  have v12 : a 12 = 136032 := by
-    have h : (a 12 : ℤ) = (6 : ℤ) * (a 11 : ℤ) + (-11 : ℤ) * (a 10 : ℤ) + (6 : ℤ) * (a 9 : ℤ) + (-1 : ℤ) * (a 8 : ℤ) := a_rec 7
-    rw [v11, v10, v9, v8] at h
-    omega
-  have v13 : a 13 = 381768 := by
-    have h : (a 13 : ℤ) = (6 : ℤ) * (a 12 : ℤ) + (-11 : ℤ) * (a 11 : ℤ) + (6 : ℤ) * (a 10 : ℤ) + (-1 : ℤ) * (a 9 : ℤ) := a_rec 8
-    rw [v12, v11, v10, v9] at h
-    omega
-  have v14 : a 14 = 1066586 := by
-    have h : (a 14 : ℤ) = (6 : ℤ) * (a 13 : ℤ) + (-11 : ℤ) * (a 12 : ℤ) + (6 : ℤ) * (a 11 : ℤ) + (-1 : ℤ) * (a 10 : ℤ) := a_rec 9
-    rw [v13, v12, v11, v10] at h
-    omega
-  exact ⟨v1, v2, v3, v4, v5, v6, v7, v8, v9, v10, v11, v12, v13, v14⟩
-
 /-- Both of Barker's conjectures. -/
 theorem conjecture :
     PowerSeries.mk (fun n => if n = 0 then (0 : ℤ) else a n) * ((1 - 3 * X + X ^ 2) ^ 2) = 2 * X ^ 2 * (1 - 2 * X) ∧

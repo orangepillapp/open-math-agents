@@ -24,20 +24,6 @@ private theorem gridFrom_count (n : ℕ) (r : Row) :
     intro s _
     by_cases h : follows r s <;> simp [transition, h]
 
-theorem source_row (x y : ℕ) (hx : x ≤ 3) (hy : x ≤ y) (hy' : y ≤ x+3) :
-    ∃! r : Row, firstHeight r = x ∧ secondHeight r = y := by
-  let r : Row := ⟨4*x+(y-x), by omega⟩
-  refine ⟨r, ⟨?_, ?_⟩, ?_⟩
-  · change (4*x+(y-x))/4 = x
-    omega
-  · change (4*x+(y-x))/4 + (4*x+(y-x))%4 = y
-    omega
-  · intro s hs
-    apply Fin.ext
-    unfold firstHeight secondHeight at hs
-    change s.val = 4*x+(y-x)
-    omega
-
 private def weight (row : Row) : ℕ := firstHeight row + secondHeight row
 
 private def strict : Matrix Row Row ℤ := fun old new =>
@@ -184,33 +170,6 @@ theorem generating_function :
 def validAfter (r : Row) : List Row → Prop
   | [] => True
   | s :: xs => follows r s ∧ validAfter s xs
-
-theorem mem_gridFrom (n : ℕ) (r : Row) (xs : List Row) :
-    xs ∈ gridFrom n r ↔ xs.length = n ∧ validAfter r xs := by
-  induction n generalizing r xs with
-  | zero => cases xs <;> simp [gridFrom, validAfter]
-  | succ n ih =>
-    cases xs with
-    | nil =>
-      constructor
-      · intro h
-        obtain ⟨⟨s,l⟩,_,he⟩ := mem_map.mp h
-        change s::l = [] at he
-        cases he
-      · simp
-    | cons s xs =>
-      constructor
-      · intro h
-        obtain ⟨⟨t,l⟩,hm,he⟩ := mem_map.mp h
-        change t::l = s::xs at he
-        obtain ⟨rfl,rfl⟩ := List.cons.inj he
-        have h := mem_sigma.mp hm
-        have hl := (ih t l).mp h.2
-        exact ⟨by simp [hl.1], (mem_filter.mp h.1).2, hl.2⟩
-      · rintro ⟨hlen,hs,hxs⟩
-        apply mem_map.mpr
-        refine ⟨⟨s,xs⟩, mem_sigma.mpr ⟨mem_filter.mpr ⟨mem_univ _, hs⟩, ?_⟩, rfl⟩
-        exact (ih s xs).mpr ⟨by simpa using hlen, hxs⟩
 
 theorem recurrence (n : ℕ) (hn : 10 < n) :
     a n = 10*a (n-1)-45*a (n-2)+120*a (n-3)-210*a (n-4)+252*a (n-5)-

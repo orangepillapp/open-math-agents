@@ -23,8 +23,7 @@ private theorem weak_exists {n : ℕ} (x : Word n) : ∃ s : Pair, Weak x s := b
   obtain ⟨k,rfl⟩ := e.surjective j
   have hk : 1 < k := by
     by_contra! h
-    have : k=0 ∨ k=1 := by omega
-    rcases this with rfl | rfl <;> simp [s] at hj
+    rcases (by omega : k=0 ∨ k=1) with rfl | rfl <;> simp [s] at hj
   simp only [s,mem_insert,mem_singleton] at hi
   rcases hi with rfl | rfl
   · exact Tuple.monotone_sort x (Fin.zero_le k)
@@ -55,11 +54,7 @@ private theorem valid {n : ℕ} (x : Word n) :
   · rintro ⟨s,hs⟩ ⟨t,ht,v,hv,lo,⟨i,hi,ei⟩,up,⟨j,hj,ej⟩⟩
     have ht' : Weak x ⟨t,ht⟩ := fun k hk l hl => (lo k hk).trans (up l hl)
     have hst : s.val=t := congrArg Subtype.val (same hs ht')
-    have hh := hs i (hst ▸ hi) j (hst ▸ hj)
-    change (x i).val < (x j).val at hh
-    change (x i).val = v at ei
-    change (x j).val = v at ej
-    omega
+    exact (hs i (hst ▸ hi) j (hst ▸ hj)).ne (Fin.ext (ei.trans ej.symm))
 
 private def Fits {n : ℕ} (x : Word n) (s : Pair) (b : Fin (n+1)) : Prop :=
   (∀ i ∈ s.val, x i ≤ b) ∧ (∃ i ∈ s.val, x i = b) ∧ ∀ j ∉ s.val, b < x j
@@ -138,15 +133,7 @@ private def unpack {n : ℕ} (s : Pair) (b : Fin (n+1)) :
     · have hh := x.property.2.2 j h
       change b.val < (x.val j).val at hh
       simp [h]; omega
-  right_inv y := by
-    apply Prod.ext
-    · apply Subtype.ext
-      funext i
-      apply Fin.ext
-      simp [i.property]
-    · funext i
-      apply Fin.ext
-      simp [i.property]
+  right_inv _ := by ext i <;> simp [i.property]
 
 private theorem low_card (s : Pair) (b : ℕ) :
     (Fintype.card (Low s b) : ℤ) = (b+1 : ℤ)^2 - (b : ℤ)^2 := by
@@ -163,16 +150,11 @@ private theorem low_card (s : Pair) (b : ℕ) :
   have h := Fintype.card_congr (Equiv.sumCompl (fun f : ↥s.val → Fin (b+1) => ∃ i, (f i).val=b))
   rw [Fintype.card_sum,Fintype.card_congr miss] at h
   simp only [Fintype.card_fun,Fintype.card_fin,Fintype.card_coe,s.property] at h
-  change Fintype.card (Low s b) + b^2 = (b+1)^2 at h
-  have hh : (Fintype.card (Low s b) : ℤ) + (b : ℤ)^2 = (b+1 : ℤ)^2 := by exact_mod_cast h
-  linarith
+  rw [eq_sub_iff_add_eq]
+  exact_mod_cast h
 
 private theorem outside_card (s : Pair) : Fintype.card (Outside s) = 5 := by
-  have h := Fintype.card_congr (Equiv.sumCompl (fun i : Fin 7 => i ∈ s.val))
-  rw [Fintype.card_sum,Fintype.card_fin] at h
-  change Fintype.card ↥s.val + Fintype.card (Outside s) = 7 at h
-  rw [Fintype.card_coe,s.property] at h
-  omega
+  simp [Fintype.card_subtype_compl,s.property]
 
 private theorem class_card (n : ℕ) (s : Pair) (b : Fin (n+1)) [Fintype (Class n s b)] :
     (Fintype.card (Class n s b) : ℤ) = (2*(b.val : ℤ)+1)*((n : ℤ)-b.val)^5 := by
@@ -188,15 +170,8 @@ private theorem count (n : ℕ) :
   classical
   have h := Fintype.card_congr (Equiv.ofBijective forget (forget_bij n))
   rw [Fintype.card_subtype] at h
-  have h' : a n = ∑ s : Pair, ∑ b : Fin (n+1), (Fintype.card (Class n s b) : ℤ) := by
-    unfold a
-    rw [← h,Fintype.card_sigma]
-    rw [Nat.cast_sum]
-    apply Finset.sum_congr rfl
-    intro s _
-    rw [Fintype.card_sigma,Nat.cast_sum]
-  rw [h']
-  simp_rw [class_card]
+  rw [a,← h]
+  simp only [Fintype.card_sigma,Nat.cast_sum,class_card]
   rw [← Fin.sum_univ_eq_sum_range]
   simp only [Finset.sum_const,Finset.card_univ,pair_card,nsmul_eq_mul]
   rfl
@@ -226,8 +201,7 @@ private theorem value (n : ℕ) : (a n : ℚ) = P n := by
 private theorem recurrence (n : ℕ) (hn : 9 ≤ n) :
     (a n : ℚ) = 8 * a (n - 1) - 28 * a (n - 2) + 56 * a (n - 3) - 70 * a (n - 4) + 56 * a (n - 5) - 28 * a (n - 6) + 8 * a (n - 7) - a (n - 8) := by
   obtain ⟨m,rfl⟩ : ∃ m, n=m+9 := ⟨n-9,by omega⟩
-  simp only [show m+9-1 = m+8 by omega,show m+9-2 = m+7 by omega,show m+9-3 = m+6 by omega,show m+9-4 = m+5 by omega,show m+9-5 = m+4 by omega,show m+9-6 = m+3 by omega,show m+9-7 = m+2 by omega,show m+9-8 = m+1 by omega,value,P,Q]
-  push_cast
+  simp [value,P,Q]
   ring
 
 private theorem generating :

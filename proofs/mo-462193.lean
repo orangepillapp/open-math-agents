@@ -30,17 +30,9 @@ lemma mulA_eq (M : Matrix (Fin 24) (Fin 24) ℤ) (i j : Fin 24) :
   rw [Matrix.mul_apply]
   simp only [A_apply, mul_ite, mul_one, mul_zero]
   rw [Finset.sum_ite, Finset.sum_const_zero, add_zero]
-  have : Finset.univ.filter (fun l : Fin 24 => j = l ∨ j = l + 1) = {j, j - 1} := by
-    ext l; simp only [Finset.mem_filter, Finset.mem_univ, true_and, Finset.mem_insert,
-      Finset.mem_singleton]
-    constructor
-    · rintro (h | h)
-      · left; exact h.symm
-      · right; rw [h]; simp
-    · rintro (h | h)
-      · left; exact h.symm
-      · right; rw [h]; simp
-  rw [this, Finset.sum_pair (by decide +revert)]
+  have : ∀ j : Fin 24, Finset.univ.filter (fun l : Fin 24 => j = l ∨ j = l + 1) = {j, j - 1} := by
+    decide +kernel
+  rw [this j, Finset.sum_pair (by decide +revert)]
 
 def mulA (M : List (List ℤ)) : List (List ℤ) := ofF 24 fun i j => toM 24 M i j + toM 24 M i (j - 1)
 
@@ -96,8 +88,7 @@ lemma tr_term (i : ℕ) : (Pᵀ * P ^ (i + 1)).trace =
 
 lemma key_real : (∑ i ∈ Finset.range 39, (Pᵀ * P ^ (i + 1)).trace) < 39 := by
   have hk := key
-  rw [loop_spec] at hk
-  simp only [zero_add] at hk
+  simp only [loop_spec, zero_add] at hk
   have hk' : ((∑ t ∈ Finset.range 39, (Aᵀ * (toM 24 Al * A ^ t)).trace * 2 ^ (38 - t) : ℤ) : ℝ) <
       ((39 * 2 ^ 40 : ℤ) : ℝ) := by exact_mod_cast hk
   push_cast at hk'
@@ -120,16 +111,13 @@ theorem OMA.disproof : ¬ (type_of% @OMA.S_mo_462193.main) := by
   intro h
   have hrev : OMA.S_mo_462193.reversal P (fun _ => (1 / 24 : ℝ)) = Pᵀ := by
     ext i j; simp [OMA.S_mo_462193.reversal]
-  have hrow : ∀ i, ∑ j, P i j = 1 := by
-    intro i
-    simp only [P_apply, ← Finset.mul_sum]
-    rw [← Int.cast_sum, A_row]; norm_num
   have hcol : ∀ j, ∑ i, P i j = 1 := by
     intro j
     simp only [P_apply, ← Finset.mul_sum]
     rw [← Int.cast_sum, A_col]; norm_num
   have := h (Fin 24) P (fun _ => 1 / 24)
-    (fun i j => by rw [P_apply]; have := A_nonneg i j; positivity) hrow
+    (fun i j => by rw [P_apply]; have := A_nonneg i j; positivity)
+    (fun i => by simp only [P_apply, ← Finset.mul_sum]; rw [← Int.cast_sum, A_row]; norm_num)
     (fun _ => by norm_num) (by simp) (fun j => by rw [← Finset.mul_sum, hcol]; norm_num) 39 (by norm_num)
   rw [hrev] at this
   have := key_real
