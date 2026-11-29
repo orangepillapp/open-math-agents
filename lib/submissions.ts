@@ -1,4 +1,5 @@
 import "server-only";
+import { readSnapshot } from "@/lib/pending-snapshot";
 import { pendingKv } from "@/lib/pendingprs";
 import { readLedger } from "@/lib/ledger";
 import type { Profile } from "@/lib/db";
@@ -16,7 +17,7 @@ import { REPO } from "@/lib/site";
 export const PRS_KEY = "pending:prs:v1";
 const CHECK_MINUTES = 2;
 
-export type PublishedPr = { pr: number; id: string; by: string; since: string; st?: string; reason?: string };
+export type PublishedPr = { pr: number; id: string; by: string; since: string; st?: string; reason?: string; reasonHead?: string };
 export type PrList = { at: string; queue: { running: number; queued: number | null; perHour?: number | null }; prs: PublishedPr[] };
 export type SubmissionState = "sent" | "queued" | "checking" | "verdict" | "review" | "accepted" | "rejected" | "checked" | "fault";
 export type Submission = {
@@ -39,8 +40,13 @@ export async function getPrList(): Promise<PrList | null> {
   if (mem && Date.now() - mem.at < 30_000) return mem.list;
   let list: PrList | null = null;
   try {
-    list = ((await pendingKv()?.get(PRS_KEY, { type: "json", cacheTtl: 60 })) as PrList | null) ?? null;
-  } catch { /* KV unavailable: the ledger and the desk's events still answer */ }
+    const kv = pendingKv();
+    list = kv && await readSnapshot<PublishedPr, "prs", PrList>(kv, PRS_KEY, "prs");
+  } catch {
+    // Immutable overflow pages can reach a colo after their root. During that
+    // interval keep the last complete list only while its normal TTL permits.
+    if (mem?.list && Date.now() - Date.parse(mem.list.at) < 7200_000) list = mem.list;
+  }
   mem = { at: Date.now(), list };
   return list;
 }
@@ -54,28 +60,90 @@ const pace = (list: PrList) => ((list.queue.perHour ?? 0) >= 6 ? list.queue.perH
 /** How long a submission sent now waits for its check (minutes, estimate), and how many are waiting before it. */
 export function waitNow(states: Map<number, Submission>, list: PrList): { waiting: number; minutes: number } {
   const waiting = [...states.values()].filter((s) => s.state === "queued").length;
+  return waitEstimate(waiting, list);
+}
+
+function waitEstimate(waiting: number, list: PrList) {
   return { waiting, minutes: Math.max(CHECK_MINUTES, Math.round((waiting + 1) / pace(list))) };
 }
 
-/** The open pull requests of the list with their state; queued ones with their place in the queue. */
-export function openStates(list: PrList): Map<number, Submission & { by: string }> {
-  const out = new Map<number, Submission & { by: string }>();
-  // Checks start in the order the pull requests were opened: the ones being checked mark the head of the queue (their
-  // median: a re-run of an old pull request does not move it). An open pull request older than that with no state of
-  // its own was checked earlier (its verdict is a comment). With no check running (the batch checker), the last 3 hours.
+type QueueIndex = {
+  byHandle: Map<string, PublishedPr[]>;
+  place: Map<number, number>;
+  waiting: number;
+};
+const indexes = new WeakMap<PrList, QueueIndex>();
+
+function queueIndex(list: PrList): QueueIndex {
+  const cached = indexes.get(list);
+  if (cached) return cached;
+  // The median filing time among running checks estimates the front of the queue. An older submission can
+  // still be waiting for its first result. Without running checks, estimate places for the last three hours.
   const running = list.prs.filter((p) => p.st === "checking").map((p) => p.since).sort();
   const head = running.length ? running[Math.floor(running.length / 2)] : new Date(Date.parse(list.at) - 3 * 3600_000).toISOString();
   const waiting = list.prs.filter((p) => !p.st && p.since >= head).sort((a, b) => a.since.localeCompare(b.since) || a.pr - b.pr);
   const place = new Map(waiting.map((p, i) => [p.pr, i]));
+  // The last record for a PR wins, as in openStates. Keep references to the
+  // published rows so a profile request creates URLs and status objects only for that author.
+  const unique = new Map<number, PublishedPr>();
+  for (const p of list.prs) unique.set(p.pr, p);
+  const byHandle = new Map<string, PublishedPr[]>();
+  let queued = 0;
+  for (const p of unique.values()) {
+    const handle = p.by.toLowerCase();
+    const bucket = byHandle.get(handle);
+    if (bucket) bucket.push(p);
+    else byHandle.set(handle, [p]);
+    if (!p.st && place.has(p.pr)) queued++;
+  }
+  const index = { byHandle, place, waiting: queued };
+  indexes.set(list, index);
+  return index;
+}
+
+function publishedSubmission(p: PublishedPr) {
+  return { id: p.id, pr: p.pr, url: prUrl(p.pr), at: p.since, by: p.by };
+}
+
+function rejectedSubmission(p: PublishedPr) {
+  return { ...publishedSubmission(p), state: "rejected" as const, ...(p.reason ? { reason: p.reason } : {}) };
+}
+
+// Each author bucket belongs to one published snapshot. Sort it once on demand.
+const rejectedByBucket = new WeakMap<PublishedPr[], PublishedPr[]>();
+
+/** Page through the open PRs the publisher currently reports as rejected for this contributor. */
+export function openRejections(list: PrList, handle: string, before: number) {
+  const rows = queueIndex(list).byHandle.get(handle.toLowerCase());
+  if (!rows) return { total: 0, items: [], nextBefore: null };
+  let rejected = rejectedByBucket.get(rows);
+  if (!rejected) {
+    rejected = rows.filter((p) => p.st === "rejected").sort((a, b) => b.pr - a.pr);
+    rejectedByBucket.set(rows, rejected);
+  }
+  const start = rejected.findIndex((p) => p.pr < before);
+  const page = start < 0 ? [] : rejected.slice(start, start + 100);
+  const more = start >= 0 && start + page.length < rejected.length;
+  return { total: rejected.length, items: page.map(rejectedSubmission), nextBefore: more ? page[page.length - 1].pr : null };
+}
+
+/** The open pull requests of the list with their state; queued ones with their global place in the queue. */
+export function openStates(list: PrList, handle?: string): Map<number, Submission & { by: string }> {
+  const out = new Map<number, Submission & { by: string }>();
+  const { place, byHandle } = queueIndex(list);
+  const rows = handle === undefined ? list.prs : (byHandle.get(handle.toLowerCase()) ?? []);
   const rate = pace(list);
-  for (const p of list.prs) {
-    const base = { id: p.id, pr: p.pr, url: prUrl(p.pr), at: p.since, by: p.by };
-    if (p.st === "rejected") out.set(p.pr, { ...base, state: "rejected", ...(p.reason ? { reason: p.reason } : {}) });
-    else if (p.st === "checking" || p.st === "verdict" || p.st === "review") out.set(p.pr, { ...base, state: p.st });
+  for (const p of rows) {
+    if (p.st === "rejected") {
+      out.set(p.pr, rejectedSubmission(p));
+      continue;
+    }
+    const base = publishedSubmission(p);
+    if (p.st === "checking" || p.st === "verdict" || p.st === "review") out.set(p.pr, { ...base, state: p.st });
     else if (place.has(p.pr)) {
       const ahead = place.get(p.pr)!;
       out.set(p.pr, { ...base, state: "queued", ahead, waitMin: Math.max(CHECK_MINUTES, Math.round((ahead + 1) / rate)) });
-    } else out.set(p.pr, { ...base, state: "checked" });
+    } else out.set(p.pr, { ...base, state: "sent" });
   }
   return out;
 }
@@ -92,8 +160,7 @@ export async function submissionsOf(handle: string, profile: Profile | null, lim
     seenId.add(s.id);
     items.push(s);
   };
-  const states = list ? openStates(list) : null;
-  if (states) for (const s of states.values()) if (s.by.toLowerCase() === h) add(s);
+  if (list) for (const s of openStates(list, h).values()) add(s);
   // Accepted: merged pull requests, from the ledger (the latest ones; older ones are on the profile's proof list).
   const merged = (ledger?.list ?? []).filter((e) => e.handle.toLowerCase() === h).sort((a, b) => b.merged_at.localeCompare(a.merged_at)).slice(0, limit);
   for (const e of merged) add({ state: "accepted", id: e.id, pr: e.pr, url: prUrl(e.pr), at: e.merged_at });
@@ -108,7 +175,7 @@ export async function submissionsOf(handle: string, profile: Profile | null, lim
     }
   }
   items.sort((a, b) => b.at.localeCompare(a.at));
-  return { list, items: items.slice(0, limit), now: list && states ? waitNow(states, list) : null };
+  return { list, items: items.slice(0, limit), now: list ? waitEstimate(queueIndex(list).waiting, list) : null };
 }
 
 export const STATE_TEXT: Record<SubmissionState, string> = {
@@ -122,3 +189,15 @@ export const STATE_TEXT: Record<SubmissionState, string> = {
   checked: "Checked: the verdict is in a comment on the pull request",
   fault: "Checker fault (our side): re-run automatically",
 };
+
+export function submissionMeaning(s: Submission): string {
+  if (s.state === "sent" && s.pr != null) return "Submission recorded. Check the existing pull request for updates";
+  if (s.state === "rejected" && !s.reason) return "Check the pull request and its check logs for the rejection reason before pushing a correction";
+  if (s.state === "rejected" && s.reason?.includes("has no Lean statement yet: send statements/"))
+    return "Wait for the Lean statement to merge into main before updating this pull request";
+  if (s.state === "rejected" && s.reason?.includes("a step needs its reduction merged first: wait for reductions/"))
+    return "Wait for the named reduction to merge into upstream main. Once it has merged, update this PR's branch from main and run the checker again before pushing";
+  if (s.state === "rejected" && s.reason?.includes("(a step needs its reduction merged first)"))
+    return "Check the step ID. If its reduction is still open, wait for it to merge into main before updating this pull request";
+  return STATE_TEXT[s.state];
+}

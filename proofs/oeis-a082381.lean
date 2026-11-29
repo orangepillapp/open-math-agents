@@ -97,22 +97,8 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a082381.main := by
         · have e1 := ih (n / 10) (by omega) (by omega)
           omega
   refine ⟨⟨?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩, ?_⟩
-  · rw [hfg 4 (by norm_num)]
-    rfl
-  · rw [hfg 16 (by norm_num)]
-    rfl
-  · rw [hfg 37 (by norm_num)]
-    rfl
-  · rw [hfg 58 (by norm_num)]
-    rfl
-  · rw [hfg 89 (by norm_num)]
-    rfl
-  · rw [hfg 145 (by norm_num)]
-    rfl
-  · rw [hfg 42 (by norm_num)]
-    rfl
-  · rw [hfg 20 (by norm_num)]
-    rfl
+  rotate_right
+  all_goals first | exact (hfg _ (by norm_num)).trans rfl | skip
   intro n
   induction n using Nat.strong_induction_on with
   | _ n ih =>
