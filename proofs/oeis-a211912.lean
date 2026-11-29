@@ -4,11 +4,6 @@ namespace OMA.S_oeis_a211912
 
 open PowerSeries Finset
 
-
-
-
-
-
 /-! ## The general coloring theorem -/
 
 section Generic
@@ -67,64 +62,6 @@ lemma le_pos (x : α → ℕ) (hx : ∀ c, ∀ u < x c, ∃ c', pos c' < pos c �
     have := ih (pos e) (by omega) e rfl
     omega
 
-/-- A coloring whose values are introduced in order and which reaches N - 2 is the numbering of the
-cells in order, or repeats the value of one cell once. -/
-lemma rgs_cases (x : α → ℕ) (hx : ∀ c, ∀ u < x c, ∃ c', pos c' < pos c ∧ x c' = u)
-    (c0 : α) (h0 : x c0 + 2 = Fintype.card α) :
-    x = pos ∨ ∃ a b : α, pos a < pos b ∧ x = rep a b := by
-  by_cases hall : ∀ c, x c = pos c
-  · exact Or.inl (funext hall)
-  push_neg at hall
-  have hex : ∃ k, ∃ c, pos c = k ∧ x c ≠ pos c := let ⟨c, hc⟩ := hall; ⟨pos c, c, rfl, hc⟩
-  obtain ⟨b, hbk, hbne⟩ := Nat.find_spec hex
-  have hmin : ∀ c, pos c < pos b → x c = pos c := by
-    intro c hc
-    by_contra hne
-    exact Nat.find_min hex (hbk ▸ hc) ⟨c, rfl, hne⟩
-  have hblt : x b < pos b := lt_of_le_of_ne (le_pos x hx b) hbne
-  obtain ⟨a, ha⟩ := pos_surj (α := α) (x b) (by have := pos_lt b; omega)
-  have R2 : ∀ c, pos b ≤ pos c → x c + 1 ≤ pos c := by
-    intro c
-    induction hk : pos c using Nat.strong_induction_on generalizing c with
-    | _ k ih =>
-      intro hbc
-      rcases Nat.eq_or_lt_of_le hbc with h | h
-      · have : c = b := pos_inj (by omega)
-        subst this; omega
-      · by_contra hc
-        have hxc := le_pos x hx c
-        obtain ⟨e, he, hxe⟩ := hx c (k - 1) (by omega)
-        by_cases heb : pos e < pos b
-        · have := hmin e heb; omega
-        · have := ih (pos e) (by omega) e rfl (by omega); omega
-  have R3 : ∀ t, ∀ c, pos c + t + 1 = Fintype.card α → pos b < pos c → x c = pos c - 1 := by
-    intro t
-    induction t with
-    | zero =>
-      intro c hc hbc
-      have hc0 : pos c0 + 1 = Fintype.card α := by
-        by_cases h : pos c0 < pos b
-        · have := hmin c0 h; omega
-        · have := R2 c0 (by omega); have := pos_lt c0; omega
-      have : c = c0 := pos_inj (by omega)
-      subst this; omega
-    | succ t ih =>
-      intro c hc hbc
-      obtain ⟨c', hc'⟩ := pos_surj (α := α) (pos c + 1) (by omega)
-      have hx' := ih c' (by omega) (by omega)
-      obtain ⟨e, he, hxe⟩ := hx c' (pos c - 1) (by omega)
-      by_cases heb : pos e < pos b
-      · have := hmin e heb; omega
-      · by_cases hec : pos e < pos c
-        · have := R2 e (by omega); omega
-        · have : e = c := pos_inj (by omega)
-          subst this; omega
-  refine Or.inr ⟨a, b, by omega, funext fun c => ?_⟩
-  rcases lt_trichotomy (pos c) (pos b) with h | h | h
-  · rw [rep_lt h]; exact hmin c h
-  · rw [rep_eq h, pos_inj h]; omega
-  · rw [rep_gt h]; exact R3 (Fintype.card α - 1 - pos c) c (by have := pos_lt c; omega) h
-
 lemma rgs_pos : ∀ c : α, ∀ u < pos c, ∃ c' : α, pos c' < pos c ∧ pos c' = u := by
   intro c u hu
   obtain ⟨c', hc'⟩ := pos_surj (α := α) u (lt_trans hu (pos_lt c))
@@ -147,14 +84,6 @@ lemma rgs_rep (a b : α) (hab : pos a < pos b) :
       exact ⟨e, by omega, by rw [rep_lt (by omega)]; exact he⟩
     · obtain ⟨e, he⟩ := pos_surj (α := α) (u + 1) (by omega)
       exact ⟨e, by omega, by rw [rep_gt (by omega)]; omega⟩
-
-lemma rep_top (a b : α) (hab : pos a < pos b) : ∃ c, rep a b c + 2 = Fintype.card α := by
-  have hb := pos_lt b
-  by_cases hlast : pos b + 1 = Fintype.card α
-  · obtain ⟨c, hc⟩ := pos_surj (α := α) (Fintype.card α - 2) (by omega)
-    exact ⟨c, by rw [rep_lt (by omega)]; omega⟩
-  · obtain ⟨c, hc⟩ := pos_surj (α := α) (Fintype.card α - 1) (by omega)
-    exact ⟨c, by rw [rep_gt (by omega)]; omega⟩
 
 lemma rep_inj (a b : α) (hab : pos a < pos b) (c c' : α)
     (h : rep a b c = rep a b c') (hne : c ≠ c') : (c = a ∧ c' = b) ∨ (c = b ∧ c' = a) := by
@@ -197,69 +126,6 @@ noncomputable def nonEdges : Finset (α × α) := (univ : Finset (α × α)).fil
 /-- The pairs a < b of neighbors. -/
 noncomputable def edges : Finset (α × α) := (univ : Finset (α × α)).filter (fun p => p.1 < p.2 ∧ adj p.1 p.2)
 
-lemma set_eq (hsymm : ∀ c c', adj c c' → adj c' c) (hirr : ∀ c, ¬ adj c c)
-    (hN : 2 ≤ Fintype.card α) :
-    {x : α → ℕ | RGS x ∧ Proper adj x ∧ ∃ c, x c + 2 = Fintype.card α} =
-      (fun o : Option (α × α) => o.elim pos (fun p => rep p.1 p.2)) ''
-        ↑(insert none ((nonEdges adj).map Function.Embedding.some)) := by
-  ext x
-  simp only [Set.mem_setOf_eq, Set.mem_image, coe_insert, coe_map, nonEdges, coe_filter, mem_univ,
-    true_and, Set.mem_insert_iff]
-  constructor
-  · rintro ⟨hr, hc, c0, h0⟩
-    rw [rgs_iff] at hr
-    rcases rgs_cases x hr c0 h0 with rfl | ⟨a, b, hab, rfl⟩
-    · exact ⟨none, Or.inl rfl, rfl⟩
-    · refine ⟨some (a, b), Or.inr ⟨(a, b), ⟨(lt_iff_pos a b).2 hab,
-        (proper_rep adj hsymm hirr a b hab).1 hc⟩, rfl⟩, rfl⟩
-  · rintro ⟨o, ho, rfl⟩
-    rcases ho with rfl | ⟨⟨a, b⟩, ⟨hab, hn⟩, rfl⟩
-    · refine ⟨(rgs_iff _).2 rgs_pos, proper_pos adj hirr, ?_⟩
-      obtain ⟨c, hc⟩ := pos_surj (α := α) (Fintype.card α - 2) (by omega)
-      exact ⟨c, by simp only [Option.elim]; omega⟩
-    · have hab' : pos a < pos b := (lt_iff_pos a b).1 hab
-      refine ⟨(rgs_iff _).2 (rgs_rep a b hab'), (proper_rep adj hsymm hirr a b hab').2 hn, ?_⟩
-      obtain ⟨c, hc⟩ := rep_top a b hab'
-      exact ⟨c, by simp only [Option.elim, Function.Embedding.some_apply]; omega⟩
-
-lemma injOn_opt :
-    Set.InjOn (fun o : Option (α × α) => o.elim pos (fun p => rep p.1 p.2))
-      ↑(insert none ((nonEdges adj).map Function.Embedding.some)) := by
-  have key : ∀ a b : α, pos a < pos b → rep a b ≠ pos := fun a b hab e => by
-    have := congrFun e b
-    rw [rep_eq rfl] at this; omega
-  intro o ho o' ho' h
-  simp only [coe_insert, coe_map, nonEdges, coe_filter, mem_univ, true_and, Set.mem_insert_iff,
-    Set.mem_image, Set.mem_setOf_eq, Function.Embedding.some_apply] at ho ho'
-  rcases ho with rfl | ⟨⟨a, b⟩, ⟨hab, _⟩, rfl⟩ <;> rcases ho' with rfl | ⟨⟨a', b'⟩, ⟨hab', _⟩, rfl⟩
-  · rfl
-  · exact absurd h.symm (key a' b' ((lt_iff_pos a' b').1 hab'))
-  · exact absurd h (key a b ((lt_iff_pos a b).1 hab))
-  · simp only [Option.elim] at h
-    have h1 : pos a < pos b := (lt_iff_pos a b).1 hab
-    have h2 : pos a' < pos b' := (lt_iff_pos a' b').1 hab'
-    have hb : pos b = pos b' := by
-      by_contra hne
-      rcases Nat.lt_or_gt_of_ne hne with hl | hl
-      · have := congrFun h b
-        rw [rep_eq rfl, rep_lt hl] at this; omega
-      · have := congrFun h b'
-        rw [rep_eq rfl, rep_lt hl] at this; omega
-    have hbb := pos_inj hb
-    subst hbb
-    have := congrFun h b
-    rw [rep_eq rfl, rep_eq rfl] at this
-    rw [pos_inj this]
-
-/-- **The coloring theorem, N - 2.** For N ≥ 2 cells, the proper colorings with values introduced
-in order that contain the value N - 2 number 1 + (the pairs of cells that are not neighbors). -/
-theorem count_N2 (hsymm : ∀ c c', adj c c' → adj c' c) (hirr : ∀ c, ¬ adj c c)
-    (hN : 2 ≤ Fintype.card α) :
-    {x : α → ℕ | RGS x ∧ Proper adj x ∧ ∃ c, x c + 2 = Fintype.card α}.ncard =
-      (nonEdges adj).card + 1 := by
-  rw [set_eq adj hsymm hirr hN, (injOn_opt adj).ncard_image, Set.ncard_coe_finset,
-    card_insert_of_notMem (by simp), card_map]
-
 lemma card_lt_pairs :
     2 * ((univ : Finset (α × α)).filter (fun p => p.1 < p.2)).card =
       Fintype.card α * (Fintype.card α - 1) := by
@@ -298,14 +164,6 @@ lemma card_nonEdges_add_edges :
   rw [← card_filter_add_card_filter_not (s := (univ : Finset (α × α)).filter (fun p => p.1 < p.2))
     (fun p => adj p.1 p.2), filter_filter, filter_filter, add_comm]
   rfl
-
-/-- The same count with the number E of pairs of neighbors: 2 (count - 1) = N (N - 1) - 2 E. -/
-theorem count_N2_edges (hsymm : ∀ c c', adj c c' → adj c' c) (hirr : ∀ c, ¬ adj c c)
-    (hN : 2 ≤ Fintype.card α) :
-    2 * {x : α → ℕ | RGS x ∧ Proper adj x ∧ ∃ c, x c + 2 = Fintype.card α}.ncard + 2 * (edges adj).card =
-      Fintype.card α * (Fintype.card α - 1) + 2 := by
-  rw [count_N2 adj hsymm hirr hN, ← card_nonEdges_add_edges adj]
-  ring
 
 end Adj
 
@@ -1316,21 +1174,6 @@ lemma card_cell (n : ℕ) : Fintype.card (Cell n) = tri n := by
     obtain ⟨c, hc⟩ := rank_surj n k hk
     exact ⟨c, by simp, hc⟩
 
-/-- The statement of Hardin's entries in this family, for a neighbor relation on the cells:
-row major order written out, and the value n(n+1)/2 - k computed in the integers. -/
-lemma hardin_eq {n : ℕ} (k : ℕ) (Nbr : Cell n → Cell n → Prop) :
-    {x : Cell n → ℕ | (∀ c : Cell n, ∀ u < x c, ∃ c' : Cell n,
-        (c'.1.1 < c.1.1 ∨ (c'.1.1 = c.1.1 ∧ c'.1.2 < c.1.2)) ∧ x c' = u) ∧
-      (∀ c c' : Cell n, Nbr c c' → x c ≠ x c') ∧ ∃ c, (x c : ℤ) = (n : ℤ) * (n + 1) / 2 - k} =
-    {x : Cell n → ℕ | RGS x ∧ Proper Nbr x ∧ ∃ c, x c + k = Fintype.card (Cell n)} := by
-  have htri : ((n : ℤ) * (n + 1) / 2) = (tri n : ℤ) := by
-    have h : ((n : ℤ) * (n + 1)) = 2 * (tri n : ℤ) := by exact_mod_cast (two_mul_tri n).symm
-    rw [h, Int.mul_ediv_cancel_left _ (by norm_num)]
-  ext x
-  simp only [Set.mem_setOf_eq, RGS, Proper, lex_iff_rank, cell_lt_iff, htri, card_cell]
-  refine and_congr Iff.rfl (and_congr Iff.rfl (exists_congr fun c => ?_))
-  omega
-
 /-! ## Counting the pairs of neighbors by their offsets -/
 
 /-- The cells as pairs (row, column) of naturals. -/
@@ -1433,24 +1276,6 @@ lemma tri_q (k : ℕ) : (tri k : ℚ) = k * (k + 1) / 2 := by
   have h : ((2 * tri k : ℕ) : ℚ) = ((k * (k + 1) : ℕ) : ℚ) := by rw [two_mul_tri]
   push_cast at h
   linarith
-
-/-- The count of a triangle family as a polynomial in n, from the number of pairs of neighbors. -/
-lemma count_poly {n : ℕ} (hn : 2 ≤ n) (Nbr : Cell n → Cell n → Prop) [DecidableRel Nbr]
-    (hsymm : ∀ c c', Nbr c c' → Nbr c' c) (hirr : ∀ c, ¬ Nbr c c) (E : ℚ)
-    (hE : ((edges Nbr).card : ℚ) = E) :
-    ({x : Cell n → ℕ | RGS x ∧ Proper Nbr x ∧ ∃ c, x c + 2 = Fintype.card (Cell n)}.ncard : ℚ) =
-      1 + ((n : ℚ) * (n + 1) / 2) * ((n : ℚ) * (n + 1) / 2 - 1) / 2 - E := by
-  have h2 : 2 ≤ Fintype.card (Cell n) := by
-    rw [card_cell]; have := tri_mono hn; simp only [tri] at this; omega
-  have h := count_N2_edges Nbr hsymm hirr h2
-  have h1 : 1 ≤ tri n := by have := tri_mono (show 1 ≤ n by omega); simp only [tri] at this; omega
-  rw [card_cell] at h
-  have hq : ((2 * {x : Cell n → ℕ | RGS x ∧ Proper Nbr x ∧ ∃ c, x c + 2 = Fintype.card (Cell n)}.ncard +
-      2 * (edges Nbr).card : ℕ) : ℚ) = ((tri n * (tri n - 1) + 2 : ℕ) : ℚ) := by
-    rw [card_cell]; exact_mod_cast h
-  push_cast [Nat.cast_sub h1] at hq
-  rw [tri_q, hE] at hq
-  linear_combination hq / 2
 
 /-- The count of a triangle family containing n(n+1)/2 - 3, from the number E of pairs of neighbors
 and the number T of triangles of neighbors, with N = n(n+1)/2 cells and P = N(N - 1)/2 - E pairs
@@ -1909,10 +1734,6 @@ theorem conjecture :
       9 * a (n - 1) - 36 * a (n - 2) + 84 * a (n - 3) - 126 * a (n - 4) + 126 * a (n - 5) -
         84 * a (n - 6) + 36 * a (n - 7) - 9 * a (n - 8) + a (n - 9) :=
   ⟨gf, rec_int⟩
-
-/-- Controls: the entry's terms a(1..10). -/
-theorem controls : a 1 = 0 ∧ a 2 = 1 ∧ a 3 = 10 ∧ a 4 = 214 ∧ a 5 = 1946 ∧ a 6 = 10431 ∧ a 7 = 40561 ∧ a 8 = 127275 ∧ a 9 = 342434 ∧ a 10 = 820396 :=
-  ⟨a_one, a_two, a_three, a_four, a_five, a_six, a_seven, a_eight, a_nine, a_ten⟩
 
 end OMA.S_oeis_a211912
 

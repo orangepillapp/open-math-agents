@@ -2,6 +2,8 @@ import OMAStatements.S_oeis_a268301
 import Mathlib.Data.ZMod.Basic
 import Mathlib.Tactic
 
+open PowerSeries
+
 namespace OMA.P_oeis_a268301
 
 open OMA.S_oeis_a268301
@@ -11,10 +13,10 @@ private lemma zmod4_ps_four : (4 : PowerSeries (ZMod 4)) = 0 := by
   rw [← map_ofNat (PowerSeries.C (R := ZMod 4)), h, map_zero]
 
 private lemma coeff_sq_zmod2 (f : PowerSeries (ZMod 2)) (n : ℕ) :
-    PowerSeries.coeff n (f ^ 2) = if n % 2 = 0 then PowerSeries.coeff (n / 2) f else 0 := by
-  rw [sq, PowerSeries.coeff_mul, Finset.Nat.sum_antidiagonal_eq_sum_range_succ
-    (fun i j => PowerSeries.coeff i f * PowerSeries.coeff j f)]
-  let t : ℕ → ZMod 2 := fun i => PowerSeries.coeff i f * PowerSeries.coeff (n - i) f
+    coeff n (f ^ 2) = if n % 2 = 0 then coeff (n / 2) f else 0 := by
+  rw [sq, coeff_mul, Finset.Nat.sum_antidiagonal_eq_sum_range_succ
+    (fun i j => coeff i f * coeff j f)]
+  let t : ℕ → ZMod 2 := fun i => coeff i f * coeff (n - i) f
   have hsym : ∀ i ≤ n, t (n - i) = t i := by
     intro i hi; dsimp only [t]; rw [Nat.sub_sub_self hi, mul_comm]
   let L := (Finset.range (n + 1)).filter (fun i => i < n - i)
@@ -66,17 +68,17 @@ theorem solution : type_of% @OMA.S_oeis_a268301.main := by
   intro B hB0 hEq
   have hBu : IsUnit B := PowerSeries.isUnit_iff_constantCoeff.mpr (by rw [hB0]; exact isUnit_one)
   have hBinv : B * Ring.inverse B = 1 := Ring.mul_inverse_cancel B hBu
-  let φ4 : PowerSeries ℤ →+* PowerSeries (ZMod 4) := PowerSeries.map (Int.castRingHom (ZMod 4))
-  have hXφ4 : φ4 PowerSeries.X = PowerSeries.X := PowerSeries.map_X _
+  let φ4 : PowerSeries ℤ →+* PowerSeries (ZMod 4) := map (Int.castRingHom (ZMod 4))
+  have hXφ4 : φ4 PowerSeries.X = PowerSeries.X := map_X _
   have hmod4 : ∀ r : ℕ,
       (if r = 0 then (-1 : ZMod 4) else 0) =
-      PowerSeries.coeff r (1 - 2 * φ4 (Ring.inverse B) - 2 * PowerSeries.X * φ4 B) := by
+      coeff r (1 - 2 * φ4 (Ring.inverse B) - 2 * PowerSeries.X * φ4 B) := by
     intro r
     have h := congrArg (Int.castRingHom (ZMod 4)) (hEq r)
     have hIcc : Finset.Icc 1 (r + 1) = insert 1 (Finset.Icc 2 (r + 1)) := by
       ext x; simp only [Finset.mem_Icc, Finset.mem_insert]; omega
     rw [hIcc, Finset.prod_insert (by simp)] at h
-    rw [← PowerSeries.coeff_map, map_mul, map_prod] at h
+    rw [← coeff_map, map_mul, map_prod] at h
     have htail : ∏ n ∈ Finset.Icc 2 (r + 1),
         φ4 ((1 - (4 : PowerSeries ℤ) ^ n * PowerSeries.X ^ n) *
           (1 - (2 : PowerSeries ℤ) ^ (2 * n - 1) * PowerSeries.X ^ n * B) *
@@ -108,7 +110,7 @@ theorem solution : type_of% @OMA.S_oeis_a268301.main := by
     have h := hmod4 r
     have hlin : (2 : PowerSeries (ZMod 4)) * (1 - φ4 (Ring.inverse B) - PowerSeries.X * φ4 B) =
         1 + (1 - 2 * φ4 (Ring.inverse B) - 2 * PowerSeries.X * φ4 B) := by ring
-    rw [hlin, map_add, PowerSeries.coeff_one, ← h, map_zero]
+    rw [hlin, map_add, coeff_one, ← h, map_zero]
     split_ifs <;> decide
   have hmul4 : (2 : PowerSeries (ZMod 4)) * (φ4 B - 1 - PowerSeries.X * φ4 B ^ 2) = 0 := by
     have h1 := congrArg (· * φ4 B) hps4
@@ -119,26 +121,26 @@ theorem solution : type_of% @OMA.S_oeis_a268301.main := by
         2 * (φ4 B - φ4 (Ring.inverse B) * φ4 B - PowerSeries.X * φ4 B ^ 2) := by ring
     rw [h2, hinv4] at h1
     exact h1
-  let φ2 : PowerSeries ℤ →+* PowerSeries (ZMod 2) := PowerSeries.map (Int.castRingHom (ZMod 2))
+  let φ2 : PowerSeries ℤ →+* PowerSeries (ZMod 2) := map (Int.castRingHom (ZMod 2))
   let b : PowerSeries (ZMod 2) := φ2 B
-  have hb_eq : ∀ r : ℕ, PowerSeries.coeff r b =
-      (if r = 0 then (1 : ZMod 2) else 0) + PowerSeries.coeff r (PowerSeries.X * b ^ 2) := by
+  have hb_eq : ∀ r : ℕ, coeff r b =
+      (if r = 0 then (1 : ZMod 2) else 0) + coeff r (PowerSeries.X * b ^ 2) := by
     intro r
-    have h4 := congrArg (PowerSeries.coeff r) hmul4
+    have h4 := congrArg (coeff r) hmul4
     have hcast : (2 : PowerSeries (ZMod 4)) * (φ4 B - 1 - PowerSeries.X * φ4 B ^ 2) =
         φ4 (2 * (B - 1 - PowerSeries.X * B ^ 2)) := by
       simp only [map_mul, map_sub, map_one, map_pow, map_ofNat, hXφ4]
-    rw [hcast, PowerSeries.coeff_map, map_zero] at h4
-    have hdiv4 : (4 : ℤ) ∣ PowerSeries.coeff r (2 * (B - 1 - PowerSeries.X * B ^ 2)) :=
+    rw [hcast, coeff_map, map_zero] at h4
+    have hdiv4 : (4 : ℤ) ∣ coeff r (2 * (B - 1 - PowerSeries.X * B ^ 2)) :=
       (ZMod.intCast_zmod_eq_zero_iff_dvd _ 4).mp h4
     rw [show (2 : PowerSeries ℤ) * (B - 1 - PowerSeries.X * B ^ 2) =
-        PowerSeries.C 2 * (B - 1 - PowerSeries.X * B ^ 2) by simp, PowerSeries.coeff_C_mul] at hdiv4
-    have hdiv2 : (2 : ℤ) ∣ PowerSeries.coeff r (B - 1 - PowerSeries.X * B ^ 2) := by
+        PowerSeries.C 2 * (B - 1 - PowerSeries.X * B ^ 2) by simp, coeff_C_mul] at hdiv4
+    have hdiv2 : (2 : ℤ) ∣ coeff r (B - 1 - PowerSeries.X * B ^ 2) := by
       rcases hdiv4 with ⟨q, hq⟩; exact ⟨q, by omega⟩
-    have h0 : (Int.castRingHom (ZMod 2)) (PowerSeries.coeff r (B - 1 - PowerSeries.X * B ^ 2)) = 0 :=
+    have h0 : (Int.castRingHom (ZMod 2)) (coeff r (B - 1 - PowerSeries.X * B ^ 2)) = 0 :=
       (ZMod.intCast_zmod_eq_zero_iff_dvd _ 2).mpr hdiv2
-    simp only [← PowerSeries.coeff_map, map_sub, map_mul, map_pow, PowerSeries.map_X,
-               PowerSeries.coeff_one] at h0
+    simp only [← coeff_map, map_sub, map_mul, map_pow, map_X,
+               coeff_one] at h0
     have h2 : ∀ x y z : ZMod 2, x - y - z = 0 → x = y + z := by decide
     by_cases hr : r = 0
     · rw [if_pos hr] at h0 ⊢
@@ -148,19 +150,19 @@ theorem solution : type_of% @OMA.S_oeis_a268301.main := by
       rw [map_zero] at h0
       exact h2 _ _ _ h0
   -- Strong induction: coeff n b = 1 iff ∃ k, n = 2^k - 1
-  have hb_char : ∀ n : ℕ, PowerSeries.coeff n b = 1 ↔ ∃ k : ℕ, n = 2 ^ k - 1 := by
+  have hb_char : ∀ n : ℕ, coeff n b = 1 ↔ ∃ k : ℕ, n = 2 ^ k - 1 := by
     intro n
     induction n using Nat.strong_induction_on with
     | h n ih =>
       cases n with
       | zero =>
-        have h0 : PowerSeries.coeff 0 b = 1 := by
-          change (Int.castRingHom (ZMod 2)) (PowerSeries.coeff 0 B) = 1
-          rw [PowerSeries.coeff_zero_eq_constantCoeff, hB0, map_one]
+        have h0 : coeff 0 b = 1 := by
+          change (Int.castRingHom (ZMod 2)) (coeff 0 B) = 1
+          rw [coeff_zero_eq_constantCoeff, hB0, map_one]
         exact ⟨fun _ => ⟨0, by norm_num⟩, fun _ => h0⟩
       | succ m =>
         have h := hb_eq (m + 1)
-        rw [if_neg (by omega), zero_add, PowerSeries.coeff_succ_X_mul, coeff_sq_zmod2] at h
+        rw [if_neg (by omega), zero_add, coeff_succ_X_mul, coeff_sq_zmod2] at h
         rw [h]
         by_cases hev : m % 2 = 0
         · rw [if_pos hev, ih (m / 2) (by omega)]
@@ -189,12 +191,12 @@ theorem solution : type_of% @OMA.S_oeis_a268301.main := by
   rw [← hb_char n]
   constructor
   · rintro ⟨m, hm⟩
-    change (Int.castRingHom (ZMod 2)) (PowerSeries.coeff n B) = 1
+    change (Int.castRingHom (ZMod 2)) (coeff n B) = 1
     rw [hm, map_add, map_mul, map_ofNat, map_one, show (2 : ZMod 2) = 0 by decide, zero_mul, zero_add]
   · intro h
-    rcases Int.even_or_odd (PowerSeries.coeff n B) with ⟨m, hm⟩ | hodd
+    rcases Int.even_or_odd (coeff n B) with ⟨m, hm⟩ | hodd
     · exfalso
-      change (Int.castRingHom (ZMod 2)) (PowerSeries.coeff n B) = 1 at h
+      change (Int.castRingHom (ZMod 2)) (coeff n B) = 1 at h
       rw [hm, map_add, ← two_mul, show (2 : ZMod 2) = 0 by decide, zero_mul] at h
       exact absurd h (by decide)
     · exact hodd

@@ -65,35 +65,13 @@ theorem G0 (ts : List Tok) : false :: step (flat ts) = flat (mu ts) ++ [false] :
   induction ts with
   | nil => rfl
   | cons t ts ih =>
-    cases t with
-    | A =>
-      show false :: step (false :: false :: flat ts) =
-        false :: false :: true :: true :: (flat (mu ts) ++ [false])
-      rw [step_00, ih]
-    | B =>
-      show false :: step (false :: true :: flat ts) =
-        false :: false :: true :: (flat (mu ts) ++ [false])
-      rw [step_01, step_1, ih]
-    | C =>
-      show false :: step (true :: flat ts) = false :: true :: (flat (mu ts) ++ [false])
-      rw [step_1, ih]
+    cases t <;> simp only [flat, mu, step_00, step_01, step_1, ih, List.cons_append]
 
 theorem G1 (ts : List Tok) : false :: step (flat ts ++ [false]) = flat (mu ts ++ [Tok.A]) := by
   induction ts with
   | nil => rfl
   | cons t ts ih =>
-    cases t with
-    | A =>
-      show false :: step (false :: false :: (flat ts ++ [false])) =
-        false :: false :: true :: true :: flat (mu ts ++ [Tok.A])
-      rw [step_00, ih]
-    | B =>
-      show false :: step (false :: true :: (flat ts ++ [false])) =
-        false :: false :: true :: flat (mu ts ++ [Tok.A])
-      rw [step_01, step_1, ih]
-    | C =>
-      show false :: step (true :: (flat ts ++ [false])) = false :: true :: flat (mu ts ++ [Tok.A])
-      rw [step_1, ih]
+    cases t <;> simp only [flat, mu, step_00, step_01, step_1, ih, List.cons_append]
 
 theorem stepF (ts : List Tok) : step (flat (Tok.B :: ts)) = flat (Tok.B :: mu ts) ++ [false] := by
   show step (false :: true :: flat ts) = false :: true :: (flat (mu ts) ++ [false])
@@ -119,116 +97,37 @@ theorem w_rep : ∀ n : ℕ, ∃ ts : List Tok,
 theorem len_flat (ts : List Tok) : (flat ts).length = 2 * cA ts + 2 * cB ts + cC ts := by
   induction ts with
   | nil => rfl
-  | cons t ts ih =>
-    cases t with
-    | A =>
-      show (false :: false :: flat ts).length = 2 * (cA ts + 1) + 2 * cB ts + cC ts
-      rw [List.length_cons, List.length_cons]
-      omega
-    | B =>
-      show (false :: true :: flat ts).length = 2 * cA ts + 2 * (cB ts + 1) + cC ts
-      rw [List.length_cons, List.length_cons]
-      omega
-    | C =>
-      show (true :: flat ts).length = 2 * cA ts + 2 * cB ts + (cC ts + 1)
-      rw [List.length_cons]
-      omega
+  | cons t ts ih => cases t <;> simp only [flat, List.length_cons, cA, cB, cC] <;> omega
 
 theorem cA_mu (ts : List Tok) : cA (mu ts) = cA ts + cB ts := by
   induction ts with
   | nil => rfl
-  | cons t ts ih =>
-    cases t with
-    | A =>
-      show cA (mu ts) + 1 = cA ts + 1 + cB ts
-      omega
-    | B =>
-      show cA (mu ts) + 1 = cA ts + (cB ts + 1)
-      omega
-    | C =>
-      show cA (mu ts) = cA ts + cB ts
-      exact ih
+  | cons t ts ih => cases t <;> simp only [mu, cA, cB, cC] <;> omega
 
 theorem cB_mu (ts : List Tok) : cB (mu ts) = cC ts := by
   induction ts with
   | nil => rfl
-  | cons t ts ih =>
-    cases t with
-    | A =>
-      show cB (mu ts) = cC ts
-      exact ih
-    | B =>
-      show cB (mu ts) = cC ts
-      exact ih
-    | C =>
-      show cB (mu ts) + 1 = cC ts + 1
-      omega
+  | cons t ts ih => cases t <;> simp only [mu, cA, cB, cC] <;> omega
 
 theorem cC_mu (ts : List Tok) : cC (mu ts) = 2 * cA ts + cB ts := by
   induction ts with
   | nil => rfl
-  | cons t ts ih =>
-    cases t with
-    | A =>
-      show cC (mu ts) + 1 + 1 = 2 * (cA ts + 1) + cB ts
-      omega
-    | B =>
-      show cC (mu ts) + 1 = 2 * cA ts + (cB ts + 1)
-      omega
-    | C =>
-      show cC (mu ts) = 2 * cA ts + cB ts
-      exact ih
+  | cons t ts ih => cases t <;> simp only [mu, cA, cB, cC] <;> omega
 
 theorem cA_append (l1 l2 : List Tok) : cA (l1 ++ l2) = cA l1 + cA l2 := by
   induction l1 with
-  | nil =>
-    show cA l2 = 0 + cA l2
-    omega
-  | cons t l ih =>
-    cases t with
-    | A =>
-      show cA (l ++ l2) + 1 = cA l + 1 + cA l2
-      omega
-    | B =>
-      show cA (l ++ l2) = cA l + cA l2
-      exact ih
-    | C =>
-      show cA (l ++ l2) = cA l + cA l2
-      exact ih
+  | nil => simp [cA]
+  | cons t l ih => cases t <;> simp only [List.cons_append, cA] <;> omega
 
 theorem cB_append (l1 l2 : List Tok) : cB (l1 ++ l2) = cB l1 + cB l2 := by
   induction l1 with
-  | nil =>
-    show cB l2 = 0 + cB l2
-    omega
-  | cons t l ih =>
-    cases t with
-    | A =>
-      show cB (l ++ l2) = cB l + cB l2
-      exact ih
-    | B =>
-      show cB (l ++ l2) + 1 = cB l + 1 + cB l2
-      omega
-    | C =>
-      show cB (l ++ l2) = cB l + cB l2
-      exact ih
+  | nil => simp [cB]
+  | cons t l ih => cases t <;> simp only [List.cons_append, cB] <;> omega
 
 theorem cC_append (l1 l2 : List Tok) : cC (l1 ++ l2) = cC l1 + cC l2 := by
   induction l1 with
-  | nil =>
-    show cC l2 = 0 + cC l2
-    omega
-  | cons t l ih =>
-    cases t with
-    | A =>
-      show cC (l ++ l2) = cC l + cC l2
-      exact ih
-    | B =>
-      show cC (l ++ l2) = cC l + cC l2
-      exact ih
-    | C =>
-      show cC (l ++ l2) + 1 = cC l + 1 + cC l2
-      omega
+  | nil => simp [cC]
+  | cons t l ih => cases t <;> simp only [List.cons_append, cC] <;> omega
 
 theorem len_rec : ∀ n : ℕ, ((w (n + 4)).length : ℤ) =
     2 * ((w (n + 3)).length : ℤ) - ((w n).length : ℤ)

@@ -1,182 +1,153 @@
 import OMAReductions.R_Erdos142_erdos_142_variants_lower_R4_H1_R12
 import Mathlib
-/-!
-Erdős 142, step lower.R4.H1.R12.H1: for every k ≥ 3 there is a set A of naturals without
-k-term progressions such that r_k(N) ≤ |A ∩ [1, 20 N]| for all N.
-
-Construction: let B j be a subset of [1, 4 ^ j] without k-term progressions and with r_k(4 ^ j)
-elements (the supremum defining r is attained), and let A be the union of the translates
-4 * 4 ^ j + B j, which lie in the blocks (4 * 4 ^ j, 5 * 4 ^ j].
-
-No progression: if the first two terms of a progression with at least three terms lay in
-different blocks, the third term would fall into a gap between blocks. So they share a block
-j, the step is smaller than 4 ^ j, and by induction every term stays in block j; translating
-back gives a progression in B j. (This packing argument is the one of the steps lower.R2.H2
-and lower.R1.H2.R4.H2; it is repeated here because this file can only import the R4 chain.)
-
-Count: for N ≥ 1 put j = Nat.log 4 N + 1. Then N < 4 ^ j and 5 * 4 ^ j ≤ 20 N, so block j
-lies in A ∩ [1, 20 N] and has r_k(4 ^ j) ≥ r_k(N) elements. For N = 0, r_k(0) = 0.
--/
-
-namespace E142Universal
-
+namespace OMA.S17a
 open Erdos142
-
-/-- A progression-free subset of `[1, N]` has at most `r k N` elements. -/
-lemma card_le_r {k N : ℕ} {S : Finset ℕ} (hS : S ⊆ Finset.Icc 1 N)
-    (hfree : (S : Set ℕ).IsAPOfLengthFree k) : S.card ≤ r k N := by
-  unfold Erdos142.r Set.IsAPOfLengthFree.maxCard
-  apply le_csSup
-  · refine ⟨N, ?_⟩
-    rintro _ ⟨U, hU, _, rfl⟩
-    exact (Finset.card_mono hU).trans_eq (Nat.card_Icc 1 N)
-  · exact ⟨S, hS, hfree, rfl⟩
-
-/-- The extremal function never exceeds the length of the interval. -/
-lemma r_le (k N : ℕ) : r k N ≤ N := by
-  unfold Erdos142.r Set.IsAPOfLengthFree.maxCard
-  apply csSup_le'
-  rintro _ ⟨U, hU, _, rfl⟩
-  exact (Finset.card_mono hU).trans_eq (Nat.card_Icc 1 N)
-
-/-- The extremal function is monotone in the length of the interval. -/
-lemma r_mono (k : ℕ) {M N : ℕ} (hMN : M ≤ N) : r k M ≤ r k N := by
-  have key : ∀ S : Finset ℕ, S ⊆ Finset.Icc 1 M → (S : Set ℕ).IsAPOfLengthFree k →
-      S.card ≤ r k N := fun S hS hfree =>
-    card_le_r (hS.trans (Finset.Icc_subset_Icc_right hMN)) hfree
-  unfold Erdos142.r Set.IsAPOfLengthFree.maxCard at key ⊢
-  apply csSup_le'
-  rintro _ ⟨S, hS, hfree, rfl⟩
-  exact key S hS hfree
-
-/-- A progression-free set contains no explicit progression of positive step. -/
-lemma no_positive_step {A : Set ℕ} {k : ℕ} (hk : 1 < k) (hfree : A.IsAPOfLengthFree k) :
-    ¬ ∃ a d : ℕ, 0 < d ∧ ∀ i < k, a + i * d ∈ A := by
-  rintro ⟨a, d, hd, hmem⟩
-  have hk' : (1 : ℕ∞) < (k : ℕ∞) := by exact_mod_cast hk
-  have hinj : Function.Injective (fun i : ℕ => a + i * d) := fun i j hij =>
-    Nat.eq_of_mul_eq_mul_right hd (Nat.add_left_cancel hij)
-  obtain ⟨P, hP⟩ : ∃ P : Finset ℕ, P = (Finset.range k).image (fun i : ℕ => a + i * d) :=
-    ⟨_, rfl⟩
-  have hcard : P.card = k := by
-    rw [hP, Finset.card_image_of_injective _ hinj, Finset.card_range]
-  have hsub : (P : Set ℕ) ⊆ A := by
-    intro x hx
-    rw [hP] at hx
-    obtain ⟨i, hi, rfl⟩ := Finset.mem_image.mp (Finset.mem_coe.mp hx)
-    exact hmem i (Finset.mem_range.mp hi)
-  have hap : (P : Set ℕ).IsAPOfLength k := by
-    refine ⟨a, d, ?_, ?_⟩
-    · simpa using congrArg (fun n : ℕ => (n : ℕ∞)) hcard
-    · ext x
-      simp [hP]
-  exact hk'.not_ge (hfree _ hsub hap)
-
-/-- The supremum defining the extremal function is attained. -/
-lemma extremizer {k : ℕ} (hk : 1 < k) (N : ℕ) :
-    ∃ S : Finset ℕ, S ⊆ Finset.Icc 1 N ∧ (S : Set ℕ).IsAPOfLengthFree k ∧
-      S.card = r k N := by
-  have hnon : ({Finset.card S | (S) (_ : S ⊆ Finset.Icc 1 N)
-      (_ : (S : Set ℕ).IsAPOfLengthFree k)} : Set ℕ).Nonempty := by
+theorem free_explicit {k : ℕ} (hk : 2 ≤ k) {S : Set ℕ} (hS : S.IsAPOfLengthFree k) :
+    ¬ ∃ a d : ℕ, 0 < d ∧ ∀ i < k, a + i * d ∈ S := by
+  rintro ⟨a, d, hd, h⟩
+  have hinj : Function.Injective (fun n : ℕ => a + n * d) := by
+    intro x y hxy
+    have : x * d = y * d := by simpa using hxy
+    exact Nat.eq_of_mul_eq_mul_right hd this
+  have hset : {x | ∃ (n : ℕ) (_ : (n : ℕ∞) < (k : ℕ∞)), a + n • d = x} =
+      ((Finset.range k).image (fun n : ℕ => a + n * d) : Set ℕ) := by
+    ext x
+    simp only [Set.mem_setOf_eq, Finset.coe_image, Finset.coe_range, Set.mem_image, Set.mem_Iio,
+      Nat.cast_lt, exists_prop, smul_eq_mul]
+  have h1 := hS {x | ∃ (n : ℕ) (_ : (n : ℕ∞) < (k : ℕ∞)), a + n • d = x} (by
+    rintro x ⟨n, hn, rfl⟩
+    exact h n (by exact_mod_cast hn)) ⟨a, d, by
+      show Set.encard _ = _
+      rw [hset, Set.encard_coe_eq_coe_finsetCard, Finset.card_image_of_injective _ hinj,
+        Finset.card_range], rfl⟩
+  have : k ≤ 1 := by exact_mod_cast h1
+  omega
+theorem bdd (k N : ℕ) : BddAbove {n | ∃ S : Finset ℕ, ∃ _ : S ⊆ Finset.Icc 1 N,
+    ∃ _ : (S : Set ℕ).IsAPOfLengthFree k, S.card = n} := by
+  refine ⟨N, ?_⟩
+  rintro n ⟨S, hS, -, rfl⟩
+  simpa using Finset.card_le_card hS
+theorem ext_set (k N : ℕ) : ∃ S : Finset ℕ, S ⊆ Finset.Icc 1 N ∧
+    (S : Set ℕ).IsAPOfLengthFree k ∧ S.card = r k N := by
+  have hne : {n | ∃ S : Finset ℕ, ∃ _ : S ⊆ Finset.Icc 1 N,
+      ∃ _ : (S : Set ℕ).IsAPOfLengthFree k, S.card = n}.Nonempty := by
     refine ⟨0, ∅, by simp, ?_, by simp⟩
-    intro t ht hprogression
-    have ht' : t = ∅ := Set.subset_empty_iff.mp (by simpa using ht)
-    have hpos : 0 < (k : ℕ∞) := by exact_mod_cast (show 0 < k by omega)
-    exact (Set.not_isAPOfLength_empty hpos (ht' ▸ hprogression)).elim
-  have hbound : BddAbove ({Finset.card S | (S) (_ : S ⊆ Finset.Icc 1 N)
-      (_ : (S : Set ℕ).IsAPOfLengthFree k)} : Set ℕ) := by
-    refine ⟨N, ?_⟩
-    rintro _ ⟨S, hs, _, rfl⟩
-    exact (Finset.card_mono hs).trans_eq (Nat.card_Icc 1 N)
-  obtain ⟨S, hS, hfree, hcard⟩ := Nat.sSup_mem hnon hbound
-  exact ⟨S, hS, hfree, hcard⟩
-
-lemma pow4_cases (j j' : ℕ) : j = j' ∨ 4 * 4 ^ j ≤ 4 ^ j' ∨ 4 * 4 ^ j' ≤ 4 ^ j := by
-  have step {i k : ℕ} (h : i < k) : 4 * 4 ^ i ≤ 4 ^ k := by
-    simpa only [pow_succ'] using
-      (show (4 : ℕ) ^ (i + 1) ≤ 4 ^ k from Nat.pow_le_pow_right (by decide) h)
-  rcases lt_trichotomy j j' with h | h | h
-  · exact Or.inr (Or.inl (step h))
-  · exact Or.inl h
-  · exact Or.inr (Or.inr (step h))
-
-/-- Translates of progression-free subsets of `[1, 4 ^ j]` into the blocks
-`(4 * 4 ^ j, 5 * 4 ^ j]` contain no progression with at least three terms. -/
-lemma packing (k : ℕ) (hk : 3 ≤ k) (B : ℕ → Finset ℕ) (hB : ∀ j, B j ⊆ Finset.Icc 1 (4 ^ j))
-    (hfree : ∀ j, ¬ ∃ a d : ℕ, 0 < d ∧ ∀ i < k, a + i * d ∈ B j) :
-    ¬ ∃ a d : ℕ, 0 < d ∧ ∀ i < k, ∃ j b, b ∈ B j ∧ a + i * d = 4 * 4 ^ j + b := by
-  intro ⟨a, d, hd, h⟩
-  have bounds {j b : ℕ} (hb : b ∈ B j) := Finset.mem_Icc.mp (hB j hb)
-  obtain ⟨j0, b0, hb0, e0⟩ := h 0 (by omega)
-  obtain ⟨j1, b1, hb1, e1⟩ := h 1 (by omega)
-  obtain ⟨j2, b2, hb2, e2⟩ := h 2 (by omega)
-  have B0 := bounds hb0
-  have B1 := bounds hb1
-  have B2 := bounds hb2
-  simp only [zero_mul, add_zero, one_mul] at e0 e1
-  have j10 : j1 = j0 := by
-    rcases pow4_cases j0 j1 with h01 | h01 | h01
-    · exact h01.symm
-    · rcases pow4_cases j1 j2 with h12 | h12 | h12
-      · subst h12; omega
-      all_goals omega
-    · omega
-  subst j10
-  have hdP : d < 4 ^ j1 := by omega
-  have all : ∀ i, i < k → ∃ b ∈ B j1, a + i * d = 4 * 4 ^ j1 + b := by
-    intro i
-    induction i with
-    | zero => intro _; exact ⟨b0, hb0, by simpa using e0⟩
-    | succ i ih =>
-      intro hi
-      obtain ⟨b, hb, e⟩ := ih (by omega)
-      obtain ⟨j, b', hb', e'⟩ := h (i + 1) hi
-      have Bi := bounds hb
-      have Bs := bounds hb'
-      rw [add_mul, one_mul] at e'
-      rcases pow4_cases j1 j with rfl | hj | hj
-      · exact ⟨b', hb', by simpa [add_mul] using e'⟩
-      all_goals exfalso; omega
-  apply hfree j1
-  refine ⟨a - 4 * 4 ^ j1, d, hd, fun i hi => ?_⟩
-  obtain ⟨b, hb, e⟩ := all i hi
-  rwa [show a - 4 * 4 ^ j1 + i * d = b by omega]
-
-end E142Universal
-
-open E142Universal Erdos142 in
-/-- The union of translated extremizers is a universal progression-free set. -/
+    intro t ht h
+    have ht' : t = ∅ := by simpa using ht
+    subst ht'
+    have := h.card
+    simp at this
+    rw [← this]
+    simp
+  obtain ⟨S, hS, hf, hc⟩ := Nat.sSup_mem hne (bdd k N)
+  exact ⟨S, hS, hf, hc⟩
+theorem le_r {k N : ℕ} {S : Finset ℕ} (hS : S ⊆ Finset.Icc 1 N)
+    (hf : (S : Set ℕ).IsAPOfLengthFree k) : S.card ≤ r k N :=
+  le_csSup (bdd k N) ⟨S, hS, hf, rfl⟩
+end OMA.S17a
+open OMA.S17a Erdos142 in
 theorem OMA.solution : OMA.R_Erdos142_erdos_142_variants_lower_R4_H1_R12.H1 := by
   intro k hk
-  have hk1 : 1 < k := by omega
-  choose B hB hfree hcard using fun j : ℕ => extremizer hk1 (4 ^ j)
-  refine ⟨{x | ∃ j b, b ∈ B j ∧ x = 4 * 4 ^ j + b}, ?_, ?_⟩
+  choose S hS1 hS2 hS3 using fun j : ℕ => ext_set k (4 ^ j)
+  have hpos : ∀ j : ℕ, 0 < 4 ^ j := fun j => by positivity
+  have hrange : ∀ j x, (∃ s ∈ S j, x = 4 * 4 ^ j + s) → 4 * 4 ^ j < x ∧ x ≤ 5 * 4 ^ j := by
+    rintro j x ⟨s, hs, rfl⟩
+    have := Finset.mem_Icc.mp (hS1 j hs)
+    omega
+  have hmono : ∀ i j : ℕ, i < j → 4 * 4 ^ i ≤ 4 ^ j := by
+    intro i j hij
+    calc 4 * 4 ^ i = 4 ^ (i + 1) := by ring
+      _ ≤ 4 ^ j := Nat.pow_le_pow_right (by norm_num) hij
+  have hdisj : ∀ i j x, (∃ s ∈ S i, x = 4 * 4 ^ i + s) → (∃ s ∈ S j, x = 4 * 4 ^ j + s) → i = j := by
+    intro i j x hi hj
+    have h1 := hrange i x hi
+    have h2 := hrange j x hj
+    rcases Nat.lt_trichotomy i j with h | h | h
+    · have := hmono i j h; omega
+    · exact h
+    · have := hmono j i h; omega
+  have htriple : ∀ j p d : ℕ, 0 < d → (∃ i, ∃ s ∈ S i, p = 4 * 4 ^ i + s) →
+      (∃ i, ∃ s ∈ S i, p + d = 4 * 4 ^ i + s) → (∃ s ∈ S j, p + 2 * d = 4 * 4 ^ j + s) →
+      (∃ s ∈ S j, p = 4 * 4 ^ j + s) ∧ (∃ s ∈ S j, p + d = 4 * 4 ^ j + s) := by
+    rintro j p d hd ⟨i0, h0⟩ ⟨i1, h1⟩ h2
+    have r0 := hrange i0 p h0
+    have r1 := hrange i1 (p + d) h1
+    have r2 := hrange j (p + 2 * d) h2
+    have e1 : i1 = j := by
+      rcases Nat.lt_trichotomy i1 j with h | h | h
+      · have := hmono i1 j h; omega
+      · exact h
+      · have := hmono j i1 h; omega
+    subst e1
+    have e0 : i0 = i1 := by
+      rcases Nat.lt_trichotomy i0 i1 with h | h | h
+      · have := hmono i0 i1 h; omega
+      · exact h
+      · have := hmono i1 i0 h; omega
+    subst e0
+    exact ⟨h0, h1⟩
+  refine ⟨{x | ∃ j, ∃ s ∈ S j, x = 4 * 4 ^ j + s}, ?_, ?_⟩
   · rintro ⟨a, d, hd, h⟩
-    exact packing k hk B hB (fun j => no_positive_step hk1 (hfree j)) ⟨a, d, hd, h⟩
+    obtain ⟨j0, hj0⟩ := h 0 (by omega)
+    simp only [zero_mul, add_zero] at hj0
+    have key : ∀ i, i + 1 < k → (∃ s ∈ S j0, a + i * d = 4 * 4 ^ j0 + s) ∧
+        (∃ s ∈ S j0, a + (i + 1) * d = 4 * 4 ^ j0 + s) := by
+      intro i
+      induction i with
+      | zero =>
+        intro _
+        obtain ⟨j, hj⟩ := h 2 (by omega)
+        have t := htriple j a d hd ⟨j0, hj0⟩ (by simpa using h 1 (by omega)) hj
+        have e := hdisj _ _ _ t.1 hj0
+        subst e
+        simpa using t
+      | succ i ih =>
+        intro hi
+        have ih' := ih (by omega)
+        obtain ⟨j, hj⟩ := h (i + 2) (by omega)
+        have t := htriple j (a + i * d) d hd ⟨j0, ih'.1⟩
+          ⟨j0, by have := ih'.2; rwa [show a + i * d + d = a + (i + 1) * d by ring]⟩
+          (by rwa [show a + i * d + 2 * d = a + (i + 2) * d by ring])
+        have e := hdisj _ _ _ t.1 ih'.1
+        subst e
+        refine ⟨ih'.2, ?_⟩
+        rwa [show a + (i + 1 + 1) * d = a + (i + 2) * d by ring]
+    obtain ⟨s0, hs0, ha⟩ := hj0
+    refine free_explicit (by omega) (hS2 j0) ⟨s0, d, hd, fun i hi => ?_⟩
+    have hmem : ∃ s ∈ S j0, a + i * d = 4 * 4 ^ j0 + s := by
+      rcases Nat.eq_zero_or_pos i with rfl | hi0
+      · exact ⟨s0, hs0, by simpa using ha⟩
+      · obtain ⟨m, rfl⟩ : ∃ m, i = m + 1 := ⟨i - 1, by omega⟩
+        exact (key m (by omega)).2
+    obtain ⟨s, hs, e⟩ := hmem
+    have : s0 + i * d = s := by omega
+    rw [Finset.mem_coe, this]
+    exact hs
   · intro N
     rcases Nat.eq_zero_or_pos N with rfl | hN
-    · exact (r_le k 0).trans (Nat.zero_le _)
-    · obtain ⟨j, hj⟩ : ∃ j : ℕ, j = Nat.log 4 N + 1 := ⟨_, rfl⟩
-      have hlt : N < 4 ^ j := by
-        rw [hj]
-        exact Nat.lt_pow_succ_log_self (by decide) N
-      have hfloor : 4 ^ Nat.log 4 N ≤ N := Nat.pow_log_le_self 4 (by omega)
-      have e : 4 ^ j = 4 ^ Nat.log 4 N * 4 := by
+    · obtain ⟨T, hT1, hT2, hT3⟩ := ext_set k 0
+      have : T = ∅ := by simpa using hT1
+      rw [← hT3, this]
+      simp
+    · set j := Nat.log 4 N + 1 with hj
+      have h1 : N ≤ 4 ^ j := (Nat.lt_pow_succ_log_self (by norm_num) N).le
+      have h2 : 4 ^ j ≤ 4 * N := by
+        have := Nat.pow_log_le_self 4 hN.ne'
         rw [hj, pow_succ]
-      have hinj : Function.Injective (fun b : ℕ => 4 * 4 ^ j + b) :=
-        fun _ _ h => Nat.add_left_cancel h
-      have hsub : (fun b : ℕ => 4 * 4 ^ j + b) '' (B j : Set ℕ) ⊆
-          {x | ∃ j b, b ∈ B j ∧ x = 4 * 4 ^ j + b} ∩ Set.Icc 1 (20 * N) := by
-        rintro _ ⟨b, hb, rfl⟩
-        have hb' : b ∈ B j := Finset.mem_coe.mp hb
-        have hbd := Finset.mem_Icc.mp (hB j hb')
-        have h1 : 1 ≤ 4 * 4 ^ j + b := by omega
-        have h2 : 4 * 4 ^ j + b ≤ 20 * N := by omega
-        exact ⟨⟨j, b, hb', rfl⟩, Set.mem_Icc.mpr ⟨h1, h2⟩⟩
-      calc
-        r k N ≤ r k (4 ^ j) := r_mono k hlt.le
-        _ = (B j).card := (hcard j).symm
-        _ = ((fun b : ℕ => 4 * 4 ^ j + b) '' (B j : Set ℕ)).ncard := by
-          rw [Set.ncard_image_of_injective _ hinj, Set.ncard_coe_finset]
-        _ ≤ ({x | ∃ j b, b ∈ B j ∧ x = 4 * 4 ^ j + b} ∩ Set.Icc 1 (20 * N)).ncard :=
-          Set.ncard_le_ncard hsub ((Set.finite_Icc 1 (20 * N)).inter_of_right _)
+        omega
+      obtain ⟨T, hT1, hT2, hT3⟩ := ext_set k N
+      have h3 : r k N ≤ r k (4 ^ j) := by
+        rw [← hT3]
+        exact le_r (hT1.trans (Finset.Icc_subset_Icc_right h1)) hT2
+      have hsub : (((S j).image (fun s => 4 * 4 ^ j + s) : Finset ℕ) : Set ℕ) ⊆
+          {x | ∃ j, ∃ s ∈ S j, x = 4 * 4 ^ j + s} ∩ Set.Icc 1 (20 * N) := by
+        intro x hx
+        obtain ⟨s, hs, rfl⟩ := Finset.mem_image.mp (Finset.mem_coe.mp hx)
+        have := Finset.mem_Icc.mp (hS1 j hs)
+        exact ⟨⟨j, s, hs, rfl⟩, by constructor <;> omega⟩
+      have hfin : ({x | ∃ j, ∃ s ∈ S j, x = 4 * 4 ^ j + s} ∩ Set.Icc 1 (20 * N)).Finite :=
+        (Set.finite_Icc 1 (20 * N)).inter_of_right _
+      have h4 := Set.ncard_le_ncard hsub hfin
+      rw [Set.ncard_coe_finset, Finset.card_image_of_injective _ (fun x y h => by simpa using h),
+        hS3 j] at h4
+      exact h3.trans h4

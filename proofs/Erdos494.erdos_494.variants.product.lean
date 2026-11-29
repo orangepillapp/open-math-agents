@@ -5,32 +5,18 @@ import FormalConjectures.ErdosProblems.«494»
 open Erdos494 Finset
 
 theorem OMA.solution : type_of% @Erdos494.erdos_494.variants.product := by
-  classical
-  let ω : ℂ := Complex.exp (2 * Real.pi * Complex.I / 3)
-  have hω : IsPrimitiveRoot ω 3 := Complex.isPrimitiveRoot_exp 3 (by decide)
-  have hpow : ω ^ 3 = 1 := hω.pow_eq_one
-  have hω0 : ω ≠ 0 := Complex.exp_ne_zero _
-  let e : ℂ ↪ ℂ := ⟨fun z => ω * z, fun _ _ h => mul_left_cancel₀ hω0 h⟩
-  let A : Finset ℂ := {1, 2, 3, 4}
-  refine ⟨A, A.map e, by norm_num [A, card_insert_of_notMem], by simp,
-    by norm_num [A], ?_, ?_, ?_⟩
-  · intro h
-    obtain ⟨a, ha, he⟩ := mem_map.mp h
-    change ω * a = 0 at he
-    have hz := (mul_eq_zero.mp he).resolve_left hω0
-    norm_num [A, hz] at ha
+  obtain ⟨ω, hω⟩ : ∃ ω : ℂ, IsPrimitiveRoot ω 3 := ⟨_, Complex.isPrimitiveRoot_exp 3 (by decide)⟩
+  have h0 := hω.ne_zero (by decide)
+  have h3 := hω.pow_eq_one
+  refine ⟨{1, 2, 3, 4}, map ⟨(ω * ·), mul_right_injective₀ h0⟩ {1, 2, 3, 4}, by norm_num, (card_map _).symm,
+    by norm_num, by simpa [eq_comm] using h0, ?_, fun h => ?_⟩
   · unfold prodMultiset
     rw [powersetCard_map, map_val, Multiset.map_map]
     refine Multiset.map_congr rfl fun s hs => ?_
-    have hcard := (mem_powersetCard.mp (show s ∈ A.powersetCard 3 from hs)).2
-    change s.prod id = (s.map e).prod id
-    rw [prod_map]
-    change (∏ x ∈ s, x) = ∏ x ∈ s, ω * x
-    rw [prod_mul_distrib, prod_const, hcard, hpow, one_mul]
-  · intro heq
-    have hA : ω ∈ A := heq.symm ▸
-      (mem_map.mpr ⟨1, by simp [A], by change ω * 1 = ω; simp⟩)
-    simp only [A, mem_insert, mem_singleton] at hA
-    rcases hA with h | h | h | h
+    simp
+    rw [prod_mul_distrib, prod_const, (mem_powersetCard.1 (mem_def.2 hs)).2, h3, one_mul]
+  · have : ω ∈ ({1, 2, 3, 4} : Finset ℂ) := h ▸ mem_map.mpr ⟨1, by simp, mul_one _⟩
+    simp only [mem_insert, mem_singleton] at this
+    rcases this with h | h | h | h
     · exact hω.ne_one (by decide) h
-    all_goals norm_num [h] at hpow
+    all_goals norm_num [h] at h3
