@@ -1,6 +1,8 @@
 import OMAStatements.S_oeis_a284691
 import Mathlib
 
+open Finset
+
 /-
 Proof of Conjecture 1 of A284691. With `X = 10`, `3 * A074992 i = 1 + X^i + X^(2i)` and
 `10^c - 1 = 9 * (1 + X + ... + X^(c-1))`, so the term is
@@ -20,7 +22,7 @@ def ind (e c t : ℕ) : ℕ := if e ≤ t ∧ t < e + c then 1 else 0
 
 /-- The coefficient of `X^t` in the expansion of a term. -/
 def coef (i j c t : ℕ) : ℕ :=
-  ∑ a ∈ Finset.range 3, ∑ b ∈ Finset.range 3, ind (a * i + b * j) c t
+  ∑ a ∈ range 3, ∑ b ∈ range 3, ind (a * i + b * j) c t
 
 theorem ind_le_one (e c t : ℕ) : ind e c t ≤ 1 := by
   unfold ind
@@ -33,17 +35,17 @@ theorem ind_reflect (e e' E c t : ℕ) (h : e + e' = E) (_hc : 1 ≤ c) (ht : t 
 
 theorem coef_le_nine (i j c t : ℕ) : coef i j c t ≤ 9 := by
   unfold coef
-  calc ∑ a ∈ Finset.range 3, ∑ b ∈ Finset.range 3, ind (a * i + b * j) c t
-      ≤ ∑ a ∈ Finset.range 3, ∑ b ∈ Finset.range 3, (1 : ℕ) :=
-        Finset.sum_le_sum (fun a _ => Finset.sum_le_sum (fun b _ => ind_le_one _ _ _))
+  calc ∑ a ∈ range 3, ∑ b ∈ range 3, ind (a * i + b * j) c t
+      ≤ ∑ a ∈ range 3, ∑ b ∈ range 3, (1 : ℕ) :=
+        sum_le_sum (fun a _ => sum_le_sum (fun b _ => ind_le_one _ _ _))
     _ = 9 := by simp
 
 theorem coef_top (i j c : ℕ) (hc : 1 ≤ c) : coef i j c (2 * i + 2 * j + c - 1) ≠ 0 := by
   unfold coef
   intro h0
-  rw [Finset.sum_eq_zero_iff] at h0
+  rw [sum_eq_zero_iff] at h0
   have h1 := h0 2 (by simp)
-  rw [Finset.sum_eq_zero_iff] at h1
+  rw [sum_eq_zero_iff] at h1
   have h2 := h1 2 (by simp)
   have hcond : 2 * i + 2 * j ≤ 2 * i + 2 * j + c - 1 ∧ 2 * i + 2 * j + c - 1 < 2 * i + 2 * j + c :=
     ⟨by omega, by omega⟩
@@ -51,80 +53,80 @@ theorem coef_top (i j c : ℕ) (hc : 1 ≤ c) : coef i j c (2 * i + 2 * j + c - 
   exact one_ne_zero h2
 
 theorem reflect3 (g : ℕ → ℕ → ℕ) :
-    ∑ a ∈ Finset.range 3, ∑ b ∈ Finset.range 3, g (2 - a) (2 - b) =
-      ∑ a ∈ Finset.range 3, ∑ b ∈ Finset.range 3, g a b := by
-  simp only [Finset.sum_range_succ, Finset.sum_range_zero, zero_add, Nat.reduceSub]
+    ∑ a ∈ range 3, ∑ b ∈ range 3, g (2 - a) (2 - b) =
+      ∑ a ∈ range 3, ∑ b ∈ range 3, g a b := by
+  simp only [sum_range_succ, sum_range_zero, zero_add, Nat.reduceSub]
   ring
 
 theorem coef_reflect (i j c t : ℕ) (hc : 1 ≤ c) (ht : t ≤ 2 * i + 2 * j + c - 1) :
     coef i j c (2 * i + 2 * j + c - 1 - t) = coef i j c t := by
   unfold coef
-  have key : ∀ a ∈ Finset.range 3, ∀ b ∈ Finset.range 3,
+  have key : ∀ a ∈ range 3, ∀ b ∈ range 3,
       ind (a * i + b * j) c (2 * i + 2 * j + c - 1 - t) = ind ((2 - a) * i + (2 - b) * j) c t := by
     intro a ha b hb
-    rw [Finset.mem_range] at ha hb
+    rw [mem_range] at ha hb
     refine ind_reflect _ _ (2 * i + 2 * j) c t ?_ hc ht
     rw [Nat.sub_mul, Nat.sub_mul]
     have h1 : a * i ≤ 2 * i := Nat.mul_le_mul (by omega) le_rfl
     have h2 : b * j ≤ 2 * j := Nat.mul_le_mul (by omega) le_rfl
     omega
-  calc ∑ a ∈ Finset.range 3, ∑ b ∈ Finset.range 3, ind (a * i + b * j) c (2 * i + 2 * j + c - 1 - t)
-      = ∑ a ∈ Finset.range 3, ∑ b ∈ Finset.range 3, ind ((2 - a) * i + (2 - b) * j) c t :=
-        Finset.sum_congr rfl (fun a ha => Finset.sum_congr rfl (fun b hb => key a ha b hb))
-    _ = ∑ a ∈ Finset.range 3, ∑ b ∈ Finset.range 3, ind (a * i + b * j) c t :=
+  calc ∑ a ∈ range 3, ∑ b ∈ range 3, ind (a * i + b * j) c (2 * i + 2 * j + c - 1 - t)
+      = ∑ a ∈ range 3, ∑ b ∈ range 3, ind ((2 - a) * i + (2 - b) * j) c t :=
+        sum_congr rfl (fun a ha => sum_congr rfl (fun b hb => key a ha b hb))
+    _ = ∑ a ∈ range 3, ∑ b ∈ range 3, ind (a * i + b * j) c t :=
         reflect3 (fun a b => ind (a * i + b * j) c t)
 
 theorem ofDigits_map_range (b : ℕ) (f : ℕ → ℕ) (n : ℕ) :
-    Nat.ofDigits b ((List.range n).map f) = ∑ t ∈ Finset.range n, f t * b ^ t := by
+    Nat.ofDigits b ((List.range n).map f) = ∑ t ∈ range n, f t * b ^ t := by
   induction n with
   | zero => simp
   | succ n ih =>
-    rw [List.range_succ, List.map_append, Nat.ofDigits_append, ih, Finset.sum_range_succ]
+    rw [List.range_succ, List.map_append, Nat.ofDigits_append, ih, sum_range_succ]
     simp only [List.length_map, List.length_range, List.map_cons, List.map_nil, Nat.ofDigits_singleton]
     ring
 
 theorem sum_ind (X e c n : ℕ) (h : e + c ≤ n) :
-    ∑ t ∈ Finset.range n, ind e c t * X ^ t = X ^ e * ∑ s ∈ Finset.range c, X ^ s := by
-  have h1 : ∀ t ∈ Finset.range n,
-      ind e c t * X ^ t = if t ∈ Finset.Ico e (e + c) then X ^ t else 0 := by
+    ∑ t ∈ range n, ind e c t * X ^ t = X ^ e * ∑ s ∈ range c, X ^ s := by
+  have h1 : ∀ t ∈ range n,
+      ind e c t * X ^ t = if t ∈ Ico e (e + c) then X ^ t else 0 := by
     intro t _
     unfold ind
     by_cases ht : e ≤ t ∧ t < e + c
     · rw [if_pos ht, if_pos (Finset.mem_Ico.mpr ht), one_mul]
     · rw [if_neg ht, if_neg (fun h' => ht (Finset.mem_Ico.mp h')), zero_mul]
-  rw [Finset.sum_congr rfl h1, ← Finset.sum_filter]
-  have h2 : (Finset.range n).filter (fun t => t ∈ Finset.Ico e (e + c)) = Finset.Ico e (e + c) := by
+  rw [sum_congr rfl h1, ← sum_filter]
+  have h2 : (range n).filter (fun t => t ∈ Ico e (e + c)) = Ico e (e + c) := by
     ext t
-    simp only [Finset.mem_filter, Finset.mem_range, Finset.mem_Ico]
+    simp only [mem_filter, mem_range, mem_Ico]
     omega
-  rw [h2, Finset.sum_Ico_eq_sum_range, Nat.add_sub_cancel_left, Finset.mul_sum]
+  rw [h2, sum_Ico_eq_sum_range, Nat.add_sub_cancel_left, mul_sum]
   simp only [pow_add]
 
 theorem coef_sum (X i j c : ℕ) :
-    ∑ t ∈ Finset.range (2 * i + 2 * j + c), coef i j c t * X ^ t =
-      ∑ a ∈ Finset.range 3, ∑ b ∈ Finset.range 3, X ^ (a * i + b * j) * ∑ s ∈ Finset.range c, X ^ s := by
-  simp only [coef, Finset.sum_mul]
-  rw [Finset.sum_comm]
-  refine Finset.sum_congr rfl (fun a ha => ?_)
-  rw [Finset.sum_comm]
-  refine Finset.sum_congr rfl (fun b hb => ?_)
+    ∑ t ∈ range (2 * i + 2 * j + c), coef i j c t * X ^ t =
+      ∑ a ∈ range 3, ∑ b ∈ range 3, X ^ (a * i + b * j) * ∑ s ∈ range c, X ^ s := by
+  simp only [coef, sum_mul]
+  rw [sum_comm]
+  refine sum_congr rfl (fun a ha => ?_)
+  rw [sum_comm]
+  refine sum_congr rfl (fun b hb => ?_)
   apply sum_ind
-  rw [Finset.mem_range] at ha hb
+  rw [mem_range] at ha hb
   have h1 : a * i ≤ 2 * i := Nat.mul_le_mul (by omega) le_rfl
   have h2 : b * j ≤ 2 * j := Nat.mul_le_mul (by omega) le_rfl
   omega
 
 theorem expand (X i j R : ℕ) :
-    ∑ a ∈ Finset.range 3, ∑ b ∈ Finset.range 3, X ^ (a * i + b * j) * R =
+    ∑ a ∈ range 3, ∑ b ∈ range 3, X ^ (a * i + b * j) * R =
       R * (X ^ (2 * i) + X ^ i + 1) * (X ^ (2 * j) + X ^ j + 1) := by
-  simp only [Finset.sum_range_succ, Finset.sum_range_zero]
+  simp only [sum_range_succ, sum_range_zero]
   ring
 
-theorem nine_R (c : ℕ) : 10 ^ c - 1 = 9 * ∑ s ∈ Finset.range c, 10 ^ s := by
+theorem nine_R (c : ℕ) : 10 ^ c - 1 = 9 * ∑ s ∈ range c, 10 ^ s := by
   induction c with
   | zero => simp
   | succ c ih =>
-    rw [Finset.sum_range_succ, pow_succ]
+    rw [sum_range_succ, pow_succ]
     have : 0 < 10 ^ c := by positivity
     omega
 
@@ -136,7 +138,7 @@ theorem three_A (n : ℕ) : 3 * A074992 n = 10 ^ (2 * n) + 10 ^ n + 1 := by
 
 theorem value (c i j : ℕ) :
     (10 ^ c - 1) * A074992 i * A074992 j =
-      ∑ a ∈ Finset.range 3, ∑ b ∈ Finset.range 3, 10 ^ (a * i + b * j) * ∑ s ∈ Finset.range c, 10 ^ s := by
+      ∑ a ∈ range 3, ∑ b ∈ range 3, 10 ^ (a * i + b * j) * ∑ s ∈ range c, 10 ^ s := by
   rw [expand, nine_R c, ← three_A i, ← three_A j]
   ring
 

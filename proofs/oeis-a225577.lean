@@ -17,23 +17,17 @@ Counterexample `n = 2^30 = 1073741824`.
 
 namespace OMA.A225577
 
-theorem prime_8060489 : Nat.Prime 8060489 := by norm_num
-
 theorem dvd_cases {r : ℕ} (hr : r.Prime) (h : r ∣ 3203431780337 - 1) :
     r = 2 ∨ r = 59 ∨ r = 421 ∨ r = 8060489 := by
-  have e : 3203431780337 - 1 = 2 ^ 4 * 59 * 421 * 8060489 := by norm_num
-  rw [e] at h
-  rcases (Nat.Prime.dvd_mul hr).mp h with h | h
-  · rcases (Nat.Prime.dvd_mul hr).mp h with h | h
-    · rcases (Nat.Prime.dvd_mul hr).mp h with h | h
-      · left
-        exact (Nat.prime_dvd_prime_iff_eq hr Nat.prime_two).mp (hr.dvd_of_dvd_pow h)
-      · right; left
-        exact (Nat.prime_dvd_prime_iff_eq hr (by norm_num)).mp h
-    · right; right; left
-      exact (Nat.prime_dvd_prime_iff_eq hr (by norm_num)).mp h
-  · right; right; right
-    exact (Nat.prime_dvd_prime_iff_eq hr prime_8060489).mp h
+  have k : ∀ p, p.Prime → r ∣ p → r = p := fun p hp h => (Nat.prime_dvd_prime_iff_eq hr hp).1 h
+  rw [show 3203431780337 - 1 = 2 ^ 4 * 59 * 421 * 8060489 by norm_num] at h
+  rcases hr.dvd_mul.1 h with h | h
+  · rcases hr.dvd_mul.1 h with h | h
+    · rcases hr.dvd_mul.1 h with h | h
+      · simp [k 2 Nat.prime_two (hr.dvd_of_dvd_pow h)]
+      · simp [k 59 (by norm_num) h]
+    · simp [k 421 (by norm_num) h]
+  · simp [k _ (by norm_num) h]
 
 theorem prime_q : Nat.Prime 3203431780337 := by
   refine lucas_primality 3203431780337 (3 : ZMod 3203431780337) ?_ ?_
