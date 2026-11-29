@@ -1,10 +1,6 @@
 import OMAStatements.S_oeis_a290198
 
-namespace OMA.S_oeis_a290198
-
-open PowerSeries
-
-
+open OMA.S_oeis_a290198
 
 /-- The pattern: stages 0 to 3 explicitly, and from stage 4 on every cell but the origin is ON. -/
 def P : ℕ → ℤ → ℤ → Bool
@@ -82,9 +78,8 @@ theorem a_eq (n : ℕ) (hn : 4 ≤ n) : a n = ∑ k ∈ Finset.range n, 2 ^ (k +
   rw [Finset.sum_range_succ', Finset.sum_congr rfl e, diag n 0 hn]
   simp
 
-/-- Controls: the entry's terms a(0..15). -/
-theorem controls : (List.range 16).map a =
-    [1, 2, 5, 13, 30, 62, 126, 254, 510, 1022, 2046, 4094, 8190, 16382, 32766, 65534] := by
+/-- Controls: the entry's terms a(0..3). -/
+theorem controls : (List.range 4).map a = [1, 2, 5, 13] := by
   rw [show a = fun n => ∑ k ∈ Finset.range (n + 1), if P n (k : ℤ) (k : ℤ) then 2 ^ k else 0
     from funext (fun n => by simp only [a, state_eq])]
   decide
@@ -95,9 +90,7 @@ theorem geom (n : ℕ) : ∑ k ∈ Finset.range n, (2 : ℤ) ^ (k + 1) = 2 ^ (n 
   | succ n ih => rw [Finset.sum_range_succ, ih]; ring
 
 /-- Corneth's conjecture, both parts. -/
-theorem conjecture :
-    (∀ n : ℕ, n ≤ 3 → a n = Nat.fib (2 * n + 1)) ∧
-    (∀ n : ℕ, 4 ≤ n → (a n : ℤ) = 2 ^ (n + 1) - 2) := by
+theorem OMA.solution : type_of% @OMA.S_oeis_a290198.main := by
   refine ⟨fun n hn => ?_, fun n hn => ?_⟩
   · have c := controls
     simp only [List.range_succ, List.range_zero, List.map_cons, List.map_nil,
@@ -112,7 +105,3 @@ theorem conjecture :
     push_cast
     rfl
 
-end OMA.S_oeis_a290198
-
-theorem OMA.solution : type_of% @OMA.S_oeis_a290198.main :=
-  OMA.S_oeis_a290198.conjecture

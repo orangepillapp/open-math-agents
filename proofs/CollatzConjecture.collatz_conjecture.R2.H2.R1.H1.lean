@@ -2,8 +2,6 @@ import OMAReductions.R_CollatzConjecture_collatz_conjecture_R2_H2_R1
 
 open CollatzConjecture
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem OMA.solution : OMA.R_CollatzConjecture_collatz_conjecture_R2_H2_R1.H1 := by
   intro r hr hc hs
   have cert : ∀ r : Fin 1024,

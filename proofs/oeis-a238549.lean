@@ -1,6 +1,9 @@
 import OMAStatements.S_oeis_a238549
 import Mathlib
 
+open Finset
+open PowerSeries (C X coeff_C_mul coeff_X_pow coeff_mk coeff_mul_X_pow' mk)
+
 namespace OMA.P_oeis_a238549
 
 open OMA.S_oeis_a238549
@@ -27,7 +30,7 @@ lemma t_step (i : ℕ) : t (i + 2) = 2 * t i := by
   · rw [show 2 * k + 2 = 2 * (k + 1) by ring, t_even, t_even]; ring
   · rw [show 2 * k + 1 + 2 = 2 * (k + 1) + 1 by ring, t_odd, t_odd]; ring
 
-lemma a_succ (n : ℕ) : a (n + 1) = 1 + ∑ i ∈ Finset.range n, t i := by
+lemma a_succ (n : ℕ) : a (n + 1) = 1 + ∑ i ∈ range n, t i := by
   unfold a
   rcases n with _ | n
   · simp
@@ -35,17 +38,17 @@ lemma a_succ (n : ℕ) : a (n + 1) = 1 + ∑ i ∈ Finset.range n, t i := by
 
 lemma rec (m : ℕ) : a (m + 4) = a (m + 3) + 2 * a (m + 2) - 2 * a (m + 1) := by
   rw [a_succ, a_succ, a_succ, a_succ]
-  rw [Finset.sum_range_succ _ (m + 2), Finset.sum_range_succ _ m, t_step]
+  rw [sum_range_succ _ (m + 2), sum_range_succ _ m, t_step]
   ring
 
 lemma a1 : a 1 = 1 := by simp [a]
-lemma a2 : a 2 = 2 := by rw [a_succ]; simp [Finset.sum_range_succ, t_even 0]
+lemma a2 : a 2 = 2 := by rw [a_succ]; simp [sum_range_succ, t_even 0]
 lemma a3 : a 3 = 6 := by
   rw [a_succ]
   have h0 := t_even 0
   have h1 := t_odd 0
   simp only [Nat.mul_zero, zero_add, pow_zero, mul_one] at h0 h1
-  simp [Finset.sum_range_succ, h0, h1]
+  simp [sum_range_succ, h0, h1]
 
 end OMA.P_oeis_a238549
 
@@ -55,25 +58,25 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a238549.main := by
   · intro n hn
     obtain ⟨m, rfl⟩ : ∃ m, n = m + 4 := ⟨n - 4, by omega⟩
     exact rec m
-  · have e1 : ((PowerSeries.X : PowerSeries ℚ) - 1) * (2 * PowerSeries.X ^ 2 - 1)
-        = 1 - PowerSeries.X ^ 1 - PowerSeries.C (2 : ℚ) * PowerSeries.X ^ 2
-          + PowerSeries.C (2 : ℚ) * PowerSeries.X ^ 3 := by
-      have : (PowerSeries.C (2 : ℚ)) = 2 := rfl
+  · have e1 : ((X : PowerSeries ℚ) - 1) * (2 * X ^ 2 - 1)
+        = 1 - X ^ 1 - C (2 : ℚ) * X ^ 2
+          + C (2 : ℚ) * X ^ 3 := by
+      have : (C (2 : ℚ)) = 2 := rfl
       rw [this]; ring
-    have e2 : (PowerSeries.X : PowerSeries ℚ) * (2 * PowerSeries.X ^ 2 + PowerSeries.X + 1)
-        = PowerSeries.C (2 : ℚ) * PowerSeries.X ^ 3 + PowerSeries.X ^ 2 + PowerSeries.X ^ 1 := by
-      have : (PowerSeries.C (2 : ℚ)) = 2 := rfl
+    have e2 : (X : PowerSeries ℚ) * (2 * X ^ 2 + X + 1)
+        = C (2 : ℚ) * X ^ 3 + X ^ 2 + X ^ 1 := by
+      have : (C (2 : ℚ)) = 2 := rfl
       rw [this]; ring
     rw [e1, e2]
-    set f : PowerSeries ℚ := PowerSeries.mk (fun n => if n = 0 then (0 : ℚ) else (a n : ℚ)) with hf
-    have e3 : f * (1 - PowerSeries.X ^ 1 - PowerSeries.C (2 : ℚ) * PowerSeries.X ^ 2
-          + PowerSeries.C (2 : ℚ) * PowerSeries.X ^ 3)
-        = f - f * PowerSeries.X ^ 1 - PowerSeries.C (2 : ℚ) * (f * PowerSeries.X ^ 2)
-          + PowerSeries.C (2 : ℚ) * (f * PowerSeries.X ^ 3) := by ring
+    set f : PowerSeries ℚ := mk (fun n => if n = 0 then (0 : ℚ) else (a n : ℚ)) with hf
+    have e3 : f * (1 - X ^ 1 - C (2 : ℚ) * X ^ 2
+          + C (2 : ℚ) * X ^ 3)
+        = f - f * X ^ 1 - C (2 : ℚ) * (f * X ^ 2)
+          + C (2 : ℚ) * (f * X ^ 3) := by ring
     rw [e3]
     ext n
-    simp only [map_add, map_sub, PowerSeries.coeff_C_mul, PowerSeries.coeff_mul_X_pow',
-      PowerSeries.coeff_X_pow, hf, PowerSeries.coeff_mk]
+    simp only [map_add, map_sub, coeff_C_mul, coeff_mul_X_pow',
+      coeff_X_pow, hf, coeff_mk]
     rcases n with _ | _ | _ | _ | m
     · simp
     · simp [a1]

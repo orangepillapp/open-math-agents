@@ -5,7 +5,7 @@ import Mathlib
 -- Idea: (x + 2x^2 + 2x^3 - 2x^4)/(1 - x)^2 has coefficients b(d) = d^2 for 1 ≤ d ≤ 3 and
 -- b(d) = 3d for d ≥ 4, so Σ_{d | n} b(d) is exactly the defining sum of a(n).
 
-namespace OMAA002660Helpers
+namespace H
 
 open PowerSeries OMA.S_oeis_a002660
 
@@ -31,9 +31,9 @@ theorem sum_eq (n : ℕ) : (a n : ℚ) = ∑ d ∈ n.divisors, b d := by
   simp only [b, hd0, if_false]
   split_ifs <;> first | omega | ring
 
-end OMAA002660Helpers
+end H
 
 theorem OMA.solution : type_of% @OMA.S_oeis_a002660.main := by
   intro n _
-  rw [OMAA002660Helpers.G_eq, OMAA002660Helpers.sum_eq n]
+  rw [H.G_eq, H.sum_eq n]
   simp only [PowerSeries.coeff_mk]

@@ -1,22 +1,13 @@
 import OMAReductions.R_Erdos535_erdos_535_variants_sunflower_strong_R1_H1_R1_H1_R1_H1_R1
 
 /- Adapted from openai/math@3344da59991ed94f9ba711217b29c1d760badfa6, Copyright OpenAI. Apache-2.0. -/
+open Metric Function
+open scoped Real
 -- OAI.Compat
 section
 
-/-! Compatibility shims for the Lean v4.33.1 / formal-conjectures Mathlib pin.
-Each restates a lemma that exists under this name in the newer Mathlib used by openai/math. -/
-
-theorem ite_eq_left {α : Sort*} {c : Prop} [Decidable c] {a b : α} (h : c) : (if c then a else b) = a := if_pos h
-theorem ite_eq_right {α : Sort*} {c : Prop} [Decidable c] {a b : α} (h : ¬c) : (if c then a else b) = b := if_neg h
-theorem dite_eq_left {α : Sort*} {c : Prop} [Decidable c] {a : c → α} {b : ¬c → α} (h : c) :
-    dite c a b = a h := dif_pos h
-theorem dite_eq_right {α : Sort*} {c : Prop} [Decidable c] {a : c → α} {b : ¬c → α} (h : ¬c) :
-    dite c a b = b h := dif_neg h
-
-theorem Measurable.of_eval {α : Type*} {ι : Type*} {X : ι → Type*} [MeasurableSpace α]
-    [∀ i, MeasurableSpace (X i)] {f : α → ∀ i, X i} (hf : ∀ i, Measurable fun a => f a i) :
-    Measurable f := measurable_pi_lambda f hf
+/-! Compatibility shim for the Lean v4.33.1 / formal-conjectures Mathlib pin: it restates a lemma
+that exists under this name in the newer Mathlib used by openai/math. -/
 
 open MeasureTheory in
 theorem charFun_map_eq_charFun_map_inner_one {Ω E : Type*} [MeasurableSpace Ω]
@@ -35,9 +26,7 @@ section
 
 /-! # Centering a Euclidean patch in its affine span -/
 
-namespace OAI
-namespace LinearAlgebra
-namespace SpectralBooks
+namespace OAI.LinearAlgebra.SpectralBooks
 
 open Set
 
@@ -65,9 +54,7 @@ theorem exists_centered_affinePatch {C : Set E} (hC : Convex ℝ C) (hne : C.Non
     change e 0 ∈ interior B
     simpa [e] using hz
 
-end SpectralBooks
-end LinearAlgebra
-end OAI
+end OAI.LinearAlgebra.SpectralBooks
 end
 -- OAI.LinearAlgebra.SpectralBooks.Width
 section
@@ -75,13 +62,10 @@ section
 /-!
 # Mean width of a finite Euclidean configuration
 
-We use the Gaussian normalization of the manuscript. The first variation when a
-site leaves the origin is an integral over the directions supported at the origin.
+We use the Gaussian normalization of the manuscript.
 -/
 
-namespace OAI
-namespace LinearAlgebra
-namespace SpectralBooks
+namespace OAI.LinearAlgebra.SpectralBooks
 
 noncomputable section
 
@@ -105,7 +89,7 @@ theorem support_smul (S : Finset E) (hS : S.Nonempty) (u : E) {a : ℝ} (ha : 0 
     support (S.image (a • ·)) (hS.image _) u = a * support S hS u := by
   unfold support
   rw [Finset.sup'_image]
-  simpa only [Function.comp_apply, real_inner_smul_right] using
+  simpa only [comp_apply, real_inner_smul_right] using
     (Finset.apply_sup'_eq_sup'_comp hS (a * ·)
       (fun b c ↦ mul_max_of_nonneg b c ha) (f := fun x ↦ ⟪u, x⟫)).symm
 
@@ -136,7 +120,7 @@ theorem measurableSet_normalConeAtZero (S : Finset E) : MeasurableSet (normalCon
 
 /-- Gaussian mean width, normalized to give a segment its Euclidean length. -/
 def meanWidth (S : Finset E) (hS : S.Nonempty) : ℝ :=
-  Real.sqrt (2 * Real.pi) * ∫ u, support S hS u ∂stdGaussian E
+  √(2 * π) * ∫ u, support S hS u ∂stdGaussian E
 
 theorem integrable_support (S : Finset E) (hS : S.Nonempty) :
     Integrable (support S hS) (stdGaussian E) := by
@@ -148,18 +132,12 @@ theorem integrable_support (S : Finset E) (hS : S.Nonempty) :
     (fun _ hf _ hg ↦ hf.sup hg) (fun x _ ↦ ?_)
   exact (IsGaussian.integrable_fun_id (μ := stdGaussian E)).inner_const x
 
-omit [BorelSpace E] in
-theorem meanWidth_smul (S : Finset E) (hS : S.Nonempty) {a : ℝ} (ha : 0 ≤ a) :
-    meanWidth (S.image (a • ·)) (hS.image _) = a * meanWidth S hS := by
-  simp only [meanWidth, support_smul S hS _ ha, integral_const_mul, ← mul_assoc]
-  rw [mul_comm (Real.sqrt _)]
-
 /-- The exact width increment upon adjoining a site to a dilation. -/
 theorem meanWidth_insert_smul_sub (S : Finset E) (hS : S.Nonempty) (v : E)
     {a : ℝ} (ha : 0 ≤ a) :
     meanWidth (insert v (S.image (a • ·))) (Finset.insert_nonempty _ _) -
       meanWidth (S.image (a • ·)) (hS.image _) =
-    Real.sqrt (2 * Real.pi) *
+    √(2 * π) *
       ∫ u, max (⟪u, v⟫ - a * support S hS u) 0 ∂stdGaussian E := by
   unfold meanWidth
   rw [← mul_sub, ← integral_sub (integrable_support _ _) (integrable_support _ _)]
@@ -186,7 +164,7 @@ theorem tendsto_meanWidth_insert_smul_sub {S : Finset E} (h0 : 0 ∈ S) (v : E) 
     Tendsto (fun a : ℝ ↦
       meanWidth (insert v (S.image (a • ·))) (Finset.insert_nonempty _ _) -
         meanWidth (S.image (a • ·)) (Finset.Nonempty.image ⟨0, h0⟩ _)) atTop
-      (𝓝 (Real.sqrt (2 * Real.pi) *
+      (𝓝 (√(2 * π) *
         ∫ u in normalConeAtZero S, max ⟪u, v⟫ 0 ∂stdGaussian E)) := by
   have hS : S.Nonempty := ⟨0, h0⟩
   have hv : Integrable (fun u : E ↦ ⟪u, v⟫) (stdGaussian E) :=
@@ -208,40 +186,18 @@ theorem tendsto_meanWidth_insert_smul_sub {S : Finset E} (h0 : 0 ∈ S) (v : E) 
     simpa only [Set.indicator_apply, mem_normalConeAtZero_iff h0] using
       tendsto_max_sub_mul ⟪u, v⟫ (support_nonneg_of_zero_mem h0 u)
 
-/-- Right derivative at the instant when the added site separates from the origin. -/
-theorem hasDerivWithinAt_meanWidth_insert {S : Finset E} (h0 : 0 ∈ S) (v : E) :
-    HasDerivWithinAt
-      (fun h : ℝ ↦ meanWidth (insert (h • v) S) (Finset.insert_nonempty _ _))
-      (Real.sqrt (2 * Real.pi) *
-        ∫ u in normalConeAtZero S, max ⟪u, v⟫ 0 ∂stdGaussian E) (Set.Ioi 0) 0 := by
-  rw [hasDerivWithinAt_iff_tendsto_slope' Set.self_notMem_Ioi]
-  apply ((tendsto_meanWidth_insert_smul_sub h0 v).comp tendsto_inv_nhdsGT_zero).congr'
-  filter_upwards [self_mem_nhdsWithin] with h hh
-  have hp : (0 : ℝ) < h := hh
-  have hS : S.Nonempty := ⟨0, h0⟩
-  have hmove := meanWidth_smul (insert (h • v) S) (Finset.insert_nonempty _ _)
-    (inv_nonneg.mpr hp.le)
-  simp only [Finset.image_insert, inv_smul_smul₀ hp.ne'] at hmove
-  simp only [Function.comp_apply, slope_def_field, zero_smul, Finset.insert_eq_of_mem h0,
-    sub_zero, hmove, meanWidth_smul S hS (inv_nonneg.mpr hp.le)]
-  ring
-
 end
 
 end
 
-end SpectralBooks
-end LinearAlgebra
-end OAI
+end OAI.LinearAlgebra.SpectralBooks
 end
 -- OAI.LinearAlgebra.SpectralBooks.GaussianAbsolute
 section
 
 /-! # Absolute first moment of the standard Gaussian -/
 
-namespace OAI
-namespace LinearAlgebra
-namespace SpectralBooks
+namespace OAI.LinearAlgebra.SpectralBooks
 
 open MeasureTheory ProbabilityTheory Real Set
 
@@ -272,18 +228,14 @@ theorem normalized_integral_abs_gaussianReal :
 
 end
 
-end SpectralBooks
-end LinearAlgebra
-end OAI
+end OAI.LinearAlgebra.SpectralBooks
 end
 -- OAI.LinearAlgebra.SpectralBooks.TriangleWidth
 section
 
-/-! # Gaussian mean width of segments and triangles -/
+/-! # Gaussian mean width of triangles -/
 
-namespace OAI
-namespace LinearAlgebra
-namespace SpectralBooks
+namespace OAI.LinearAlgebra.SpectralBooks
 
 open MeasureTheory ProbabilityTheory
 open scoped RealInnerProductSpace
@@ -293,7 +245,7 @@ variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
   [FiniteDimensional ℝ E] [MeasurableSpace E] [BorelSpace E]
 
 theorem normalized_integral_abs_inner (x : E) :
-    Real.sqrt (2 * Real.pi) * ∫ u, |⟪u, x⟫| ∂(stdGaussian E) = 2 * ‖x‖ := by
+    √(2 * π) * ∫ u, |⟪u, x⟫| ∂(stdGaussian E) = 2 * ‖x‖ := by
   let L := innerSL ℝ x
   have hmap : (stdGaussian E).map L = (gaussianReal 0 1).map (‖x‖ * ·) := by
     rw [IsGaussian.map_eq_gaussianReal, gaussianReal_map_const_mul,
@@ -351,20 +303,13 @@ theorem meanWidth_triangle [DecidableEq E] (a b c : E) :
   unfold meanWidth
   rw [hs]
   simp only [dist_eq_norm]
-  linarith only [congrArg (Real.sqrt (2 * Real.pi) * ·) heq,
+  linarith only [congrArg (√(2 * π) * ·) heq,
     normalized_integral_abs_inner (a - b), normalized_integral_abs_inner (b - c),
     normalized_integral_abs_inner (c - a)]
 
-/-- A segment has normalized mean width equal to its length. -/
-theorem meanWidth_pair [DecidableEq E] (a b : E) :
-    meanWidth {a, b} (Finset.insert_nonempty _ _) = dist a b := by
-  simpa [dist_comm b a] using meanWidth_triangle a b b
-
 end
 
-end SpectralBooks
-end LinearAlgebra
-end OAI
+end OAI.LinearAlgebra.SpectralBooks
 end
 -- GaussianIsometry
 section
@@ -380,7 +325,7 @@ theorem meanWidth_translate [DecidableEq E] (T : Finset E) (hT : T.Nonempty) (a 
     meanWidth (T.image (· + a)) (hT.image _) = meanWidth T hT := by
   have heq (u : E) : support (T.image (· + a)) (hT.image _) u =
       support T hT u + ⟪u, a⟫ := by
-    simp only [support, Finset.sup'_image, Function.comp_apply, inner_add_right,
+    simp only [support, Finset.sup'_image, comp_apply, inner_add_right,
       Finset.sup'_add]
   have hlin : (∫ u, ⟪u, a⟫ ∂stdGaussian E) = 0 := by
     simpa only [innerSL_apply_apply, real_inner_comm a] using
@@ -405,7 +350,7 @@ theorem meanWidth_linearIsometry [DecidableEq F] (i : E →ₗᵢ[ℝ] F)
     change charFun (stdGaussian F) (i t) = charFun (stdGaussian E) t
     simp [charFun_stdGaussian]
   have heq (u : F) : support (T.image i) (hT.image _) u = support T hT (p u) := by
-    simp only [support, Finset.sup'_image, Function.comp_apply, p,
+    simp only [support, Finset.sup'_image, comp_apply, p,
       ContinuousLinearMap.adjoint_inner_left, LinearIsometry.coe_toContinuousLinearMap]
   have h := integral_map p.continuous.aemeasurable
     (f := support T hT) (μ := stdGaussian F) (by
@@ -441,9 +386,8 @@ on the diagonal price. In a homogeneous flat, the midpoint inequality for
 all pairs of vertices implies subadditivity for Minkowski addition.
 -/
 
-namespace OAI
-namespace LinearAlgebra
-namespace SpectralBooks
+namespace OAI.LinearAlgebra.SpectralBooks
+open Finset
 
 open scoped Pointwise
 
@@ -465,9 +409,9 @@ theorem price_add_le_of_jointConvex (δ : Finset E → ℝ) (hjoint : JointlyCon
   have hr : 0 < r := by norm_num [r]
   have h := hjoint (S ×ˢ T) (hS.product hT) r r hr.le hr.le (by norm_num [r])
   have himage : (S ×ˢ T).image (fun p ↦ r • p.1 + r • p.2) = (S + T).image (r • ·) := by
-    simp only [Finset.add_def, Finset.image_image, Function.comp_def, smul_add]
-  rw [himage, hscale _ (hS.add hT) r hr, Finset.product_image_fst hT,
-    Finset.product_image_snd hS] at h
+    simp only [add_def, Finset.image_image, comp_def, smul_add]
+  rw [himage, hscale _ (hS.add hT) r hr, product_image_fst hT,
+    product_image_snd hS] at h
   dsimp [r] at h
   linarith
 
@@ -499,7 +443,7 @@ theorem price_insert_of_mem_convexHull (δ : Finset E → ℝ) (hjoint : Jointly
     let P := S.image (fun s ↦ (s, s))
     have h := hjoint (insert (x, y) P) (Finset.insert_nonempty _ _) a b ha hb hab
     have hid (s : E) : a • s + b • s = s := by rw [← add_smul, hab, one_smul]
-    simp [P, Finset.image_image, Function.comp_def, hid] at h
+    simp [P, Finset.image_image, comp_def, hid] at h
     change δ (insert (a • x + b • y) S) ≤ δ S
     change δ (insert x S) ≤ δ S at hx
     change δ (insert y S) ≤ δ S at hy
@@ -517,24 +461,20 @@ theorem price_union_of_subset_convexHull (δ : Finset E → ℝ) (hjoint : Joint
   induction T using Finset.induction_on with
   | empty => simp
   | @insert z T hz ih =>
-    have hzS := hT (Finset.mem_insert_self z T)
+    have hzS := hT (mem_insert_self z T)
     have hT' := fun y (hy : y ∈ T) ↦ hT (Finset.mem_insert_of_mem hy)
     have hsub : (S : Set E) ⊆ ↑(S ∪ T) := Finset.subset_union_left
     rw [Finset.union_insert, price_insert_of_mem_convexHull δ hjoint hmono _
       (hS.mono Finset.subset_union_left) (convexHull_mono hsub hzS), ih hT']
 
-end SpectralBooks
-end LinearAlgebra
-end OAI
+end OAI.LinearAlgebra.SpectralBooks
 end
 -- OAI.LinearAlgebra.SpectralBooks.TangentPrice
 section
 
 /-! # One-sided tangent prices of convex dilation profiles -/
 
-namespace OAI
-namespace LinearAlgebra
-namespace SpectralBooks
+namespace OAI.LinearAlgebra.SpectralBooks
 
 open Filter Set
 open scoped Topology
@@ -569,9 +509,7 @@ theorem tangentPrice_rescale {f : ℝ → ℝ} {D t : ℝ}
   dsimp
   field_simp
 
-end SpectralBooks
-end LinearAlgebra
-end OAI
+end OAI.LinearAlgebra.SpectralBooks
 end
 -- OAI.LinearAlgebra.SpectralBooks.PatchPrice
 section
@@ -583,9 +521,7 @@ At an interior point every fixed finite configuration lies in the patch
 after a sufficiently small dilation.
 -/
 
-namespace OAI
-namespace LinearAlgebra
-namespace SpectralBooks
+namespace OAI.LinearAlgebra.SpectralBooks
 
 noncomputable section
 
@@ -636,7 +572,7 @@ theorem JointlyConvexPriceOn.convexOn_dilation {C : Set E} {δ : Finset E → �
   have haff (x : E) : a • (y + t • x) + b • (y + s • x) = y + (a * t + b * s) • x := by
     rw [smul_add, smul_add, smul_smul, smul_smul, add_add_add_comm, ← add_smul,
       hab, one_smul, add_smul]
-  simpa only [P, Finset.image_image, Function.comp_def, haff, smul_eq_mul] using h
+  simpa only [P, Finset.image_image, comp_def, haff, smul_eq_mul] using h
 
 /-- The tangent price exists simultaneously on all finite configurations at an
 interior point. Nonnegativity bounds the convex secant slopes from below. -/
@@ -665,9 +601,7 @@ end
 
 end
 
-end SpectralBooks
-end LinearAlgebra
-end OAI
+end OAI.LinearAlgebra.SpectralBooks
 end
 -- OAI.LinearAlgebra.SpectralBooks.Increment
 section
@@ -676,13 +610,11 @@ section
 # Intersecting submodularity of diagonal prices
 
 The proof of Lemma `lem:submod` in the manuscript uses two integer weight
-specializations to obtain a one-site inequality. We verify the weights on
-their specified supports and the telescoping argument for finite sets.
+specializations to obtain a one-site inequality. We verify the telescoping
+argument for finite sets.
 -/
 
-namespace OAI
-namespace LinearAlgebra
-namespace SpectralBooks
+namespace OAI.LinearAlgebra.SpectralBooks
 
 open Finset
 
@@ -732,61 +664,17 @@ theorem intersectingSubmodular_iff_diminishingIncrements :
     linarith
   · intro h A B hAB
     have h' := diminishingIncrements_union h hAB Finset.inter_subset_left
-      (B \ A) Finset.sdiff_disjoint
+      (B \ A) sdiff_disjoint
     have heq : (A ∩ B) ∪ (B \ A) = B := by
       ext x
       simp only [Finset.mem_inter, Finset.mem_union, Finset.mem_sdiff]
       grind
-    rw [heq, Finset.union_sdiff_self_eq_union] at h'
+    rw [heq, union_sdiff_self_eq_union] at h'
     linarith
 
 end Increments
 
-section IntegerWeights
-
-variable {ι : Type*} [Fintype ι]
-
-/-- On the support selected by coefficient extraction, the first local
-weights sum to `(g - h)²`. Here `ι` indexes the sites other than site 1. -/
-theorem firstWeight_eq_sq (g h v₁ : ℤ) (v : ι → ℤ)
-    (hs : g = h + ∑ j, v j - Fintype.card ι * v₁) :
-    g ^ 2 + (-h ^ 2 + 2 * h * (Fintype.card ι * v₁)) +
-      ∑ j, -(2 * h * v j) = (g - h) ^ 2 := by
-  rw [Finset.sum_neg_distrib, ← Finset.mul_sum, hs]
-  ring
-
-/-- The first specialization retains precisely `g = h`. -/
-theorem firstWeight_eq_zero_iff (g h v₁ : ℤ) (v : ι → ℤ)
-    (hs : g = h + ∑ j, v j - Fintype.card ι * v₁) :
-    g ^ 2 + (-h ^ 2 + 2 * h * (Fintype.card ι * v₁)) +
-      ∑ j, -(2 * h * v j) = 0 ↔ g = h := by
-  rw [firstWeight_eq_sq g h v₁ v hs]
-  simp [sub_eq_zero]
-
-/-- On the remaining support, the second local weights also sum to a
-sum of squares in the integers. -/
-theorem secondWeight_eq_sum_sq (v₁ : ℤ) (v : ι → ℤ)
-    (hs : ∑ j, v j = Fintype.card ι * v₁) :
-    ∑ j, v j ^ 2 - Fintype.card ι * v₁ ^ 2 = ∑ j, (v j - v₁) ^ 2 := by
-  simp_rw [sub_sq]
-  rw [Finset.sum_add_distrib, Finset.sum_sub_distrib]
-  simp_rw [mul_right_comm (2 : ℤ) _ v₁]
-  rw [← Finset.mul_sum, hs]
-  simp
-  ring
-
-/-- The second specialization retains precisely the common choices of all labels. -/
-theorem secondWeight_eq_zero_iff (v₁ : ℤ) (v : ι → ℤ)
-    (hs : ∑ j, v j = Fintype.card ι * v₁) :
-    ∑ j, v j ^ 2 - Fintype.card ι * v₁ ^ 2 = 0 ↔ ∀ j, v j = v₁ := by
-  rw [secondWeight_eq_sum_sq v₁ v hs, Finset.sum_eq_zero_iff_of_nonneg (fun _ _ => sq_nonneg _)]
-  simp [sub_eq_zero]
-
-end IntegerWeights
-
-end SpectralBooks
-end LinearAlgebra
-end OAI
+end OAI.LinearAlgebra.SpectralBooks
 end
 -- OAI.LinearAlgebra.SpectralBooks.EuclideanPrice
 section
@@ -799,9 +687,7 @@ the embedded patch. Monotonicity and intersecting submodularity are properties
 of the price on finite collections of sites.
 -/
 
-namespace OAI
-namespace LinearAlgebra
-namespace SpectralBooks
+namespace OAI.LinearAlgebra.SpectralBooks
 
 noncomputable section
 
@@ -825,13 +711,6 @@ variable {C : Set E} {δ : Finset E → ℝ} (H : DiagonalPriceLawsOn C δ)
 
 include H
 
-theorem mono_patch {C' : Set E} (h : C' ⊆ C) : DiagonalPriceLawsOn C' δ where
-  monotone := H.monotone
-  submodular := H.submodular
-  jointlyConvex P hP hPC := H.jointlyConvex P hP fun p hp ↦ ⟨h (hPC p hp).1, h (hPC p hp).2⟩
-  wire a ha b hb := H.wire a (h ha) b (h hb)
-  triangle_le a ha b hb c hc := H.triangle_le a (h ha) b (h hb) c (h hc)
-
 theorem singleton {a : E} (ha : a ∈ C) : δ {a} = 0 := by
   simpa using H.wire a ha a ha
 
@@ -848,18 +727,14 @@ end
 
 end
 
-end SpectralBooks
-end LinearAlgebra
-end OAI
+end OAI.LinearAlgebra.SpectralBooks
 end
 -- OAI.LinearAlgebra.SpectralBooks.PatchPullback
 section
 
 /-! # Restricting finite prices to an affine subspace -/
 
-namespace OAI
-namespace LinearAlgebra
-namespace SpectralBooks
+namespace OAI.LinearAlgebra.SpectralBooks
 
 noncomputable section
 
@@ -869,7 +744,7 @@ open scoped Classical
 
 /-- Intersecting submodularity pulls back along an injection of sites. -/
 theorem IntersectingSubmodular.pullback {E F : Type*} [DecidableEq E] [DecidableEq F]
-    {δ : Finset F → ℝ} (h : IntersectingSubmodular δ) (f : E → F) (hf : Function.Injective f) :
+    {δ : Finset F → ℝ} (h : IntersectingSubmodular δ) (f : E → F) (hf : Injective f) :
     IntersectingSubmodular (fun S ↦ δ (S.image f)) := by
   intro A B hI
   simpa only [Finset.image_union, Finset.image_inter A B hf] using
@@ -899,7 +774,7 @@ theorem JointlyConvexPriceOn.pullback {C : Set E} {C' : Set F} {δ : Finset F �
   have hcomb (p : E × E) : f (a • p.1 + b • p.2) = a • f p.1 + b • f p.2 := by
     rw [show a = 1-b by linarith, ← AffineMap.lineMap_apply_module, ← AffineMap.lineMap_apply_module]
     exact f.apply_lineMap _ _ _
-  simpa only [pair, Finset.image_image, Function.comp_def, hcomb] using h
+  simpa only [pair, Finset.image_image, comp_def, hcomb] using h
 
 /-- Restrict all the diagonal price laws along an affine isometric embedding. -/
 theorem DiagonalPriceLawsOn.comp_affineIsometry {C : Set F} {δ : Finset F → ℝ}
@@ -917,18 +792,14 @@ end
 
 end
 
-end SpectralBooks
-end LinearAlgebra
-end OAI
+end OAI.LinearAlgebra.SpectralBooks
 end
 -- OAI.LinearAlgebra.SpectralBooks.ConvexPatch
 section
 
 /-! # Recovering a convex dilation profile from its one-sided slopes -/
 
-namespace OAI
-namespace LinearAlgebra
-namespace SpectralBooks
+namespace OAI.LinearAlgebra.SpectralBooks
 
 open Set Filter
 open scoped Topology
@@ -945,7 +816,7 @@ private theorem convexPatch_tendsto_increment {f : ℝ → ℝ} {t : ℝ}
         (tendsto_id.mono_left (nhdsWithin_le_nhds : 𝓝[>] (0 : ℝ) ≤ 𝓝 0))
     · filter_upwards [self_mem_nhdsWithin] with h (hh : 0 < h)
       exact lt_add_of_pos_right t hh
-  simpa only [Function.comp_def, slope_def_field, add_sub_cancel_left] using
+  simpa only [comp_def, slope_def_field, add_sub_cancel_left] using
     ((hasDerivWithinAt_iff_tendsto_slope' self_notMem_Ioi).1 hd).comp hshift
 
 /-- The last real-variable step of the flat diagonal law. Here `f t` is the price
@@ -991,18 +862,14 @@ theorem convexPatch_price_eq_of_eventually_increment_le {f : ℝ → ℝ} {W : �
   rw [hlim.limsup_eq]
   exact le_of_forall_pos_le_add fun ε hε ↦ le_of_tendsto hlim (hinc t ht ε hε)
 
-end SpectralBooks
-end LinearAlgebra
-end OAI
+end OAI.LinearAlgebra.SpectralBooks
 end
 -- OAI.LinearAlgebra.SpectralBooks.PatchIncrement
 section
 
 /-! # Bounding the price of an insertion by its price on an inner patch -/
 
-namespace OAI
-namespace LinearAlgebra
-namespace SpectralBooks
+namespace OAI.LinearAlgebra.SpectralBooks
 
 open scoped Classical
 
@@ -1034,18 +901,14 @@ theorem price_increment_le_of_hull_patch {E : Type*} [AddCommMonoid E] [Module �
   exact (sub_le_sub_right (hmono (Finset.insert_nonempty z S)
     (Finset.insert_subset_insert z Finset.subset_union_left)) _).trans h
 
-end SpectralBooks
-end LinearAlgebra
-end OAI
+end OAI.LinearAlgebra.SpectralBooks
 end
 -- OAI.LinearAlgebra.SpectralBooks.GaussianTies
 section
 
 /-! # Uniqueness of projections of a finite set in a Gaussian direction -/
 
-namespace OAI
-namespace LinearAlgebra
-namespace SpectralBooks
+namespace OAI.LinearAlgebra.SpectralBooks
 
 open MeasureTheory ProbabilityTheory
 open scoped RealInnerProductSpace
@@ -1088,9 +951,7 @@ theorem ae_no_ties (S : Finset E) :
 
 end
 
-end SpectralBooks
-end LinearAlgebra
-end OAI
+end OAI.LinearAlgebra.SpectralBooks
 end
 -- OAI.LinearAlgebra.SpectralBooks.WidthPartition
 section
@@ -1101,9 +962,7 @@ The normal cones cover all directions and have Gaussian-null pairwise overlaps.
 This yields the sum of the marginal integrals at the end of the flat diagonal law.
 -/
 
-namespace OAI
-namespace LinearAlgebra
-namespace SpectralBooks
+namespace OAI.LinearAlgebra.SpectralBooks
 
 noncomputable section
 
@@ -1143,7 +1002,7 @@ variable [FiniteDimensional ℝ E] [MeasurableSpace E] [BorelSpace E]
 /-- Summing over all original sites gives the width exactly when the origin is
 among the sites. The Gaussian hyperplanes on which the maximizer ties are null. -/
 theorem sum_normalCone_marginals {S : Finset E} (h0 : 0 ∈ S) :
-    ∑ v ∈ S, Real.sqrt (2 * Real.pi) *
+    ∑ v ∈ S, √(2 * π) *
       ∫ u in normalConeAtZero (centeredSites S v), max ⟪u, v⟫ 0 ∂stdGaussian E =
       meanWidth S ⟨0, h0⟩ := by
   rw [← Finset.mul_sum]
@@ -1160,9 +1019,7 @@ end
 
 end
 
-end SpectralBooks
-end LinearAlgebra
-end OAI
+end OAI.LinearAlgebra.SpectralBooks
 end
 -- OAI.LinearAlgebra.SpectralBooks.LocalPatch
 section
@@ -1177,9 +1034,7 @@ converge to the tangent mean widths. Taking the dilation to infinity isolates
 the directions that support the original site.
 -/
 
-namespace OAI
-namespace LinearAlgebra
-namespace SpectralBooks
+namespace OAI.LinearAlgebra.SpectralBooks
 
 noncomputable section
 
@@ -1241,7 +1096,7 @@ motion projected onto directions supporting that site. -/
 theorem eventually_price_increment_div_le_normalCone {y : E} (hy : y ∈ S)
     (v : E) (htangent : HasTangentMeanWidth δ y) {ε : ℝ} (hε : 0 < ε) :
     ∀ᶠ h in 𝓝[>] (0 : ℝ), (δ (insert (y + h • v) S) - δ S) / h ≤
-      Real.sqrt (2 * Real.pi) *
+      √(2 * π) *
         (∫ u in normalConeAtZero (centeredSites S y), max ⟪u, v⟫ 0 ∂stdGaussian E) + ε := by
   have h0 : 0 ∈ centeredSites S y := Finset.mem_image.mpr ⟨y, hy, sub_self y⟩
   have hlim := tendsto_meanWidth_insert_smul_sub h0 v
@@ -1255,9 +1110,7 @@ end
 
 end
 
-end SpectralBooks
-end LinearAlgebra
-end OAI
+end OAI.LinearAlgebra.SpectralBooks
 end
 -- OAI.LinearAlgebra.SpectralBooks.SpineConditioning
 section
@@ -1270,9 +1123,8 @@ expectations in the proof of Theorem `thm:student`. Tips may coincide with each 
 with points of the spine.
 -/
 
-namespace OAI
-namespace LinearAlgebra
-namespace SpectralBooks
+namespace OAI.LinearAlgebra.SpectralBooks
+open Finset
 
 variable {α ι : Type*} [DecidableEq α] {δ : Finset α → ℝ}
 
@@ -1287,7 +1139,7 @@ theorem conditioning_union_image_le_of_nonempty
   induction s using Finset.induction_on with
   | empty => simp
   | @insert i s hi ih =>
-    rw [Finset.image_insert, Finset.union_insert, Finset.sum_insert hi]
+    rw [image_insert, Finset.union_insert, sum_insert hi]
     by_cases hx : tip i ∈ B ∪ s.image tip
     · rw [Finset.insert_eq_of_mem hx]
       have hinc : δ B ≤ δ (insert (tip i) B) := hmono hB (Finset.subset_insert _ _)
@@ -1310,9 +1162,7 @@ theorem conditioning_image_le (hmono : Monotone δ)
     δ (s.image tip) ≤ δ B + ∑ i ∈ s, (δ (insert (tip i) B) - δ B) :=
   (hmono Finset.subset_union_right).trans (conditioning_union_image_le hmono hsub hB s tip)
 
-end SpectralBooks
-end LinearAlgebra
-end OAI
+end OAI.LinearAlgebra.SpectralBooks
 end
 -- OAI.LinearAlgebra.SpectralBooks.FlatPatch
 section
@@ -1323,9 +1173,7 @@ At a positive dilation, the marginal bound at each occupied site involves its
 normal cone. These cones partition the Gaussian directions up to null sets.
 -/
 
-namespace OAI
-namespace LinearAlgebra
-namespace SpectralBooks
+namespace OAI.LinearAlgebra.SpectralBooks
 
 noncomputable section
 
@@ -1346,7 +1194,7 @@ theorem normalConeAtZero_centeredSites_smul (S : Finset E) (v : E) {t : ℝ} (ht
 variable [FiniteDimensional ℝ E] [MeasurableSpace E] [BorelSpace E]
 
 private def marginal (S : Finset E) (v : E) : ℝ :=
-  Real.sqrt (2 * Real.pi) * ∫ u in normalConeAtZero (centeredSites S v),
+  √(2 * π) * ∫ u in normalConeAtZero (centeredSites S v),
     max ⟪u, v⟫ 0 ∂stdGaussian E
 
 /-- The collective dilation increment is at most the sum of the individual
@@ -1409,20 +1257,16 @@ end
 
 end
 
-end SpectralBooks
-end LinearAlgebra
-end OAI
+end OAI.LinearAlgebra.SpectralBooks
 end
 -- OAI.LinearAlgebra.SpectralBooks.MinkowskiSupport
 section
 
 /-! # Support functions of Minkowski sums and continuity of Gaussian mean width -/
 
-namespace OAI
-namespace LinearAlgebra
-namespace SpectralBooks
+namespace OAI.LinearAlgebra.SpectralBooks
 
-open MeasureTheory ProbabilityTheory Metric Filter
+open MeasureTheory ProbabilityTheory Metric Filter Finset
 open scoped RealInnerProductSpace Pointwise Classical
 
 noncomputable section
@@ -1433,13 +1277,13 @@ theorem support_add (S T : Finset E) (hS : S.Nonempty) (hT : T.Nonempty) (u : E)
     support (S + T) (hS.add hT) u = support S hS u + support T hT u := by
   unfold support
   apply le_antisymm
-  · apply Finset.sup'_le
+  · apply sup'_le
     intro z hz
     obtain ⟨x, hx, y, hy, rfl⟩ := Finset.mem_add.mp hz
     rw [inner_add_right]
     exact add_le_add (S.le_sup' (fun v ↦ ⟪u, v⟫) hx) (T.le_sup' (fun v ↦ ⟪u, v⟫) hy)
-  · obtain ⟨x, hx, ex⟩ := Finset.exists_mem_eq_sup' hS (fun v ↦ ⟪u, v⟫)
-    obtain ⟨y, hy, ey⟩ := Finset.exists_mem_eq_sup' hT (fun v ↦ ⟪u, v⟫)
+  · obtain ⟨x, hx, ex⟩ := exists_mem_eq_sup' hS (fun v ↦ ⟪u, v⟫)
+    obtain ⟨y, hy, ey⟩ := exists_mem_eq_sup' hT (fun v ↦ ⟪u, v⟫)
     rw [ex, ey, ← inner_add_right]
     exact (S + T).le_sup' (fun v ↦ ⟪u, v⟫) (Finset.add_mem_add hx hy)
 
@@ -1466,8 +1310,8 @@ theorem sphereSupport_zero : sphereSupport ({0} : Finset E) (Finset.singleton_no
 theorem support_smul_direction (S : Finset E) (hS : S.Nonempty) (u : E) {a : ℝ} (ha : 0 ≤ a) :
     support S hS (a • u) = a * support S hS u := by
   unfold support
-  simpa only [real_inner_smul_left, Function.comp_def] using
-    (Finset.apply_sup'_eq_sup'_comp hS (a * ·)
+  simpa only [real_inner_smul_left, comp_def] using
+    (apply_sup'_eq_sup'_comp hS (a * ·)
       (fun b c ↦ mul_max_of_nonneg b c ha) (f := fun x ↦ ⟪u, x⟫)).symm
 
 /-- Adjoining sites in the convex hull preserves the support function. -/
@@ -1477,16 +1321,16 @@ theorem support_union_of_subset_convexHull {S T : Finset E} (hS : S.Nonempty)
   have hc : Convex ℝ {v : E | ⟪u, v⟫ ≤ support S hS u} :=
     convex_halfSpace_le (innerSL ℝ u).toLinearMap.isLinear _
   have hbound : (S : Set E) ⊆ {v : E | ⟪u, v⟫ ≤ support S hS u} :=
-    fun _ hx ↦ Finset.le_sup' (fun w : E ↦ ⟪u, w⟫) hx
+    fun _ hx ↦ le_sup' (fun w : E ↦ ⟪u, w⟫) hx
   apply le_antisymm
-  · apply Finset.sup'_le
+  · apply sup'_le
     intro x hx
     rcases Finset.mem_union.mp hx with h | h
     · exact hbound h
     · exact convexHull_min hbound hc (hT h)
-  · apply Finset.sup'_le
+  · apply sup'_le
     intro x hx
-    exact Finset.le_sup' _ (Finset.mem_union_left T hx)
+    exact le_sup' _ (Finset.mem_union_left T hx)
 
 variable [FiniteDimensional ℝ E] [MeasurableSpace E] [BorelSpace E]
 
@@ -1506,7 +1350,7 @@ theorem meanWidth_add (S T : Finset E) (hS : S.Nonempty) (hT : T.Nonempty) :
 theorem abs_meanWidth_sub_le (S T : Finset E) (hS : S.Nonempty) (hT : T.Nonempty) {ε : ℝ}
     (hclose : ∀ u ∈ sphere (0 : E) 1, |support S hS u - support T hT u| ≤ ε) :
     |meanWidth S hS - meanWidth T hT| ≤
-      (Real.sqrt (2 * Real.pi) * ∫ u : E, ‖u‖ ∂stdGaussian E) * ε := by
+      (√(2 * π) * ∫ u : E, ‖u‖ ∂stdGaussian E) * ε := by
   have pointwise (u : E) : |support S hS u - support T hT u| ≤ ε * ‖u‖ := by
     by_cases hu : u = 0
     · simp [hu, support]
@@ -1530,18 +1374,14 @@ theorem abs_meanWidth_sub_le (S T : Finset E) (hS : S.Nonempty) (hT : T.Nonempty
 
 end
 
-end SpectralBooks
-end LinearAlgebra
-end OAI
+end OAI.LinearAlgebra.SpectralBooks
 end
 -- OAI.LinearAlgebra.SpectralBooks.TriangleDensity
 section
 
 /-! # Gaussian smoothing of the absolute projections in the triangle-density argument -/
 
-namespace OAI
-namespace LinearAlgebra
-namespace SpectralBooks
+namespace OAI.LinearAlgebra.SpectralBooks
 
 open MeasureTheory Filter Set ProbabilityTheory
 open scoped Topology ContDiff
@@ -1578,11 +1418,11 @@ private theorem gaussianAbsProfile_hasDerivAt (a : ℝ) :
     rcases lt_or_gt_of_ne hx with hl | hl
     · have hmem : x ∈ s := hl.le
       norm_num [q, hmem]
-      simpa [Function.comp_def] using
+      simpa [comp_def] using
         (hasDerivAt_abs_neg (show x + a < 0 by linarith)).comp a H
     · have hmem : x ∉ s := not_le_of_gt hl
       norm_num [q, hmem]
-      simpa [Function.comp_def] using
+      simpa [comp_def] using
         (hasDerivAt_abs_pos (show 0 < x + a by linarith)).comp a H
 
 private theorem stdGaussian_cdf_hasDerivAt (a : ℝ) :
@@ -1608,7 +1448,7 @@ theorem gaussianAbsProfile_hasDerivAt_deriv (a : ℝ) :
   rw [hdf]
   have h := (hasDerivAt_const a (1 : ℝ)).sub
     (((stdGaussian_cdf_hasDerivAt (-a)).comp a (hasDerivAt_id a).neg).const_mul 2)
-  simpa [Function.comp_def, gaussianPDFReal] using! h
+  simpa [comp_def, gaussianPDFReal] using! h
 
 theorem gaussianAbsProfile_smooth : ContDiff ℝ ∞ gaussianAbsProfile := by
   refine contDiff_infty_iff_deriv.mpr ⟨fun a => (gaussianAbsProfile_hasDerivAt a).differentiableAt, ?_⟩
@@ -1634,7 +1474,7 @@ theorem gaussianAbsProfile_even_deriv_ne_zero (j : ℕ) :
       iteratedDeriv_succ', iteratedDeriv_succ',
       funext fun a => (gaussianAbsProfile_hasDerivAt_deriv a).deriv]
     have hp : (fun a => 2 * gaussianPDFReal 0 1 a) =
-        fun a : ℝ => (2 / Real.sqrt (2 * Real.pi)) * Real.exp (-(a^2 / 2)) := by
+        fun a : ℝ => (2 / √(2 * π)) * Real.exp (-(a^2 / 2)) := by
       funext a
       simp [gaussianPDFReal, div_eq_mul_inv, mul_assoc]
     rw [hp, iteratedDeriv_const_mul_field, iteratedDeriv_eq_iterate,
@@ -1731,7 +1571,7 @@ theorem even_moments_zero_of_abs_projections {E X : Type*}
     rw [← hdist x, integral_map (by fun_prop) (by fun_prop), integral_const_mul]
     simp [inner_add_right, real_inner_smul_right, innerSL_apply_apply ℝ]
   simp_rw [hinner]
-  have hFi : Integrable (Function.uncurry F) (μ.prod γ) := by
+  have hFi : Integrable (uncurry F) (μ.prod γ) := by
     refine (hw.abs.mul_prod ((IsGaussian.integrable_id (μ := γ)).norm.add
       (integrable_const ‖t • z‖))).mono' ?_ ?_
     · apply hw.aestronglyMeasurable.comp_fst.mul
@@ -1750,18 +1590,14 @@ theorem even_moments_zero_of_abs_projections {E X : Type*}
 
 end
 
-end SpectralBooks
-end LinearAlgebra
-end OAI
+end OAI.LinearAlgebra.SpectralBooks
 end
 -- OAI.LinearAlgebra.SpectralBooks.IntervalMoments
 section
 
 /-! # Moment determinacy for measures concentrated on a bounded interval -/
 
-namespace OAI
-namespace LinearAlgebra
-namespace SpectralBooks
+namespace OAI.LinearAlgebra.SpectralBooks
 
 open MeasureTheory ProbabilityTheory Set Filter
 open scoped Topology
@@ -1792,18 +1628,14 @@ theorem measure_eq_of_moments_of_mem_Icc {μ ν : Measure ℝ} [IsFiniteMeasure 
   filter_upwards [hμseries.eventually_hasSum_sub, hνseries.eventually_hasSum_sub] with z hz hz'
   exact hz.unique hz'
 
-end SpectralBooks
-end LinearAlgebra
-end OAI
+end OAI.LinearAlgebra.SpectralBooks
 end
 -- OAI.LinearAlgebra.SpectralBooks.SphereProjections
 section
 
 /-! # Determining a sphere measure from half-line projections -/
 
-namespace OAI
-namespace LinearAlgebra
-namespace SpectralBooks
+namespace OAI.LinearAlgebra.SpectralBooks
 
 open MeasureTheory Metric Set
 open scoped InnerProductSpace
@@ -1830,7 +1662,7 @@ theorem sphereMeasure_eq_of_negative_projection (ξ η : Measure (sphere (0 : E)
     have H := congrArg (Measure.map (fun t : ℝ ↦ -t)) (h (-z))
     rw [Measure.map_map measurable_neg (hp (-z)), Measure.map_map measurable_neg (hp (-z))] at H
     rw [Measure.restrict_map (hp z) measurableSet_Ici, Measure.restrict_map (hp z) measurableSet_Ici]
-    simpa [p, Function.comp_def, preimage, Ici] using H
+    simpa [p, comp_def, preimage, Ici] using H
   have hproj (z : E) : ξ.map (p z) = η.map (p z) := by
     have H := Measure.restrict_union_congr.mpr ⟨hneg z, hpos z⟩
     simpa using H
@@ -1843,9 +1675,7 @@ theorem sphereMeasure_eq_of_negative_projection (ξ η : Measure (sphere (0 : E)
 
 end
 
-end SpectralBooks
-end LinearAlgebra
-end OAI
+end OAI.LinearAlgebra.SpectralBooks
 end
 -- OAI.LinearAlgebra.SpectralBooks.HemisphereMoments
 section
@@ -1857,9 +1687,7 @@ the projection by the negative square root. Its law is compactly supported, so
 its moments determine its law. The scalar projections then determine the measure.
 -/
 
-namespace OAI
-namespace LinearAlgebra
-namespace SpectralBooks
+namespace OAI.LinearAlgebra.SpectralBooks
 
 open MeasureTheory Set
 open scoped RealInnerProductSpace
@@ -1870,19 +1698,19 @@ variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
   [MeasurableSpace E] [BorelSpace E]
 
 private theorem negativeProjection_eq_of_even_moments
-    (ξ η : Measure (Metric.sphere (0 : E) 1)) [IsFiniteMeasure ξ] [IsFiniteMeasure η] (z : E)
+    (ξ η : Measure (sphere (0 : E) 1)) [IsFiniteMeasure ξ] [IsFiniteMeasure η] (z : E)
     (hmom : ∀ j : ℕ,
-      (∫ x in {x : Metric.sphere (0 : E) 1 | ⟪(x : E), z⟫ ≤ 0}, ⟪(x : E), z⟫ ^ (2 * j) ∂ξ) =
-      ∫ x in {x : Metric.sphere (0 : E) 1 | ⟪(x : E), z⟫ ≤ 0}, ⟪(x : E), z⟫ ^ (2 * j) ∂η) :
-    (ξ.restrict {x : Metric.sphere (0 : E) 1 | ⟪(x : E), z⟫ ≤ 0}).map (fun x : Metric.sphere (0 : E) 1 ↦ ⟪(x : E), z⟫) =
-    (η.restrict {x : Metric.sphere (0 : E) 1 | ⟪(x : E), z⟫ ≤ 0}).map (fun x : Metric.sphere (0 : E) 1 ↦ ⟪(x : E), z⟫) := by
-  let p (x : Metric.sphere (0 : E) 1) := ⟪(x : E), z⟫
+      (∫ x in {x : sphere (0 : E) 1 | ⟪(x : E), z⟫ ≤ 0}, ⟪(x : E), z⟫ ^ (2 * j) ∂ξ) =
+      ∫ x in {x : sphere (0 : E) 1 | ⟪(x : E), z⟫ ≤ 0}, ⟪(x : E), z⟫ ^ (2 * j) ∂η) :
+    (ξ.restrict {x : sphere (0 : E) 1 | ⟪(x : E), z⟫ ≤ 0}).map (fun x : sphere (0 : E) 1 ↦ ⟪(x : E), z⟫) =
+    (η.restrict {x : sphere (0 : E) 1 | ⟪(x : E), z⟫ ≤ 0}).map (fun x : sphere (0 : E) 1 ↦ ⟪(x : E), z⟫) := by
+  let p (x : sphere (0 : E) 1) := ⟪(x : E), z⟫
   let H := {x | p x ≤ 0}
   let q := fun x ↦ p x ^ 2
   have hp : Measurable p := by dsimp [p]; fun_prop
   have hH : MeasurableSet H := measurableSet_le hp measurable_const
   have hq : Measurable q := hp.pow_const 2
-  have hbound (μ : Measure (Metric.sphere (0 : E) 1)) :
+  have hbound (μ : Measure (sphere (0 : E) 1)) :
       ∀ᵐ s ∂μ.map q, s ∈ Icc 0 (‖z‖ ^ 2) := by
     apply (ae_map_iff hq.aemeasurable measurableSet_Icc).2
     refine ae_of_all _ fun x ↦ ⟨sq_nonneg _, ?_⟩
@@ -1893,22 +1721,22 @@ private theorem negativeProjection_eq_of_even_moments
     intro j
     rw [integral_map hq.aemeasurable (by fun_prop), integral_map hq.aemeasurable (by fun_prop)]
     simpa only [q, p, H, ← pow_mul] using hmom j
-  have hrecover (μ : Measure (Metric.sphere (0 : E) 1)) :
-      ((μ.restrict H).map q).map (fun t : ℝ ↦ - Real.sqrt t) = (μ.restrict H).map p := by
+  have hrecover (μ : Measure (sphere (0 : E) 1)) :
+      ((μ.restrict H).map q).map (fun t : ℝ ↦ - √t) = (μ.restrict H).map p := by
     rw [Measure.map_map (by fun_prop) hq]
     refine Measure.map_congr ((ae_restrict_mem hH).mono fun x hx ↦ ?_)
-    change -Real.sqrt (p x ^ 2) = p x
+    change -√(p x ^ 2) = p x
     rw [Real.sqrt_sq_eq_abs, abs_of_nonpos hx, neg_neg]
-  exact (hrecover ξ).symm.trans ((congrArg (Measure.map (fun t : ℝ ↦ -Real.sqrt t)) heq).trans
+  exact (hrecover ξ).symm.trans ((congrArg (Measure.map (fun t : ℝ ↦ -√t)) heq).trans
     (hrecover η))
 
 /-- Even projection moments on all closed hemispheres determine a finite measure
 on the sphere. -/
 theorem sphereMeasure_eq_of_hemisphere_even_moments [FiniteDimensional ℝ E]
-    (ξ η : Measure (Metric.sphere (0 : E) 1)) [IsFiniteMeasure ξ] [IsFiniteMeasure η]
+    (ξ η : Measure (sphere (0 : E) 1)) [IsFiniteMeasure ξ] [IsFiniteMeasure η]
     (hmom : ∀ (z v : E) (j : ℕ),
-      (∫ x in {x : Metric.sphere (0 : E) 1 | ⟪(x : E), v⟫ ≤ 0}, ⟪(x : E), z⟫ ^ (2 * j) ∂ξ) =
-      ∫ x in {x : Metric.sphere (0 : E) 1 | ⟪(x : E), v⟫ ≤ 0}, ⟪(x : E), z⟫ ^ (2 * j) ∂η) :
+      (∫ x in {x : sphere (0 : E) 1 | ⟪(x : E), v⟫ ≤ 0}, ⟪(x : E), z⟫ ^ (2 * j) ∂ξ) =
+      ∫ x in {x : sphere (0 : E) 1 | ⟪(x : E), v⟫ ≤ 0}, ⟪(x : E), z⟫ ^ (2 * j) ∂η) :
     ξ = η := by
   apply sphereMeasure_eq_of_negative_projection
   intro z
@@ -1916,18 +1744,14 @@ theorem sphereMeasure_eq_of_hemisphere_even_moments [FiniteDimensional ℝ E]
 
 end
 
-end SpectralBooks
-end LinearAlgebra
-end OAI
+end OAI.LinearAlgebra.SpectralBooks
 end
 -- OAI.LinearAlgebra.SpectralBooks.TriangleMeasure
 section
 
 /-! # Hemisphere projections determined by triangle supports -/
 
-namespace OAI
-namespace LinearAlgebra
-namespace SpectralBooks
+namespace OAI.LinearAlgebra.SpectralBooks
 
 open MeasureTheory Filter Set
 open scoped Topology RealInnerProductSpace
@@ -1936,18 +1760,18 @@ section
 variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E] [FiniteDimensional ℝ E]
   [MeasurableSpace E] [BorelSpace E]
 
-private theorem integrable_sphere {ρ : Measure (Metric.sphere (0 : E) 1)} [IsFiniteMeasure ρ]
-    {f : (Metric.sphere (0 : E) 1) → ℝ} (hf : Continuous f) : Integrable f ρ :=
+private theorem integrable_sphere {ρ : Measure (sphere (0 : E) 1)} [IsFiniteMeasure ρ]
+    {f : (sphere (0 : E) 1) → ℝ} (hf : Continuous f) : Integrable f ρ :=
   hf.integrable_of_hasCompactSupport (HasCompactSupport.of_compactSpace _)
 
-private theorem hemisphere_hinge_limit (ρ : Measure (Metric.sphere (0 : E) 1)) [IsFiniteMeasure ρ] (v w : E) :
-    Tendsto (fun a : ℝ => ∫ x : (Metric.sphere (0 : E) 1), max (max 0 (a * ⟪(x:E), v⟫)) ⟪(x:E), w⟫ -
+private theorem hemisphere_hinge_limit (ρ : Measure (sphere (0 : E) 1)) [IsFiniteMeasure ρ] (v w : E) :
+    Tendsto (fun a : ℝ => ∫ x : (sphere (0 : E) 1), max (max 0 (a * ⟪(x:E), v⟫)) ⟪(x:E), w⟫ -
       max 0 (a * ⟪(x:E), v⟫) ∂ρ) atTop
-      (𝓝 (∫ x in {x : (Metric.sphere (0 : E) 1) | ⟪(x:E), v⟫ ≤ 0}, max 0 ⟪(x:E), w⟫ ∂ρ)) := by
-  let H := {x : (Metric.sphere (0 : E) 1) | ⟪(x:E), v⟫ ≤ 0}
+      (𝓝 (∫ x in {x : (sphere (0 : E) 1) | ⟪(x:E), v⟫ ≤ 0}, max 0 ⟪(x:E), w⟫ ∂ρ)) := by
+  let H := {x : (sphere (0 : E) 1) | ⟪(x:E), v⟫ ≤ 0}
   have hH : MeasurableSet H := measurableSet_le (by fun_prop) measurable_const
   rw [← integral_indicator hH]
-  apply tendsto_integral_filter_of_dominated_convergence (fun x : (Metric.sphere (0 : E) 1) => |⟪(x:E), w⟫|)
+  apply tendsto_integral_filter_of_dominated_convergence (fun x : (sphere (0 : E) 1) => |⟪(x:E), w⟫|)
   · exact .of_forall fun a => by fun_prop
   · refine .of_forall fun a => ae_of_all _ fun x => ?_
     rw [Real.norm_eq_abs, abs_of_nonneg (sub_nonneg.mpr (le_max_left _ _))]
@@ -1967,14 +1791,14 @@ private theorem hemisphere_hinge_limit (ρ : Measure (Metric.sphere (0 : E) 1)) 
       have hle := (div_le_iff₀ (lt_of_not_ge hx)).mp ha
       simp [max_eq_left (hle.trans (le_max_right 0 _))]
 
-private theorem abs_projection_hemisphere_eq {μ ν : Measure (Metric.sphere (0 : E) 1)}
+private theorem abs_projection_hemisphere_eq {μ ν : Measure (sphere (0 : E) 1)}
     [IsFiniteMeasure μ] [IsFiniteMeasure ν]
-    (h : ∀ v w : E, (∫ x : (Metric.sphere (0 : E) 1), max (max 0 ⟪(x:E), v⟫) ⟪(x:E), w⟫ ∂μ) =
-      ∫ x : (Metric.sphere (0 : E) 1), max (max 0 ⟪(x:E), v⟫) ⟪(x:E), w⟫ ∂ν)
-    (v w : E) : (∫ x in {x : (Metric.sphere (0 : E) 1) | ⟪(x:E), v⟫ ≤ 0}, |⟪(x:E), w⟫| ∂μ) =
-      ∫ x in {x : (Metric.sphere (0 : E) 1) | ⟪(x:E), v⟫ ≤ 0}, |⟪(x:E), w⟫| ∂ν := by
-  have hinge (b : E) : (∫ x in {x : (Metric.sphere (0 : E) 1) | ⟪(x:E), v⟫ ≤ 0}, max 0 ⟪(x:E), b⟫ ∂μ) =
-      ∫ x in {x : (Metric.sphere (0 : E) 1) | ⟪(x:E), v⟫ ≤ 0}, max 0 ⟪(x:E), b⟫ ∂ν := by
+    (h : ∀ v w : E, (∫ x : (sphere (0 : E) 1), max (max 0 ⟪(x:E), v⟫) ⟪(x:E), w⟫ ∂μ) =
+      ∫ x : (sphere (0 : E) 1), max (max 0 ⟪(x:E), v⟫) ⟪(x:E), w⟫ ∂ν)
+    (v w : E) : (∫ x in {x : (sphere (0 : E) 1) | ⟪(x:E), v⟫ ≤ 0}, |⟪(x:E), w⟫| ∂μ) =
+      ∫ x in {x : (sphere (0 : E) 1) | ⟪(x:E), v⟫ ≤ 0}, |⟪(x:E), w⟫| ∂ν := by
+  have hinge (b : E) : (∫ x in {x : (sphere (0 : E) 1) | ⟪(x:E), v⟫ ≤ 0}, max 0 ⟪(x:E), b⟫ ∂μ) =
+      ∫ x in {x : (sphere (0 : E) 1) | ⟪(x:E), v⟫ ≤ 0}, max 0 ⟪(x:E), b⟫ ∂ν := by
     refine tendsto_nhds_unique (hemisphere_hinge_limit μ v b)
       ((hemisphere_hinge_limit ν v b).congr fun a => ?_)
     rw [integral_sub (integrable_sphere (by fun_prop)) (integrable_sphere (by fun_prop)),
@@ -1982,8 +1806,8 @@ private theorem abs_projection_hemisphere_eq {μ ν : Measure (Metric.sphere (0 
     have h0 := h (a • v) 0
     simp only [inner_zero_right, max_eq_left (le_max_left _ _), real_inner_smul_right] at h0
     simpa only [real_inner_smul_right, h0] using congrArg
-      (· - ∫ x : (Metric.sphere (0 : E) 1), max 0 (a * ⟪(x:E), v⟫) ∂ν) (h (a • v) b).symm
-  have ha (x : (Metric.sphere (0 : E) 1)) : |⟪(x:E), w⟫| = max 0 ⟪(x:E), w⟫ + max 0 ⟪(x:E), -w⟫ := by
+      (· - ∫ x : (sphere (0 : E) 1), max 0 (a * ⟪(x:E), v⟫) ∂ν) (h (a • v) b).symm
+  have ha (x : (sphere (0 : E) 1)) : |⟪(x:E), w⟫| = max 0 ⟪(x:E), w⟫ + max 0 ⟪(x:E), -w⟫ := by
     rw [inner_neg_right]
     rcases le_total 0 ⟪(x:E), w⟫ with h | h <;> simp [h, neg_nonpos.mpr, neg_nonneg.mpr, abs_of_nonpos, abs_of_nonneg]
   simp_rw [ha]
@@ -1992,14 +1816,14 @@ private theorem abs_projection_hemisphere_eq {μ ν : Measure (Metric.sphere (0 
 
 /-- Finite triangle integrals determine every even moment of the projections of
 each closed hemisphere restriction. -/
-theorem hemisphere_moments_eq_of_triangle_integrals {μ ν : Measure (Metric.sphere (0 : E) 1)}
+theorem hemisphere_moments_eq_of_triangle_integrals {μ ν : Measure (sphere (0 : E) 1)}
     [IsFiniteMeasure μ] [IsFiniteMeasure ν]
-    (h : ∀ v w : E, (∫ x : (Metric.sphere (0 : E) 1), max (max 0 ⟪(x:E), v⟫) ⟪(x:E), w⟫ ∂μ) =
-      ∫ x : (Metric.sphere (0 : E) 1), max (max 0 ⟪(x:E), v⟫) ⟪(x:E), w⟫ ∂ν)
+    (h : ∀ v w : E, (∫ x : (sphere (0 : E) 1), max (max 0 ⟪(x:E), v⟫) ⟪(x:E), w⟫ ∂μ) =
+      ∫ x : (sphere (0 : E) 1), max (max 0 ⟪(x:E), v⟫) ⟪(x:E), w⟫ ∂ν)
     (z v : E) (j : ℕ) :
-    (∫ x in {x : (Metric.sphere (0 : E) 1) | ⟪(x:E), v⟫ ≤ 0}, ⟪(x:E), z⟫ ^ (2*j) ∂μ) =
-    ∫ x in {x : (Metric.sphere (0 : E) 1) | ⟪(x:E), v⟫ ≤ 0}, ⟪(x:E), z⟫ ^ (2*j) ∂ν := by
-  let H := {x : (Metric.sphere (0 : E) 1) | ⟪(x:E), v⟫ ≤ 0}
+    (∫ x in {x : (sphere (0 : E) 1) | ⟪(x:E), v⟫ ≤ 0}, ⟪(x:E), z⟫ ^ (2*j) ∂μ) =
+    ∫ x in {x : (sphere (0 : E) 1) | ⟪(x:E), v⟫ ≤ 0}, ⟪(x:E), z⟫ ^ (2*j) ∂ν := by
+  let H := {x : (sphere (0 : E) 1) | ⟪(x:E), v⟫ ≤ 0}
   let α := μ.restrict H
   let β := ν.restrict H
   let ρ := α + β
@@ -2008,46 +1832,42 @@ theorem hemisphere_moments_eq_of_triangle_integrals {μ ν : Measure (Metric.sph
   let : IsFiniteMeasure ρ := inferInstanceAs (IsFiniteMeasure (α + β))
   let : α.HaveLebesgueDecomposition ρ := Measure.haveLebesgueDecomposition_of_sigmaFinite α ρ
   let : β.HaveLebesgueDecomposition ρ := Measure.haveLebesgueDecomposition_of_sigmaFinite β ρ
-  let w (x : (Metric.sphere (0 : E) 1)) := (α.rnDeriv ρ x).toReal - (β.rnDeriv ρ x).toReal
+  let w (x : (sphere (0 : E) 1)) := (α.rnDeriv ρ x).toReal - (β.rnDeriv ρ x).toReal
   have hα : α ≪ ρ := Measure.absolutelyContinuous_of_le (Measure.le_add_right le_rfl)
   have hβ : β ≪ ρ := Measure.absolutelyContinuous_of_le (Measure.le_add_left le_rfl)
   have hw : Integrable w ρ := by
     have ha := (integrable_toReal_rnDeriv_mul_iff hα).mpr (integrable_const (1:ℝ))
     have hb := (integrable_toReal_rnDeriv_mul_iff hβ).mpr (integrable_const (1:ℝ))
     simpa [w, Pi.sub_def] using ha.sub hb
-  have hd {f : (Metric.sphere (0 : E) 1) → ℝ} (hf : Continuous f) :
+  have hd {f : (sphere (0 : E) 1) → ℝ} (hf : Continuous f) :
       (∫ x, w x * f x ∂ρ) = (∫ x, f x ∂α) - ∫ x, f x ∂β := by
     simp only [w, sub_mul]
     rw [integral_sub ((integrable_toReal_rnDeriv_mul_iff hα).mpr (integrable_sphere hf))
       ((integrable_toReal_rnDeriv_mul_iff hβ).mpr (integrable_sphere hf)),
       integral_toReal_rnDeriv_mul hα, integral_toReal_rnDeriv_mul hβ]
-  have he := even_moments_zero_of_abs_projections (u := fun x : (Metric.sphere (0 : E) 1) => (x:E)) hw
+  have he := even_moments_zero_of_abs_projections (u := fun x : (sphere (0 : E) 1) => (x:E)) hw
     continuous_subtype_val (fun x => by simp) (fun g => ?_) z j
   · rw [hd (by fun_prop)] at he
     exact sub_eq_zero.mp he
   · rw [hd (by fun_prop)]
     exact sub_eq_zero.mpr (abs_projection_hemisphere_eq h v g)
 
-theorem eq_of_triangle_integrals (μ ν : Measure (Metric.sphere (0 : E) 1))
+theorem eq_of_triangle_integrals (μ ν : Measure (sphere (0 : E) 1))
     [IsFiniteMeasure μ] [IsFiniteMeasure ν]
-    (h : ∀ v w : E, (∫ x : (Metric.sphere (0 : E) 1), max (max 0 ⟪(x:E), v⟫) ⟪(x:E), w⟫ ∂μ) =
-      ∫ x : (Metric.sphere (0 : E) 1), max (max 0 ⟪(x:E), v⟫) ⟪(x:E), w⟫ ∂ν) : μ = ν :=
+    (h : ∀ v w : E, (∫ x : (sphere (0 : E) 1), max (max 0 ⟪(x:E), v⟫) ⟪(x:E), w⟫ ∂μ) =
+      ∫ x : (sphere (0 : E) 1), max (max 0 ⟪(x:E), v⟫) ⟪(x:E), w⟫ ∂ν) : μ = ν :=
   sphereMeasure_eq_of_hemisphere_even_moments μ ν (hemisphere_moments_eq_of_triangle_integrals h)
 
 end
 
-end SpectralBooks
-end LinearAlgebra
-end OAI
+end OAI.LinearAlgebra.SpectralBooks
 end
 -- OAI.LinearAlgebra.SpectralBooks.RieszSplit
 section
 
 /-! # Decomposition of a real continuous functional into positive functionals -/
 
-namespace OAI
-namespace LinearAlgebra
-namespace SpectralBooks
+namespace OAI.LinearAlgebra.SpectralBooks
 
 variable {X : Type*} [TopologicalSpace X] [CompactSpace X]
 
@@ -2142,18 +1962,14 @@ theorem exists_positiveLinearMap_sub (L : C(X, ℝ) →L[ℝ] ℝ) :
     rw [h, sub_neg_eq_add, ← map_add]
     simp
 
-end SpectralBooks
-end LinearAlgebra
-end OAI
+end OAI.LinearAlgebra.SpectralBooks
 end
 -- OAI.LinearAlgebra.SpectralBooks.TriangleSpan
 section
 
 /-! # Uniform density from separation of finite Borel measures -/
 
-namespace OAI
-namespace LinearAlgebra
-namespace SpectralBooks
+namespace OAI.LinearAlgebra.SpectralBooks
 
 open Set MeasureTheory
 open scoped CompactlySupported
@@ -2213,7 +2029,7 @@ variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E] [FiniteDim
 /-- Triangle support functions, including degenerate triangles, span a uniformly
 dense subspace of the continuous functions on the unit sphere. -/
 theorem dense_span_triangleSupports :
-    Dense (Submodule.span ℝ (triangleSupports E) : Set C(Metric.sphere (0 : E) 1, ℝ)) := by
+    Dense (Submodule.span ℝ (triangleSupports E) : Set C(sphere (0 : E) 1, ℝ)) := by
   apply dense_span_of_separates_measures
   intro μ ν _ _ h
   apply eq_of_triangle_integrals μ ν
@@ -2227,9 +2043,7 @@ end
 
 end
 
-end SpectralBooks
-end LinearAlgebra
-end OAI
+end OAI.LinearAlgebra.SpectralBooks
 end
 -- OAI.LinearAlgebra.SpectralBooks.PriceContinuity
 section
@@ -2241,9 +2055,7 @@ Separation of a point from a finite convex hull detects inclusion by testing
 against unit vectors.
 -/
 
-namespace OAI
-namespace LinearAlgebra
-namespace SpectralBooks
+namespace OAI.LinearAlgebra.SpectralBooks
 
 noncomputable section
 
@@ -2335,9 +2147,7 @@ end
 
 end
 
-end SpectralBooks
-end LinearAlgebra
-end OAI
+end OAI.LinearAlgebra.SpectralBooks
 end
 -- OAI.LinearAlgebra.SpectralBooks.SegmentAdditivity
 section
@@ -2349,9 +2159,7 @@ vertex lists along the direction of a segment. Intersecting submodularity
 controls the price of every successive translate.
 -/
 
-namespace OAI
-namespace LinearAlgebra
-namespace SpectralBooks
+namespace OAI.LinearAlgebra.SpectralBooks
 
 open scoped Pointwise
 
@@ -2441,9 +2249,7 @@ theorem price_add_segment (δ : Finset E → ℝ)
     Real.norm_natCast] at hlower
   linarith
 
-end SpectralBooks
-end LinearAlgebra
-end OAI
+end OAI.LinearAlgebra.SpectralBooks
 end
 -- OAI.LinearAlgebra.SpectralBooks.TriangleAdditivity
 section
@@ -2455,9 +2261,7 @@ segments along its three oriented edges. Segment additivity and the planar
 triangle law therefore force additivity upon just the first addition.
 -/
 
-namespace OAI
-namespace LinearAlgebra
-namespace SpectralBooks
+namespace OAI.LinearAlgebra.SpectralBooks
 
 open scoped Pointwise
 
@@ -2503,9 +2307,7 @@ theorem price_add_triangle (δ : Finset E → ℝ)
   change δ U = _ at hpriceU
   exact le_antisymm (hsubadd S T hS hT) (by linarith)
 
-end SpectralBooks
-end LinearAlgebra
-end OAI
+end OAI.LinearAlgebra.SpectralBooks
 end
 -- OAI.LinearAlgebra.SpectralBooks.MinkowskiDensity
 section
@@ -2519,9 +2321,7 @@ The Lipschitz bound in the support norm then determines the price on every
 polytope.
 -/
 
-namespace OAI
-namespace LinearAlgebra
-namespace SpectralBooks
+namespace OAI.LinearAlgebra.SpectralBooks
 
 open Metric MeasureTheory ProbabilityTheory Filter
 open scoped Pointwise Classical Topology
@@ -2609,7 +2409,7 @@ theorem price_eq_meanWidth_of_dense_triangleSupports
     simp at hp hw
     simp [D, hp, hw]
   obtain ⟨C, hC⟩ := hL
-  let A := Real.sqrt (2 * Real.pi) * ∫ u : E, ‖u‖ ∂stdGaussian E
+  let A := √(2 * π) * ∫ u : E, ‖u‖ ∂stdGaussian E
   have hbound (ε : ℝ) (hε : 0 < ε) : |D S hS| ≤ (C + A) * ε := by
     obtain ⟨g, hg, hd⟩ := Metric.mem_closure_iff.mp (hdense (sphereSupport S hS)) ε hε
     obtain ⟨P, M, hP, hM, p, m, rfl⟩ := span_difference_of_triangles D tri hg
@@ -2679,27 +2479,9 @@ theorem homogeneousFlatLaw_of_triangle_le
     (price_add_triangle δ hsum hseg htriangle)
     (exists_price_lipschitz_of_jointConvex δ hjoint hmono hscale) S hS
 
-/-- The homogeneous case of the flat diagonal law follows from triangle density,
-joint convexity, monotonicity, intersecting submodularity and the planar law. -/
-theorem homogeneousFlatLaw
-    (δ : Finset E → ℝ) (hjoint : JointlyConvexPrice δ)
-    (hmono : ∀ ⦃S T : Finset E⦄, S.Nonempty → S ⊆ T → δ S ≤ δ T)
-    (hsubmod : IntersectingSubmodular δ)
-    (hscale : ∀ (S : Finset E), S.Nonempty → ∀ r : ℝ, 0 < r →
-      δ (S.image (r • ·)) = r * δ S)
-    (htriangle : ∀ a b c : E, δ {a, b, c} = (dist a b + dist b c + dist c a) / 2)
-    (S : Finset E) (hS : S.Nonempty) :
-    δ S = meanWidth S hS := by
-  apply homogeneousFlatLaw_of_triangle_le δ hjoint hmono hsubmod hscale _ _ S hS
-  · intro a b
-    simpa [dist_comm b a] using htriangle a b b
-  · exact fun a b c ↦ (htriangle a b c).le
-
 end
 
-end SpectralBooks
-end LinearAlgebra
-end OAI
+end OAI.LinearAlgebra.SpectralBooks
 end
 -- OAI.LinearAlgebra.SpectralBooks.PatchContinuity
 section
@@ -2711,9 +2493,7 @@ cost of a single wire. Summing these relocation costs gives continuity even
 when sites collide or approach the boundary of a convex patch.
 -/
 
-namespace OAI
-namespace LinearAlgebra
-namespace SpectralBooks
+namespace OAI.LinearAlgebra.SpectralBooks
 
 open Filter Set
 open scoped Classical Topology
@@ -2771,9 +2551,7 @@ theorem continuousOn_price_image {A : Type*} [TopologicalSpace A] {I : Set A}
 
 end
 
-end SpectralBooks
-end LinearAlgebra
-end OAI
+end OAI.LinearAlgebra.SpectralBooks
 end
 -- OAI.LinearAlgebra.SpectralBooks.PatchHull
 section
@@ -2784,9 +2562,8 @@ Keeping all occupied sites fixed and moving one extra index along a straight
 segment yields the convexity of its price sublevel within the patch.
 -/
 
-namespace OAI
-namespace LinearAlgebra
-namespace SpectralBooks
+namespace OAI.LinearAlgebra.SpectralBooks
+open Finset
 
 noncomputable section
 
@@ -2804,7 +2581,7 @@ theorem JointlyConvexPriceOn.price_insert_of_mem_convexHull (hj : JointlyConvexP
     {z : E} (hz : z ∈ convexHull ℝ (S : Set E)) : δ (insert z S) = δ S := by
   have hzC := convexHull_min hSC hc hz
   have hsub : (↑(insert z S) : Set E) ⊆ C := by
-    rw [Finset.coe_insert]
+    rw [coe_insert]
     exact Set.insert_subset hzC hSC
   refine le_antisymm ?_ (hmono hS (Finset.subset_insert _ _) hsub)
   let L := {w : E | δ (insert w S) ≤ δ S}
@@ -2821,7 +2598,7 @@ theorem JointlyConvexPriceOn.price_insert_of_mem_convexHull (hj : JointlyConvexP
       exact ⟨hSC hs, hSC hs⟩
   have h := hj (insert (x,y) P) (Finset.insert_nonempty _ _) hin a b ha hb hab
   have hid (s : E) : a • s + b • s = s := by rw [← add_smul, hab, one_smul]
-  simp [P, Finset.image_image, Function.comp_def, hid] at h
+  simp [P, Finset.image_image, comp_def, hid] at h
   change δ (insert (a • x + b • y) S) ≤ δ S
   calc
     _ ≤ a * δ (insert x S) + b * δ (insert y S) := h
@@ -2841,18 +2618,16 @@ theorem JointlyConvexPriceOn.price_union_of_subset_convexHull (hj : JointlyConve
       fun _ hy ↦ hT (Finset.mem_insert_of_mem hy)
     have hsub : (S : Set E) ⊆ ↑(S ∪ T) := Finset.subset_union_left
     have hUC : (↑(S ∪ T) : Set E) ⊆ C := by
-      simpa only [Finset.coe_union] using Set.union_subset hSC (hT'.trans (convexHull_min hSC hc))
+      simpa only [coe_union] using Set.union_subset hSC (hT'.trans (convexHull_min hSC hc))
     rw [Finset.union_insert, hj.price_insert_of_mem_convexHull hc hmono _
-      (hS.mono Finset.subset_union_left) hUC (convexHull_mono hsub (hT (Finset.mem_insert_self z T))),
+      (hS.mono Finset.subset_union_left) hUC (convexHull_mono hsub (hT (mem_insert_self z T))),
       ih hT']
 
 end
 
 end
 
-end SpectralBooks
-end LinearAlgebra
-end OAI
+end OAI.LinearAlgebra.SpectralBooks
 end
 -- OAI.LinearAlgebra.SpectralBooks.TangentProperties
 section
@@ -2863,9 +2638,7 @@ Blowing up a patch at an interior point preserves its finite price
 inequalities and makes the limiting price homogeneous.
 -/
 
-namespace OAI
-namespace LinearAlgebra
-namespace SpectralBooks
+namespace OAI.LinearAlgebra.SpectralBooks
 
 noncomputable section
 
@@ -2898,7 +2671,7 @@ theorem IsTangentPriceAt.intersectingSubmodular (ht : IsTangentPriceAt δ y D)
   filter_upwards [self_mem_nhdsWithin, eventually_patch_image_subset hy A,
     eventually_patch_image_subset hy B] with h (hh : 0 < h) hAC hBC
   let g := fun x : E ↦ y + h • x
-  have hinj : Function.Injective g := (add_right_injective y).comp (smul_right_injective E hh.ne')
+  have hinj : Injective g := (add_right_injective y).comp (smul_right_injective E hh.ne')
   have heq := Finset.image_inter A B hinj
   have hsub := hsubmod hAC hBC (heq ▸ hI.image g)
   simp only [← add_div]
@@ -2930,12 +2703,12 @@ theorem IsTangentPriceAt.jointlyConvex (ht : IsTangentPriceAt δ y D)
     calc
       _ = (a • y + b • y) + (h • a • p.1 + h • b • p.2) := by abel
       _ = _ := by rw [← add_smul, hab, one_smul]
-  simp only [Finset.image_image, Function.comp_def, mapPair, hmap] at hineq
+  simp only [Finset.image_image, comp_def, mapPair, hmap] at hineq
   change δ ((P.image M).image g) / _ ≤ a * (δ ((P.image Prod.fst).image g) / _) +
     b * (δ ((P.image Prod.snd).image g) / _)
   rw [← mul_div_assoc, ← mul_div_assoc, ← add_div]
   apply div_le_div_of_nonneg_right _ hh.le
-  simpa only [Finset.image_image, Function.comp_def] using hineq
+  simpa only [Finset.image_image, comp_def] using hineq
 
 theorem IsTangentPriceAt.homogeneous (ht : IsTangentPriceAt δ y D)
     (S : Finset E) (hS : S.Nonempty) (t : ℝ) (htpos : 0 < t) :
@@ -2943,15 +2716,13 @@ theorem IsTangentPriceAt.homogeneous (ht : IsTangentPriceAt δ y D)
   have hlim := tangentPrice_rescale (f := fun h : ℝ ↦ δ (S.image fun x ↦ y + h • x))
     (ht S hS) htpos
   apply tendsto_nhds_unique (ht _ (hS.image _))
-  simpa only [Finset.image_image, Function.comp_def, smul_smul, mul_comm t] using hlim
+  simpa only [Finset.image_image, comp_def, smul_smul, mul_comm t] using hlim
 
 end
 
 end
 
-end SpectralBooks
-end LinearAlgebra
-end OAI
+end OAI.LinearAlgebra.SpectralBooks
 end
 -- OAI.LinearAlgebra.SpectralBooks.CenteredFlatLaw
 section
@@ -2963,9 +2734,7 @@ limits have the homogeneous flat law, and the normal-cone estimates integrate
 these local price identities along dilations of the configuration.
 -/
 
-namespace OAI
-namespace LinearAlgebra
-namespace SpectralBooks
+namespace OAI.LinearAlgebra.SpectralBooks
 
 noncomputable section
 
@@ -3040,20 +2809,16 @@ end
 
 end
 
-end SpectralBooks
-end LinearAlgebra
-end OAI
+end OAI.LinearAlgebra.SpectralBooks
 end
 -- FlatLaw
 section
 
 /-! # The flat diagonal law on an arbitrary convex Euclidean patch -/
 
-namespace OAI
-namespace LinearAlgebra
-namespace SpectralBooks
+namespace OAI.LinearAlgebra.SpectralBooks
 
-open Set
+open Set Finset
 open scoped Classical RealInnerProductSpace
 noncomputable section
 
@@ -3073,8 +2838,8 @@ theorem flatDiagonalLaw {C : Set E} {δ : Finset E → ℝ} (H : DiagonalPriceLa
     (hS.to_set.mono hSK)
   let P := S.preimage i i.injective.injOn
   have himage : P.image i = S := by
-    rw [Finset.image_preimage]
-    exact Finset.filter_eq_self.mpr fun _ hx ↦ hrange (hSK hx)
+    rw [image_preimage]
+    exact filter_eq_self.mpr fun _ hx ↦ hrange (hSK hx)
   have h0K : (0 : (affineSpan ℝ K).direction) ∈ i ⁻¹' K := interior_subset hint
   have hup : (↑(insert 0 P) : Set (affineSpan ℝ K).direction) ⊆ i ⁻¹' C := by
     intro x hx
@@ -3082,8 +2847,8 @@ theorem flatDiagonalLaw {C : Set E} {δ : Finset E → ℝ} (H : DiagonalPriceLa
     · exact hKC h0K
     · exact hSC (Finset.mem_preimage.mp hx)
   have hh := centeredFlatDiagonalLaw (H.comp_affineIsometry i) (hC.affine_preimage i.toAffineMap)
-    (interior_mono (Set.preimage_mono hKC) hint) (insert 0 P) (Finset.mem_insert_self _ _) hup
-  have hi : (insert 0 P).image i = insert (i 0) S := by rw [Finset.image_insert, himage]
+    (interior_mono (Set.preimage_mono hKC) hint) (insert 0 P) (mem_insert_self _ _) hup
+  have hi : (insert 0 P).image i = insert (i 0) S := by rw [image_insert, himage]
   have hprice := H.jointlyConvex.price_insert_of_mem_convexHull hC
     (fun _ _ _ h _ ↦ H.monotone h) S hS hSC h0K
   calc
@@ -3093,15 +2858,13 @@ theorem flatDiagonalLaw {C : Set E} {δ : Finset E → ℝ} (H : DiagonalPriceLa
       (meanWidth_affineIsometry i _ (Finset.insert_nonempty _ _)).symm
     _ = meanWidth S hS := by
       have hmem : (({i 0} : Finset E) : Set E) ⊆ K := by
-        simp only [Finset.coe_singleton, Set.singleton_subset_iff]
+        simp only [coe_singleton, Set.singleton_subset_iff]
         exact h0K
       simpa only [hi, Finset.union_singleton] using meanWidth_union_of_subset_convexHull hS hmem
 
 end
 
-end SpectralBooks
-end LinearAlgebra
-end OAI
+end OAI.LinearAlgebra.SpectralBooks
 
 end
 -- H3Adapter

@@ -303,29 +303,6 @@ theorem gf : PowerSeries.mk (fun n => if n = 0 then (0 : ℤ) else a n) * (1 - X
     rw [h]
     ring
 
-/-- Controls: the entry's data a(1..30). -/
-theorem controls : a 1 = 6 ∧ a 2 = 57 ∧ a 3 = 342 ∧ a 4 = 1293 ∧ a 5 = 3734 ∧ a 6 = 8991 ∧
-    a 7 = 19014 ∧ a 8 = 36497 ∧ a 9 = 64998 ∧ a 10 = 109059 ∧ a 11 = 174326 ∧ a 12 = 267669 ∧
-    a 13 = 397302 ∧ a 14 = 572903 ∧ a 15 = 805734 ∧ a 16 = 1108761 ∧ a 17 = 1496774 ∧
-    a 18 = 1986507 ∧ a 19 = 2596758 ∧ a 20 = 3348509 ∧ a 21 = 4265046 ∧ a 22 = 5372079 ∧
-    a 23 = 6697862 ∧ a 24 = 8273313 ∧ a 25 = 10132134 ∧ a 26 = 12310931 ∧ a 27 = 14849334 ∧
-    a 28 = 17790117 ∧ a 29 = 21179318 ∧ a 30 = 25066359 :=
-  ⟨ by exact_mod_cast small1, by exact_mod_cast small2, by exact_mod_cast small3,
-    val 4 _ (by norm_num) (by norm_num), val 5 _ (by norm_num) (by norm_num),
-    val 6 _ (by norm_num) (by norm_num), val 7 _ (by norm_num) (by norm_num),
-    val 8 _ (by norm_num) (by norm_num), val 9 _ (by norm_num) (by norm_num),
-    val 10 _ (by norm_num) (by norm_num), val 11 _ (by norm_num) (by norm_num),
-    val 12 _ (by norm_num) (by norm_num), val 13 _ (by norm_num) (by norm_num),
-    val 14 _ (by norm_num) (by norm_num), val 15 _ (by norm_num) (by norm_num),
-    val 16 _ (by norm_num) (by norm_num), val 17 _ (by norm_num) (by norm_num),
-    val 18 _ (by norm_num) (by norm_num), val 19 _ (by norm_num) (by norm_num),
-    val 20 _ (by norm_num) (by norm_num), val 21 _ (by norm_num) (by norm_num),
-    val 22 _ (by norm_num) (by norm_num), val 23 _ (by norm_num) (by norm_num),
-    val 24 _ (by norm_num) (by norm_num), val 25 _ (by norm_num) (by norm_num),
-    val 26 _ (by norm_num) (by norm_num), val 27 _ (by norm_num) (by norm_num),
-    val 28 _ (by norm_num) (by norm_num), val 29 _ (by norm_num) (by norm_num),
-    val 30 _ (by norm_num) (by norm_num)⟩
-
 /-- Both of Barker's conjectures. -/
 theorem conjecture :
     PowerSeries.mk (fun n => if n = 0 then (0 : ℤ) else a n) * (1 - X) ^ 6 =

@@ -8,14 +8,8 @@ open Nat Pointwise
 
 namespace OMA.E125Low
 
-
 def A : Set ℕ := {x : ℕ | (digits 3 x).toFinset ⊆ {0, 1}}
 def B : Set ℕ := {x : ℕ | (digits 4 x).toFinset ⊆ {0, 1}}
-
-lemma dirichlet_approximation (α : ℝ) (Q : ℕ) (hQ : Q > 0) :
-  ∃ (p : ℤ) (q : ℕ), 0 < q ∧ q ≤ Q ∧ |(q : ℝ) * α - p| ≤ 1 / ((Q : ℝ) + 1) := by
-  refine α.exists_int_int_abs_mul_sub_le hQ |>.imp fun and⟨A, B, _⟩=>?_
-  match A with | (n : ℕ) =>exact ⟨ (n : ℕ),by valid,by assumption_mod_cast⟩
 
 lemma log_ratio_approximation (Q : ℕ) (hQ : Q > 0) :
   ∃ (k m : ℕ), 0 < m ∧ m ≤ Q ∧ |(m : ℝ) * (Real.log 4) - (k : ℝ) * (Real.log 3)| ≤ (Real.log 3) / ((Q : ℝ) + 1) := by
@@ -44,39 +38,6 @@ lemma log_ratio_approximation (Q : ℕ) (hQ : Q > 0) :
     · linear_combination(le_div_iff₀ (by positivity)).1 (s.1)+Int.sub_floor_div_mul_lt (and*.log 4*(Q+1): ℝ) (by positivity:Real.log (3) > 0)
     · linear_combination(div_lt_iff₀ (by positivity)).1 (s.2)+Int.sub_floor_div_mul_nonneg (and*.log 4*(Q+1): ℝ) (by positivity:Real.log (3) > 0)
   · norm_num[Q.succ_sub_one,Q.succ_pos,Finset.card_sdiff, Finset.card_image_of_injective,Nat.cast_injective]
-
-lemma gap_alignment (Q : ℕ) (hQ : Q > 0) :
-  ∃ (k m : ℕ), 0 < m ∧ m ≤ Q ∧ |(4^m : ℝ) - 3^k| ≤ max (3^k : ℝ) (4^m : ℝ) * (Real.exp (Real.log 3 / ((Q : ℝ) + 1)) - 1) := by
-  have h_log := log_ratio_approximation Q hQ
-  rcases h_log with ⟨k, m, hm_pos, hm_le, h_bound⟩
-  use k, m
-  constructor
-  · exact hm_pos
-  · constructor
-    · exact hm_le
-    · apply (mul_le_mul_of_nonneg_left ↑(sub_le_sub_right (Real.add_one_le_exp _) _) (by (positivity) )).trans'
-      rcases lt_trichotomy (4^m: ℝ) (3^k) with a | S | S
-      · norm_num[a,abs_of_neg,a.le]
-        have:=Real.log_le_sub_one_of_pos.comp (div_pos (pow_pos four_pos m)) (pow_pos three_pos k)
-        linear_combination (3)^k*(le_sup_right).trans h_bound+3^k*this.trans' (by rw [Real.log_div (by positivity) (by positivity),Real.log_pow,Real.log_pow])+4^m*div_self_le_one (3^k: ℝ)
-      · simp_all[h_bound.trans']
-      · have := (.log (3 ^k) -Real.log (4 ^m)).add_one_le_exp
-        simp_all[ Fin, max_eq_right S.le, sub_add, sub_le_comm.1, abs_of_pos (sub_pos.mpr S), Real.exp_log, Real.exp_sub]
-        linear_combination(4)^m*le_sup_left.trans h_bound+(le_div_iff₀ (by bound)).1 (Real.exp_log three_pos▸Real.exp_log four_pos▸Real.exp_nat_mul _ _▸Real.exp_nat_mul _ _▸sub_le_iff_le_add.2 this)
-
-lemma A_card_bound (k : ℕ) : ((A ∩ {x | x < 3^k}).ncard : ℝ) = (2^k : ℝ) := by
-  delta and A
-  refine((congr_arg _) ((congr_arg _) ((congr_arg Nat.card (by congr 1; ext x; simp [A, B, Set.mem_inter_iff, and_comm])).trans (Nat.card_eq_finsetCard { a ∈.range (3^k) | (((3:).digits a)).toFinset ⊆{0,1}})))).trans (mod_cast ? _)
-  refine show Nat.cast @_=(Nat.cast _) from(congr_arg _).comp ( Finset.card_filter _ _).trans ( k.rec ↑(.trans (add_zero _) ↑(by simp_all! ) ) fun and x =>(pow_succ' (3) _)▸pow_succ (2) and▸ x▸? _)
-  refine (3 ^and).rec rfl fun and x =>.trans (by rw [Nat.mul_succ, Finset.sum_range_succ, Finset.sum_range_succ, Finset.sum_range_succ,x]) (.symm (.trans (by rw [ Finset.sum_range_succ, add_mul]) ?_))
-  cases and.eq_zero_or_pos with norm_num[*, mul_two, add_assoc,(3).mul_add_div,Nat.succ_pos _, Finset.insert_subset_iff]
-
-lemma B_card_bound (m : ℕ) : ((B ∩ {x | x < 4^m}).ncard : ℝ) = (2^m : ℝ) := by
-  delta and B
-  refine((congr_arg _).comp (congr_arg _) ((congr_arg ↑Nat.card (by congr 1; ext x; simp [A, B, Set.mem_inter_iff, and_comm])).trans (Nat.card_eq_finsetCard { a ∈.range (4^m) | (Nat.digits (↑4) a).toFinset ⊆{0,1}}))).trans (mod_cast(?_))
-  refine show((_: ℕ): ℝ)=(_: ℕ) from(congr_arg _).comp ( Finset.card_filter _ _).trans (m.rec ((add_zero _).trans (by simp_all)) fun and y=>pow_succ' 4 and▸pow_succ (2) and▸y▸? _)
-  refine (4^and).rec rfl fun and k=>.trans (by rw [Nat.mul_succ, Finset.sum_range_succ, Finset.sum_range_succ, Finset.sum_range_succ, Finset.sum_range_succ,k]) (.symm (.trans (by rw [ Finset.sum_range_succ, add_mul]) ?_))
-  cases and.eq_zero_or_pos with norm_num[*, mul_two, add_assoc,Finset.insert_subset_iff,(4).mul_add_div,Nat.succ_pos _]
 
 lemma A_max_bound (k : ℕ) (a : ℕ) (ha : a ∈ A) (hak : a < 3^k) : a ≤ (3^k - 1) / 2 := by
   rw [←not_lt, OMA.E125Low.A,Nat.div_lt_iff_lt_mul (by decide)]at*

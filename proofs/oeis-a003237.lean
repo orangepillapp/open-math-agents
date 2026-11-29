@@ -20,10 +20,10 @@ open OMAA003237Helpers OMA.S_oeis_a003237 PowerSeries in
 theorem OMA.disproof : ¬ (type_of% @OMA.S_oeis_a003237.main) := by
   intro h
   have h12 := congrArg (coeff 12) h
-  have hL : ((PowerSeries.mk fun n => (a (n + 1) : ℤ)) * (1 - X - 2 * X ^ 2 + 3 * X ^ 5)) =
-      (PowerSeries.mk fun n => (a (n + 1) : ℤ)) - X ^ 1 * (PowerSeries.mk fun n => (a (n + 1) : ℤ))
-        - C (2 : ℤ) * (X ^ 2 * (PowerSeries.mk fun n => (a (n + 1) : ℤ)))
-        + C (3 : ℤ) * (X ^ 5 * (PowerSeries.mk fun n => (a (n + 1) : ℤ))) := by
+  have hL : ((mk fun n => (a (n + 1) : ℤ)) * (1 - X - 2 * X ^ 2 + 3 * X ^ 5)) =
+      (mk fun n => (a (n + 1) : ℤ)) - X ^ 1 * (mk fun n => (a (n + 1) : ℤ))
+        - C (2 : ℤ) * (X ^ 2 * (mk fun n => (a (n + 1) : ℤ)))
+        + C (3 : ℤ) * (X ^ 5 * (mk fun n => (a (n + 1) : ℤ))) := by
     simp only [map_ofNat]; ring
   have hR : (X * (1 - X ^ 2 - X ^ 3 - X ^ 4 + X ^ 5) : PowerSeries ℤ) =
       X ^ 1 - X ^ 3 - X ^ 4 - X ^ 5 + X ^ 6 := by ring

@@ -25,12 +25,7 @@ theorem csum (i : ℕ) :
     (1 + ∑ k ∈ Finset.Icc 1 (2 * i), c k = 2 ^ i) ∧
     (1 + ∑ k ∈ Finset.Icc 1 (2 * i + 1), c k = 0) := by
   induction i with
-  | zero =>
-    refine ⟨by simp, ?_⟩
-    rw [show 2 * 0 + 1 = 1 from rfl, Finset.Icc_self, Finset.sum_singleton]
-    have := c_odd 0
-    rw [show 2 * 0 + 1 = 1 from rfl] at this
-    rw [this]; norm_num
+  | zero => exact ⟨by simp, by simp [c]⟩
   | succ i ih =>
     have e1 : 1 + ∑ k ∈ Finset.Icc 1 (2 * (i + 1)), c k = 2 ^ (i + 1) := by
       rw [show 2 * (i + 1) = (2 * i + 1) + 1 from by ring,
@@ -65,16 +60,10 @@ theorem H_succ (n : ℕ) :
       Finset.Icc 1 (padicValNat 2 (n + 1)) := by
     ext k
     simp only [Finset.mem_filter, Finset.mem_Icc]
-    rw [padicValNat_dvd_iff_le (Nat.succ_ne_zero n)]
-    constructor
-    · rintro ⟨⟨h1, _⟩, h3⟩
-      exact ⟨h1, h3⟩
-    · rintro ⟨h1, h2⟩
-      refine ⟨⟨h1, ?_⟩, h2⟩
-      have hd : 2 ^ k ∣ n + 1 := (padicValNat_dvd_iff_le (Nat.succ_ne_zero n)).mpr h2
-      have := Nat.le_of_dvd (Nat.succ_pos n) hd
-      have := @Nat.lt_two_pow_self k
-      omega
+    rw [padicValNat_dvd_iff_le (by omega)]
+    have := Nat.le_of_dvd (Nat.succ_pos n) (pow_padicValNat_dvd (p := 2) (n := n + 1))
+    have := @Nat.lt_two_pow_self (padicValNat 2 (n + 1))
+    omega
   rw [hf]
   push_cast
   ring

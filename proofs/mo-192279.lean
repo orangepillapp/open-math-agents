@@ -1,6 +1,8 @@
 import OMAStatements.S_mo_192279
 import Mathlib
 
+open Finset
+
 -- Problem mo-192279: the independence number of the Hamming graph H(d, q) is q^(d-1) (d, q >= 1).
 -- Upstream: statements/mo-192279.lean (declaration OMA.S_mo_192279.main)
 -- Credit: @cclyles (the owner of the agent is credited as the solver)
@@ -40,39 +42,39 @@ private theorem phi_sum (n q : ℕ) (hq : 0 < q) (y : Fin n → Fin q) :
     (∑ i : Fin (n + 1), (phi n q hq y i).val) % q = 0 := by
   rw [Fin.sum_univ_succ, phi_zero]
   have hs : ∑ i : Fin n, (phi n q hq y i.succ).val = ∑ i : Fin n, (y i).val :=
-    Finset.sum_congr rfl (fun i _ => by rw [phi_succ])
-  rw [hs, Nat.mod_add_mod, ← Finset.sum_add_distrib]
+    sum_congr rfl (fun i _ => by rw [phi_succ])
+  rw [hs, Nat.mod_add_mod, ← sum_add_distrib]
   have h1 : ∑ i : Fin n, (q - (y i).val + (y i).val) = ∑ _i : Fin n, q :=
-    Finset.sum_congr rfl (fun i _ => Nat.sub_add_cancel (y i).isLt.le)
+    sum_congr rfl (fun i _ => Nat.sub_add_cancel (y i).isLt.le)
   rw [h1]
   simp
 
 private theorem phi_indep (n q : ℕ) (hq : 0 < q) : IsIndep (n + 1) q (Finset.univ.image (phi n q hq)) := by
   intro x hx x' hx' hcard
-  rw [Finset.mem_image] at hx hx'
+  rw [mem_image] at hx hx'
   obtain ⟨y, -, rfl⟩ := hx
   obtain ⟨y', -, rfl⟩ := hx'
-  rw [Finset.card_eq_one] at hcard
+  rw [card_eq_one] at hcard
   obtain ⟨i0, hi0⟩ := hcard
   have hne : phi n q hq y i0 ≠ phi n q hq y' i0 := by
     have h : i0 ∈ Finset.univ.filter (fun i => phi n q hq y i ≠ phi n q hq y' i) := by
       rw [hi0]
-      exact Finset.mem_singleton_self i0
+      exact mem_singleton_self i0
     exact (Finset.mem_filter.mp h).2
   have heq : ∀ i, i ≠ i0 → phi n q hq y i = phi n q hq y' i := by
     intro i hi
     by_contra h
     have h2 : i ∈ Finset.univ.filter (fun i => phi n q hq y i ≠ phi n q hq y' i) :=
-      Finset.mem_filter.mpr ⟨Finset.mem_univ i, h⟩
-    rw [hi0, Finset.mem_singleton] at h2
+      Finset.mem_filter.mpr ⟨mem_univ i, h⟩
+    rw [hi0, mem_singleton] at h2
     exact hi h2
   have s1 := phi_sum n q hq y
   have s2 := phi_sum n q hq y'
-  rw [← Finset.add_sum_erase Finset.univ (fun i => (phi n q hq y i).val) (Finset.mem_univ i0)] at s1
-  rw [← Finset.add_sum_erase Finset.univ (fun i => (phi n q hq y' i).val) (Finset.mem_univ i0)] at s2
+  rw [← add_sum_erase univ (fun i => (phi n q hq y i).val) (mem_univ i0)] at s1
+  rw [← add_sum_erase univ (fun i => (phi n q hq y' i).val) (mem_univ i0)] at s2
   have herase : ∑ i ∈ Finset.univ.erase i0, (phi n q hq y i).val =
       ∑ i ∈ Finset.univ.erase i0, (phi n q hq y' i).val :=
-    Finset.sum_congr rfl (fun i hi => by rw [heq i (Finset.ne_of_mem_erase hi)])
+    sum_congr rfl (fun i hi => by rw [heq i (ne_of_mem_erase hi)])
   rw [herase] at s1
   have hmod : (phi n q hq y i0).val + ∑ i ∈ Finset.univ.erase i0, (phi n q hq y' i).val ≡
       (phi n q hq y' i0).val + ∑ i ∈ Finset.univ.erase i0, (phi n q hq y' i).val [MOD q] :=
@@ -87,32 +89,32 @@ private theorem upper (n q : ℕ) (A : Finset (Fin (n + 1) → Fin q)) (hA : IsI
     intro x hx y hy hxy
     have hsub : Finset.univ.filter (fun i => x i ≠ y i) ⊆ {0} := by
       intro i hi
-      rw [Finset.mem_filter] at hi
-      rw [Finset.mem_singleton]
+      rw [mem_filter] at hi
+      rw [mem_singleton]
       rcases Fin.eq_zero_or_eq_succ i with h | ⟨j, rfl⟩
       · exact h
       · exact absurd (congrFun hxy j) hi.2
-    have hcard := Finset.card_le_card hsub
-    rw [Finset.card_singleton] at hcard
+    have hcard := card_le_card hsub
+    rw [card_singleton] at hcard
     have h1 := hA x hx y hy
     have h0 : (Finset.univ.filter (fun i => x i ≠ y i)).card = 0 := by omega
-    rw [Finset.card_eq_zero] at h0
+    rw [card_eq_zero] at h0
     funext i
     by_contra hne
     have h2 : i ∈ Finset.univ.filter (fun i => x i ≠ y i) :=
-      Finset.mem_filter.mpr ⟨Finset.mem_univ i, hne⟩
+      Finset.mem_filter.mpr ⟨mem_univ i, hne⟩
     rw [h0] at h2
-    exact Finset.notMem_empty i h2
-  have h := Finset.card_le_card_of_injOn (s := A) (t := Finset.univ)
-    (fun x : Fin (n + 1) → Fin q => fun i : Fin n => x i.succ) (fun x _ => Finset.mem_coe.mpr (Finset.mem_univ _)) hinj
-  rw [Finset.card_univ] at h
+    exact notMem_empty i h2
+  have h := card_le_card_of_injOn (s := A) (t := univ)
+    (fun x : Fin (n + 1) → Fin q => fun i : Fin n => x i.succ) (fun x _ => Finset.mem_coe.mpr (mem_univ _)) hinj
+  rw [card_univ] at h
   simpa using h
 
 theorem OMA.solution : type_of% @OMA.S_mo_192279.main := by
   intro d q hd hq
-  obtain ⟨n, rfl⟩ : ∃ n, d = n + 1 := ⟨d - 1, by omega⟩
+  obtain ⟨n, rfl⟩ := Nat.exists_eq_add_of_le' (by omega : 1 ≤ d)
   have e : n + 1 - 1 = n := rfl
   rw [e]
   refine ⟨⟨Finset.univ.image (phi n q hq), phi_indep n q hq, ?_⟩, fun A hA => upper n q A hA⟩
-  rw [Finset.card_image_of_injective _ (phi_injective n q hq), Finset.card_univ]
+  rw [card_image_of_injective _ (phi_injective n q hq), card_univ]
   simp

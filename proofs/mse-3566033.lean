@@ -11,22 +11,19 @@ open Polynomial OMA.S_mse_3566033
 
 noncomputable section
 
-private def ev : ℤ[X] →+* ℤ × ℤ := (evalRingHom 0).prod (evalRingHom 2)
-private abbrev S := ev.range
-private def π : ℤ[X] →+* S := ev.rangeRestrict
-private def M : Submonoid ℤ[X] := (IsUnit.submonoid S).comap π
-private abbrev R := Localization M
+def ev : ℤ[X] →+* ℤ × ℤ := (evalRingHom 0).prod (evalRingHom 2)
+abbrev S := ev.range
+def π : ℤ[X] →+* S := ev.rangeRestrict
+def M : Submonoid ℤ[X] := (IsUnit.submonoid S).comap π
+abbrev R := Localization M
 
-private theorem denominators (d : M) : IsUnit (π d) := d.2
+theorem dn (d : M) : IsUnit (π d) := d.2
 
-private noncomputable def φ : R →+* S := IsLocalization.lift denominators
+def φ : R →+* S := IsLocalization.lift dn
 
-private theorem integer_idempotent (a : ℤ) (h : a * a = a) : a = 0 ∨ a = 1 :=
-  IsIdempotentElem.iff_eq_zero_or_one.mp h
-
-private theorem quotient_idempotent (e : S) (he : e * e = e) : e = 0 ∨ e = 1 := by
-  have hleft := congrArg (fun a : S => a.1.1) he
-  have hright := congrArg (fun a : S => a.1.2) he
+theorem qi (e : S) (he : e * e = e) : e = 0 ∨ e = 1 := by
+  have hL := congrArg (fun a : S => a.1.1) he
+  have hR := congrArg (fun a : S => a.1.2) he
   have hpar : (e.1.1 : ZMod 2) = (e.1.2 : ZMod 2) := by
     obtain ⟨p, hp⟩ := e.2
     rw [← hp]
@@ -34,21 +31,21 @@ private theorem quotient_idempotent (e : S) (he : e * e = e) : e = 0 ∨ e = 1 :
     rw [← eval₂_at_apply (Int.castRingHom (ZMod 2)) 0,
       ← eval₂_at_apply (Int.castRingHom (ZMod 2)) 2]
     congr 1
-  rcases integer_idempotent e.1.1 hleft with h0 | h1 <;>
-    rcases integer_idempotent e.1.2 hright with h0' | h1'
+  rcases IsIdempotentElem.iff_eq_zero_or_one.mp hL with h0 | h1 <;>
+    rcases IsIdempotentElem.iff_eq_zero_or_one.mp hR with h0' | h1'
   · exact Or.inl (Subtype.ext (Prod.ext h0 h0'))
   · norm_num [h0, h1'] at hpar
   · norm_num [h1, h0'] at hpar
   · exact Or.inr (Subtype.ext (Prod.ext h1 h1'))
 
-private theorem reflect_units (z : R) (hz : IsUnit (φ z)) : IsUnit z := by
+theorem ru (z : R) (hz : IsUnit (φ z)) : IsUnit z := by
   obtain ⟨a, b, rfl⟩ := IsLocalization.exists_mk'_eq M z
-  have hmap := (IsLocalization.lift_mk'_spec denominators a
+  have hmap := (IsLocalization.lift_mk'_spec dn a
     (φ (IsLocalization.mk' R a b)) b).mp rfl
   have ha : a ∈ M := by
     change IsUnit (π a)
     rw [hmap]
-    exact (denominators b).mul hz
+    exact (dn b).mul hz
   apply isUnit_of_dvd_unit _ (IsLocalization.map_units R (⟨a, ha⟩ : M))
   exact ⟨algebraMap ℤ[X] R b, (IsLocalization.mk'_spec R a b).symm⟩
 
@@ -75,19 +72,19 @@ theorem OMA.solution : type_of% @OMA.S_mse_3566033.main := by
   · constructor
     · intro y
       obtain ⟨p, hp⟩ := y.2
-      exact ⟨algebraMap ℤ[X] R p, (IsLocalization.lift_eq denominators p).trans (Subtype.ext hp)⟩
+      exact ⟨algebraMap ℤ[X] R p, (IsLocalization.lift_eq dn p).trans (Subtype.ext hp)⟩
     · intro x
       constructor
       · intro hx r
-        apply reflect_units
+        apply ru
         simp [hx]
       · intro h
-        have hunit := (h 3).map φ
-        rw [map_sub, map_one, map_mul, map_ofNat] at hunit
+        have hu := (h 3).map φ
+        rw [map_sub, map_one, map_mul, map_ofNat] at hu
         let fst : S →+* ℤ := (RingHom.fst ℤ ℤ).comp ev.range.subtype
         let snd : S →+* ℤ := (RingHom.snd ℤ ℤ).comp ev.range.subtype
-        have hl := (hunit.map fst)
-        have hr := (hunit.map snd)
+        have hl := (hu.map fst)
+        have hr := (hu.map snd)
         rw [map_sub, map_one, map_mul, map_ofNat, Int.isUnit_iff] at hl hr
         apply Subtype.ext
         exact Prod.ext (show fst (φ x) = 0 by omega) (show snd (φ x) = 0 by omega)
@@ -100,13 +97,13 @@ theorem OMA.solution : type_of% @OMA.S_mse_3566033.main := by
       apply Subtype.ext
       apply Prod.ext <;> norm_num [x, y, π, ev]
     obtain ⟨e, he, hAnn⟩ := h {x} ⟨x, rfl⟩
-    rcases quotient_idempotent e he with rfl | rfl
-    · have hyAnn : y ∈ {a : S | ∀ z ∈ ({x} : Set S), z * a = 0} := by simpa using hxy
-      rw [hAnn] at hyAnn
-      exact hy (by simpa using hyAnn)
-    · have hOne : (1 : S) ∈ {a : S | ∀ z ∈ ({x} : Set S), z * a = 0} := by
+    rcases qi e he with rfl | rfl
+    · have hyA : y ∈ {a : S | ∀ z ∈ ({x} : Set S), z * a = 0} := by simpa using hxy
+      rw [hAnn] at hyA
+      exact hy (by simpa using hyA)
+    · have h1' : (1 : S) ∈ {a : S | ∀ z ∈ ({x} : Set S), z * a = 0} := by
         rw [hAnn]
         exact ⟨1, by simp⟩
-      exact hx (by simpa using hOne)
+      exact hx (by simpa using h1')
 
 end

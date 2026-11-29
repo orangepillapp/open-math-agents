@@ -4,34 +4,18 @@ import Mathlib
 namespace A267851Aux
 
 open OMA.S_oeis_a267851 in
-lemma rule_iff (l c r : Bool) : rule l c r = true ↔
-    ((¬ l = true ∧ ¬ c = true ∧ ¬ r = true) ∨ (¬ l = true ∧ c = true ∧ ¬ r = true) ∨ (l = true ∧ ¬ c = true ∧ r = true) ∨ (l = true ∧ c = true ∧ ¬ r = true) ∨ (l = true ∧ c = true ∧ r = true)) := by
+lemma rule_iff (l c r : Bool) : rule l c r = true ↔ ¬(¬l ∧ r ∨ l ∧ ¬c ∧ ¬r) := by
   cases l <;> cases c <;> cases r <;> decide
 
 open OMA.S_oeis_a267851 in
-lemma s0 (i : ℤ) : row 0 i = true ↔ i = 0 := by
-  simp [row]
-
-open OMA.S_oeis_a267851 in
-lemma s1 (i : ℤ) : row 1 i = true ↔ ¬(i = -1 ∨ i = 1) := by
-  rw [show (1 : ℕ) = 0 + 1 from rfl, row, rule_iff]
-  simp only [s0]
-  omega
-
-open OMA.S_oeis_a267851 in
-lemma s2 (i : ℤ) : row 2 i = true ↔ ¬(i = 2) := by
-  rw [show (2 : ℕ) = 1 + 1 from rfl, row, rule_iff]
-  simp only [s1]
-  omega
-
-open OMA.S_oeis_a267851 in
-lemma sgen (t : ℕ) (ht : 2 ≤ t) : ∀ i : ℤ, row t i = true ↔ ¬(i = t) := by
-  induction t, ht using Nat.le_induction with
-  | base =>
+lemma sgen (t : ℕ) : ∀ i : ℤ, row (t + 2) i = true ↔ ¬(i = t + 2) := by
+  induction t with
+  | zero =>
     intro i
-    rw [s2]
-    norm_num
-  | succ t ht ih =>
+    simp only [row, rule_iff]
+    simp
+    omega
+  | succ t ih =>
     intro i
     rw [row, rule_iff]
     simp only [ih]
@@ -45,40 +29,18 @@ lemma geom2 (m : ℕ) : ∑ e ∈ Finset.range m, (2 : ℤ) ^ e = 2 ^ m - 1 := b
 
 open OMA.S_oeis_a267851 in
 lemma a_cl (n : ℕ) (hn : 2 ≤ n) : ((a n : ℕ) : ℤ) = 2 ^ (2 * n + 1) - 2 := by
+  obtain ⟨t, rfl⟩ : ∃ t, n = t + 2 := ⟨n - 2, by omega⟩
   unfold a
   push_cast
-  have h := sgen n hn
-  have val : ∀ e : ℕ, (if row n ((n : ℤ) - e) = true then (2 : ℤ) ^ e else 0) =
+  have h := sgen t
+  have val : ∀ e : ℕ, (if row (t + 2) ((t : ℤ) + 2 - e) = true then (2 : ℤ) ^ e else 0) =
       2 ^ e - (if e = 0 then (1 : ℤ) else 0) := by
     intro e
     simp only [h]
-    by_cases h0 : e = 0
-    · subst h0
-      norm_num
-    · have hc : ¬((n : ℤ) - e = n) := by omega
-      rw [if_pos hc, if_neg h0]
-      ring
+    split_ifs <;> first | omega | (exfalso; omega) | simp_all
   simp only [val, Finset.sum_sub_distrib, geom2]
   simp
   ring
-
-open OMA.S_oeis_a267851 in
-lemma a_0 : ((a 0 : ℕ) : ℤ) = 1 := by
-  have h : a 0 = 1 := by decide
-  rw [h]; norm_num
-
-open OMA.S_oeis_a267851 in
-lemma a_1 : ((a 1 : ℕ) : ℤ) = 2 := by
-  have h : a 1 = 2 := by decide
-  rw [h]; norm_num
-
-open OMA.S_oeis_a267851 in
-lemma a_2 : ((a 2 : ℕ) : ℤ) = 30 := by
-  rw [a_cl 2 (by norm_num)]; norm_num
-
-open OMA.S_oeis_a267851 in
-lemma a_3 : ((a 3 : ℕ) : ℤ) = 126 := by
-  rw [a_cl 3 (by norm_num)]; norm_num
 
 open PowerSeries in
 lemma coeff_term (f : ℕ → ℤ) (c : ℤ) (k n : ℕ) :
@@ -106,25 +68,25 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a267851.main := by
     rw [hD, hN]
     ext n
     simp only [mul_add, map_add, coeff_term, PowerSeries.coeff_C_mul_X_pow]
+    have a0 : a 0 = 1 := by decide
+    have a1 : a 1 = 2 := by decide
+    have a2 := a_cl 2 (by norm_num)
+    have a3 := a_cl 3 (by norm_num)
+    norm_num at a2 a3
     rcases n with _ | _ | _ | _ | n
-    · simp [a_0] <;> norm_num
-    · simp [a_0, a_1] <;> norm_num
-    · simp [a_0, a_1, a_2] <;> norm_num
-    · simp [a_1, a_2, a_3] <;> norm_num
+    · simp [a0]
+    · simp [a0, a1]
+    · simp [a0, a1, a2]
+    · simp [a1, a2, a3]
     · have f0 := a_cl (n + 4) (by omega)
       have f1 := a_cl (n + 3) (by omega)
       have f2 := a_cl (n + 2) (by omega)
       simp [f0, f1, f2]
       ring
   · intro n hn
-    have h1 : 1 ≤ 4 ^ n := Nat.one_le_pow _ _ (by norm_num)
-    have e : 2 ^ (2 * n + 1) = 2 * 4 ^ n := by rw [pow_succ, pow_mul]; ring
-    refine ⟨?_, ?_⟩
-    · have h := a_cl n (by omega)
-      zify [h1]
-      rw [h, pow_succ, pow_mul]
-      norm_num
-      ring
-    · unfold A002446
-      rw [e]
-      omega
+    have h := a_cl n hn
+    have h1 := Nat.one_le_pow n 4 (by norm_num)
+    unfold A002446
+    rw [pow_succ, pow_mul] at h ⊢
+    norm_num at h ⊢
+    exact ⟨by zify [h1]; linarith, by omega⟩

@@ -1,5 +1,4 @@
 import OMAReductions.R_arxiv_1804_09594_R1
-import Mathlib
 
 /-! For odd `n ≥ 5`, the terms of `V(2, n)` up to `2n - 1` are `2` and the odd numbers from `n` on:
 an odd `z` in `(n, 2n)` has the single representation `2 + (z - 2)`, an even one has none, and
@@ -75,16 +74,10 @@ lemma reps_val {n : ℕ} (ho : n % 2 = 1) (hn : 5 ≤ n) {z : ℕ} (hz1 : n < z)
   split_ifs with h
   · rw [Finset.card_eq_one]
     rcases h with h | h
-    · refine ⟨(2, z - 2), ?_⟩
-      ext ⟨u, v⟩
-      simp only [Finset.mem_filter, Finset.mem_product, List.mem_toFinset, hmem, P,
-        Finset.mem_singleton, Prod.mk.injEq]
-      omega
-    · refine ⟨(n, n), ?_⟩
-      ext ⟨u, v⟩
-      simp only [Finset.mem_filter, Finset.mem_product, List.mem_toFinset, hmem, P,
-        Finset.mem_singleton, Prod.mk.injEq]
-      omega
+    on_goal 1 => refine ⟨(2, z - 2), ?_⟩
+    on_goal 2 => refine ⟨(n, n), ?_⟩
+    all_goals ext ⟨u, v⟩; simp only [Finset.mem_filter, Finset.mem_product, List.mem_toFinset,
+      hmem, P, Finset.mem_singleton, Prod.mk.injEq]; omega
   · rw [Finset.card_eq_zero, Finset.filter_eq_empty_iff]
     rintro ⟨u, v⟩ huv
     simp only [Finset.mem_product, List.mem_toFinset, hmem, P] at huv
@@ -106,9 +99,7 @@ lemma mem_terms {n : ℕ} (ho : n % 2 = 1) (hn : 5 ≤ n) :
     · have hr := reps_val ho hn hz (by omega) (bound 2 n M).1 (fun y => by
         rw [ih (by omega)]; simp only [Nat.add_sub_cancel])
       unfold P
-      by_cases hc : (M + 1) % 2 = 1 ∨ M + 1 = 2 * n
-      · rw [if_pos hc] at hr; rw [hr]; omega
-      · rw [if_neg hc] at hr; rw [hr]; omega
+      split_ifs at hr <;> rw [hr] <;> omega
     · unfold P
       omega
 

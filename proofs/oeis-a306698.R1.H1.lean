@@ -4,7 +4,7 @@ import Mathlib
 /-! Both branches of the recursion change the term by `n + 1` modulo `3`, since
 `-2 (n + 1) ≡ n + 1 (mod 3)`. So `a n ≡ n (n + 1) / 2 (mod 3)`, which is `0` or `1`. -/
 
-namespace OMA.Step_oeis_a306698_R1_H1
+namespace P
 
 open OMA.S_oeis_a306698
 
@@ -22,10 +22,10 @@ theorem invariant (n : ℕ) :
       omega
     · omega
 
-end OMA.Step_oeis_a306698_R1_H1
+end P
 
 theorem OMA.solution : OMA.R_oeis_a306698_R1.H1 := by
   rintro _ ⟨n, rfl⟩
-  have := OMA.Step_oeis_a306698_R1_H1.invariant n
+  have := P.invariant n
   show _ ∨ _
   omega

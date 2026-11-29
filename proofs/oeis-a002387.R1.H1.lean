@@ -125,26 +125,6 @@ private lemma tendsto_harmonic_sub_log_half :
   refine h3.congr fun k => ?_
   ring
 
-private lemma strictAnti_from_step {seq : ℕ → ℝ} (hstep : ∀ k : ℕ, 1 ≤ k → seq (k + 1) < seq k) :
-    ∀ k m : ℕ, 1 ≤ k → k < m → seq m < seq k := by
-  intro k m hk hkm
-  induction m with
-  | zero => omega
-  | succ m ih =>
-    by_cases heq : k = m
-    · subst heq; exact hstep k hk
-    · exact (hstep m (by omega)).trans (ih (by omega))
-
-private lemma strictMono_from_step {seq : ℕ → ℝ} (hstep : ∀ k : ℕ, 1 ≤ k → seq k < seq (k + 1)) :
-    ∀ k m : ℕ, 1 ≤ k → k < m → seq k < seq m := by
-  intro k m hk hkm
-  induction m with
-  | zero => omega
-  | succ m ih =>
-    by_cases heq : k = m
-    · subst heq; exact hstep k hk
-    · exact (ih (by omega)).trans (hstep m (by omega))
-
 theorem OMA.solution : OMA.R_oeis_a002387_R1.H1 := by
   let d : ℕ → ℝ := fun k => (harmonic k : ℝ) - log ((k : ℝ) + 1 / 2)
   let u : ℕ → ℝ := fun k => d k - 1 / (24 * (k : ℝ) ^ 2)
@@ -197,8 +177,6 @@ theorem OMA.solution : OMA.R_oeis_a002387_R1.H1 := by
     have hgap : 2 * x ^ 3 / (3 * (1 - x ^ 2)) <
         1 / (24 * (k : ℝ) ^ 2) - 1 / (24 * ((k : ℝ) + 1) ^ 2) := by
       have h1 : 0 < 1 - x ^ 2 := by nlinarith
-      have h2 : (k : ℝ) ≠ 0 := by linarith
-      have h3 : (k : ℝ) + 1 ≠ 0 := by linarith
       have h4 : 0 < 4 * ((k : ℝ) + 1) ^ 2 - 1 := by nlinarith
       have hsimp : 2 * x ^ 3 / (3 * (1 - x ^ 2)) =
           1 / (3 * ((k : ℝ) + 1) * (4 * ((k : ℝ) + 1) ^ 2 - 1)) := by
@@ -206,34 +184,9 @@ theorem OMA.solution : OMA.R_oeis_a002387_R1.H1 := by
         rw [div_eq_div_iff (by positivity) (by positivity)]
         field_simp
         ring
-      rw [hsimp, ← sub_pos]
-      set D : ℝ := 24 * (k : ℝ) ^ 2 * ((k : ℝ) + 1) ^ 2 * (4 * ((k : ℝ) + 1) ^ 2 - 1)
-      have hD : 0 < D := by positivity
-      have ht1 : 1 / (24 * (k : ℝ) ^ 2) * D =
-          ((k : ℝ) + 1) ^ 2 * (4 * ((k : ℝ) + 1) ^ 2 - 1) := by
-        dsimp only [D]
-        have : 24 * (k : ℝ) ^ 2 ≠ 0 := by positivity
-        field_simp
-      have ht2 : 1 / (24 * ((k : ℝ) + 1) ^ 2) * D =
-          (k : ℝ) ^ 2 * (4 * ((k : ℝ) + 1) ^ 2 - 1) := by
-        dsimp only [D]
-        have : 24 * ((k : ℝ) + 1) ^ 2 ≠ 0 := by positivity
-        field_simp
-      have ht3 : 1 / (3 * ((k : ℝ) + 1) * (4 * ((k : ℝ) + 1) ^ 2 - 1)) * D =
-          8 * (k : ℝ) ^ 2 * ((k : ℝ) + 1) := by
-        dsimp only [D]
-        have : 3 * ((k : ℝ) + 1) * (4 * ((k : ℝ) + 1) ^ 2 - 1) ≠ 0 := by positivity
-        rw [show 24 * (k : ℝ) ^ 2 * ((k : ℝ) + 1) ^ 2 * (4 * ((k : ℝ) + 1) ^ 2 - 1) =
-          (3 * ((k : ℝ) + 1) * (4 * ((k : ℝ) + 1) ^ 2 - 1)) * (8 * (k : ℝ) ^ 2 * ((k : ℝ) + 1))
-          by ring]
-        rw [one_div, inv_mul_cancel_left₀ this]
-      have hmul : (1 / (24 * (k : ℝ) ^ 2) - 1 / (24 * ((k : ℝ) + 1) ^ 2) -
-          1 / (3 * ((k : ℝ) + 1) * (4 * ((k : ℝ) + 1) ^ 2 - 1))) * D =
-          12 * (k : ℝ) ^ 2 + 14 * (k : ℝ) + 3 := by
-        rw [sub_mul, sub_mul, ht1, ht2, ht3]
-        ring
-      have hnum : 0 < 12 * (k : ℝ) ^ 2 + 14 * (k : ℝ) + 3 := by nlinarith
-      exact pos_of_mul_pos_left (by rw [hmul]; exact hnum) hD.le
+      rw [hsimp, lt_sub_iff_add_lt, div_add_div _ _ (by positivity) (by positivity),
+        div_lt_div_iff₀ (by positivity) (by positivity)]
+      nlinarith
     dsimp only [u]
     push_cast
     linarith
@@ -244,18 +197,16 @@ theorem OMA.solution : OMA.R_oeis_a002387_R1.H1 := by
         Tendsto.const_mul_atTop (by norm_num : (0 : ℝ) < 24)
           ((tendsto_pow_atTop (by norm_num : 2 ≠ 0)).comp tendsto_natCast_atTop_atTop)
       exact tendsto_const_nhds.div_atTop hinf
-    have hsub := hd_tend.sub h0
-    rw [sub_zero] at hsub
-    exact hsub
+    exact sub_zero eulerMascheroniConstant ▸ hd_tend.sub h0
   intro k hk
   have hd_ge : eulerMascheroniConstant ≤ d (k + 1) := by
     refine le_of_tendsto hd_tend ?_
     filter_upwards [eventually_gt_atTop (k + 1)] with m hm
-    exact (strictAnti_from_step hd_step (k + 1) m (by omega) hm).le
+    exact (Nat.rel_of_forall_rel_succ_of_le_of_lt (· > ·) hd_step (by omega) hm).le
   have hu_le : u (k + 1) ≤ eulerMascheroniConstant := by
     refine ge_of_tendsto hu_tend ?_
     filter_upwards [eventually_gt_atTop (k + 1)] with m hm
-    exact (strictMono_from_step hu_step (k + 1) m (by omega) hm).le
+    exact (Nat.rel_of_forall_rel_succ_of_le_of_lt (· < ·) hu_step (by omega) hm).le
   have h1 : eulerMascheroniConstant < d k := lt_of_le_of_lt hd_ge (hd_step k hk)
   have h2 : u k < eulerMascheroniConstant := lt_of_lt_of_le (hu_step k hk) hu_le
   dsimp only [u, d] at h1 h2

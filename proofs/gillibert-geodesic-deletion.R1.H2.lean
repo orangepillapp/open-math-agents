@@ -94,13 +94,6 @@ lemma iso_image_closed {A B : Type*} {J : SimpleGraph A} {K : SimpleGraph B}
     exact hz
   exact ⟨e.symm z,hC a ha b hb _ hdist,hza⟩
 
-lemma automorphism_layer_box (hG : G.Connected) (hH : H.Connected)
-    (e : (G □ H) ≃g (G □ H)) (b : W) :
-    e '' {x : V × W | x.2=b} =
-      (Prod.fst '' (e '' {x : V × W | x.2=b})) ×ˢ
-      (Prod.snd '' (e '' {x : V × W | x.2=b})) := by
-  exact closed_eq_box hG hH (iso_image_closed e (hG.boxProd hH) (layer_closed hG hH b))
-
 def layerIso (b : W) : G ≃g (G □ H).induce {x | x.2=b} where
   toFun a := ⟨(a,b),rfl⟩
   invFun x := x.val.1
@@ -125,26 +118,6 @@ def inducedBoxIso (A : Set V) (B : Set W) :
         (⟨x.val.1,x.property.1⟩ : A)=⟨y.val.1,y.property.1⟩) ↔
       (G.Adj x.val.1 y.val.1 ∧ x.val.2=y.val.2 ∨ H.Adj x.val.2 y.val.2 ∧ x.val.1=y.val.1)
     simp only [Subtype.mk.injEq]
-
-lemma automorphism_layer_factorization (hG : G.Connected) (hH : H.Connected)
-    (e : (G □ H) ≃g (G □ H)) (b : W) :
-    let C := e '' {x : V × W | x.2=b}
-    Nonempty (G ≃g (G.induce (Prod.fst '' C)) □ (H.induce (Prod.snd '' C))) := by
-  let L : Set (V × W) := {x | x.2=b}
-  let C := e '' L
-  let A := Prod.fst '' C
-  let B := Prod.snd '' C
-  have hbij : Set.BijOn e L C := by
-    refine ⟨?_,e.injective.injOn,?_⟩
-    · intro x hx;exact ⟨x,hx,rfl⟩
-    · rintro y ⟨x,hx,rfl⟩;exact ⟨x,hx,rfl⟩
-  have hbox : C=A ×ˢ B := automorphism_layer_box hG hH e b
-  let congr : (G □ H).induce C ≃g (G □ H).induce (A ×ˢ B) :=
-    (SimpleGraph.Iso.refl : (G □ H) ≃g (G □ H)).induce (by
-      rw [← hbox]
-      exact Set.bijOn_id C)
-  exact ⟨((layerIso (G := G) (H := H) b).trans (e.induce hbij)).trans
-    (congr.trans (inducedBoxIso A B))⟩
 
 end CartesianConvex
 

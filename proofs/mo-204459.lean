@@ -172,7 +172,6 @@ theorem cauchy_ne_zero_of_moments_and_sign_witness
 
 end IntegralOrthogonalCauchy
 
-
 namespace IntegralOrthogonalCauchy
 
 theorem integrable_polynomial_weighted_quotient
@@ -195,7 +194,6 @@ theorem integrable_polynomial_weighted_quotient
   exact ((hg.const_mul _).add hr).congr he.symm
 
 end IntegralOrthogonalCauchy
-
 
 namespace IntegralPolynomialSignWitness
 
@@ -328,7 +326,6 @@ theorem exists_polynomial_sign_witness {s : Set ℝ} {f : ℝ → ℝ}
 
 end IntegralPolynomialSignWitness
 
-
 namespace IntegralPolynomialSignMoments
 
 open MeasureTheory Set Polynomial
@@ -382,7 +379,6 @@ theorem card_positive_zeros_ge_of_vanishing_moments
   card_zeros_ge_of_vanishing_moments Z (convex_Ioi 0) isOpen_Ioi hf hZ hne hmom
 
 end IntegralPolynomialSignMoments
-
 
 namespace IntegralPolynomialSignMoments
 
@@ -449,7 +445,6 @@ theorem full_root_product_sign_of_minimal_zeros
   exact ⟨ε, hε, hsign⟩
 
 end IntegralPolynomialSignMoments
-
 
 namespace IntegralMinimalCauchy
 
@@ -546,7 +541,6 @@ theorem cauchy_ne_zero_at_minimal_root
     x q hq hqdeg hg hmom hw hwnonneg hwpos
 
 end IntegralMinimalCauchy
-
 
 namespace IntegralMinimalCauchy
 
@@ -647,7 +641,6 @@ theorem cauchy_ne_zero_outside_minimal_roots
 
 end IntegralMinimalCauchy
 
-
 namespace IntegralBinomialPrefix
 
 open Finset
@@ -736,14 +729,7 @@ theorem signed_prefix_pos_of_one_lt (n j : ℕ) (hj : j ≤ n)
   · subst j
     exact signed_full_pos n z hz
 
-theorem prefix_ne_zero (n j : ℕ) (hj : j ≤ n) (z : ℝ) (hz : 1 < z) :
-    prefixSum n j z ≠ 0 := by
-  have h := signed_prefix_pos_of_one_lt n j hj z hz
-  intro he
-  simp only [he, mul_zero, lt_self_iff_false] at h
-
 end IntegralBinomialPrefix
-
 
 namespace IntegralNegativePowerPrefix
 
@@ -838,7 +824,6 @@ theorem signed_negative_power_prefix_pos (n j : ℕ) (hj : j ≤ n)
 
 end IntegralNegativePowerPrefix
 
-
 namespace IntegralTruncatedPower
 
 noncomputable def truncatedPower (p x : ℝ) : ℝ :=
@@ -868,17 +853,6 @@ lemma truncatedPower_of_nonpos (p : ℝ) {x : ℝ} (hx : x ≤ 0) :
 lemma truncatedPower_eq_max_rpow {p : ℝ} (hp : 0 < p) (x : ℝ) :
     truncatedPower p x = (max x 0) ^ p := by
   simp [truncatedPower, hp]
-
-lemma truncatedPower_nonneg (p x : ℝ) : 0 ≤ truncatedPower p x := by
-  rw [truncatedPower_eq_active]
-  split_ifs with hx
-  · exact Real.rpow_nonneg hx.le _
-  · exact le_rfl
-
-lemma truncatedPower_pos (p : ℝ) {x : ℝ} (hx : 0 < x) :
-    0 < truncatedPower p x := by
-  rw [truncatedPower_of_pos p hx]
-  exact Real.rpow_pos_of_pos hx _
 
 lemma T_eq_zero_of_nonpos (n : ℕ) (p : ℝ) {t : ℝ} (ht : t ≤ 0) :
     T n p t = 0 := by
@@ -982,7 +956,6 @@ lemma intervalIntegral_T (n : ℕ) {p : ℝ} (hp : 0 < p) (a b : ℝ) :
   linarith
 
 end IntegralTruncatedPower
-
 
 namespace IntegralTruncatedPowerTail
 
@@ -1095,7 +1068,6 @@ lemma tail_isBigO (n : ℕ) (p : ℝ) :
     hR t ((le_max_left _ _).trans ht)
 
 end IntegralTruncatedPowerTail
-
 
 namespace IntegralTruncatedPowerMoments
 
@@ -1258,7 +1230,6 @@ lemma monomial_moments (n d : ℕ) {p : ℝ} (hp : 0 < p)
 
 end IntegralTruncatedPowerMoments
 
-
 namespace IntegralTruncatedPowerSign
 
 open Set Finset
@@ -1324,63 +1295,7 @@ lemma no_knot_in_cell (n j : ℕ) (t : ℝ) (ht : (j : ℝ) < t)
     have hc : (j : ℝ)+1 ≤ l := by exact_mod_cast hlarge
     linarith
 
-/-- All base exponents 0<p≤1 give strict alternating monotonicity, including
-both endpoints of each unit cell. -/
-theorem strictMonoOn_signed_T_cell (n j : ℕ) (hj : j < n) (p : ℝ)
-    (hp : 0 < p) (hp' : p ≤ 1) :
-    StrictMonoOn (fun t : ℝ => (-1 : ℝ)^j * T n p t)
-      (Set.Icc (j : ℝ) ((j : ℝ)+1)) := by
-  apply strictMonoOn_of_deriv_pos (convex_Icc _ _)
-    (continuous_const.mul (continuous_T n hp)).continuousOn
-  intro t ht
-  rw [interior_Icc] at ht
-  have hd := (hasDerivAt_T_of_no_knot n p t (no_knot_in_cell n j t ht.1 ht.2)).const_mul
-    ((-1 : ℝ)^j)
-  change 0 < deriv (fun y : ℝ => (-1 : ℝ)^j * T n p y) t
-  rw [hd.deriv]
-  have hsign := signed_T_nonpos_cell_pos n j hj (p-1) t (by linarith) ht.1 ht.2
-  have hprod := mul_pos hp hsign
-  simpa only [mul_assoc, mul_left_comm p] using hprod
-
-/-- The final cell is also strictly monotone after its alternating sign change. -/
-theorem strictMonoOn_signed_T_above (n : ℕ) (p : ℝ) (hp : 0 < p) (hp' : p < 1) :
-    StrictMonoOn (fun t : ℝ => (-1 : ℝ)^n * T n p t) (Set.Ici (n : ℝ)) := by
-  apply strictMonoOn_of_deriv_pos (convex_Ici _)
-    (continuous_const.mul (continuous_T n hp)).continuousOn
-  intro t ht
-  rw [interior_Ici] at ht
-  have htpos : (n : ℝ) < t := ht
-  have hnot : ∀ l ∈ Finset.range (n+1), t ≠ (l : ℝ) := by
-    intro l hl
-    have hsmall : l ≤ n := by simpa only [Finset.mem_range, Nat.lt_succ_iff] using hl
-    have hc : (l : ℝ) ≤ n := by exact_mod_cast hsmall
-    linarith
-  have hd := (hasDerivAt_T_of_no_knot n p t hnot).const_mul ((-1 : ℝ)^n)
-  change 0 < deriv (fun y : ℝ => (-1 : ℝ)^n * T n p y) t
-  rw [hd.deriv]
-  have hsign := signed_T_neg_above_pos n (p-1) t (by linarith) ht
-  have hprod := mul_pos hp hsign
-  simpa only [mul_assoc, mul_left_comm p] using hprod
-
-/-- Decay at infinity and final-cell monotonicity give a strict endpoint sign. -/
-theorem signed_T_neg_of_tendsto_zero (n : ℕ) (p : ℝ) (hp : 0 < p) (hp' : p < 1)
-    (hlim : Filter.Tendsto (T n p) Filter.atTop (nhds 0))
-    (t : ℝ) (ht : (n : ℝ) ≤ t) :
-    (-1 : ℝ)^n * T n p t < 0 := by
-  let g (u : ℝ) : ℝ := (-1 : ℝ)^n * T n p u
-  have hg : StrictMonoOn g (Set.Ici (n : ℝ)) := strictMonoOn_signed_T_above n p hp hp'
-  have hglim : Filter.Tendsto g Filter.atTop (nhds 0) := by
-    simpa only [mul_zero] using Filter.Tendsto.const_mul ((-1 : ℝ)^n) hlim
-  have hle (u : ℝ) (hu : (n : ℝ) ≤ u) : g u ≤ 0 := by
-    apply ge_of_tendsto hglim
-    filter_upwards [Filter.eventually_ge_atTop u] with v hv
-    exact hg.monotoneOn hu (hu.trans hv) hv
-  have ht1 : (n : ℝ) ≤ t+1 := by linarith
-  have hstrict := hg ht ht1 (lt_add_one t)
-  exact hstrict.trans_le (hle (t+1) (by linarith))
-
 end IntegralTruncatedPowerSign
-
 
 namespace IntegralTruncatedPowerCritical
 
@@ -1444,7 +1359,6 @@ theorem card_base_knots_le (n : ℕ) :
 
 end IntegralTruncatedPowerCritical
 
-
 namespace IntegralTruncatedPowerOne
 
 open IntegralTruncatedPower IntegralTruncatedPowerTail
@@ -1474,7 +1388,6 @@ theorem T_one_at_n_eq_zero (n : ℕ) (hn : 2 ≤ n) : T n 1 n = 0 :=
   T_one_eq_zero_above n hn n le_rfl
 
 end IntegralTruncatedPowerOne
-
 
 namespace IntegralRolleZeroCount
 
@@ -1546,14 +1459,6 @@ theorem exists_localExtr_between_zeros (f : ℝ → ℝ) (a b : ℝ)
     ∃ c ∈ Ioo a b, IsLocalExtr f c :=
   exists_isLocalExtr_Ioo hab hf (hfa.trans hfb.symm)
 
-/-- A derivative version of the extremum beyond a zero. -/
-theorem exists_deriv_zero_after_zero (f : ℝ → ℝ) (a : ℝ)
-    (hf : ContinuousOn f (Ici a)) (hfa : f a = 0)
-    (hlim : Tendsto f atTop (𝓝 0)) :
-    ∃ c : ℝ, a < c ∧ deriv f c = 0 := by
-  obtain ⟨c, hac, hc⟩ := exists_localExtr_after_zero f a hf hfa hlim
-  exact ⟨c, hac, hc.deriv_eq_zero⟩
-
 /-- There is one more positive extremum than any finite collection of positive
 zeros, with every chosen extremum outside the zero collection. -/
 theorem card_zeros_succ_le_card_extrema_sdiff (f : ℝ → ℝ) (Z S : Finset ℝ)
@@ -1618,18 +1523,7 @@ theorem card_zeros_succ_le_card_extrema (f : ℝ → ℝ) (Z S : Finset ℝ)
   (card_zeros_succ_le_card_extrema_sdiff f Z S hf hf0 hlim hZ hS).trans
     (Finset.card_le_card Finset.sdiff_subset)
 
-/-- The same count when a finite set contains every positive derivative zero. -/
-theorem card_zeros_succ_le_card_derivative_zeros (f : ℝ → ℝ) (Z S : Finset ℝ)
-    (hf : ContinuousOn f (Ici 0)) (hf0 : f 0 = 0)
-    (hlim : Tendsto f atTop (𝓝 0))
-    (hZ : ∀ x ∈ Z, 0 < x ∧ f x = 0)
-    (hS : ∀ x : ℝ, 0 < x → deriv f x = 0 → x ∈ S) :
-    Z.card + 1 ≤ (S \ Z).card :=
-  card_zeros_succ_le_card_extrema_sdiff f Z S hf hf0 hlim hZ
-    (fun x hx hext => hS x hx hext.deriv_eq_zero)
-
 end IntegralRolleZeroCount
-
 
 namespace IntegralRolleZeroCount
 
@@ -1665,39 +1559,7 @@ theorem exists_finset_positive_zero_set (f : ℝ → ℝ) (S : Finset ℝ)
   · exact card_zeros_succ_le_card_extrema_sdiff f hfinite.toFinset S hf hf0 hlim
       (fun _ hx => hfinite.mem_toFinset.mp hx) hS
 
-/-- The positive root set has strictly smaller cardinality than a finite set
-containing every positive local extremum. -/
-theorem ncard_positive_zero_set_succ_le_card_extrema (f : ℝ → ℝ) (S : Finset ℝ)
-    (hf : ContinuousOn f (Ici 0)) (hf0 : f 0 = 0)
-    (hlim : Tendsto f atTop (𝓝 0))
-    (hS : ∀ x : ℝ, 0 < x → IsLocalExtr f x → x ∈ S) :
-    {x : ℝ | 0 < x ∧ f x = 0}.ncard + 1 ≤ S.card := by
-  classical
-  have hfinite := finite_positive_zero_set f S hf hf0 hlim hS
-  rw [Set.ncard_eq_toFinset_card _ hfinite]
-  exact card_zeros_succ_le_card_extrema f hfinite.toFinset S hf hf0 hlim
-    (fun _ hx => hfinite.mem_toFinset.mp hx) hS
-
-/-- A finite positive derivative-zero set forces a finite positive root set. -/
-theorem finite_positive_zero_set_of_derivative (f : ℝ → ℝ) (S : Finset ℝ)
-    (hf : ContinuousOn f (Ici 0)) (hf0 : f 0 = 0)
-    (hlim : Tendsto f atTop (𝓝 0))
-    (hS : ∀ x : ℝ, 0 < x → deriv f x = 0 → x ∈ S) :
-    {x : ℝ | 0 < x ∧ f x = 0}.Finite :=
-  finite_positive_zero_set f S hf hf0 hlim
-    (fun x hx hext => hS x hx hext.deriv_eq_zero)
-
-/-- Cardinality form of the derivative-zero-set criterion. -/
-theorem ncard_positive_zero_set_succ_le_card_derivative_zeros (f : ℝ → ℝ) (S : Finset ℝ)
-    (hf : ContinuousOn f (Ici 0)) (hf0 : f 0 = 0)
-    (hlim : Tendsto f atTop (𝓝 0))
-    (hS : ∀ x : ℝ, 0 < x → deriv f x = 0 → x ∈ S) :
-    {x : ℝ | 0 < x ∧ f x = 0}.ncard + 1 ≤ S.card :=
-  ncard_positive_zero_set_succ_le_card_extrema f S hf hf0 hlim
-    (fun x hx hext => hS x hx hext.deriv_eq_zero)
-
 end IntegralRolleZeroCount
-
 
 namespace IntegralBoundedRolle
 
@@ -1776,7 +1638,6 @@ theorem exists_finset_zero_set (f : ℝ → ℝ) (a b : ℝ) (S : Finset ℝ) (h
       (fun _ hx => hfinite.mem_toFinset.mp hx) hS
 
 end IntegralBoundedRolle
-
 
 namespace IntegralTruncatedPowerZeroBase
 
@@ -1863,34 +1724,7 @@ theorem exists_zero_finset_one (n : ℕ) (hn : 2 ≤ n) :
   have hcardZ : Z.card = n-2 := by omega
   exact ⟨Z, hZ, hcardZ, hbound⟩
 
-/-- Every base root avoids all integer knots; this is forced by the sharp count. -/
-theorem base_root_not_knot (n : ℕ) (hn : 1 ≤ n) (p : ℝ) (hp : 0 < p) (hp' : p < 1)
-    (x : ℝ) (hx : 0 < x) (hzero : T n p x = 0) :
-    ∀ j ∈ Finset.range (n+1), x ≠ (j : ℝ) := by
-  classical
-  obtain ⟨Z, hZ, hcard, hbound⟩ := exists_positive_zero_finset_base n hn p hp hp'
-  let S : Finset ℝ := (Finset.Icc 1 n).image (fun j : ℕ => (j : ℝ))
-  have hxZ : x ∈ Z := (hZ x).mpr ⟨hx, hzero⟩
-  have hcardS : S.card ≤ n := card_base_knots_le n
-  change Z.card + 1 ≤ (S \ Z).card at hbound
-  have heq : S \ Z = S := Finset.eq_of_subset_of_card_le Finset.sdiff_subset (by omega)
-  intro j hj he
-  have hjpos : 0 < j := by
-    have hc : (0 : ℝ) < j := by simpa only [he] using hx
-    exact_mod_cast hc
-  have hjn : j ≤ n := by simpa only [Finset.mem_range, Nat.lt_succ_iff] using hj
-  have hxS : x ∈ S := Finset.mem_image.mpr
-    ⟨j, Finset.mem_Icc.mpr ⟨by omega, hjn⟩, he.symm⟩
-  have hxD : x ∈ S \ Z := by rw [heq]; exact hxS
-  exact (Finset.mem_sdiff.mp hxD).2 hxZ
-
-theorem hasDerivAt_T_base_root (n : ℕ) (hn : 1 ≤ n) (p : ℝ) (hp : 0 < p) (hp' : p < 1)
-    (x : ℝ) (hx : 0 < x) (hzero : T n p x = 0) :
-    HasDerivAt (T n p) (p * T n (p-1) x) x :=
-  hasDerivAt_T_of_no_knot n p x (base_root_not_knot n hn p hp hp' x hx hzero)
-
 end IntegralTruncatedPowerZeroBase
-
 
 namespace IntegralTruncatedPowerNonintegerZeros
 
@@ -1971,7 +1805,6 @@ theorem exists_positive_zero_finset (n : ℕ) (p : ℝ) (hp : 0 < p) (hpn : p < 
   simpa only [sub_add_cancel] using hZ x
 
 end IntegralTruncatedPowerNonintegerZeros
-
 
 namespace IntegralTruncatedPowerIntegerZeros
 
@@ -2090,7 +1923,6 @@ theorem exists_zero_finset (n r : ℕ) (hr : 1 ≤ r) (hrn : r < n) :
   exact hall r hr hrn
 
 end IntegralTruncatedPowerIntegerZeros
-
 
 namespace IntegralTruncatedPowerQuotient
 
@@ -2218,7 +2050,6 @@ lemma integrableOn_T_quotient (n : ℕ) {p : ℝ} (hp : 0 < p)
 
 end IntegralTruncatedPowerQuotient
 
-
 namespace IntegralTruncatedPowerCauchyNonzero
 
 open IntegralTruncatedPower IntegralTruncatedPowerMoments IntegralTruncatedPowerZeroBase
@@ -2315,23 +2146,7 @@ theorem cauchy_nonzero_integer (n r : ℕ) (hr : 1 ≤ r) (hrn : r < n)
       (μ := volume) Z (convex_Ioo (0 : ℝ) (n : ℝ)) isOpen_Ioo
       (continuous_T n hp).continuousOn hZs hne hmom x hside hg
 
-/-- Full positive-exponent real Cauchy nonvanishing for the actual finite difference. -/
-theorem cauchy_nonzero (n : ℕ) (p : ℝ) (hp : 0 < p) (hpn : p < (n : ℝ))
-    (x : ℝ) (hx : T n p x = 0) :
-    (∫ t in Set.Ioi (0 : ℝ), T n p t / (t-x)) ≠ 0 := by
-  by_cases hint : p = (Nat.floor p : ℝ)
-  · let r : ℕ := Nat.floor p
-    have he : p = (r : ℝ) := hint
-    have hrreal : (0 : ℝ) < r := by rw [← he]; exact hp
-    have hr : 1 ≤ r := by exact_mod_cast hrreal
-    have hrn : r < n := (Nat.floor_lt hp.le).mpr hpn
-    have hx' : T n (r : ℝ) x = 0 := by rw [← he]; exact hx
-    have h := cauchy_nonzero_integer n r hr hrn x hx'
-    simpa only [← he] using h
-  · exact cauchy_nonzero_noninteger n p hp hpn hint x hx
-
 end IntegralTruncatedPowerCauchyNonzero
-
 
 namespace IntegralCauchyBoundary
 
@@ -2392,7 +2207,6 @@ theorem tendsto_cauchy_boundary_of_integrable_quotient
   simpa only [integral_complex_ofReal] using h
 
 end IntegralCauchyBoundary
-
 
 namespace IntegralStieltjesPositive
 
@@ -2492,7 +2306,6 @@ theorem integral_real_stieltjes_one_pos (q : ℝ) (hq : -1 < q) (hq' : q < 0) :
 
 end IntegralStieltjesPositive
 
-
 namespace IntegralStieltjesPositive
 
 /-- Identify an initially unknown complex Stieltjes scalar by an exterior
@@ -2572,7 +2385,6 @@ theorem stieltjes_scalar_is_positive_real
 
 end IntegralStieltjesPositive
 
-
 namespace IntegralStieltjesODE
 
 lemma hasDerivAt_ratio_cpow {S : ℂ → ℂ} {q a : ℂ}
@@ -2614,7 +2426,6 @@ theorem exists_nonzero_cpow_scalar_of_lower_half_plane_ode
   exact (div_eq_iff (Complex.cpow_ne_zero_iff.mpr (Or.inl hane))).mp heq
 
 end IntegralStieltjesODE
-
 
 namespace IntegralStieltjesIBP
 
@@ -2716,7 +2527,6 @@ theorem integral_kernel_sq_eq (q : ℝ) (a : ℂ)
 
 end IntegralStieltjesIBP
 
-
 namespace IntegralStieltjesTransform
 
 noncomputable def kernel (q : ℝ) (a : ℂ) (u : ℝ) : ℂ :=
@@ -2744,11 +2554,6 @@ lemma imag_bound (a : ℂ) (u : ℝ) : -a.im ≤ ‖(u : ℂ) + a‖ := by
 lemma norm_kernel (q : ℝ) (a : ℂ) {u : ℝ} (hu : 0 ≤ u) :
     ‖kernel q a u‖ = u ^ q / ‖(u : ℂ) + a‖ := by
   simp [kernel, Complex.norm_real, abs_of_nonneg (Real.rpow_nonneg hu _)]
-
-lemma norm_kernelSq (q : ℝ) (a : ℂ) {u : ℝ} (hu : 0 ≤ u) :
-    ‖kernelSq q a u‖ = u ^ q / ‖(u : ℂ) + a‖ ^ 2 := by
-  simp [kernelSq, norm_pow, Complex.norm_real,
-    abs_of_nonneg (Real.rpow_nonneg hu _)]
 
 lemma norm_kernel_le_real_one (q : ℝ) {a : ℂ} (ha : a.im < 0)
     {u : ℝ} (hu : 0 < u) :
@@ -2796,7 +2601,6 @@ lemma integrable_kernelSq (q : ℝ) (hq : -1 < q) (hq0 : q < 0)
   apply ((integrable_kernel q hq hq0 a ha).norm.const_mul (1 / (-a.im))).mono'
     (measurable_kernelSq q a).aestronglyMeasurable
   exact Filter.Eventually.of_forall (norm_kernelSq_le q ha)
-
 
 lemma denominator_lower_near {a z : ℂ} (_ha : a.im < 0)
     (hz : ‖z - a‖ < (-a.im) / 2) (u : ℝ) :
@@ -2859,7 +2663,6 @@ lemma hasDerivAt_S_raw (q : ℝ) (hq : -1 < q) (hq0 : q < 0)
     hbound ((integrable_kernelSq q hq hq0 a ha).norm.const_mul 4) hdiff
   simpa only [S, integral_neg] using! h.2
 
-
 /-- The actual complex Stieltjes transform differential equation. -/
 theorem hasDerivAt_S (q : ℝ) (hq : -1 < q) (hq0 : q < 0)
     (a : ℂ) (ha : a.im < 0) :
@@ -2874,7 +2677,6 @@ theorem hasDerivAt_S (q : ℝ) (hq : -1 < q) (hq0 : q < 0)
   exact hasDerivAt_S_raw q hq hq0 a ha
 
 end IntegralStieltjesTransform
-
 
 namespace IntegralStieltjesTransform
 
@@ -2894,18 +2696,7 @@ theorem exists_positive_cpow_scalar (q : ℝ) (hq : -1 < q) (hq0 : q < 0) :
   intro a ha
   simpa only [hKk] using hK a ha
 
-/-- A nonzero denominator in the slit plane makes the actual transform nonzero. -/
-theorem S_ne_zero (q : ℝ) (hq : -1 < q) (hq0 : q < 0)
-    (a : ℂ) (ha : a.im < 0) : S q a ≠ 0 := by
-  obtain ⟨k, hk, hform⟩ := exists_positive_cpow_scalar q hq hq0
-  rw [hform a ha]
-  apply mul_ne_zero (Complex.ofReal_ne_zero.mpr hk.ne')
-  apply Complex.cpow_ne_zero_iff.mpr
-  left
-  exact IntegralStieltjesIBP.parameter_ne_zero a ha
-
 end IntegralStieltjesTransform
-
 
 namespace IntegralTruncatedPowerCauchy
 
@@ -2988,15 +2779,6 @@ lemma cauchy_integrand_eq_sum (n : ℕ) (p : ℝ) (z : ℂ) (t : ℝ) :
   simp only [IntegralTruncatedPower.T, Complex.ofReal_sum, Complex.ofReal_mul,
     Finset.sum_div, mul_div_assoc, Complex.ofReal_pow]
 
-lemma integrable_C_negative (n : ℕ) (q : ℝ) (hq : -1 < q) (hq0 : q < 0)
-    (z : ℂ) (hz : 0 < z.im) :
-    IntegrableOn (fun t : ℝ => (IntegralTruncatedPower.T n q t : ℂ) /
-      ((t : ℂ) - z)) (Ioi 0) := by
-  simp_rw [cauchy_integrand_eq_sum]
-  apply integrable_finsetSum
-  intro j hj
-  exact ((integrable_shifted_kernel q hq hq0 j z hz).integrableOn).const_mul _
-
 /-- The finite-sum interchange and each term's translation are actual identities. -/
 theorem C_negative_eq_sum_S (n : ℕ) (q : ℝ) (hq : -1 < q) (hq0 : q < 0)
     (z : ℂ) (hz : 0 < z.im) :
@@ -3029,14 +2811,7 @@ theorem exists_positive_scalar_negative (q : ℝ) (hq : -1 < q) (hq0 : q < 0) :
   rw [hS ((j : ℂ) - z) (by simpa using neg_lt_zero.mpr hz)]
   ring
 
-theorem C_negative_eq_zero_iff (n : ℕ) (q : ℝ) (hq : -1 < q) (hq0 : q < 0)
-    (z : ℂ) (hz : 0 < z.im) : C n q z = 0 ↔ F n q z = 0 := by
-  obtain ⟨k, hk, heq⟩ := exists_positive_scalar_negative q hq hq0
-  rw [heq n z hz]
-  exact mul_eq_zero_iff_left (Complex.ofReal_ne_zero.mpr (ne_of_gt hk))
-
 end IntegralTruncatedPowerCauchy
-
 
 namespace IntegralCauchyParametric
 
@@ -3133,14 +2908,7 @@ theorem hasDerivAt_cauchy {μ : Measure ℝ} {f : ℝ → ℂ}
       (∫ t, f t/((t:ℂ)-z)^2 ∂μ) z :=
   (integrable_derivative_and_hasDerivAt_cauchy hf z hz).2
 
-theorem hasDerivAt_cauchy_real_density {μ : Measure ℝ} {f : ℝ → ℝ}
-    (hf : Integrable f μ) (z : ℂ) (hz : 0<z.im) :
-    HasDerivAt (fun w : ℂ => ∫ t, (f t:ℂ)/((t:ℂ)-w) ∂μ)
-      (∫ t, (f t:ℂ)/((t:ℂ)-z)^2 ∂μ) z :=
-  hasDerivAt_cauchy hf.ofReal z hz
-
 end IntegralCauchyParametric
-
 
 namespace IntegralCauchyPositiveSquare
 
@@ -3255,14 +3023,6 @@ lemma square_integrand_eq_sum (n : ℕ) (p : ℝ) (z : ℂ) (t : ℝ) :
   simp only [T,Complex.ofReal_sum,Complex.ofReal_mul,Finset.sum_div,mul_div_assoc,
     Complex.ofReal_pow]
 
-lemma integrable_T_kernelSq (n : ℕ) (p : ℝ) (hp : 0<p) (hp1 : p<1)
-    (z : ℂ) (hz : 0<z.im) :
-    IntegrableOn (fun t : ℝ => (T n p t:ℂ)/((t:ℂ)-z)^2) (Ioi 0) := by
-  simp_rw [square_integrand_eq_sum]
-  apply integrable_finsetSum
-  intro j hj
-  exact ((integrable_shifted_kernelSq p hp hp1 j z hz).integrableOn).const_mul _
-
 /-- The actual first-positive-strip Cauchy identity. All individual shifted
 kernels and both sides' integrals are genuine integrable functions. -/
 theorem integral_T_kernelSq_eq_C (n : ℕ) (p : ℝ) (hp : 0<p) (hp1 : p<1)
@@ -3280,7 +3040,6 @@ theorem integral_T_kernelSq_eq_C (n : ℕ) (p : ℝ) (hp : 0<p) (hp1 : p<1)
     exact ((integrable_shifted_kernelSq p hp hp1 j z hz).integrableOn).const_mul _
 
 end IntegralCauchyPositiveSquare
-
 
 namespace IntegralCauchyPowerDecay
 
@@ -3373,7 +3132,6 @@ lemma norm_difference_le (n : ℕ) (f : ℕ → ℝ → ℂ) (x M : ℝ)
         (x + 1) (by constructor <;> linarith : x + 1 ∈ Icc x (x + 1))
       rw [difference_succ, norm_sub_rev]
       simpa only [add_sub_cancel_left, mul_one] using hm
-
 
 noncomputable def coefficient (p : ℝ) (n : ℕ) : ℂ :=
   ∏ k ∈ Finset.range n, ((p : ℂ) - (k : ℂ))
@@ -3476,7 +3234,6 @@ lemma F_tendsto_zero (n : ℕ) (p : ℝ) (hpn : p < (n : ℝ)) :
   simpa only [neg_sub] using tendsto_rpow_neg_atTop (sub_pos.mpr hpn)
 
 end IntegralCauchyPowerDecay
-
 
 namespace IntegralTruncatedPowerCauchyInduction
 
@@ -3603,7 +3360,6 @@ lemma C_tendsto_zero (n : ℕ) {p : ℝ} (hp : 0 < p)
     Tendsto (fun Y : ℝ => C n p (Complex.I * (Y : ℂ))) atTop (𝓝 0) := by
   exact tendsto_cauchy_imag_of_integrable (integrable_T_positive n hp hpn)
 
-
 lemma hasDerivAt_C_step (n : ℕ) {p : ℝ} (hp : 0 < p)
     (hpn : p < (n : ℝ) - 1) (hp1 : p ≠ 1) (z : ℂ) (hz : 0 < z.im) :
     HasDerivAt (C n p) ((p : ℂ) * C n (p - 1) z) z := by
@@ -3674,7 +3430,6 @@ lemma exists_nonzero_scalar_shift (n : ℕ) (q : ℝ) (hq : -1 < q) (hq0 : q < 0
       exact ⟨-K, neg_ne_zero.mpr hK, scalar_step n hp hkn hp1 K hprev⟩
 
 end IntegralTruncatedPowerCauchyInduction
-
 
 namespace IntegralTruncatedPowerCauchyBoundary
 
@@ -3855,7 +3610,6 @@ theorem tendsto_F_zero_of_common_zeros (n : ℕ) (p : ℝ) (hp : 0 < p) (x : ℝ
 
 end IntegralTruncatedPowerCauchyBoundary
 
-
 namespace IntegralTruncatedPowerJointNonzero
 
 open IntegralTruncatedPower IntegralTruncatedPowerCauchy
@@ -3952,7 +3706,6 @@ theorem no_common_zeros_noninteger (n : ℕ) (p : ℝ) (hp : 0 < p)
 
 end IntegralTruncatedPowerJointNonzero
 
-
 namespace IntegralStieltjesNonreal
 
 open IntegralStieltjesTransform
@@ -3960,10 +3713,6 @@ open IntegralStieltjesTransform
 lemma kernel_conj (q : ℝ) (a : ℂ) (u : ℝ) :
     kernel q (starRingEnd ℂ a) u = starRingEnd ℂ (kernel q a u) := by
   simp [kernel]
-
-lemma kernelSq_conj (q : ℝ) (a : ℂ) (u : ℝ) :
-    kernelSq q (starRingEnd ℂ a) u = starRingEnd ℂ (kernelSq q a u) := by
-  simp [kernelSq]
 
 lemma S_conj (q : ℝ) (a : ℂ) :
     S q (starRingEnd ℂ a) = starRingEnd ℂ (S q a) := by
@@ -3983,19 +3732,6 @@ lemma integrable_kernel_nonreal (q : ℝ) (hq : -1 < q) (hq0 : q < 0)
     refine h.congr (Filter.Eventually.of_forall ?_)
     intro u
     simp [kernel]
-
-lemma integrable_kernelSq_nonreal (q : ℝ) (hq : -1 < q) (hq0 : q < 0)
-    (a : ℂ) (ha : a.im ≠ 0) : IntegrableOn (kernelSq q a) (Ioi 0) := by
-  rcases lt_or_gt_of_ne ha with hneg | hpos
-  · exact integrable_kernelSq q hq hq0 a hneg
-  · have hlow : (starRingEnd ℂ a).im < 0 := by simpa using neg_neg_of_pos hpos
-    have h := Complex.conjCLE.toContinuousLinearMap.integrable_comp
-      (integrable_kernelSq q hq hq0 (starRingEnd ℂ a) hlow)
-    change IntegrableOn (fun u => starRingEnd ℂ (kernelSq q (starRingEnd ℂ a) u))
-      (Ioi 0) at h
-    refine h.congr (Filter.Eventually.of_forall ?_)
-    intro u
-    simp [kernelSq]
 
 lemma conj_cpow_real (a : ℂ) (q : ℝ) (ha : a.im ≠ 0) :
     starRingEnd ℂ ((starRingEnd ℂ a) ^ (q : ℂ)) = a ^ (q : ℂ) := by
@@ -4020,7 +3756,6 @@ theorem exists_positive_cpow_scalar_nonreal (q : ℝ) (hq : -1 < q) (hq0 : q < 0
         rw [map_mul, Complex.conj_ofReal, conj_cpow_real a q ha]
 
 end IntegralStieltjesNonreal
-
 
 namespace IntegralRationalRecurrence
 
@@ -4098,7 +3833,6 @@ theorem norm_sum_div_le_of_jets {ι : Type*} (S : Finset ι)
 
 end IntegralRationalRecurrence
 
-
 namespace IntegralRationalRecurrence
 
 open Finset
@@ -4162,7 +3896,6 @@ theorem integrableOn_sum_div {ι : Type*} (S : Finset ι)
 
 end IntegralRationalRecurrence
 
-
 namespace IntegralPositiveMellinPower
 
 open MeasureTheory Set Finset
@@ -4223,7 +3956,6 @@ theorem exists_positive_scalar_integral_shift {ι : Type*} (S : Finset ι)
     _ = _ := (mul_sum _ _ _).symm
 
 end IntegralPositiveMellinPower
-
 
 namespace IntegralOriginalConvergence
 
@@ -4333,84 +4065,6 @@ theorem integrableOn_of_pos (n : ℕ) (p a : ℝ) (hp : 0 < p) (hpn : p < n) :
   simpa only [Ioo_union_Ici_eq_Ioi zero_lt_one] using
     (integrableOn_near_zero n p a hpn).union ht'
 
-theorem exists_limit_of_pos (n : ℕ) (p a : ℝ) (hp : 0 < p) (hpn : p < n) :
-    ∃ L : ℂ, Tendsto
-      (fun T : ℝ => ∫ t in (0 : ℝ)..T, g n a t / ((t ^ (p + 1) : ℝ) : ℂ))
-      atTop (𝓝 L) := by
-  exact ⟨_, intervalIntegral_tendsto_integral_Ioi 0
-    (integrableOn_of_pos n p a hp hpn) tendsto_id⟩
-
-lemma continuousOn_exp_mul_rpow (w r : ℝ) :
-    ContinuousOn (fun t : ℝ => Complex.exp (Complex.I * w * t) * (t ^ r : ℝ)) (Ioi 0) := by
-  apply ContinuousOn.mul
-  · fun_prop
-  · exact Complex.continuous_ofReal.comp_continuousOn
-      (continuousOn_id.rpow_const fun t ht => Or.inl (ne_of_gt ht))
-
-lemma integrableOn_exp_mul_rpow (w r : ℝ) (hr : r < -1) :
-    IntegrableOn (fun t : ℝ => Complex.exp (Complex.I * w * t) * (t ^ r : ℝ)) (Ioi 1) := by
-  apply (integrableOn_Ioi_rpow_of_lt hr zero_lt_one).mono'
-    ((continuousOn_exp_mul_rpow w r).mono (Ioi_subset_Ioi zero_le_one)
-      |>.aestronglyMeasurable measurableSet_Ioi)
-  filter_upwards [ae_restrict_mem measurableSet_Ioi] with t ht
-  rw [norm_mul, norm_exp_phase, one_mul, Complex.norm_real, Real.norm_eq_abs,
-    abs_of_nonneg (Real.rpow_nonneg (zero_lt_one.trans ht).le _)]
-
-lemma hasDerivAt_exp_phase (w t : ℝ) :
-    HasDerivAt (fun u : ℝ => Complex.exp (Complex.I * w * u))
-      (Complex.exp (Complex.I * w * t) * (Complex.I * w)) t := by
-  simpa only [id_eq, Complex.ofReal_one, mul_one] using
-    (((hasDerivAt_id t).ofReal_comp).const_mul (Complex.I * w)).cexp
-
-/-- A single nonzero Fourier frequency has a convergent power-weighted tail.
-This includes the genuinely conditional range `0 < q ≤ 1`. -/
-theorem exists_limit_exp_mul_rpow (w q : ℝ) (hw : w ≠ 0) (hq : 0 < q) :
-    ∃ L : ℂ, Tendsto
-      (fun T : ℝ => ∫ t in (1 : ℝ)..T,
-        Complex.exp (Complex.I * w * t) * (t ^ (-q) : ℝ)) atTop (𝓝 L) := by
-  let c : ℂ := Complex.I * w
-  have hc : c ≠ 0 := mul_ne_zero Complex.I_ne_zero (Complex.ofReal_ne_zero.mpr hw)
-  let F : ℝ → ℂ := fun t =>
-    Complex.exp (Complex.I * w * t) * (t ^ (-q) : ℝ) / c
-  let R : ℝ → ℂ := fun t =>
-    ((-q : ℝ) : ℂ) / c * (Complex.exp (Complex.I * w * t) * (t ^ (-q - 1) : ℝ))
-  have hR : IntegrableOn R (Ioi 1) :=
-    (integrableOn_exp_mul_rpow w (-q - 1) (by linarith)).const_mul _
-  have hd (t : ℝ) (ht : 0 < t) : HasDerivAt F
-      (Complex.exp (Complex.I * w * t) * (t ^ (-q) : ℝ) + R t) t := by
-    have hp := (Real.hasDerivAt_rpow_const (p := -q) (Or.inl ht.ne')).ofReal_comp
-    apply (((hasDerivAt_exp_phase w t).mul hp).div_const c).congr_deriv
-    dsimp only [R]
-    push_cast
-    change ((Complex.exp (Complex.I * w * t) * c) * (t ^ (-q) : ℝ) +
-      Complex.exp (Complex.I * w * t) * (-(q : ℂ) * (t ^ (-q - 1) : ℝ))) / c = _
-    field_simp [hc]
-  have hF : Tendsto F atTop (𝓝 0) := by
-    rw [tendsto_zero_iff_norm_tendsto_zero]
-    have ht := (tendsto_rpow_neg_atTop hq).div_const ‖c‖
-    simp only [zero_div] at ht
-    apply ht.congr'
-    filter_upwards [eventually_gt_atTop (0 : ℝ)] with t ht
-    simp [F, norm_exp_phase,
-      abs_of_nonneg (Real.rpow_nonneg ht.le _)]
-  have hRlim := intervalIntegral_tendsto_integral_Ioi 1 hR tendsto_id
-  refine ⟨_, ((hF.sub_const (F 1)).sub hRlim).congr' ?_⟩
-  filter_upwards [eventually_ge_atTop (1 : ℝ)] with T hT
-  have hi : IntervalIntegrable
-      (fun t : ℝ => Complex.exp (Complex.I * w * t) * (t ^ (-q) : ℝ)) volume 1 T := by
-    apply ((continuousOn_exp_mul_rpow w (-q)).mono ?_).intervalIntegrable
-    rw [uIcc_of_le hT]
-    exact fun t ht => lt_of_lt_of_le zero_lt_one ht.1
-  have hRi : IntervalIntegrable R volume 1 T := by
-    apply (((continuousOn_exp_mul_rpow w (-q - 1)).const_mul ((-q : ℝ) / c)).mono ?_)
-      |>.intervalIntegrable
-    rw [uIcc_of_le hT]
-    exact fun t ht => lt_of_lt_of_le zero_lt_one ht.1
-  have heq := intervalIntegral.integral_eq_sub_of_hasDerivAt
-    (fun t ht => hd t (by rw [uIcc_of_le hT] at ht; linarith [ht.1])) (hi.add hRi)
-  rw [intervalIntegral.integral_add hi hRi] at heq
-  exact (eq_sub_of_add_eq heq).symm
-
 lemma g_eq_sum_range (n : ℕ) (a t : ℝ) :
     g n a t = ∑ j ∈ Finset.range (n + 1),
       (-1 : ℂ)^j * (n.choose j : ℂ) *
@@ -4457,66 +4111,7 @@ lemma integrand_eq_sum (n : ℕ) (p a t : ℝ) (ht : 0 < t) :
   rw [Real.rpow_neg ht.le, Complex.ofReal_inv]
   ring
 
-theorem exists_limit_tail_of_nonresonant (n : ℕ) (p a : ℝ)
-    (hp : -1 < p) (ha : ¬ ∃ j ≤ n, a = 2 * (j : ℝ) - n) :
-    ∃ L : ℂ, Tendsto
-      (fun T : ℝ => ∫ t in (1 : ℝ)..T, g n a t / ((t ^ (p + 1) : ℝ) : ℂ))
-      atTop (𝓝 L) := by
-  classical
-  have hw (j : Fin (n + 1)) : a + n - 2 * (j : ℝ) ≠ 0 := by
-    intro h
-    apply ha
-    exact ⟨j, Nat.le_of_lt_succ j.isLt, by linarith⟩
-  have hex (j : Fin (n + 1)) :=
-    exists_limit_exp_mul_rpow (a + n - 2 * (j : ℝ)) (p + 1) (hw j) (by linarith)
-  choose L hL using hex
-  have hsum := tendsto_finsetSum Finset.univ (fun j _ =>
-    (hL j).const_mul ((-1 : ℂ)^(j : ℕ) * (n.choose (j : ℕ) : ℂ)))
-  refine ⟨_, hsum.congr' ?_⟩
-  filter_upwards [eventually_ge_atTop (1 : ℝ)] with T hT
-  simp_rw [← intervalIntegral.integral_const_mul]
-  rw [← intervalIntegral.integral_finsetSum]
-  · apply intervalIntegral.integral_congr
-    intro t ht
-    rw [uIcc_of_le hT] at ht
-    symm
-    simpa only [Complex.ofReal_sub, Complex.ofReal_add, Complex.ofReal_mul,
-      Complex.ofReal_natCast, Complex.ofReal_ofNat] using
-      integrand_eq_sum n p a t (lt_of_lt_of_le zero_lt_one ht.1)
-  · intro j _
-    apply ((continuousOn_exp_mul_rpow (a + n - 2 * (j : ℝ)) (-(p + 1))).const_mul
-      ((-1 : ℂ)^(j : ℕ) * (n.choose (j : ℕ) : ℂ))).mono ?_ |>.intervalIntegrable
-    rw [uIcc_of_le hT]
-    exact fun t ht => lt_of_lt_of_le zero_lt_one ht.1
-
-theorem exists_limit (n : ℕ) (p a : ℝ) (hp : pLow n a < p) (hpn : p < n) :
-    ∃ L : ℂ, Tendsto
-      (fun T : ℝ => ∫ t in (0 : ℝ)..T, g n a t / ((t ^ (p + 1) : ℝ) : ℂ))
-      atTop (𝓝 L) := by
-  by_cases hpos : 0 < p
-  · exact exists_limit_of_pos n p a hpos hpn
-  have ha : ¬ ∃ j ≤ n, a = 2 * (j : ℝ) - n := by
-    intro ha
-    simp only [pLow, if_pos ha] at hp
-    exact hpos hp
-  have hp' : -1 < p := by simpa only [pLow, if_neg ha] using hp
-  obtain ⟨L, hL⟩ := exists_limit_tail_of_nonresonant n p a hp' ha
-  have hi : IntervalIntegrable
-      (fun t : ℝ => g n a t / ((t ^ (p + 1) : ℝ) : ℂ)) volume 0 1 := by
-    rw [intervalIntegrable_iff_integrableOn_Ioo_of_le zero_le_one]
-    exact integrableOn_near_zero n p a hpn
-  refine ⟨_, (hL.const_add (∫ t in (0 : ℝ)..1,
-    g n a t / ((t ^ (p + 1) : ℝ) : ℂ))).congr' ?_⟩
-  filter_upwards [eventually_ge_atTop (1 : ℝ)] with T hT
-  have ht : IntervalIntegrable
-      (fun t : ℝ => g n a t / ((t ^ (p + 1) : ℝ) : ℂ)) volume 1 T := by
-    apply ((continuousOn_integrand n p a).mono ?_).intervalIntegrable
-    rw [uIcc_of_le hT]
-    exact fun t ht => lt_of_lt_of_le zero_lt_one ht.1
-  exact intervalIntegral.integral_add_adjacent_intervals hi ht
-
 end IntegralOriginalConvergence
-
 
 namespace IntegralOriginalRepresentation
 
@@ -4700,7 +4295,6 @@ theorem gamma_mul_original_integral_of_pos (n : ℕ) (p a : ℝ)
 
 end IntegralOriginalRepresentation
 
-
 namespace IntegralFrequencyCancellation
 
 open Polynomial Finset
@@ -4769,7 +4363,6 @@ theorem frequency_power_sum_fin (n r : ℕ) (hr : r < n) (a : ℝ) :
     (frequency_power_sum n r hr a)
 
 end IntegralFrequencyCancellation
-
 
 namespace IntegralPositiveOriginalPower
 
@@ -4874,7 +4467,6 @@ theorem gamma_mul_original_integral_noninteger (n : ℕ) (p a : ℝ)
 
 end IntegralPositiveOriginalPower
 
-
 namespace IntegralPowerPhase
 
 lemma log_ofReal_neg {y : ℝ} (hy : y < 0) :
@@ -4951,7 +4543,6 @@ lemma log_two_I_mul_ofReal (y : ℝ) (hy : y ≠ 0) :
   ring
 
 end IntegralPowerPhase
-
 
 namespace IntegralFinitePowerPhase
 
@@ -5043,7 +4634,6 @@ theorem sum_pow_log_two_I {ι : Type*} (s : Finset ι) (c y : ι → ℝ) (r : �
 
 end IntegralFinitePowerPhase
 
-
 namespace IntegralBinomialLogPhase
 
 open ComplexConjugate
@@ -5127,7 +4717,6 @@ theorem frequency_cpow_sum_eq_boundary (n : ℕ) (p a : ℝ) (hp : p ≠ 0) :
 
 end IntegralBinomialLogPhase
 
-
 namespace IntegralTruncatedPowerNegativeBoundary
 
 open IntegralTruncatedPower IntegralTruncatedPowerCauchyBoundary
@@ -5135,44 +4724,6 @@ open IntegralTruncatedPower IntegralTruncatedPowerCauchyBoundary
 noncomputable def boundaryValue (n : ℕ) (p x : ℝ) : ℂ :=
   (((-1 : ℝ) ^ n : ℝ) : ℂ) * (T n p ((n : ℝ) - x) : ℂ) +
     Complex.exp (-Complex.I * (Real.pi : ℂ) * (p : ℂ)) * (T n p x : ℂ)
-
-lemma tendsto_lower_cpow_of_ne_zero (a p : ℝ) (ha : a ≠ 0) :
-    Tendsto (fun ε : ℝ => ((a : ℂ) - Complex.I * (ε : ℂ)) ^ (p : ℂ))
-      (𝓝[>] 0) (𝓝 ((truncatedPower p a : ℂ) +
-        Complex.exp (-Complex.I * (Real.pi : ℂ) * (p : ℂ)) *
-          (truncatedPower p (-a) : ℂ))) := by
-  rcases lt_or_gt_of_ne ha with ha | ha
-  · rw [truncatedPower_of_nonpos p ha.le, truncatedPower_of_pos p (neg_pos.mpr ha)]
-    simpa only [Complex.ofReal_zero, zero_add] using tendsto_lower_cpow_neg a p ha
-  · rw [truncatedPower_of_pos p ha, truncatedPower_of_nonpos p (neg_nonpos.mpr ha.le)]
-    simpa only [Complex.ofReal_zero, mul_zero, add_zero] using
-      (tendsto_lower_cpow_pos a p ha).mono_left nhdsWithin_le_nhds
-
-/-- Every real exponent is allowed when the boundary point avoids all nodes. -/
-theorem tendsto_F_of_no_knots (n : ℕ) (p x : ℝ)
-    (hknots : ∀ j ∈ Finset.range (n + 1), x ≠ (j : ℝ)) :
-    Tendsto (fun ε : ℝ => IntegralTruncatedPowerCauchy.F n p
-      ((x : ℂ) + Complex.I * (ε : ℂ))) (𝓝[>] 0) (𝓝 (boundaryValue n p x)) := by
-  have hterm (j : ℕ) (hj : j ∈ Finset.range (n + 1)) : Tendsto
-      (fun ε : ℝ => (((-1 : ℝ) ^ j * (n.choose j : ℝ)) : ℂ) *
-        (((j : ℂ) - ((x : ℂ) + Complex.I * (ε : ℂ))) ^ (p : ℂ)))
-      (𝓝[>] 0)
-      (𝓝 ((((-1 : ℝ) ^ j * (n.choose j : ℝ)) : ℂ) *
-        ((truncatedPower p ((j : ℝ) - x) : ℂ) +
-          Complex.exp (-Complex.I * (Real.pi : ℂ) * (p : ℂ)) *
-            (truncatedPower p (x - (j : ℝ)) : ℂ)))) := by
-    have h := (tendsto_lower_cpow_of_ne_zero ((j : ℝ) - x) p
-      (sub_ne_zero.mpr (Ne.symm (hknots j hj)))).const_mul
-        (((-1 : ℝ) ^ j * (n.choose j : ℝ)) : ℂ)
-    convert h using 1
-    · funext ε
-      congr 2
-      push_cast
-      ring
-    · simp only [neg_sub]
-  have hsum := tendsto_finsetSum (Finset.range (n + 1)) hterm
-  rw [F_boundary_sum_eq] at hsum
-  exact hsum
 
 /-- A genuinely two-dimensional phase cannot cancel two real coefficients. -/
 theorem phase_eq_zero_iff (p A B : ℝ) (hsin : Real.sin (Real.pi * p) ≠ 0) :
@@ -5240,16 +4791,7 @@ theorem boundaryValue_ne_zero_negative (n : ℕ) (p x : ℝ) (hp : -1 < p) (hp0 
     (mul_eq_zero.mp hA).resolve_left (pow_ne_zero _ (by norm_num : (-1 : ℝ) ≠ 0))
   exact (negative_tails_not_both_zero n p x hp0 hknots).elim (fun h => h hB) (fun h => h hnx)
 
-theorem not_tendsto_F_zero_negative (n : ℕ) (p x : ℝ) (hp : -1 < p) (hp0 : p < 0)
-    (hknots : ∀ j ∈ Finset.range (n + 1), x ≠ (j : ℝ)) :
-    ¬ Tendsto (fun ε : ℝ => IntegralTruncatedPowerCauchy.F n p
-      ((x : ℂ) + Complex.I * (ε : ℂ))) (𝓝[>] 0) (𝓝 0) := by
-  intro hz
-  exact boundaryValue_ne_zero_negative n p x hp hp0 hknots
-    (tendsto_nhds_unique (tendsto_F_of_no_knots n p x hknots) hz)
-
 end IntegralTruncatedPowerNegativeBoundary
-
 
 namespace IntegralOriginalPositiveNoninteger
 
@@ -5321,7 +4863,6 @@ theorem exists_nonzero_limit (n : ℕ) (p a : ℝ) (hp : 0 < p) (hpn : p < (n : 
     (IntegralOriginalConvergence.integrableOn_of_pos n p a hp hpn) tendsto_id
 
 end IntegralOriginalPositiveNoninteger
-
 
 namespace IntegralExponentialAbel
 
@@ -5420,7 +4961,6 @@ theorem weighted_tail_tendsto (c : ℂ) (α : ℝ) (hc : c ≠ 0)
     (fun t ht => hd t (by rw [uIcc_of_le hT] at ht; linarith [ht.1])) (hi.add hRi)
   rw [intervalIntegral.integral_add hi hRi] at heq
   exact (eq_sub_of_add_eq heq).symm
-
 
 /-- Dominated damping continuity whenever the undamped real-power envelope is
 integrable. This is applied separately near zero and to the integration-by-parts
@@ -5552,7 +5092,6 @@ theorem exists_limit_and_abel (w α : ℝ) (hw : w ≠ 0) (hα : 0 < α) (hα1 :
 
 end IntegralExponentialAbel
 
-
 namespace IntegralOriginalSourceBase
 
 open MeasureTheory Filter Topology Set
@@ -5601,55 +5140,7 @@ theorem gamma_damped_phase_eq_stieltjes (p w ε : ℝ)
   rw [integral_damped_phase_laplace w s ε hs hε]
   ring
 
-/-- The original conditional single-frequency integral and the deformed
-Stieltjes transform have the exact same limit, up to the positive real Gamma
-factor. No principal-power source formula is assumed. -/
-theorem exists_limit_stieltjes (p w : ℝ)
-    (hp : -1 < p) (hp0 : p < 0) (hw : w ≠ 0) :
-    ∃ L : ℂ,
-      Tendsto (fun T : ℝ => ∫ t in (0 : ℝ)..T,
-        Complex.exp (Complex.I * w * t) * (t ^ (-(p + 1)) : ℝ)) atTop (𝓝 L) ∧
-      Tendsto (fun ε : ℝ => ∫ s : ℝ in Ioi 0,
-        (s ^ p : ℝ) / (((s + ε : ℝ) : ℂ) - Complex.I * w))
-        (𝓝[>] 0) (𝓝 ((Real.Gamma (p + 1) : ℂ) * L)) := by
-  obtain ⟨L, hL, hAbel⟩ := IntegralExponentialAbel.exists_limit_and_abel
-    w (p + 1) hw (by linarith) (by linarith)
-  refine ⟨L, hL, ?_⟩
-  apply (hAbel.const_mul (Real.Gamma (p + 1) : ℂ)).congr'
-  filter_upwards [self_mem_nhdsWithin] with ε hε
-  exact gamma_damped_phase_eq_stieltjes p w ε hp hp0 hε
-
-/-- Assembly interface: continuity of the actual Stieltjes transform at the
-nonreal frequency point turns the proved deformed-transform limit into an exact
-identity for the ordinary improper integral. The continuity input is separate
-from the original integral and can be supplied by the actual Stieltjes ODE layer. -/
-theorem exists_limit_eq_stieltjes_of_continuous (p w : ℝ)
-    (hp : -1 < p) (hp0 : p < 0) (hw : w ≠ 0)
-    (hS : ContinuousAt
-      (fun z : ℂ => ∫ s : ℝ in Ioi 0, (s ^ p : ℝ) / ((s : ℂ) + z))
-      (-(Complex.I * w))) :
-    ∃ L : ℂ,
-      Tendsto (fun T : ℝ => ∫ t in (0 : ℝ)..T,
-        Complex.exp (Complex.I * w * t) * (t ^ (-(p + 1)) : ℝ)) atTop (𝓝 L) ∧
-      (Real.Gamma (p + 1) : ℂ) * L =
-        ∫ s : ℝ in Ioi 0, (s ^ p : ℝ) / ((s : ℂ) - Complex.I * w) := by
-  obtain ⟨L, hL, hM⟩ := exists_limit_stieltjes p w hp hp0 hw
-  refine ⟨L, hL, ?_⟩
-  have hz : Tendsto (fun ε : ℝ => (ε : ℂ) - Complex.I * w) (𝓝[>] 0)
-      (𝓝 (-(Complex.I * w))) := by
-    have hc : Continuous (fun ε : ℝ => (ε : ℂ) - Complex.I * w) := by fun_prop
-    simpa using (hc.continuousAt (x := (0 : ℝ))).tendsto.mono_left
-      (show (𝓝[>] (0 : ℝ)) ≤ 𝓝 0 from nhdsWithin_le_nhds)
-  have hM' := hS.tendsto.comp hz
-  have heq : Tendsto (fun ε : ℝ => ∫ s : ℝ in Ioi 0,
-      (s ^ p : ℝ) / (((s + ε : ℝ) : ℂ) - Complex.I * w))
-      (𝓝[>] 0)
-      (𝓝 (∫ s : ℝ in Ioi 0, (s ^ p : ℝ) / ((s : ℂ) - Complex.I * w))) := by
-    simpa only [Function.comp_def, Complex.ofReal_add, sub_eq_add_neg, add_assoc] using hM'
-  exact tendsto_nhds_unique hM heq
-
 end IntegralOriginalSourceBase
-
 
 namespace IntegralOriginalNegative
 
@@ -5760,7 +5251,6 @@ theorem original_negative_power_representation (p : ℝ) (hp : -1 < p) (hp0 : p 
 
 end IntegralOriginalNegative
 
-
 namespace IntegralOriginalNegativeNonzero
 
 open IntegralOriginalConvergence
@@ -5808,7 +5298,6 @@ theorem exists_nonzero_limit_negative (n : ℕ) (_hn : 1 ≤ n) (p a : ℝ)
   · simpa only [neg_mul] using frequency_cpow_sum_ne_zero_negative n p a hp hp0 hpa
 
 end IntegralOriginalNegativeNonzero
-
 
 namespace IntegralCauchyIntegerLog
 
@@ -6094,7 +5583,6 @@ theorem C_nat_eq_log_sum (n r : ℕ) (hrn : r<n) (z : ℂ) (hz : 0<z.im) :
 
 end IntegralCauchyIntegerLog
 
-
 namespace IntegralTruncatedPowerZeroMoments
 
 open IntegralTruncatedPower Set MeasureTheory
@@ -6163,7 +5651,6 @@ lemma integrableOn_moment (n k : ℕ) (hn : 0<n) :
   (integrable_moment n k hn).integrableOn
 
 end IntegralTruncatedPowerZeroMoments
-
 
 namespace IntegralTruncatedPowerZeroMoments
 open IntegralTruncatedPower Set MeasureTheory
@@ -6296,7 +5783,6 @@ lemma intervalIntegral_moment_zero (n k : ℕ) (hkn : k+1<n) :
 
 end IntegralTruncatedPowerZeroMoments
 
-
 namespace IntegralTruncatedPowerZeroMoments
 open IntegralTruncatedPower Set MeasureTheory
 
@@ -6333,7 +5819,6 @@ lemma monomial_moments (n d : ℕ) (hd : d<n) :
   · simpa only [mul_comm] using integral_moment_zero n k hkn
 
 end IntegralTruncatedPowerZeroMoments
-
 
 namespace IntegralTruncatedPowerZeroSign
 
@@ -6477,7 +5962,6 @@ theorem T_mul_signPolynomial_pos_of_lt_one (n : ℕ) (hn : 1 ≤ n) (t : ℝ)
 
 end IntegralTruncatedPowerZeroSign
 
-
 namespace IntegralTruncatedPowerZeroCauchy
 
 open IntegralTruncatedPower
@@ -6527,7 +6011,6 @@ lemma C_zero_ofReal_eq (n : ℕ) (x : ℝ) :
   intro t
   push_cast
   rfl
-
 
 lemma real_quotient_ne_zero_of_sign_polynomial (n : ℕ) (hn : 0 < n) (x : ℝ)
     (hx : x < 0 ∨ (n : ℝ) < x) (P : ℝ[X]) (hPne : P ≠ 0)
@@ -6598,7 +6081,6 @@ lemma real_quotient_ne_zero_of_sign_polynomial (n : ℕ) (hn : 0 < n) (x : ℝ)
   exact IntegralOrthogonalCauchy.cauchy_ne_zero_of_moments_and_sign_witness
     x Q hQne hQdeg hg hmom hw hnonneg (hm.trans_le (measure_mono hs))
 
-
 lemma tendsto_C_zero_exterior (n : ℕ) (hn : 0 < n) (x : ℝ)
     (hx : x < 0 ∨ (n : ℝ) < x) :
     Tendsto (fun ε : ℝ => IntegralTruncatedPowerCauchy.C n 0
@@ -6624,7 +6106,6 @@ lemma tendsto_C_zero_exterior (n : ℕ) (hn : 0 < n) (x : ℝ)
     push_cast
     ring
   rw [he]
-
 
 /-- The actual p=0 exterior quotient cannot vanish. -/
 theorem real_quotient_ne_zero_exterior (n : ℕ) (hn : 0 < n) (x : ℝ)
@@ -6657,7 +6138,6 @@ theorem not_tendsto_C_zero_exterior (n : ℕ) (hn : 0 < n) (x : ℝ)
 
 end IntegralTruncatedPowerZeroCauchy
 
-
 namespace IntegralComplexPowerLog
 
 lemma norm_mul_log_le (z : ℂ) :
@@ -6682,10 +6162,6 @@ lemma tendsto_mul_log_zero :
   have h₂ := (continuous_norm.const_mul Real.pi).tendsto (0 : ℂ)
   simpa only [Function.comp_def, norm_zero, zero_mul, abs_zero, mul_zero, add_zero] using! h₁.add h₂
 
-lemma continuousAt_mul_log_zero :
-    ContinuousAt (fun z : ℂ => z * Complex.log z) 0 := by
-  simpa only [ContinuousAt, zero_mul] using tendsto_mul_log_zero
-
 lemma tendsto_pow_log_zero (r : ℕ) (hr : 1 ≤ r) :
     Tendsto (fun z : ℂ => z ^ r * Complex.log z) (𝓝 0) (𝓝 0) := by
   cases r with
@@ -6693,11 +6169,6 @@ lemma tendsto_pow_log_zero (r : ℕ) (hr : 1 ≤ r) :
   | succ k =>
       simpa only [Nat.succ_eq_add_one, pow_succ, mul_assoc, mul_zero] using!
         ((continuous_pow k).tendsto (0 : ℂ)).mul tendsto_mul_log_zero
-
-lemma continuousAt_pow_log_zero (r : ℕ) (hr : 1 ≤ r) :
-    ContinuousAt (fun z : ℂ => z ^ r * Complex.log z) 0 := by
-  simpa only [ContinuousAt, Complex.log_zero, mul_zero] using
-    tendsto_pow_log_zero r hr
 
 lemma tendsto_pow_log_of_tendsto_zero {α : Type*} {l : Filter α} {f : α → ℂ}
     (hf : Tendsto f l (𝓝 0)) (r : ℕ) (hr : 1 ≤ r) :
@@ -6735,13 +6206,7 @@ lemma tendsto_imag_pow_log_neg_imag_zero_right (r : ℕ) (hr : 1 ≤ r) :
       Complex.log (-Complex.I * (ε : ℂ))) (𝓝[>] 0) (𝓝 0) :=
   (tendsto_imag_pow_log_neg_imag_zero r hr).mono_left nhdsWithin_le_nhds
 
-lemma tendsto_real_pow_log_zero (r : ℕ) (hr : 1 ≤ r) :
-    Tendsto (fun ε : ℝ => (ε : ℂ) ^ r * Complex.log (ε : ℂ)) (𝓝 0) (𝓝 0) := by
-  apply tendsto_pow_log_of_tendsto_zero (r := r) (hr := hr)
-  simpa only [Complex.ofReal_zero] using Complex.continuous_ofReal.tendsto (0 : ℝ)
-
 end IntegralComplexPowerLog
-
 
 namespace IntegralIntegerLogBoundary
 
@@ -6893,7 +6358,6 @@ theorem tendsto_logSum_of_no_knots (n r : ℕ) (x : ℝ)
   intro j hj
   exact tendsto_weightedTerm_of_ne_zero r (x - (j : ℝ)) (sub_ne_zero.mpr (hknots j hj))
 
-
 /-- Positive integer degree removes the logarithmic singularity at a node. -/
 lemma tendsto_weightedTerm_pos_degree (r : ℕ) (hr : 1 ≤ r) (a : ℝ) :
     Tendsto (weightedTerm r a) (𝓝[>] 0) (𝓝 (scalarBoundary r a)) := by
@@ -6919,7 +6383,6 @@ theorem tendsto_logSum_pos_degree (n r : ℕ) (hr : 1 ≤ r) (x : ℝ) :
   exact tendsto_weightedTerm_pos_degree r hr (x - (j : ℝ))
 
 end IntegralIntegerLogBoundary
-
 
 namespace IntegralIntegerLogNonzero
 
@@ -7044,7 +6507,6 @@ theorem boundary_zero_degree_ne_zero (n : ℕ) (hn : 0<n) (x : ℝ)
     (by simpa only [Nat.cast_zero] using hC)
 
 end IntegralIntegerLogNonzero
-
 
 namespace IntegralRationalLogIntegral
 
@@ -7199,7 +6661,6 @@ theorem integral_Ioi_eq_neg_log_sum {ι : Type*} [Fintype ι]
 
 end IntegralRationalLogIntegral
 
-
 namespace IntegralPositiveIntegerOriginal
 
 /-- The exact positive-integer original integral, with zero frequencies allowed. -/
@@ -7264,7 +6725,6 @@ theorem gamma_mul_original_integral_nat (n r : ℕ) (hr : 1 ≤ r) (hrn : r < n)
 
 end IntegralPositiveIntegerOriginal
 
-
 namespace IntegralExponentialJets
 
 open MeasureTheory Filter Topology Set
@@ -7327,33 +6787,6 @@ theorem norm_exp_sum_le_pow {ι : Type*} [Fintype ι]
       Finset.sum_le_sum (fun i _ => mul_le_mul_of_nonneg_left (hrem i) (norm_nonneg _))
     _ = _ := by rw [Finset.sum_mul]; apply Finset.sum_congr rfl; intro i _; ring
 
-lemma exp_sum_bound_nonneg {ι : Type*} [Fintype ι] (d β : ι → ℂ) (N : ℕ) :
-    0 ≤ ∑ i, ‖d i‖ * (‖β i‖^N * Real.exp ‖β i‖) := by positivity
-
-lemma hasDerivAt_exp_sum {ι : Type*} [Fintype ι] (d β : ι → ℂ) (t : ℝ) :
-    HasDerivAt (fun u : ℝ => ∑ i, d i * Complex.exp (β i * u))
-      (∑ i, (d i * β i) * Complex.exp (β i * t)) t := by
-  classical
-  have hd (i : ι) : HasDerivAt (fun u : ℝ => d i * Complex.exp (β i * u))
-      (d i * (Complex.exp (β i * t) * β i)) t := by
-    simpa only [id_eq, Complex.ofReal_one, mul_one] using
-      (((((hasDerivAt_id t).ofReal_comp).const_mul (β i)).cexp).const_mul (d i))
-  apply (HasDerivAt.fun_sum (u := Finset.univ) (fun i _ => hd i)).congr_deriv
-  apply Finset.sum_congr rfl
-  intro i _
-  ring
-
-lemma norm_exp_sum_le_coeff {ι : Type*} [Fintype ι] (d β : ι → ℂ)
-    (hre : ∀ i, (β i).re = 0) (t : ℝ) :
-    ‖∑ i, d i * Complex.exp (β i * t)‖ ≤ ∑ i, ‖d i‖ := by
-  classical
-  calc
-    _ ≤ ∑ i, ‖d i * Complex.exp (β i * t)‖ := norm_sum_le _ _
-    _ = _ := by
-      apply Finset.sum_congr rfl
-      intro i _
-      simp [Complex.norm_exp, Complex.mul_re, hre i]
-
 lemma continuousOn_weighted_exp_sum {ι : Type*} [Fintype ι] (d β : ι → ℂ) (r : ℝ) :
     ContinuousOn (fun t : ℝ => (∑ i, d i * Complex.exp (β i * t)) * (t ^ r : ℝ))
       (Ioi 0) := by
@@ -7404,41 +6837,7 @@ theorem intervalIntegrable_weighted_exp_sum {ι : Type*} [Fintype ι]
     rw [uIcc_of_le (le_of_lt (lt_of_not_ge hT1))]
     exact fun t ht => lt_of_lt_of_le zero_lt_one ht.1
 
-theorem tendsto_weighted_exp_sum_zero {ι : Type*} [Fintype ι]
-    (d β : ι → ℂ) (N : ℕ)
-    (hm : ∀ k : ℕ, k < N → (∑ i, d i * (β i)^k) = 0)
-    (r : ℝ) (hr : 0 < (N : ℝ) + r) :
-    Tendsto (fun t : ℝ => (∑ i, d i * Complex.exp (β i * t)) * (t ^ r : ℝ))
-      (𝓝[>] 0) (𝓝 0) := by
-  classical
-  have hpow : Tendsto (fun t : ℝ => t^((N : ℝ) + r)) (𝓝[>] 0) (𝓝 0) := by
-    simpa only [Real.zero_rpow hr.ne'] using
-      ((Real.continuous_rpow_const hr.le).continuousAt (x := (0 : ℝ))).tendsto.mono_left
-        (show (𝓝[>] (0 : ℝ)) ≤ 𝓝 0 from nhdsWithin_le_nhds)
-  have hb := hpow.const_mul (∑ i, ‖d i‖ * (‖β i‖^N * Real.exp ‖β i‖))
-  simp only [mul_zero] at hb
-  apply squeeze_zero_norm' _ hb
-  filter_upwards [Ioc_mem_nhdsGT (show (0 : ℝ) < 1 from zero_lt_one)] with t ht
-  exact norm_weighted_exp_sum_le_pow d β N hm r t ht
-
-theorem tendsto_weighted_exp_sum_infty {ι : Type*} [Fintype ι]
-    (d β : ι → ℂ) (hre : ∀ i, (β i).re = 0) (r : ℝ) (hr : r < 0) :
-    Tendsto (fun t : ℝ => (∑ i, d i * Complex.exp (β i * t)) * (t ^ r : ℝ))
-      atTop (𝓝 0) := by
-  classical
-  have hpow : Tendsto (fun t : ℝ => t^r) atTop (𝓝 0) := by
-    simpa only [neg_neg] using tendsto_rpow_neg_atTop (neg_pos.mpr hr)
-  have hb := hpow.const_mul (∑ i, ‖d i‖)
-  simp only [mul_zero] at hb
-  apply squeeze_zero_norm' _ hb
-  filter_upwards [eventually_gt_atTop (0 : ℝ)] with t ht
-  rw [norm_mul, Complex.norm_real, Real.norm_eq_abs,
-    abs_of_nonneg (Real.rpow_nonneg ht.le _)]
-  exact mul_le_mul_of_nonneg_right (norm_exp_sum_le_coeff d β hre t)
-    (Real.rpow_nonneg ht.le _)
-
 end IntegralExponentialJets
-
 
 namespace IntegralOriginalAbel
 
@@ -7732,7 +7131,6 @@ theorem exists_limit_mellin_pzero {ι : Type*} [Fintype ι]
 
 end IntegralOriginalAbel
 
-
 namespace IntegralOriginalPZero
 
 open MeasureTheory Filter Topology Set
@@ -7840,7 +7238,6 @@ theorem tendsto_original_pzero_log (n : ℕ) (a : ℝ) (hn : 1 ≤ n)
 
 end IntegralOriginalPZero
 
-
 namespace IntegralFrequencyLogPhase
 
 open ComplexConjugate IntegralBinomialLogPhase
@@ -7903,7 +7300,6 @@ theorem frequency_pow_log_phase (n r : ℕ) (hr : r < n) (a : ℝ)
   ring
 
 end IntegralFrequencyLogPhase
-
 
 namespace IntegralOriginalIntegerNonzero
 

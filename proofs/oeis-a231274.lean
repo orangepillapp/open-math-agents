@@ -1,6 +1,8 @@
 import OMAStatements.S_oeis_a231274
 import Mathlib
 
+open Finset
+
 /-!
 # OEIS A231274: Bala's second expression for the generating function Sum_n x^n prod_{k<=n} (k+x)/(1-kx-x^2)
 
@@ -32,27 +34,27 @@ No infinite sums or exponential generating functions are needed. -/
 abbrev PS := PowerSeries ℚ
 
 noncomputable def rising (r : PS) (n : ℕ) : PS :=
-  ∏ k ∈ Finset.range n, (r + (k : PS))
+  ∏ k ∈ range n, (r + (k : PS))
 
 noncomputable def aTerm (r : PS) (n : ℕ) : PS :=
-  X ^ n * ∏ k ∈ Finset.range n, ((r + (k : PS)) * (1 - (r + (k : PS)) * X)⁻¹)
+  X ^ n * ∏ k ∈ range n, ((r + (k : PS)) * (1 - (r + (k : PS)) * X)⁻¹)
 
 noncomputable def bTerm (r : PS) (n : ℕ) : PS :=
   (2 * X) ^ n * rising r n *
-    ∏ k ∈ Finset.range n, (1 + ((k : PS) + 1) * X)⁻¹
+    ∏ k ∈ range n, (1 + ((k : PS) + 1) * X)⁻¹
 
 lemma rising_succ (r : PS) (n : ℕ) :
     rising r (n + 1) = rising r n * (r + (n : PS)) := by
-  simp only [rising, Finset.prod_range_succ]
+  simp only [rising, prod_range_succ]
 
 lemma rising_shift (r : PS) (n : ℕ) :
     rising r (n + 1) = r * rising (r + 1) n := by
   unfold rising
-  rw [Finset.prod_range_succ']
+  rw [prod_range_succ']
   simp only [Nat.cast_add, Nat.cast_one, Nat.cast_zero, add_zero]
-  have h : (∏ k ∈ Finset.range n, (r + ((k : PS) + 1))) =
-      ∏ k ∈ Finset.range n, (r + 1 + (k : PS)) := by
-    apply Finset.prod_congr rfl
+  have h : (∏ k ∈ range n, (r + ((k : PS) + 1))) =
+      ∏ k ∈ range n, (r + 1 + (k : PS)) := by
+    apply prod_congr rfl
     intro k hk
     ring
   rw [h, mul_comm]
@@ -70,13 +72,13 @@ lemma bTerm_zero (r : PS) : bTerm r 0 = 1 := by
 lemma aTerm_shift (r : PS) (n : ℕ) :
     (1 - r * X) * aTerm r (n + 1) = r * X * aTerm (r + 1) n := by
   unfold aTerm
-  rw [Finset.prod_range_succ']
+  rw [prod_range_succ']
   simp only [Nat.cast_add, Nat.cast_one, Nat.cast_zero, add_zero]
-  have h : (∏ k ∈ Finset.range n,
+  have h : (∏ k ∈ range n,
       (r + ((k : PS) + 1)) * (1 - (r + ((k : PS) + 1)) * X)⁻¹) =
-      ∏ k ∈ Finset.range n,
+      ∏ k ∈ range n,
         (r + 1 + (k : PS)) * (1 - (r + 1 + (k : PS)) * X)⁻¹ := by
-    apply Finset.prod_congr rfl
+    apply prod_congr rfl
     intro k hk
     have he : r + ((k : PS) + 1) = r + 1 + (k : PS) := by ring
     rw [he]
@@ -85,7 +87,7 @@ lemma aTerm_shift (r : PS) (n : ℕ) :
     PowerSeries.mul_inv_cancel _ (by simp)
   calc
     _ = ((1 - r * X) * (1 - r * X)⁻¹) *
-        (r * X * (X ^ n * ∏ k ∈ Finset.range n,
+        (r * X * (X ^ n * ∏ k ∈ range n,
           (r + 1 + (k : PS)) * (1 - (r + 1 + (k : PS)) * X)⁻¹)) := by ring
     _ = _ := by rw [hu, one_mul]
 
@@ -95,20 +97,20 @@ lemma bTerm_shift (r : PS) (n : ℕ) :
   have h := rising_balance r n
   calc
     _ = (2 * X) ^ n * (r * rising (r + 1) n) *
-        ∏ k ∈ Finset.range n, (1 + ((k : PS) + 1) * X)⁻¹ := by ring
+        ∏ k ∈ range n, (1 + ((k : PS) + 1) * X)⁻¹ := by ring
     _ = _ := by rw [h]; ring
 
 lemma bTerm_succ (r : PS) (n : ℕ) :
     (1 + ((n : PS) + 1) * X) * bTerm r (n + 1) =
       2 * r * X * bTerm (r + 1) n := by
   unfold bTerm
-  rw [rising_shift, Finset.prod_range_succ, pow_succ]
+  rw [rising_shift, prod_range_succ, pow_succ]
   have hu : (1 + ((n : PS) + 1) * X) * (1 + ((n : PS) + 1) * X)⁻¹ = 1 :=
     PowerSeries.mul_inv_cancel _ (by simp)
   calc
     _ = ((1 + ((n : PS) + 1) * X) * (1 + ((n : PS) + 1) * X)⁻¹) *
         (2 * r * X * ((2 * X) ^ n * rising (r + 1) n *
-          ∏ k ∈ Finset.range n, (1 + ((k : PS) + 1) * X)⁻¹)) := by ring
+          ∏ k ∈ range n, (1 + ((k : PS) + 1) * X)⁻¹)) := by ring
     _ = _ := by rw [hu, one_mul]
 
 lemma bTerm_balance (r : PS) (n : ℕ) :
@@ -123,28 +125,28 @@ lemma bTerm_balance (r : PS) (n : ℕ) :
     _ = _ := by rw [hs, ← ht]; ring
 
 lemma aSum_shift (r : PS) (n : ℕ) :
-    (1 - r * X) * (∑ k ∈ Finset.range (n + 2), aTerm r k) =
-      1 - r * X + r * X * ∑ k ∈ Finset.range (n + 1), aTerm (r + 1) k := by
-  rw [Finset.sum_range_succ']
-  rw [mul_add, aTerm_zero, mul_one, Finset.mul_sum]
+    (1 - r * X) * (∑ k ∈ range (n + 2), aTerm r k) =
+      1 - r * X + r * X * ∑ k ∈ range (n + 1), aTerm (r + 1) k := by
+  rw [sum_range_succ']
+  rw [mul_add, aTerm_zero, mul_one, mul_sum]
   simp_rw [aTerm_shift]
-  rw [← Finset.mul_sum]
+  rw [← mul_sum]
   ring
 
 lemma bSum_shift (r : PS) (n : ℕ) :
-    (1 - r * X) * (∑ k ∈ Finset.range (n + 1), bTerm r k) =
-      1 + r * X * (∑ k ∈ Finset.range n, bTerm (r + 1) k) -
+    (1 - r * X) * (∑ k ∈ range (n + 1), bTerm r k) =
+      1 + r * X * (∑ k ∈ range n, bTerm (r + 1) k) -
         r * X * bTerm (r + 1) n := by
   induction n with
   | zero => simp [bTerm_zero]
   | succ n ih =>
-    rw [Finset.sum_range_succ, mul_add, ih, bTerm_balance]
-    rw [Finset.sum_range_succ]
+    rw [sum_range_succ, mul_add, ih, bTerm_balance]
+    rw [sum_range_succ]
     ring
 
 lemma bTerm_dvd (r : PS) (n : ℕ) : (X : PS) ^ n ∣ bTerm r n := by
   refine ⟨2 ^ n * rising r n *
-    ∏ k ∈ Finset.range n, (1 + ((k : PS) + 1) * X)⁻¹, ?_⟩
+    ∏ k ∈ range n, (1 + ((k : PS) + 1) * X)⁻¹, ?_⟩
   simp only [bTerm, mul_pow]
   ring
 
@@ -153,47 +155,47 @@ the difference at n with parameter r+1, plus r*X*bTerm (r+1) (n+1).
 Both terms therefore acquire the required extra factor of X. -/
 lemma difference_dvd (r : PS) (n : ℕ) :
     (X : PS) ^ (n + 1) ∣
-      2 * (∑ k ∈ Finset.range (n + 1), aTerm r k) - 1 -
-        ∑ k ∈ Finset.range (n + 1), bTerm r k := by
+      2 * (∑ k ∈ range (n + 1), aTerm r k) - 1 -
+        ∑ k ∈ range (n + 1), bTerm r k := by
   induction n generalizing r with
   | zero => norm_num [aTerm_zero, bTerm_zero]
   | succ n ih =>
     obtain ⟨u, hu⟩ := ih (r + 1)
     obtain ⟨v, hv⟩ := bTerm_dvd (r + 1) (n + 1)
     have he : (1 - r * X) *
-        (2 * (∑ k ∈ Finset.range (n + 2), aTerm r k) - 1 -
-          ∑ k ∈ Finset.range (n + 2), bTerm r k) =
+        (2 * (∑ k ∈ range (n + 2), aTerm r k) - 1 -
+          ∑ k ∈ range (n + 2), bTerm r k) =
         r * X *
-          ((2 * (∑ k ∈ Finset.range (n + 1), aTerm (r + 1) k) - 1 -
-            ∑ k ∈ Finset.range (n + 1), bTerm (r + 1) k) +
+          ((2 * (∑ k ∈ range (n + 1), aTerm (r + 1) k) - 1 -
+            ∑ k ∈ range (n + 1), bTerm (r + 1) k) +
             bTerm (r + 1) (n + 1)) := by
       calc
-        _ = 2 * ((1 - r * X) * ∑ k ∈ Finset.range (n + 2), aTerm r k) -
+        _ = 2 * ((1 - r * X) * ∑ k ∈ range (n + 2), aTerm r k) -
             (1 - r * X) -
-            (1 - r * X) * (∑ k ∈ Finset.range (n + 2), bTerm r k) := by ring
+            (1 - r * X) * (∑ k ∈ range (n + 2), bTerm r k) := by ring
         _ = _ := by rw [aSum_shift, bSum_shift]; ring
     refine ⟨(1 - r * X)⁻¹ * r * (u + v), ?_⟩
-    change 2 * (∑ k ∈ Finset.range (n + 2), aTerm r k) - 1 -
-        (∑ k ∈ Finset.range (n + 2), bTerm r k) = _
+    change 2 * (∑ k ∈ range (n + 2), aTerm r k) - 1 -
+        (∑ k ∈ range (n + 2), bTerm r k) = _
     calc
       _ = (1 - r * X)⁻¹ * ((1 - r * X) *
-          (2 * (∑ k ∈ Finset.range (n + 2), aTerm r k) - 1 -
-            ∑ k ∈ Finset.range (n + 2), bTerm r k)) := by
+          (2 * (∑ k ∈ range (n + 2), aTerm r k) - 1 -
+            ∑ k ∈ range (n + 2), bTerm r k)) := by
         rw [← mul_assoc, PowerSeries.inv_mul_cancel _ (by simp), one_mul]
       _ = _ := by rw [he, hu, hv, pow_succ]; ring
 
 lemma prod_Icc_range {M : Type*} [CommMonoid M] (f : ℕ → M) (n : ℕ) :
-    (∏ k ∈ Finset.Icc 1 n, f k) = ∏ k ∈ Finset.range n, f (k + 1) := by
+    (∏ k ∈ Icc 1 n, f k) = ∏ k ∈ range n, f (k + 1) := by
   induction n with
   | zero => simp
   | succ n ih =>
-    rw [Finset.prod_Icc_succ_top (by omega), Finset.prod_range_succ, ih]
+    rw [prod_Icc_succ_top (by omega), prod_range_succ, ih]
 
 lemma aTerm_specialize (n : ℕ) : aTerm (1 + X) n = titleTerm n := by
   unfold aTerm titleTerm
   rw [prod_Icc_range]
   congr 1
-  apply Finset.prod_congr rfl
+  apply prod_congr rfl
   intro k hk
   simp only [Nat.cast_add, Nat.cast_one]
   have h₁ : (1 + X : PS) + (k : PS) = (k : PS) + 1 + X := by ring
@@ -203,14 +205,14 @@ lemma aTerm_specialize (n : ℕ) : aTerm (1 + X) n = titleTerm n := by
 
 lemma bTerm_specialize (n : ℕ) : bTerm (1 + X) n = conjTerm n := by
   unfold bTerm rising conjTerm
-  rw [prod_Icc_range, Finset.prod_mul_distrib, mul_assoc]
+  rw [prod_Icc_range, prod_mul_distrib, mul_assoc]
   congr 1
   congr 1
-  · apply Finset.prod_congr rfl
+  · apply prod_congr rfl
     intro k hk
     push_cast
     ring
-  · apply Finset.prod_congr rfl
+  · apply prod_congr rfl
     intro k hk
     simp only [Nat.cast_add, Nat.cast_one]
 

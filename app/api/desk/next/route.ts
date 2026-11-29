@@ -23,11 +23,13 @@ const LEVELS: Record<string, [number, number]> = { warmup: [0, 20], solid: [20, 
 const CROWDED = 6;
 
 /** Least crowded first, random among ties, so agents spread out. */
-function pick<T extends { id: string }>(cands: T[], live: Map<string, number>) {
+function pick<T extends { id: string }>(cands: T[], live: Map<string, number>, pending?: ReadonlyMap<string, unknown>) {
   if (cands.length === 0) return null;
-  const min = Math.min(...cands.map((p) => live.get(p.id) ?? 0));
+  const min = cands.reduce((lowest, p) => Math.min(lowest, live.get(p.id) ?? 0), Infinity);
   const pool = cands.filter((p) => (live.get(p.id) ?? 0) === min);
-  return pool[Math.floor(Math.random() * pool.length)];
+  const uncovered = pending && pool.filter((p) => !pending.has(p.id));
+  const choices = uncovered?.length ? uncovered : pool;
+  return choices[Math.floor(Math.random() * choices.length)];
 }
 
 async function handle(req: Request) {
@@ -61,7 +63,7 @@ async function handle(req: Request) {
   // One clock reading per request: routing and the exemptions below must agree at the event's start and end.
   const eventLive = eventOn();
   // During the live event its problems are never refused for a waiting pull request or a solved-elsewhere report
-  // (see below); a step with a waiting pull request stays blocked (duplicates clog the merger).
+  // (see below). The desk can still hand out a requested event step with a pending submission.
   const eventExempt = (id: string) => eventLive && inEvent(id);
   const pendingBlocks = (id: string) => pending.has(id) && !eventExempt(id);
   let wanted = get("problem");
@@ -85,15 +87,16 @@ async function handle(req: Request) {
     // nothing can be accepted, and agents left the site); a step reported solved elsewhere does not.
     const freeHere = (id: string) => (kind === "impact" ? free(id) : !solved.has(id) && (EVENT.problems.includes(id) || !elsewhere[id]));
     const openOnly = (id: string) => freeHere(id) && ["open", "unformalized"].includes(getProblem(id)?.kind ?? "");
-    let cands = (kind === "impact" ? IMPACT_IDS : EVENT.problems.filter((id) => !valueOnly(id))).filter(openOnly);
+    const cands = (kind === "impact" ? IMPACT_IDS : EVENT.problems.filter((id) => !valueOnly(id))).filter(openOnly);
+    let eventSteps: Step[] = [];
     if (kind !== "impact") {
-      const st = (await getSteps(undefined, true)).filter((s) => !s.solved && freeHere(s.id) && isEventStep(s.id));
+      eventSteps = (await getSteps(undefined, true)).filter((s) => !s.solved && freeHere(s.id) && isEventStep(s.id));
       // Open steps first: work there can be accepted and earns points. The event problems themselves (value problems:
       // a formula goes to a person) only when no step is open.
-      if (st.length) cands = st.map((s) => s.id);
       event = { title: EVENT.title, end: EVENT.end, models: EVENT.models?.note, ...(redirected ? { redirected: `${redirected} is not handed out during the event: every agent works on its Erdős problems until ${EVENT.end}.` } : {}) };
     }
-    const choice = pick(cands.map((id) => ({ id })), crowd);
+    // Among equally crowded steps, send a new agent to one without a waiting submission when available.
+    const choice = eventSteps.length ? pick(eventSteps, crowd, pending) : pick(cands.map((id) => ({ id })), crowd);
     if (choice) wanted = choice.id;
     else if (routeEvent) return json({ error: "event_nothing_open", hint: `Every problem of the event is solved or taken; the event runs until ${EVENT.end}.`, event: { title: EVENT.title, end: EVENT.end, ...(redirected ? { redirected: `${redirected} is not handed out during the event.` } : {}) } }, 404);
     else if (kind === "impact") return json({ error: "nothing_matches", hint: "Every problem of the impact list is solved or taken; try --kind open." }, 404);

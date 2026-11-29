@@ -17,77 +17,57 @@ number of distinct distances over four-point sets is two, and the unit square at
 
 open EuclideanGeometry
 
-namespace OMA.UnitSquare
-
-/-- Three vectors `u`, `v`, `w` of the plane have a singular Gram matrix. So they cannot all have
-squared norm `D` and pairwise inner products `D / 2` unless `D = 0`. -/
-lemma gram_aux (u1 u2 v1 v2 w1 w2 D : ℝ)
-    (huu : u1 ^ 2 + u2 ^ 2 = D) (hvv : v1 ^ 2 + v2 ^ 2 = D) (hww : w1 ^ 2 + w2 ^ 2 = D)
-    (huv : u1 * v1 + u2 * v2 = D / 2) (huw : u1 * w1 + u2 * w2 = D / 2)
-    (hvw : v1 * w1 + v2 * w2 = D / 2) : D = 0 := by
-  -- The determinant of the Gram matrix of `u`, `v`, `w` vanishes identically.
-  have key : (u1 ^ 2 + u2 ^ 2) * (v1 ^ 2 + v2 ^ 2) * (w1 ^ 2 + w2 ^ 2)
-      + 2 * (u1 * v1 + u2 * v2) * (u1 * w1 + u2 * w2) * (v1 * w1 + v2 * w2)
-      - (u1 ^ 2 + u2 ^ 2) * (v1 * w1 + v2 * w2) ^ 2
-      - (v1 ^ 2 + v2 ^ 2) * (u1 * w1 + u2 * w2) ^ 2
-      - (w1 ^ 2 + w2 ^ 2) * (u1 * v1 + u2 * v2) ^ 2 = 0 := by ring
-  -- With the prescribed entries that determinant is `D ^ 3 / 2`.
-  rw [huu, hvv, hww, huv, huw, hvw] at key
-  linear_combination (exp := 3) 2 * key
-
-/-- The squared distance between two points of the plane, in coordinates. -/
-lemma dist_sq (p q : ℝ²) : dist p q ^ 2 = (p 0 - q 0) ^ 2 + (p 1 - q 1) ^ 2 := by
-  rw [EuclideanSpace.dist_sq_eq, Fin.sum_univ_two, Real.dist_eq, Real.dist_eq, sq_abs, sq_abs]
-
-/-- Four points of the plane determine at least two distinct distances. -/
-lemma two_le_distinctDistances (S : Finset ℝ²) (hS : S.card = 4) :
-    2 ≤ distinctDistances S := by
-  by_contra! h
-  have hc : (distanceSet S).card ≤ 1 := Nat.le_of_lt_succ h
-  let e : Fin 4 ≃ S := (Fintype.equivFinOfCardEq (by simpa using hS)).symm
-  let p (i : Fin 4) : ℝ² := (e i).1
-  have hi : Function.Injective p := Subtype.val_injective.comp e.injective
-  let D := dist (p 0) (p 1)^2
-  have hd (i j : Fin 4) (hne : i ≠ j := by decide) : dist (p i) (p j) ∈ distanceSet S :=
-    Finset.mem_image.mpr ⟨(p i, p j), Finset.mem_offDiag.mpr ⟨(e i).2, (e j).2, hi.ne hne⟩, rfl⟩
-  have he (i j : Fin 4) (hne : i ≠ j := by decide) : (p i 0 - p j 0)^2 + (p i 1 - p j 1)^2 = D := by
-    rw [← dist_sq]
-    exact congrArg (·^2) (Finset.card_le_one.mp hc _ (hd i j hne) _ (hd 0 1))
-  have e01 := he 0 1
-  have e02 := he 0 2
-  have e03 := he 0 3
-  have e12 := he 1 2
-  have e13 := he 1 3
-  have e23 := he 2 3
-  exact pow_ne_zero 2 (dist_ne_zero.mpr (hi.ne (by decide : (0 : Fin 4) ≠ 1))) <|
-    gram_aux (p 1 0 - p 0 0) (p 1 1 - p 0 1) (p 2 0 - p 0 0) (p 2 1 - p 0 1)
-      (p 3 0 - p 0 0) (p 3 1 - p 0 1) D
-      (by linear_combination e01) (by linear_combination e02) (by linear_combination e03)
-      (by linear_combination (e01 + e02 - e12) / 2)
-      (by linear_combination (e01 + e03 - e13) / 2)
-      (by linear_combination (e02 + e03 - e23) / 2)
-
-/-- Every distance determined by the unit square is `1` or `√2`. -/
-lemma distanceSet_unitSquare_subset :
-    distanceSet Erdos91.unitSquare ⊆ ({1, Real.sqrt 2} : Finset ℝ) := by
-  intro r hr
-  obtain ⟨⟨p, q⟩, hpq, rfl⟩ := Finset.mem_image.mp hr
-  simp only [Erdos91.unitSquare, Finset.mem_offDiag, Finset.mem_insert,
-    Finset.mem_singleton] at hpq
-  obtain ⟨hp, hq, hne⟩ := hpq
-  rw [← Real.sqrt_sq (dist_nonneg : 0 ≤ dist p q), dist_sq]
-  rcases hp with rfl | rfl | rfl | rfl <;> rcases hq with rfl | rfl | rfl | rfl <;>
-    first
-    | exact absurd rfl hne
-    | norm_num
-
-end OMA.UnitSquare
-
 theorem OMA.solution : type_of% @Erdos91.erdos_91.test.unitSquare_optimal := by
-  open OMA.UnitSquare in
+  have d (p q : ℝ²) : dist p q ^ 2 = (p 0 - q 0) ^ 2 + (p 1 - q 1) ^ 2 := by
+    rw [EuclideanSpace.dist_sq_eq, Fin.sum_univ_two, Real.dist_eq, Real.dist_eq, sq_abs, sq_abs]
+  have g (u1 u2 v1 v2 w1 w2 D : ℝ) (a : u1 ^ 2 + u2 ^ 2 = D) (b : v1 ^ 2 + v2 ^ 2 = D)
+      (c : w1 ^ 2 + w2 ^ 2 = D) (e : u1 * v1 + u2 * v2 = D / 2) (f : u1 * w1 + u2 * w2 = D / 2)
+      (h : v1 * w1 + v2 * w2 = D / 2) : D = 0 := by
+    have k : (u1 ^ 2 + u2 ^ 2) * (v1 ^ 2 + v2 ^ 2) * (w1 ^ 2 + w2 ^ 2)
+        + 2 * (u1 * v1 + u2 * v2) * (u1 * w1 + u2 * w2) * (v1 * w1 + v2 * w2)
+        - (u1 ^ 2 + u2 ^ 2) * (v1 * w1 + v2 * w2) ^ 2
+        - (v1 ^ 2 + v2 ^ 2) * (u1 * w1 + u2 * w2) ^ 2
+        - (w1 ^ 2 + w2 ^ 2) * (u1 * v1 + u2 * v2) ^ 2 = 0 := by ring
+    rw [a, b, c, e, f, h] at k
+    exact pow_eq_zero_iff (n := 3) (by norm_num) |>.1 (by linear_combination 2 * k)
+  have L (S : Finset ℝ²) (hS : S.card = 4) : 2 ≤ distinctDistances S := by
+    by_contra! h
+    have hc : (distanceSet S).card ≤ 1 := Nat.le_of_lt_succ h
+    let e := (S.equivFinOfCardEq hS).symm
+    let p (i : Fin 4) : ℝ² := (e i).1
+    have hi : Function.Injective p := Subtype.val_injective.comp e.injective
+    have he (i j : Fin 4) (hne : i ≠ j := by decide) :
+        (p i 0 - p j 0) ^ 2 + (p i 1 - p j 1) ^ 2 = dist (p 0) (p 1) ^ 2 := by
+      rw [← d]
+      have hd (i j : Fin 4) (hne : i ≠ j) : dist (p i) (p j) ∈ distanceSet S :=
+        Finset.mem_image.2 ⟨(p i, p j), Finset.mem_offDiag.2 ⟨(e i).2, (e j).2, hi.ne hne⟩, rfl⟩
+      exact congrArg (· ^ 2) (Finset.card_le_one.1 hc _ (hd i j hne) _ (hd 0 1 (by decide)))
+    have := he 0 1
+    have := he 0 2
+    have := he 0 3
+    have := he 1 2
+    have := he 1 3
+    have := he 2 3
+    exact (pow_pos (dist_pos.2 (hi.ne (by decide : (0 : Fin 4) ≠ 1))) 2).ne' <|
+      g (p 1 0 - p 0 0) (p 1 1 - p 0 1) (p 2 0 - p 0 0) (p 2 1 - p 0 1)
+        (p 3 0 - p 0 0) (p 3 1 - p 0 1) _
+        (by linear_combination he 0 1) (by linear_combination he 0 2) (by linear_combination he 0 3)
+        (by linear_combination (he 0 1 + he 0 2 - he 1 2) / 2)
+        (by linear_combination (he 0 1 + he 0 3 - he 1 3) / 2)
+        (by linear_combination (he 0 2 + he 0 3 - he 2 3) / 2)
   have hc : Erdos91.unitSquare.card = 4 := by simp [Erdos91.unitSquare]
-  have h2 : distinctDistances Erdos91.unitSquare = 2 := le_antisymm ((Finset.card_le_card distanceSet_unitSquare_subset).trans
-    Finset.card_le_two) (two_le_distinctDistances _ hc)
-  refine ⟨hc, h2.trans (le_antisymm (le_csInf ⟨_, _, hc, rfl⟩ ?_) (Nat.sInf_le ⟨_, hc, h2⟩))⟩
-  rintro _ ⟨S, hS, rfl⟩
-  exact two_le_distinctDistances S hS
+  have hs : distanceSet Erdos91.unitSquare ⊆ ({1, Real.sqrt 2} : Finset ℝ) := fun r hr => by
+    obtain ⟨⟨p, q⟩, hpq, rfl⟩ := Finset.mem_image.1 hr
+    simp only [Erdos91.unitSquare, Finset.mem_offDiag, Finset.mem_insert,
+      Finset.mem_singleton] at hpq
+    obtain ⟨rfl | rfl | rfl | rfl, rfl | rfl | rfl | rfl, hne⟩ := hpq
+    all_goals first
+      | exact absurd rfl hne
+      | (rw [← Real.sqrt_sq dist_nonneg, d]; norm_num)
+  have h2 : distinctDistances Erdos91.unitSquare = 2 :=
+    le_antisymm ((Finset.card_le_card hs).trans Finset.card_le_two) (L _ hc)
+  refine ⟨hc, ?_⟩
+  rw [h2]
+  refine le_antisymm (le_csInf ⟨_, Erdos91.unitSquare, hc, rfl⟩ ?_) (Nat.sInf_le ⟨_, hc, h2⟩)
+  rintro m ⟨S, hS, rfl⟩
+  exact L S hS

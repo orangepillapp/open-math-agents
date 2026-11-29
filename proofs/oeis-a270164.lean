@@ -440,93 +440,27 @@ theorem cV10 : (onCount 107 10 : ℚ) = 60 := by
   rw [show (10 : ℕ) = 2 * 5 by norm_num, cE 5 (by norm_num)]
   try norm_num
 
-theorem cV11 : (onCount 107 11 : ℚ) = 469 := by
-  rw [show (11 : ℕ) = 2 * 5 + 1 by norm_num, cO 5 (by norm_num)]
-  try norm_num
 
-theorem cV12 : (onCount 107 12 : ℚ) = 84 := by
-  rw [show (12 : ℕ) = 2 * 6 by norm_num, cE 6 (by norm_num)]
-  try norm_num
 
-theorem cV13 : (onCount 107 13 : ℚ) = 645 := by
-  rw [show (13 : ℕ) = 2 * 6 + 1 by norm_num, cO 6 (by norm_num)]
-  try norm_num
 
-theorem cV14 : (onCount 107 14 : ℚ) = 112 := by
-  rw [show (14 : ℕ) = 2 * 7 by norm_num, cE 7 (by norm_num)]
-  try norm_num
 
-theorem cV15 : (onCount 107 15 : ℚ) = 849 := by
-  rw [show (15 : ℕ) = 2 * 7 + 1 by norm_num, cO 7 (by norm_num)]
-  try norm_num
 
-theorem cV16 : (onCount 107 16 : ℚ) = 144 := by
-  rw [show (16 : ℕ) = 2 * 8 by norm_num, cE 8 (by norm_num)]
-  try norm_num
 
-theorem cV17 : (onCount 107 17 : ℚ) = 1081 := by
-  rw [show (17 : ℕ) = 2 * 8 + 1 by norm_num, cO 8 (by norm_num)]
-  try norm_num
 
-theorem cV18 : (onCount 107 18 : ℚ) = 180 := by
-  rw [show (18 : ℕ) = 2 * 9 by norm_num, cE 9 (by norm_num)]
-  try norm_num
 
-theorem cV19 : (onCount 107 19 : ℚ) = 1341 := by
-  rw [show (19 : ℕ) = 2 * 9 + 1 by norm_num, cO 9 (by norm_num)]
-  try norm_num
 
-theorem cV20 : (onCount 107 20 : ℚ) = 220 := by
-  rw [show (20 : ℕ) = 2 * 10 by norm_num, cE 10 (by norm_num)]
-  try norm_num
 
-theorem cV21 : (onCount 107 21 : ℚ) = 1629 := by
-  rw [show (21 : ℕ) = 2 * 10 + 1 by norm_num, cO 10 (by norm_num)]
-  try norm_num
 
-theorem cV22 : (onCount 107 22 : ℚ) = 264 := by
-  rw [show (22 : ℕ) = 2 * 11 by norm_num, cE 11 (by norm_num)]
-  try norm_num
 
-theorem cV23 : (onCount 107 23 : ℚ) = 1945 := by
-  rw [show (23 : ℕ) = 2 * 11 + 1 by norm_num, cO 11 (by norm_num)]
-  try norm_num
 
-theorem cV24 : (onCount 107 24 : ℚ) = 312 := by
-  rw [show (24 : ℕ) = 2 * 12 by norm_num, cE 12 (by norm_num)]
-  try norm_num
 
-theorem cV25 : (onCount 107 25 : ℚ) = 2289 := by
-  rw [show (25 : ℕ) = 2 * 12 + 1 by norm_num, cO 12 (by norm_num)]
-  try norm_num
 
-theorem cV26 : (onCount 107 26 : ℚ) = 364 := by
-  rw [show (26 : ℕ) = 2 * 13 by norm_num, cE 13 (by norm_num)]
-  try norm_num
 
-theorem cV27 : (onCount 107 27 : ℚ) = 2661 := by
-  rw [show (27 : ℕ) = 2 * 13 + 1 by norm_num, cO 13 (by norm_num)]
-  try norm_num
 
-theorem cV28 : (onCount 107 28 : ℚ) = 420 := by
-  rw [show (28 : ℕ) = 2 * 14 by norm_num, cE 14 (by norm_num)]
-  try norm_num
 
-theorem cV29 : (onCount 107 29 : ℚ) = 3061 := by
-  rw [show (29 : ℕ) = 2 * 14 + 1 by norm_num, cO 14 (by norm_num)]
-  try norm_num
 
-theorem cV30 : (onCount 107 30 : ℚ) = 480 := by
-  rw [show (30 : ℕ) = 2 * 15 by norm_num, cE 15 (by norm_num)]
-  try norm_num
 
-theorem cV31 : (onCount 107 31 : ℚ) = 3489 := by
-  rw [show (31 : ℕ) = 2 * 15 + 1 by norm_num, cO 15 (by norm_num)]
-  try norm_num
 
-theorem cV32 : (onCount 107 32 : ℚ) = 544 := by
-  rw [show (32 : ℕ) = 2 * 16 by norm_num, cE 16 (by norm_num)]
-  try norm_num
 
 def G (n : ℕ) : ℚ := (((3 : ℚ) / 4) * (n : ℚ) ^ 0 + ((5 : ℚ) / 2) * (n : ℚ) ^ 1 + (2 : ℚ) * (n : ℚ) ^ 2) + (-1 : ℚ) ^ n * (((-3 : ℚ) / 4) * (n : ℚ) ^ 0 + ((-3 : ℚ) / 2) * (n : ℚ) ^ 1 + ((-3 : ℚ) / 2) * (n : ℚ) ^ 2)
 

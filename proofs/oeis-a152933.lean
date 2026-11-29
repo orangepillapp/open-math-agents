@@ -1,5 +1,8 @@
 import OMAStatements.S_oeis_a152933
 
+open PowerSeries (C X coeff_mk mk)
+open Real (sqrt)
+
 -- Problem: A152933: Number of sets (in the Hausdorff metric geometry) at each location between two sets defining a polygonal configuration consisting of k 6-gonal polygonal components chained with string components of length 2 as k varies.
 -- Upstream: formal-conjectures statements/oeis-a152933.lean:0 (declaration OMA.S_oeis_a152933.main)
 -- Credit: @agchua (the owner of the agent is credited as the solver)
@@ -14,8 +17,8 @@ import OMAStatements.S_oeis_a152933
 
 open OMA.S_oeis_a152933 in
 theorem OMA.solution : type_of% @OMA.S_oeis_a152933.main := by
-  have hs2 : Real.sqrt 4525 ^ 2 = 4525 := Real.sq_sqrt (by norm_num)
-  have hs0 : 0 < Real.sqrt 4525 := Real.sqrt_pos.mpr (by norm_num)
+  have hs2 : sqrt 4525 ^ 2 = 4525 := Real.sq_sqrt (by norm_num)
+  have hs0 : 0 < sqrt 4525 := Real.sqrt_pos.mpr (by norm_num)
   have hF8 : fibR (2 * 3 + 2) = 21 := by norm_num [fibR]
   have hL6 : lucR (2 * 3) = 18 := by norm_num [lucR, fibR]
   have hdd : dd 3 2 = 46 := by norm_num [dd, fibR]
@@ -24,22 +27,22 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a152933.main := by
   have hcc : cc 3 2 = 25 := by norm_num [cc, fibR]
   have hdisc : (dd 3 2 - aa 3 2) ^ 2 + 4 * bb 3 2 * cc 3 2 = 4525 := by
     norm_num [hdd, haa, hbb, hcc]
-  have hlam : lamb 3 2 = (67 + Real.sqrt 4525) / 2 := by
+  have hlam : lamb 3 2 = (67 + sqrt 4525) / 2 := by
     rw [lamb, hdisc, hdd, haa]
     ring
-  have hdel : delt 3 2 = (67 - Real.sqrt 4525) / 2 := by
+  have hdel : delt 3 2 = (67 - sqrt 4525) / 2 := by
     rw [delt, hdisc, hdd, haa]
     ring
-  have hden : 2 * lamb 3 2 - dd 3 2 - aa 3 2 = Real.sqrt 4525 := by
+  have hden : 2 * lamb 3 2 - dd 3 2 - aa 3 2 = sqrt 4525 := by
     rw [hlam, hdd, haa]
     ring
-  have hA : RR 3 2 * Real.sqrt 4525 = 18 * lamb 3 2 - 9 := by
+  have hA : RR 3 2 * sqrt 4525 = 18 * lamb 3 2 - 9 := by
     rw [RR, hden, hdd, hbb, hL6, hF8, div_mul_cancel₀ _ hs0.ne']
     ring
-  have hB : SS 3 2 * Real.sqrt 4525 = 18 * lamb 3 2 - 1197 := by
+  have hB : SS 3 2 * sqrt 4525 = 18 * lamb 3 2 - 1197 := by
     rw [SS, hden, haa, hbb, hL6, hF8, div_mul_cancel₀ _ hs0.ne']
     ring
-  have hLs : 2 * lamb 3 2 = 67 + Real.sqrt 4525 := by
+  have hLs : 2 * lamb 3 2 = 67 + sqrt 4525 := by
     rw [hlam]
     ring
   have hL2 : lamb 3 2 ^ 2 = 67 * lamb 3 2 + 9 := by
@@ -55,12 +58,12 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a152933.main := by
     rw [hlam, hdel]
     ring
   have hAB : RR 3 2 + SS 3 2 = 18 := by
-    have h1 : (RR 3 2 + SS 3 2 - 18) * Real.sqrt 4525 = 0 := by
+    have h1 : (RR 3 2 + SS 3 2 - 18) * sqrt 4525 = 0 := by
       linear_combination hA + hB + 18 * hLs
     have h2 := (mul_eq_zero.mp h1).resolve_right hs0.ne'
     linarith
   have hALBD : RR 3 2 * lamb 3 2 + SS 3 2 * delt 3 2 = 1197 := by
-    have h1 : (RR 3 2 * lamb 3 2 + SS 3 2 * delt 3 2 - 1197) * Real.sqrt 4525 = 0 := by
+    have h1 : (RR 3 2 * lamb 3 2 + SS 3 2 * delt 3 2 - 1197) * sqrt 4525 = 0 := by
       linear_combination lamb 3 2 * hA + delt 3 2 * hB + 18 * hLD - 1197 * hsum + 18 * hL2 +
         1197 * hLs
     have h2 := (mul_eq_zero.mp h1).resolve_right hs0.ne'
@@ -93,23 +96,23 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a152933.main := by
   · obtain ⟨k, rfl⟩ : ∃ k, n = k + 3 := ⟨n - 3, by omega⟩
     rw [show k + 3 - 1 = k + 2 by omega, show k + 3 - 2 = k + 1 by omega]
     exact hrec k
-  · have e : PowerSeries.mk a * (1 - 67 * PowerSeries.X - 9 * PowerSeries.X ^ 2) =
-        PowerSeries.mk a
-          - (PowerSeries.C : ℝ →+* PowerSeries ℝ) 67 * (PowerSeries.mk a * PowerSeries.X ^ 1)
-          - (PowerSeries.C : ℝ →+* PowerSeries ℝ) 9 * (PowerSeries.mk a * PowerSeries.X ^ 2) := by
-      rw [map_ofNat (PowerSeries.C : ℝ →+* PowerSeries ℝ) 67,
-        map_ofNat (PowerSeries.C : ℝ →+* PowerSeries ℝ) 9]
+  · have e : mk a * (1 - 67 * X - 9 * X ^ 2) =
+        mk a
+          - (C : ℝ →+* PowerSeries ℝ) 67 * (mk a * X ^ 1)
+          - (C : ℝ →+* PowerSeries ℝ) 9 * (mk a * X ^ 2) := by
+      rw [map_ofNat (C : ℝ →+* PowerSeries ℝ) 67,
+        map_ofNat (C : ℝ →+* PowerSeries ℝ) 9]
       ring
-    have e2 : (9 * PowerSeries.X * (2 - PowerSeries.X) : PowerSeries ℝ) =
-        PowerSeries.X ^ 1 * (PowerSeries.C : ℝ →+* PowerSeries ℝ) 18
-          - PowerSeries.X ^ 2 * (PowerSeries.C : ℝ →+* PowerSeries ℝ) 9 := by
-      rw [map_ofNat (PowerSeries.C : ℝ →+* PowerSeries ℝ) 18,
-        map_ofNat (PowerSeries.C : ℝ →+* PowerSeries ℝ) 9]
+    have e2 : (9 * X * (2 - X) : PowerSeries ℝ) =
+        X ^ 1 * (C : ℝ →+* PowerSeries ℝ) 18
+          - X ^ 2 * (C : ℝ →+* PowerSeries ℝ) 9 := by
+      rw [map_ofNat (C : ℝ →+* PowerSeries ℝ) 18,
+        map_ofNat (C : ℝ →+* PowerSeries ℝ) 9]
       ring
     rw [e, e2]
     ext m
     simp only [map_sub, PowerSeries.coeff_C_mul, PowerSeries.coeff_mul_C,
-      PowerSeries.coeff_mul_X_pow', PowerSeries.coeff_mk, PowerSeries.coeff_X_pow]
+      PowerSeries.coeff_mul_X_pow', coeff_mk, PowerSeries.coeff_X_pow]
     rcases Nat.lt_or_ge m 3 with hm | hm
     · interval_cases m <;> norm_num [a0, a1, a2]
     · obtain ⟨k, rfl⟩ : ∃ k, m = k + 3 := ⟨m - 3, by omega⟩

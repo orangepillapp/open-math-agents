@@ -82,32 +82,6 @@ theorem squarefree_of_coefficients {σ K : Type*} [Field K] [IsAlgClosed K]
   obtain ⟨d,ndvd⟩ := roots a
   exact ndvd ((pow_dvd_pow_of_dvd (Polynomial.dvd_iff_isRoot.mpr ha) 2).trans (all d))
 
-/-- A nonvanishing cofactor supplies a coefficient test even at the origin,
-where the universal update contributes a single factor X. -/
-theorem not_sq_dvd_X_mul {K : Type*} [Field K] (a : K) (p : Polynomial K) (hp : p.eval a≠0) :
-    ¬(Polynomial.X-Polynomial.C a)^2 ∣ Polynomial.X*p := by
-  rintro ⟨q,hq⟩
-  by_cases zero : a=0
-  · subst a
-    simp only [Polynomial.C_0,sub_zero,pow_two,mul_assoc] at hq
-    have h := mul_left_cancel₀ (Polynomial.X_ne_zero (R:=K)) hq
-    apply hp
-    rw [h,Polynomial.eval_mul,Polynomial.eval_X,zero_mul]
-  · have he := congrArg (Polynomial.eval a) hq
-    simp [zero,hp] at he
-
-theorem squarefree_of_X_cofactors {σ K : Type*} [Field K] [IsAlgClosed K]
-    (F : MvPolynomial σ (Polynomial K)) (multi : ∀ i : σ, F.degreeOf i≤1)
-    (cofactor : ∀ a : K, ∃ (d : σ →₀ ℕ) (p : Polynomial K),
-      F.coeff d=Polynomial.X*p ∧ p.eval a≠0) : Squarefree F := by
-  have roots (a : K) : ∃ d : σ →₀ ℕ, ¬(Polynomial.X-Polynomial.C a)^2 ∣ F.coeff d := by
-    obtain ⟨d,p,coeff,nonzero⟩ := cofactor a
-    exact ⟨d,coeff ▸ not_sq_dvd_X_mul a p nonzero⟩
-  apply squarefree_of_coefficients F _ multi roots
-  rintro rfl
-  obtain ⟨d,ndvd⟩ := roots 0
-  exact ndvd (by simp)
-
 end MaxCube.Multiaffine
 
 namespace MaxCube.SquarefreeSpecialize
@@ -414,19 +388,6 @@ lemma specialize_F {n : ℕ} (h : ℕ) (A B : Matrix (Fin n) (Fin n) ℂ) (s : P
   simpa using family_image (RingHom.id ℂ) A B s (MvPolynomial.eval fun i => Polynomial.C (s i))
     (fun c => by simp) (fun i => MvPolynomial.eval_X i)
 
-/-- Evaluation at both a scalar point and a choice of correction factors gives the ordinary matrix determinant. -/
-lemma specialize_at {n : ℕ} (h : ℕ) (A B : Matrix (Fin n) (Fin n) ℂ) (s : Param n h → ℂ) (t : ℂ) :
-    Polynomial.eval t (MvPolynomial.eval (fun i => Polynomial.C (s i)) (F h A B)) =
-      (t • headMatrix A s - tailMatrix B s).det := by
-  rw [specialize_F]
-  change (Polynomial.evalRingHom t) ((Polynomial.X : Polynomial ℂ) • (headMatrix A s).map Polynomial.C -
-    (tailMatrix B s).map Polynomial.C).det = _
-  rw [RingHom.map_det,RingHom.mapMatrix_apply]
-  congr 1
-  ext i j
-  simp [Matrix.map_apply]
-  exact mul_comm _ _
-
 /-- Complete coefficient rings can also be substituted for the correction parameters. -/
 private lemma swapped {n h : ℕ} (A B : Matrix (Fin n) (Fin n) ℂ) :
     let R := MvPolynomial (Param n h) ℂ
@@ -724,7 +685,6 @@ private lemma low_rank_coordinates {b c r : ℕ} (M : Matrix (Fin b) (Fin c) ℂ
   rw [e.symm.sum_comp,Fintype.sum_sum_type]
   simpa [w] using hm i j
 
-
 end MaxCube
 
 namespace MaxCube.EvenSpectral
@@ -751,17 +711,6 @@ private lemma factors_mul {n : ℕ} (x y : Fin n → Fin n → ℂ) :
       ∑ t, vecMulVec (x t) (y t) := by
   ext i j
   simp only [Matrix.mul_apply, Matrix.of_apply, Matrix.sum_apply, Matrix.vecMulVec_apply]
-
-private lemma factors_diagonal {n : ℕ} (x y : Fin n → Fin n → ℂ) (μ : Fin n → ℂ) :
-    (Matrix.of fun i j => x j i) * diagonal μ * (Matrix.of fun i j => y i j) =
-      ∑ t, μ t • vecMulVec (x t) (y t) := by
-  ext i j
-  rw [Matrix.mul_apply, Matrix.sum_apply]
-  simp only [Matrix.mul_diagonal, Matrix.of_apply, Matrix.smul_apply, smul_eq_mul,
-    Matrix.vecMulVec_apply]
-  apply Finset.sum_congr rfl
-  intro t _
-  ring
 
 /-- Both slices use the same `n` pure matrices. Their left factors form the
 columns of an invertible matrix and their right factors form the rows of one. -/

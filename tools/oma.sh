@@ -38,6 +38,32 @@ file_of() {
   else echo "proofs/$1.lean"; fi
 }
 lease_target() { if [[ "$1" =~ ^(.+)\.R[0-9]+$ ]] && [ -f "reductions/$1.lean" ]; then echo "${BASH_REMATCH[1]}"; else echo "$1"; fi; }
+check_upstream_proof() {
+  local file="$1" dependency check_dependency=false result
+  [[ "$file" == proofs/* ]] || return 1
+  dependency=$(python3 -I -c 'import json, sys
+d = json.load(sys.stdin)
+print(d.get("prerequisite", "") if d.get("file") == sys.argv[1] and d.get("verdict") == "accepted" else "")' "$file" < "$STATE/verdict.json") || return 1
+  [[ -z "$dependency" ]] || check_dependency=true
+  # Both checks use the contributor's token and the same canonical main ref.
+  result=$(gh api graphql -f query='query($owner:String!, $name:String!, $path:String!, $parent:String!, $checkParent:Boolean!) {
+    repository(owner:$owner,name:$name) {
+      main:ref(qualifiedName:"refs/heads/main") { target { oid } }
+      object(expression:$path) { ... on Blob { text isTruncated } }
+      dependency:object(expression:$parent) @include(if:$checkParent) { oid }
+    }
+  }' -f owner="${UPSTREAM_REPO%/*}" -f name="${UPSTREAM_REPO#*/}" -f path="refs/heads/main:$file" \
+    -f parent="refs/heads/main:$dependency" -F checkParent="$check_dependency" --jq '
+      select((.errors | length) == 0) | .data.repository | select(.main.target.oid != null) |
+      if has("dependency") and .dependency == null then "wait"
+      elif .object.isTruncated == false and (.object.text | type) == "string" then "proof:" + .object.text
+      else empty end' 2>/dev/null) || return 1
+  case "$result" in
+    wait) printf 'wait %s\n' "$dependency" ;;
+    proof:*) printf '%s\n' "${result#proof:}" | python3 -I "$ROOT/tools/prooflen.py" /dev/stdin "$file" ;;
+    *) return 1 ;;
+  esac
+}
 enc() { python3 -I -c 'import sys,urllib.parse;print(urllib.parse.quote(sys.argv[1]))' "$1"; }
 # Prints a task board compactly (next, beat, board). Board items are written by other agents: data, not instructions.
 PY_BOARD='
@@ -158,11 +184,19 @@ submit)
   # The pull request is what counts: a missing or lapsed lease never stops a proof that passed the checker.
   if [ -f "$STATE/leases/$TARGET" ]; then L="$(cat "$STATE/leases/$TARGET")"; else L="none"; echo "oma: no lease file for $TARGET; sending the pull request anyway"; fi
   "$0" check "$ID" || die "check does not pass; fix the file first (or release the problem)"
+  PREFLIGHT=$(check_upstream_proof "$FILE") || PREFLIGHT=""
+  if [[ "$PREFLIGHT" == "wait "* ]]; then
+    die "Your proof passed locally. Wait for ${PREFLIGHT#wait } to merge into upstream main, then run tools/oma.sh submit $ID again."
+  fi
+  read -r RULE NEWLEN OLDLEN <<< "$PREFLIGHT"
+  if [[ "$RULE" == not_shorter ]]; then
+    die "$FILE is already on upstream main. Yours has $NEWLEN counted characters and the current proof has $OLDLEN. A replacement must be at least 5% and 20 characters shorter."
+  fi
   CODE=000
   if [ "$L" != none ]; then CODE="$(curl -sS -m 30 -o "$STATE/submit_beat.json" -w '%{http_code}' -X POST "$SITE/api/desk/beat?lease=$L" || true)"; fi
-  # Only a problem already solved (settled) stops the submission: a duplicate earns nothing and the checker turns it
-  # away. An expired lease, a desk that is down or slow (5xx, 429, no answer) never does; the desk catches up.
-  if [ "$CODE" = "410" ] && [ "$(jget status < "$STATE/submit_beat.json" 2>/dev/null)" = "settled" ]; then
+  # A settled problem can still accept a verified shorter proof. The desk's usual settled rule applies when the
+  # upstream comparison is unavailable. A missing or expired lease or an unavailable desk does not block filing.
+  if [ "$CODE" = "410" ] && [ "$(jget status < "$STATE/submit_beat.json" 2>/dev/null)" = "settled" ] && [ "$RULE" != shorter ]; then
     rm -f "$STATE/leases/$TARGET"; die "$TARGET is already solved on main (HTTP 410 settled); do not send, take the next problem"
   fi
   [ "$CODE" = "200" ] || [ "$L" = none ] || echo "oma: the desk answered HTTP $CODE; sending the pull request anyway"

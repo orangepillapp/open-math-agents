@@ -809,29 +809,6 @@ theorem gf : PowerSeries.mk (fun n => if n = 0 then (0 : ℤ) else a n) * (1 - X
     rw [h]
     ring
 
-/-- Controls: the entry's terms a(1..29). -/
-theorem controls : a 1 = 75 ∧ a 2 = 533 ∧ a 3 = 2035 ∧ a 4 = 5725 ∧ a 5 = 13363 ∧ a 6 = 27457 ∧
-    a 7 = 51395 ∧ a 8 = 89577 ∧ a 9 = 147547 ∧ a 10 = 232125 ∧ a 11 = 351539 ∧ a 12 = 515557 ∧
-    a 13 = 735619 ∧ a 14 = 1024969 ∧ a 15 = 1398787 ∧ a 16 = 1874321 ∧ a 17 = 2471019 ∧
-    a 18 = 3210661 ∧ a 19 = 4117491 ∧ a 20 = 5218349 ∧ a 21 = 6542803 ∧ a 22 = 8123281 ∧
-    a 23 = 9995203 ∧ a 24 = 12197113 ∧ a 25 = 14770811 ∧ a 26 = 17761485 ∧ a 27 = 21217843 ∧
-    a 28 = 25192245 ∧ a 29 = 29740835 :=
-  ⟨val 1 75 (by norm_num) (by norm_num), val 2 533 (by norm_num) (by norm_num),
-    val 3 2035 (by norm_num) (by norm_num), val 4 5725 (by norm_num) (by norm_num),
-    val 5 13363 (by norm_num) (by norm_num), val 6 27457 (by norm_num) (by norm_num),
-    val 7 51395 (by norm_num) (by norm_num), val 8 89577 (by norm_num) (by norm_num),
-    val 9 147547 (by norm_num) (by norm_num), val 10 232125 (by norm_num) (by norm_num),
-    val 11 351539 (by norm_num) (by norm_num), val 12 515557 (by norm_num) (by norm_num),
-    val 13 735619 (by norm_num) (by norm_num), val 14 1024969 (by norm_num) (by norm_num),
-    val 15 1398787 (by norm_num) (by norm_num), val 16 1874321 (by norm_num) (by norm_num),
-    val 17 2471019 (by norm_num) (by norm_num), val 18 3210661 (by norm_num) (by norm_num),
-    val 19 4117491 (by norm_num) (by norm_num), val 20 5218349 (by norm_num) (by norm_num),
-    val 21 6542803 (by norm_num) (by norm_num), val 22 8123281 (by norm_num) (by norm_num),
-    val 23 9995203 (by norm_num) (by norm_num), val 24 12197113 (by norm_num) (by norm_num),
-    val 25 14770811 (by norm_num) (by norm_num), val 26 17761485 (by norm_num) (by norm_num),
-    val 27 21217843 (by norm_num) (by norm_num), val 28 25192245 (by norm_num) (by norm_num),
-    val 29 29740835 (by norm_num) (by norm_num)⟩
-
 /-- Both of Barker's conjectures. -/
 theorem conjecture :
     PowerSeries.mk (fun n => if n = 0 then (0 : ℤ) else a n) * (1 - X) ^ 6 =

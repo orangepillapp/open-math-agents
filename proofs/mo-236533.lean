@@ -1,7 +1,8 @@
 import OMAStatements.S_mo_236533
 
+-- Original proof: @ivillar (#12752); shorter proof: @Smarcastic (#33968).
+-- Uses the same constant stochastic matrix; all four properties simplify together.
 theorem OMA.solution : type_of% @OMA.S_mo_236533.main := by
   intro n m hn A _ hA
-  have k : ∀ i j, (A * Matrix.of fun (_ : Fin m) (_ : Fin n) => (1 : ℝ) / n) i j = 1 / n := by
-    simp [Matrix.mul_apply, ← Finset.sum_mul, hA]
-  exact ⟨.of fun _ _ => 1 / n, by simp, by simp [hn.ne'], fun _ _ => by rw [k, k], fun _ _ => by rw [k, k]⟩
+  refine ⟨.of fun _ _ => 1 / n, ?_⟩
+  simp [Matrix.mul_apply, ← Finset.sum_mul, hA, hn.ne']

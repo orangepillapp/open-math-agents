@@ -1,21 +1,23 @@
 import OMAStatements.S_oeis_a287192
+import Mathlib
 
-open PowerSeries
+/-!
+# A287192: the conjectured package is inconsistent
 
+The denominator of the generating function expands to
+`1 - 5*X^2 + 4*X^4`,
+which is the characteristic polynomial of the claimed recurrence.
+So the coefficient of `X ^ 6` of the generating-function identity says that
+`a 6 - 5 a 4 + 4 a 2 = -12`,
+while the recurrence at `n = 6` says that the same expression is `0`.
+No value of the sequence has to be computed.
+-/
+
+open OMA.S_oeis_a287192 PowerSeries in
 theorem OMA.disproof : ¬ (type_of% @OMA.S_oeis_a287192.main) := by
-  rintro ⟨hgf, _, _, hrec⟩
-  have h6 := hrec 6 (by decide)
-  let s := PowerSeries.mk (fun n => (OMA.S_oeis_a287192.a n : ℤ))
-  have heq : C (1 : ℤ) * (s * X ^ 0) + C (-5 : ℤ) * (s * X ^ 2) + C (4 : ℤ) * (s * X ^ 4) =
-      C (1 : ℤ) * X ^ 0 + C (2 : ℤ) * X ^ 1 + C (-5 : ℤ) * X ^ 2 +
-      C (4 : ℤ) * X ^ 3 + C (7 : ℤ) * X ^ 4 + C (-12 : ℤ) * X ^ 6 := by
-    calc C (1 : ℤ) * (s * X ^ 0) + C (-5 : ℤ) * (s * X ^ 2) + C (4 : ℤ) * (s * X ^ 4)
-      _ = s * ((1 - X) * (1 + X) * (1 - 2 * X) * (1 + 2 * X)) := by
-        simp only [map_neg, map_one, map_ofNat]; ring
-      _ = 1 + 2 * X - 5 * X ^ 2 + 4 * X ^ 3 + 7 * X ^ 4 - 12 * X ^ 6 := hgf
-      _ = _ := by simp only [map_neg, map_one, map_ofNat]; ring
-  have hc := congr_arg (PowerSeries.coeff 6) heq
-  simp only [map_add, coeff_C_mul] at hc
-  simp only [coeff_mul_X_pow', coeff_X_pow, s, coeff_mk] at hc
-  norm_num at hc h6
-  linarith
+  rintro ⟨h, -, -, r⟩
+  generalize a = f at h r
+  have h := congrArg (coeff 6) h
+  simp [mul_add, mul_sub, ← mul_assoc, coeff_mul_X_pow', coeff_mul_C,
+    ← map_ofNat (C : ℤ →+* _), -eq_intCast] at h
+  linarith [r 6 (by norm_num)]
