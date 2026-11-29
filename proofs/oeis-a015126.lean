@@ -136,8 +136,7 @@ theorem prime_predecessor_dvd_target {p : ℕ} (hp : Nat.Prime p) (hp2 : p ≠ 2
     · -- a = 3; b = 1; c = 1; candidate 9
       norm_num at heq'
       subst p
-      have hfactor := hp.eq_one_or_self_of_dvd 3 (by norm_num)
-      norm_num at hfactor
+      norm_num at hp
     · -- a = 4; b = 1; c = 1; candidate 17
       norm_num at heq'
       subst p
@@ -145,18 +144,15 @@ theorem prime_predecessor_dvd_target {p : ℕ} (hp : Nat.Prime p) (hp2 : p ≠ 2
     · -- a = 5; b = 1; c = 1; candidate 33
       norm_num at heq'
       subst p
-      have hfactor := hp.eq_one_or_self_of_dvd 3 (by norm_num)
-      norm_num at hfactor
+      norm_num at hp
     · -- a = 6; b = 1; c = 1; candidate 65
       norm_num at heq'
       subst p
-      have hfactor := hp.eq_one_or_self_of_dvd 5 (by norm_num)
-      norm_num at hfactor
+      norm_num at hp
     · -- a = 7; b = 1; c = 1; candidate 129
       norm_num at heq'
       subst p
-      have hfactor := hp.eq_one_or_self_of_dvd 3 (by norm_num)
-      norm_num at hfactor
+      norm_num at hp
     · -- a = 8; b = 1; c = 1; candidate 257
       norm_num at heq'
       subst p
@@ -164,38 +160,31 @@ theorem prime_predecessor_dvd_target {p : ℕ} (hp : Nat.Prime p) (hp2 : p ≠ 2
     · -- a = 9; b = 1; c = 1; candidate 513
       norm_num at heq'
       subst p
-      have hfactor := hp.eq_one_or_self_of_dvd 3 (by norm_num)
-      norm_num at hfactor
+      norm_num at hp
     · -- a = 10; b = 1; c = 1; candidate 1025
       norm_num at heq'
       subst p
-      have hfactor := hp.eq_one_or_self_of_dvd 5 (by norm_num)
-      norm_num at hfactor
+      norm_num at hp
     · -- a = 11; b = 1; c = 1; candidate 2049
       norm_num at heq'
       subst p
-      have hfactor := hp.eq_one_or_self_of_dvd 3 (by norm_num)
-      norm_num at hfactor
+      norm_num at hp
     · -- a = 12; b = 1; c = 1; candidate 4097
       norm_num at heq'
       subst p
-      have hfactor := hp.eq_one_or_self_of_dvd 17 (by norm_num)
-      norm_num at hfactor
+      norm_num at hp
     · -- a = 13; b = 1; c = 1; candidate 8193
       norm_num at heq'
       subst p
-      have hfactor := hp.eq_one_or_self_of_dvd 3 (by norm_num)
-      norm_num at hfactor
+      norm_num at hp
     · -- a = 14; b = 1; c = 1; candidate 16385
       norm_num at heq'
       subst p
-      have hfactor := hp.eq_one_or_self_of_dvd 5 (by norm_num)
-      norm_num at hfactor
+      norm_num at hp
     · -- a = 15; b = 1; c = 1; candidate 32769
       norm_num at heq'
       subst p
-      have hfactor := hp.eq_one_or_self_of_dvd 3 (by norm_num)
-      norm_num at hfactor
+      norm_num at hp
     · -- a = 16; b = 1; c = 1; candidate 65537
       norm_num at heq'
       subst p
@@ -203,285 +192,229 @@ theorem prime_predecessor_dvd_target {p : ℕ} (hp : Nat.Prime p) (hp2 : p ≠ 2
     · -- a = 17; b = 1; c = 1; candidate 131073
       norm_num at heq'
       subst p
-      have hfactor := hp.eq_one_or_self_of_dvd 3 (by norm_num)
-      norm_num at hfactor
+      norm_num at hp
     · -- a = 18; b = 1; c = 1; candidate 262145
       norm_num at heq'
       subst p
-      have hfactor := hp.eq_one_or_self_of_dvd 5 (by norm_num)
-      norm_num at hfactor
+      norm_num at hp
     · -- a = 19; b = 1; c = 1; candidate 524289
       norm_num at heq'
       subst p
-      have hfactor := hp.eq_one_or_self_of_dvd 3 (by norm_num)
-      norm_num at hfactor
+      norm_num at hp
     · -- a = 20; b = 1; c = 1; candidate 1048577
       norm_num at heq'
       subst p
-      have hfactor := hp.eq_one_or_self_of_dvd 17 (by norm_num)
-      norm_num at hfactor
+      norm_num at hp
     · -- a = 21; b = 1; c = 1; candidate 2097153
       norm_num at heq'
       subst p
-      have hfactor := hp.eq_one_or_self_of_dvd 3 (by norm_num)
-      norm_num at hfactor
+      norm_num at hp
     · -- a = 22; b = 1; c = 1; candidate 4194305
       norm_num at heq'
       subst p
-      have hfactor := hp.eq_one_or_self_of_dvd 5 (by norm_num)
-      norm_num at hfactor
+      norm_num at hp
     · -- a = 23; b = 1; c = 1; candidate 8388609
       norm_num at heq'
       subst p
-      have hfactor := hp.eq_one_or_self_of_dvd 3 (by norm_num)
-      norm_num at hfactor
+      norm_num at hp
     · -- a = 24; b = 1; c = 1; candidate 16777217
       norm_num at heq'
       subst p
-      have hfactor := hp.eq_one_or_self_of_dvd 97 (by norm_num)
-      norm_num at hfactor
+      norm_num at hp
     · -- a = 25; b = 1; c = 1; candidate 33554433
       norm_num at heq'
       subst p
-      have hfactor := hp.eq_one_or_self_of_dvd 3 (by norm_num)
-      norm_num at hfactor
+      norm_num at hp
     · -- a = 26; b = 1; c = 1; candidate 67108865
       norm_num at heq'
       subst p
-      have hfactor := hp.eq_one_or_self_of_dvd 5 (by norm_num)
-      norm_num at hfactor
+      norm_num at hp
     · -- a = 27; b = 1; c = 1; candidate 134217729
       norm_num at heq'
       subst p
-      have hfactor := hp.eq_one_or_self_of_dvd 3 (by norm_num)
-      norm_num at hfactor
+      norm_num at hp
     · -- a = 28; b = 1; c = 1; candidate 268435457
       norm_num at heq'
       subst p
-      have hfactor := hp.eq_one_or_self_of_dvd 17 (by norm_num)
-      norm_num at hfactor
+      norm_num at hp
     · -- a = 29; b = 1; c = 1; candidate 536870913
       norm_num at heq'
       subst p
-      have hfactor := hp.eq_one_or_self_of_dvd 3 (by norm_num)
-      norm_num at hfactor
+      norm_num at hp
     · -- a = 30; b = 1; c = 1; candidate 1073741825
       norm_num at heq'
       subst p
-      have hfactor := hp.eq_one_or_self_of_dvd 5 (by norm_num)
-      norm_num at hfactor
+      norm_num at hp
     · -- a = 31; b = 1; c = 1; candidate 2147483649
       norm_num at heq'
       subst p
-      have hfactor := hp.eq_one_or_self_of_dvd 3 (by norm_num)
-      norm_num at hfactor
+      norm_num at hp
     · -- a = 32; b = 1; c = 1; candidate 4294967297
       norm_num at heq'
       subst p
-      have hfactor := hp.eq_one_or_self_of_dvd 641 (by norm_num)
-      norm_num at hfactor
+      norm_num at hp
     · -- a = 33; b = 1; c = 1; candidate 8589934593
       norm_num at heq'
       subst p
-      have hfactor := hp.eq_one_or_self_of_dvd 3 (by norm_num)
-      norm_num at hfactor
+      norm_num at hp
     · -- a = 34; b = 1; c = 1; candidate 17179869185
       norm_num at heq'
       subst p
-      have hfactor := hp.eq_one_or_self_of_dvd 5 (by norm_num)
-      norm_num at hfactor
+      norm_num at hp
   · interval_cases a
     · -- a = 0; b = 1; c = 257; candidate 258
       norm_num at heq'
       subst p
-      have hfactor := hp.eq_one_or_self_of_dvd 2 (by norm_num)
-      norm_num at hfactor
+      norm_num at hp
     · -- a = 1; b = 1; c = 257; candidate 515
       norm_num at heq'
       subst p
-      have hfactor := hp.eq_one_or_self_of_dvd 5 (by norm_num)
-      norm_num at hfactor
+      norm_num at hp
     · -- a = 2; b = 1; c = 257; candidate 1029
       norm_num at heq'
       subst p
-      have hfactor := hp.eq_one_or_self_of_dvd 3 (by norm_num)
-      norm_num at hfactor
+      norm_num at hp
     · -- a = 3; b = 1; c = 257; candidate 2057
       norm_num at heq'
       subst p
-      have hfactor := hp.eq_one_or_self_of_dvd 11 (by norm_num)
-      norm_num at hfactor
+      norm_num at hp
     · -- a = 4; b = 1; c = 257; candidate 4113
       norm_num at heq'
       subst p
-      have hfactor := hp.eq_one_or_self_of_dvd 3 (by norm_num)
-      norm_num at hfactor
+      norm_num at hp
     · -- a = 5; b = 1; c = 257; candidate 8225
       norm_num at heq'
       subst p
-      have hfactor := hp.eq_one_or_self_of_dvd 5 (by norm_num)
-      norm_num at hfactor
+      norm_num at hp
     · -- a = 6; b = 1; c = 257; candidate 16449
       norm_num at heq'
       subst p
-      have hfactor := hp.eq_one_or_self_of_dvd 3 (by norm_num)
-      norm_num at hfactor
+      norm_num at hp
     · -- a = 7; b = 1; c = 257; candidate 32897
       norm_num at heq'
       subst p
-      have hfactor := hp.eq_one_or_self_of_dvd 67 (by norm_num)
-      norm_num at hfactor
+      norm_num at hp
     · -- a = 8; b = 1; c = 257; candidate 65793
       norm_num at heq'
       subst p
-      have hfactor := hp.eq_one_or_self_of_dvd 3 (by norm_num)
-      norm_num at hfactor
+      norm_num at hp
     · -- a = 9; b = 1; c = 257; candidate 131585
       norm_num at heq'
       subst p
-      have hfactor := hp.eq_one_or_self_of_dvd 5 (by norm_num)
-      norm_num at hfactor
+      norm_num at hp
     · -- a = 10; b = 1; c = 257; candidate 263169
       norm_num at heq'
       subst p
-      have hfactor := hp.eq_one_or_self_of_dvd 3 (by norm_num)
-      norm_num at hfactor
+      norm_num at hp
     · -- a = 11; b = 1; c = 257; candidate 526337
       norm_num at heq'
       subst p
-      have hfactor := hp.eq_one_or_self_of_dvd 7 (by norm_num)
-      norm_num at hfactor
+      norm_num at hp
     · -- a = 12; b = 1; c = 257; candidate 1052673
       norm_num at heq'
       subst p
-      have hfactor := hp.eq_one_or_self_of_dvd 3 (by norm_num)
-      norm_num at hfactor
+      norm_num at hp
     · -- a = 13; b = 1; c = 257; candidate 2105345
       norm_num at heq'
       subst p
-      have hfactor := hp.eq_one_or_self_of_dvd 5 (by norm_num)
-      norm_num at hfactor
+      norm_num at hp
     · -- a = 14; b = 1; c = 257; candidate 4210689
       norm_num at heq'
       subst p
-      have hfactor := hp.eq_one_or_self_of_dvd 3 (by norm_num)
-      norm_num at hfactor
+      norm_num at hp
     · -- a = 15; b = 1; c = 257; candidate 8421377
       norm_num at heq'
       subst p
-      have hfactor := hp.eq_one_or_self_of_dvd 1123 (by norm_num)
-      norm_num at hfactor
+      norm_num at hp
     · -- a = 16; b = 1; c = 257; candidate 16842753
       norm_num at heq'
       subst p
-      have hfactor := hp.eq_one_or_self_of_dvd 3 (by norm_num)
-      norm_num at hfactor
+      norm_num at hp
     · -- a = 17; b = 1; c = 257; candidate 33685505
       norm_num at heq'
       subst p
-      have hfactor := hp.eq_one_or_self_of_dvd 5 (by norm_num)
-      norm_num at hfactor
+      norm_num at hp
     · -- a = 18; b = 1; c = 257; candidate 67371009
       norm_num at heq'
       subst p
-      have hfactor := hp.eq_one_or_self_of_dvd 3 (by norm_num)
-      norm_num at hfactor
+      norm_num at hp
     · -- a = 19; b = 1; c = 257; candidate 134742017
       norm_num at heq'
       subst p
-      have hfactor := hp.eq_one_or_self_of_dvd 17 (by norm_num)
-      norm_num at hfactor
+      norm_num at hp
     · -- a = 20; b = 1; c = 257; candidate 269484033
       norm_num at heq'
       subst p
-      have hfactor := hp.eq_one_or_self_of_dvd 3 (by norm_num)
-      norm_num at hfactor
+      norm_num at hp
     · -- a = 21; b = 1; c = 257; candidate 538968065
       norm_num at heq'
       subst p
-      have hfactor := hp.eq_one_or_self_of_dvd 5 (by norm_num)
-      norm_num at hfactor
+      norm_num at hp
     · -- a = 22; b = 1; c = 257; candidate 1077936129
       norm_num at heq'
       subst p
-      have hfactor := hp.eq_one_or_self_of_dvd 3 (by norm_num)
-      norm_num at hfactor
+      norm_num at hp
     · -- a = 23; b = 1; c = 257; candidate 2155872257
       norm_num at heq'
       subst p
-      have hfactor := hp.eq_one_or_self_of_dvd 7 (by norm_num)
-      norm_num at hfactor
+      norm_num at hp
     · -- a = 24; b = 1; c = 257; candidate 4311744513
       norm_num at heq'
       subst p
-      have hfactor := hp.eq_one_or_self_of_dvd 3 (by norm_num)
-      norm_num at hfactor
+      norm_num at hp
     · -- a = 25; b = 1; c = 257; candidate 8623489025
       norm_num at heq'
       subst p
-      have hfactor := hp.eq_one_or_self_of_dvd 5 (by norm_num)
-      norm_num at hfactor
+      norm_num at hp
     · -- a = 26; b = 1; c = 257; candidate 17246978049
       norm_num at heq'
       subst p
-      have hfactor := hp.eq_one_or_self_of_dvd 3 (by norm_num)
-      norm_num at hfactor
+      norm_num at hp
     · -- a = 27; b = 1; c = 257; candidate 34493956097
       norm_num at heq'
       subst p
-      have hfactor := hp.eq_one_or_self_of_dvd 17 (by norm_num)
-      norm_num at hfactor
+      norm_num at hp
     · -- a = 28; b = 1; c = 257; candidate 68987912193
       norm_num at heq'
       subst p
-      have hfactor := hp.eq_one_or_self_of_dvd 3 (by norm_num)
-      norm_num at hfactor
+      norm_num at hp
     · -- a = 29; b = 1; c = 257; candidate 137975824385
       norm_num at heq'
       subst p
-      have hfactor := hp.eq_one_or_self_of_dvd 5 (by norm_num)
-      norm_num at hfactor
+      norm_num at hp
     · -- a = 30; b = 1; c = 257; candidate 275951648769
       norm_num at heq'
       subst p
-      have hfactor := hp.eq_one_or_self_of_dvd 3 (by norm_num)
-      norm_num at hfactor
+      norm_num at hp
     · -- a = 31; b = 1; c = 257; candidate 551903297537
       norm_num at heq'
       subst p
-      have hfactor := hp.eq_one_or_self_of_dvd 1031 (by norm_num)
-      norm_num at hfactor
+      norm_num at hp
     · -- a = 32; b = 1; c = 257; candidate 1103806595073
       norm_num at heq'
       subst p
-      have hfactor := hp.eq_one_or_self_of_dvd 3 (by norm_num)
-      norm_num at hfactor
+      norm_num at hp
     · -- a = 33; b = 1; c = 257; candidate 2207613190145
       norm_num at heq'
       subst p
-      have hfactor := hp.eq_one_or_self_of_dvd 5 (by norm_num)
-      norm_num at hfactor
+      norm_num at hp
     · -- a = 34; b = 1; c = 257; candidate 4415226380289
       norm_num at heq'
       subst p
-      have hfactor := hp.eq_one_or_self_of_dvd 3 (by norm_num)
-      norm_num at hfactor
+      norm_num at hp
   · interval_cases a
     · -- a = 0; b = 17; c = 1; candidate 18
       norm_num at heq'
       subst p
-      have hfactor := hp.eq_one_or_self_of_dvd 2 (by norm_num)
-      norm_num at hfactor
+      norm_num at hp
     · -- a = 1; b = 17; c = 1; candidate 35
       norm_num at heq'
       subst p
-      have hfactor := hp.eq_one_or_self_of_dvd 5 (by norm_num)
-      norm_num at hfactor
+      norm_num at hp
     · -- a = 2; b = 17; c = 1; candidate 69
       norm_num at heq'
       subst p
-      have hfactor := hp.eq_one_or_self_of_dvd 3 (by norm_num)
-      norm_num at hfactor
+      norm_num at hp
     · -- a = 3; b = 17; c = 1; candidate 137
       norm_num at heq'
       subst p
@@ -489,58 +422,47 @@ theorem prime_predecessor_dvd_target {p : ℕ} (hp : Nat.Prime p) (hp2 : p ≠ 2
     · -- a = 4; b = 17; c = 1; candidate 273
       norm_num at heq'
       subst p
-      have hfactor := hp.eq_one_or_self_of_dvd 3 (by norm_num)
-      norm_num at hfactor
+      norm_num at hp
     · -- a = 5; b = 17; c = 1; candidate 545
       norm_num at heq'
       subst p
-      have hfactor := hp.eq_one_or_self_of_dvd 5 (by norm_num)
-      norm_num at hfactor
+      norm_num at hp
     · -- a = 6; b = 17; c = 1; candidate 1089
       norm_num at heq'
       subst p
-      have hfactor := hp.eq_one_or_self_of_dvd 3 (by norm_num)
-      norm_num at hfactor
+      norm_num at hp
     · -- a = 7; b = 17; c = 1; candidate 2177
       norm_num at heq'
       subst p
-      have hfactor := hp.eq_one_or_self_of_dvd 7 (by norm_num)
-      norm_num at hfactor
+      norm_num at hp
     · -- a = 8; b = 17; c = 1; candidate 4353
       norm_num at heq'
       subst p
-      have hfactor := hp.eq_one_or_self_of_dvd 3 (by norm_num)
-      norm_num at hfactor
+      norm_num at hp
     · -- a = 9; b = 17; c = 1; candidate 8705
       norm_num at heq'
       subst p
-      have hfactor := hp.eq_one_or_self_of_dvd 5 (by norm_num)
-      norm_num at hfactor
+      norm_num at hp
     · -- a = 10; b = 17; c = 1; candidate 17409
       norm_num at heq'
       subst p
-      have hfactor := hp.eq_one_or_self_of_dvd 3 (by norm_num)
-      norm_num at hfactor
+      norm_num at hp
     · -- a = 11; b = 17; c = 1; candidate 34817
       norm_num at heq'
       subst p
-      have hfactor := hp.eq_one_or_self_of_dvd 37 (by norm_num)
-      norm_num at hfactor
+      norm_num at hp
     · -- a = 12; b = 17; c = 1; candidate 69633
       norm_num at heq'
       subst p
-      have hfactor := hp.eq_one_or_self_of_dvd 3 (by norm_num)
-      norm_num at hfactor
+      norm_num at hp
     · -- a = 13; b = 17; c = 1; candidate 139265
       norm_num at heq'
       subst p
-      have hfactor := hp.eq_one_or_self_of_dvd 5 (by norm_num)
-      norm_num at hfactor
+      norm_num at hp
     · -- a = 14; b = 17; c = 1; candidate 278529
       norm_num at heq'
       subst p
-      have hfactor := hp.eq_one_or_self_of_dvd 3 (by norm_num)
-      norm_num at hfactor
+      norm_num at hp
     · -- a = 15; b = 17; c = 1; candidate 557057
       norm_num at heq'
       subst p
@@ -548,58 +470,47 @@ theorem prime_predecessor_dvd_target {p : ℕ} (hp : Nat.Prime p) (hp2 : p ≠ 2
     · -- a = 16; b = 17; c = 1; candidate 1114113
       norm_num at heq'
       subst p
-      have hfactor := hp.eq_one_or_self_of_dvd 3 (by norm_num)
-      norm_num at hfactor
+      norm_num at hp
     · -- a = 17; b = 17; c = 1; candidate 2228225
       norm_num at heq'
       subst p
-      have hfactor := hp.eq_one_or_self_of_dvd 5 (by norm_num)
-      norm_num at hfactor
+      norm_num at hp
     · -- a = 18; b = 17; c = 1; candidate 4456449
       norm_num at heq'
       subst p
-      have hfactor := hp.eq_one_or_self_of_dvd 3 (by norm_num)
-      norm_num at hfactor
+      norm_num at hp
     · -- a = 19; b = 17; c = 1; candidate 8912897
       norm_num at heq'
       subst p
-      have hfactor := hp.eq_one_or_self_of_dvd 7 (by norm_num)
-      norm_num at hfactor
+      norm_num at hp
     · -- a = 20; b = 17; c = 1; candidate 17825793
       norm_num at heq'
       subst p
-      have hfactor := hp.eq_one_or_self_of_dvd 3 (by norm_num)
-      norm_num at hfactor
+      norm_num at hp
     · -- a = 21; b = 17; c = 1; candidate 35651585
       norm_num at heq'
       subst p
-      have hfactor := hp.eq_one_or_self_of_dvd 5 (by norm_num)
-      norm_num at hfactor
+      norm_num at hp
     · -- a = 22; b = 17; c = 1; candidate 71303169
       norm_num at heq'
       subst p
-      have hfactor := hp.eq_one_or_self_of_dvd 3 (by norm_num)
-      norm_num at hfactor
+      norm_num at hp
     · -- a = 23; b = 17; c = 1; candidate 142606337
       norm_num at heq'
       subst p
-      have hfactor := hp.eq_one_or_self_of_dvd 9871 (by norm_num)
-      norm_num at hfactor
+      norm_num at hp
     · -- a = 24; b = 17; c = 1; candidate 285212673
       norm_num at heq'
       subst p
-      have hfactor := hp.eq_one_or_self_of_dvd 3 (by norm_num)
-      norm_num at hfactor
+      norm_num at hp
     · -- a = 25; b = 17; c = 1; candidate 570425345
       norm_num at heq'
       subst p
-      have hfactor := hp.eq_one_or_self_of_dvd 5 (by norm_num)
-      norm_num at hfactor
+      norm_num at hp
     · -- a = 26; b = 17; c = 1; candidate 1140850689
       norm_num at heq'
       subst p
-      have hfactor := hp.eq_one_or_self_of_dvd 3 (by norm_num)
-      norm_num at hfactor
+      norm_num at hp
     · -- a = 27; b = 17; c = 1; candidate 2281701377
       norm_num at heq'
       subst p
@@ -607,49 +518,40 @@ theorem prime_predecessor_dvd_target {p : ℕ} (hp : Nat.Prime p) (hp2 : p ≠ 2
     · -- a = 28; b = 17; c = 1; candidate 4563402753
       norm_num at heq'
       subst p
-      have hfactor := hp.eq_one_or_self_of_dvd 3 (by norm_num)
-      norm_num at hfactor
+      norm_num at hp
     · -- a = 29; b = 17; c = 1; candidate 9126805505
       norm_num at heq'
       subst p
-      have hfactor := hp.eq_one_or_self_of_dvd 5 (by norm_num)
-      norm_num at hfactor
+      norm_num at hp
     · -- a = 30; b = 17; c = 1; candidate 18253611009
       norm_num at heq'
       subst p
-      have hfactor := hp.eq_one_or_self_of_dvd 3 (by norm_num)
-      norm_num at hfactor
+      norm_num at hp
     · -- a = 31; b = 17; c = 1; candidate 36507222017
       norm_num at heq'
       subst p
-      have hfactor := hp.eq_one_or_self_of_dvd 7 (by norm_num)
-      norm_num at hfactor
+      norm_num at hp
     · -- a = 32; b = 17; c = 1; candidate 73014444033
       norm_num at heq'
       subst p
-      have hfactor := hp.eq_one_or_self_of_dvd 3 (by norm_num)
-      norm_num at hfactor
+      norm_num at hp
     · -- a = 33; b = 17; c = 1; candidate 146028888065
       norm_num at heq'
       subst p
-      have hfactor := hp.eq_one_or_self_of_dvd 5 (by norm_num)
-      norm_num at hfactor
+      norm_num at hp
     · -- a = 34; b = 17; c = 1; candidate 292057776129
       norm_num at heq'
       subst p
-      have hfactor := hp.eq_one_or_self_of_dvd 3 (by norm_num)
-      norm_num at hfactor
+      norm_num at hp
   · interval_cases a
     · -- a = 0; b = 17; c = 257; candidate 4370
       norm_num at heq'
       subst p
-      have hfactor := hp.eq_one_or_self_of_dvd 2 (by norm_num)
-      norm_num at hfactor
+      norm_num at hp
     · -- a = 1; b = 17; c = 257; candidate 8739
       norm_num at heq'
       subst p
-      have hfactor := hp.eq_one_or_self_of_dvd 3 (by norm_num)
-      norm_num at hfactor
+      norm_num at hp
     · -- a = 2; b = 17; c = 257; candidate 17477
       norm_num at heq'
       subst p
@@ -657,163 +559,131 @@ theorem prime_predecessor_dvd_target {p : ℕ} (hp : Nat.Prime p) (hp2 : p ≠ 2
     · -- a = 3; b = 17; c = 257; candidate 34953
       norm_num at heq'
       subst p
-      have hfactor := hp.eq_one_or_self_of_dvd 3 (by norm_num)
-      norm_num at hfactor
+      norm_num at hp
     · -- a = 4; b = 17; c = 257; candidate 69905
       norm_num at heq'
       subst p
-      have hfactor := hp.eq_one_or_self_of_dvd 5 (by norm_num)
-      norm_num at hfactor
+      norm_num at hp
     · -- a = 5; b = 17; c = 257; candidate 139809
       norm_num at heq'
       subst p
-      have hfactor := hp.eq_one_or_self_of_dvd 3 (by norm_num)
-      norm_num at hfactor
+      norm_num at hp
     · -- a = 6; b = 17; c = 257; candidate 279617
       norm_num at heq'
       subst p
-      have hfactor := hp.eq_one_or_self_of_dvd 13 (by norm_num)
-      norm_num at hfactor
+      norm_num at hp
     · -- a = 7; b = 17; c = 257; candidate 559233
       norm_num at heq'
       subst p
-      have hfactor := hp.eq_one_or_self_of_dvd 3 (by norm_num)
-      norm_num at hfactor
+      norm_num at hp
     · -- a = 8; b = 17; c = 257; candidate 1118465
       norm_num at heq'
       subst p
-      have hfactor := hp.eq_one_or_self_of_dvd 5 (by norm_num)
-      norm_num at hfactor
+      norm_num at hp
     · -- a = 9; b = 17; c = 257; candidate 2236929
       norm_num at heq'
       subst p
-      have hfactor := hp.eq_one_or_self_of_dvd 3 (by norm_num)
-      norm_num at hfactor
+      norm_num at hp
     · -- a = 10; b = 17; c = 257; candidate 4473857
       norm_num at heq'
       subst p
-      have hfactor := hp.eq_one_or_self_of_dvd 443 (by norm_num)
-      norm_num at hfactor
+      norm_num at hp
     · -- a = 11; b = 17; c = 257; candidate 8947713
       norm_num at heq'
       subst p
-      have hfactor := hp.eq_one_or_self_of_dvd 3 (by norm_num)
-      norm_num at hfactor
+      norm_num at hp
     · -- a = 12; b = 17; c = 257; candidate 17895425
       norm_num at heq'
       subst p
-      have hfactor := hp.eq_one_or_self_of_dvd 5 (by norm_num)
-      norm_num at hfactor
+      norm_num at hp
     · -- a = 13; b = 17; c = 257; candidate 35790849
       norm_num at heq'
       subst p
-      have hfactor := hp.eq_one_or_self_of_dvd 3 (by norm_num)
-      norm_num at hfactor
+      norm_num at hp
     · -- a = 14; b = 17; c = 257; candidate 71581697
       norm_num at heq'
       subst p
-      have hfactor := hp.eq_one_or_self_of_dvd 11 (by norm_num)
-      norm_num at hfactor
+      norm_num at hp
     · -- a = 15; b = 17; c = 257; candidate 143163393
       norm_num at heq'
       subst p
-      have hfactor := hp.eq_one_or_self_of_dvd 3 (by norm_num)
-      norm_num at hfactor
+      norm_num at hp
     · -- a = 16; b = 17; c = 257; candidate 286326785
       norm_num at heq'
       subst p
-      have hfactor := hp.eq_one_or_self_of_dvd 5 (by norm_num)
-      norm_num at hfactor
+      norm_num at hp
     · -- a = 17; b = 17; c = 257; candidate 572653569
       norm_num at heq'
       subst p
-      have hfactor := hp.eq_one_or_self_of_dvd 3 (by norm_num)
-      norm_num at hfactor
+      norm_num at hp
     · -- a = 18; b = 17; c = 257; candidate 1145307137
       norm_num at heq'
       subst p
-      have hfactor := hp.eq_one_or_self_of_dvd 13 (by norm_num)
-      norm_num at hfactor
+      norm_num at hp
     · -- a = 19; b = 17; c = 257; candidate 2290614273
       norm_num at heq'
       subst p
-      have hfactor := hp.eq_one_or_self_of_dvd 3 (by norm_num)
-      norm_num at hfactor
+      norm_num at hp
     · -- a = 20; b = 17; c = 257; candidate 4581228545
       norm_num at heq'
       subst p
-      have hfactor := hp.eq_one_or_self_of_dvd 5 (by norm_num)
-      norm_num at hfactor
+      norm_num at hp
     · -- a = 21; b = 17; c = 257; candidate 9162457089
       norm_num at heq'
       subst p
-      have hfactor := hp.eq_one_or_self_of_dvd 3 (by norm_num)
-      norm_num at hfactor
+      norm_num at hp
     · -- a = 22; b = 17; c = 257; candidate 18324914177
       norm_num at heq'
       subst p
-      have hfactor := hp.eq_one_or_self_of_dvd 23 (by norm_num)
-      norm_num at hfactor
+      norm_num at hp
     · -- a = 23; b = 17; c = 257; candidate 36649828353
       norm_num at heq'
       subst p
-      have hfactor := hp.eq_one_or_self_of_dvd 3 (by norm_num)
-      norm_num at hfactor
+      norm_num at hp
     · -- a = 24; b = 17; c = 257; candidate 73299656705
       norm_num at heq'
       subst p
-      have hfactor := hp.eq_one_or_self_of_dvd 5 (by norm_num)
-      norm_num at hfactor
+      norm_num at hp
     · -- a = 25; b = 17; c = 257; candidate 146599313409
       norm_num at heq'
       subst p
-      have hfactor := hp.eq_one_or_self_of_dvd 3 (by norm_num)
-      norm_num at hfactor
+      norm_num at hp
     · -- a = 26; b = 17; c = 257; candidate 293198626817
       norm_num at heq'
       subst p
-      have hfactor := hp.eq_one_or_self_of_dvd 79 (by norm_num)
-      norm_num at hfactor
+      norm_num at hp
     · -- a = 27; b = 17; c = 257; candidate 586397253633
       norm_num at heq'
       subst p
-      have hfactor := hp.eq_one_or_self_of_dvd 3 (by norm_num)
-      norm_num at hfactor
+      norm_num at hp
     · -- a = 28; b = 17; c = 257; candidate 1172794507265
       norm_num at heq'
       subst p
-      have hfactor := hp.eq_one_or_self_of_dvd 5 (by norm_num)
-      norm_num at hfactor
+      norm_num at hp
     · -- a = 29; b = 17; c = 257; candidate 2345589014529
       norm_num at heq'
       subst p
-      have hfactor := hp.eq_one_or_self_of_dvd 3 (by norm_num)
-      norm_num at hfactor
+      norm_num at hp
     · -- a = 30; b = 17; c = 257; candidate 4691178029057
       norm_num at heq'
       subst p
-      have hfactor := hp.eq_one_or_self_of_dvd 13 (by norm_num)
-      norm_num at hfactor
+      norm_num at hp
     · -- a = 31; b = 17; c = 257; candidate 9382356058113
       norm_num at heq'
       subst p
-      have hfactor := hp.eq_one_or_self_of_dvd 3 (by norm_num)
-      norm_num at hfactor
+      norm_num at hp
     · -- a = 32; b = 17; c = 257; candidate 18764712116225
       norm_num at heq'
       subst p
-      have hfactor := hp.eq_one_or_self_of_dvd 5 (by norm_num)
-      norm_num at hfactor
+      norm_num at hp
     · -- a = 33; b = 17; c = 257; candidate 37529424232449
       norm_num at heq'
       subst p
-      have hfactor := hp.eq_one_or_self_of_dvd 3 (by norm_num)
-      norm_num at hfactor
+      norm_num at hp
     · -- a = 34; b = 17; c = 257; candidate 75058848464897
       norm_num at heq'
       subst p
-      have hfactor := hp.eq_one_or_self_of_dvd 11 (by norm_num)
-      norm_num at hfactor
+      norm_num at hp
 
 
 def eligible : Finset ℕ := {3, 5, 17, 137, 257, 17477, 65537, 557057, 2281701377}

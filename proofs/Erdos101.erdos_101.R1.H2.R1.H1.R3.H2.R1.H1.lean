@@ -9,25 +9,15 @@ namespace VerticalElimination
 -- The coordinate description is from the merged Erdos101.R1.H2.R1.H1.R1 reduction.
 lemma vertical_line_eq {p q : ℝ²} (hpq : p ≠ q) (h0 : p 0 = q 0) :
     (line[ℝ, p, q] : Set ℝ²) = {z : ℝ² | z 0 = p 0} := by
-  have h1 : p 1 ≠ q 1 := by
-    intro h1eq
-    apply hpq
-    ext i
-    fin_cases i
-    · exact h0
-    · exact h1eq
+  have h1 : p 1 ≠ q 1 := fun he => hpq (by ext i; fin_cases i <;> assumption)
   ext z
   constructor
   · intro hz
-    have hmem : z -ᵥ p ∈ vectorSpan ℝ ({p, q} : Set ℝ²) := by
-      rw [← direction_affineSpan ℝ ({p, q} : Set ℝ²)]
-      exact AffineSubspace.vsub_mem_direction hz (left_mem_affineSpan_pair ℝ p q)
-    rw [vectorSpan_pair ℝ p q] at hmem
+    have hmem := AffineSubspace.vsub_mem_direction hz (left_mem_affineSpan_pair ℝ p q)
+    rw [direction_affineSpan ℝ ({p, q} : Set ℝ²), vectorSpan_pair ℝ p q] at hmem
     obtain ⟨t, ht⟩ := Submodule.mem_span_singleton.mp hmem
     have hzp : z = t • (p -ᵥ q) +ᵥ p := by rw [ht, vsub_vadd]
-    rw [hzp]
-    change (t • (p -ᵥ q) +ᵥ p) 0 = p 0
-    simp [h0]
+    simp [hzp, h0]
   · intro hz
     change z 0 = p 0 at hz
     let t : ℝ := (z 1 - p 1) / (q 1 - p 1)
@@ -37,9 +27,8 @@ lemma vertical_line_eq {p q : ℝ²} (hpq : p ≠ q) (h0 : p 0 = q 0) :
       · simp [h0, hz]
       · simp only [vadd_eq_add, vsub_eq_sub, PiLp.add_apply, PiLp.smul_apply,
           smul_eq_mul, PiLp.sub_apply]
-        have hsub : q 1 - p 1 ≠ 0 := sub_ne_zero.mpr h1.symm
         dsimp [t]
-        field_simp
+        field_simp [sub_ne_zero.mpr h1.symm]
         ring
     rw [← hline]
     exact AffineSubspace.smul_vsub_vadd_mem line[ℝ, p, q] t
@@ -50,11 +39,7 @@ lemma vertical_line_eq {p q : ℝ²} (hpq : p ≠ q) (h0 : p 0 = q 0) :
 lemma four_points {S : Finset ℝ²} {L : AffineSubspace ℝ ℝ²}
     (hL : L ∈ linesWithPointsFor 4 (S : Set ℝ²)) :
     (S.filter (fun p => p ∈ L)).card = 4 := by
-  have he : ((S.filter (fun p => p ∈ L) : Finset ℝ²) : Set ℝ²) = (L : Set ℝ²) ∩ S := by
-    ext p
-    simp [and_comm]
-  rw [← Set.ncard_coe_finset, he]
-  exact hL.2
+  simpa [← Set.ncard_coe_finset, Finset.coe_filter, Set.inter_def, and_comm] using hL.2
 
 end VerticalElimination
 
@@ -68,8 +53,8 @@ private lemma vertical_count (S : Finset ℝ²) (A : Finset (AffineSubspace ℝ 
   have fiber (L) (hL : L ∈ V) : ∃ x : ℝ, (L : Set ℝ²) = {z : ℝ² | z 0 = x} := by
     obtain ⟨ha,p,_,q,_,hp,hq,hne,heq⟩ := Finset.mem_filter.mp hL
     obtain ⟨⟨a,_,b,_,_,rfl⟩,_⟩ := hA L ha
-    have h := affineSpan_pair_eq_of_mem_of_mem_of_ne hp hq hne
-    exact ⟨p 0, h ▸ VerticalElimination.vertical_line_eq hne heq⟩
+    exact ⟨p 0, (affineSpan_pair_eq_of_mem_of_mem_of_ne hp hq hne) ▸
+      VerticalElimination.vertical_line_eq hne heq⟩
   have disj : (V : Set (AffineSubspace ℝ ℝ²)).PairwiseDisjoint pts := by
     intro L hL M hM hne
     apply Finset.disjoint_left.mpr

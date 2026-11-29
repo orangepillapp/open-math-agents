@@ -6,8 +6,6 @@ namespace OMA.S_oeis_a270751
 open Real
 
 lemma phi_pos : 0 < Real.goldenRatio := Real.goldenRatio_pos
-lemma phi_gt : 1 < Real.goldenRatio := Real.one_lt_goldenRatio
-lemma phi_sq : Real.goldenRatio ^ 2 = Real.goldenRatio + 1 := Real.goldenRatio_sq
 
 lemma choice_eq (s : ℝ) (n c : ℕ) (hc : 0 < c ∧ s + r n / c < 1)
     (hmin : ∀ m : ℕ, 0 < m ∧ s + r n / m < 1 → c ≤ m) : choice s n = c := by
@@ -48,10 +46,8 @@ lemma step (k : ℕ) (hS : S (k + 1) = 1 - f k / Real.goldenRatio) (hf : 0 < f k
     rw [e]
     have h1 : (1 - f k / Real.goldenRatio + (1 / ((((k + 1 : ℕ) : ℝ) + 1) * m)) / Real.goldenRatio < 1)
         ↔ (1 / ((((k + 1 : ℕ) : ℝ) + 1) * m)) < f k := by
-      have h0 : 1 - f k / Real.goldenRatio + (1 / ((((k + 1 : ℕ) : ℝ) + 1) * m)) / Real.goldenRatio < 1
-          ↔ (1 / ((((k + 1 : ℕ) : ℝ) + 1) * m)) / Real.goldenRatio < f k / Real.goldenRatio := by
-        constructor <;> intro h <;> linarith
-      rw [h0, div_lt_div_iff_of_pos_right hp]
+      refine Iff.trans ?_ (div_lt_div_iff_of_pos_right hp)
+      constructor <;> intro h <;> linarith
     rw [h1, div_lt_iff₀ hf, div_lt_iff₀ (by positivity), div_lt_iff₀ hN]
     constructor <;> intro h <;> nlinarith
   refine ⟨?_, hlt⟩
@@ -64,7 +60,7 @@ lemma Q (k : ℕ) : S (k + 1) = 1 - f k / Real.goldenRatio ∧ 0 < f k ∧ Irrat
   induction k with
   | zero =>
     have hp := phi_pos
-    have hg := phi_gt
+    have hg := Real.one_lt_goldenRatio
     have hf0 : f 0 = Real.goldenRatio - 1 := rfl
     have hch : choice 0 1 = 1 := by
       apply choice_eq
@@ -81,7 +77,7 @@ lemma Q (k : ℕ) : S (k + 1) = 1 - f k / Real.goldenRatio ∧ 0 < f k ∧ Irrat
       simp only [Nat.cast_one, one_mul, div_one, zero_add]
     refine ⟨?_, ?_, ?_⟩
     · rw [hS, hf0]
-      have h2 := phi_sq
+      have h2 := Real.goldenRatio_sq
       field_simp
       nlinarith
     · rw [hf0]; linarith
@@ -121,7 +117,6 @@ lemma Q (k : ℕ) : S (k + 1) = 1 - f k / Real.goldenRatio ∧ 0 < f k ∧ Irrat
     · rw [hfk]
       have := hirr.sub_ratCast (1 / (((k : ℚ) + 2) * (⌈xk k⌉₊ : ℚ)))
       convert this using 2
-      have hm0' : (⌈xk k⌉₊ : ℝ) ≠ 0 := hm'.ne'
       push_cast
       field_simp
       ring

@@ -60,98 +60,66 @@ lemma pt (m k : ℕ) :
   push_cast at he1
   have me1 : (Nat.choose (m + 2) (k) : ℚ) * ((3 : ℚ) + (m : ℚ)) = ((3 : ℚ) + (m : ℚ) + ((-1 : ℚ) * (k : ℚ))) * (Nat.choose (m + 3) (k) : ℚ) := by
     linear_combination ((-1 : ℚ)) * he1
-  have me1c : (Nat.choose (m + 2) (k) : ℚ) * ((3 : ℚ) + (m : ℚ)) = ((3 : ℚ) + (m : ℚ) + ((-1 : ℚ) * (k : ℚ))) * (Nat.choose (m + 3) (k) : ℚ) := by
-    have hx : ((3 : ℚ) + (m : ℚ)) ≠ 0 := by positivity
-    apply mul_right_cancel₀ hx
-    linear_combination (((3 : ℚ) + (m : ℚ))) * me1
   have e1 : (Nat.choose (m + 2) (k) : ℚ) = ((3 : ℚ) + (m : ℚ) + ((-1 : ℚ) * (k : ℚ))) * (Nat.choose (m + 3) (k) : ℚ) / ((3 : ℚ) + (m : ℚ)) := by
     have hx : ((3 : ℚ) + (m : ℚ)) ≠ 0 := by positivity
     rw [eq_div_iff hx]
-    exact me1c
+    exact me1
   have he2 := L1 (m + 1) (k) (m + 2) (k) (by ring) (by ring)
   push_cast at he2
   have me2 : (Nat.choose (m + 1) (k) : ℚ) * (((2 : ℚ) + (m : ℚ)) * ((3 : ℚ) + (m : ℚ))) = (((-3 : ℚ) + (k : ℚ) + ((-1 : ℚ) * (m : ℚ))) * ((-2 : ℚ) + (k : ℚ) + ((-1 : ℚ) * (m : ℚ)))) * (Nat.choose (m + 3) (k) : ℚ) := by
-    linear_combination (((-3 : ℚ) + ((-1 : ℚ) * (m : ℚ)))) * he2 + (((2 : ℚ) + (m : ℚ) + ((-1 : ℚ) * (k : ℚ)))) * me1c
-  have me2c : (Nat.choose (m + 1) (k) : ℚ) * (((2 : ℚ) + (m : ℚ)) * ((3 : ℚ) + (m : ℚ))) = (((-3 : ℚ) + (k : ℚ) + ((-1 : ℚ) * (m : ℚ))) * ((-2 : ℚ) + (k : ℚ) + ((-1 : ℚ) * (m : ℚ)))) * (Nat.choose (m + 3) (k) : ℚ) := by
-    have hx : (((2 : ℚ) + (m : ℚ)) * ((3 : ℚ) + (m : ℚ))) ≠ 0 := by positivity
-    apply mul_right_cancel₀ hx
-    linear_combination ((((2 : ℚ) + (m : ℚ)) * ((3 : ℚ) + (m : ℚ)))) * me2
+    linear_combination (((-3 : ℚ) + ((-1 : ℚ) * (m : ℚ)))) * he2 + (((2 : ℚ) + (m : ℚ) + ((-1 : ℚ) * (k : ℚ)))) * me1
   have e2 : (Nat.choose (m + 1) (k) : ℚ) = (((-3 : ℚ) + (k : ℚ) + ((-1 : ℚ) * (m : ℚ))) * ((-2 : ℚ) + (k : ℚ) + ((-1 : ℚ) * (m : ℚ)))) * (Nat.choose (m + 3) (k) : ℚ) / (((2 : ℚ) + (m : ℚ)) * ((3 : ℚ) + (m : ℚ))) := by
     have hx : (((2 : ℚ) + (m : ℚ)) * ((3 : ℚ) + (m : ℚ))) ≠ 0 := by positivity
     rw [eq_div_iff hx]
-    exact me2c
+    exact me2
   have he3 := L1 (m) (k) (m + 1) (k) (by ring) (by ring)
   push_cast at he3
   have me3 : (Nat.choose (m) (k) : ℚ) * (((1 : ℚ) + (m : ℚ)) * ((2 : ℚ) + (m : ℚ)) * ((3 : ℚ) + (m : ℚ))) = ((-1 : ℚ) * ((-1 : ℚ) + (k : ℚ) + ((-1 : ℚ) * (m : ℚ))) * ((-3 : ℚ) + (k : ℚ) + ((-1 : ℚ) * (m : ℚ))) * ((-2 : ℚ) + (k : ℚ) + ((-1 : ℚ) * (m : ℚ)))) * (Nat.choose (m + 3) (k) : ℚ) := by
-    linear_combination (((-1 : ℚ) * ((2 : ℚ) + (m : ℚ)) * ((3 : ℚ) + (m : ℚ)))) * he3 + (((1 : ℚ) + (m : ℚ) + ((-1 : ℚ) * (k : ℚ)))) * me2c
-  have me3c : (Nat.choose (m) (k) : ℚ) * (((1 : ℚ) + (m : ℚ)) * ((2 : ℚ) + (m : ℚ)) * ((3 : ℚ) + (m : ℚ))) = ((-1 : ℚ) * ((-1 : ℚ) + (k : ℚ) + ((-1 : ℚ) * (m : ℚ))) * ((-3 : ℚ) + (k : ℚ) + ((-1 : ℚ) * (m : ℚ))) * ((-2 : ℚ) + (k : ℚ) + ((-1 : ℚ) * (m : ℚ)))) * (Nat.choose (m + 3) (k) : ℚ) := by
-    have hx : (((1 : ℚ) + (m : ℚ)) * ((2 : ℚ) + (m : ℚ)) * ((3 : ℚ) + (m : ℚ))) ≠ 0 := by positivity
-    apply mul_right_cancel₀ hx
-    linear_combination ((((1 : ℚ) + (m : ℚ)) * ((2 : ℚ) + (m : ℚ)) * ((3 : ℚ) + (m : ℚ)))) * me3
+    linear_combination (((-1 : ℚ) * ((2 : ℚ) + (m : ℚ)) * ((3 : ℚ) + (m : ℚ)))) * he3 + (((1 : ℚ) + (m : ℚ) + ((-1 : ℚ) * (k : ℚ)))) * me2
   have e3 : (Nat.choose (m) (k) : ℚ) = ((-1 : ℚ) * ((-1 : ℚ) + (k : ℚ) + ((-1 : ℚ) * (m : ℚ))) * ((-3 : ℚ) + (k : ℚ) + ((-1 : ℚ) * (m : ℚ))) * ((-2 : ℚ) + (k : ℚ) + ((-1 : ℚ) * (m : ℚ)))) * (Nat.choose (m + 3) (k) : ℚ) / (((1 : ℚ) + (m : ℚ)) * ((2 : ℚ) + (m : ℚ)) * ((3 : ℚ) + (m : ℚ))) := by
     have hx : (((1 : ℚ) + (m : ℚ)) * ((2 : ℚ) + (m : ℚ)) * ((3 : ℚ) + (m : ℚ))) ≠ 0 := by positivity
     rw [eq_div_iff hx]
-    exact me3c
+    exact me3
   have he4 := L2 (m + 3) (k) (m + 3) (k + 1) (by ring) (by ring)
   push_cast at he4
   have me4 : (Nat.choose (m + 3) (k + 1) : ℚ) * ((1 : ℚ) + (k : ℚ)) = ((3 : ℚ) + (m : ℚ) + ((-1 : ℚ) * (k : ℚ))) * (Nat.choose (m + 3) (k) : ℚ) := by
     linear_combination ((1 : ℚ)) * he4
-  have me4c : (Nat.choose (m + 3) (k + 1) : ℚ) * ((1 : ℚ) + (k : ℚ)) = ((3 : ℚ) + (m : ℚ) + ((-1 : ℚ) * (k : ℚ))) * (Nat.choose (m + 3) (k) : ℚ) := by
-    have hx : ((1 : ℚ) + (k : ℚ)) ≠ 0 := by positivity
-    apply mul_right_cancel₀ hx
-    linear_combination (((1 : ℚ) + (k : ℚ))) * me4
   have e4 : (Nat.choose (m + 3) (k + 1) : ℚ) = ((3 : ℚ) + (m : ℚ) + ((-1 : ℚ) * (k : ℚ))) * (Nat.choose (m + 3) (k) : ℚ) / ((1 : ℚ) + (k : ℚ)) := by
     have hx : ((1 : ℚ) + (k : ℚ)) ≠ 0 := by positivity
     rw [eq_div_iff hx]
-    exact me4c
+    exact me4
   have he5 := L1 ((m + 2) + k) (k) (m + k + 3) (k) (by ring) (by ring)
   push_cast at he5
   have me5 : (Nat.choose ((m + 2) + k) (k) : ℚ) * ((3 : ℚ) + (k : ℚ) + (m : ℚ)) = ((3 : ℚ) + (m : ℚ)) * (Nat.choose (m + k + 3) (k) : ℚ) := by
     linear_combination ((-1 : ℚ)) * he5
-  have me5c : (Nat.choose ((m + 2) + k) (k) : ℚ) * ((3 : ℚ) + (k : ℚ) + (m : ℚ)) = ((3 : ℚ) + (m : ℚ)) * (Nat.choose (m + k + 3) (k) : ℚ) := by
-    have hx : ((3 : ℚ) + (k : ℚ) + (m : ℚ)) ≠ 0 := by positivity
-    apply mul_right_cancel₀ hx
-    linear_combination (((3 : ℚ) + (k : ℚ) + (m : ℚ))) * me5
   have e5 : (Nat.choose ((m + 2) + k) (k) : ℚ) = ((3 : ℚ) + (m : ℚ)) * (Nat.choose (m + k + 3) (k) : ℚ) / ((3 : ℚ) + (k : ℚ) + (m : ℚ)) := by
     have hx : ((3 : ℚ) + (k : ℚ) + (m : ℚ)) ≠ 0 := by positivity
     rw [eq_div_iff hx]
-    exact me5c
+    exact me5
   have he6 := L1 ((m + 1) + k) (k) ((m + 2) + k) (k) (by ring) (by ring)
   push_cast at he6
   have me6 : (Nat.choose ((m + 1) + k) (k) : ℚ) * (((2 : ℚ) + (k : ℚ) + (m : ℚ)) * ((3 : ℚ) + (k : ℚ) + (m : ℚ))) = (((2 : ℚ) + (m : ℚ)) * ((3 : ℚ) + (m : ℚ))) * (Nat.choose (m + k + 3) (k) : ℚ) := by
-    linear_combination (((-3 : ℚ) + ((-1 : ℚ) * (k : ℚ)) + ((-1 : ℚ) * (m : ℚ)))) * he6 + (((2 : ℚ) + (m : ℚ))) * me5c
-  have me6c : (Nat.choose ((m + 1) + k) (k) : ℚ) * (((2 : ℚ) + (k : ℚ) + (m : ℚ)) * ((3 : ℚ) + (k : ℚ) + (m : ℚ))) = (((2 : ℚ) + (m : ℚ)) * ((3 : ℚ) + (m : ℚ))) * (Nat.choose (m + k + 3) (k) : ℚ) := by
-    have hx : (((2 : ℚ) + (k : ℚ) + (m : ℚ)) * ((3 : ℚ) + (k : ℚ) + (m : ℚ))) ≠ 0 := by positivity
-    apply mul_right_cancel₀ hx
-    linear_combination ((((2 : ℚ) + (k : ℚ) + (m : ℚ)) * ((3 : ℚ) + (k : ℚ) + (m : ℚ)))) * me6
+    linear_combination (((-3 : ℚ) + ((-1 : ℚ) * (k : ℚ)) + ((-1 : ℚ) * (m : ℚ)))) * he6 + (((2 : ℚ) + (m : ℚ))) * me5
   have e6 : (Nat.choose ((m + 1) + k) (k) : ℚ) = (((2 : ℚ) + (m : ℚ)) * ((3 : ℚ) + (m : ℚ))) * (Nat.choose (m + k + 3) (k) : ℚ) / (((2 : ℚ) + (k : ℚ) + (m : ℚ)) * ((3 : ℚ) + (k : ℚ) + (m : ℚ))) := by
     have hx : (((2 : ℚ) + (k : ℚ) + (m : ℚ)) * ((3 : ℚ) + (k : ℚ) + (m : ℚ))) ≠ 0 := by positivity
     rw [eq_div_iff hx]
-    exact me6c
+    exact me6
   have he7 := L1 (m + k) (k) ((m + 1) + k) (k) (by ring) (by ring)
   push_cast at he7
   have me7 : (Nat.choose (m + k) (k) : ℚ) * (((1 : ℚ) + (k : ℚ) + (m : ℚ)) * ((2 : ℚ) + (k : ℚ) + (m : ℚ)) * ((3 : ℚ) + (k : ℚ) + (m : ℚ))) = (((1 : ℚ) + (m : ℚ)) * ((2 : ℚ) + (m : ℚ)) * ((3 : ℚ) + (m : ℚ))) * (Nat.choose (m + k + 3) (k) : ℚ) := by
-    linear_combination (((-1 : ℚ) * ((2 : ℚ) + (k : ℚ) + (m : ℚ)) * ((3 : ℚ) + (k : ℚ) + (m : ℚ)))) * he7 + (((1 : ℚ) + (m : ℚ))) * me6c
-  have me7c : (Nat.choose (m + k) (k) : ℚ) * (((1 : ℚ) + (k : ℚ) + (m : ℚ)) * ((2 : ℚ) + (k : ℚ) + (m : ℚ)) * ((3 : ℚ) + (k : ℚ) + (m : ℚ))) = (((1 : ℚ) + (m : ℚ)) * ((2 : ℚ) + (m : ℚ)) * ((3 : ℚ) + (m : ℚ))) * (Nat.choose (m + k + 3) (k) : ℚ) := by
-    have hx : (((1 : ℚ) + (k : ℚ) + (m : ℚ)) * ((2 : ℚ) + (k : ℚ) + (m : ℚ)) * ((3 : ℚ) + (k : ℚ) + (m : ℚ))) ≠ 0 := by positivity
-    apply mul_right_cancel₀ hx
-    linear_combination ((((1 : ℚ) + (k : ℚ) + (m : ℚ)) * ((2 : ℚ) + (k : ℚ) + (m : ℚ)) * ((3 : ℚ) + (k : ℚ) + (m : ℚ)))) * me7
+    linear_combination (((-1 : ℚ) * ((2 : ℚ) + (k : ℚ) + (m : ℚ)) * ((3 : ℚ) + (k : ℚ) + (m : ℚ)))) * he7 + (((1 : ℚ) + (m : ℚ))) * me6
   have e7 : (Nat.choose (m + k) (k) : ℚ) = (((1 : ℚ) + (m : ℚ)) * ((2 : ℚ) + (m : ℚ)) * ((3 : ℚ) + (m : ℚ))) * (Nat.choose (m + k + 3) (k) : ℚ) / (((1 : ℚ) + (k : ℚ) + (m : ℚ)) * ((2 : ℚ) + (k : ℚ) + (m : ℚ)) * ((3 : ℚ) + (k : ℚ) + (m : ℚ))) := by
     have hx : (((1 : ℚ) + (k : ℚ) + (m : ℚ)) * ((2 : ℚ) + (k : ℚ) + (m : ℚ)) * ((3 : ℚ) + (k : ℚ) + (m : ℚ))) ≠ 0 := by positivity
     rw [eq_div_iff hx]
-    exact me7c
+    exact me7
   have he8 := L3 (m + k + 3) (k) (m + (k + 1) + 3) (k + 1) (by ring) (by ring)
   push_cast at he8
   have me8 : (Nat.choose (m + (k + 1) + 3) (k + 1) : ℚ) * ((1 : ℚ) + (k : ℚ)) = ((4 : ℚ) + (k : ℚ) + (m : ℚ)) * (Nat.choose (m + k + 3) (k) : ℚ) := by
     linear_combination ((1 : ℚ)) * he8
-  have me8c : (Nat.choose (m + (k + 1) + 3) (k + 1) : ℚ) * ((1 : ℚ) + (k : ℚ)) = ((4 : ℚ) + (k : ℚ) + (m : ℚ)) * (Nat.choose (m + k + 3) (k) : ℚ) := by
-    have hx : ((1 : ℚ) + (k : ℚ)) ≠ 0 := by positivity
-    apply mul_right_cancel₀ hx
-    linear_combination (((1 : ℚ) + (k : ℚ))) * me8
   have e8 : (Nat.choose (m + (k + 1) + 3) (k + 1) : ℚ) = ((4 : ℚ) + (k : ℚ) + (m : ℚ)) * (Nat.choose (m + k + 3) (k) : ℚ) / ((1 : ℚ) + (k : ℚ)) := by
     have hx : ((1 : ℚ) + (k : ℚ)) ≠ 0 := by positivity
     rw [eq_div_iff hx]
-    exact me8c
+    exact me8
   have e9 : (Nat.choose ((m + 3) + k) (k) : ℚ) = (Nat.choose (m + k + 3) (k) : ℚ) := by
     rw [show (m + 3) + k = m + k + 3 from by ring]
   have he10 := L3 (2 * k + 1) (m + 1) (2 * (k + 1)) (m + 2) (by ring) (by ring)
@@ -166,14 +134,10 @@ lemma pt (m k : ℕ) :
   push_cast at he11
   have me11 : (Nat.choose (2 * k) (m) : ℚ) * ((2 : ℚ) * ((1 : ℚ) + (k : ℚ)) * ((1 : ℚ) + ((2 : ℚ) * (k : ℚ)))) = (((1 : ℚ) + (m : ℚ)) * ((2 : ℚ) + (m : ℚ))) * (Nat.choose (2 * (k + 1)) (m + 2) : ℚ) := by
     linear_combination (((-2 : ℚ) + ((-2 : ℚ) * (k : ℚ)))) * he11 + (((1 : ℚ) + (m : ℚ))) * me10c
-  have me11c : (Nat.choose (2 * k) (m) : ℚ) * ((2 : ℚ) * ((1 : ℚ) + (k : ℚ)) * ((1 : ℚ) + ((2 : ℚ) * (k : ℚ)))) = (((1 : ℚ) + (m : ℚ)) * ((2 : ℚ) + (m : ℚ))) * (Nat.choose (2 * (k + 1)) (m + 2) : ℚ) := by
-    have hx : ((2 : ℚ) * ((1 : ℚ) + (k : ℚ)) * ((1 : ℚ) + ((2 : ℚ) * (k : ℚ)))) ≠ 0 := by positivity
-    apply mul_right_cancel₀ hx
-    linear_combination (((2 : ℚ) * ((1 : ℚ) + (k : ℚ)) * ((1 : ℚ) + ((2 : ℚ) * (k : ℚ))))) * me11
   have e11 : (Nat.choose (2 * k) (m) : ℚ) = (((1 : ℚ) + (m : ℚ)) * ((2 : ℚ) + (m : ℚ))) * (Nat.choose (2 * (k + 1)) (m + 2) : ℚ) / ((2 : ℚ) * ((1 : ℚ) + (k : ℚ)) * ((1 : ℚ) + ((2 : ℚ) * (k : ℚ)))) := by
     have hx : ((2 : ℚ) * ((1 : ℚ) + (k : ℚ)) * ((1 : ℚ) + ((2 : ℚ) * (k : ℚ)))) ≠ 0 := by positivity
     rw [eq_div_iff hx]
-    exact me11c
+    exact me11
   have he12 := L1 (2 * k + 1) (m + 2) (2 * (k + 1)) (m + 2) (by ring) (by ring)
   push_cast at he12
   have me12 : (Nat.choose (2 * k + 1) (m + 2) : ℚ) * ((2 : ℚ) * ((1 : ℚ) + (k : ℚ))) = (((-1 : ℚ) * (m : ℚ)) + ((2 : ℚ) * (k : ℚ))) * (Nat.choose (2 * (k + 1)) (m + 2) : ℚ) := by
@@ -186,38 +150,26 @@ lemma pt (m k : ℕ) :
   push_cast at he13
   have me13 : (Nat.choose (2 * k) (m + 1) : ℚ) * ((2 : ℚ) * ((1 : ℚ) + (k : ℚ)) * ((1 : ℚ) + ((2 : ℚ) * (k : ℚ)))) = (((2 : ℚ) + (m : ℚ)) * (((-1 : ℚ) * (m : ℚ)) + ((2 : ℚ) * (k : ℚ)))) * (Nat.choose (2 * (k + 1)) (m + 2) : ℚ) := by
     linear_combination (((-2 : ℚ) + ((-2 : ℚ) * (k : ℚ)))) * he13 + (((2 : ℚ) + (m : ℚ))) * me12c
-  have me13c : (Nat.choose (2 * k) (m + 1) : ℚ) * ((2 : ℚ) * ((1 : ℚ) + (k : ℚ)) * ((1 : ℚ) + ((2 : ℚ) * (k : ℚ)))) = (((2 : ℚ) + (m : ℚ)) * (((-1 : ℚ) * (m : ℚ)) + ((2 : ℚ) * (k : ℚ)))) * (Nat.choose (2 * (k + 1)) (m + 2) : ℚ) := by
-    have hx : ((2 : ℚ) * ((1 : ℚ) + (k : ℚ)) * ((1 : ℚ) + ((2 : ℚ) * (k : ℚ)))) ≠ 0 := by positivity
-    apply mul_right_cancel₀ hx
-    linear_combination (((2 : ℚ) * ((1 : ℚ) + (k : ℚ)) * ((1 : ℚ) + ((2 : ℚ) * (k : ℚ))))) * me13
   have e13 : (Nat.choose (2 * k) (m + 1) : ℚ) = (((2 : ℚ) + (m : ℚ)) * (((-1 : ℚ) * (m : ℚ)) + ((2 : ℚ) * (k : ℚ)))) * (Nat.choose (2 * (k + 1)) (m + 2) : ℚ) / ((2 : ℚ) * ((1 : ℚ) + (k : ℚ)) * ((1 : ℚ) + ((2 : ℚ) * (k : ℚ)))) := by
     have hx : ((2 : ℚ) * ((1 : ℚ) + (k : ℚ)) * ((1 : ℚ) + ((2 : ℚ) * (k : ℚ)))) ≠ 0 := by positivity
     rw [eq_div_iff hx]
-    exact me13c
+    exact me13
   have he14 := L1 (2 * k) (m + 2) (2 * k + 1) (m + 2) (by ring) (by ring)
   push_cast at he14
   have me14 : (Nat.choose (2 * k) (m + 2) : ℚ) * ((2 : ℚ) * ((1 : ℚ) + (k : ℚ)) * ((1 : ℚ) + ((2 : ℚ) * (k : ℚ)))) = ((((-1 : ℚ) * (m : ℚ)) + ((2 : ℚ) * (k : ℚ))) * ((-1 : ℚ) + ((-1 : ℚ) * (m : ℚ)) + ((2 : ℚ) * (k : ℚ)))) * (Nat.choose (2 * (k + 1)) (m + 2) : ℚ) := by
     linear_combination (((-2 : ℚ) + ((-2 : ℚ) * (k : ℚ)))) * he14 + (((-1 : ℚ) + ((-1 : ℚ) * (m : ℚ)) + ((2 : ℚ) * (k : ℚ)))) * me12c
-  have me14c : (Nat.choose (2 * k) (m + 2) : ℚ) * ((2 : ℚ) * ((1 : ℚ) + (k : ℚ)) * ((1 : ℚ) + ((2 : ℚ) * (k : ℚ)))) = ((((-1 : ℚ) * (m : ℚ)) + ((2 : ℚ) * (k : ℚ))) * ((-1 : ℚ) + ((-1 : ℚ) * (m : ℚ)) + ((2 : ℚ) * (k : ℚ)))) * (Nat.choose (2 * (k + 1)) (m + 2) : ℚ) := by
-    have hx : ((2 : ℚ) * ((1 : ℚ) + (k : ℚ)) * ((1 : ℚ) + ((2 : ℚ) * (k : ℚ)))) ≠ 0 := by positivity
-    apply mul_right_cancel₀ hx
-    linear_combination (((2 : ℚ) * ((1 : ℚ) + (k : ℚ)) * ((1 : ℚ) + ((2 : ℚ) * (k : ℚ))))) * me14
   have e14 : (Nat.choose (2 * k) (m + 2) : ℚ) = ((((-1 : ℚ) * (m : ℚ)) + ((2 : ℚ) * (k : ℚ))) * ((-1 : ℚ) + ((-1 : ℚ) * (m : ℚ)) + ((2 : ℚ) * (k : ℚ)))) * (Nat.choose (2 * (k + 1)) (m + 2) : ℚ) / ((2 : ℚ) * ((1 : ℚ) + (k : ℚ)) * ((1 : ℚ) + ((2 : ℚ) * (k : ℚ)))) := by
     have hx : ((2 : ℚ) * ((1 : ℚ) + (k : ℚ)) * ((1 : ℚ) + ((2 : ℚ) * (k : ℚ)))) ≠ 0 := by positivity
     rw [eq_div_iff hx]
-    exact me14c
+    exact me14
   have he15 := L2 (2 * k) (m + 2) (2 * k) (m + 3) (by ring) (by ring)
   push_cast at he15
   have me15 : (Nat.choose (2 * k) (m + 3) : ℚ) * ((2 : ℚ) * ((1 : ℚ) + (k : ℚ)) * ((1 : ℚ) + ((2 : ℚ) * (k : ℚ))) * ((3 : ℚ) + (m : ℚ))) = ((((-1 : ℚ) * (m : ℚ)) + ((2 : ℚ) * (k : ℚ))) * ((-1 : ℚ) + ((-1 : ℚ) * (m : ℚ)) + ((2 : ℚ) * (k : ℚ))) * ((-2 : ℚ) + ((-1 : ℚ) * (m : ℚ)) + ((2 : ℚ) * (k : ℚ)))) * (Nat.choose (2 * (k + 1)) (m + 2) : ℚ) := by
-    linear_combination (((2 : ℚ) * ((1 : ℚ) + (k : ℚ)) * ((1 : ℚ) + ((2 : ℚ) * (k : ℚ))))) * he15 + (((-2 : ℚ) + ((-1 : ℚ) * (m : ℚ)) + ((2 : ℚ) * (k : ℚ)))) * me14c
-  have me15c : (Nat.choose (2 * k) (m + 3) : ℚ) * ((2 : ℚ) * ((1 : ℚ) + (k : ℚ)) * ((1 : ℚ) + ((2 : ℚ) * (k : ℚ))) * ((3 : ℚ) + (m : ℚ))) = ((((-1 : ℚ) * (m : ℚ)) + ((2 : ℚ) * (k : ℚ))) * ((-1 : ℚ) + ((-1 : ℚ) * (m : ℚ)) + ((2 : ℚ) * (k : ℚ))) * ((-2 : ℚ) + ((-1 : ℚ) * (m : ℚ)) + ((2 : ℚ) * (k : ℚ)))) * (Nat.choose (2 * (k + 1)) (m + 2) : ℚ) := by
-    have hx : ((2 : ℚ) * ((1 : ℚ) + (k : ℚ)) * ((1 : ℚ) + ((2 : ℚ) * (k : ℚ))) * ((3 : ℚ) + (m : ℚ))) ≠ 0 := by positivity
-    apply mul_right_cancel₀ hx
-    linear_combination (((2 : ℚ) * ((1 : ℚ) + (k : ℚ)) * ((1 : ℚ) + ((2 : ℚ) * (k : ℚ))) * ((3 : ℚ) + (m : ℚ)))) * me15
+    linear_combination (((2 : ℚ) * ((1 : ℚ) + (k : ℚ)) * ((1 : ℚ) + ((2 : ℚ) * (k : ℚ))))) * he15 + (((-2 : ℚ) + ((-1 : ℚ) * (m : ℚ)) + ((2 : ℚ) * (k : ℚ)))) * me14
   have e15 : (Nat.choose (2 * k) (m + 3) : ℚ) = ((((-1 : ℚ) * (m : ℚ)) + ((2 : ℚ) * (k : ℚ))) * ((-1 : ℚ) + ((-1 : ℚ) * (m : ℚ)) + ((2 : ℚ) * (k : ℚ))) * ((-2 : ℚ) + ((-1 : ℚ) * (m : ℚ)) + ((2 : ℚ) * (k : ℚ)))) * (Nat.choose (2 * (k + 1)) (m + 2) : ℚ) / ((2 : ℚ) * ((1 : ℚ) + (k : ℚ)) * ((1 : ℚ) + ((2 : ℚ) * (k : ℚ))) * ((3 : ℚ) + (m : ℚ))) := by
     have hx : ((2 : ℚ) * ((1 : ℚ) + (k : ℚ)) * ((1 : ℚ) + ((2 : ℚ) * (k : ℚ))) * ((3 : ℚ) + (m : ℚ))) ≠ 0 := by positivity
     rw [eq_div_iff hx]
-    exact me15c
+    exact me15
   have hd0 : ((1 : ℚ) + (k : ℚ) + (m : ℚ)) ≠ 0 := by positivity
   have hd0b : ((2 : ℚ) + (k : ℚ) + (m : ℚ)) ≠ 0 := by positivity
   have hd1 : ((2 : ℚ) + (k : ℚ) + (m : ℚ)) ≠ 0 := by positivity

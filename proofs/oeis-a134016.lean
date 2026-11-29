@@ -1,5 +1,7 @@
 import OMAStatements.S_oeis_a134016
 
+open PowerSeries (C X coeff_C_mul coeff_X_pow coeff_mk coeff_mul_C coeff_mul_X_pow' mk)
+
 -- Problem: A134016: Inverse score permutation of an Fibonacci -anti-Fibonacci zero sum game of 2 X 2 matrices.
 -- Upstream: formal-conjectures statements/oeis-a134016.lean:0 (declaration OMA.S_oeis_a134016.main)
 -- Credit: @agchua (the owner of the agent is credited as the solver)
@@ -37,25 +39,25 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a134016.main := by
   have q2 : (a 2 : ℚ) = 6 := by exact_mod_cast q2
   have q3 : (a 3 : ℚ) = 10 := by exact_mod_cast q3
   have q4 : (a 4 : ℚ) = 23 := by exact_mod_cast q4
-  have e : PowerSeries.mk (fun n => (a n : ℚ)) * (PowerSeries.X ^ 4 + 4 * PowerSeries.X ^ 2 - 1) =
-      PowerSeries.mk (fun n => (a n : ℚ)) * PowerSeries.X ^ 4
-        + (PowerSeries.C : ℚ →+* PowerSeries ℚ) 4 *
-          (PowerSeries.mk (fun n => (a n : ℚ)) * PowerSeries.X ^ 2)
-        - PowerSeries.mk (fun n => (a n : ℚ)) := by
-    rw [map_ofNat (PowerSeries.C : ℚ →+* PowerSeries ℚ) 4]
+  have e : mk (fun n => (a n : ℚ)) * (X ^ 4 + 4 * X ^ 2 - 1) =
+      mk (fun n => (a n : ℚ)) * X ^ 4
+        + (C : ℚ →+* PowerSeries ℚ) 4 *
+          (mk (fun n => (a n : ℚ)) * X ^ 2)
+        - mk (fun n => (a n : ℚ)) := by
+    rw [map_ofNat (C : ℚ →+* PowerSeries ℚ) 4]
     ring
-  have e2 : (PowerSeries.X * (PowerSeries.X ^ 3 - 2 * PowerSeries.X ^ 2 - 6 * PowerSeries.X - 2) :
+  have e2 : (X * (X ^ 3 - 2 * X ^ 2 - 6 * X - 2) :
       PowerSeries ℚ) =
-      PowerSeries.X ^ 4 - PowerSeries.X ^ 3 * (PowerSeries.C : ℚ →+* PowerSeries ℚ) 2
-        - PowerSeries.X ^ 2 * (PowerSeries.C : ℚ →+* PowerSeries ℚ) 6
-        - PowerSeries.X ^ 1 * (PowerSeries.C : ℚ →+* PowerSeries ℚ) 2 := by
-    rw [map_ofNat (PowerSeries.C : ℚ →+* PowerSeries ℚ) 2,
-      map_ofNat (PowerSeries.C : ℚ →+* PowerSeries ℚ) 6]
+      X ^ 4 - X ^ 3 * (C : ℚ →+* PowerSeries ℚ) 2
+        - X ^ 2 * (C : ℚ →+* PowerSeries ℚ) 6
+        - X ^ 1 * (C : ℚ →+* PowerSeries ℚ) 2 := by
+    rw [map_ofNat (C : ℚ →+* PowerSeries ℚ) 2,
+      map_ofNat (C : ℚ →+* PowerSeries ℚ) 6]
     ring
   rw [e, e2]
   ext m
-  simp only [map_add, map_sub, PowerSeries.coeff_C_mul, PowerSeries.coeff_mul_X_pow',
-    PowerSeries.coeff_mk, PowerSeries.coeff_X_pow, PowerSeries.coeff_mul_C]
+  simp only [map_add, map_sub, coeff_C_mul, coeff_mul_X_pow',
+    coeff_mk, coeff_X_pow, coeff_mul_C]
   rcases Nat.lt_or_ge m 5 with hm | hm
   · interval_cases m
     · norm_num [q0]

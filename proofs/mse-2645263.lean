@@ -43,218 +43,156 @@ theorem seedJoin_link {d j : ℕ} {a b c : ℕ × ℕ × ℕ}
 
 def seedBlock11_0 : ℕ × ℕ × ℕ := eval% binaryBlock 111546435 29 11 0
 
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 0 in
 theorem seedBlock11_0_eq : seedBlock11_0 = binaryBlock 111546435 29 11 0 :=
   by decide +kernel
 
 def seedBlock11_1 : ℕ × ℕ × ℕ := eval% binaryBlock 111546435 29 11 2048
 
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 0 in
 theorem seedBlock11_1_eq : seedBlock11_1 = binaryBlock 111546435 29 11 2048 :=
   by decide +kernel
 
 def seedBlock11_2 : ℕ × ℕ × ℕ := eval% binaryBlock 111546435 29 11 4096
 
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 0 in
 theorem seedBlock11_2_eq : seedBlock11_2 = binaryBlock 111546435 29 11 4096 :=
   by decide +kernel
 
 def seedBlock11_3 : ℕ × ℕ × ℕ := eval% binaryBlock 111546435 29 11 6144
 
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 0 in
 theorem seedBlock11_3_eq : seedBlock11_3 = binaryBlock 111546435 29 11 6144 :=
   by decide +kernel
 
 def seedBlock11_4 : ℕ × ℕ × ℕ := eval% binaryBlock 111546435 29 11 8192
 
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 0 in
 theorem seedBlock11_4_eq : seedBlock11_4 = binaryBlock 111546435 29 11 8192 :=
   by decide +kernel
 
 def seedBlock11_5 : ℕ × ℕ × ℕ := eval% binaryBlock 111546435 29 11 10240
 
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 0 in
 theorem seedBlock11_5_eq : seedBlock11_5 = binaryBlock 111546435 29 11 10240 :=
   by decide +kernel
 
 def seedBlock11_6 : ℕ × ℕ × ℕ := eval% binaryBlock 111546435 29 11 12288
 
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 0 in
 theorem seedBlock11_6_eq : seedBlock11_6 = binaryBlock 111546435 29 11 12288 :=
   by decide +kernel
 
 def seedBlock11_7 : ℕ × ℕ × ℕ := eval% binaryBlock 111546435 29 11 14336
 
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 0 in
 theorem seedBlock11_7_eq : seedBlock11_7 = binaryBlock 111546435 29 11 14336 :=
   by decide +kernel
 
 def seedBlock11_8 : ℕ × ℕ × ℕ := eval% binaryBlock 111546435 29 11 16384
 
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 0 in
 theorem seedBlock11_8_eq : seedBlock11_8 = binaryBlock 111546435 29 11 16384 :=
   by decide +kernel
 
 def seedBlock11_9 : ℕ × ℕ × ℕ := eval% binaryBlock 111546435 29 11 18432
 
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 0 in
 theorem seedBlock11_9_eq : seedBlock11_9 = binaryBlock 111546435 29 11 18432 :=
   by decide +kernel
 
 def seedBlock11_10 : ℕ × ℕ × ℕ := eval% binaryBlock 111546435 29 11 20480
 
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 0 in
 theorem seedBlock11_10_eq : seedBlock11_10 = binaryBlock 111546435 29 11 20480 :=
   by decide +kernel
 
 def seedBlock11_11 : ℕ × ℕ × ℕ := eval% binaryBlock 111546435 29 11 22528
 
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 0 in
 theorem seedBlock11_11_eq : seedBlock11_11 = binaryBlock 111546435 29 11 22528 :=
   by decide +kernel
 
 def seedBlock11_12 : ℕ × ℕ × ℕ := eval% binaryBlock 111546435 29 11 24576
 
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 0 in
 theorem seedBlock11_12_eq : seedBlock11_12 = binaryBlock 111546435 29 11 24576 :=
   by decide +kernel
 
 def seedBlock11_13 : ℕ × ℕ × ℕ := eval% binaryBlock 111546435 29 11 26624
 
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 0 in
 theorem seedBlock11_13_eq : seedBlock11_13 = binaryBlock 111546435 29 11 26624 :=
   by decide +kernel
 
 def seedBlock11_14 : ℕ × ℕ × ℕ := eval% binaryBlock 111546435 29 11 28672
 
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 0 in
 theorem seedBlock11_14_eq : seedBlock11_14 = binaryBlock 111546435 29 11 28672 :=
   by decide +kernel
 
 def seedBlock11_15 : ℕ × ℕ × ℕ := eval% binaryBlock 111546435 29 11 30720
 
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 0 in
 theorem seedBlock11_15_eq : seedBlock11_15 = binaryBlock 111546435 29 11 30720 :=
   by decide +kernel
 
 def seedBlock12_0 : ℕ × ℕ × ℕ := eval% seedJoin seedBlock11_0 seedBlock11_1
 
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 0 in
 theorem seedBlock12_0_eq : seedBlock12_0 = binaryBlock 111546435 29 12 0 :=
   seedJoin_link (d := 11) (j := 0) seedBlock11_0_eq seedBlock11_1_eq (by decide +kernel)
 
 def seedBlock12_1 : ℕ × ℕ × ℕ := eval% seedJoin seedBlock11_2 seedBlock11_3
 
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 0 in
 theorem seedBlock12_1_eq : seedBlock12_1 = binaryBlock 111546435 29 12 4096 :=
   seedJoin_link (d := 11) (j := 4096) seedBlock11_2_eq seedBlock11_3_eq (by decide +kernel)
 
 def seedBlock12_2 : ℕ × ℕ × ℕ := eval% seedJoin seedBlock11_4 seedBlock11_5
 
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 0 in
 theorem seedBlock12_2_eq : seedBlock12_2 = binaryBlock 111546435 29 12 8192 :=
   seedJoin_link (d := 11) (j := 8192) seedBlock11_4_eq seedBlock11_5_eq (by decide +kernel)
 
 def seedBlock12_3 : ℕ × ℕ × ℕ := eval% seedJoin seedBlock11_6 seedBlock11_7
 
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 0 in
 theorem seedBlock12_3_eq : seedBlock12_3 = binaryBlock 111546435 29 12 12288 :=
   seedJoin_link (d := 11) (j := 12288) seedBlock11_6_eq seedBlock11_7_eq (by decide +kernel)
 
 def seedBlock12_4 : ℕ × ℕ × ℕ := eval% seedJoin seedBlock11_8 seedBlock11_9
 
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 0 in
 theorem seedBlock12_4_eq : seedBlock12_4 = binaryBlock 111546435 29 12 16384 :=
   seedJoin_link (d := 11) (j := 16384) seedBlock11_8_eq seedBlock11_9_eq (by decide +kernel)
 
 def seedBlock12_5 : ℕ × ℕ × ℕ := eval% seedJoin seedBlock11_10 seedBlock11_11
 
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 0 in
 theorem seedBlock12_5_eq : seedBlock12_5 = binaryBlock 111546435 29 12 20480 :=
   seedJoin_link (d := 11) (j := 20480) seedBlock11_10_eq seedBlock11_11_eq (by decide +kernel)
 
 def seedBlock12_6 : ℕ × ℕ × ℕ := eval% seedJoin seedBlock11_12 seedBlock11_13
 
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 0 in
 theorem seedBlock12_6_eq : seedBlock12_6 = binaryBlock 111546435 29 12 24576 :=
   seedJoin_link (d := 11) (j := 24576) seedBlock11_12_eq seedBlock11_13_eq (by decide +kernel)
 
 def seedBlock12_7 : ℕ × ℕ × ℕ := eval% seedJoin seedBlock11_14 seedBlock11_15
 
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 0 in
 theorem seedBlock12_7_eq : seedBlock12_7 = binaryBlock 111546435 29 12 28672 :=
   seedJoin_link (d := 11) (j := 28672) seedBlock11_14_eq seedBlock11_15_eq (by decide +kernel)
 
 def seedBlock13_0 : ℕ × ℕ × ℕ := eval% seedJoin seedBlock12_0 seedBlock12_1
 
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 0 in
 theorem seedBlock13_0_eq : seedBlock13_0 = binaryBlock 111546435 29 13 0 :=
   seedJoin_link (d := 12) (j := 0) seedBlock12_0_eq seedBlock12_1_eq (by decide +kernel)
 
 def seedBlock13_1 : ℕ × ℕ × ℕ := eval% seedJoin seedBlock12_2 seedBlock12_3
 
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 0 in
 theorem seedBlock13_1_eq : seedBlock13_1 = binaryBlock 111546435 29 13 8192 :=
   seedJoin_link (d := 12) (j := 8192) seedBlock12_2_eq seedBlock12_3_eq (by decide +kernel)
 
 def seedBlock13_2 : ℕ × ℕ × ℕ := eval% seedJoin seedBlock12_4 seedBlock12_5
 
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 0 in
 theorem seedBlock13_2_eq : seedBlock13_2 = binaryBlock 111546435 29 13 16384 :=
   seedJoin_link (d := 12) (j := 16384) seedBlock12_4_eq seedBlock12_5_eq (by decide +kernel)
 
 def seedBlock13_3 : ℕ × ℕ × ℕ := eval% seedJoin seedBlock12_6 seedBlock12_7
 
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 0 in
 theorem seedBlock13_3_eq : seedBlock13_3 = binaryBlock 111546435 29 13 24576 :=
   seedJoin_link (d := 12) (j := 24576) seedBlock12_6_eq seedBlock12_7_eq (by decide +kernel)
 
 def seedBlock14_0 : ℕ × ℕ × ℕ := eval% seedJoin seedBlock13_0 seedBlock13_1
 
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 0 in
 theorem seedBlock14_0_eq : seedBlock14_0 = binaryBlock 111546435 29 14 0 :=
   seedJoin_link (d := 13) (j := 0) seedBlock13_0_eq seedBlock13_1_eq (by decide +kernel)
 
 def seedBlock14_1 : ℕ × ℕ × ℕ := eval% seedJoin seedBlock13_2 seedBlock13_3
 
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 0 in
 theorem seedBlock14_1_eq : seedBlock14_1 = binaryBlock 111546435 29 14 16384 :=
   seedJoin_link (d := 13) (j := 16384) seedBlock13_2_eq seedBlock13_3_eq (by decide +kernel)
 
 def seedBlock15_0 : ℕ × ℕ × ℕ := eval% seedJoin seedBlock14_0 seedBlock14_1
 
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 0 in
 theorem seedBlock15_0_eq : seedBlock15_0 = binaryBlock 111546435 29 15 0 :=
   seedJoin_link (d := 14) (j := 0) seedBlock14_0_eq seedBlock14_1_eq (by decide +kernel)
 
@@ -263,8 +201,6 @@ def scaledSeed (ab : ℕ × ℕ × ℕ) : ℕ := (2 ^ 5590000 * (ab.2.1 + ab.2.2
 
 def certifiedLo : ℕ := eval% scaledSeed seedBlock15_0
 
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 0 in
 theorem certifiedLo_eq : certifiedLo = binaryLo :=
   (show certifiedLo = scaledSeed seedBlock15_0 by decide +kernel).trans
     (congrArg scaledSeed seedBlock15_0_eq)
@@ -289,198 +225,132 @@ def checkpoint0 : ℕ × ℕ := (certifiedLo, certifiedLo + 2)
 
 def checkpoint1 : ℕ × ℕ := eval% squareBounds 5590000 8 checkpoint0.1 checkpoint0.2
 
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 0 in
 theorem checkpoint1_eq : squareBounds 5590000 8 checkpoint0.1 checkpoint0.2 = checkpoint1 := by decide +kernel
 
 def checkpoint2 : ℕ × ℕ := eval% squareBounds 5590000 8 checkpoint1.1 checkpoint1.2
 
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 0 in
 theorem checkpoint2_eq : squareBounds 5590000 8 checkpoint1.1 checkpoint1.2 = checkpoint2 := by decide +kernel
 
 def checkpoint3 : ℕ × ℕ := eval% squareBounds 5590000 8 checkpoint2.1 checkpoint2.2
 
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 0 in
 theorem checkpoint3_eq : squareBounds 5590000 8 checkpoint2.1 checkpoint2.2 = checkpoint3 := by decide +kernel
 
 def checkpoint4 : ℕ × ℕ := eval% squareBounds 5590000 8 checkpoint3.1 checkpoint3.2
 
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 0 in
 theorem checkpoint4_eq : squareBounds 5590000 8 checkpoint3.1 checkpoint3.2 = checkpoint4 := by decide +kernel
 
 def checkpoint5 : ℕ × ℕ := eval% squareBounds 5590000 8 checkpoint4.1 checkpoint4.2
 
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 0 in
 theorem checkpoint5_eq : squareBounds 5590000 8 checkpoint4.1 checkpoint4.2 = checkpoint5 := by decide +kernel
 
 def checkpoint6 : ℕ × ℕ := eval% squareBounds 5590000 8 checkpoint5.1 checkpoint5.2
 
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 0 in
 theorem checkpoint6_eq : squareBounds 5590000 8 checkpoint5.1 checkpoint5.2 = checkpoint6 := by decide +kernel
 
 def checkpoint7 : ℕ × ℕ := eval% squareBounds 5590000 8 checkpoint6.1 checkpoint6.2
 
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 0 in
 theorem checkpoint7_eq : squareBounds 5590000 8 checkpoint6.1 checkpoint6.2 = checkpoint7 := by decide +kernel
 
 def checkpoint8 : ℕ × ℕ := eval% squareBounds 5590000 8 checkpoint7.1 checkpoint7.2
 
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 0 in
 theorem checkpoint8_eq : squareBounds 5590000 8 checkpoint7.1 checkpoint7.2 = checkpoint8 := by decide +kernel
 
 def checkpoint9 : ℕ × ℕ := eval% squareBounds 5590000 8 checkpoint8.1 checkpoint8.2
 
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 0 in
 theorem checkpoint9_eq : squareBounds 5590000 8 checkpoint8.1 checkpoint8.2 = checkpoint9 := by decide +kernel
 
 def checkpoint10 : ℕ × ℕ := eval% squareBounds 5590000 8 checkpoint9.1 checkpoint9.2
 
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 0 in
 theorem checkpoint10_eq : squareBounds 5590000 8 checkpoint9.1 checkpoint9.2 = checkpoint10 := by decide +kernel
 
 def checkpoint11 : ℕ × ℕ := eval% squareBounds 5590000 8 checkpoint10.1 checkpoint10.2
 
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 0 in
 theorem checkpoint11_eq : squareBounds 5590000 8 checkpoint10.1 checkpoint10.2 = checkpoint11 := by decide +kernel
 
 def checkpoint12 : ℕ × ℕ := eval% squareBounds 5590000 8 checkpoint11.1 checkpoint11.2
 
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 0 in
 theorem checkpoint12_eq : squareBounds 5590000 8 checkpoint11.1 checkpoint11.2 = checkpoint12 := by decide +kernel
 
 def checkpoint13 : ℕ × ℕ := eval% squareBounds 5590000 8 checkpoint12.1 checkpoint12.2
 
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 0 in
 theorem checkpoint13_eq : squareBounds 5590000 8 checkpoint12.1 checkpoint12.2 = checkpoint13 := by decide +kernel
 
 def checkpoint14 : ℕ × ℕ := eval% squareBounds 5590000 8 checkpoint13.1 checkpoint13.2
 
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 0 in
 theorem checkpoint14_eq : squareBounds 5590000 8 checkpoint13.1 checkpoint13.2 = checkpoint14 := by decide +kernel
 
 def checkpoint15 : ℕ × ℕ := eval% squareBounds 5590000 8 checkpoint14.1 checkpoint14.2
 
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 0 in
 theorem checkpoint15_eq : squareBounds 5590000 8 checkpoint14.1 checkpoint14.2 = checkpoint15 := by decide +kernel
 
 def checkpoint16 : ℕ × ℕ := eval% squareBounds 5590000 8 checkpoint15.1 checkpoint15.2
 
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 0 in
 theorem checkpoint16_eq : squareBounds 5590000 8 checkpoint15.1 checkpoint15.2 = checkpoint16 := by decide +kernel
 
 def checkpoint17 : ℕ × ℕ := eval% squareBounds 5590000 8 checkpoint16.1 checkpoint16.2
 
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 0 in
 theorem checkpoint17_eq : squareBounds 5590000 8 checkpoint16.1 checkpoint16.2 = checkpoint17 := by decide +kernel
 
 def checkpoint18 : ℕ × ℕ := eval% squareBounds 5590000 8 checkpoint17.1 checkpoint17.2
 
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 0 in
 theorem checkpoint18_eq : squareBounds 5590000 8 checkpoint17.1 checkpoint17.2 = checkpoint18 := by decide +kernel
 
 def checkpoint19 : ℕ × ℕ := eval% squareBounds 5590000 8 checkpoint18.1 checkpoint18.2
 
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 0 in
 theorem checkpoint19_eq : squareBounds 5590000 8 checkpoint18.1 checkpoint18.2 = checkpoint19 := by decide +kernel
 
 def checkpoint20 : ℕ × ℕ := eval% squareBounds 5590000 8 checkpoint19.1 checkpoint19.2
 
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 0 in
 theorem checkpoint20_eq : squareBounds 5590000 8 checkpoint19.1 checkpoint19.2 = checkpoint20 := by decide +kernel
 
 def checkpoint21 : ℕ × ℕ := eval% squareBounds 5590000 8 checkpoint20.1 checkpoint20.2
 
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 0 in
 theorem checkpoint21_eq : squareBounds 5590000 8 checkpoint20.1 checkpoint20.2 = checkpoint21 := by decide +kernel
 
 def checkpoint22 : ℕ × ℕ := eval% squareBounds 5590000 8 checkpoint21.1 checkpoint21.2
 
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 0 in
 theorem checkpoint22_eq : squareBounds 5590000 8 checkpoint21.1 checkpoint21.2 = checkpoint22 := by decide +kernel
 
 def checkpoint23 : ℕ × ℕ := eval% squareBounds 5590000 8 checkpoint22.1 checkpoint22.2
 
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 0 in
 theorem checkpoint23_eq : squareBounds 5590000 8 checkpoint22.1 checkpoint22.2 = checkpoint23 := by decide +kernel
 
 def checkpoint24 : ℕ × ℕ := eval% squareBounds 5590000 8 checkpoint23.1 checkpoint23.2
 
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 0 in
 theorem checkpoint24_eq : squareBounds 5590000 8 checkpoint23.1 checkpoint23.2 = checkpoint24 := by decide +kernel
 
 def checkpoint25 : ℕ × ℕ := eval% squareBounds 5590000 8 checkpoint24.1 checkpoint24.2
 
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 0 in
 theorem checkpoint25_eq : squareBounds 5590000 8 checkpoint24.1 checkpoint24.2 = checkpoint25 := by decide +kernel
 
 def checkpoint26 : ℕ × ℕ := eval% squareBounds 5590000 8 checkpoint25.1 checkpoint25.2
 
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 0 in
 theorem checkpoint26_eq : squareBounds 5590000 8 checkpoint25.1 checkpoint25.2 = checkpoint26 := by decide +kernel
 
 def checkpoint27 : ℕ × ℕ := eval% squareBounds 5590000 8 checkpoint26.1 checkpoint26.2
 
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 0 in
 theorem checkpoint27_eq : squareBounds 5590000 8 checkpoint26.1 checkpoint26.2 = checkpoint27 := by decide +kernel
 
 def checkpoint28 : ℕ × ℕ := eval% squareBounds 5590000 8 checkpoint27.1 checkpoint27.2
 
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 0 in
 theorem checkpoint28_eq : squareBounds 5590000 8 checkpoint27.1 checkpoint27.2 = checkpoint28 := by decide +kernel
 
 def checkpoint29 : ℕ × ℕ := eval% squareBounds 5590000 8 checkpoint28.1 checkpoint28.2
 
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 0 in
 theorem checkpoint29_eq : squareBounds 5590000 8 checkpoint28.1 checkpoint28.2 = checkpoint29 := by decide +kernel
 
 def checkpoint30 : ℕ × ℕ := eval% squareBounds 5590000 8 checkpoint29.1 checkpoint29.2
 
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 0 in
 theorem checkpoint30_eq : squareBounds 5590000 8 checkpoint29.1 checkpoint29.2 = checkpoint30 := by decide +kernel
 
 def checkpoint31 : ℕ × ℕ := eval% squareBounds 5590000 8 checkpoint30.1 checkpoint30.2
 
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 0 in
 theorem checkpoint31_eq : squareBounds 5590000 8 checkpoint30.1 checkpoint30.2 = checkpoint31 := by decide +kernel
 
 def checkpoint32 : ℕ × ℕ := eval% squareBounds 5590000 8 checkpoint31.1 checkpoint31.2
 
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 0 in
 theorem checkpoint32_eq : squareBounds 5590000 8 checkpoint31.1 checkpoint31.2 = checkpoint32 := by decide +kernel
 
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 0 in
 theorem checkpoint_final : endCheck 5590000 checkpoint32 = true := by decide +kernel
 
 theorem checkedEndpoints :

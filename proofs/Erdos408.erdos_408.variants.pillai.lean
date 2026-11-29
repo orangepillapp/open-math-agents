@@ -53,77 +53,38 @@ lemma OMA.corrected_step (m : ℕ) (hm : 0 < m) :
   · subst m
     simp [OMA.corrected_one, OMA.corrected_two]
   have hgt : 2 < m := by omega
-  have h := Nat.not_odd_iff_even.mpr (Nat.totient_even hgt)
-  rcases Nat.even_or_odd m with hm | hm
-  · simp [OMA.corrected_height, OMA.totient_step m hgt, hm, h, Nat.not_odd_iff_even.mpr hm]
-  · simp [OMA.corrected_height, OMA.totient_step m hgt, hm, h, Nat.not_even_iff_odd.mpr hm]
+  by_cases hm : Even m <;>
+    simp [OMA.corrected_height, OMA.totient_step m hgt, hm, Nat.totient_even hgt, ← Nat.not_even_iff_odd]
 
-lemma OMA.corrected_prime_odd (p : ℕ) (hp : p.Prime) (h2 : p ≠ 2) :
-    OMA.corrected_height p = OMA.corrected_height (p - 1) := by
-  have hne : ¬ Even p := Nat.not_even_iff_odd.mpr (hp.odd_of_ne_two h2)
-  rw [OMA.corrected_step p hp.pos, if_neg hne, Nat.add_zero, Nat.totient_prime hp]
-
-lemma OMA.corrected_mul (a b : ℕ) (ha : 0 < a) (hb : 0 < b) :
+lemma OMA.corrected_mul (z a b : ℕ) (ha : 0 < a) (hb : 0 < b) (hz : a * b = z) :
     OMA.corrected_height (a * b) = OMA.corrected_height a + OMA.corrected_height b := by
-  have hforall (z : ℕ) : ∀ a b : ℕ, 0 < a → 0 < b → a * b = z →
-      OMA.corrected_height (a * b) = OMA.corrected_height a + OMA.corrected_height b := by
-    induction z using Nat.strong_induction_on with
-    | h z ih =>
-      have smaller (u v : ℕ) (hu : 0 < u) (hv : 0 < v) (huv : u * v < z) :
-          OMA.corrected_height (u * v) = OMA.corrected_height u + OMA.corrected_height v :=
-        ih (u * v) huv u v hu hv rfl
-      have primeStep (p b : ℕ) (hp : p.Prime) (hb : 0 < b) (hz : p * b = z) :
-          OMA.corrected_height (p * b) = OMA.corrected_height p + OMA.corrected_height b := by
-        have hp_b : 0 < p * b := Nat.mul_pos hp.pos hb
-        have hp_b_gt : 1 < p * b := hp.one_lt.trans_le (Nat.le_mul_of_pos_right p hb)
-        have hltφ : (p * b).totient < z := hz ▸ Nat.totient_lt _ hp_b_gt
-        have hφb : 0 < b.totient := Nat.totient_pos.mpr hb
-        by_cases hp2 : p = 2
-        · subst p
-          have he2 : Even (2 * b) := even_iff_two_dvd.mpr (dvd_mul_right _ _)
-          by_cases he : Even b
-          · have hφ := Nat.totient_two_mul_of_even he
-            have hmul := smaller 2 b.totient (by decide) hφb (hφ ▸ hltφ)
-            rw [OMA.corrected_step _ hp_b, OMA.corrected_step b hb, if_pos he2, if_pos he,
-              hφ, hmul, OMA.corrected_two]
-            omega
-          · rw [OMA.corrected_step _ hp_b, OMA.corrected_step b hb, if_pos he2, if_neg he,
-              Nat.totient_two_mul_of_odd (Nat.not_even_iff_odd.mp he), OMA.corrected_two]
-            omega
-        · have heq : Even (p * b) ↔ Even b := by
-            rw [← Nat.not_odd_iff_even, ← Nat.not_odd_iff_even, Nat.odd_mul]
-            simp only [hp.odd_of_ne_two hp2, true_and]
-          have hp_height := OMA.corrected_prime_odd p hp hp2
-          by_cases hdiv : p ∣ b
-          · have hφ := Nat.totient_mul_of_prime_of_dvd hp hdiv
-            have hmul := smaller p b.totient hp.pos hφb (hφ ▸ hltφ)
-            rw [OMA.corrected_step _ hp_b, OMA.corrected_step b hb, hφ, hmul]
-            simp only [heq]
-            omega
-          · have hφ := Nat.totient_mul_of_prime_of_not_dvd hp hdiv
-            have hmul := smaller (p - 1) b.totient (by have := hp.one_lt; omega)
-              hφb (hφ ▸ hltφ)
-            rw [OMA.corrected_step _ hp_b, OMA.corrected_step b hb, hφ, hmul, ← hp_height]
-            simp only [heq]
-            omega
-      intro a b ha hb hz
-      by_cases ha1 : a = 1
-      · simp [ha1, OMA.corrected_one]
-      by_cases hb1 : b = 1
-      · simp [hb1, OMA.corrected_one]
-      obtain ⟨p, hp, d, hd⟩ := Nat.exists_prime_and_dvd ha1
-      have hdpos : 0 < d := Nat.pos_of_ne_zero (by rintro rfl; omega)
-      have hdb : 0 < d * b := Nat.mul_pos hdpos hb
-      have hz' : p * (d * b) = z := by rw [← Nat.mul_assoc, ← hd, hz]
-      have hdlt : d * b < z := hz' ▸ lt_mul_left hdb hp.one_lt
-      have halt : p * d < z := hd ▸ hz ▸ lt_mul_right ha (by omega)
-      calc
-        _ = OMA.corrected_height (p * (d * b)) := by rw [← Nat.mul_assoc, ← hd]
-        _ = OMA.corrected_height p + OMA.corrected_height (d * b) :=
-          primeStep p (d * b) hp hdb hz'
-        _ = _ := by rw [smaller d b hdpos hb hdlt, ← Nat.add_assoc,
-          ← smaller p d hp.pos hdpos halt, ← hd]
-  exact hforall (a * b) a b ha hb rfl
+  induction z using Nat.strong_induction_on generalizing a b with
+  | h z ih =>
+    have smaller (u v : ℕ) (hu : 0 < u) (hv : 0 < v) (huv : u * v < z) :
+        OMA.corrected_height (u * v) = OMA.corrected_height u + OMA.corrected_height v :=
+      ih (u * v) huv u v hu hv rfl
+    have primeStep (p b : ℕ) (hp : p.Prime) (hb : 0 < b) (hz : p * b ≤ z) :
+        OMA.corrected_height (p * b) = OMA.corrected_height p + OMA.corrected_height b := by
+      have hφ := (Nat.totient_lt _ (hp.one_lt.trans_le (Nat.le_mul_of_pos_right p hb))).trans_le hz
+      have hφb : 0 < b.totient := Nat.totient_pos.mpr hb
+      rw [OMA.corrected_step _ (Nat.mul_pos hp.pos hb), OMA.corrected_step b hb]
+      by_cases hdiv : p ∣ b
+      on_goal 1 => rw [Nat.totient_mul_of_prime_of_dvd hp hdiv] at *; rw [smaller p _ hp.pos hφb hφ]
+      on_goal 2 =>
+        rw [Nat.totient_mul_of_prime_of_not_dvd hp hdiv] at *
+        rw [smaller _ _ (Nat.sub_pos_of_lt hp.one_lt) hφb hφ, OMA.corrected_step p hp.pos,
+          Nat.totient_prime hp]
+      all_goals
+        rcases hp.eq_two_or_odd with rfl | ho <;>
+          simp only [Nat.even_mul] <;> simp only [Nat.even_iff, true_or, ↓reduceIte] <;> split_ifs <;> omega
+    by_cases ha1 : a = 1
+    · simp [ha1, OMA.corrected_one]
+    obtain ⟨p, hp, d, rfl⟩ := Nat.exists_prime_and_dvd ha1
+    have hd := Nat.pos_of_mul_pos_left ha
+    subst hz
+    rw [mul_assoc, primeStep p _ hp (Nat.mul_pos hd hb) (mul_assoc _ _ _).ge,
+      smaller d b hd hb (by rw [mul_assoc]; exact lt_mul_left (Nat.mul_pos hd hb) hp.one_lt),
+      primeStep p d hp hd (Nat.le_mul_of_pos_right _ hb), add_assoc]
 
 lemma OMA.corrected_exponential (m : ℕ) (hm : 0 < m) :
     m ≤ 3 ^ OMA.corrected_height m := by
@@ -131,29 +92,21 @@ lemma OMA.corrected_exponential (m : ℕ) (hm : 0 < m) :
   | h m ih =>
     by_cases hm1 : m = 1
     · simp [hm1, OMA.corrected_one]
-    obtain ⟨p, hp, d, hd⟩ := Nat.exists_prime_and_dvd hm1
-    have hdpos : 0 < d := Nat.pos_of_ne_zero (by rintro rfl; omega)
+    obtain ⟨p, hp, d, rfl⟩ := Nat.exists_prime_and_dvd hm1
+    have hd := Nat.pos_of_mul_pos_left hm
     by_cases hd1 : d = 1
-    · have hmp : m = p := by simpa only [hd1, Nat.mul_one] using hd
+    · subst d
       by_cases hp2 : p = 2
-      · simp [hmp, hp2, OMA.corrected_two]
-      obtain ⟨t, ht⟩ := (even_iff_exists_two_mul.mp (hp.even_sub_one hp2))
-      have htpos : 0 < t := by have := hp.one_lt; omega
-      have htl : t < m := by omega
-      have ht_bound := ih t htl htpos
-      have hc : OMA.corrected_height p = OMA.corrected_height t + 1 := by
-        rw [OMA.corrected_prime_odd p hp hp2, ht,
-          OMA.corrected_mul 2 t (by decide) htpos, OMA.corrected_two, Nat.add_comm]
-      rw [hmp, hc, pow_succ']
-      have hpos : 0 < (3 : ℕ) ^ OMA.corrected_height t := by positivity
+      · simp [hp2, OMA.corrected_two]
+      obtain ⟨t, ht⟩ := even_iff_exists_two_mul.mp (hp.even_sub_one hp2)
+      have := ih t (by omega) (by have := hp.one_lt; omega)
+      rw [mul_one, OMA.corrected_step p hp.pos, Nat.totient_prime hp, ht,
+        OMA.corrected_mul _ 2 t (by decide) (by omega) rfl, OMA.corrected_two,
+        if_neg (hp.even_iff.not.2 hp2), add_zero, add_comm, pow_succ]
       omega
-    · have hp_lt : p < m := hd ▸ lt_mul_right hp.pos (by omega)
-      have hd_lt : d < m := hd ▸ lt_mul_left hdpos hp.one_lt
-      calc
-        m = p * d := hd
-        _ ≤ (3 ^ OMA.corrected_height p) * (3 ^ OMA.corrected_height d) :=
-          Nat.mul_le_mul (ih p hp_lt hp.pos) (ih d hd_lt hdpos)
-        _ = _ := by rw [hd, OMA.corrected_mul p d hp.pos hdpos, pow_add]
+    rw [OMA.corrected_mul _ p d hp.pos hd rfl, pow_add]
+    exact Nat.mul_le_mul (ih p (lt_mul_right hp.pos (by omega)) hp.pos)
+      (ih d (lt_mul_left hd hp.one_lt) hd)
 
 lemma OMA.even_totient_le (m : ℕ) (hm : 0 < m) (he : Even m) :
     2 * m.totient ≤ m := by
@@ -208,7 +161,7 @@ theorem OMA.solution : type_of% @Erdos408.erdos_408.variants.pillai := by
         simp only [OMA.corrected_height, if_neg (Nat.not_odd_iff_even.mpr he), Nat.sub_zero]
       have hct : k = OMA.corrected_height t := by
         dsimp only [k]
-        rw [← hcf, ht, OMA.corrected_mul 2 t (by decide) htpos, OMA.corrected_two]
+        rw [← hcf, ht, OMA.corrected_mul _ 2 t (by decide) htpos rfl, OMA.corrected_two]
         omega
       rw [ht, hct]
       exact Nat.mul_le_mul_left 2 (OMA.corrected_exponential t htpos)

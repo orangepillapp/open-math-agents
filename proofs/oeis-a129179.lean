@@ -43,7 +43,7 @@ lemma key : ∀ n q : ℕ,
       rw [R_succ, ← sum_mul, ← mul_sum, show n + 1 - (m + 1) = n - m by omega]
     rw [sum_congr rfl e2]
     rw [sum_range_succ' (fun m => X ^ (2 * m) * R m q * R (n + 1 - m) 0)]
-    simp only [mul_zero, pow_zero, one_mul, Nat.sub_zero]
+    simp
     rw [R_succ n 0]
     simp [R, sum_range_succ]
     ring
@@ -62,7 +62,7 @@ theorem solution_main : ∀ n k : ℕ, T n k = (R n 0).coeff k := by
       · simp [R, g]
       · rw [g_succ, R_succ]
         rw [show (0 + 0 % 2 + 2) = 2 from rfl, sum_range_succ, sum_range_succ, sum_range_zero]
-        simp only [zero_add, pow_zero, one_mul, pow_one]
+        simp
         rw [R_one_two, key n 0, ih n (by omega)]
         congr 2
         apply sum_congr rfl

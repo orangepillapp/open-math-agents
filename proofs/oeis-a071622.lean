@@ -22,13 +22,10 @@ private theorem three_blocks (d e f : ℕ) :
   rw [add_block (2 ^ d + 2 ^ e) f, add_block (2 ^ d) e]
   rw [show a (2 ^ d) = block 0 d by simpa [a] using add_block 0 d]
 
-set_option maxHeartbeats 4000000 in
 private theorem first : block 0 13 = 114 := by decide +kernel
 
-set_option maxHeartbeats 4000000 in
 private theorem second : block (2 ^ 13) 13 = 42 := by decide +kernel
 
-set_option maxHeartbeats 4000000 in
 private theorem third : block (2 ^ 13 + 2 ^ 13) 12 = -204 := by decide +kernel
 
 theorem witness : a 20480 = -48 := (three_blocks 13 13 12).trans (by simp only [first, second, third]; decide)

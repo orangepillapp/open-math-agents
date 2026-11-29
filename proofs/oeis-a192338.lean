@@ -16,23 +16,15 @@ theorem hq2 : (X ^ 2 - X - 2 : ℤ[X]).natDegree = 2 := by compute_degree!
 theorem coeff0_eq (f : ℤ[X]) :
     3 * (f %ₘ (X ^ 2 - X - 2)).coeff 0 = eval 2 f + 2 * eval (-1) f := by
   have hm : (X ^ 2 - X - 2 : ℤ[X]).Monic := by monicity!
-  have hne : (X ^ 2 - X - 2 : ℤ[X]) ≠ 1 := by
-    intro h
-    have := congrArg natDegree h
-    rw [hq2, natDegree_one] at this
-    omega
   have hdeg : (f %ₘ (X ^ 2 - X - 2)).natDegree ≤ 1 := by
-    have := natDegree_modByMonic_lt f hm hne
+    have := natDegree_modByMonic_lt f hm (fun h => by simpa [h] using hq2)
     rw [hq2] at this
     omega
-  have q2 : eval 2 (X ^ 2 - X - 2 : ℤ[X]) = 0 := by norm_num
-  have qm : eval (-1) (X ^ 2 - X - 2 : ℤ[X]) = 0 := by norm_num
-  have h2 : eval 2 (f %ₘ (X ^ 2 - X - 2)) = eval 2 f := by
+  have h (x : ℤ) (hx : x ^ 2 - x - 2 = 0) : eval x (f %ₘ (X ^ 2 - X - 2)) = eval x f := by
     conv_rhs => rw [← modByMonic_add_div f (X ^ 2 - X - 2)]
-    rw [eval_add, eval_mul, q2, zero_mul, add_zero]
-  have h1 : eval (-1) (f %ₘ (X ^ 2 - X - 2)) = eval (-1) f := by
-    conv_rhs => rw [← modByMonic_add_div f (X ^ 2 - X - 2)]
-    rw [eval_add, eval_mul, qm, zero_mul, add_zero]
+    simp [hx]
+  have h2 := h 2 (by norm_num)
+  have h1 := h (-1) (by norm_num)
   rw [eq_X_add_C_of_natDegree_le_one hdeg] at h2 h1
   simp only [eval_add, eval_mul, eval_C, eval_X] at h2 h1
   linear_combination h2 + 2 * h1
@@ -108,15 +100,13 @@ open Polynomial OMA.S_oeis_a192338 OMAA192338Helpers
 theorem OMA.solution : type_of% @OMA.S_oeis_a192338.main := by
   refine ⟨fun n hn => ?_, ?_⟩
   · obtain ⟨j, rfl⟩ : ∃ j, n = j + 5 := ⟨n - 5, by omega⟩
-    rw [show j + 5 - 1 = (j + 3) + 1 by omega, show j + 5 - 2 = (j + 2) + 1 by omega,
-      show j + 5 - 3 = (j + 1) + 1 by omega, show j + 5 - 4 = j + 1 by omega,
-      show j + 5 = (j + 4) + 1 by omega]
     have h4 := a_eq (j + 4)
     have h3 := a_eq (j + 3)
     have h2 := a_eq (j + 2)
     have h1 := a_eq (j + 1)
     have h0 := a_eq j
     have hr := A_rec j
+    simp only [Nat.reduceSubDiff, Nat.reduceAdd, add_assoc] at *
     linarith
   · have hX : PowerSeries.mk (fun n => if n = 0 then (0 : ℚ) else a n) =
         PowerSeries.X * PowerSeries.mk (fun n => ((A n : ℚ) / 3)) := by

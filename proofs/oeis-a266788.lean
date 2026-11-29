@@ -4,9 +4,6 @@ namespace OMA.S_oeis_a266788
 
 open PowerSeries
 
-
-
-
 lemma state_succ (t : ℕ) (i : ℤ) :
     state (t + 1) i = rule (state t (i - 1)) (state t i) (state t (i + 1)) := rfl
 
@@ -249,29 +246,6 @@ theorem gf : PowerSeries.mk (fun n => (a n : ℚ)) =
         exact_mod_cast hr
       rw [this]; ring
   rw [← key, mul_assoc, PowerSeries.mul_inv_cancel _ hden, mul_one]
-
-/-- Controls: the entry's data a(0..19). -/
-theorem controls : a 0 = 1 ∧ a 1 = 3 ∧ a 2 = 12 ∧ a 3 = 87 ∧ a 4 = 120 ∧ a 5 = 1679 ∧ a 6 = 976 ∧ a 7 = 29823 ∧ a 8 = 7808 ∧ a 9 = 500735 ∧ a 10 = 62464 ∧ a 11 = 8200191 ∧ a 12 = 499712 ∧ a 13 = 132710399 ∧ a 14 = 3997696 ∧ a 15 = 2135425023 ∧ a 16 = 31981568 ∧ a 17 = 34263269375 ∧ a 18 = 255852544 ∧ a 19 = 548984061951 := by
-  exact ⟨(values).1,
-    (values).2.1,
-    (values).2.2.1,
-    (values).2.2.2.1,
-    (values).2.2.2.2.1,
-    (values).2.2.2.2.2.1,
-    (values).2.2.2.2.2.2.1,
-    (values).2.2.2.2.2.2.2.1,
-    (values).2.2.2.2.2.2.2.2.1,
-    (values).2.2.2.2.2.2.2.2.2.1,
-    (values).2.2.2.2.2.2.2.2.2.2.1,
-    (values).2.2.2.2.2.2.2.2.2.2.2.1,
-    (values).2.2.2.2.2.2.2.2.2.2.2.2,
-    by have h : (a 13 : ℚ) = 132710399 := (by rw [show (13 : ℕ) = 2 * (4 + 2) + 1 from rfl, a_odd 4]; norm_num); exact_mod_cast h,
-    by rw [show (14 : ℕ) = 2 * (4 + 3) from rfl, a_even 4]; norm_num,
-    by have h : (a 15 : ℚ) = 2135425023 := (by rw [show (15 : ℕ) = 2 * (5 + 2) + 1 from rfl, a_odd 5]; norm_num); exact_mod_cast h,
-    by rw [show (16 : ℕ) = 2 * (5 + 3) from rfl, a_even 5]; norm_num,
-    by have h : (a 17 : ℚ) = 34263269375 := (by rw [show (17 : ℕ) = 2 * (6 + 2) + 1 from rfl, a_odd 6]; norm_num); exact_mod_cast h,
-    by rw [show (18 : ℕ) = 2 * (6 + 3) from rfl, a_even 6]; norm_num,
-    by have h : (a 19 : ℚ) = 548984061951 := (by rw [show (19 : ℕ) = 2 * (7 + 2) + 1 from rfl, a_odd 7]; norm_num); exact_mod_cast h⟩
 
 /-- Both of Barker's conjectures. -/
 theorem conjecture :

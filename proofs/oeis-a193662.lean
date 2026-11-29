@@ -101,11 +101,11 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a193662.main := by
   have h3 := key (k + 2)
   have h2 := key (k + 1)
   have h1 := key k
-  have t4 : (L (k + 3 + 1)).coeff (k + 3 + 1) = (L (k + 2 + 1)).coeff (k + 2 + 1) := L_top (k + 2)
-  have t3 : (L (k + 2 + 1)).coeff (k + 2 + 1) = (L (k + 1 + 1)).coeff (k + 1 + 1) := L_top (k + 1)
-  have t2 : (L (k + 1 + 1)).coeff (k + 1 + 1) = (L (k + 1)).coeff (k + 1) := L_top k
-  have r4 : ev (k + 3 + 1) = 1 / 2 * ev (k + 2 + 1) + ev (k + 1 + 1) := ev_rec (k + 2)
-  have r3 : ev (k + 2 + 1) = 1 / 2 * ev (k + 1 + 1) + ev (k + 1) := ev_rec (k + 1)
+  have t4 := L_top (k + 2)
+  have t3 := L_top (k + 1)
+  have t2 := L_top k
+  have r4 := ev_rec (k + 2)
+  have r3 := ev_rec (k + 1)
   have q : (2 : ℚ) * ((a (k + 3 + 1) : ℚ) - (2 * a (k + 2 + 1) + 3 * a (k + 1 + 1) - 4 * a (k + 1))) = 0 := by
     rw [mul_sub, mul_sub, mul_add, h4]
     have t4' : ((L (k + 3 + 1)).coeff (k + 3 + 1) : ℚ) = (L (k + 1)).coeff (k + 1) := by
