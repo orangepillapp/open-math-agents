@@ -1,6 +1,8 @@
 import OMAStatements.S_oeis_a381361
 import Mathlib
 
+open Nat (choose)
+
 /-!
 # Proof of OEIS A381361 Conjecture
 
@@ -19,45 +21,45 @@ namespace OeisA381361Proof
 
 open Finset OMA.S_oeis_a381361
 
-private lemma two_dvd_central_binom (k : ℕ) (hk : 1 ≤ k) : 2 ∣ Nat.choose (2 * k) k := by
+private lemma two_dvd_central_binom (k : ℕ) (hk : 1 ≤ k) : 2 ∣ choose (2 * k) k := by
   have h1 : 2 * k = (2 * k - 1) + 1 := by omega
   have h2 : k = (k - 1) + 1 := by omega
   have hch := Nat.add_one_mul_choose_eq (2 * k - 1) (k - 1)
   rw [← h1, ← h2] at hch
-  have hmul : k * Nat.choose (2 * k) k = k * (2 * Nat.choose (2 * k - 1) (k - 1)) := by
+  have hmul : k * choose (2 * k) k = k * (2 * choose (2 * k - 1) (k - 1)) := by
     linarith
-  have heq : Nat.choose (2 * k) k = 2 * Nat.choose (2 * k - 1) (k - 1) :=
+  have heq : choose (2 * k) k = 2 * choose (2 * k - 1) (k - 1) :=
     Nat.eq_of_mul_eq_mul_left (by omega : 0 < k) hmul
-  exact ⟨Nat.choose (2 * k - 1) (k - 1), heq⟩
+  exact ⟨choose (2 * k - 1) (k - 1), heq⟩
 
 private lemma even_mid_sum (f : ℕ → ℤ) (m : ℕ) :
-    (2 : ℤ) ∣ ∑ j : Fin (m + 1), (Nat.choose (m + 2) (j.1 + 1) : ℤ) * f (j.1 + 1) * f (m + 1 - j.1) := by
+    (2 : ℤ) ∣ ∑ j : Fin (m + 1), (choose (m + 2) (j.1 + 1) : ℤ) * f (j.1 + 1) * f (m + 1 - j.1) := by
   have hrew :
-      (∑ j : Fin (m + 1), (Nat.choose (m + 2) (j.1 + 1) : ℤ) * f (j.1 + 1) * f (m + 1 - j.1)) =
-      ∑ k ∈ Finset.Icc 1 (m + 1), (Nat.choose (m + 2) k : ℤ) * f k * f (m + 2 - k) := by
-    apply Finset.sum_bij (fun j _ => j.1 + 1)
-    · intro j _; rw [Finset.mem_Icc]; have := j.2; omega
+      (∑ j : Fin (m + 1), (choose (m + 2) (j.1 + 1) : ℤ) * f (j.1 + 1) * f (m + 1 - j.1)) =
+      ∑ k ∈ Icc 1 (m + 1), (choose (m + 2) k : ℤ) * f k * f (m + 2 - k) := by
+    apply sum_bij (fun j _ => j.1 + 1)
+    · intro j _; rw [mem_Icc]; have := j.2; omega
     · intro a _ b _ h; exact Fin.ext (by omega)
-    · intro k hk; rw [Finset.mem_Icc] at hk
-      refine ⟨⟨k - 1, by omega⟩, Finset.mem_univ _, by dsimp; omega⟩
+    · intro k hk; rw [mem_Icc] at hk
+      refine ⟨⟨k - 1, by omega⟩, mem_univ _, by dsimp; omega⟩
     · intro j _; congr 1; congr 1; omega
   rw [hrew]
-  set S := ∑ j ∈ Finset.Icc 1 (m + 1), (Nat.choose (m + 2) j : ℤ) * f j * f (m + 2 - j)
-  have hsym : ∀ j ∈ Finset.Icc 1 (m + 1),
-      (Nat.choose (m + 2) (m + 2 - j) : ℤ) * f (m + 2 - j) * f (m + 2 - (m + 2 - j)) =
-      (Nat.choose (m + 2) j : ℤ) * f j * f (m + 2 - j) := by
+  set S := ∑ j ∈ Icc 1 (m + 1), (choose (m + 2) j : ℤ) * f j * f (m + 2 - j)
+  have hsym : ∀ j ∈ Icc 1 (m + 1),
+      (choose (m + 2) (m + 2 - j) : ℤ) * f (m + 2 - j) * f (m + 2 - (m + 2 - j)) =
+      (choose (m + 2) j : ℤ) * f j * f (m + 2 - j) := by
     intro j hj
-    rw [Finset.mem_Icc] at hj
+    rw [mem_Icc] at hj
     have hsub : m + 2 - (m + 2 - j) = j := by omega
     rw [hsub, Nat.choose_symm (by omega : j ≤ m + 2)]
     ring
   have hmod2 : (S : ZMod 2) = 0 := by
-    let L := (Finset.Icc 1 (m + 1)).filter (fun j => 2 * j < m + 2)
-    let R := (Finset.Icc 1 (m + 1)).filter (fun j => m + 2 < 2 * j)
-    let M := (Finset.Icc 1 (m + 1)).filter (fun j => 2 * j = m + 2)
-    have hpart : Finset.Icc 1 (m + 1) = L ∪ R ∪ M := by
+    let L := (Icc 1 (m + 1)).filter (fun j => 2 * j < m + 2)
+    let R := (Icc 1 (m + 1)).filter (fun j => m + 2 < 2 * j)
+    let M := (Icc 1 (m + 1)).filter (fun j => 2 * j = m + 2)
+    have hpart : Icc 1 (m + 1) = L ∪ R ∪ M := by
       ext j
-      simp only [L, R, M, Finset.mem_union, Finset.mem_filter]
+      simp only [L, R, M, mem_union, mem_filter]
       constructor
       · intro hj
         rcases lt_trichotomy (2 * j) (m + 2) with h1 | h2 | h3
@@ -66,41 +68,41 @@ private lemma even_mid_sum (f : ℕ → ℤ) (m : ℕ) :
         · exact Or.inl (Or.inr ⟨hj, h3⟩)
       · rintro ((⟨hj, _⟩ | ⟨hj, _⟩) | ⟨hj, _⟩) <;> exact hj
     have hLR : Disjoint L R := by
-      rw [Finset.disjoint_left]; intro j h1 h2; simp only [L, R, Finset.mem_filter] at h1 h2; omega
+      rw [disjoint_left]; intro j h1 h2; simp only [L, R, mem_filter] at h1 h2; omega
     have hLRM : Disjoint (L ∪ R) M := by
-      rw [Finset.disjoint_left]; intro j h1 h2
-      simp only [L, R, M, Finset.mem_union, Finset.mem_filter] at h1 h2; omega
+      rw [disjoint_left]; intro j h1 h2
+      simp only [L, R, M, mem_union, mem_filter] at h1 h2; omega
     have hS : S =
-        (∑ j ∈ L, (Nat.choose (m + 2) j : ℤ) * f j * f (m + 2 - j)) +
-        (∑ j ∈ R, (Nat.choose (m + 2) j : ℤ) * f j * f (m + 2 - j)) +
-        (∑ j ∈ M, (Nat.choose (m + 2) j : ℤ) * f j * f (m + 2 - j)) := by
-      change ∑ j ∈ Finset.Icc 1 (m + 1), _ = _
-      rw [hpart, Finset.sum_union hLRM, Finset.sum_union hLR]
+        (∑ j ∈ L, (choose (m + 2) j : ℤ) * f j * f (m + 2 - j)) +
+        (∑ j ∈ R, (choose (m + 2) j : ℤ) * f j * f (m + 2 - j)) +
+        (∑ j ∈ M, (choose (m + 2) j : ℤ) * f j * f (m + 2 - j)) := by
+      change ∑ j ∈ Icc 1 (m + 1), _ = _
+      rw [hpart, sum_union hLRM, sum_union hLR]
     have hReqL :
-        (∑ j ∈ R, (Nat.choose (m + 2) j : ℤ) * f j * f (m + 2 - j)) =
-        (∑ j ∈ L, (Nat.choose (m + 2) j : ℤ) * f j * f (m + 2 - j)) := by
-      apply Finset.sum_bij (fun j _ => m + 2 - j)
-      · intro j hj; simp only [R, L, Finset.mem_filter, Finset.mem_Icc] at hj ⊢; omega
-      · intro a ha b hb hab; simp only [R, Finset.mem_filter, Finset.mem_Icc] at ha hb; omega
-      · intro j hj; simp only [L, Finset.mem_filter, Finset.mem_Icc] at hj
+        (∑ j ∈ R, (choose (m + 2) j : ℤ) * f j * f (m + 2 - j)) =
+        (∑ j ∈ L, (choose (m + 2) j : ℤ) * f j * f (m + 2 - j)) := by
+      apply sum_bij (fun j _ => m + 2 - j)
+      · intro j hj; simp only [R, L, mem_filter, mem_Icc] at hj ⊢; omega
+      · intro a ha b hb hab; simp only [R, mem_filter, mem_Icc] at ha hb; omega
+      · intro j hj; simp only [L, mem_filter, mem_Icc] at hj
         refine ⟨m + 2 - j, ?_, by omega⟩
-        simp only [R, Finset.mem_filter, Finset.mem_Icc]; omega
+        simp only [R, mem_filter, mem_Icc]; omega
       · intro j hj
-        simp only [R, Finset.mem_filter] at hj
+        simp only [R, mem_filter] at hj
         exact (hsym j hj.1).symm
-    have hM2 : (2 : ℤ) ∣ ∑ j ∈ M, (Nat.choose (m + 2) j : ℤ) * f j * f (m + 2 - j) := by
-      apply Finset.dvd_sum
+    have hM2 : (2 : ℤ) ∣ ∑ j ∈ M, (choose (m + 2) j : ℤ) * f j * f (m + 2 - j) := by
+      apply dvd_sum
       intro j hj
-      simp only [M, Finset.mem_filter, Finset.mem_Icc] at hj
+      simp only [M, mem_filter, mem_Icc] at hj
       have h2j : m + 2 = 2 * j := by omega
       rw [h2j]
-      have hd : (2 : ℤ) ∣ (Nat.choose (2 * j) j : ℤ) := by
+      have hd : (2 : ℤ) ∣ (choose (2 * j) j : ℤ) := by
         exact_mod_cast two_dvd_central_binom j (by omega)
       exact dvd_mul_of_dvd_left (dvd_mul_of_dvd_left hd _) _
     rw [hS, hReqL]
     rcases hM2 with ⟨q, hq⟩
     rw [hq]
-    set T : ℤ := ∑ j ∈ L, (Nat.choose (m + 2) j : ℤ) * f j * f (m + 2 - j)
+    set T : ℤ := ∑ j ∈ L, (choose (m + 2) j : ℤ) * f j * f (m + 2 - j)
     have h20 : (2 : ZMod 2) = 0 := by decide
     calc ((T + T + 2 * q : ℤ) : ZMod 2)
         = (2 : ZMod 2) * ((T : ZMod 2) + (q : ZMod 2)) := by push_cast; ring
@@ -109,16 +111,16 @@ private lemma even_mid_sum (f : ℕ → ℤ) (m : ℕ) :
 
 private lemma two_mul_a_succ_succ (m : ℕ) :
     2 * a (m + 2) =
-      8 * (∑ j : Fin (m + 1), (Nat.choose m j.1 : ℤ) *
-            (∑ i : Fin (j.1 + 1), (Nat.choose j.1 i.1 : ℤ) * a i.1 * a (j.1 - i.1)) *
-            (∑ i : Fin (m - j.1 + 1), (Nat.choose (m - j.1) i.1 : ℤ) * a i.1 * a (m - j.1 - i.1))) -
-      ∑ j : Fin (m + 1), (Nat.choose (m + 2) (j.1 + 1) : ℤ) * a (j.1 + 1) * a (m + 1 - j.1) := by
+      8 * (∑ j : Fin (m + 1), (choose m j.1 : ℤ) *
+            (∑ i : Fin (j.1 + 1), (choose j.1 i.1 : ℤ) * a i.1 * a (j.1 - i.1)) *
+            (∑ i : Fin (m - j.1 + 1), (choose (m - j.1) i.1 : ℤ) * a i.1 * a (m - j.1 - i.1))) -
+      ∑ j : Fin (m + 1), (choose (m + 2) (j.1 + 1) : ℤ) * a (j.1 + 1) * a (m + 1 - j.1) := by
   conv_lhs => unfold OMA.S_oeis_a381361.a
   have hdvd : (2 : ℤ) ∣
-      8 * (∑ j : Fin (m + 1), (Nat.choose m j.1 : ℤ) *
-            (∑ i : Fin (j.1 + 1), (Nat.choose j.1 i.1 : ℤ) * a i.1 * a (j.1 - i.1)) *
-            (∑ i : Fin (m - j.1 + 1), (Nat.choose (m - j.1) i.1 : ℤ) * a i.1 * a (m - j.1 - i.1))) -
-      ∑ j : Fin (m + 1), (Nat.choose (m + 2) (j.1 + 1) : ℤ) * a (j.1 + 1) * a (m + 1 - j.1) := by
+      8 * (∑ j : Fin (m + 1), (choose m j.1 : ℤ) *
+            (∑ i : Fin (j.1 + 1), (choose j.1 i.1 : ℤ) * a i.1 * a (j.1 - i.1)) *
+            (∑ i : Fin (m - j.1 + 1), (choose (m - j.1) i.1 : ℤ) * a i.1 * a (m - j.1 - i.1))) -
+      ∑ j : Fin (m + 1), (choose (m + 2) (j.1 + 1) : ℤ) * a (j.1 + 1) * a (m + 1 - j.1) := by
     apply dvd_sub
     · exact dvd_mul_of_dvd_left (by decide : (2 : ℤ) ∣ 8) _
     · exact even_mid_sum a m
@@ -148,66 +150,66 @@ private lemma a_mod5_eq_v : ∀ n : ℕ, (a n : ZMod 5) = v n := by
       have h2 := congrArg (Int.cast (R := ZMod 5)) (two_mul_a_succ_succ m)
       push_cast at h2
       have hA4 :
-          (∑ j : Fin (m + 1), (Nat.choose m j.1 : ZMod 5) *
-            (∑ i : Fin (j.1 + 1), (Nat.choose j.1 i.1 : ZMod 5) * (a i.1 : ZMod 5) * (a (j.1 - i.1) : ZMod 5)) *
-            (∑ i : Fin (m - j.1 + 1), (Nat.choose (m - j.1) i.1 : ZMod 5) * (a i.1 : ZMod 5) * (a (m - j.1 - i.1) : ZMod 5))) =
-          (∑ j : Fin (m + 1), (Nat.choose m j.1 : ZMod 5) *
-            (∑ i : Fin (j.1 + 1), (Nat.choose j.1 i.1 : ZMod 5) * v i.1 * v (j.1 - i.1)) *
-            (∑ i : Fin (m - j.1 + 1), (Nat.choose (m - j.1) i.1 : ZMod 5) * v i.1 * v (m - j.1 - i.1))) := by
-        apply Finset.sum_congr rfl
+          (∑ j : Fin (m + 1), (choose m j.1 : ZMod 5) *
+            (∑ i : Fin (j.1 + 1), (choose j.1 i.1 : ZMod 5) * (a i.1 : ZMod 5) * (a (j.1 - i.1) : ZMod 5)) *
+            (∑ i : Fin (m - j.1 + 1), (choose (m - j.1) i.1 : ZMod 5) * (a i.1 : ZMod 5) * (a (m - j.1 - i.1) : ZMod 5))) =
+          (∑ j : Fin (m + 1), (choose m j.1 : ZMod 5) *
+            (∑ i : Fin (j.1 + 1), (choose j.1 i.1 : ZMod 5) * v i.1 * v (j.1 - i.1)) *
+            (∑ i : Fin (m - j.1 + 1), (choose (m - j.1) i.1 : ZMod 5) * v i.1 * v (m - j.1 - i.1))) := by
+        apply sum_congr rfl
         intro j _
         congr 1
         · congr 1
-          apply Finset.sum_congr rfl
+          apply sum_congr rfl
           intro i _
           have hj := j.2; have hi := i.2
           rw [ih i.1 (by omega), ih (j.1 - i.1) (by omega)]
-        · apply Finset.sum_congr rfl
+        · apply sum_congr rfl
           intro i _
           have hj := j.2; have hi := i.2
           rw [ih i.1 (by omega), ih (m - j.1 - i.1) (by omega)]
       have hmid :
-          (∑ j : Fin (m + 1), (Nat.choose (m + 2) (j.1 + 1) : ZMod 5) * (a (j.1 + 1) : ZMod 5) * (a (m + 1 - j.1) : ZMod 5)) =
-          (∑ j : Fin (m + 1), (Nat.choose (m + 2) (j.1 + 1) : ZMod 5) * v (j.1 + 1) * v (m + 1 - j.1)) := by
-        apply Finset.sum_congr rfl
+          (∑ j : Fin (m + 1), (choose (m + 2) (j.1 + 1) : ZMod 5) * (a (j.1 + 1) : ZMod 5) * (a (m + 1 - j.1) : ZMod 5)) =
+          (∑ j : Fin (m + 1), (choose (m + 2) (j.1 + 1) : ZMod 5) * v (j.1 + 1) * v (m + 1 - j.1)) := by
+        apply sum_congr rfl
         intro j _
         have hj := j.2
         rw [ih (j.1 + 1) (by omega), ih (m + 1 - j.1) (by omega)]
       rw [hA4, hmid] at h2
       have h2v : (2 : ZMod 5) * v (m + 2) =
-          8 * (∑ j : Fin (m + 1), (Nat.choose m j.1 : ZMod 5) *
-            (∑ i : Fin (j.1 + 1), (Nat.choose j.1 i.1 : ZMod 5) * v i.1 * v (j.1 - i.1)) *
-            (∑ i : Fin (m - j.1 + 1), (Nat.choose (m - j.1) i.1 : ZMod 5) * v i.1 * v (m - j.1 - i.1))) -
-          ∑ j : Fin (m + 1), (Nat.choose (m + 2) (j.1 + 1) : ZMod 5) * v (j.1 + 1) * v (m + 1 - j.1) := by
+          8 * (∑ j : Fin (m + 1), (choose m j.1 : ZMod 5) *
+            (∑ i : Fin (j.1 + 1), (choose j.1 i.1 : ZMod 5) * v i.1 * v (j.1 - i.1)) *
+            (∑ i : Fin (m - j.1 + 1), (choose (m - j.1) i.1 : ZMod 5) * v i.1 * v (m - j.1 - i.1))) -
+          ∑ j : Fin (m + 1), (choose (m + 2) (j.1 + 1) : ZMod 5) * v (j.1 + 1) * v (m + 1 - j.1) := by
         by_cases hm : m ≤ 16
         · interval_cases m <;> decide
         · have hm17 : 17 ≤ m := by omega
           rw [v_eq_zero_of_gt_four (by omega), mul_zero]
-          have hz1 : ∑ j : Fin (m + 1), (Nat.choose m j.1 : ZMod 5) *
-              (∑ i : Fin (j.1 + 1), (Nat.choose j.1 i.1 : ZMod 5) * v i.1 * v (j.1 - i.1)) *
-              (∑ i : Fin (m - j.1 + 1), (Nat.choose (m - j.1) i.1 : ZMod 5) * v i.1 * v (m - j.1 - i.1)) = 0 := by
-            apply Finset.sum_eq_zero
+          have hz1 : ∑ j : Fin (m + 1), (choose m j.1 : ZMod 5) *
+              (∑ i : Fin (j.1 + 1), (choose j.1 i.1 : ZMod 5) * v i.1 * v (j.1 - i.1)) *
+              (∑ i : Fin (m - j.1 + 1), (choose (m - j.1) i.1 : ZMod 5) * v i.1 * v (m - j.1 - i.1)) = 0 := by
+            apply sum_eq_zero
             intro j _
             have hj := j.2
             by_cases hj9 : 9 ≤ j.1
-            · have hs : ∑ i : Fin (j.1 + 1), (Nat.choose j.1 i.1 : ZMod 5) * v i.1 * v (j.1 - i.1) = 0 := by
-                apply Finset.sum_eq_zero
+            · have hs : ∑ i : Fin (j.1 + 1), (choose j.1 i.1 : ZMod 5) * v i.1 * v (j.1 - i.1) = 0 := by
+                apply sum_eq_zero
                 intro i _
                 have hi := i.2
                 by_cases hi5 : 4 < i.1
                 · rw [v_eq_zero_of_gt_four hi5, mul_zero, zero_mul]
                 · rw [v_eq_zero_of_gt_four (by omega : 4 < j.1 - i.1), mul_zero]
               rw [hs, mul_zero, zero_mul]
-            · have hs : ∑ i : Fin (m - j.1 + 1), (Nat.choose (m - j.1) i.1 : ZMod 5) * v i.1 * v (m - j.1 - i.1) = 0 := by
-                apply Finset.sum_eq_zero
+            · have hs : ∑ i : Fin (m - j.1 + 1), (choose (m - j.1) i.1 : ZMod 5) * v i.1 * v (m - j.1 - i.1) = 0 := by
+                apply sum_eq_zero
                 intro i _
                 have hi := i.2
                 by_cases hi5 : 4 < i.1
                 · rw [v_eq_zero_of_gt_four hi5, mul_zero, zero_mul]
                 · rw [v_eq_zero_of_gt_four (by omega : 4 < m - j.1 - i.1), mul_zero]
               rw [hs, mul_zero]
-          have hz2 : ∑ j : Fin (m + 1), (Nat.choose (m + 2) (j.1 + 1) : ZMod 5) * v (j.1 + 1) * v (m + 1 - j.1) = 0 := by
-            apply Finset.sum_eq_zero
+          have hz2 : ∑ j : Fin (m + 1), (choose (m + 2) (j.1 + 1) : ZMod 5) * v (j.1 + 1) * v (m + 1 - j.1) = 0 := by
+            apply sum_eq_zero
             intro j _
             have hj := j.2
             by_cases hj5 : 4 < j.1 + 1

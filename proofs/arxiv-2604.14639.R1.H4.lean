@@ -7,7 +7,7 @@ Asymptotics of the maximum of the generalized Glasby-Paseman sequence (`arxiv-26
 
 namespace OMA.Arxiv2604H4
 
-open Filter Topology Finset Real MeasureTheory OMA.S_arxiv_2604_14639
+open Filter Topology Finset Real MeasureTheory Stirling OMA.S_arxiv_2604_14639
 
 private noncomputable def binomP (n : ℕ) (α : ℝ) (i : ℕ) : ℝ :=
   (n.choose i : ℝ) * α ^ i * (1 - α) ^ (n - i)
@@ -17,16 +17,16 @@ private noncomputable def paramQ (a : ℝ) : ℝ := 1 / (1 + a)
 private noncomputable def paramT (a : ℝ) : ℝ := a / (1 + 2 * a)
 
 private noncomputable def normNum (m l : ℕ) (a : ℝ) (r : ℕ) : ℝ :=
-  ∑ i ∈ Finset.range (r + 1), binomP m (paramT a) i ^ l * (paramQ a) ^ ((r - i) * l)
+  ∑ i ∈ range (r + 1), binomP m (paramT a) i ^ l * (paramQ a) ^ ((r - i) * l)
 
 private noncomputable def normDen (l : ℕ) (a : ℝ) (r : ℕ) : ℝ :=
-  ∑ i ∈ Finset.range (r + 1), binomP r (paramP a) i ^ l
+  ∑ i ∈ range (r + 1), binomP r (paramP a) i ^ l
 
 private noncomputable def asymNorm (m l : ℕ) (a : ℝ) : ℝ :=
-  ((1 / Real.sqrt (2 * Real.pi * m * (paramT a * (1 - paramT a)))) ^ l *
+  ((1 / √(2 * π * m * (paramT a * (1 - paramT a)))) ^ l *
       (1 / (1 - (paramQ a) ^ l))) /
-    (1 / (Real.sqrt l *
-      (Real.sqrt (2 * Real.pi * (paramT a * m) * (paramP a * paramQ a))) ^ (l - 1)))
+    (1 / (√l *
+      (√(2 * π * (paramT a * m) * (paramP a * paramQ a))) ^ (l - 1)))
 
 private lemma paramP_pos {a : ℝ} (ha : 0 < a) : 0 < paramP a := by
   unfold paramP; positivity
@@ -60,23 +60,23 @@ private lemma binomP_nonneg {n : ℕ} {α : ℝ} (h0 : 0 ≤ α) (h1 : α ≤ 1)
   positivity
 
 private lemma binomP_sum_eq_one (n : ℕ) (α : ℝ) :
-    ∑ i ∈ Finset.range (n + 1), binomP n α i = 1 := by
+    ∑ i ∈ range (n + 1), binomP n α i = 1 := by
   unfold binomP
   have h := (add_pow α (1 - α) n).symm
   simp only [add_sub_cancel, one_pow] at h
   calc
-    ∑ i ∈ Finset.range (n + 1), (n.choose i : ℝ) * α ^ i * (1 - α) ^ (n - i)
-      = ∑ i ∈ Finset.range (n + 1), α ^ i * (1 - α) ^ (n - i) * (n.choose i : ℝ) :=
-          Finset.sum_congr rfl fun i _ => by ring
+    ∑ i ∈ range (n + 1), (n.choose i : ℝ) * α ^ i * (1 - α) ^ (n - i)
+      = ∑ i ∈ range (n + 1), α ^ i * (1 - α) ^ (n - i) * (n.choose i : ℝ) :=
+          sum_congr rfl fun i _ => by ring
     _ = 1 := h
 
 private lemma binomP_le_one {n : ℕ} {α : ℝ} (h0 : 0 ≤ α) (h1 : α ≤ 1) (i : ℕ) :
     binomP n α i ≤ 1 := by
   by_cases hi : i ≤ n
   · calc binomP n α i
-        ≤ ∑ j ∈ Finset.range (n + 1), binomP n α j :=
-          Finset.single_le_sum (fun j _ => binomP_nonneg h0 h1 j)
-            (Finset.mem_range.mpr (by omega))
+        ≤ ∑ j ∈ range (n + 1), binomP n α j :=
+          single_le_sum (fun j _ => binomP_nonneg h0 h1 j)
+            (mem_range.mpr (by omega))
       _ = 1 := binomP_sum_eq_one n α
   · unfold binomP
     rw [Nat.choose_eq_zero_of_lt (by omega)]
@@ -214,12 +214,12 @@ private lemma x_eq_normalized {m l r : ℕ} {a : ℝ} (ha : 0 < a) (_hl : 0 < l)
     x m l a r = ((1 + 2 * a) / (1 + a)) ^ (m * l) * (normNum m l a r / normDen l a r) := by
   have hp1 : 0 < 1 + a := by linarith
   have hp2 : 0 < 1 + 2 * a := by linarith
-  have hnum_term : ∀ i ∈ Finset.range (r + 1),
+  have hnum_term : ∀ i ∈ range (r + 1),
       ((m.choose i : ℝ) * a ^ i) ^ l =
         ((1 + 2 * a) / (1 + a)) ^ (m * l) * (1 + a) ^ (r * l) *
           (binomP m (paramT a) i ^ l * (paramQ a) ^ ((r - i) * l)) := by
     intro i hi
-    have hir : i ≤ r := Nat.lt_succ_iff.mp (Finset.mem_range.mp hi)
+    have hir : i ≤ r := Nat.lt_succ_iff.mp (mem_range.mp hi)
     have him : i ≤ m := hir.trans hrm
     have h1 : (m.choose i : ℝ) * a ^ i =
         ((1 + 2 * a) / (1 + a)) ^ m * (1 + a) ^ r *
@@ -248,10 +248,10 @@ private lemma x_eq_normalized {m l r : ℕ} {a : ℝ} (ha : 0 < a) (_hl : 0 < l)
       _ = ((1 + 2 * a) / (1 + a)) ^ (m * l) * (1 + a) ^ (r * l) *
             (binomP m (paramT a) i ^ l * (paramQ a) ^ ((r - i) * l)) := by
           rw [mul_pow, mul_pow, mul_pow, ← pow_mul, ← pow_mul, ← pow_mul]
-  have hden_term : ∀ i ∈ Finset.range (r + 1),
+  have hden_term : ∀ i ∈ range (r + 1),
       ((r.choose i : ℝ) * a ^ i) ^ l = (1 + a) ^ (r * l) * binomP r (paramP a) i ^ l := by
     intro i hi
-    have hir : i ≤ r := Nat.lt_succ_iff.mp (Finset.mem_range.mp hi)
+    have hir : i ≤ r := Nat.lt_succ_iff.mp (mem_range.mp hi)
     have h1 : (r.choose i : ℝ) * a ^ i = (1 + a) ^ r * binomP r (paramP a) i := by
       unfold binomP
       rw [one_sub_paramP ha]
@@ -265,18 +265,18 @@ private lemma x_eq_normalized {m l r : ℕ} {a : ℝ} (ha : 0 < a) (_hl : 0 < l)
       ((r.choose i : ℝ) * a ^ i) ^ l
         = ((1 + a) ^ r * binomP r (paramP a) i) ^ l := by rw [h1]
       _ = (1 + a) ^ (r * l) * binomP r (paramP a) i ^ l := by rw [mul_pow, ← pow_mul]
-  have hnum_sum : ∑ i ∈ Finset.range (r + 1), ((m.choose i : ℝ) * a ^ i) ^ l =
+  have hnum_sum : ∑ i ∈ range (r + 1), ((m.choose i : ℝ) * a ^ i) ^ l =
       ((1 + 2 * a) / (1 + a)) ^ (m * l) * (1 + a) ^ (r * l) * normNum m l a r := by
-    rw [Finset.sum_congr rfl hnum_term, ← Finset.mul_sum]
+    rw [sum_congr rfl hnum_term, ← mul_sum]
     rfl
-  have hden_sum : ∑ i ∈ Finset.range (r + 1), ((r.choose i : ℝ) * a ^ i) ^ l =
+  have hden_sum : ∑ i ∈ range (r + 1), ((r.choose i : ℝ) * a ^ i) ^ l =
       (1 + a) ^ (r * l) * normDen l a r := by
-    rw [Finset.sum_congr rfl hden_term, ← Finset.mul_sum]
+    rw [sum_congr rfl hden_term, ← mul_sum]
     rfl
   have hden_pos : 0 < normDen l a r := by
     unfold normDen
-    refine Finset.sum_pos' (fun i _ => pow_nonneg (binomP_nonneg (paramP_pos ha).le
-      (paramP_lt_one ha).le i) l) ⟨0, Finset.mem_range.mpr (Nat.succ_pos r), ?_⟩
+    refine sum_pos' (fun i _ => pow_nonneg (binomP_nonneg (paramP_pos ha).le
+      (paramP_lt_one ha).le i) l) ⟨0, mem_range.mpr (Nat.succ_pos r), ?_⟩
     unfold binomP
     have hq0 : 0 < paramQ a := paramQ_pos ha
     rw [one_sub_paramP ha]
@@ -318,54 +318,54 @@ private lemma asymptotic_eq_normalized {m l : ℕ} {a : ℝ} (hm : 0 < m) (hl : 
     have hadd : ((m : ℝ) + 1 / 2) * ((k + 1 : ℕ) : ℝ) =
         ((m * (k + 1) : ℕ) : ℝ) + ((k + 1 : ℕ) : ℝ) / 2 := by
       push_cast; ring
-    rw [hadd, Real.rpow_add (by positivity), Real.rpow_natCast]
+    rw [hadd, rpow_add (by positivity), rpow_natCast]
   rw [hrpow, show ((k + 1) - 1 : ℕ) = k by omega]
-  have hrhs_pos : 0 < ((1 / Real.sqrt (2 * Real.pi * m * (paramT a * (1 - paramT a)))) ^ (k + 1) *
+  have hrhs_pos : 0 < ((1 / √(2 * π * m * (paramT a * (1 - paramT a)))) ^ (k + 1) *
       (1 / (1 - (paramQ a) ^ (k + 1)))) /
-      (1 / (Real.sqrt (k + 1) *
-        (Real.sqrt (2 * Real.pi * (paramT a * m) * (paramP a * paramQ a))) ^ k)) := by
+      (1 / (√(k + 1) *
+        (√(2 * π * (paramT a * m) * (paramP a * paramQ a))) ^ k)) := by
     have h1t : 0 < 1 - paramT a := by rw [ht1]; positivity
     positivity
   have hden_sub : 0 < (1 + a) ^ (k + 1) - 1 := by
     have hlt : (1 : ℝ) < (1 + a) ^ (k + 1) := one_lt_pow₀ (by linarith) (Nat.succ_ne_zero k)
     linarith
-  have hlhs_pos : 0 < Real.sqrt (k + 1) / Real.sqrt (2 * Real.pi * m) *
+  have hlhs_pos : 0 < √(k + 1) / √(2 * π * m) *
       ((1 + 2 * a) ^ (1 / 2 : ℝ) * (1 + a) * a ^ (((((k + 1 : ℕ) : ℝ)) - 2) / 2) /
         ((1 + a) ^ (k + 1) - 1)) *
       ((1 + 2 * a) / (1 + a)) ^ (((k + 1 : ℕ) : ℝ) / 2) := by
     positivity
   have hmul :
-      Real.sqrt (k + 1) / Real.sqrt (2 * Real.pi * m) *
+      √(k + 1) / √(2 * π * m) *
           ((1 + 2 * a) ^ (1 / 2 : ℝ) * (1 + a) * a ^ (((((k + 1 : ℕ) : ℝ)) - 2) / 2) /
             ((1 + a) ^ (k + 1) - 1)) *
           ((1 + 2 * a) / (1 + a)) ^ (((k + 1 : ℕ) : ℝ) / 2) =
-        ((1 / Real.sqrt (2 * Real.pi * m * (paramT a * (1 - paramT a)))) ^ (k + 1) *
+        ((1 / √(2 * π * m * (paramT a * (1 - paramT a)))) ^ (k + 1) *
             (1 / (1 - (paramQ a) ^ (k + 1)))) /
-          (1 / (Real.sqrt (k + 1) *
-            (Real.sqrt (2 * Real.pi * (paramT a * m) * (paramP a * paramQ a))) ^ k)) := by
+          (1 / (√(k + 1) *
+            (√(2 * π * (paramT a * m) * (paramP a * paramQ a))) ^ k)) := by
     refine (sq_eq_sq₀ hlhs_pos.le hrhs_pos.le).mp ?_
     have hsq_rpow1 : ((1 + 2 * a) ^ (1 / 2 : ℝ)) ^ 2 = 1 + 2 * a := by
-      rw [← Real.rpow_two, ← Real.rpow_mul hp2.le]
+      rw [← rpow_two, ← rpow_mul hp2.le]
       norm_num
     have hsq_rpow2 : (a ^ (((((k + 1 : ℕ) : ℝ)) - 2) / 2)) ^ 2 * a ^ 2 = a ^ (k + 1) := by
-      rw [← Real.rpow_two, ← Real.rpow_mul ha.le, show (((k + 1 : ℕ) : ℝ) - 2) / 2 * 2 =
+      rw [← rpow_two, ← rpow_mul ha.le, show (((k + 1 : ℕ) : ℝ) - 2) / 2 * 2 =
           ((k + 1 : ℕ) : ℝ) - 2 by ring]
-      rw [show a ^ 2 = a ^ (2 : ℝ) by norm_num, ← Real.rpow_add ha]
-      rw [show (((k + 1 : ℕ) : ℝ) - 2) + 2 = ((k + 1 : ℕ) : ℝ) by ring, Real.rpow_natCast]
+      rw [show a ^ 2 = a ^ (2 : ℝ) by norm_num, ← rpow_add ha]
+      rw [show (((k + 1 : ℕ) : ℝ) - 2) + 2 = ((k + 1 : ℕ) : ℝ) by ring, rpow_natCast]
     have hsq_rpow3 : (((1 + 2 * a) / (1 + a)) ^ (((k + 1 : ℕ) : ℝ) / 2)) ^ 2 =
         ((1 + 2 * a) / (1 + a)) ^ (k + 1) := by
-      rw [← Real.rpow_two, ← Real.rpow_mul (by positivity)]
-      rw [show (((k + 1 : ℕ) : ℝ) / 2) * 2 = ((k + 1 : ℕ) : ℝ) by ring, Real.rpow_natCast]
-    have hsq1 : (Real.sqrt (k + 1)) ^ 2 = ((k + 1 : ℕ) : ℝ) := by
-      rw [Real.sq_sqrt (by positivity)]; push_cast; rfl
-    have hsq2 : (Real.sqrt (2 * Real.pi * m)) ^ 2 = 2 * Real.pi * m :=
-      Real.sq_sqrt (by positivity)
-    have hsq3 : (Real.sqrt (2 * Real.pi * m * (paramT a * (1 - paramT a)))) ^ 2 =
-        2 * Real.pi * m * (paramT a * (1 - paramT a)) := by
-      rw [Real.sq_sqrt]; rw [ht1]; positivity
-    have hsq4 : (Real.sqrt (2 * Real.pi * (paramT a * m) * (paramP a * paramQ a))) ^ 2 =
-        2 * Real.pi * (paramT a * m) * (paramP a * paramQ a) :=
-      Real.sq_sqrt (by positivity)
+      rw [← rpow_two, ← rpow_mul (by positivity)]
+      rw [show (((k + 1 : ℕ) : ℝ) / 2) * 2 = ((k + 1 : ℕ) : ℝ) by ring, rpow_natCast]
+    have hsq1 : (√(k + 1)) ^ 2 = ((k + 1 : ℕ) : ℝ) := by
+      rw [sq_sqrt (by positivity)]; push_cast; rfl
+    have hsq2 : (√(2 * π * m)) ^ 2 = 2 * π * m :=
+      sq_sqrt (by positivity)
+    have hsq3 : (√(2 * π * m * (paramT a * (1 - paramT a)))) ^ 2 =
+        2 * π * m * (paramT a * (1 - paramT a)) := by
+      rw [sq_sqrt]; rw [ht1]; positivity
+    have hsq4 : (√(2 * π * (paramT a * m) * (paramP a * paramQ a))) ^ 2 =
+        2 * π * (paramT a * m) * (paramP a * paramQ a) :=
+      sq_sqrt (by positivity)
     have ha2_ne : a ^ 2 ≠ 0 := pow_ne_zero 2 ha.ne'
     apply mul_right_cancel₀ ha2_ne
     simp only [mul_pow, div_pow, one_div, inv_pow]
@@ -375,32 +375,32 @@ private lemma asymptotic_eq_normalized {m l : ℕ} {a : ℝ} (hm : 0 < m) (hl : 
     simp only [one_div] at hsq_rpow1
     rw [hsq_rpow1, hsq_rpow3, hsq1, hsq2, div_pow]
     have hlhs' :
-        (((k + 1 : ℕ) : ℝ) / (2 * Real.pi * m) *
+        (((k + 1 : ℕ) : ℝ) / (2 * π * m) *
           (((1 + 2 * a) * (1 + a) ^ 2 * (a ^ ((((k + 1 : ℕ) : ℝ) - 2) / 2)) ^ 2) /
             ((1 + a) ^ (k + 1) - 1) ^ 2) *
           ((1 + 2 * a) ^ (k + 1) / (1 + a) ^ (k + 1))) * a ^ 2 =
-        ((k + 1 : ℕ) : ℝ) / (2 * Real.pi * m) *
+        ((k + 1 : ℕ) : ℝ) / (2 * π * m) *
           (((1 + 2 * a) * (1 + a) ^ 2 * ((a ^ ((((k + 1 : ℕ) : ℝ) - 2) / 2)) ^ 2 * a ^ 2)) /
             ((1 + a) ^ (k + 1) - 1) ^ 2) *
           ((1 + 2 * a) ^ (k + 1) / (1 + a) ^ (k + 1)) := by ring
     rw [hlhs', hsq_rpow2, hq_exp]
     unfold paramT paramP paramQ
     rw [show 1 - a / (1 + 2 * a) = (1 + a) / (1 + 2 * a) by field_simp; ring]
-    have hpow_step : (2 * Real.pi * m * (a / (1 + 2 * a) * ((1 + a) / (1 + 2 * a)))) ^ (k + 1) =
-        (2 * Real.pi * m) * (a / (1 + 2 * a) * ((1 + a) / (1 + 2 * a))) *
-          (2 * Real.pi * m * (a / (1 + 2 * a) * ((1 + a) / (1 + 2 * a)))) ^ k := by
+    have hpow_step : (2 * π * m * (a / (1 + 2 * a) * ((1 + a) / (1 + 2 * a)))) ^ (k + 1) =
+        (2 * π * m) * (a / (1 + 2 * a) * ((1 + a) / (1 + 2 * a))) *
+          (2 * π * m * (a / (1 + 2 * a) * ((1 + a) / (1 + 2 * a)))) ^ k := by
       rw [pow_succ']
-    have hbase : 2 * Real.pi * (a / (1 + 2 * a) * m) * (a / (1 + a) * (1 / (1 + a))) =
-        (2 * Real.pi * m * (a / (1 + 2 * a) * ((1 + a) / (1 + 2 * a)))) *
+    have hbase : 2 * π * (a / (1 + 2 * a) * m) * (a / (1 + a) * (1 / (1 + a))) =
+        (2 * π * m * (a / (1 + 2 * a) * ((1 + a) / (1 + 2 * a)))) *
           ((a * (1 + 2 * a)) / (1 + a) ^ 3) := by
       field_simp
     rw [hpow_step, hbase, mul_pow]
-    have hpi_ne : (2 * Real.pi * m) ≠ 0 := by positivity
+    have hpi_ne : (2 * π * m) ≠ 0 := by positivity
     have ha_ne : a ≠ 0 := ha.ne'
     have h1a_ne : (1 + a) ≠ 0 := hp1.ne'
     have h12a_ne : (1 + 2 * a) ≠ 0 := hp2.ne'
     have hsub_ne : (1 + a) ^ (k + 1) - 1 ≠ 0 := hden_sub.ne'
-    have hpowk_ne : (2 * Real.pi * (m : ℝ) * (a / (1 + 2 * a) * ((1 + a) / (1 + 2 * a)))) ^ k ≠ 0 := by
+    have hpowk_ne : (2 * π * (m : ℝ) * (a / (1 + 2 * a) * ((1 + a) / (1 + 2 * a)))) ^ k ≠ 0 := by
       positivity
     simp only [div_pow, mul_pow, ← pow_mul]
     field_simp
@@ -409,13 +409,13 @@ private lemma asymptotic_eq_normalized {m l : ℕ} {a : ℝ} (hm : 0 < m) (hl : 
     rw [show (1 + a) ^ (3 * k) = ((1 + a) ^ k) ^ 3 by rw [← pow_mul, mul_comm 3 k]]
     ring
   calc
-    Real.sqrt ((k + 1 : ℕ) : ℝ) / Real.sqrt (2 * Real.pi * m) *
+    √((k + 1 : ℕ) : ℝ) / √(2 * π * m) *
         ((1 + 2 * a) ^ (1 / 2 : ℝ) * (1 + a) * a ^ (((((k + 1 : ℕ) : ℝ)) - 2) / 2) /
           ((1 + a) ^ (k + 1) - 1)) *
         (((1 + 2 * a) / (1 + a)) ^ (m * (k + 1)) *
           ((1 + 2 * a) / (1 + a)) ^ (((k + 1 : ℕ) : ℝ) / 2))
       = ((1 + 2 * a) / (1 + a)) ^ (m * (k + 1)) *
-          (Real.sqrt ((k + 1 : ℕ) : ℝ) / Real.sqrt (2 * Real.pi * m) *
+          (√((k + 1 : ℕ) : ℝ) / √(2 * π * m) *
             ((1 + 2 * a) ^ (1 / 2 : ℝ) * (1 + a) * a ^ (((((k + 1 : ℕ) : ℝ)) - 2) / 2) /
               ((1 + a) ^ (k + 1) - 1)) *
             ((1 + 2 * a) / (1 + a)) ^ (((k + 1 : ℕ) : ℝ) / 2)) := by ring
@@ -427,16 +427,16 @@ private lemma normDen_ge_inv_pow {l : ℕ} {a : ℝ} (_hl : 0 < l) (ha : 0 < a) 
     ((r + 1 : ℝ) ^ l)⁻¹ ≤ normDen l a r := by
   have hp0 := (paramP_pos ha).le
   have hp1 := (paramP_lt_one ha).le
-  have hsum : ∑ i ∈ Finset.range (r + 1), binomP r (paramP a) i = 1 :=
+  have hsum : ∑ i ∈ range (r + 1), binomP r (paramP a) i = 1 :=
     binomP_sum_eq_one r (paramP a)
-  have hex : ∃ i ∈ Finset.range (r + 1), ((r + 1 : ℝ))⁻¹ ≤ binomP r (paramP a) i := by
+  have hex : ∃ i ∈ range (r + 1), ((r + 1 : ℝ))⁻¹ ≤ binomP r (paramP a) i := by
     by_contra hnone
     push Not at hnone
-    have hlt : ∑ i ∈ Finset.range (r + 1), binomP r (paramP a) i <
-        ∑ _i ∈ Finset.range (r + 1), ((r + 1 : ℝ))⁻¹ :=
-      Finset.sum_lt_sum_of_nonempty ⟨0, Finset.mem_range.mpr (Nat.succ_pos r)⟩ hnone
-    have hconst : ∑ _i ∈ Finset.range (r + 1), ((r + 1 : ℝ))⁻¹ = 1 := by
-      rw [Finset.sum_const, Finset.card_range, nsmul_eq_mul]
+    have hlt : ∑ i ∈ range (r + 1), binomP r (paramP a) i <
+        ∑ _i ∈ range (r + 1), ((r + 1 : ℝ))⁻¹ :=
+      sum_lt_sum_of_nonempty ⟨0, mem_range.mpr (Nat.succ_pos r)⟩ hnone
+    have hconst : ∑ _i ∈ range (r + 1), ((r + 1 : ℝ))⁻¹ = 1 := by
+      rw [sum_const, card_range, nsmul_eq_mul]
       push_cast
       exact mul_inv_cancel₀ (by positivity)
     linarith
@@ -444,17 +444,17 @@ private lemma normDen_ge_inv_pow {l : ℕ} {a : ℝ} (_hl : 0 < l) (ha : 0 < a) 
   have hpow : ((r + 1 : ℝ) ^ l)⁻¹ ≤ binomP r (paramP a) i₀ ^ l := by
     rw [← inv_pow]
     exact pow_le_pow_left₀ (by positivity) hge l
-  exact hpow.trans (Finset.single_le_sum (f := fun i => binomP r (paramP a) i ^ l)
+  exact hpow.trans (single_le_sum (f := fun i => binomP r (paramP a) i ^ l)
     (fun i _ => pow_nonneg (binomP_nonneg hp0 hp1 i) l) hi₀)
 
 private lemma abs_log_one_add_sub_le {u : ℝ} (hu : |u| ≤ 1 / 2) :
-    |Real.log (1 + u) - (u - u ^ 2 / 2)| ≤ |u| ^ 3 := by
-  let f : ℝ → ℝ := fun x => Real.log (1 + x) - (x - x ^ 2 / 2)
+    |log (1 + u) - (u - u ^ 2 / 2)| ≤ |u| ^ 3 := by
+  let f : ℝ → ℝ := fun x => log (1 + x) - (x - x ^ 2 / 2)
   have hf0 : f 0 = 0 := by simp [f]
   have hderiv : ∀ x : ℝ, -1 < x → HasDerivAt f (x ^ 2 / (1 + x)) x := by
     intro x _
     have h1 : HasDerivAt (fun t : ℝ => 1 + t) 1 x := (hasDerivAt_id x).const_add 1
-    have hlog : HasDerivAt (fun t : ℝ => Real.log (1 + t)) (1 / (1 + x)) x := by
+    have hlog : HasDerivAt (fun t : ℝ => log (1 + t)) (1 / (1 + x)) x := by
       simpa only [one_div] using h1.log (by linarith)
     have hlin : HasDerivAt (fun t : ℝ => t - t ^ 2 / 2) (1 - x) x := by
       have hsq : HasDerivAt (fun t : ℝ => t ^ 2 / 2) x x :=
@@ -470,10 +470,10 @@ private lemma abs_log_one_add_sub_le {u : ℝ} (hu : |u| ≤ 1 / 2) :
       have hmono : MonotoneOn f (Set.Icc 0 (1 / 2)) := by
         refine monotoneOn_of_deriv_nonneg (convex_Icc 0 (1 / 2)) ?_ ?_ ?_
         · refine ContinuousOn.sub ?_ (by fun_prop)
-          refine Real.continuousOn_log.comp (by fun_prop) fun x hx => ?_
+          refine continuousOn_log.comp (by fun_prop) fun x hx => ?_
           exact Set.mem_compl_singleton_iff.mpr (by linarith [hx.1])
         · refine DifferentiableOn.sub ?_ (by fun_prop)
-          refine fun x hx => (Real.differentiableAt_log ?_).comp x
+          refine fun x hx => (differentiableAt_log ?_).comp x
             ((differentiableAt_id).const_add 1) |>.differentiableWithinAt
           rw [interior_Icc] at hx
           dsimp
@@ -492,11 +492,11 @@ private lemma abs_log_one_add_sub_le {u : ℝ} (hu : |u| ≤ 1 / 2) :
         refine monotoneOn_of_deriv_nonneg (convex_Icc 0 (1 / 2)) ?_ ?_ ?_
         · refine (by fun_prop : ContinuousOn (fun x : ℝ => x ^ 3) _).sub ?_
           refine ContinuousOn.sub ?_ (by fun_prop)
-          refine Real.continuousOn_log.comp (by fun_prop) fun x hx => ?_
+          refine continuousOn_log.comp (by fun_prop) fun x hx => ?_
           exact Set.mem_compl_singleton_iff.mpr (by linarith [hx.1])
         · refine (by fun_prop : DifferentiableOn ℝ (fun x : ℝ => x ^ 3) _).sub ?_
           refine DifferentiableOn.sub ?_ (by fun_prop)
-          refine fun x hx => (Real.differentiableAt_log ?_).comp x
+          refine fun x hx => (differentiableAt_log ?_).comp x
             ((differentiableAt_id).const_add 1) |>.differentiableWithinAt
           rw [interior_Icc] at hx
           dsimp
@@ -524,10 +524,10 @@ private lemma abs_log_one_add_sub_le {u : ℝ} (hu : |u| ≤ 1 / 2) :
       have hmono : MonotoneOn f (Set.Icc (-(1 / 2)) 0) := by
         refine monotoneOn_of_deriv_nonneg (convex_Icc (-(1 / 2)) 0) ?_ ?_ ?_
         · refine ContinuousOn.sub ?_ (by fun_prop)
-          refine Real.continuousOn_log.comp (by fun_prop) fun x hx => ?_
+          refine continuousOn_log.comp (by fun_prop) fun x hx => ?_
           exact Set.mem_compl_singleton_iff.mpr (by linarith [hx.1])
         · refine DifferentiableOn.sub ?_ (by fun_prop)
-          refine fun x hx => (Real.differentiableAt_log ?_).comp x
+          refine fun x hx => (differentiableAt_log ?_).comp x
             ((differentiableAt_id).const_add 1) |>.differentiableWithinAt
           rw [interior_Icc] at hx
           dsimp
@@ -546,11 +546,11 @@ private lemma abs_log_one_add_sub_le {u : ℝ} (hu : |u| ≤ 1 / 2) :
         refine antitoneOn_of_deriv_nonpos (convex_Icc (-(1 / 2)) 0) ?_ ?_ ?_
         · refine ContinuousOn.sub ?_ (by fun_prop)
           refine ContinuousOn.sub ?_ (by fun_prop)
-          refine Real.continuousOn_log.comp (by fun_prop) fun x hx => ?_
+          refine continuousOn_log.comp (by fun_prop) fun x hx => ?_
           exact Set.mem_compl_singleton_iff.mpr (by linarith [hx.1])
         · refine DifferentiableOn.sub ?_ (by fun_prop)
           refine DifferentiableOn.sub ?_ (by fun_prop)
-          refine fun x hx => (Real.differentiableAt_log ?_).comp x
+          refine fun x hx => (differentiableAt_log ?_).comp x
             ((differentiableAt_id).const_add 1) |>.differentiableWithinAt
           rw [interior_Icc] at hx
           dsimp
@@ -576,14 +576,14 @@ private lemma abs_log_one_add_sub_le {u : ℝ} (hu : |u| ≤ 1 / 2) :
     linarith
 
 private lemma abs_exp_sub_one_le_two_mul {x : ℝ} (hx : |x| ≤ 1 / 2) :
-    |Real.exp x - 1| ≤ 2 * |x| := by
+    |exp x - 1| ≤ 2 * |x| := by
   have hx1 : x ≤ 1 / 2 := (abs_le.mp hx).2
   have hx2 : -(1 / 2) ≤ x := (abs_le.mp hx).1
   have h1mx : 1 / 2 ≤ 1 - x := by linarith
-  have hlo : 1 + x ≤ Real.exp x := by linarith [Real.add_one_le_exp x]
-  have hhi : Real.exp x ≤ (1 - x)⁻¹ := by
-    calc Real.exp x = (Real.exp (-x))⁻¹ := by rw [Real.exp_neg, inv_inv]
-      _ ≤ (1 - x)⁻¹ := inv_anti₀ (by linarith) (by linarith [Real.add_one_le_exp (-x)])
+  have hlo : 1 + x ≤ exp x := by linarith [add_one_le_exp x]
+  have hhi : exp x ≤ (1 - x)⁻¹ := by
+    calc exp x = (exp (-x))⁻¹ := by rw [exp_neg, inv_inv]
+      _ ≤ (1 - x)⁻¹ := inv_anti₀ (by linarith) (by linarith [add_one_le_exp (-x)])
   rw [abs_le]
   constructor
   · have : -2 * |x| ≤ x := by linarith [neg_abs_le x, abs_nonneg x]
@@ -622,75 +622,75 @@ private lemma prod3_sub_one_le {a b c η : ℝ} (hη : 0 ≤ η) (hη1 : η ≤ 
   linarith [h2 _ _ ha hb, h2 _ _ ha hc, h2 _ _ hb hc]
 
 private lemma stirling_F1_bound {n k : ℕ} {δ : ℝ} (hk_pos : 0 < k) (hnk_pos : 0 < n - k)
-    (hδ_pos : 0 < δ) (hδ_le : δ ≤ Real.sqrt Real.pi / 4)
-    (hSn : |Stirling.stirlingSeq n - Real.sqrt Real.pi| < δ)
-    (hSk : |Stirling.stirlingSeq k - Real.sqrt Real.pi| < δ)
-    (hSnk : |Stirling.stirlingSeq (n - k) - Real.sqrt Real.pi| < δ) :
-    |Real.sqrt Real.pi * Stirling.stirlingSeq n /
-        (Stirling.stirlingSeq k * Stirling.stirlingSeq (n - k)) - 1| ≤
-      6 * δ / Real.sqrt Real.pi := by
-  have hS_pos : ∀ m : ℕ, 0 < m → 0 < Stirling.stirlingSeq m := fun m _ => by
-    unfold Stirling.stirlingSeq; positivity
-  have hsp_pos : 0 < Real.sqrt Real.pi := Real.sqrt_pos.mpr Real.pi_pos
-  have hSnk_lo : Real.sqrt Real.pi - δ ≤ Stirling.stirlingSeq (n - k) := by
+    (hδ_pos : 0 < δ) (hδ_le : δ ≤ √π / 4)
+    (hSn : |stirlingSeq n - √π| < δ)
+    (hSk : |stirlingSeq k - √π| < δ)
+    (hSnk : |stirlingSeq (n - k) - √π| < δ) :
+    |√π * stirlingSeq n /
+        (stirlingSeq k * stirlingSeq (n - k)) - 1| ≤
+      6 * δ / √π := by
+  have hS_pos : ∀ m : ℕ, 0 < m → 0 < stirlingSeq m := fun m _ => by
+    unfold stirlingSeq; positivity
+  have hsp_pos : 0 < √π := sqrt_pos.mpr pi_pos
+  have hSnk_lo : √π - δ ≤ stirlingSeq (n - k) := by
     linarith [(abs_lt.mp hSnk).1]
-  have hSk_lo : Real.sqrt Real.pi - δ ≤ Stirling.stirlingSeq k := by
+  have hSk_lo : √π - δ ≤ stirlingSeq k := by
     linarith [(abs_lt.mp hSk).1]
-  have hSnk_hi : Stirling.stirlingSeq (n - k) ≤ Real.sqrt Real.pi + δ := by
+  have hSnk_hi : stirlingSeq (n - k) ≤ √π + δ := by
     linarith [(abs_lt.mp hSnk).2]
-  have hprod_lo : (3 / 4 * Real.sqrt Real.pi) ^ 2 ≤
-      Stirling.stirlingSeq k * Stirling.stirlingSeq (n - k) := by
-    have hk1 : 3 / 4 * Real.sqrt Real.pi ≤ Stirling.stirlingSeq k := by linarith
-    have hnk1 : 3 / 4 * Real.sqrt Real.pi ≤ Stirling.stirlingSeq (n - k) := by linarith
+  have hprod_lo : (3 / 4 * √π) ^ 2 ≤
+      stirlingSeq k * stirlingSeq (n - k) := by
+    have hk1 : 3 / 4 * √π ≤ stirlingSeq k := by linarith
+    have hnk1 : 3 / 4 * √π ≤ stirlingSeq (n - k) := by linarith
     rw [sq]
     exact mul_le_mul hk1 hnk1 (by positivity) (hS_pos k hk_pos).le
   have hnum_diff :
-      |Real.sqrt Real.pi * Stirling.stirlingSeq n -
-          Stirling.stirlingSeq k * Stirling.stirlingSeq (n - k)| ≤
-        3 * Real.sqrt Real.pi * δ + δ ^ 2 := by
-    have hid : Real.sqrt Real.pi * Stirling.stirlingSeq n -
-          Stirling.stirlingSeq k * Stirling.stirlingSeq (n - k) =
-        Real.sqrt Real.pi * (Stirling.stirlingSeq n - Real.sqrt Real.pi) -
-          (Stirling.stirlingSeq k - Real.sqrt Real.pi) * Stirling.stirlingSeq (n - k) -
-          Real.sqrt Real.pi * (Stirling.stirlingSeq (n - k) - Real.sqrt Real.pi) := by ring
+      |√π * stirlingSeq n -
+          stirlingSeq k * stirlingSeq (n - k)| ≤
+        3 * √π * δ + δ ^ 2 := by
+    have hid : √π * stirlingSeq n -
+          stirlingSeq k * stirlingSeq (n - k) =
+        √π * (stirlingSeq n - √π) -
+          (stirlingSeq k - √π) * stirlingSeq (n - k) -
+          √π * (stirlingSeq (n - k) - √π) := by ring
     rw [hid]
     have h_tri : ∀ x y z : ℝ, |x - y - z| ≤ |x| + |y| + |z| := fun x y z => by
       linarith [abs_sub (x - y) z, abs_sub x y]
     refine (h_tri _ _ _).trans ?_
     rw [abs_mul, abs_mul, abs_mul, abs_of_pos hsp_pos]
-    have ha1 : Real.sqrt Real.pi * |Stirling.stirlingSeq n - Real.sqrt Real.pi| ≤
-        Real.sqrt Real.pi * δ := mul_le_mul_of_nonneg_left hSn.le hsp_pos.le
-    have ha2 : |Stirling.stirlingSeq k - Real.sqrt Real.pi| * |Stirling.stirlingSeq (n - k)| ≤
-        Real.sqrt Real.pi * δ + δ ^ 2 := by
+    have ha1 : √π * |stirlingSeq n - √π| ≤
+        √π * δ := mul_le_mul_of_nonneg_left hSn.le hsp_pos.le
+    have ha2 : |stirlingSeq k - √π| * |stirlingSeq (n - k)| ≤
+        √π * δ + δ ^ 2 := by
       rw [abs_of_pos (hS_pos (n - k) hnk_pos)]
       have hmul := mul_le_mul hSk.le hSnk_hi (hS_pos _ hnk_pos).le hδ_pos.le
-      have hdist : δ * (Real.sqrt Real.pi + δ) = Real.sqrt Real.pi * δ + δ ^ 2 := by ring
+      have hdist : δ * (√π + δ) = √π * δ + δ ^ 2 := by ring
       linarith
-    have ha3 : Real.sqrt Real.pi * |Stirling.stirlingSeq (n - k) - Real.sqrt Real.pi| ≤
-        Real.sqrt Real.pi * δ := mul_le_mul_of_nonneg_left hSnk.le hsp_pos.le
+    have ha3 : √π * |stirlingSeq (n - k) - √π| ≤
+        √π * δ := mul_le_mul_of_nonneg_left hSnk.le hsp_pos.le
     linarith
-  have hF1_eq : |Real.sqrt Real.pi * Stirling.stirlingSeq n /
-        (Stirling.stirlingSeq k * Stirling.stirlingSeq (n - k)) - 1| =
-      |Real.sqrt Real.pi * Stirling.stirlingSeq n -
-          Stirling.stirlingSeq k * Stirling.stirlingSeq (n - k)| /
-        (Stirling.stirlingSeq k * Stirling.stirlingSeq (n - k)) := by
+  have hF1_eq : |√π * stirlingSeq n /
+        (stirlingSeq k * stirlingSeq (n - k)) - 1| =
+      |√π * stirlingSeq n -
+          stirlingSeq k * stirlingSeq (n - k)| /
+        (stirlingSeq k * stirlingSeq (n - k)) := by
     rw [div_sub_one (mul_ne_zero (hS_pos k hk_pos).ne' (hS_pos (n - k) hnk_pos).ne'),
       abs_div, abs_of_pos (mul_pos (hS_pos k hk_pos) (hS_pos (n - k) hnk_pos))]
   rw [hF1_eq]
-  have hden_pos : 0 < (3 / 4 * Real.sqrt Real.pi) ^ 2 := by positivity
-  calc |Real.sqrt Real.pi * Stirling.stirlingSeq n -
-          Stirling.stirlingSeq k * Stirling.stirlingSeq (n - k)| /
-        (Stirling.stirlingSeq k * Stirling.stirlingSeq (n - k))
-      ≤ (3 * Real.sqrt Real.pi * δ + δ ^ 2) / (3 / 4 * Real.sqrt Real.pi) ^ 2 :=
+  have hden_pos : 0 < (3 / 4 * √π) ^ 2 := by positivity
+  calc |√π * stirlingSeq n -
+          stirlingSeq k * stirlingSeq (n - k)| /
+        (stirlingSeq k * stirlingSeq (n - k))
+      ≤ (3 * √π * δ + δ ^ 2) / (3 / 4 * √π) ^ 2 :=
         div_le_div₀ (by positivity) hnum_diff hden_pos hprod_lo
-    _ ≤ (13 / 4 * Real.sqrt Real.pi * δ) / (3 / 4 * Real.sqrt Real.pi) ^ 2 := by
-        have hδsq : δ ^ 2 ≤ (Real.sqrt Real.pi / 4) * δ := by
+    _ ≤ (13 / 4 * √π * δ) / (3 / 4 * √π) ^ 2 := by
+        have hδsq : δ ^ 2 ≤ (√π / 4) * δ := by
           rw [sq]; exact mul_le_mul_of_nonneg_right hδ_le hδ_pos.le
         exact div_le_div_of_nonneg_right (by linarith) hden_pos.le
-    _ ≤ 6 * δ / Real.sqrt Real.pi := by
-        have hsqpi : (Real.sqrt Real.pi) ^ 2 = Real.pi := Real.sq_sqrt Real.pi_pos.le
-        have hrat : (13 / 4 * Real.sqrt Real.pi * δ) / (3 / 4 * Real.sqrt Real.pi) ^ 2 =
-            52 / 9 * δ / Real.sqrt Real.pi := by
+    _ ≤ 6 * δ / √π := by
+        have hsqpi : (√π) ^ 2 = π := sq_sqrt pi_pos.le
+        have hrat : (13 / 4 * √π * δ) / (3 / 4 * √π) ^ 2 =
+            52 / 9 * δ / √π := by
           rw [mul_pow, hsqpi]
           field_simp
           rw [hsqpi]
@@ -700,27 +700,27 @@ private lemma stirling_F1_bound {n k : ℕ} {δ : ℝ} (hk_pos : 0 < k) (hnk_pos
 
 private lemma stirling_F2_bound {α M σ c δ : ℝ} {n k : ℕ}
     (hα0 : 0 < α) (hα1 : α < 1) (hc_pos : 0 < c) (hσ_pos : 0 < σ) (hM : 0 < M) (hδ_pos : 0 < δ)
-    (hn_pos : (0 : ℝ) < n) (hsq_ge1 : 1 ≤ Real.sqrt n) (hk_pos : 0 < k) (hk_lt_n : k < n)
-    (hk : |(k : ℝ) - α * n| ≤ M * σ * Real.sqrt n)
+    (hn_pos : (0 : ℝ) < n) (hsq_ge1 : 1 ≤ √n) (hk_pos : 0 < k) (hk_lt_n : k < n)
+    (hk : |(k : ℝ) - α * n| ≤ M * σ * √n)
     (hk_bounds : c * n / 2 ≤ k ∧ c * n / 2 ≤ ((n - k : ℕ) : ℝ))
-    (h5a : 16 * (M * σ) ^ 2 / (c ^ 2 * δ) ≤ Real.sqrt n)
-    (h5b : 16 * M * σ / (c ^ 2 * δ) ≤ Real.sqrt n) :
-    |Real.sqrt (α * (1 - α) * (n : ℝ) ^ 2 / ((k : ℝ) * ((n - k : ℕ) : ℝ))) - 1| ≤ δ / 2 := by
+    (h5a : 16 * (M * σ) ^ 2 / (c ^ 2 * δ) ≤ √n)
+    (h5b : 16 * M * σ / (c ^ 2 * δ) ≤ √n) :
+    |√(α * (1 - α) * (n : ℝ) ^ 2 / ((k : ℝ) * ((n - k : ℕ) : ℝ))) - 1| ≤ δ / 2 := by
   let t : ℝ := (k : ℝ) - α * n
-  let F2 : ℝ := Real.sqrt (α * (1 - α) * (n : ℝ) ^ 2 / ((k : ℝ) * ((n - k : ℕ) : ℝ)))
+  let F2 : ℝ := √(α * (1 - α) * (n : ℝ) ^ 2 / ((k : ℝ) * ((n - k : ℕ) : ℝ)))
   have hkn : k ≤ n := hk_lt_n.le
   have hnk_pos : 0 < n - k := Nat.sub_pos_of_lt hk_lt_n
-  have hsqn_pos : 0 < Real.sqrt n := Real.sqrt_pos.mpr hn_pos
+  have hsqn_pos : 0 < √n := sqrt_pos.mpr hn_pos
   have hk_eq : (k : ℝ) = α * n + t := by dsimp only [t]; ring
   have hnk_eq : ((n - k : ℕ) : ℝ) = (1 - α) * n - t := by
     rw [Nat.cast_sub hkn]; dsimp only [t]; ring
   have hprod_eq : (k : ℝ) * ((n - k : ℕ) : ℝ) =
       α * (1 - α) * (n : ℝ) ^ 2 + (1 - 2 * α) * n * t - t ^ 2 := by
     rw [hk_eq, hnk_eq]; ring
-  have ht_le : |t| ≤ M * σ * Real.sqrt n := hk
+  have ht_le : |t| ≤ M * σ * √n := hk
   have hdiff_den :
       |α * (1 - α) * (n : ℝ) ^ 2 - (k : ℝ) * ((n - k : ℕ) : ℝ)| ≤
-        M * σ * (n : ℝ) * Real.sqrt n + (M * σ) ^ 2 * n := by
+        M * σ * (n : ℝ) * √n + (M * σ) ^ 2 * n := by
     rw [hprod_eq]
     have hsub : α * (1 - α) * (n : ℝ) ^ 2 -
           (α * (1 - α) * (n : ℝ) ^ 2 + (1 - 2 * α) * n * t - t ^ 2) =
@@ -729,12 +729,12 @@ private lemma stirling_F2_bound {α M σ c δ : ℝ} {n k : ℕ}
     refine (abs_add_le _ _).trans ?_
     rw [abs_mul, abs_mul, abs_neg, abs_of_pos hn_pos, abs_pow]
     have h12α : |1 - 2 * α| ≤ 1 := abs_le.mpr ⟨by linarith, by linarith⟩
-    have hterm1 : |1 - 2 * α| * (n : ℝ) * |t| ≤ 1 * (n : ℝ) * (M * σ * Real.sqrt n) := by
+    have hterm1 : |1 - 2 * α| * (n : ℝ) * |t| ≤ 1 * (n : ℝ) * (M * σ * √n) := by
       gcongr
-    have hterm2 : |t| ^ 2 ≤ (M * σ * Real.sqrt n) ^ 2 :=
+    have hterm2 : |t| ^ 2 ≤ (M * σ * √n) ^ 2 :=
       pow_le_pow_left₀ (abs_nonneg t) ht_le 2
-    have hsq_eq : (M * σ * Real.sqrt n) ^ 2 = (M * σ) ^ 2 * n := by
-      rw [mul_pow, Real.sq_sqrt hn_pos.le]
+    have hsq_eq : (M * σ * √n) ^ 2 = (M * σ) ^ 2 * n := by
+      rw [mul_pow, sq_sqrt hn_pos.le]
     linarith
   have hprod_ge : c ^ 2 * (n : ℝ) ^ 2 / 4 ≤ (k : ℝ) * ((n - k : ℕ) : ℝ) := by
     calc c ^ 2 * (n : ℝ) ^ 2 / 4 = (c * n / 2) * (c * n / 2) := by ring
@@ -747,36 +747,36 @@ private lemma stirling_F2_bound {α M σ c δ : ℝ} {n k : ℕ}
     have hknk_pos : 0 < (k : ℝ) * ((n - k : ℕ) : ℝ) := mul_pos hk_rpos hnk_rpos
     have hnum_nn : 0 ≤ α * (1 - α) * (n : ℝ) ^ 2 :=
       mul_nonneg (mul_nonneg hα0.le (sub_nonneg.mpr hα1.le)) (sq_nonneg _)
-    rw [Real.sq_sqrt (div_nonneg hnum_nn hknk_pos.le), div_sub_one hknk_pos.ne',
+    rw [sq_sqrt (div_nonneg hnum_nn hknk_pos.le), div_sub_one hknk_pos.ne',
       abs_div, abs_of_pos hknk_pos]
     have hden_p : 0 < c ^ 2 * (n : ℝ) ^ 2 / 4 := by positivity
-    have hA : 4 * M * σ / (c ^ 2 * Real.sqrt n) ≤ δ / 4 := by
+    have hA : 4 * M * σ / (c ^ 2 * √n) ≤ δ / 4 := by
       rw [div_le_div_iff₀ (by positivity) (by norm_num)]
-      have h5b' : 16 * M * σ ≤ Real.sqrt n * (c ^ 2 * δ) :=
+      have h5b' : 16 * M * σ ≤ √n * (c ^ 2 * δ) :=
         (div_le_iff₀ (by positivity)).mp h5b
       linarith
     have hB : 4 * (M * σ) ^ 2 / (c ^ 2 * n) ≤ δ / 4 := by
       rw [div_le_div_iff₀ (by positivity) (by norm_num)]
-      have h5a' : 16 * (M * σ) ^ 2 ≤ Real.sqrt n * (c ^ 2 * δ) :=
+      have h5a' : 16 * (M * σ) ^ 2 ≤ √n * (c ^ 2 * δ) :=
         (div_le_iff₀ (by positivity)).mp h5a
-      have hsq_le_n : Real.sqrt n ≤ n := by
-        calc Real.sqrt n = Real.sqrt n * 1 := (mul_one _).symm
-          _ ≤ Real.sqrt n * Real.sqrt n := mul_le_mul_of_nonneg_left hsq_ge1 hsqn_pos.le
-          _ = n := Real.mul_self_sqrt hn_pos.le
+      have hsq_le_n : √n ≤ n := by
+        calc √n = √n * 1 := (mul_one _).symm
+          _ ≤ √n * √n := mul_le_mul_of_nonneg_left hsq_ge1 hsqn_pos.le
+          _ = n := mul_self_sqrt hn_pos.le
       have h5a'' : 16 * (M * σ) ^ 2 ≤ n * (c ^ 2 * δ) :=
         h5a'.trans (mul_le_mul_of_nonneg_right hsq_le_n (by positivity))
       linarith
     calc |α * (1 - α) * (n : ℝ) ^ 2 - (k : ℝ) * ((n - k : ℕ) : ℝ)| /
           ((k : ℝ) * ((n - k : ℕ) : ℝ))
-        ≤ (M * σ * (n : ℝ) * Real.sqrt n + (M * σ) ^ 2 * n) / (c ^ 2 * (n : ℝ) ^ 2 / 4) :=
+        ≤ (M * σ * (n : ℝ) * √n + (M * σ) ^ 2 * n) / (c ^ 2 * (n : ℝ) ^ 2 / 4) :=
           div_le_div₀ (by positivity) hdiff_den hden_p hprod_ge
-      _ = 4 * M * σ / (c ^ 2 * Real.sqrt n) + 4 * (M * σ) ^ 2 / (c ^ 2 * n) := by
-          have hsq : Real.sqrt n ^ 2 = n := Real.sq_sqrt hn_pos.le
-          have h1 : (M * σ * (n : ℝ) * Real.sqrt n) / (c ^ 2 * (n : ℝ) ^ 2 / 4) =
-              4 * M * σ / (c ^ 2 * Real.sqrt n) := by
+      _ = 4 * M * σ / (c ^ 2 * √n) + 4 * (M * σ) ^ 2 / (c ^ 2 * n) := by
+          have hsq : √n ^ 2 = n := sq_sqrt hn_pos.le
+          have h1 : (M * σ * (n : ℝ) * √n) / (c ^ 2 * (n : ℝ) ^ 2 / 4) =
+              4 * M * σ / (c ^ 2 * √n) := by
             rw [div_eq_div_iff (by positivity) (by positivity)]
-            calc M * σ * (n : ℝ) * Real.sqrt n * (c ^ 2 * Real.sqrt n)
-                = M * σ * c ^ 2 * (n : ℝ) * (Real.sqrt n ^ 2) := by ring
+            calc M * σ * (n : ℝ) * √n * (c ^ 2 * √n)
+                = M * σ * c ^ 2 * (n : ℝ) * (√n ^ 2) := by ring
               _ = M * σ * c ^ 2 * (n : ℝ) * (n : ℝ) := by rw [hsq]
               _ = 4 * M * σ * (c ^ 2 * (n : ℝ) ^ 2 / 4) := by ring
           have h2 : ((M * σ) ^ 2 * (n : ℝ)) / (c ^ 2 * (n : ℝ) ^ 2 / 4) =
@@ -787,7 +787,7 @@ private lemma stirling_F2_bound {α M σ c δ : ℝ} {n k : ℕ}
           rw [add_div, h1, h2]
       _ ≤ δ / 4 + δ / 4 := add_le_add hA hB
       _ = δ / 2 := by ring
-  have hF2_nn : 0 ≤ F2 := Real.sqrt_nonneg _
+  have hF2_nn : 0 ≤ F2 := sqrt_nonneg _
   calc |F2 - 1| ≤ |F2 - 1| * (F2 + 1) := le_mul_of_one_le_right (abs_nonneg _) (by linarith [hF2_nn])
     _ = |(F2 - 1) * (F2 + 1)| := by rw [abs_mul, abs_of_pos (show 0 < F2 + 1 by linarith [hF2_nn])]
     _ = |F2 ^ 2 - 1| := by rw [show (F2 - 1) * (F2 + 1) = F2 ^ 2 - 1 by ring]
@@ -796,17 +796,17 @@ private lemma stirling_F2_bound {α M σ c δ : ℝ} {n k : ℕ}
 private lemma stirling_F3_bound {α M σ c δ : ℝ} {n k : ℕ}
     (hα0 : 0 < α) (hα1 : α < 1) (hc_pos : 0 < c) (hc_le1 : c ≤ α) (hc_le2 : c ≤ 1 - α)
     (hσ_pos : 0 < σ) (hM : 0 < M) (hδ_pos : 0 < δ) (hδ_half : δ ≤ 1 / 2)
-    (hn_pos : (0 : ℝ) < n) (hk_lt_n : k < n) (hk : |(k : ℝ) - α * n| ≤ M * σ * Real.sqrt n)
-    (h2 : 4 * M * σ / c ≤ Real.sqrt n)
-    (h4 : (4 * (M * σ) ^ 3 / c ^ 3) / δ ≤ Real.sqrt n) :
+    (hn_pos : (0 : ℝ) < n) (hk_lt_n : k < n) (hk : |(k : ℝ) - α * n| ≤ M * σ * √n)
+    (h2 : 4 * M * σ / c ≤ √n)
+    (h4 : (4 * (M * σ) ^ 3 / c ^ 3) / δ ≤ √n) :
     |((α * n / k) ^ k * ((1 - α) * n / ((n - k : ℕ) : ℝ)) ^ (n - k)) /
-        Real.exp (-((k : ℝ) - α * n) ^ 2 / (2 * n * (α * (1 - α)))) - 1| ≤ 2 * δ := by
+        exp (-((k : ℝ) - α * n) ^ 2 / (2 * n * (α * (1 - α)))) - 1| ≤ 2 * δ := by
   let t : ℝ := (k : ℝ) - α * n
   let F3 : ℝ := (α * n / k) ^ k * ((1 - α) * n / ((n - k : ℕ) : ℝ)) ^ (n - k)
   let u1 : ℝ := t / (α * n)
   let u2 : ℝ := -t / ((1 - α) * n)
   have hkn : k ≤ n := hk_lt_n.le
-  have hsqn_pos : 0 < Real.sqrt n := Real.sqrt_pos.mpr hn_pos
+  have hsqn_pos : 0 < √n := sqrt_pos.mpr hn_pos
   have hk_eq : (k : ℝ) = α * n + t := by dsimp only [t]; ring
   have hnk_eq : ((n - k : ℕ) : ℝ) = (1 - α) * n - t := by
     rw [Nat.cast_sub hkn]; dsimp only [t]; ring
@@ -820,45 +820,45 @@ private lemma stirling_F3_bound {α M σ c δ : ℝ} {n k : ℕ}
   have hu1_le : |u1| ≤ 1 / 2 := by
     dsimp only [u1]
     rw [abs_div, abs_of_pos (mul_pos hα0 hn_pos)]
-    calc |t| / (α * n) ≤ (M * σ * Real.sqrt n) / (c * n) := by
+    calc |t| / (α * n) ≤ (M * σ * √n) / (c * n) := by
           apply div_le_div₀ (by positivity) hk (mul_pos hc_pos hn_pos)
             (mul_le_mul_of_nonneg_right hc_le1 hn_pos.le)
-      _ = (M * σ) / (c * Real.sqrt n) := by
-          have hn_sq : (n : ℝ) = Real.sqrt n * Real.sqrt n := (Real.mul_self_sqrt hn_pos.le).symm
+      _ = (M * σ) / (c * √n) := by
+          have hn_sq : (n : ℝ) = √n * √n := (mul_self_sqrt hn_pos.le).symm
           nth_rewrite 2 [hn_sq]
           field_simp
       _ ≤ 1 / 4 := by
           rw [div_le_iff₀ (mul_pos hc_pos hsqn_pos)]
-          have h2' : 4 * M * σ ≤ c * Real.sqrt n := by linarith [(div_le_iff₀ hc_pos).mp h2]
+          have h2' : 4 * M * σ ≤ c * √n := by linarith [(div_le_iff₀ hc_pos).mp h2]
           linarith
       _ ≤ 1 / 2 := by norm_num
   have hu2_le : |u2| ≤ 1 / 2 := by
     dsimp only [u2]
     rw [abs_div, abs_neg, abs_of_pos (mul_pos (sub_pos.mpr hα1) hn_pos)]
-    calc |t| / ((1 - α) * n) ≤ (M * σ * Real.sqrt n) / (c * n) := by
+    calc |t| / ((1 - α) * n) ≤ (M * σ * √n) / (c * n) := by
           apply div_le_div₀ (by positivity) hk (mul_pos hc_pos hn_pos)
             (mul_le_mul_of_nonneg_right hc_le2 hn_pos.le)
-      _ = (M * σ) / (c * Real.sqrt n) := by
-          have hn_sq : (n : ℝ) = Real.sqrt n * Real.sqrt n := (Real.mul_self_sqrt hn_pos.le).symm
+      _ = (M * σ) / (c * √n) := by
+          have hn_sq : (n : ℝ) = √n * √n := (mul_self_sqrt hn_pos.le).symm
           nth_rewrite 2 [hn_sq]
           field_simp
       _ ≤ 1 / 4 := by
           rw [div_le_iff₀ (mul_pos hc_pos hsqn_pos)]
-          have h2' : 4 * M * σ ≤ c * Real.sqrt n := by linarith [(div_le_iff₀ hc_pos).mp h2]
+          have h2' : 4 * M * σ ≤ c * √n := by linarith [(div_le_iff₀ hc_pos).mp h2]
           linarith
       _ ≤ 1 / 2 := by norm_num
   have hu1_pos : 0 < 1 + u1 := by linarith [(abs_le.mp hu1_le).1]
   have hu2_pos : 0 < 1 + u2 := by linarith [(abs_le.mp hu2_le).1]
-  have hF3_exp : F3 = Real.exp (-((k : ℝ) * Real.log (1 + u1) +
-      ((n - k : ℕ) : ℝ) * Real.log (1 + u2))) := by
+  have hF3_exp : F3 = exp (-((k : ℝ) * log (1 + u1) +
+      ((n - k : ℕ) : ℝ) * log (1 + u2))) := by
     dsimp only [F3]
-    rw [Real.exp_neg, Real.exp_add, Real.exp_nat_mul, Real.exp_nat_mul, Real.exp_log hu1_pos,
-      Real.exp_log hu2_pos, h1u1, h1u2]
+    rw [exp_neg, exp_add, exp_nat_mul, exp_nat_mul, exp_log hu1_pos,
+      exp_log hu2_pos, h1u1, h1u2]
     rw [show (((k : ℝ) / (α * n)) ^ k * (((n - k : ℕ) : ℝ) / ((1 - α) * n)) ^ (n - k))⁻¹ =
         (α * n / k) ^ k * ((1 - α) * n / ((n - k : ℕ) : ℝ)) ^ (n - k) by
       rw [mul_inv, ← inv_pow, ← inv_pow, inv_div, inv_div]]
-  change |F3 / Real.exp (-t ^ 2 / (2 * n * (α * (1 - α)))) - 1| ≤ 2 * δ
-  rw [hF3_exp, ← Real.exp_sub]
+  change |F3 / exp (-t ^ 2 / (2 * n * (α * (1 - α)))) - 1| ≤ 2 * δ
+  rw [hF3_exp, ← exp_sub]
   have hquad_eq :
       (k : ℝ) * (u1 - u1 ^ 2 / 2) + ((n - k : ℕ) : ℝ) * (u2 - u2 ^ 2 / 2) -
         t ^ 2 / (2 * n * (α * (1 - α))) =
@@ -871,12 +871,12 @@ private lemma stirling_F3_bound {α M σ c δ : ℝ} {n k : ℕ}
     field_simp
     ring
   have hexp_diff :
-      |-((k : ℝ) * Real.log (1 + u1) + ((n - k : ℕ) : ℝ) * Real.log (1 + u2)) -
+      |-((k : ℝ) * log (1 + u1) + ((n - k : ℕ) : ℝ) * log (1 + u2)) -
           (-t ^ 2 / (2 * n * (α * (1 - α))))| ≤ δ := by
-    have hid : -((k : ℝ) * Real.log (1 + u1) + ((n - k : ℕ) : ℝ) * Real.log (1 + u2)) -
+    have hid : -((k : ℝ) * log (1 + u1) + ((n - k : ℕ) : ℝ) * log (1 + u2)) -
           (-t ^ 2 / (2 * n * (α * (1 - α)))) =
-        -(k : ℝ) * (Real.log (1 + u1) - (u1 - u1 ^ 2 / 2)) -
-          ((n - k : ℕ) : ℝ) * (Real.log (1 + u2) - (u2 - u2 ^ 2 / 2)) -
+        -(k : ℝ) * (log (1 + u1) - (u1 - u1 ^ 2 / 2)) -
+          ((n - k : ℕ) : ℝ) * (log (1 + u2) - (u2 - u2 ^ 2 / 2)) -
           ((k : ℝ) * (u1 - u1 ^ 2 / 2) + ((n - k : ℕ) : ℝ) * (u2 - u2 ^ 2 / 2) -
             t ^ 2 / (2 * n * (α * (1 - α)))) := by ring
     rw [hid, hquad_eq]
@@ -885,35 +885,35 @@ private lemma stirling_F3_bound {α M σ c δ : ℝ} {n k : ℕ}
     refine (h_tri _ _ _).trans ?_
     simp only [abs_mul, abs_neg, abs_of_nonneg (Nat.cast_nonneg k : (0 : ℝ) ≤ k),
       abs_of_nonneg (Nat.cast_nonneg (n - k) : (0 : ℝ) ≤ ((n - k : ℕ) : ℝ))]
-    have h1t : (k : ℝ) * |Real.log (1 + u1) - (u1 - u1 ^ 2 / 2)| ≤ n * |u1| ^ 3 :=
+    have h1t : (k : ℝ) * |log (1 + u1) - (u1 - u1 ^ 2 / 2)| ≤ n * |u1| ^ 3 :=
       mul_le_mul (by exact_mod_cast hkn) (abs_log_one_add_sub_le hu1_le) (abs_nonneg _) hn_pos.le
-    have h2t : ((n - k : ℕ) : ℝ) * |Real.log (1 + u2) - (u2 - u2 ^ 2 / 2)| ≤ n * |u2| ^ 3 :=
+    have h2t : ((n - k : ℕ) : ℝ) * |log (1 + u2) - (u2 - u2 ^ 2 / 2)| ≤ n * |u2| ^ 3 :=
       mul_le_mul (by exact_mod_cast Nat.sub_le n k) (abs_log_one_add_sub_le hu2_le)
         (abs_nonneg _) hn_pos.le
-    have hu1_cube : (n : ℝ) * |u1| ^ 3 ≤ (M * σ) ^ 3 / (c ^ 3 * Real.sqrt n) := by
+    have hu1_cube : (n : ℝ) * |u1| ^ 3 ≤ (M * σ) ^ 3 / (c ^ 3 * √n) := by
       dsimp only [u1]
       rw [abs_div, abs_of_pos (mul_pos hα0 hn_pos), div_pow]
-      have ht3 : |t| ^ 3 ≤ (M * σ * Real.sqrt n) ^ 3 := pow_le_pow_left₀ (abs_nonneg _) hk 3
+      have ht3 : |t| ^ 3 ≤ (M * σ * √n) ^ 3 := pow_le_pow_left₀ (abs_nonneg _) hk 3
       calc (n : ℝ) * (|t| ^ 3 / (α * n) ^ 3)
-          ≤ (n : ℝ) * ((M * σ * Real.sqrt n) ^ 3 / (c * n) ^ 3) := by gcongr
-        _ = (M * σ) ^ 3 / (c ^ 3 * Real.sqrt n) := by
-            rw [mul_pow, mul_pow, mul_pow, show (Real.sqrt n) ^ 3 = n * Real.sqrt n by
-              rw [pow_succ, Real.sq_sqrt hn_pos.le]]
+          ≤ (n : ℝ) * ((M * σ * √n) ^ 3 / (c * n) ^ 3) := by gcongr
+        _ = (M * σ) ^ 3 / (c ^ 3 * √n) := by
+            rw [mul_pow, mul_pow, mul_pow, show (√n) ^ 3 = n * √n by
+              rw [pow_succ, sq_sqrt hn_pos.le]]
             field_simp
-            rw [Real.sq_sqrt hn_pos.le]
-    have hu2_cube : (n : ℝ) * |u2| ^ 3 ≤ (M * σ) ^ 3 / (c ^ 3 * Real.sqrt n) := by
+            rw [sq_sqrt hn_pos.le]
+    have hu2_cube : (n : ℝ) * |u2| ^ 3 ≤ (M * σ) ^ 3 / (c ^ 3 * √n) := by
       dsimp only [u2]
       rw [abs_div, abs_neg, abs_of_pos (mul_pos (sub_pos.mpr hα1) hn_pos), div_pow]
-      have ht3 : |t| ^ 3 ≤ (M * σ * Real.sqrt n) ^ 3 := pow_le_pow_left₀ (abs_nonneg _) hk 3
+      have ht3 : |t| ^ 3 ≤ (M * σ * √n) ^ 3 := pow_le_pow_left₀ (abs_nonneg _) hk 3
       calc (n : ℝ) * (|t| ^ 3 / ((1 - α) * n) ^ 3)
-          ≤ (n : ℝ) * ((M * σ * Real.sqrt n) ^ 3 / (c * n) ^ 3) := by gcongr
-        _ = (M * σ) ^ 3 / (c ^ 3 * Real.sqrt n) := by
-            rw [mul_pow, mul_pow, mul_pow, show (Real.sqrt n) ^ 3 = n * Real.sqrt n by
-              rw [pow_succ, Real.sq_sqrt hn_pos.le]]
+          ≤ (n : ℝ) * ((M * σ * √n) ^ 3 / (c * n) ^ 3) := by gcongr
+        _ = (M * σ) ^ 3 / (c ^ 3 * √n) := by
+            rw [mul_pow, mul_pow, mul_pow, show (√n) ^ 3 = n * √n by
+              rw [pow_succ, sq_sqrt hn_pos.le]]
             field_simp
-            rw [Real.sq_sqrt hn_pos.le]
+            rw [sq_sqrt hn_pos.le]
     have h3t : |t ^ 3 / (2 * (n : ℝ) ^ 2) * (1 / (1 - α) ^ 2 - 1 / α ^ 2)| ≤
-        2 * (M * σ) ^ 3 / (c ^ 3 * Real.sqrt n) := by
+        2 * (M * σ) ^ 3 / (c ^ 3 * √n) := by
       rw [abs_mul, abs_div, abs_pow, abs_of_pos (by positivity : 0 < 2 * (n : ℝ) ^ 2)]
       have hdiff_c : |1 / (1 - α) ^ 2 - 1 / α ^ 2| ≤ 2 / c ^ 2 := by
         refine (abs_sub _ _).trans ?_
@@ -922,63 +922,63 @@ private lemma stirling_F3_bound {α M σ c δ : ℝ} {n k : ℕ}
         have ha2c : 1 / α ^ 2 ≤ 1 / c ^ 2 := by gcongr
         have hadd : 1 / c ^ 2 + 1 / c ^ 2 = 2 / c ^ 2 := by ring
         linarith [ha1c, ha2c, hadd]
-      have ht3 : |t| ^ 3 ≤ (M * σ * Real.sqrt n) ^ 3 := pow_le_pow_left₀ (abs_nonneg _) hk 3
+      have ht3 : |t| ^ 3 ≤ (M * σ * √n) ^ 3 := pow_le_pow_left₀ (abs_nonneg _) hk 3
       have hc1 : c ≤ 1 := hc_le1.trans hα1.le
       calc |t| ^ 3 / (2 * (n : ℝ) ^ 2) * |1 / (1 - α) ^ 2 - 1 / α ^ 2|
-          ≤ (M * σ * Real.sqrt n) ^ 3 / (2 * (n : ℝ) ^ 2) * (2 / c ^ 2) := by gcongr
-        _ = (M * σ) ^ 3 / (c ^ 2 * Real.sqrt n) := by
-            rw [mul_pow, show (Real.sqrt n) ^ 3 = n * Real.sqrt n by
-              rw [pow_succ, Real.sq_sqrt hn_pos.le]]
+          ≤ (M * σ * √n) ^ 3 / (2 * (n : ℝ) ^ 2) * (2 / c ^ 2) := by gcongr
+        _ = (M * σ) ^ 3 / (c ^ 2 * √n) := by
+            rw [mul_pow, show (√n) ^ 3 = n * √n by
+              rw [pow_succ, sq_sqrt hn_pos.le]]
             field_simp
-            rw [Real.sq_sqrt hn_pos.le]
-        _ ≤ 2 * (M * σ) ^ 3 / (c ^ 3 * Real.sqrt n) := by
+            rw [sq_sqrt hn_pos.le]
+        _ ≤ 2 * (M * σ) ^ 3 / (c ^ 3 * √n) := by
             have hc3 : c ^ 3 ≤ c ^ 2 := by
               calc c ^ 3 = c ^ 2 * c := by ring
                 _ ≤ c ^ 2 * 1 := mul_le_mul_of_nonneg_left hc1 (sq_nonneg c)
                 _ = c ^ 2 := mul_one _
-            have hnum : (M * σ) ^ 3 / (c ^ 2 * Real.sqrt n) ≤
-                (M * σ) ^ 3 / (c ^ 3 * Real.sqrt n) := by gcongr
-            have h2eq : (M * σ) ^ 3 / (c ^ 3 * Real.sqrt n) +
-                (M * σ) ^ 3 / (c ^ 3 * Real.sqrt n) = 2 * (M * σ) ^ 3 / (c ^ 3 * Real.sqrt n) := by
+            have hnum : (M * σ) ^ 3 / (c ^ 2 * √n) ≤
+                (M * σ) ^ 3 / (c ^ 3 * √n) := by gcongr
+            have h2eq : (M * σ) ^ 3 / (c ^ 3 * √n) +
+                (M * σ) ^ 3 / (c ^ 3 * √n) = 2 * (M * σ) ^ 3 / (c ^ 3 * √n) := by
               ring
-            linarith [hnum, h2eq, show 0 ≤ (M * σ) ^ 3 / (c ^ 3 * Real.sqrt n) by positivity]
-    have hsum4 : 4 * (M * σ) ^ 3 / (c ^ 3 * Real.sqrt n) ≤ δ := by
-      rw [show 4 * (M * σ) ^ 3 / (c ^ 3 * Real.sqrt n) = (4 * (M * σ) ^ 3 / c ^ 3) / Real.sqrt n by
+            linarith [hnum, h2eq, show 0 ≤ (M * σ) ^ 3 / (c ^ 3 * √n) by positivity]
+    have hsum4 : 4 * (M * σ) ^ 3 / (c ^ 3 * √n) ≤ δ := by
+      rw [show 4 * (M * σ) ^ 3 / (c ^ 3 * √n) = (4 * (M * σ) ^ 3 / c ^ 3) / √n by
         ring]
       rw [div_le_iff₀ hsqn_pos]
       linarith [(div_le_iff₀ hδ_pos).mp h4]
     have h3t' : |t ^ 3 / (2 * (n : ℝ) ^ 2)| * |1 / (1 - α) ^ 2 - 1 / α ^ 2| ≤
-        2 * (M * σ) ^ 3 / (c ^ 3 * Real.sqrt n) := by
+        2 * (M * σ) ^ 3 / (c ^ 3 * √n) := by
       rw [← abs_mul]
       exact h3t
-    calc (k : ℝ) * |Real.log (1 + u1) - (u1 - u1 ^ 2 / 2)| +
-          ((n - k : ℕ) : ℝ) * |Real.log (1 + u2) - (u2 - u2 ^ 2 / 2)| +
+    calc (k : ℝ) * |log (1 + u1) - (u1 - u1 ^ 2 / 2)| +
+          ((n - k : ℕ) : ℝ) * |log (1 + u2) - (u2 - u2 ^ 2 / 2)| +
           |t ^ 3 / (2 * (n : ℝ) ^ 2)| * |1 / (1 - α) ^ 2 - 1 / α ^ 2|
-        ≤ (M * σ) ^ 3 / (c ^ 3 * Real.sqrt n) + (M * σ) ^ 3 / (c ^ 3 * Real.sqrt n) +
-            2 * (M * σ) ^ 3 / (c ^ 3 * Real.sqrt n) :=
+        ≤ (M * σ) ^ 3 / (c ^ 3 * √n) + (M * σ) ^ 3 / (c ^ 3 * √n) +
+            2 * (M * σ) ^ 3 / (c ^ 3 * √n) :=
           add_le_add (add_le_add (h1t.trans hu1_cube) (h2t.trans hu2_cube)) h3t'
-      _ = 4 * (M * σ) ^ 3 / (c ^ 3 * Real.sqrt n) := by ring
+      _ = 4 * (M * σ) ^ 3 / (c ^ 3 * √n) := by ring
       _ ≤ δ := hsum4
   exact (abs_exp_sub_one_le_two_mul (hexp_diff.trans hδ_half)).trans (by linarith [hexp_diff])
 
 private lemma binom_stirling_unif {α : ℝ} (hα0 : 0 < α) (hα1 : α < 1)
     {M ε : ℝ} (hM : 0 < M) (hε : 0 < ε) :
     ∃ N₀ : ℕ, ∀ n : ℕ, N₀ ≤ n → ∀ k : ℕ,
-      |(k : ℝ) - α * n| ≤ M * Real.sqrt (α * (1 - α)) * Real.sqrt n →
+      |(k : ℝ) - α * n| ≤ M * √(α * (1 - α)) * √n →
       0 < k ∧ k < n ∧
-        |Real.sqrt (2 * Real.pi * n) * Real.sqrt (α * (1 - α)) * binomP n α k /
-          Real.exp (-((k : ℝ) - α * n) ^ 2 / (2 * n * (α * (1 - α)))) - 1| ≤ ε := by
-  let σ : ℝ := Real.sqrt (α * (1 - α))
-  have hσ_pos : 0 < σ := Real.sqrt_pos.mpr (mul_pos hα0 (sub_pos.mpr hα1))
+        |√(2 * π * n) * √(α * (1 - α)) * binomP n α k /
+          exp (-((k : ℝ) - α * n) ^ 2 / (2 * n * (α * (1 - α)))) - 1| ≤ ε := by
+  let σ : ℝ := √(α * (1 - α))
+  have hσ_pos : 0 < σ := sqrt_pos.mpr (mul_pos hα0 (sub_pos.mpr hα1))
   let c : ℝ := min α (1 - α)
   have hc_pos : 0 < c := lt_min hα0 (sub_pos.mpr hα1)
   have hc_le1 : c ≤ α := min_le_left _ _
   have hc_le2 : c ≤ 1 - α := min_le_right _ _
-  let δ : ℝ := min (min (ε / 30) (1 / 4)) (Real.sqrt Real.pi / 4)
+  let δ : ℝ := min (min (ε / 30) (1 / 4)) (√π / 4)
   have hδ_pos : 0 < δ := by positivity
-  obtain ⟨K₀, hK₀⟩ := Metric.tendsto_atTop.mp Stirling.tendsto_stirlingSeq_sqrt_pi δ hδ_pos
-  have hsq_tendsto : Tendsto (fun n : ℕ => Real.sqrt (n : ℝ)) atTop atTop :=
-    Real.tendsto_sqrt_atTop.comp tendsto_natCast_atTop_atTop
+  obtain ⟨K₀, hK₀⟩ := Metric.tendsto_atTop.mp tendsto_stirlingSeq_sqrt_pi δ hδ_pos
+  have hsq_tendsto : Tendsto (fun n : ℕ => √(n : ℝ)) atTop atTop :=
+    tendsto_sqrt_atTop.comp tendsto_natCast_atTop_atTop
   let Cpow : ℝ := 4 * (M * σ) ^ 3 / c ^ 3
   let B₁ : ℝ := max (2 * K₀ / c + 2) (4 * M * σ / c + 2)
   let B₂ : ℝ := max (4 * (M * σ) ^ 2 / c ^ 2 + 2) (Cpow / δ + 2)
@@ -989,35 +989,35 @@ private lemma binom_stirling_unif {α : ℝ} (hα0 : 0 < α) (hα1 : α < 1)
   have hnN : N₀ ≤ n := (le_max_left _ _).trans hn
   have hn4 : 4 ≤ n := (le_max_right _ _).trans hn
   have hn_pos : (0 : ℝ) < n := by positivity
-  have hsqn : B₀ ≤ Real.sqrt n := hN₀ n hnN
-  have h1 : 2 * K₀ / c ≤ Real.sqrt n :=
+  have hsqn : B₀ ≤ √n := hN₀ n hnN
+  have h1 : 2 * K₀ / c ≤ √n :=
     le_trans (by linarith [le_max_left (2 * K₀ / c + 2) (4 * M * σ / c + 2)])
       ((le_max_left B₁ _).trans hsqn)
-  have h2 : 4 * M * σ / c ≤ Real.sqrt n :=
+  have h2 : 4 * M * σ / c ≤ √n :=
     le_trans (by linarith [le_max_right (2 * K₀ / c + 2) (4 * M * σ / c + 2)])
       ((le_max_left B₁ _).trans hsqn)
-  have h4 : Cpow / δ ≤ Real.sqrt n :=
+  have h4 : Cpow / δ ≤ √n :=
     le_trans (by linarith [le_max_right (4 * (M * σ) ^ 2 / c ^ 2 + 2) (Cpow / δ + 2)])
       ((le_trans (le_max_left B₂ B₃) (le_max_right B₁ _)).trans hsqn)
-  have h5a : 16 * (M * σ) ^ 2 / (c ^ 2 * δ) ≤ Real.sqrt n := by
+  have h5a : 16 * (M * σ) ^ 2 / (c ^ 2 * δ) ≤ √n := by
     have hB3 := le_max_left (16 * (M * σ) ^ 2 / (c ^ 2 * δ) + 2) (16 * M * σ / (c ^ 2 * δ) + 2)
-    have : 16 * (M * σ) ^ 2 / (c ^ 2 * δ) + 2 ≤ Real.sqrt n :=
+    have : 16 * (M * σ) ^ 2 / (c ^ 2 * δ) + 2 ≤ √n :=
       le_trans hB3 ((le_trans (le_max_right B₂ B₃) (le_max_right B₁ _)).trans hsqn)
     linarith
-  have h5b : 16 * M * σ / (c ^ 2 * δ) ≤ Real.sqrt n := by
+  have h5b : 16 * M * σ / (c ^ 2 * δ) ≤ √n := by
     have hB3 := le_max_right (16 * (M * σ) ^ 2 / (c ^ 2 * δ) + 2) (16 * M * σ / (c ^ 2 * δ) + 2)
-    have : 16 * M * σ / (c ^ 2 * δ) + 2 ≤ Real.sqrt n :=
+    have : 16 * M * σ / (c ^ 2 * δ) + 2 ≤ √n :=
       le_trans hB3 ((le_trans (le_max_right B₂ B₃) (le_max_right B₁ _)).trans hsqn)
     linarith
-  have hms : M * σ * Real.sqrt n ≤ c * n / 4 := by
-    have h2' : 4 * M * σ ≤ c * Real.sqrt n := by linarith [(div_le_iff₀ hc_pos).mp h2]
-    calc M * σ * Real.sqrt n = (4 * M * σ) * Real.sqrt n / 4 := by ring
-      _ ≤ (c * Real.sqrt n) * Real.sqrt n / 4 := by gcongr
-      _ = c * n / 4 := by rw [mul_assoc, Real.mul_self_sqrt hn_pos.le]
+  have hms : M * σ * √n ≤ c * n / 4 := by
+    have h2' : 4 * M * σ ≤ c * √n := by linarith [(div_le_iff₀ hc_pos).mp h2]
+    calc M * σ * √n = (4 * M * σ) * √n / 4 := by ring
+      _ ≤ (c * √n) * √n / 4 := by gcongr
+      _ = c * n / 4 := by rw [mul_assoc, mul_self_sqrt hn_pos.le]
   have hk_bounds : c * n / 2 ≤ k ∧ c * n / 2 ≤ ((n - k : ℕ) : ℝ) := by
     have hab := abs_le.mp hk
-    have hkl : α * n - M * σ * Real.sqrt n ≤ k := by linarith
-    have hku : (k : ℝ) ≤ α * n + M * σ * Real.sqrt n := by linarith
+    have hkl : α * n - M * σ * √n ≤ k := by linarith
+    have hku : (k : ℝ) ≤ α * n + M * σ * √n := by linarith
     have hc_le : 3 * c * n / 4 ≤ k := by
       have : c * n ≤ α * n := mul_le_mul_of_nonneg_right hc_le1 hn_pos.le
       linarith
@@ -1044,34 +1044,34 @@ private lemma binom_stirling_unif {α : ℝ} (hα0 : 0 < α) (hα1 : α < 1)
     linarith [show 0 < c * n / 2 by positivity]
   have hk_lt_n : k < n := by omega
   refine ⟨hk_pos, hk_lt_n, ?_⟩
-  have hsq_ge1 : 1 ≤ Real.sqrt n := by
-    calc (1 : ℝ) ≤ Real.sqrt 4 := by norm_num
-      _ ≤ Real.sqrt n := Real.sqrt_le_sqrt (by exact_mod_cast hn4)
+  have hsq_ge1 : 1 ≤ √n := by
+    calc (1 : ℝ) ≤ √4 := by norm_num
+      _ ≤ √n := sqrt_le_sqrt (by exact_mod_cast hn4)
   have hK₀_le_cn : (K₀ : ℝ) ≤ c * n / 2 := by
-    have h1' : 2 * K₀ ≤ c * Real.sqrt n := by linarith [(div_le_iff₀ hc_pos).mp h1]
-    calc (K₀ : ℝ) ≤ (c * Real.sqrt n) / 2 := by linarith
-      _ = (c * Real.sqrt n * 1) / 2 := by ring
-      _ ≤ (c * Real.sqrt n * Real.sqrt n) / 2 := by gcongr
-      _ = c * n / 2 := by rw [mul_assoc, Real.mul_self_sqrt hn_pos.le]
+    have h1' : 2 * K₀ ≤ c * √n := by linarith [(div_le_iff₀ hc_pos).mp h1]
+    calc (K₀ : ℝ) ≤ (c * √n) / 2 := by linarith
+      _ = (c * √n * 1) / 2 := by ring
+      _ ≤ (c * √n * √n) / 2 := by gcongr
+      _ = c * n / 2 := by rw [mul_assoc, mul_self_sqrt hn_pos.le]
   have hK₀_n : K₀ ≤ n := by
     have hcn : c * n ≤ 1 * n := mul_le_mul_of_nonneg_right (hc_le1.trans hα1.le) hn_pos.le
     have : (K₀ : ℝ) ≤ n := by linarith [hK₀_le_cn, hcn]
     exact_mod_cast this
   have hk_ge_K₀ : K₀ ≤ k := by exact_mod_cast (hK₀_le_cn.trans hk_bounds.1)
   have hnk_ge_K₀ : K₀ ≤ n - k := by exact_mod_cast (hK₀_le_cn.trans hk_bounds.2)
-  have hSn : |Stirling.stirlingSeq n - Real.sqrt Real.pi| < δ := by
-    simpa [Real.dist_eq] using hK₀ n hK₀_n
-  have hSk : |Stirling.stirlingSeq k - Real.sqrt Real.pi| < δ := by
-    simpa [Real.dist_eq] using hK₀ k hk_ge_K₀
-  have hSnk : |Stirling.stirlingSeq (n - k) - Real.sqrt Real.pi| < δ := by
-    simpa [Real.dist_eq] using hK₀ (n - k) hnk_ge_K₀
-  have hS_pos : ∀ m : ℕ, 0 < m → 0 < Stirling.stirlingSeq m := fun m _ => by
-    unfold Stirling.stirlingSeq; positivity
+  have hSn : |stirlingSeq n - √π| < δ := by
+    simpa [dist_eq] using hK₀ n hK₀_n
+  have hSk : |stirlingSeq k - √π| < δ := by
+    simpa [dist_eq] using hK₀ k hk_ge_K₀
+  have hSnk : |stirlingSeq (n - k) - √π| < δ := by
+    simpa [dist_eq] using hK₀ (n - k) hnk_ge_K₀
+  have hS_pos : ∀ m : ℕ, 0 < m → 0 < stirlingSeq m := fun m _ => by
+    unfold stirlingSeq; positivity
   have hfac : ∀ m : ℕ, 0 < m →
       (Nat.factorial m : ℝ) =
-        Stirling.stirlingSeq m * Real.sqrt (2 * m) * ((m : ℝ) ^ m / (Real.exp 1) ^ m) := by
+        stirlingSeq m * √(2 * m) * ((m : ℝ) ^ m / (exp 1) ^ m) := by
     intro m _
-    unfold Stirling.stirlingSeq
+    unfold stirlingSeq
     have hm_pos : (0 : ℝ) < m := by positivity
     rw [div_pow]; field_simp
   have hch_eq : (n.choose k : ℝ) =
@@ -1083,101 +1083,101 @@ private lemma binom_stirling_unif {α : ℝ} (hα0 : 0 < α) (hα1 : α < 1)
       rw [← mul_assoc]
       exact_mod_cast hnat
     exact eq_div_of_mul_eq (by positivity) h'
-  let F1 : ℝ := Real.sqrt Real.pi * Stirling.stirlingSeq n /
-    (Stirling.stirlingSeq k * Stirling.stirlingSeq (n - k))
-  let F2 : ℝ := Real.sqrt (α * (1 - α) * (n : ℝ) ^ 2 / ((k : ℝ) * ((n - k : ℕ) : ℝ)))
+  let F1 : ℝ := √π * stirlingSeq n /
+    (stirlingSeq k * stirlingSeq (n - k))
+  let F2 : ℝ := √(α * (1 - α) * (n : ℝ) ^ 2 / ((k : ℝ) * ((n - k : ℕ) : ℝ)))
   let F3 : ℝ := (α * n / k) ^ k * ((1 - α) * n / ((n - k : ℕ) : ℝ)) ^ (n - k)
-  have hdecomp : Real.sqrt (2 * Real.pi * n) * σ * binomP n α k = F1 * F2 * F3 := by
+  have hdecomp : √(2 * π * n) * σ * binomP n α k = F1 * F2 * F3 := by
     unfold binomP
     rw [hch_eq, hfac n (by omega), hfac k hk_pos, hfac (n - k) hnk_pos]
-    have hexp_n : (Real.exp 1) ^ k * (Real.exp 1) ^ (n - k) = (Real.exp 1) ^ n := by
+    have hexp_n : (exp 1) ^ k * (exp 1) ^ (n - k) = (exp 1) ^ n := by
       rw [← pow_add, Nat.add_sub_cancel' hk_lt_n.le]
     have hk_ne : (k : ℝ) ≠ 0 := by positivity
     have hnk_ne : ((n - k : ℕ) : ℝ) ≠ 0 := by positivity
     have hn_ne : (n : ℝ) ≠ 0 := by positivity
-    have hSk_ne : Stirling.stirlingSeq k ≠ 0 := (hS_pos k hk_pos).ne'
-    have hSnk_ne : Stirling.stirlingSeq (n - k) ≠ 0 := (hS_pos (n - k) hnk_pos).ne'
+    have hSk_ne : stirlingSeq k ≠ 0 := (hS_pos k hk_pos).ne'
+    have hSnk_ne : stirlingSeq (n - k) ≠ 0 := (hS_pos (n - k) hnk_pos).ne'
     have hsqrt_eq :
-        Real.sqrt (2 * Real.pi * n) * σ * Real.sqrt (2 * n) /
-          (Real.sqrt (2 * k) * Real.sqrt (2 * ((n - k : ℕ) : ℝ))) = Real.sqrt Real.pi * F2 := by
+        √(2 * π * n) * σ * √(2 * n) /
+          (√(2 * k) * √(2 * ((n - k : ℕ) : ℝ))) = √π * F2 := by
       dsimp only [F2, σ]
-      have h1' : Real.sqrt (2 * Real.pi * n) * Real.sqrt (2 * n) = Real.sqrt Real.pi * (2 * n) := by
-        rw [show 2 * Real.pi * n = Real.pi * (2 * n) by ring, Real.sqrt_mul Real.pi_pos.le,
-          mul_assoc, Real.mul_self_sqrt (by positivity)]
-      have h2' : Real.sqrt (2 * k) * Real.sqrt (2 * ((n - k : ℕ) : ℝ)) =
-          2 * Real.sqrt ((k : ℝ) * ((n - k : ℕ) : ℝ)) := by
-        rw [Real.sqrt_mul (by norm_num) k, Real.sqrt_mul (by norm_num) ((n - k : ℕ) : ℝ)]
-        rw [show Real.sqrt 2 * Real.sqrt k * (Real.sqrt 2 * Real.sqrt ((n - k : ℕ) : ℝ)) =
-          (Real.sqrt 2 * Real.sqrt 2) * (Real.sqrt k * Real.sqrt ((n - k : ℕ) : ℝ)) by ring]
-        rw [Real.mul_self_sqrt (by norm_num), ← Real.sqrt_mul (by positivity)]
-      rw [mul_assoc (Real.sqrt (2 * Real.pi * n)) σ (Real.sqrt (2 * n)), mul_comm σ (Real.sqrt (2 * n)),
-        ← mul_assoc (Real.sqrt (2 * Real.pi * n)) (Real.sqrt (2 * n)) σ, h1', h2']
-      have h3' : Real.sqrt (α * (1 - α)) * (2 * n) / (2 * Real.sqrt (k * ((n - k : ℕ) : ℝ))) =
-          Real.sqrt (α * (1 - α) * (n : ℝ) ^ 2 / ((k : ℝ) * ((n - k : ℕ) : ℝ))) := by
+      have h1' : √(2 * π * n) * √(2 * n) = √π * (2 * n) := by
+        rw [show 2 * π * n = π * (2 * n) by ring, sqrt_mul pi_pos.le,
+          mul_assoc, mul_self_sqrt (by positivity)]
+      have h2' : √(2 * k) * √(2 * ((n - k : ℕ) : ℝ)) =
+          2 * √((k : ℝ) * ((n - k : ℕ) : ℝ)) := by
+        rw [sqrt_mul (by norm_num) k, sqrt_mul (by norm_num) ((n - k : ℕ) : ℝ)]
+        rw [show √2 * √k * (√2 * √((n - k : ℕ) : ℝ)) =
+          (√2 * √2) * (√k * √((n - k : ℕ) : ℝ)) by ring]
+        rw [mul_self_sqrt (by norm_num), ← sqrt_mul (by positivity)]
+      rw [mul_assoc (√(2 * π * n)) σ (√(2 * n)), mul_comm σ (√(2 * n)),
+        ← mul_assoc (√(2 * π * n)) (√(2 * n)) σ, h1', h2']
+      have h3' : √(α * (1 - α)) * (2 * n) / (2 * √(k * ((n - k : ℕ) : ℝ))) =
+          √(α * (1 - α) * (n : ℝ) ^ 2 / ((k : ℝ) * ((n - k : ℕ) : ℝ))) := by
         have hαm : 0 ≤ α * (1 - α) := mul_nonneg hα0.le (sub_nonneg.mpr hα1.le)
-        rw [Real.sqrt_div (mul_nonneg hαm (sq_nonneg _)), Real.sqrt_mul hαm, Real.sqrt_sq hn_pos.le]
+        rw [sqrt_div (mul_nonneg hαm (sq_nonneg _)), sqrt_mul hαm, sqrt_sq hn_pos.le]
         ring
-      calc Real.sqrt Real.pi * (2 * n) * Real.sqrt (α * (1 - α)) /
-            (2 * Real.sqrt ((k : ℝ) * ((n - k : ℕ) : ℝ)))
-          = Real.sqrt Real.pi *
-              (Real.sqrt (α * (1 - α)) * (2 * n) / (2 * Real.sqrt ((k : ℝ) * ((n - k : ℕ) : ℝ)))) := by
+      calc √π * (2 * n) * √(α * (1 - α)) /
+            (2 * √((k : ℝ) * ((n - k : ℕ) : ℝ)))
+          = √π *
+              (√(α * (1 - α)) * (2 * n) / (2 * √((k : ℝ) * ((n - k : ℕ) : ℝ)))) := by
             ring
-        _ = Real.sqrt Real.pi * _ := by rw [h3']
+        _ = √π * _ := by rw [h3']
     have hpow_eq :
-        ((n : ℝ) ^ n / (Real.exp 1) ^ n) /
-          (((k : ℝ) ^ k / (Real.exp 1) ^ k) * (((n - k : ℕ) : ℝ) ^ (n - k) / (Real.exp 1) ^ (n - k))) *
+        ((n : ℝ) ^ n / (exp 1) ^ n) /
+          (((k : ℝ) ^ k / (exp 1) ^ k) * (((n - k : ℕ) : ℝ) ^ (n - k) / (exp 1) ^ (n - k))) *
           α ^ k * (1 - α) ^ (n - k) = F3 := by
       dsimp only [F3]
       have hsplit : (n : ℝ) ^ n = (n : ℝ) ^ k * (n : ℝ) ^ (n - k) := by
         rw [← pow_add, Nat.add_sub_cancel' hk_lt_n.le]
       rw [hsplit, div_pow, div_pow, mul_pow, mul_pow]
-      have hexp_ne : (Real.exp 1) ^ n ≠ 0 := by positivity
-      have hexp_k_ne : (Real.exp 1) ^ k ≠ 0 := by positivity
-      have hexp_nk_ne : (Real.exp 1) ^ (n - k) ≠ 0 := by positivity
+      have hexp_ne : (exp 1) ^ n ≠ 0 := by positivity
+      have hexp_k_ne : (exp 1) ^ k ≠ 0 := by positivity
+      have hexp_nk_ne : (exp 1) ^ (n - k) ≠ 0 := by positivity
       field_simp
       rw [hexp_n]
-    calc Real.sqrt (2 * Real.pi * n) * σ *
-          (Stirling.stirlingSeq n * Real.sqrt (2 * n) * ((n : ℝ) ^ n / (Real.exp 1) ^ n) /
-            (Stirling.stirlingSeq k * Real.sqrt (2 * k) * ((k : ℝ) ^ k / (Real.exp 1) ^ k) *
-              (Stirling.stirlingSeq (n - k) * Real.sqrt (2 * ((n - k : ℕ) : ℝ)) *
-                (((n - k : ℕ) : ℝ) ^ (n - k) / (Real.exp 1) ^ (n - k)))) *
+    calc √(2 * π * n) * σ *
+          (stirlingSeq n * √(2 * n) * ((n : ℝ) ^ n / (exp 1) ^ n) /
+            (stirlingSeq k * √(2 * k) * ((k : ℝ) ^ k / (exp 1) ^ k) *
+              (stirlingSeq (n - k) * √(2 * ((n - k : ℕ) : ℝ)) *
+                (((n - k : ℕ) : ℝ) ^ (n - k) / (exp 1) ^ (n - k)))) *
             α ^ k * (1 - α) ^ (n - k))
-        = (Stirling.stirlingSeq n / (Stirling.stirlingSeq k * Stirling.stirlingSeq (n - k))) *
-            (Real.sqrt (2 * Real.pi * n) * σ * Real.sqrt (2 * n) /
-              (Real.sqrt (2 * k) * Real.sqrt (2 * ((n - k : ℕ) : ℝ)))) *
-            (((n : ℝ) ^ n / (Real.exp 1) ^ n) /
-              (((k : ℝ) ^ k / (Real.exp 1) ^ k) *
-                (((n - k : ℕ) : ℝ) ^ (n - k) / (Real.exp 1) ^ (n - k))) *
+        = (stirlingSeq n / (stirlingSeq k * stirlingSeq (n - k))) *
+            (√(2 * π * n) * σ * √(2 * n) /
+              (√(2 * k) * √(2 * ((n - k : ℕ) : ℝ)))) *
+            (((n : ℝ) ^ n / (exp 1) ^ n) /
+              (((k : ℝ) ^ k / (exp 1) ^ k) *
+                (((n - k : ℕ) : ℝ) ^ (n - k) / (exp 1) ^ (n - k))) *
               α ^ k * (1 - α) ^ (n - k)) := by ring
       _ = F1 * F2 * F3 := by
           rw [hsqrt_eq, hpow_eq]
           dsimp only [F1]
           ring
-  have hF1_bound : |F1 - 1| ≤ 6 * δ / Real.sqrt Real.pi :=
+  have hF1_bound : |F1 - 1| ≤ 6 * δ / √π :=
     stirling_F1_bound hk_pos hnk_pos hδ_pos (min_le_right _ _) hSn hSk hSnk
   have hF2_bound : |F2 - 1| ≤ δ / 2 :=
     stirling_F2_bound hα0 hα1 hc_pos hσ_pos hM hδ_pos hn_pos hsq_ge1 hk_pos hk_lt_n hk
       hk_bounds h5a h5b
   have hδ_half : δ ≤ 1 / 2 := (min_le_left _ _).trans ((min_le_right _ _).trans (by norm_num))
-  have hF3_bound : |F3 / Real.exp (-((k : ℝ) - α * n) ^ 2 / (2 * n * (α * (1 - α)))) - 1| ≤ 2 * δ :=
+  have hF3_bound : |F3 / exp (-((k : ℝ) - α * n) ^ 2 / (2 * n * (α * (1 - α)))) - 1| ≤ 2 * δ :=
     stirling_F3_bound hα0 hα1 hc_pos hc_le1 hc_le2 hσ_pos hM hδ_pos hδ_half hn_pos hk_lt_n hk h2 h4
   have hcomb :
-      Real.sqrt (2 * Real.pi * n) * σ * binomP n α k /
-        Real.exp (-((k : ℝ) - α * n) ^ 2 / (2 * n * (α * (1 - α)))) =
-      F1 * F2 * (F3 / Real.exp (-((k : ℝ) - α * n) ^ 2 / (2 * n * (α * (1 - α))))) := by
+      √(2 * π * n) * σ * binomP n α k /
+        exp (-((k : ℝ) - α * n) ^ 2 / (2 * n * (α * (1 - α)))) =
+      F1 * F2 * (F3 / exp (-((k : ℝ) - α * n) ^ 2 / (2 * n * (α * (1 - α))))) := by
     rw [hdecomp]
     ring
   rw [hcomb]
-  have hsp_ge : (3 / 2 : ℝ) ≤ Real.sqrt Real.pi := by
-    rw [← Real.sqrt_sq (by norm_num : (0 : ℝ) ≤ 3 / 2)]
-    exact Real.sqrt_le_sqrt (by linarith [Real.pi_gt_three])
+  have hsp_ge : (3 / 2 : ℝ) ≤ √π := by
+    rw [← sqrt_sq (by norm_num : (0 : ℝ) ≤ 3 / 2)]
+    exact sqrt_le_sqrt (by linarith [pi_gt_three])
   have hη_F1 : |F1 - 1| ≤ 4 * δ := hF1_bound.trans (by
     rw [div_le_iff₀ (by positivity)]
-    have hmul : 4 * δ * (3 / 2 : ℝ) ≤ 4 * δ * Real.sqrt Real.pi :=
+    have hmul : 4 * δ * (3 / 2 : ℝ) ≤ 4 * δ * √π :=
       mul_le_mul_of_nonneg_left hsp_ge (by positivity)
     linarith)
   have hη_F2 : |F2 - 1| ≤ 4 * δ := hF2_bound.trans (by linarith [hδ_pos])
-  have hη_F3 : |F3 / Real.exp (-((k : ℝ) - α * n) ^ 2 / (2 * n * (α * (1 - α)))) - 1| ≤ 4 * δ :=
+  have hη_F3 : |F3 / exp (-((k : ℝ) - α * n) ^ 2 / (2 * n * (α * (1 - α)))) - 1| ≤ 4 * δ :=
     hF3_bound.trans (by linarith [hδ_pos])
   have h4δ1 : 4 * δ ≤ 1 := by
     have : δ ≤ 1 / 4 := (min_le_left _ _).trans (min_le_right _ _)
@@ -1188,25 +1188,25 @@ private lemma binom_stirling_unif {α : ℝ} (hα0 : 0 < α) (hα1 : α < 1)
 
 private lemma gaussian_riemann_sum_close {b M h x₀ : ℝ} (hb : 0 < b) (hM : 0 < M) (hh : 0 < h)
     (hMh : 2 * h ≤ M) (hx₀ : M / h + 1 ≤ x₀) :
-    |h * ∑ i ∈ Finset.Icc ⌈x₀ - M / h⌉₊ ⌊x₀ + M / h⌋₊,
-        Real.exp (-b * (((i : ℝ) - x₀) * h) ^ 2) -
-      ∫ x in (-M)..M, Real.exp (-b * x ^ 2)| ≤ 6 * h := by
-  let g : ℝ → ℝ := fun x => Real.exp (-b * x ^ 2)
+    |h * ∑ i ∈ Icc ⌈x₀ - M / h⌉₊ ⌊x₀ + M / h⌋₊,
+        exp (-b * (((i : ℝ) - x₀) * h) ^ 2) -
+      ∫ x in (-M)..M, exp (-b * x ^ 2)| ≤ 6 * h := by
+  let g : ℝ → ℝ := fun x => exp (-b * x ^ 2)
   have hg_cont : Continuous g := by fun_prop
   have hg_int : ∀ u v : ℝ, IntervalIntegrable g volume u v := fun u v =>
     hg_cont.intervalIntegrable u v
   have hg_range : ∀ x, 0 ≤ g x ∧ g x ≤ 1 := fun x =>
-    ⟨(Real.exp_pos _).le, Real.exp_le_one_iff.mpr (by nlinarith [sq_nonneg x])⟩
+    ⟨(exp_pos _).le, exp_le_one_iff.mpr (by nlinarith [sq_nonneg x])⟩
   have hg_mono : MonotoneOn g (Set.Iic 0) := by
     intro x hx y hy hxy
     simp only [Set.mem_Iic] at hx hy
     have hsq : y ^ 2 ≤ x ^ 2 := by nlinarith
-    exact Real.exp_le_exp.mpr (by nlinarith)
+    exact exp_le_exp.mpr (by nlinarith)
   have hg_anti : AntitoneOn g (Set.Ici 0) := by
     intro x hx y hy hxy
     simp only [Set.mem_Ici] at hx hy
     have hsq : x ^ 2 ≤ y ^ 2 := by nlinarith
-    exact Real.exp_le_exp.mpr (by nlinarith)
+    exact exp_le_exp.mpr (by nlinarith)
   let a_lo : ℕ := ⌈x₀ - M / h⌉₊
   let a_hi : ℕ := ⌊x₀ + M / h⌋₊
   let m₀ : ℕ := ⌊x₀⌋₊
@@ -1257,11 +1257,11 @@ private lemma gaussian_riemann_sum_close {b M h x₀ : ℝ} (hb : 0 < b) (hM : 0
     dsimp only [y]; push_cast; exact mul_pos (by linarith) hh
   have hy_m₀1_le : y (m₀ + 1) ≤ h := by
     dsimp only [y]; push_cast; nlinarith
-  have hcell_lo : ∀ i ∈ Finset.Ico a_lo m₀,
+  have hcell_lo : ∀ i ∈ Ico a_lo m₀,
       h * g (y i) ≤ ∫ x in y i..y (i + 1), g x ∧
         ∫ x in y i..y (i + 1), g x ≤ h * g (y (i + 1)) := by
     intro i hi
-    have him : i + 1 ≤ m₀ := (Finset.mem_Ico.mp hi).2
+    have him : i + 1 ≤ m₀ := (mem_Ico.mp hi).2
     have hy1 : y (i + 1) ≤ 0 := by
       dsimp only [y]
       have : ((i + 1 : ℕ) : ℝ) ≤ m₀ := by exact_mod_cast him
@@ -1278,11 +1278,11 @@ private lemma gaussian_riemann_sum_close {b M h x₀ : ℝ} (hb : 0 < b) (hM : 0
     · rw [hconst_hi]
       refine intervalIntegral.integral_mono_on hy01 (hg_int _ _) intervalIntegrable_const fun x hx => ?_
       exact hg_mono (hx.2.trans hy1) hy1 hx.2
-  have hcell_hi : ∀ i ∈ Finset.Ico (m₀ + 1) a_hi,
+  have hcell_hi : ∀ i ∈ Ico (m₀ + 1) a_hi,
       h * g (y (i + 1)) ≤ ∫ x in y i..y (i + 1), g x ∧
         ∫ x in y i..y (i + 1), g x ≤ h * g (y i) := by
     intro i hi
-    have hmi : m₀ + 1 ≤ i := (Finset.mem_Ico.mp hi).1
+    have hmi : m₀ + 1 ≤ i := (mem_Ico.mp hi).1
     have hy0 : 0 ≤ y i := by
       dsimp only [y]
       have : ((m₀ + 1 : ℕ) : ℝ) ≤ i := by exact_mod_cast hmi
@@ -1300,23 +1300,23 @@ private lemma gaussian_riemann_sum_close {b M h x₀ : ℝ} (hb : 0 < b) (hM : 0
     · rw [hconst_hi]
       refine intervalIntegral.integral_mono_on hy01 (hg_int _ _) intervalIntegrable_const fun x hx => ?_
       exact hg_anti hy0 (hy0.trans hx.1) hx.1
-  have hI_lo_ge : h * ∑ i ∈ Finset.Ico a_lo m₀, g (y i) ≤ ∫ x in y a_lo..y m₀, g x := by
-    rw [Finset.mul_sum, ← intervalIntegral.sum_integral_adjacent_intervals_Ico ha_lo_lt_m₀]
-    · exact Finset.sum_le_sum fun i hi => (hcell_lo i hi).1
+  have hI_lo_ge : h * ∑ i ∈ Ico a_lo m₀, g (y i) ≤ ∫ x in y a_lo..y m₀, g x := by
+    rw [mul_sum, ← intervalIntegral.sum_integral_adjacent_intervals_Ico ha_lo_lt_m₀]
+    · exact sum_le_sum fun i hi => (hcell_lo i hi).1
     · intro k _; exact hg_int _ _
-  have hI_lo_le : ∫ x in y a_lo..y m₀, g x ≤ h * ∑ i ∈ Finset.Ico a_lo m₀, g (y (i + 1)) := by
-    rw [Finset.mul_sum, ← intervalIntegral.sum_integral_adjacent_intervals_Ico ha_lo_lt_m₀]
-    · exact Finset.sum_le_sum fun i hi => (hcell_lo i hi).2
+  have hI_lo_le : ∫ x in y a_lo..y m₀, g x ≤ h * ∑ i ∈ Ico a_lo m₀, g (y (i + 1)) := by
+    rw [mul_sum, ← intervalIntegral.sum_integral_adjacent_intervals_Ico ha_lo_lt_m₀]
+    · exact sum_le_sum fun i hi => (hcell_lo i hi).2
     · intro k _; exact hg_int _ _
-  have hI_hi_ge : h * ∑ i ∈ Finset.Ico (m₀ + 1) a_hi, g (y (i + 1)) ≤
+  have hI_hi_ge : h * ∑ i ∈ Ico (m₀ + 1) a_hi, g (y (i + 1)) ≤
       ∫ x in y (m₀ + 1)..y a_hi, g x := by
-    rw [Finset.mul_sum, ← intervalIntegral.sum_integral_adjacent_intervals_Ico hm₀_succ_le_hi]
-    · exact Finset.sum_le_sum fun i hi => (hcell_hi i hi).1
+    rw [mul_sum, ← intervalIntegral.sum_integral_adjacent_intervals_Ico hm₀_succ_le_hi]
+    · exact sum_le_sum fun i hi => (hcell_hi i hi).1
     · intro k _; exact hg_int _ _
   have hI_hi_le : ∫ x in y (m₀ + 1)..y a_hi, g x ≤
-      h * ∑ i ∈ Finset.Ico (m₀ + 1) a_hi, g (y i) := by
-    rw [Finset.mul_sum, ← intervalIntegral.sum_integral_adjacent_intervals_Ico hm₀_succ_le_hi]
-    · exact Finset.sum_le_sum fun i hi => (hcell_hi i hi).2
+      h * ∑ i ∈ Ico (m₀ + 1) a_hi, g (y i) := by
+    rw [mul_sum, ← intervalIntegral.sum_integral_adjacent_intervals_Ico hm₀_succ_le_hi]
+    · exact sum_le_sum fun i hi => (hcell_hi i hi).2
     · intro k _; exact hg_int _ _
   have hgap : ∀ u v : ℝ, u ≤ v → v - u ≤ h →
       0 ≤ ∫ x in u..v, g x ∧ ∫ x in u..v, g x ≤ h := by
@@ -1345,78 +1345,78 @@ private lemma gaussian_riemann_sum_close {b M h x₀ : ℝ} (hb : 0 < b) (hM : 0
       (hg_int (y a_hi) M)).symm
     linarith
   have hsum_split :
-      ∑ i ∈ Finset.Icc a_lo a_hi, g (y i) =
-        (∑ i ∈ Finset.Ico a_lo m₀, g (y i)) + g (y m₀) +
-          (g (y (m₀ + 1)) + ∑ i ∈ Finset.Ico (m₀ + 1) a_hi, g (y (i + 1))) := by
-    have hIcc1 : Finset.Icc a_lo a_hi = Finset.Icc a_lo m₀ ∪ Finset.Icc (m₀ + 1) a_hi := by
-      ext i; simp only [Finset.mem_union, Finset.mem_Icc]; omega
-    have hdisj : Disjoint (Finset.Icc a_lo m₀) (Finset.Icc (m₀ + 1) a_hi) :=
-      Finset.disjoint_left.mpr fun i h1 h2 => by
-        simp only [Finset.mem_Icc] at h1 h2; omega
-    have hpart1 : ∑ i ∈ Finset.Icc a_lo m₀, g (y i) =
-        (∑ i ∈ Finset.Ico a_lo m₀, g (y i)) + g (y m₀) := by
-      rw [← Finset.Ico_insert_right ha_lo_lt_m₀, Finset.sum_insert (by simp)]
+      ∑ i ∈ Icc a_lo a_hi, g (y i) =
+        (∑ i ∈ Ico a_lo m₀, g (y i)) + g (y m₀) +
+          (g (y (m₀ + 1)) + ∑ i ∈ Ico (m₀ + 1) a_hi, g (y (i + 1))) := by
+    have hIcc1 : Icc a_lo a_hi = Icc a_lo m₀ ∪ Icc (m₀ + 1) a_hi := by
+      ext i; simp only [mem_union, mem_Icc]; omega
+    have hdisj : Disjoint (Icc a_lo m₀) (Icc (m₀ + 1) a_hi) :=
+      disjoint_left.mpr fun i h1 h2 => by
+        simp only [mem_Icc] at h1 h2; omega
+    have hpart1 : ∑ i ∈ Icc a_lo m₀, g (y i) =
+        (∑ i ∈ Ico a_lo m₀, g (y i)) + g (y m₀) := by
+      rw [← Ico_insert_right ha_lo_lt_m₀, sum_insert (by simp)]
       ring
-    have hpart2 : ∑ i ∈ Finset.Icc (m₀ + 1) a_hi, g (y i) =
-        g (y (m₀ + 1)) + ∑ i ∈ Finset.Ico (m₀ + 1) a_hi, g (y (i + 1)) := by
-      have hbi : ∑ i ∈ Finset.Icc (m₀ + 1) a_hi, g (y i) =
-          g (y (m₀ + 1)) + ∑ i ∈ Finset.Ioc (m₀ + 1) a_hi, g (y i) := by
-        rw [← Finset.Ioc_insert_left hm₀_succ_le_hi, Finset.sum_insert (by simp)]
-      have hshift : ∑ i ∈ Finset.Ico (m₀ + 1) a_hi, g (y (i + 1)) =
-          ∑ i ∈ Finset.Ioc (m₀ + 1) a_hi, g (y i) := by
-        refine Finset.sum_bij (fun i _ => i + 1) ?_ ?_ ?_ ?_
-        · intro i hi; simp only [Finset.mem_Ico] at hi; simp only [Finset.mem_Ioc]; omega
+    have hpart2 : ∑ i ∈ Icc (m₀ + 1) a_hi, g (y i) =
+        g (y (m₀ + 1)) + ∑ i ∈ Ico (m₀ + 1) a_hi, g (y (i + 1)) := by
+      have hbi : ∑ i ∈ Icc (m₀ + 1) a_hi, g (y i) =
+          g (y (m₀ + 1)) + ∑ i ∈ Ioc (m₀ + 1) a_hi, g (y i) := by
+        rw [← Ioc_insert_left hm₀_succ_le_hi, sum_insert (by simp)]
+      have hshift : ∑ i ∈ Ico (m₀ + 1) a_hi, g (y (i + 1)) =
+          ∑ i ∈ Ioc (m₀ + 1) a_hi, g (y i) := by
+        refine sum_bij (fun i _ => i + 1) ?_ ?_ ?_ ?_
+        · intro i hi; simp only [mem_Ico] at hi; simp only [mem_Ioc]; omega
         · intro i _ j _ h; omega
-        · intro b hb; simp only [Finset.mem_Ioc] at hb
-          exact ⟨b - 1, Finset.mem_Ico.mpr ⟨by omega, by omega⟩, by omega⟩
+        · intro b hb; simp only [mem_Ioc] at hb
+          exact ⟨b - 1, mem_Ico.mpr ⟨by omega, by omega⟩, by omega⟩
         · intro i _; rfl
       rw [hbi, hshift]
-    rw [hIcc1, Finset.sum_union hdisj, hpart1, hpart2]
+    rw [hIcc1, sum_union hdisj, hpart1, hpart2]
   have hsum_split2 :
-      ∑ i ∈ Finset.Icc a_lo a_hi, g (y i) =
-        (g (y a_lo) + ∑ i ∈ Finset.Ico a_lo m₀, g (y (i + 1))) +
-          ((∑ i ∈ Finset.Ico (m₀ + 1) a_hi, g (y i)) + g (y a_hi)) := by
-    have hIcc1 : Finset.Icc a_lo a_hi = Finset.Icc a_lo m₀ ∪ Finset.Icc (m₀ + 1) a_hi := by
-      ext i; simp only [Finset.mem_union, Finset.mem_Icc]; omega
-    have hdisj : Disjoint (Finset.Icc a_lo m₀) (Finset.Icc (m₀ + 1) a_hi) :=
-      Finset.disjoint_left.mpr fun i h1 h2 => by
-        simp only [Finset.mem_Icc] at h1 h2; omega
-    have hpart1 : ∑ i ∈ Finset.Icc a_lo m₀, g (y i) =
-        g (y a_lo) + ∑ i ∈ Finset.Ico a_lo m₀, g (y (i + 1)) := by
-      have hbi : ∑ i ∈ Finset.Icc a_lo m₀, g (y i) =
-          g (y a_lo) + ∑ i ∈ Finset.Ioc a_lo m₀, g (y i) := by
-        rw [← Finset.Ioc_insert_left ha_lo_lt_m₀, Finset.sum_insert (by simp)]
-      have hshift : ∑ i ∈ Finset.Ico a_lo m₀, g (y (i + 1)) =
-          ∑ i ∈ Finset.Ioc a_lo m₀, g (y i) := by
-        refine Finset.sum_bij (fun i _ => i + 1) ?_ ?_ ?_ ?_
-        · intro i hi; simp only [Finset.mem_Ico] at hi; simp only [Finset.mem_Ioc]; omega
+      ∑ i ∈ Icc a_lo a_hi, g (y i) =
+        (g (y a_lo) + ∑ i ∈ Ico a_lo m₀, g (y (i + 1))) +
+          ((∑ i ∈ Ico (m₀ + 1) a_hi, g (y i)) + g (y a_hi)) := by
+    have hIcc1 : Icc a_lo a_hi = Icc a_lo m₀ ∪ Icc (m₀ + 1) a_hi := by
+      ext i; simp only [mem_union, mem_Icc]; omega
+    have hdisj : Disjoint (Icc a_lo m₀) (Icc (m₀ + 1) a_hi) :=
+      disjoint_left.mpr fun i h1 h2 => by
+        simp only [mem_Icc] at h1 h2; omega
+    have hpart1 : ∑ i ∈ Icc a_lo m₀, g (y i) =
+        g (y a_lo) + ∑ i ∈ Ico a_lo m₀, g (y (i + 1)) := by
+      have hbi : ∑ i ∈ Icc a_lo m₀, g (y i) =
+          g (y a_lo) + ∑ i ∈ Ioc a_lo m₀, g (y i) := by
+        rw [← Ioc_insert_left ha_lo_lt_m₀, sum_insert (by simp)]
+      have hshift : ∑ i ∈ Ico a_lo m₀, g (y (i + 1)) =
+          ∑ i ∈ Ioc a_lo m₀, g (y i) := by
+        refine sum_bij (fun i _ => i + 1) ?_ ?_ ?_ ?_
+        · intro i hi; simp only [mem_Ico] at hi; simp only [mem_Ioc]; omega
         · intro i _ j _ h; omega
-        · intro b hb; simp only [Finset.mem_Ioc] at hb
-          exact ⟨b - 1, Finset.mem_Ico.mpr ⟨by omega, by omega⟩, by omega⟩
+        · intro b hb; simp only [mem_Ioc] at hb
+          exact ⟨b - 1, mem_Ico.mpr ⟨by omega, by omega⟩, by omega⟩
         · intro i _; rfl
       rw [hbi, hshift]
-    have hpart2 : ∑ i ∈ Finset.Icc (m₀ + 1) a_hi, g (y i) =
-        (∑ i ∈ Finset.Ico (m₀ + 1) a_hi, g (y i)) + g (y a_hi) := by
-      rw [← Finset.Ico_insert_right hm₀_succ_le_hi, Finset.sum_insert (by simp)]
+    have hpart2 : ∑ i ∈ Icc (m₀ + 1) a_hi, g (y i) =
+        (∑ i ∈ Ico (m₀ + 1) a_hi, g (y i)) + g (y a_hi) := by
+      rw [← Ico_insert_right hm₀_succ_le_hi, sum_insert (by simp)]
       ring
-    rw [hIcc1, Finset.sum_union hdisj, hpart1, hpart2]
-  change |h * ∑ i ∈ Finset.Icc a_lo a_hi, g (y i) - ∫ x in (-M)..M, g x| ≤ 6 * h
+    rw [hIcc1, sum_union hdisj, hpart1, hpart2]
+  change |h * ∑ i ∈ Icc a_lo a_hi, g (y i) - ∫ x in (-M)..M, g x| ≤ 6 * h
   rw [abs_le]
   constructor
   · have halo_nn : 0 ≤ h * g (y a_lo) := mul_nonneg hh.le (hg_range (y a_lo)).1
     have hahi_nn : 0 ≤ h * g (y a_hi) := mul_nonneg hh.le (hg_range (y a_hi)).1
-    have hsplit2 : h * ∑ i ∈ Finset.Icc a_lo a_hi, g (y i) =
-        h * g (y a_lo) + h * ∑ i ∈ Finset.Ico a_lo m₀, g (y (i + 1)) +
-          h * ∑ i ∈ Finset.Ico (m₀ + 1) a_hi, g (y i) + h * g (y a_hi) := by
+    have hsplit2 : h * ∑ i ∈ Icc a_lo a_hi, g (y i) =
+        h * g (y a_lo) + h * ∑ i ∈ Ico a_lo m₀, g (y (i + 1)) +
+          h * ∑ i ∈ Ico (m₀ + 1) a_hi, g (y i) + h * g (y a_hi) := by
       rw [hsum_split2]; ring
     linarith [hgap1.2, hgap2.2, hgap3.2, hI_lo_le, hI_hi_le, hsplit_int, hsplit2, hh]
   · have hm₀_ub : h * g (y m₀) ≤ h :=
       mul_le_of_le_one_right hh.le (hg_range (y m₀)).2
     have hm₀1_ub : h * g (y (m₀ + 1)) ≤ h :=
       mul_le_of_le_one_right hh.le (hg_range (y (m₀ + 1))).2
-    have hsplit1 : h * ∑ i ∈ Finset.Icc a_lo a_hi, g (y i) =
-        h * ∑ i ∈ Finset.Ico a_lo m₀, g (y i) + h * g (y m₀) +
-          h * g (y (m₀ + 1)) + h * ∑ i ∈ Finset.Ico (m₀ + 1) a_hi, g (y (i + 1)) := by
+    have hsplit1 : h * ∑ i ∈ Icc a_lo a_hi, g (y i) =
+        h * ∑ i ∈ Ico a_lo m₀, g (y i) + h * g (y m₀) +
+          h * g (y (m₀ + 1)) + h * ∑ i ∈ Ico (m₀ + 1) a_hi, g (y (i + 1)) := by
       rw [hsum_split]; ring
     linarith [hgap1.1, hgap2.1, hgap3.1, hI_lo_ge, hI_hi_ge, hsplit_int, hsplit1, hh]
 
@@ -1437,11 +1437,11 @@ private lemma pow_ratio_close_of_close {l : ℕ} {s e δs ε₀ : ℝ}
   have hq_nn : 0 ≤ s / e := div_nonneg hs_nn he_pos.le
   have hsub_ub : (1 + δs) ^ l - 1 ≤ ε₀ / 16 := by
     have hlδ_nn : 0 ≤ (l : ℝ) * δs := mul_nonneg (Nat.cast_nonneg l) hδs_pos.le
-    have hexp1 : 1 + δs ≤ Real.exp δs := by linarith [Real.add_one_le_exp δs]
-    have hexp2 : (1 + δs) ^ l ≤ Real.exp ((l : ℝ) * δs) := by
-      calc (1 + δs) ^ l ≤ (Real.exp δs) ^ l := pow_le_pow_left₀ (by positivity) hexp1 l
-        _ = Real.exp ((l : ℝ) * δs) := by rw [← Real.exp_nat_mul]
-    have hexp3 : Real.exp ((l : ℝ) * δs) - 1 ≤ 2 * ((l : ℝ) * δs) := by
+    have hexp1 : 1 + δs ≤ exp δs := by linarith [add_one_le_exp δs]
+    have hexp2 : (1 + δs) ^ l ≤ exp ((l : ℝ) * δs) := by
+      calc (1 + δs) ^ l ≤ (exp δs) ^ l := pow_le_pow_left₀ (by positivity) hexp1 l
+        _ = exp ((l : ℝ) * δs) := by rw [← exp_nat_mul]
+    have hexp3 : exp ((l : ℝ) * δs) - 1 ≤ 2 * ((l : ℝ) * δs) := by
       have h1 := abs_exp_sub_one_le_two_mul (by rw [abs_of_nonneg hlδ_nn]; linarith [hδs_l4])
       rw [abs_of_nonneg hlδ_nn] at h1
       exact (abs_le.mp h1).2
@@ -1473,70 +1473,70 @@ private lemma pow_ratio_close_of_close {l : ℕ} {s e δs ε₀ : ℝ}
 private lemma normDen_bulk_close {l r a_lo a_hi : ℕ} {α σ M h δs ε₀ : ℝ}
     (hl2 : 2 ≤ l) (hp0 : 0 < α) (hp1 : α < 1) (hσ_pos : 0 < σ) (hM_pos : 0 < M)
     (hh_pos : 0 < h) (hMh : 2 * h ≤ M) (hx₀_ge : M / h + 1 ≤ α * r)
-    (hh_def : h = 1 / (σ * Real.sqrt r))
-    (hσ_def : σ = Real.sqrt (α * (1 - α))) (hr_pos : (0 : ℝ) < r)
+    (hh_def : h = 1 / (σ * √r))
+    (hσ_def : σ = √(α * (1 - α))) (hr_pos : (0 : ℝ) < r)
     (hδs_pos : 0 < δs) (hδs_l4 : (l : ℝ) * δs ≤ 1 / 4) (hδs_eps : (l : ℝ) * δs ≤ ε₀ / 32)
     (hε₀_pos : 0 < ε₀) (hε₀_le1 : ε₀ ≤ 1)
     (ha_lo_def : a_lo = ⌈α * r - M / h⌉₊) (ha_hi_def : a_hi = ⌊α * r + M / h⌋₊)
-    (h_err_h : 48 * Real.sqrt l / (Real.sqrt (2 * Real.pi) * σ * ε₀) ≤ Real.sqrt r)
-    (hM_bulk : |(Real.sqrt l / Real.sqrt (2 * Real.pi)) *
-        (∫ x in (-M)..M, Real.exp (-((l : ℝ) / 2) * x ^ 2)) - 1| < ε₀ / 4)
-    (hterm_ratio : ∀ i ∈ Finset.Icc a_lo a_hi,
-        |(Real.sqrt (2 * Real.pi * r) * σ * binomP r α i) /
-          Real.exp (-((i : ℝ) - α * r) ^ 2 / (2 * r * (α * (1 - α)))) - 1| ≤ δs) :
-    |(∑ i ∈ Finset.Icc a_lo a_hi, binomP r α i ^ l) *
-        (Real.sqrt l * (Real.sqrt (2 * Real.pi * r) * σ) ^ (l - 1)) - 1| ≤ ε₀ / 2 := by
+    (h_err_h : 48 * √l / (√(2 * π) * σ * ε₀) ≤ √r)
+    (hM_bulk : |(√l / √(2 * π)) *
+        (∫ x in (-M)..M, exp (-((l : ℝ) / 2) * x ^ 2)) - 1| < ε₀ / 4)
+    (hterm_ratio : ∀ i ∈ Icc a_lo a_hi,
+        |(√(2 * π * r) * σ * binomP r α i) /
+          exp (-((i : ℝ) - α * r) ^ 2 / (2 * r * (α * (1 - α)))) - 1| ≤ δs) :
+    |(∑ i ∈ Icc a_lo a_hi, binomP r α i ^ l) *
+        (√l * (√(2 * π * r) * σ) ^ (l - 1)) - 1| ≤ ε₀ / 2 := by
   have hl : 0 < l := Nat.lt_of_lt_of_le (by norm_num) hl2
   let b : ℝ := (l : ℝ) / 2
   have hb_pos : 0 < b := by positivity
-  have hsqr_pos : 0 < Real.sqrt r := Real.sqrt_pos.mpr hr_pos
-  let W : ℝ := Real.sqrt (2 * Real.pi * r) * σ
+  have hsqr_pos : 0 < √r := sqrt_pos.mpr hr_pos
+  let W : ℝ := √(2 * π * r) * σ
   have hW_pos : 0 < W := by positivity
-  have hW_eq_h : W = Real.sqrt (2 * Real.pi) / h := by
+  have hW_eq_h : W = √(2 * π) / h := by
     dsimp only [W]
-    rw [hh_def, show 2 * Real.pi * (r : ℝ) = (2 * Real.pi) * (r : ℝ) by ring,
-      Real.sqrt_mul (by positivity)]
+    rw [hh_def, show 2 * π * (r : ℝ) = (2 * π) * (r : ℝ) by ring,
+      sqrt_mul (by positivity)]
     field_simp
   let S : ℕ → ℝ := fun i => W * binomP r α i
-  let E : ℕ → ℝ := fun i => Real.exp (-((i : ℝ) - α * r) ^ 2 / (2 * r * (α * (1 - α))))
-  have hterm_pow : ∀ i ∈ Finset.Icc a_lo a_hi, |(S i) ^ l / (E i) ^ l - 1| ≤ ε₀ / 16 :=
+  let E : ℕ → ℝ := fun i => exp (-((i : ℝ) - α * r) ^ 2 / (2 * r * (α * (1 - α))))
+  have hterm_pow : ∀ i ∈ Icc a_lo a_hi, |(S i) ^ l / (E i) ^ l - 1| ≤ ε₀ / 16 :=
     fun i hi => pow_ratio_close_of_close hl
-      (mul_nonneg hW_pos.le (binomP_nonneg hp0.le hp1.le i)) (Real.exp_pos _)
+      (mul_nonneg hW_pos.le (binomP_nonneg hp0.le hp1.le i)) (exp_pos _)
       hδs_pos hδs_l4 hδs_eps hε₀_pos (hterm_ratio i hi)
-  have hE_eq : ∀ i : ℕ, (E i) ^ l = Real.exp (-b * (((i : ℝ) - α * r) * h) ^ 2) := by
+  have hE_eq : ∀ i : ℕ, (E i) ^ l = exp (-b * (((i : ℝ) - α * r) * h) ^ 2) := by
     intro i
     dsimp only [E, b]
-    rw [hh_def, ← Real.exp_nat_mul]
+    rw [hh_def, ← exp_nat_mul]
     congr 1
     have hσ2 : α * (1 - α) = σ ^ 2 := by
       rw [hσ_def]
-      exact (Real.sq_sqrt (mul_pos hp0 (sub_pos.mpr hp1)).le).symm
+      exact (sq_sqrt (mul_pos hp0 (sub_pos.mpr hp1)).le).symm
     rw [hσ2]
     have hne : σ ≠ 0 := hσ_pos.ne'
     have hrne : (r : ℝ) ≠ 0 := hr_pos.ne'
-    have hsqne : Real.sqrt r ≠ 0 := hsqr_pos.ne'
+    have hsqne : √r ≠ 0 := hsqr_pos.ne'
     field_simp
-    rw [Real.sq_sqrt hr_pos.le]
+    rw [sq_sqrt hr_pos.le]
     ring
-  let C : ℝ := Real.sqrt l / Real.sqrt (2 * Real.pi)
+  let C : ℝ := √l / √(2 * π)
   have hC_pos : 0 < C := by positivity
-  let R_sum : ℝ := h * ∑ i ∈ Finset.Icc a_lo a_hi, Real.exp (-b * (((i : ℝ) - α * r) * h) ^ 2)
-  let I_val : ℝ := ∫ x in (-M)..M, Real.exp (-b * x ^ 2)
+  let R_sum : ℝ := h * ∑ i ∈ Icc a_lo a_hi, exp (-b * (((i : ℝ) - α * r) * h) ^ 2)
+  let I_val : ℝ := ∫ x in (-M)..M, exp (-b * x ^ 2)
   have hRiem := gaussian_riemann_sum_close hb_pos hM_pos hh_pos hMh hx₀_ge
   have hRiem' : |C * R_sum - C * I_val| ≤ ε₀ / 8 := by
     have hmul : C * R_sum - C * I_val = C * (R_sum - I_val) := by ring
     rw [hmul, abs_mul, abs_of_pos hC_pos]
     have h6Ch : C * (6 * h) ≤ ε₀ / 8 := by
       have hstep : C * (6 * h) =
-          6 * Real.sqrt l / (Real.sqrt (2 * Real.pi) * σ * Real.sqrt r) := by
+          6 * √l / (√(2 * π) * σ * √r) := by
         dsimp only [C]; rw [hh_def]; ring
       rw [hstep]
-      have h1' : 48 * Real.sqrt l ≤ Real.sqrt r * (Real.sqrt (2 * Real.pi) * σ * ε₀) :=
+      have h1' : 48 * √l ≤ √r * (√(2 * π) * σ * ε₀) :=
         (div_le_iff₀ (by positivity)).mp h_err_h
       rw [div_le_div_iff₀ (by positivity) (by positivity)]
-      calc 6 * Real.sqrt l * 8 = 48 * Real.sqrt l := by ring
-        _ ≤ Real.sqrt r * (Real.sqrt (2 * Real.pi) * σ * ε₀) := h1'
-        _ = ε₀ * (Real.sqrt (2 * Real.pi) * σ * Real.sqrt r) := by ring
+      calc 6 * √l * 8 = 48 * √l := by ring
+        _ ≤ √r * (√(2 * π) * σ * ε₀) := h1'
+        _ = ε₀ * (√(2 * π) * σ * √r) := by ring
     calc C * |R_sum - I_val| ≤ C * (6 * h) := by
           gcongr
           simpa only [R_sum, I_val, ha_lo_def, ha_hi_def] using hRiem
@@ -1549,70 +1549,70 @@ private lemma normDen_bulk_close {l r a_lo a_hi : ℕ} {α σ M h δs ε₀ : �
       _ = 3 * ε₀ / 8 := by ring
   have hCR_le2 : C * R_sum ≤ 2 := by
     linarith [(abs_le.mp hCR_close).2, hε₀_le1]
-  have hB_eq : (∑ i ∈ Finset.Icc a_lo a_hi, binomP r α i ^ l) * (Real.sqrt l * W ^ (l - 1)) =
-      C * (h * ∑ i ∈ Finset.Icc a_lo a_hi, (S i) ^ l) := by
+  have hB_eq : (∑ i ∈ Icc a_lo a_hi, binomP r α i ^ l) * (√l * W ^ (l - 1)) =
+      C * (h * ∑ i ∈ Icc a_lo a_hi, (S i) ^ l) := by
     have hW_ne : W ≠ 0 := hW_pos.ne'
     have hh_ne : h ≠ 0 := hh_pos.ne'
-    have hpi_ne : Real.sqrt (2 * Real.pi) ≠ 0 := by positivity
-    calc (∑ i ∈ Finset.Icc a_lo a_hi, binomP r α i ^ l) * (Real.sqrt l * W ^ (l - 1))
-        = (∑ i ∈ Finset.Icc a_lo a_hi, (binomP r α i ^ l * W ^ l)) * (Real.sqrt l / W) := by
+    have hpi_ne : √(2 * π) ≠ 0 := by positivity
+    calc (∑ i ∈ Icc a_lo a_hi, binomP r α i ^ l) * (√l * W ^ (l - 1))
+        = (∑ i ∈ Icc a_lo a_hi, (binomP r α i ^ l * W ^ l)) * (√l / W) := by
             have hWl : W ^ l = W ^ (l - 1) * W := by
               conv_lhs => rw [show l = (l - 1) + 1 by omega, pow_succ]
-            rw [Finset.sum_mul, Finset.sum_mul]
-            refine Finset.sum_congr rfl fun i _ => ?_
-            have hWcancel : W * (Real.sqrt l / W) = Real.sqrt l := mul_div_cancel₀ _ hW_ne
+            rw [sum_mul, sum_mul]
+            refine sum_congr rfl fun i _ => ?_
+            have hWcancel : W * (√l / W) = √l := mul_div_cancel₀ _ hW_ne
             rw [hWl]
-            calc binomP r α i ^ l * (Real.sqrt l * W ^ (l - 1))
-                = binomP r α i ^ l * (W ^ (l - 1) * (W * (Real.sqrt l / W))) := by
+            calc binomP r α i ^ l * (√l * W ^ (l - 1))
+                = binomP r α i ^ l * (W ^ (l - 1) * (W * (√l / W))) := by
                     rw [hWcancel]; ring
-              _ = binomP r α i ^ l * (W ^ (l - 1) * W) * (Real.sqrt l / W) := by ring
-      _ = C * (h * ∑ i ∈ Finset.Icc a_lo a_hi, (S i) ^ l) := by
+              _ = binomP r α i ^ l * (W ^ (l - 1) * W) * (√l / W) := by ring
+      _ = C * (h * ∑ i ∈ Icc a_lo a_hi, (S i) ^ l) := by
             have hS_pow : ∀ i : ℕ, binomP r α i ^ l * W ^ l = (S i) ^ l := fun i => by
               dsimp only [S]; ring
             simp_rw [hS_pow]
             dsimp only [C]
             rw [hW_eq_h]
             field_simp
-  have hB_R : |(∑ i ∈ Finset.Icc a_lo a_hi, binomP r α i ^ l) * (Real.sqrt l * W ^ (l - 1)) -
+  have hB_R : |(∑ i ∈ Icc a_lo a_hi, binomP r α i ^ l) * (√l * W ^ (l - 1)) -
       C * R_sum| ≤ ε₀ / 8 := by
     rw [hB_eq, ← mul_sub, abs_mul, abs_of_pos hC_pos]
-    have hsum_diff : |h * ∑ i ∈ Finset.Icc a_lo a_hi, (S i) ^ l - R_sum| ≤ (ε₀ / 16) * R_sum := by
-      have h1 : h * ∑ i ∈ Finset.Icc a_lo a_hi, (S i) ^ l - R_sum =
-          h * ∑ i ∈ Finset.Icc a_lo a_hi, ((S i) ^ l - (E i) ^ l) := by
+    have hsum_diff : |h * ∑ i ∈ Icc a_lo a_hi, (S i) ^ l - R_sum| ≤ (ε₀ / 16) * R_sum := by
+      have h1 : h * ∑ i ∈ Icc a_lo a_hi, (S i) ^ l - R_sum =
+          h * ∑ i ∈ Icc a_lo a_hi, ((S i) ^ l - (E i) ^ l) := by
         dsimp only [R_sum]
-        simp_rw [← hE_eq, Finset.sum_sub_distrib]
+        simp_rw [← hE_eq, sum_sub_distrib]
         ring
       rw [h1, abs_mul, abs_of_pos hh_pos]
-      have h2 : |∑ i ∈ Finset.Icc a_lo a_hi, ((S i) ^ l - (E i) ^ l)| ≤
-          ∑ i ∈ Finset.Icc a_lo a_hi, |(S i) ^ l - (E i) ^ l| :=
-        Finset.abs_sum_le_sum_abs _ _
-      have h3 : ∑ i ∈ Finset.Icc a_lo a_hi, |(S i) ^ l - (E i) ^ l| ≤
-          (ε₀ / 16) * ∑ i ∈ Finset.Icc a_lo a_hi, (E i) ^ l := by
-        rw [Finset.mul_sum]
-        refine Finset.sum_le_sum fun i hi => ?_
-        have hEi : 0 < (E i) ^ l := pow_pos (Real.exp_pos _) l
+      have h2 : |∑ i ∈ Icc a_lo a_hi, ((S i) ^ l - (E i) ^ l)| ≤
+          ∑ i ∈ Icc a_lo a_hi, |(S i) ^ l - (E i) ^ l| :=
+        abs_sum_le_sum_abs _ _
+      have h3 : ∑ i ∈ Icc a_lo a_hi, |(S i) ^ l - (E i) ^ l| ≤
+          (ε₀ / 16) * ∑ i ∈ Icc a_lo a_hi, (E i) ^ l := by
+        rw [mul_sum]
+        refine sum_le_sum fun i hi => ?_
+        have hEi : 0 < (E i) ^ l := pow_pos (exp_pos _) l
         have hident : (S i) ^ l - (E i) ^ l = ((S i) ^ l / (E i) ^ l - 1) * (E i) ^ l := by
           field_simp [hEi.ne']
         rw [hident, abs_mul, abs_of_pos hEi]
         exact mul_le_mul_of_nonneg_right (hterm_pow i hi) hEi.le
-      calc h * |∑ i ∈ Finset.Icc a_lo a_hi, ((S i) ^ l - (E i) ^ l)|
-          ≤ h * ∑ i ∈ Finset.Icc a_lo a_hi, |(S i) ^ l - (E i) ^ l| :=
+      calc h * |∑ i ∈ Icc a_lo a_hi, ((S i) ^ l - (E i) ^ l)|
+          ≤ h * ∑ i ∈ Icc a_lo a_hi, |(S i) ^ l - (E i) ^ l| :=
             mul_le_mul_of_nonneg_left h2 hh_pos.le
-        _ ≤ h * ((ε₀ / 16) * ∑ i ∈ Finset.Icc a_lo a_hi, (E i) ^ l) :=
+        _ ≤ h * ((ε₀ / 16) * ∑ i ∈ Icc a_lo a_hi, (E i) ^ l) :=
             mul_le_mul_of_nonneg_left h3 hh_pos.le
         _ = (ε₀ / 16) * R_sum := by
             dsimp only [R_sum]
             simp_rw [← hE_eq]
             ring
-    calc C * |h * ∑ i ∈ Finset.Icc a_lo a_hi, (S i) ^ l - R_sum|
+    calc C * |h * ∑ i ∈ Icc a_lo a_hi, (S i) ^ l - R_sum|
         ≤ C * ((ε₀ / 16) * R_sum) := mul_le_mul_of_nonneg_left hsum_diff hC_pos.le
       _ = (ε₀ / 16) * (C * R_sum) := by ring
       _ ≤ (ε₀ / 16) * 2 := mul_le_mul_of_nonneg_left hCR_le2 (by positivity)
       _ = ε₀ / 8 := by ring
-  calc |(∑ i ∈ Finset.Icc a_lo a_hi, binomP r α i ^ l) * (Real.sqrt l * W ^ (l - 1)) - 1|
-      = |((∑ i ∈ Finset.Icc a_lo a_hi, binomP r α i ^ l) * (Real.sqrt l * W ^ (l - 1)) -
+  calc |(∑ i ∈ Icc a_lo a_hi, binomP r α i ^ l) * (√l * W ^ (l - 1)) - 1|
+      = |((∑ i ∈ Icc a_lo a_hi, binomP r α i ^ l) * (√l * W ^ (l - 1)) -
           C * R_sum) + (C * R_sum - 1)| := by ring_nf
-    _ ≤ |(∑ i ∈ Finset.Icc a_lo a_hi, binomP r α i ^ l) * (Real.sqrt l * W ^ (l - 1)) -
+    _ ≤ |(∑ i ∈ Icc a_lo a_hi, binomP r α i ^ l) * (√l * W ^ (l - 1)) -
           C * R_sum| + |C * R_sum - 1| := abs_add_le _ _
     _ ≤ ε₀ / 8 + 3 * ε₀ / 8 := add_le_add hB_R hCR_close
     _ = ε₀ / 2 := by ring
@@ -1620,54 +1620,54 @@ private lemma normDen_bulk_close {l r a_lo a_hi : ℕ} {α σ M h δs ε₀ : �
 private lemma normDen_tails_small {l r a_lo a_hi : ℕ} {α σ M h δs ε₀ : ℝ}
     (hl2 : 2 ≤ l) (hp0 : 0 < α) (hp1 : α < 1) (hσ_pos : 0 < σ) (hh_pos : 0 < h)
     (hMh : 2 * h ≤ M) (hM_ge3 : 3 ≤ M)
-    (hx₀_ge : M / h + 1 ≤ α * r) (hMh_eq : M / h = M * σ * Real.sqrt r)
-    (hσ_def : σ = Real.sqrt (α * (1 - α))) (h1_le_σr : 1 ≤ σ * Real.sqrt r)
+    (hx₀_ge : M / h + 1 ≤ α * r) (hMh_eq : M / h = M * σ * √r)
+    (hσ_def : σ = √(α * (1 - α))) (h1_le_σr : 1 ≤ σ * √r)
     (hr_pos : (0 : ℝ) < r) (hδs_pos : 0 < δs) (hδs_l4 : (l : ℝ) * δs ≤ 1 / 4)
     (ha_lo_def : a_lo = ⌈α * r - M / h⌉₊) (ha_hi_def : a_hi = ⌊α * r + M / h⌋₊)
     (ha_lo_le_hi : a_lo ≤ a_hi) (ha_hi_lt_r : a_hi < r)
-    (hM_tail : 2 * Real.sqrt l * Real.exp (-((l - 1 : ℕ) : ℝ) * (M - 1) ^ 2 / 2) < ε₀ / 8)
-    (hterm_ratio : ∀ i ∈ Finset.Icc a_lo a_hi,
-        |(Real.sqrt (2 * Real.pi * r) * σ * binomP r α i) /
-          Real.exp (-((i : ℝ) - α * r) ^ 2 / (2 * r * (α * (1 - α)))) - 1| ≤ δs) :
-    (∑ i ∈ Finset.range a_lo, binomP r α i ^ l) *
-        (Real.sqrt l * (Real.sqrt (2 * Real.pi * r) * σ) ^ (l - 1)) ≤ ε₀ / 8 ∧
-      (∑ i ∈ Finset.Ioc a_hi r, binomP r α i ^ l) *
-        (Real.sqrt l * (Real.sqrt (2 * Real.pi * r) * σ) ^ (l - 1)) ≤ ε₀ / 8 := by
+    (hM_tail : 2 * √l * exp (-((l - 1 : ℕ) : ℝ) * (M - 1) ^ 2 / 2) < ε₀ / 8)
+    (hterm_ratio : ∀ i ∈ Icc a_lo a_hi,
+        |(√(2 * π * r) * σ * binomP r α i) /
+          exp (-((i : ℝ) - α * r) ^ 2 / (2 * r * (α * (1 - α)))) - 1| ≤ δs) :
+    (∑ i ∈ range a_lo, binomP r α i ^ l) *
+        (√l * (√(2 * π * r) * σ) ^ (l - 1)) ≤ ε₀ / 8 ∧
+      (∑ i ∈ Ioc a_hi r, binomP r α i ^ l) *
+        (√l * (√(2 * π * r) * σ) ^ (l - 1)) ≤ ε₀ / 8 := by
   have hl_pos : (0 : ℝ) < l := by positivity
-  have hsqrt_l_pos : 0 < Real.sqrt l := Real.sqrt_pos.mpr hl_pos
-  let W : ℝ := Real.sqrt (2 * Real.pi * r) * σ
+  have hsqrt_l_pos : 0 < √l := sqrt_pos.mpr hl_pos
+  let W : ℝ := √(2 * π * r) * σ
   have hW_pos : 0 < W := by positivity
   let S : ℕ → ℝ := fun i => W * binomP r α i
-  let E : ℕ → ℝ := fun i => Real.exp (-((i : ℝ) - α * r) ^ 2 / (2 * r * (α * (1 - α))))
+  let E : ℕ → ℝ := fun i => exp (-((i : ℝ) - α * r) ^ 2 / (2 * r * (α * (1 - α))))
   have hM1_nn : 0 ≤ M - 1 := by linarith
   have hM2_div : 2 ≤ M / h := (le_div_iff₀ hh_pos).mpr hMh
   have hpow_ub_l : (1 + δs) ^ l ≤ 2 := by
     have hlδ_nn : 0 ≤ (l : ℝ) * δs := mul_nonneg (Nat.cast_nonneg l) hδs_pos.le
-    have hexp1 : 1 + δs ≤ Real.exp δs := by linarith [Real.add_one_le_exp δs]
-    have hexp2 : (1 + δs) ^ l ≤ Real.exp ((l : ℝ) * δs) := by
-      calc (1 + δs) ^ l ≤ (Real.exp δs) ^ l := pow_le_pow_left₀ (by positivity) hexp1 l
-        _ = Real.exp ((l : ℝ) * δs) := by rw [← Real.exp_nat_mul]
-    have hexp3 : |Real.exp ((l : ℝ) * δs) - 1| ≤ 2 * ((l : ℝ) * δs) := by
+    have hexp1 : 1 + δs ≤ exp δs := by linarith [add_one_le_exp δs]
+    have hexp2 : (1 + δs) ^ l ≤ exp ((l : ℝ) * δs) := by
+      calc (1 + δs) ^ l ≤ (exp δs) ^ l := pow_le_pow_left₀ (by positivity) hexp1 l
+        _ = exp ((l : ℝ) * δs) := by rw [← exp_nat_mul]
+    have hexp3 : |exp ((l : ℝ) * δs) - 1| ≤ 2 * ((l : ℝ) * δs) := by
       have habs := abs_exp_sub_one_le_two_mul (by rw [abs_of_nonneg hlδ_nn]; linarith [hδs_l4])
       rwa [abs_of_nonneg hlδ_nn] at habs
     linarith [(abs_le.mp hexp3).2, hδs_l4]
-  have ha_lo_dist : (M - 1) * σ * Real.sqrt r ≤ |((a_lo : ℝ) - α * r)| := by
+  have ha_lo_dist : (M - 1) * σ * √r ≤ |((a_lo : ℝ) - α * r)| := by
     have ha_lo_le : (a_lo : ℝ) < α * r - M / h + 1 := by
       rw [ha_lo_def]
       exact Nat.ceil_lt_add_one (by linarith [hx₀_ge])
-    have h1' : α * r - (a_lo : ℝ) ≥ M * σ * Real.sqrt r - 1 := by rw [← hMh_eq]; linarith
+    have h1' : α * r - (a_lo : ℝ) ≥ M * σ * √r - 1 := by rw [← hMh_eq]; linarith
     have h2' : α * r - (a_lo : ℝ) ≤ |((a_lo : ℝ) - α * r)| := by
       calc α * r - (a_lo : ℝ) = -((a_lo : ℝ) - α * r) := by ring
         _ ≤ |((a_lo : ℝ) - α * r)| := neg_le_abs _
-    have hsub : (M - 1) * σ * Real.sqrt r = M * σ * Real.sqrt r - σ * Real.sqrt r := by ring
+    have hsub : (M - 1) * σ * √r = M * σ * √r - σ * √r := by ring
     linarith [h1_le_σr]
-  have ha_hi_dist : (M - 1) * σ * Real.sqrt r ≤ |((a_hi : ℝ) - α * r)| := by
+  have ha_hi_dist : (M - 1) * σ * √r ≤ |((a_hi : ℝ) - α * r)| := by
     have ha_hi_gt : α * r + M / h - 1 < (a_hi : ℝ) := by
       rw [ha_hi_def]
       linarith [Nat.lt_floor_add_one (α * r + M / h)]
-    have h1' : (a_hi : ℝ) - α * r ≥ M * σ * Real.sqrt r - 1 := by rw [← hMh_eq]; linarith
+    have h1' : (a_hi : ℝ) - α * r ≥ M * σ * √r - 1 := by rw [← hMh_eq]; linarith
     have h2' : (a_hi : ℝ) - α * r ≤ |((a_hi : ℝ) - α * r)| := le_abs_self _
-    have hsub : (M - 1) * σ * Real.sqrt r = M * σ * Real.sqrt r - σ * Real.sqrt r := by ring
+    have hsub : (M - 1) * σ * √r = M * σ * √r - σ * √r := by ring
     linarith [h1_le_σr]
   have ha_lo_r : a_lo ≤ r := le_trans ha_lo_le_hi ha_hi_lt_r.le
   have ha_lo_mode : (a_lo : ℝ) ≤ (r + 1 : ℝ) * α := by
@@ -1682,62 +1682,62 @@ private lemma normDen_tails_small {l r a_lo a_hi : ℕ} {α σ M h δs ε₀ : �
       exact Nat.lt_floor_add_one _
     have hrα : (r + 1 : ℝ) * α = α * r + α := by ring
     linarith [hhi, hM2_div, hp1, hrα]
-  have hE_tail_bound : ∀ k : ℕ, (M - 1) * σ * Real.sqrt r ≤ |(k : ℝ) - α * r| →
-      E k ≤ Real.exp (-(M - 1) ^ 2 / 2) := by
+  have hE_tail_bound : ∀ k : ℕ, (M - 1) * σ * √r ≤ |(k : ℝ) - α * r| →
+      E k ≤ exp (-(M - 1) ^ 2 / 2) := by
     intro k hk
     dsimp only [E]
-    apply Real.exp_le_exp.mpr
+    apply exp_le_exp.mpr
     have hden_pos : 0 < 2 * (r : ℝ) * (α * (1 - α)) := by
       have : 0 < 1 - α := sub_pos.mpr hp1
       positivity
     have hσ2 : α * (1 - α) = σ ^ 2 := by
       rw [hσ_def]
-      exact (Real.sq_sqrt (mul_pos hp0 (sub_pos.mpr hp1)).le).symm
+      exact (sq_sqrt (mul_pos hp0 (sub_pos.mpr hp1)).le).symm
     have hden_pos' : 0 < 2 * (r : ℝ) * σ ^ 2 := by positivity
     rw [hσ2, div_le_div_iff₀ hden_pos' (by norm_num)]
-    have hsq : ((M - 1) * σ * Real.sqrt r) ^ 2 ≤ |(k : ℝ) - α * r| ^ 2 :=
+    have hsq : ((M - 1) * σ * √r) ^ 2 ≤ |(k : ℝ) - α * r| ^ 2 :=
       pow_le_pow_left₀ (by positivity) hk 2
     rw [sq_abs] at hsq
-    have hval : ((M - 1) * σ * Real.sqrt r) ^ 2 = (M - 1) ^ 2 * σ ^ 2 * r := by
-      rw [mul_pow, mul_pow, Real.sq_sqrt hr_pos.le]
+    have hval : ((M - 1) * σ * √r) ^ 2 = (M - 1) ^ 2 * σ ^ 2 * r := by
+      rw [mul_pow, mul_pow, sq_sqrt hr_pos.le]
     have hmul2 : (M - 1) ^ 2 * (2 * (r : ℝ) * σ ^ 2) = 2 * ((M - 1) ^ 2 * σ ^ 2 * r) := by ring
     linarith [hval, hsq, hmul2]
-  have hS_pow_bound : ∀ k ∈ Finset.Icc a_lo a_hi,
-      (M - 1) * σ * Real.sqrt r ≤ |(k : ℝ) - α * r| →
-      Real.sqrt l * (S k) ^ (l - 1) ≤ ε₀ / 8 := by
+  have hS_pow_bound : ∀ k ∈ Icc a_lo a_hi,
+      (M - 1) * σ * √r ≤ |(k : ℝ) - α * r| →
+      √l * (S k) ^ (l - 1) ≤ ε₀ / 8 := by
     intro k hk hdist
     have hSk_le : S k ≤ (1 + δs) * E k := by
-      have hEi : 0 < E k := Real.exp_pos _
+      have hEi : 0 < E k := exp_pos _
       have hst := (abs_le.mp (hterm_ratio k hk)).2
       have h1 : S k / E k ≤ 1 + δs := by linarith
       exact (div_le_iff₀ hEi).mp h1
     have h1d_pow : (1 + δs) ^ (l - 1) ≤ 2 :=
       (pow_le_pow_right₀ (by linarith [hδs_pos]) (Nat.sub_le l 1)).trans hpow_ub_l
-    have hEk_pow : (E k) ^ (l - 1) ≤ Real.exp (-((l - 1 : ℕ) : ℝ) * (M - 1) ^ 2 / 2) := by
+    have hEk_pow : (E k) ^ (l - 1) ≤ exp (-((l - 1 : ℕ) : ℝ) * (M - 1) ^ 2 / 2) := by
       calc (E k) ^ (l - 1)
-          ≤ (Real.exp (-(M - 1) ^ 2 / 2)) ^ (l - 1) :=
-            pow_le_pow_left₀ (Real.exp_pos _).le (hE_tail_bound k hdist) (l - 1)
-        _ = Real.exp (((l - 1 : ℕ) : ℝ) * (-(M - 1) ^ 2 / 2)) := by rw [← Real.exp_nat_mul]
-        _ = Real.exp (-((l - 1 : ℕ) : ℝ) * (M - 1) ^ 2 / 2) := by ring_nf
+          ≤ (exp (-(M - 1) ^ 2 / 2)) ^ (l - 1) :=
+            pow_le_pow_left₀ (exp_pos _).le (hE_tail_bound k hdist) (l - 1)
+        _ = exp (((l - 1 : ℕ) : ℝ) * (-(M - 1) ^ 2 / 2)) := by rw [← exp_nat_mul]
+        _ = exp (-((l - 1 : ℕ) : ℝ) * (M - 1) ^ 2 / 2) := by ring_nf
     have hSk_pow : (S k) ^ (l - 1) ≤
-        2 * Real.exp (-((l - 1 : ℕ) : ℝ) * (M - 1) ^ 2 / 2) := by
+        2 * exp (-((l - 1 : ℕ) : ℝ) * (M - 1) ^ 2 / 2) := by
       calc (S k) ^ (l - 1)
           ≤ ((1 + δs) * E k) ^ (l - 1) :=
             pow_le_pow_left₀ (mul_nonneg hW_pos.le (binomP_nonneg hp0.le hp1.le k)) hSk_le _
         _ = (1 + δs) ^ (l - 1) * (E k) ^ (l - 1) := mul_pow _ _ _
-        _ ≤ 2 * Real.exp (-((l - 1 : ℕ) : ℝ) * (M - 1) ^ 2 / 2) :=
-            mul_le_mul h1d_pow hEk_pow (pow_nonneg (Real.exp_pos _).le _) (by norm_num)
-    calc Real.sqrt l * (S k) ^ (l - 1)
-        ≤ Real.sqrt l * (2 * Real.exp (-((l - 1 : ℕ) : ℝ) * (M - 1) ^ 2 / 2)) :=
+        _ ≤ 2 * exp (-((l - 1 : ℕ) : ℝ) * (M - 1) ^ 2 / 2) :=
+            mul_le_mul h1d_pow hEk_pow (pow_nonneg (exp_pos _).le _) (by norm_num)
+    calc √l * (S k) ^ (l - 1)
+        ≤ √l * (2 * exp (-((l - 1 : ℕ) : ℝ) * (M - 1) ^ 2 / 2)) :=
           mul_le_mul_of_nonneg_left hSk_pow hsqrt_l_pos.le
-      _ = 2 * Real.sqrt l * Real.exp (-((l - 1 : ℕ) : ℝ) * (M - 1) ^ 2 / 2) := by ring
+      _ = 2 * √l * exp (-((l - 1 : ℕ) : ℝ) * (M - 1) ^ 2 / 2) := by ring
       _ ≤ ε₀ / 8 := hM_tail.le
   constructor
-  · have hsum_le : ∑ i ∈ Finset.range a_lo, binomP r α i ^ l ≤ (binomP r α a_lo) ^ (l - 1) := by
-      have h1 : ∑ i ∈ Finset.range a_lo, binomP r α i ^ l ≤
-          ∑ i ∈ Finset.range a_lo, (binomP r α a_lo) ^ (l - 1) * binomP r α i := by
-        refine Finset.sum_le_sum fun i hi => ?_
-        have hia : i ≤ a_lo := (Finset.mem_range.mp hi).le
+  · have hsum_le : ∑ i ∈ range a_lo, binomP r α i ^ l ≤ (binomP r α a_lo) ^ (l - 1) := by
+      have h1 : ∑ i ∈ range a_lo, binomP r α i ^ l ≤
+          ∑ i ∈ range a_lo, (binomP r α a_lo) ^ (l - 1) * binomP r α i := by
+        refine sum_le_sum fun i hi => ?_
+        have hia : i ≤ a_lo := (mem_range.mp hi).le
         have hbi : binomP r α i ≤ binomP r α a_lo :=
           binomP_mono_left hp0 hp1 hia ha_lo_r ha_lo_mode
         have hl1 : l = (l - 1) + 1 := by omega
@@ -1745,31 +1745,31 @@ private lemma normDen_tails_small {l r a_lo a_hi : ℕ} {α σ M h δs ε₀ : �
         exact mul_le_mul_of_nonneg_right
           (pow_le_pow_left₀ (binomP_nonneg hp0.le hp1.le i) hbi (l - 1))
           (binomP_nonneg hp0.le hp1.le i)
-      have h2 : ∑ i ∈ Finset.range a_lo, binomP r α i ≤ 1 := by
-        calc ∑ i ∈ Finset.range a_lo, binomP r α i
-            ≤ ∑ i ∈ Finset.range (r + 1), binomP r α i :=
-              Finset.sum_le_sum_of_subset_of_nonneg
-                (Finset.range_mono (by omega))
+      have h2 : ∑ i ∈ range a_lo, binomP r α i ≤ 1 := by
+        calc ∑ i ∈ range a_lo, binomP r α i
+            ≤ ∑ i ∈ range (r + 1), binomP r α i :=
+              sum_le_sum_of_subset_of_nonneg
+                (range_mono (by omega))
                 (fun _ _ _ => binomP_nonneg hp0.le hp1.le _)
           _ = 1 := binomP_sum_eq_one r α
-      calc ∑ i ∈ Finset.range a_lo, binomP r α i ^ l
-          ≤ ∑ i ∈ Finset.range a_lo, (binomP r α a_lo) ^ (l - 1) * binomP r α i := h1
-        _ = (binomP r α a_lo) ^ (l - 1) * ∑ i ∈ Finset.range a_lo, binomP r α i := by
-            rw [Finset.mul_sum]
+      calc ∑ i ∈ range a_lo, binomP r α i ^ l
+          ≤ ∑ i ∈ range a_lo, (binomP r α a_lo) ^ (l - 1) * binomP r α i := h1
+        _ = (binomP r α a_lo) ^ (l - 1) * ∑ i ∈ range a_lo, binomP r α i := by
+            rw [mul_sum]
         _ ≤ (binomP r α a_lo) ^ (l - 1) * 1 :=
             mul_le_mul_of_nonneg_left h2 (pow_nonneg (binomP_nonneg hp0.le hp1.le a_lo) _)
         _ = (binomP r α a_lo) ^ (l - 1) := mul_one _
-    calc (∑ i ∈ Finset.range a_lo, binomP r α i ^ l) * (Real.sqrt l * W ^ (l - 1))
-        ≤ (binomP r α a_lo) ^ (l - 1) * (Real.sqrt l * W ^ (l - 1)) :=
+    calc (∑ i ∈ range a_lo, binomP r α i ^ l) * (√l * W ^ (l - 1))
+        ≤ (binomP r α a_lo) ^ (l - 1) * (√l * W ^ (l - 1)) :=
           mul_le_mul_of_nonneg_right hsum_le (by positivity)
-      _ = Real.sqrt l * (S a_lo) ^ (l - 1) := by dsimp only [S]; rw [mul_pow]; ring
+      _ = √l * (S a_lo) ^ (l - 1) := by dsimp only [S]; rw [mul_pow]; ring
       _ ≤ ε₀ / 8 :=
-          hS_pow_bound a_lo (Finset.mem_Icc.mpr ⟨le_rfl, ha_lo_le_hi⟩) ha_lo_dist
-  · have hsum_le : ∑ i ∈ Finset.Ioc a_hi r, binomP r α i ^ l ≤ (binomP r α a_hi) ^ (l - 1) := by
-      have h1 : ∑ i ∈ Finset.Ioc a_hi r, binomP r α i ^ l ≤
-          ∑ i ∈ Finset.Ioc a_hi r, (binomP r α a_hi) ^ (l - 1) * binomP r α i := by
-        refine Finset.sum_le_sum fun i hi => ?_
-        obtain ⟨hai, hir⟩ := Finset.mem_Ioc.mp hi
+          hS_pow_bound a_lo (mem_Icc.mpr ⟨le_rfl, ha_lo_le_hi⟩) ha_lo_dist
+  · have hsum_le : ∑ i ∈ Ioc a_hi r, binomP r α i ^ l ≤ (binomP r α a_hi) ^ (l - 1) := by
+      have h1 : ∑ i ∈ Ioc a_hi r, binomP r α i ^ l ≤
+          ∑ i ∈ Ioc a_hi r, (binomP r α a_hi) ^ (l - 1) * binomP r α i := by
+        refine sum_le_sum fun i hi => ?_
+        obtain ⟨hai, hir⟩ := mem_Ioc.mp hi
         have hbi : binomP r α i ≤ binomP r α a_hi :=
           binomP_anti_right hp0 hp1 hai.le hir ha_hi_mode
         have hl1 : l = (l - 1) + 1 := by omega
@@ -1777,58 +1777,58 @@ private lemma normDen_tails_small {l r a_lo a_hi : ℕ} {α σ M h δs ε₀ : �
         exact mul_le_mul_of_nonneg_right
           (pow_le_pow_left₀ (binomP_nonneg hp0.le hp1.le i) hbi (l - 1))
           (binomP_nonneg hp0.le hp1.le i)
-      have h2 : ∑ i ∈ Finset.Ioc a_hi r, binomP r α i ≤ 1 := by
-        calc ∑ i ∈ Finset.Ioc a_hi r, binomP r α i
-            ≤ ∑ i ∈ Finset.range (r + 1), binomP r α i :=
-              Finset.sum_le_sum_of_subset_of_nonneg
-                (fun i hi => Finset.mem_range.mpr (by
-                  have := (Finset.mem_Ioc.mp hi).2; omega))
+      have h2 : ∑ i ∈ Ioc a_hi r, binomP r α i ≤ 1 := by
+        calc ∑ i ∈ Ioc a_hi r, binomP r α i
+            ≤ ∑ i ∈ range (r + 1), binomP r α i :=
+              sum_le_sum_of_subset_of_nonneg
+                (fun i hi => mem_range.mpr (by
+                  have := (mem_Ioc.mp hi).2; omega))
                 (fun _ _ _ => binomP_nonneg hp0.le hp1.le _)
           _ = 1 := binomP_sum_eq_one r α
-      calc ∑ i ∈ Finset.Ioc a_hi r, binomP r α i ^ l
-          ≤ ∑ i ∈ Finset.Ioc a_hi r, (binomP r α a_hi) ^ (l - 1) * binomP r α i := h1
-        _ = (binomP r α a_hi) ^ (l - 1) * ∑ i ∈ Finset.Ioc a_hi r, binomP r α i := by
-            rw [Finset.mul_sum]
+      calc ∑ i ∈ Ioc a_hi r, binomP r α i ^ l
+          ≤ ∑ i ∈ Ioc a_hi r, (binomP r α a_hi) ^ (l - 1) * binomP r α i := h1
+        _ = (binomP r α a_hi) ^ (l - 1) * ∑ i ∈ Ioc a_hi r, binomP r α i := by
+            rw [mul_sum]
         _ ≤ (binomP r α a_hi) ^ (l - 1) * 1 :=
             mul_le_mul_of_nonneg_left h2 (pow_nonneg (binomP_nonneg hp0.le hp1.le a_hi) _)
         _ = (binomP r α a_hi) ^ (l - 1) := mul_one _
-    calc (∑ i ∈ Finset.Ioc a_hi r, binomP r α i ^ l) * (Real.sqrt l * W ^ (l - 1))
-        ≤ (binomP r α a_hi) ^ (l - 1) * (Real.sqrt l * W ^ (l - 1)) :=
+    calc (∑ i ∈ Ioc a_hi r, binomP r α i ^ l) * (√l * W ^ (l - 1))
+        ≤ (binomP r α a_hi) ^ (l - 1) * (√l * W ^ (l - 1)) :=
           mul_le_mul_of_nonneg_right hsum_le (by positivity)
-      _ = Real.sqrt l * (S a_hi) ^ (l - 1) := by dsimp only [S]; rw [mul_pow]; ring
+      _ = √l * (S a_hi) ^ (l - 1) := by dsimp only [S]; rw [mul_pow]; ring
       _ ≤ ε₀ / 8 :=
-          hS_pow_bound a_hi (Finset.mem_Icc.mpr ⟨ha_lo_le_hi, le_rfl⟩) ha_hi_dist
+          hS_pow_bound a_hi (mem_Icc.mpr ⟨ha_lo_le_hi, le_rfl⟩) ha_hi_dist
 
 private lemma tendsto_normDen {l : ℕ} {a : ℝ} (hl : 0 < l) (ha : 0 < a) :
     Tendsto (fun r : ℕ => normDen l a r *
-        (Real.sqrt l * (Real.sqrt (2 * Real.pi * r * (paramP a * paramQ a))) ^ (l - 1)))
+        (√l * (√(2 * π * r * (paramP a * paramQ a))) ^ (l - 1)))
       atTop (𝓝 1) := by
   rcases Nat.eq_or_lt_of_le hl with rfl | hl2
-  · simp only [Nat.cast_one, Real.sqrt_one, Nat.sub_self, pow_zero, mul_one,
+  · simp only [Nat.cast_one, sqrt_one, Nat.sub_self, pow_zero, mul_one,
       normDen_eq_one_of_one]
     exact tendsto_const_nhds
   · have hp0 := paramP_pos ha
     have hp1 := paramP_lt_one ha
     have hq_eq : 1 - paramP a = paramQ a := one_sub_paramP ha
     let α := paramP a
-    let σ := Real.sqrt (α * (1 - α))
-    have hσ_pos : 0 < σ := Real.sqrt_pos.mpr (mul_pos hp0 (sub_pos.mpr hp1))
+    let σ := √(α * (1 - α))
+    have hσ_pos : 0 < σ := sqrt_pos.mpr (mul_pos hp0 (sub_pos.mpr hp1))
     let b : ℝ := (l : ℝ) / 2
     have hb_pos : 0 < b := by positivity
-    have hint : Integrable (fun x : ℝ => Real.exp (-b * x ^ 2)) volume :=
+    have hint : Integrable (fun x : ℝ => exp (-b * x ^ 2)) volume :=
       integrable_exp_neg_mul_sq hb_pos
-    have hI_lim : Tendsto (fun M : ℝ => ∫ x in (-M)..M, Real.exp (-b * x ^ 2)) atTop
-        (𝓝 (∫ x : ℝ, Real.exp (-b * x ^ 2))) :=
+    have hI_lim : Tendsto (fun M : ℝ => ∫ x in (-M)..M, exp (-b * x ^ 2)) atTop
+        (𝓝 (∫ x : ℝ, exp (-b * x ^ 2))) :=
       intervalIntegral_tendsto_integral hint tendsto_neg_atTop_atBot tendsto_id
-    have hI_val : ∫ x : ℝ, Real.exp (-b * x ^ 2) = Real.sqrt (Real.pi / b) :=
+    have hI_val : ∫ x : ℝ, exp (-b * x ^ 2) = √(π / b) :=
       integral_gaussian b
     have h_const_lim :
         Tendsto (fun M : ℝ =>
-            (Real.sqrt l / Real.sqrt (2 * Real.pi)) * ∫ x in (-M)..M, Real.exp (-b * x ^ 2))
+            (√l / √(2 * π)) * ∫ x in (-M)..M, exp (-b * x ^ 2))
           atTop (𝓝 1) := by
-      have hprod1 : (Real.sqrt l / Real.sqrt (2 * Real.pi)) * Real.sqrt (Real.pi / b) = 1 := by
-        have hb_eq : Real.pi / b = 2 * Real.pi / l := by dsimp only [b]; field_simp
-        rw [hb_eq, Real.sqrt_div (by positivity)]
+      have hprod1 : (√l / √(2 * π)) * √(π / b) = 1 := by
+        have hb_eq : π / b = 2 * π / l := by dsimp only [b]; field_simp
+        rw [hb_eq, sqrt_div (by positivity)]
         field_simp
       rw [← hprod1]
       exact tendsto_const_nhds.mul (hI_lim.trans (by rw [hI_val]))
@@ -1840,7 +1840,7 @@ private lemma tendsto_normDen {l : ℕ} {a : ℝ} (hl : 0 < l) (ha : 0 < a) :
     have hε₀_leε : ε₀ ≤ ε := min_le_left _ _
     obtain ⟨M₀, hM₀⟩ := Metric.tendsto_atTop.mp h_const_lim (ε₀ / 4) (by positivity)
     have htail_lim :
-        Tendsto (fun M : ℝ => 2 * Real.sqrt l * Real.exp (-((l - 1 : ℕ) : ℝ) * (M - 1) ^ 2 / 2))
+        Tendsto (fun M : ℝ => 2 * √l * exp (-((l - 1 : ℕ) : ℝ) * (M - 1) ^ 2 / 2))
           atTop (𝓝 0) := by
       have hm1 : Tendsto (fun M : ℝ => M - 1) atTop atTop :=
         tendsto_atTop_add_const_right _ (-1) tendsto_id
@@ -1850,10 +1850,10 @@ private lemma tendsto_normDen {l : ℕ} {a : ℝ} (hl : 0 < l) (ha : 0 < a) :
       have hsq : Tendsto (fun M : ℝ => (((l - 1 : ℕ) : ℝ) / 2) * (M - 1) ^ 2) atTop atTop :=
         Tendsto.const_mul_atTop hm_pos ((tendsto_pow_atTop (by norm_num)).comp hm1)
       have hexp_lim :
-          Tendsto (fun M : ℝ => Real.exp (-((((l - 1 : ℕ) : ℝ) / 2) * (M - 1) ^ 2)))
+          Tendsto (fun M : ℝ => exp (-((((l - 1 : ℕ) : ℝ) / 2) * (M - 1) ^ 2)))
             atTop (𝓝 0) :=
-        Real.tendsto_exp_neg_atTop_nhds_zero.comp hsq
-      have hmul := tendsto_const_nhds (x := 2 * Real.sqrt l).mul hexp_lim
+        tendsto_exp_neg_atTop_nhds_zero.comp hsq
+      have hmul := tendsto_const_nhds (x := 2 * √l).mul hexp_lim
       simp only [mul_zero] at hmul
       refine hmul.congr fun M => ?_
       ring_nf
@@ -1861,89 +1861,89 @@ private lemma tendsto_normDen {l : ℕ} {a : ℝ} (hl : 0 < l) (ha : 0 < a) :
     let M : ℝ := max (max M₀ M₁) 3
     have hM_ge3 : 3 ≤ M := le_max_right _ _
     have hM_pos : 0 < M := by linarith
-    have hM_bulk : |(Real.sqrt l / Real.sqrt (2 * Real.pi)) *
-        (∫ x in (-M)..M, Real.exp (-b * x ^ 2)) - 1| < ε₀ / 4 := by
-      rw [← Real.dist_eq]
+    have hM_bulk : |(√l / √(2 * π)) *
+        (∫ x in (-M)..M, exp (-b * x ^ 2)) - 1| < ε₀ / 4 := by
+      rw [← dist_eq]
       exact hM₀ M (le_trans (le_max_left _ _) (le_max_left _ _))
-    have hM_tail : 2 * Real.sqrt l * Real.exp (-((l - 1 : ℕ) : ℝ) * (M - 1) ^ 2 / 2) < ε₀ / 8 := by
+    have hM_tail : 2 * √l * exp (-((l - 1 : ℕ) : ℝ) * (M - 1) ^ 2 / 2) < ε₀ / 8 := by
       have h := hM₁ M (le_trans (le_max_right _ _) (le_max_left _ _))
-      rw [Real.dist_eq, sub_zero, abs_of_pos (by positivity)] at h
+      rw [dist_eq, sub_zero, abs_of_pos (by positivity)] at h
       exact h
     let δs : ℝ := min (ε₀ / (32 * l)) (1 / (4 * l))
     have hδs_pos : 0 < δs := by positivity
     obtain ⟨N₁, hN₁⟩ := binom_stirling_unif hp0 hp1 (M := M + 1) (ε := δs) (by positivity) hδs_pos
-    have hsq_tendsto : Tendsto (fun r : ℕ => Real.sqrt (r : ℝ)) atTop atTop :=
-      Real.tendsto_sqrt_atTop.comp tendsto_natCast_atTop_atTop
+    have hsq_tendsto : Tendsto (fun r : ℕ => √(r : ℝ)) atTop atTop :=
+      tendsto_sqrt_atTop.comp tendsto_natCast_atTop_atTop
     let B_r : ℝ := max (max (2 / (M * σ)) ((M + 2) / min α (1 - α)))
-      (max (48 * Real.sqrt l / (Real.sqrt (2 * Real.pi) * σ * ε₀)) (1 / σ))
+      (max (48 * √l / (√(2 * π) * σ * ε₀)) (1 / σ))
     obtain ⟨N₂, hN₂⟩ := eventually_atTop.mp (hsq_tendsto.eventually_ge_atTop B_r)
     refine ⟨max N₁ (max N₂ 16), fun r hr => ?_⟩
     have hrN1 : N₁ ≤ r := (le_max_left _ _).trans hr
     have hrN2 : N₂ ≤ r := (le_max_left _ _).trans ((le_max_right _ _).trans hr)
     have hr16 : 16 ≤ r := (le_max_right _ _).trans ((le_max_right _ _).trans hr)
     have hr_pos : (0 : ℝ) < r := by positivity
-    have hsqr_pos : 0 < Real.sqrt r := Real.sqrt_pos.mpr hr_pos
-    have hBr : B_r ≤ Real.sqrt r := hN₂ r hrN2
-    have h_step_h : 2 / (M * σ) ≤ Real.sqrt r :=
+    have hsqr_pos : 0 < √r := sqrt_pos.mpr hr_pos
+    have hBr : B_r ≤ √r := hN₂ r hrN2
+    have h_step_h : 2 / (M * σ) ≤ √r :=
       (le_max_left _ _).trans ((le_max_left _ _).trans hBr)
-    have h_x0_ge : (M + 2) / min α (1 - α) ≤ Real.sqrt r :=
+    have h_x0_ge : (M + 2) / min α (1 - α) ≤ √r :=
       (le_max_right _ _).trans ((le_max_left _ _).trans hBr)
-    have h_err_h : 48 * Real.sqrt l / (Real.sqrt (2 * Real.pi) * σ * ε₀) ≤ Real.sqrt r :=
+    have h_err_h : 48 * √l / (√(2 * π) * σ * ε₀) ≤ √r :=
       (le_max_left _ _).trans ((le_max_right _ _).trans hBr)
-    have h_sig_r : 1 / σ ≤ Real.sqrt r :=
+    have h_sig_r : 1 / σ ≤ √r :=
       (le_max_right _ _).trans ((le_max_right _ _).trans hBr)
-    have h1_le_σr : 1 ≤ σ * Real.sqrt r := by
-      have h1' : 1 ≤ Real.sqrt r * σ := (div_le_iff₀ hσ_pos).mp h_sig_r
+    have h1_le_σr : 1 ≤ σ * √r := by
+      have h1' : 1 ≤ √r * σ := (div_le_iff₀ hσ_pos).mp h_sig_r
       linarith
-    let h : ℝ := 1 / (σ * Real.sqrt r)
+    let h : ℝ := 1 / (σ * √r)
     have hh_pos : 0 < h := by positivity
-    have hMh_eq : M / h = M * σ * Real.sqrt r := by dsimp only [h]; field_simp
+    have hMh_eq : M / h = M * σ * √r := by dsimp only [h]; field_simp
     have hMh : 2 * h ≤ M := by
-      have h2' : 2 ≤ Real.sqrt r * (M * σ) := (div_le_iff₀ (mul_pos hM_pos hσ_pos)).mp h_step_h
-      have h2'' : 2 / M ≤ σ * Real.sqrt r := (div_le_iff₀ hM_pos).mpr (by linarith)
+      have h2' : 2 ≤ √r * (M * σ) := (div_le_iff₀ (mul_pos hM_pos hσ_pos)).mp h_step_h
+      have h2'' : 2 / M ≤ σ * √r := (div_le_iff₀ hM_pos).mpr (by linarith)
       dsimp only [h]
       rw [mul_one_div]
       exact (div_le_iff₀ (mul_pos hσ_pos hsqr_pos)).mpr (by
         calc 2 = (2 / M) * M := by field_simp
-          _ ≤ (σ * Real.sqrt r) * M := mul_le_mul_of_nonneg_right h2'' hM_pos.le
-          _ = M * (σ * Real.sqrt r) := by ring)
+          _ ≤ (σ * √r) * M := mul_le_mul_of_nonneg_right h2'' hM_pos.le
+          _ = M * (σ * √r) := by ring)
     have hσ_le1 : σ ≤ 1 := by
       dsimp only [σ]
-      calc Real.sqrt (α * (1 - α)) ≤ Real.sqrt 1 :=
-            Real.sqrt_le_sqrt (mul_le_one₀ hp1.le (by linarith) (by linarith))
-        _ = 1 := Real.sqrt_one
-    have h4_le_sqr : 4 ≤ Real.sqrt r := by
-      calc (4 : ℝ) = Real.sqrt 16 := by norm_num
-        _ ≤ Real.sqrt r := Real.sqrt_le_sqrt (by exact_mod_cast hr16)
-    have hm1 : M + 2 ≤ Real.sqrt r * min α (1 - α) :=
+      calc √(α * (1 - α)) ≤ √1 :=
+            sqrt_le_sqrt (mul_le_one₀ hp1.le (by linarith) (by linarith))
+        _ = 1 := sqrt_one
+    have h4_le_sqr : 4 ≤ √r := by
+      calc (4 : ℝ) = √16 := by norm_num
+        _ ≤ √r := sqrt_le_sqrt (by exact_mod_cast hr16)
+    have hm1 : M + 2 ≤ √r * min α (1 - α) :=
       (div_le_iff₀ (lt_min hp0 (sub_pos.mpr hp1))).mp h_x0_ge
     have hx₀_ge : M / h + 1 ≤ α * r := by
-      have hm2 : (M + 2) * Real.sqrt r ≤ α * r := by
-        calc (M + 2) * Real.sqrt r ≤ (Real.sqrt r * min α (1 - α)) * Real.sqrt r :=
+      have hm2 : (M + 2) * √r ≤ α * r := by
+        calc (M + 2) * √r ≤ (√r * min α (1 - α)) * √r :=
               mul_le_mul_of_nonneg_right hm1 hsqr_pos.le
-          _ = min α (1 - α) * (Real.sqrt r * Real.sqrt r) := by ring
-          _ = min α (1 - α) * r := by rw [Real.mul_self_sqrt hr_pos.le]
+          _ = min α (1 - α) * (√r * √r) := by ring
+          _ = min α (1 - α) * r := by rw [mul_self_sqrt hr_pos.le]
           _ ≤ α * r := mul_le_mul_of_nonneg_right (min_le_left _ _) hr_pos.le
-      have hms : M * σ * Real.sqrt r ≤ M * Real.sqrt r := by
-        calc M * σ * Real.sqrt r = M * Real.sqrt r * σ := by ring
-          _ ≤ M * Real.sqrt r * 1 := mul_le_mul_of_nonneg_left hσ_le1 (by positivity)
-          _ = M * Real.sqrt r := mul_one _
-      have h1_le : M * σ * Real.sqrt r + 1 ≤ (M + 2) * Real.sqrt r := by
+      have hms : M * σ * √r ≤ M * √r := by
+        calc M * σ * √r = M * √r * σ := by ring
+          _ ≤ M * √r * 1 := mul_le_mul_of_nonneg_left hσ_le1 (by positivity)
+          _ = M * √r := mul_one _
+      have h1_le : M * σ * √r + 1 ≤ (M + 2) * √r := by
         linarith [hms, h4_le_sqr]
       rw [hMh_eq]
       linarith [h1_le, hm2]
     have h_hi_lt_r : α * r + M / h ≤ r - 1 := by
-      have hm2 : (M + 2) * Real.sqrt r ≤ (1 - α) * r := by
-        calc (M + 2) * Real.sqrt r ≤ (Real.sqrt r * min α (1 - α)) * Real.sqrt r :=
+      have hm2 : (M + 2) * √r ≤ (1 - α) * r := by
+        calc (M + 2) * √r ≤ (√r * min α (1 - α)) * √r :=
               mul_le_mul_of_nonneg_right hm1 hsqr_pos.le
-          _ = min α (1 - α) * (Real.sqrt r * Real.sqrt r) := by ring
-          _ = min α (1 - α) * r := by rw [Real.mul_self_sqrt hr_pos.le]
+          _ = min α (1 - α) * (√r * √r) := by ring
+          _ = min α (1 - α) * r := by rw [mul_self_sqrt hr_pos.le]
           _ ≤ (1 - α) * r := mul_le_mul_of_nonneg_right (min_le_right _ _) hr_pos.le
-      have hms : M * σ * Real.sqrt r ≤ M * Real.sqrt r := by
-        calc M * σ * Real.sqrt r = M * Real.sqrt r * σ := by ring
-          _ ≤ M * Real.sqrt r * 1 := mul_le_mul_of_nonneg_left hσ_le1 (by positivity)
-          _ = M * Real.sqrt r := mul_one _
-      have h1_le : M * σ * Real.sqrt r + 1 ≤ (M + 2) * Real.sqrt r := by
+      have hms : M * σ * √r ≤ M * √r := by
+        calc M * σ * √r = M * √r * σ := by ring
+          _ ≤ M * √r * 1 := mul_le_mul_of_nonneg_left hσ_le1 (by positivity)
+          _ = M * √r := mul_one _
+      have h1_le : M * σ * √r + 1 ≤ (M + 2) * √r := by
         linarith [hms, h4_le_sqr]
       rw [hMh_eq]
       linarith [h1_le, hm2]
@@ -1959,55 +1959,55 @@ private lemma tendsto_normDen {l : ℕ} {a : ℝ} (hl : 0 < l) (ha : 0 < a) :
       have hhi : α * r + M / h < (a_hi : ℝ) + 1 := Nat.lt_floor_add_one _
       have : (a_lo : ℝ) < (a_hi : ℝ) := by linarith
       exact_mod_cast this.le
-    have hIcc_dist : ∀ i ∈ Finset.Icc a_lo a_hi, |(i : ℝ) - α * r| ≤ (M + 1) * σ * Real.sqrt r := by
+    have hIcc_dist : ∀ i ∈ Icc a_lo a_hi, |(i : ℝ) - α * r| ≤ (M + 1) * σ * √r := by
       intro i hi
-      obtain ⟨h1, h2⟩ := Finset.mem_Icc.mp hi
+      obtain ⟨h1, h2⟩ := mem_Icc.mp hi
       have h1r : (a_lo : ℝ) ≤ i := by exact_mod_cast h1
       have h2r : (i : ℝ) ≤ a_hi := by exact_mod_cast h2
       have h1' : α * r - M / h ≤ i := (Nat.le_ceil _).trans h1r
       have h2' : (i : ℝ) ≤ α * r + M / h := h2r.trans (Nat.floor_le (by positivity))
-      have hσr_le : M * σ * Real.sqrt r ≤ (M + 1) * σ * Real.sqrt r := by
-        have hnn : 0 ≤ σ * Real.sqrt r := mul_nonneg hσ_pos.le hsqr_pos.le
+      have hσr_le : M * σ * √r ≤ (M + 1) * σ * √r := by
+        have hnn : 0 ≤ σ * √r := mul_nonneg hσ_pos.le hsqr_pos.le
         linarith
       rw [hMh_eq] at h1' h2'
       rw [abs_le]
       constructor <;> linarith
     have hScale_eq :
-        Real.sqrt l * (Real.sqrt (2 * Real.pi * r * (paramP a * paramQ a))) ^ (l - 1) =
-          Real.sqrt l * (Real.sqrt (2 * Real.pi * r) * σ) ^ (l - 1) := by
-      have hs : Real.sqrt (2 * Real.pi * r * (paramP a * paramQ a)) =
-          Real.sqrt (2 * Real.pi * r) * σ := by
+        √l * (√(2 * π * r * (paramP a * paramQ a))) ^ (l - 1) =
+          √l * (√(2 * π * r) * σ) ^ (l - 1) := by
+      have hs : √(2 * π * r * (paramP a * paramQ a)) =
+          √(2 * π * r) * σ := by
         dsimp only [σ, α]
-        rw [hq_eq, Real.sqrt_mul (by positivity)]
+        rw [hq_eq, sqrt_mul (by positivity)]
       rw [hs]
     rw [hScale_eq]
-    let W : ℝ := Real.sqrt (2 * Real.pi * r) * σ
+    let W : ℝ := √(2 * π * r) * σ
     have hsplit_den : normDen l a r =
-        (∑ i ∈ Finset.Icc a_lo a_hi, binomP r α i ^ l) +
-          (∑ i ∈ Finset.range a_lo, binomP r α i ^ l) +
-          (∑ i ∈ Finset.Ioc a_hi r, binomP r α i ^ l) := by
-      have h1 : Finset.range (r + 1) =
-          Finset.range a_lo ∪ (Finset.Icc a_lo a_hi ∪ Finset.Ioc a_hi r) := by
-        ext i; simp only [Finset.mem_union, Finset.mem_range, Finset.mem_Icc, Finset.mem_Ioc]
+        (∑ i ∈ Icc a_lo a_hi, binomP r α i ^ l) +
+          (∑ i ∈ range a_lo, binomP r α i ^ l) +
+          (∑ i ∈ Ioc a_hi r, binomP r α i ^ l) := by
+      have h1 : range (r + 1) =
+          range a_lo ∪ (Icc a_lo a_hi ∪ Ioc a_hi r) := by
+        ext i; simp only [mem_union, mem_range, mem_Icc, mem_Ioc]
         omega
-      have hd1 : Disjoint (Finset.range a_lo) (Finset.Icc a_lo a_hi ∪ Finset.Ioc a_hi r) :=
-        Finset.disjoint_left.mpr fun i h1 h2 => by
-          simp only [Finset.mem_union, Finset.mem_range, Finset.mem_Icc, Finset.mem_Ioc] at h1 h2
+      have hd1 : Disjoint (range a_lo) (Icc a_lo a_hi ∪ Ioc a_hi r) :=
+        disjoint_left.mpr fun i h1 h2 => by
+          simp only [mem_union, mem_range, mem_Icc, mem_Ioc] at h1 h2
           omega
-      have hd2 : Disjoint (Finset.Icc a_lo a_hi) (Finset.Ioc a_hi r) :=
-        Finset.disjoint_left.mpr fun i h1 h2 => by
-          simp only [Finset.mem_Icc, Finset.mem_Ioc] at h1 h2
+      have hd2 : Disjoint (Icc a_lo a_hi) (Ioc a_hi r) :=
+        disjoint_left.mpr fun i h1 h2 => by
+          simp only [mem_Icc, mem_Ioc] at h1 h2
           omega
       unfold normDen
       dsimp only [α]
-      rw [h1, Finset.sum_union hd1, Finset.sum_union hd2]
+      rw [h1, sum_union hd1, sum_union hd2]
       ring
-    have hterm_ratio : ∀ i ∈ Finset.Icc a_lo a_hi,
-        |(W * binomP r α i) / Real.exp (-((i : ℝ) - α * r) ^ 2 / (2 * r * (α * (1 - α)))) - 1| ≤
+    have hterm_ratio : ∀ i ∈ Icc a_lo a_hi,
+        |(W * binomP r α i) / exp (-((i : ℝ) - α * r) ^ 2 / (2 * r * (α * (1 - α)))) - 1| ≤
           δs := by
       intro i hi
       have hst := hN₁ r hrN1 i (hIcc_dist i hi)
-      have hWeq : W = Real.sqrt (2 * Real.pi * r) * Real.sqrt (α * (1 - α)) := rfl
+      have hWeq : W = √(2 * π * r) * √(α * (1 - α)) := rfl
       simpa only [hWeq, σ] using hst.2.2
     have hδs_l4 : (l : ℝ) * δs ≤ 1 / 4 := by
       have h1 : δs ≤ 1 / (4 * l) := min_le_right _ _
@@ -2021,17 +2021,17 @@ private lemma tendsto_normDen {l : ℕ} {a : ℝ} (hl : 0 < l) (ha : 0 < a) :
       hr_pos hδs_pos hδs_l4 hδs_eps hε₀_pos hε₀_le1 rfl rfl h_err_h hM_bulk hterm_ratio
     obtain ⟨hL_tail, hU_tail⟩ := normDen_tails_small hl2 hp0 hp1 hσ_pos hh_pos hMh hM_ge3 hx₀_ge hMh_eq
       rfl h1_le_σr hr_pos hδs_pos hδs_l4 rfl rfl ha_lo_le_hi ha_hi_lt_r hM_tail hterm_ratio
-    have hL_nn : 0 ≤ (∑ i ∈ Finset.range a_lo, binomP r α i ^ l) * (Real.sqrt l * W ^ (l - 1)) :=
-      mul_nonneg (Finset.sum_nonneg fun _ _ => pow_nonneg (binomP_nonneg hp0.le hp1.le _) l)
+    have hL_nn : 0 ≤ (∑ i ∈ range a_lo, binomP r α i ^ l) * (√l * W ^ (l - 1)) :=
+      mul_nonneg (sum_nonneg fun _ _ => pow_nonneg (binomP_nonneg hp0.le hp1.le _) l)
         (by positivity)
-    have hU_nn : 0 ≤ (∑ i ∈ Finset.Ioc a_hi r, binomP r α i ^ l) * (Real.sqrt l * W ^ (l - 1)) :=
-      mul_nonneg (Finset.sum_nonneg fun _ _ => pow_nonneg (binomP_nonneg hp0.le hp1.le _) l)
+    have hU_nn : 0 ≤ (∑ i ∈ Ioc a_hi r, binomP r α i ^ l) * (√l * W ^ (l - 1)) :=
+      mul_nonneg (sum_nonneg fun _ _ => pow_nonneg (binomP_nonneg hp0.le hp1.le _) l)
         (by positivity)
-    rw [Real.dist_eq, hsplit_den, add_mul, add_mul]
+    rw [dist_eq, hsplit_den, add_mul, add_mul]
     have htot :
-        |(∑ i ∈ Finset.Icc a_lo a_hi, binomP r α i ^ l) * (Real.sqrt l * W ^ (l - 1)) +
-          (∑ i ∈ Finset.range a_lo, binomP r α i ^ l) * (Real.sqrt l * W ^ (l - 1)) +
-          (∑ i ∈ Finset.Ioc a_hi r, binomP r α i ^ l) * (Real.sqrt l * W ^ (l - 1)) - 1| ≤
+        |(∑ i ∈ Icc a_lo a_hi, binomP r α i ^ l) * (√l * W ^ (l - 1)) +
+          (∑ i ∈ range a_lo, binomP r α i ^ l) * (√l * W ^ (l - 1)) +
+          (∑ i ∈ Ioc a_hi r, binomP r α i ^ l) * (√l * W ^ (l - 1)) - 1| ≤
           3 * ε₀ / 4 := by
       rw [abs_le]
       have hb_le := abs_le.mp hbulk_close
@@ -2040,18 +2040,18 @@ private lemma tendsto_normDen {l : ℕ} {a : ℝ} (hl : 0 < l) (ha : 0 < a) :
 
 private lemma binomP_lower_tail {α δ : ℝ} (hα0 : 0 < α) (hα1 : α < 1) (hδ : 0 < δ) :
     ∃ ρ : ℝ, 0 < ρ ∧ ρ < 1 ∧ ∀ m i : ℕ, (i : ℝ) ≤ (α - δ) * m → binomP m α i ≤ ρ ^ m := by
-  let φ : ℝ → ℝ := fun t => (1 - α + α * Real.exp (-t)) * Real.exp ((α - δ) * t)
+  let φ : ℝ → ℝ := fun t => (1 - α + α * exp (-t)) * exp ((α - δ) * t)
   have hφ0 : φ 0 = 1 := by simp [φ]
-  have hderiv1 : HasDerivAt (fun t : ℝ => 1 - α + α * Real.exp (-t)) (-α) 0 := by
+  have hderiv1 : HasDerivAt (fun t : ℝ => 1 - α + α * exp (-t)) (-α) 0 := by
     have h1 := ((hasDerivAt_neg (0 : ℝ)).exp.const_mul α).const_add (1 - α)
     simpa using h1
-  have hderiv2 : HasDerivAt (fun t : ℝ => Real.exp ((α - δ) * t)) (α - δ) 0 := by
+  have hderiv2 : HasDerivAt (fun t : ℝ => exp ((α - δ) * t)) (α - δ) 0 := by
     have h1 := ((hasDerivAt_id (0 : ℝ)).const_mul (α - δ)).exp
     simpa using h1
   have hderiv : HasDerivAt φ (-δ) 0 := by
-    have hmul : HasDerivAt φ ((-α) * Real.exp ((α - δ) * 0) +
-        (1 - α + α * Real.exp (-0)) * (α - δ)) 0 := hderiv1.mul hderiv2
-    rw [mul_zero, Real.exp_zero, neg_zero, Real.exp_zero] at hmul
+    have hmul : HasDerivAt φ ((-α) * exp ((α - δ) * 0) +
+        (1 - α + α * exp (-0)) * (α - δ)) 0 := hderiv1.mul hderiv2
+    rw [mul_zero, exp_zero, neg_zero, exp_zero] at hmul
     convert hmul using 1
     ring
   have htend : Tendsto (fun t : ℝ => ‖t - 0‖⁻¹ * ‖φ t - φ 0 - (t - 0) • (-δ)‖) (𝓝 0) (𝓝 0) :=
@@ -2060,11 +2060,11 @@ private lemma binomP_lower_tail {α δ : ℝ} (hα0 : 0 < α) (hα1 : α < 1) (h
   let t : ℝ := min (r / 2) 1
   have ht_pos : 0 < t := by positivity
   have ht_lt : dist t 0 < r := by
-    rw [Real.dist_eq, sub_zero, abs_of_pos ht_pos]
+    rw [dist_eq, sub_zero, abs_of_pos ht_pos]
     exact lt_of_le_of_lt (min_le_left _ _) (by linarith)
   have hval := hr ht_lt
-  rw [Real.dist_eq, sub_zero, abs_of_nonneg (by positivity)] at hval
-  simp only [sub_zero, smul_eq_mul, Real.norm_eq_abs, abs_of_pos ht_pos] at hval
+  rw [dist_eq, sub_zero, abs_of_nonneg (by positivity)] at hval
+  simp only [sub_zero, smul_eq_mul, norm_eq_abs, abs_of_pos ht_pos] at hval
   have hbound : |φ t - 1 + t * δ| < t * (δ / 2) := by
     have h2 : t * (t⁻¹ * |φ t - 1 + t * δ|) < t * (δ / 2) :=
       mul_lt_mul_of_pos_left (by
@@ -2080,37 +2080,37 @@ private lemma binomP_lower_tail {α δ : ℝ} (hα0 : 0 < α) (hα1 : α < 1) (h
     positivity
   refine ⟨φ t, hφt_pos, hφt_lt1, fun m i hi => ?_⟩
   by_cases him : i ≤ m
-  · have hmgf : ∑ j ∈ Finset.range (m + 1), binomP m α j * Real.exp (-t * j) =
-        (1 - α + α * Real.exp (-t)) ^ m := by
-      have hadd := (add_pow (α * Real.exp (-t)) (1 - α) m).symm
-      calc ∑ j ∈ Finset.range (m + 1), binomP m α j * Real.exp (-t * j)
-          = ∑ j ∈ Finset.range (m + 1),
-              (α * Real.exp (-t)) ^ j * (1 - α) ^ (m - j) * (m.choose j : ℝ) := by
-            refine Finset.sum_congr rfl fun j _ => ?_
+  · have hmgf : ∑ j ∈ range (m + 1), binomP m α j * exp (-t * j) =
+        (1 - α + α * exp (-t)) ^ m := by
+      have hadd := (add_pow (α * exp (-t)) (1 - α) m).symm
+      calc ∑ j ∈ range (m + 1), binomP m α j * exp (-t * j)
+          = ∑ j ∈ range (m + 1),
+              (α * exp (-t)) ^ j * (1 - α) ^ (m - j) * (m.choose j : ℝ) := by
+            refine sum_congr rfl fun j _ => ?_
             unfold binomP
-            rw [mul_pow, ← Real.exp_nat_mul]
+            rw [mul_pow, ← exp_nat_mul]
             ring_nf
-        _ = (α * Real.exp (-t) + (1 - α)) ^ m := hadd
-        _ = (1 - α + α * Real.exp (-t)) ^ m := by ring
-    have hsingle : binomP m α i * Real.exp (-t * i) ≤ (1 - α + α * Real.exp (-t)) ^ m := by
+        _ = (α * exp (-t) + (1 - α)) ^ m := hadd
+        _ = (1 - α + α * exp (-t)) ^ m := by ring
+    have hsingle : binomP m α i * exp (-t * i) ≤ (1 - α + α * exp (-t)) ^ m := by
       rw [← hmgf]
-      exact Finset.single_le_sum (f := fun j => binomP m α j * Real.exp (-t * (j : ℝ)))
-        (fun j _ => mul_nonneg (binomP_nonneg hα0.le hα1.le j) (Real.exp_pos _).le)
-        (Finset.mem_range.mpr (Nat.lt_succ_of_le him))
-    have hexp_ge : Real.exp (-t * ((α - δ) * m)) ≤ Real.exp (-t * i) :=
-      Real.exp_le_exp.mpr (by nlinarith)
-    have hbi_le : binomP m α i * Real.exp (-t * ((α - δ) * m)) ≤
-        (1 - α + α * Real.exp (-t)) ^ m :=
+      exact single_le_sum (f := fun j => binomP m α j * exp (-t * (j : ℝ)))
+        (fun j _ => mul_nonneg (binomP_nonneg hα0.le hα1.le j) (exp_pos _).le)
+        (mem_range.mpr (Nat.lt_succ_of_le him))
+    have hexp_ge : exp (-t * ((α - δ) * m)) ≤ exp (-t * i) :=
+      exp_le_exp.mpr (by nlinarith)
+    have hbi_le : binomP m α i * exp (-t * ((α - δ) * m)) ≤
+        (1 - α + α * exp (-t)) ^ m :=
       (mul_le_mul_of_nonneg_left hexp_ge (binomP_nonneg hα0.le hα1.le i)).trans hsingle
-    have hexp_pos : 0 < Real.exp (-t * ((α - δ) * m)) := Real.exp_pos _
+    have hexp_pos : 0 < exp (-t * ((α - δ) * m)) := exp_pos _
     calc binomP m α i
-        ≤ (1 - α + α * Real.exp (-t)) ^ m / Real.exp (-t * ((α - δ) * m)) :=
+        ≤ (1 - α + α * exp (-t)) ^ m / exp (-t * ((α - δ) * m)) :=
           (le_div_iff₀ hexp_pos).mpr hbi_le
-      _ = (1 - α + α * Real.exp (-t)) ^ m * Real.exp ((α - δ) * t * m) := by
-          rw [div_eq_mul_inv, ← Real.exp_neg]; ring_nf
+      _ = (1 - α + α * exp (-t)) ^ m * exp ((α - δ) * t * m) := by
+          rw [div_eq_mul_inv, ← exp_neg]; ring_nf
       _ = (φ t) ^ m := by
           dsimp only [φ]
-          rw [mul_pow, ← Real.exp_nat_mul]
+          rw [mul_pow, ← exp_nat_mul]
           ring_nf
   · unfold binomP
     rw [Nat.choose_eq_zero_of_lt (by omega)]
@@ -2119,18 +2119,18 @@ private lemma binomP_lower_tail {α δ : ℝ} (hα0 : 0 < α) (hα1 : α < 1) (h
 
 private lemma binomP_upper_tail {α δ : ℝ} (hα0 : 0 < α) (hα1 : α < 1) (hδ : 0 < δ) :
     ∃ ρ : ℝ, 0 < ρ ∧ ρ < 1 ∧ ∀ m i : ℕ, (α + δ) * m ≤ i → binomP m α i ≤ ρ ^ m := by
-  let ψ : ℝ → ℝ := fun t => (1 - α + α * Real.exp t) * Real.exp (-(α + δ) * t)
+  let ψ : ℝ → ℝ := fun t => (1 - α + α * exp t) * exp (-(α + δ) * t)
   have hψ0 : ψ 0 = 1 := by simp [ψ]
-  have hderiv1 : HasDerivAt (fun t : ℝ => 1 - α + α * Real.exp t) α 0 := by
+  have hderiv1 : HasDerivAt (fun t : ℝ => 1 - α + α * exp t) α 0 := by
     have h1 := ((hasDerivAt_id (0 : ℝ)).exp.const_mul α).const_add (1 - α)
     simpa using h1
-  have hderiv2 : HasDerivAt (fun t : ℝ => Real.exp (-(α + δ) * t)) (-(α + δ)) 0 := by
+  have hderiv2 : HasDerivAt (fun t : ℝ => exp (-(α + δ) * t)) (-(α + δ)) 0 := by
     have h1 := ((hasDerivAt_id (0 : ℝ)).const_mul (-(α + δ))).exp
     simpa using h1
   have hderiv : HasDerivAt ψ (-δ) 0 := by
-    have hmul : HasDerivAt ψ (α * Real.exp (-(α + δ) * 0) +
-        (1 - α + α * Real.exp 0) * (-(α + δ))) 0 := hderiv1.mul hderiv2
-    rw [mul_zero, Real.exp_zero] at hmul
+    have hmul : HasDerivAt ψ (α * exp (-(α + δ) * 0) +
+        (1 - α + α * exp 0) * (-(α + δ))) 0 := hderiv1.mul hderiv2
+    rw [mul_zero, exp_zero] at hmul
     convert hmul using 1
     ring
   have htend : Tendsto (fun t : ℝ => ‖t - 0‖⁻¹ * ‖ψ t - ψ 0 - (t - 0) • (-δ)‖) (𝓝 0) (𝓝 0) :=
@@ -2139,11 +2139,11 @@ private lemma binomP_upper_tail {α δ : ℝ} (hα0 : 0 < α) (hα1 : α < 1) (h
   let t : ℝ := min (r / 2) 1
   have ht_pos : 0 < t := by positivity
   have ht_lt : dist t 0 < r := by
-    rw [Real.dist_eq, sub_zero, abs_of_pos ht_pos]
+    rw [dist_eq, sub_zero, abs_of_pos ht_pos]
     exact lt_of_le_of_lt (min_le_left _ _) (by linarith)
   have hval := hr ht_lt
-  rw [Real.dist_eq, sub_zero, abs_of_nonneg (by positivity)] at hval
-  simp only [sub_zero, smul_eq_mul, Real.norm_eq_abs, abs_of_pos ht_pos] at hval
+  rw [dist_eq, sub_zero, abs_of_nonneg (by positivity)] at hval
+  simp only [sub_zero, smul_eq_mul, norm_eq_abs, abs_of_pos ht_pos] at hval
   have hbound : |ψ t - 1 + t * δ| < t * (δ / 2) := by
     have h2 : t * (t⁻¹ * |ψ t - 1 + t * δ|) < t * (δ / 2) :=
       mul_lt_mul_of_pos_left (by
@@ -2159,37 +2159,37 @@ private lemma binomP_upper_tail {α δ : ℝ} (hα0 : 0 < α) (hα1 : α < 1) (h
     positivity
   refine ⟨ψ t, hψt_pos, hψt_lt1, fun m i hi => ?_⟩
   by_cases him : i ≤ m
-  · have hmgf : ∑ j ∈ Finset.range (m + 1), binomP m α j * Real.exp (t * j) =
-        (1 - α + α * Real.exp t) ^ m := by
-      have hadd := (add_pow (α * Real.exp t) (1 - α) m).symm
-      calc ∑ j ∈ Finset.range (m + 1), binomP m α j * Real.exp (t * j)
-          = ∑ j ∈ Finset.range (m + 1),
-              (α * Real.exp t) ^ j * (1 - α) ^ (m - j) * (m.choose j : ℝ) := by
-            refine Finset.sum_congr rfl fun j _ => ?_
+  · have hmgf : ∑ j ∈ range (m + 1), binomP m α j * exp (t * j) =
+        (1 - α + α * exp t) ^ m := by
+      have hadd := (add_pow (α * exp t) (1 - α) m).symm
+      calc ∑ j ∈ range (m + 1), binomP m α j * exp (t * j)
+          = ∑ j ∈ range (m + 1),
+              (α * exp t) ^ j * (1 - α) ^ (m - j) * (m.choose j : ℝ) := by
+            refine sum_congr rfl fun j _ => ?_
             unfold binomP
-            rw [mul_pow, ← Real.exp_nat_mul]
+            rw [mul_pow, ← exp_nat_mul]
             ring_nf
-        _ = (α * Real.exp t + (1 - α)) ^ m := hadd
-        _ = (1 - α + α * Real.exp t) ^ m := by ring
-    have hsingle : binomP m α i * Real.exp (t * i) ≤ (1 - α + α * Real.exp t) ^ m := by
+        _ = (α * exp t + (1 - α)) ^ m := hadd
+        _ = (1 - α + α * exp t) ^ m := by ring
+    have hsingle : binomP m α i * exp (t * i) ≤ (1 - α + α * exp t) ^ m := by
       rw [← hmgf]
-      exact Finset.single_le_sum (f := fun j => binomP m α j * Real.exp (t * (j : ℝ)))
-        (fun j _ => mul_nonneg (binomP_nonneg hα0.le hα1.le j) (Real.exp_pos _).le)
-        (Finset.mem_range.mpr (Nat.lt_succ_of_le him))
-    have hexp_ge : Real.exp (t * ((α + δ) * m)) ≤ Real.exp (t * i) :=
-      Real.exp_le_exp.mpr (by nlinarith)
-    have hbi_le : binomP m α i * Real.exp (t * ((α + δ) * m)) ≤
-        (1 - α + α * Real.exp t) ^ m :=
+      exact single_le_sum (f := fun j => binomP m α j * exp (t * (j : ℝ)))
+        (fun j _ => mul_nonneg (binomP_nonneg hα0.le hα1.le j) (exp_pos _).le)
+        (mem_range.mpr (Nat.lt_succ_of_le him))
+    have hexp_ge : exp (t * ((α + δ) * m)) ≤ exp (t * i) :=
+      exp_le_exp.mpr (by nlinarith)
+    have hbi_le : binomP m α i * exp (t * ((α + δ) * m)) ≤
+        (1 - α + α * exp t) ^ m :=
       (mul_le_mul_of_nonneg_left hexp_ge (binomP_nonneg hα0.le hα1.le i)).trans hsingle
-    have hexp_pos : 0 < Real.exp (t * ((α + δ) * m)) := Real.exp_pos _
+    have hexp_pos : 0 < exp (t * ((α + δ) * m)) := exp_pos _
     calc binomP m α i
-        ≤ (1 - α + α * Real.exp t) ^ m / Real.exp (t * ((α + δ) * m)) :=
+        ≤ (1 - α + α * exp t) ^ m / exp (t * ((α + δ) * m)) :=
           (le_div_iff₀ hexp_pos).mpr hbi_le
-      _ = (1 - α + α * Real.exp t) ^ m * Real.exp (-(α + δ) * t * m) := by
-          rw [div_eq_mul_inv, ← Real.exp_neg]; ring_nf
+      _ = (1 - α + α * exp t) ^ m * exp (-(α + δ) * t * m) := by
+          rw [div_eq_mul_inv, ← exp_neg]; ring_nf
       _ = (ψ t) ^ m := by
           dsimp only [ψ]
-          rw [mul_pow, ← Real.exp_nat_mul]
+          rw [mul_pow, ← exp_nat_mul]
           ring_nf
   · unfold binomP
     rw [Nat.choose_eq_zero_of_lt (by omega)]
@@ -2250,10 +2250,10 @@ private lemma tendsto_poly_mul_pow_zero (k : ℕ) {ρ : ℝ} (hρ0 : 0 ≤ ρ) (
 private lemma x_div_asymptotic_eq {m l r : ℕ} {a : ℝ} (hm_pos : 0 < m) (hl : 0 < l) (ha : 0 < a)
     (hrm : r ≤ m) (hr_pos : 0 < r) :
     x m l a r / asymptotic m l a =
-      (normNum m l a r * (Real.sqrt (2 * Real.pi * m * (paramT a * (1 - paramT a)))) ^ l *
+      (normNum m l a r * (√(2 * π * m * (paramT a * (1 - paramT a)))) ^ l *
         (1 - (paramQ a) ^ l)) *
-        (1 / (normDen l a r * (Real.sqrt l * (Real.sqrt (2 * Real.pi * r * (paramP a * paramQ a))) ^ (l - 1)))) *
-        (Real.sqrt (r / (paramT a * m))) ^ (l - 1) := by
+        (1 / (normDen l a r * (√l * (√(2 * π * r * (paramP a * paramQ a))) ^ (l - 1)))) *
+        (√(r / (paramT a * m))) ^ (l - 1) := by
   have hp0 := paramP_pos ha
   have hq0 := paramQ_pos ha
   have ht0 := paramT_pos ha
@@ -2262,16 +2262,16 @@ private lemma x_div_asymptotic_eq {m l r : ℕ} {a : ℝ} (hm_pos : 0 < m) (hl :
   let p : ℝ := paramP a
   let q : ℝ := paramQ a
   let θ : ℝ := paramT a
-  let σm : ℝ := Real.sqrt (2 * Real.pi * m * (θ * (1 - θ)))
-  let σr0 : ℝ := Real.sqrt (2 * Real.pi * (θ * m) * (p * q))
-  let S : ℝ := Real.sqrt (2 * Real.pi * r * (p * q))
+  let σm : ℝ := √(2 * π * m * (θ * (1 - θ)))
+  let σr0 : ℝ := √(2 * π * (θ * m) * (p * q))
+  let S : ℝ := √(2 * π * r * (p * q))
   have h1mθ : 0 < 1 - θ := sub_pos.mpr ht1
   have hσr0_pos : 0 < σr0 := by positivity
   have hS_pos : 0 < S := by positivity
   have hden_pos : 0 < normDen l a r := lt_of_lt_of_le (by positivity) (normDen_ge_inv_pow hl ha r)
-  have hsig_eq : S / σr0 = Real.sqrt (r / (θ * m)) := by
+  have hsig_eq : S / σr0 = √(r / (θ * m)) := by
     dsimp only [S, σr0]
-    rw [← Real.sqrt_div (by positivity)]
+    rw [← sqrt_div (by positivity)]
     congr 1
     rw [div_eq_div_iff (by positivity) (by positivity)]
     ring
@@ -2280,13 +2280,13 @@ private lemma x_div_asymptotic_eq {m l r : ℕ} {a : ℝ} (hm_pos : 0 < m) (hl :
     rw [x_eq_normalized ha hl hrm, asymptotic_eq_normalized hm_pos hl ha]
     have hpow_ne : ((1 + 2 * a) / (1 + a)) ^ (m * l) ≠ 0 := by positivity
     field_simp
-  have h1asym : 1 / asymNorm m l a = (1 - q ^ l) * σm ^ l / (Real.sqrt l * σr0 ^ (l - 1)) := by
+  have h1asym : 1 / asymNorm m l a = (1 - q ^ l) * σm ^ l / (√l * σr0 ^ (l - 1)) := by
     have h1mql_pos : 0 < 1 - q ^ l := sub_pos.mpr (pow_lt_one₀ hq0.le (paramQ_lt_one ha) hl.ne')
     have hσm_pos : 0 < σm := by positivity
-    have hhl_ne : (Real.sqrt l * σr0 ^ (l - 1)) ≠ 0 := by positivity
+    have hhl_ne : (√l * σr0 ^ (l - 1)) ≠ 0 := by positivity
     dsimp only [asymNorm]
-    change 1 / (((1 / σm) ^ l * (1 / (1 - q ^ l))) / (1 / (Real.sqrt l * σr0 ^ (l - 1)))) =
-      (1 - q ^ l) * σm ^ l / (Real.sqrt l * σr0 ^ (l - 1))
+    change 1 / (((1 / σm) ^ l * (1 / (1 - q ^ l))) / (1 / (√l * σr0 ^ (l - 1)))) =
+      (1 - q ^ l) * σm ^ l / (√l * σr0 ^ (l - 1))
     rw [div_pow, one_pow, div_div_eq_mul_div, div_eq_div_iff (by positivity) hhl_ne]
     rw [one_mul, one_div_mul_cancel hhl_ne]
     calc (1 : ℝ) = 1 * 1 := (mul_one 1).symm
@@ -2295,14 +2295,14 @@ private lemma x_div_asymptotic_eq {m l r : ℕ} {a : ℝ} (hm_pos : 0 < m) (hl :
       _ = (1 - q ^ l) * σm ^ l * (1 / σm ^ l * (1 / (1 - q ^ l))) := by ring
   rw [hx_eq, h1asym, ← hsig_eq, div_pow]
   calc normNum m l a r * (1 / normDen l a r) *
-        ((1 - q ^ l) * σm ^ l / (Real.sqrt l * σr0 ^ (l - 1)))
-      = (normNum m l a r * σm ^ l * (1 - q ^ l)) / (normDen l a r * Real.sqrt l * σr0 ^ (l - 1)) := by
+        ((1 - q ^ l) * σm ^ l / (√l * σr0 ^ (l - 1)))
+      = (normNum m l a r * σm ^ l * (1 - q ^ l)) / (normDen l a r * √l * σr0 ^ (l - 1)) := by
           ring
     _ = ((normNum m l a r * σm ^ l * (1 - q ^ l)) * S ^ (l - 1)) /
-          ((normDen l a r * Real.sqrt l * σr0 ^ (l - 1)) * S ^ (l - 1)) := by
+          ((normDen l a r * √l * σr0 ^ (l - 1)) * S ^ (l - 1)) := by
           rw [mul_div_mul_right _ _ (by positivity)]
     _ = (normNum m l a r * σm ^ l * (1 - q ^ l)) *
-          (1 / (normDen l a r * (Real.sqrt l * S ^ (l - 1)))) * (S ^ (l - 1) / σr0 ^ (l - 1)) := by
+          (1 / (normDen l a r * (√l * S ^ (l - 1)))) * (S ^ (l - 1) / σr0 ^ (l - 1)) := by
           ring
 
 private lemma main_lower_bound {m l r₀ K N₁ N_den : ℕ} {a ε₀ u : ℝ}
@@ -2311,17 +2311,17 @@ private lemma main_lower_bound {m l r₀ K N₁ N_den : ℕ} {a ε₀ u : ℝ}
     (hε₀_pos : 0 < ε₀) (hε₀_le1 : ε₀ ≤ 1) (hu_pos : 0 < u) (hu_half : u ≤ 1 / 4)
     (h1mu_pow : 1 - ε₀ / 32 ≤ (1 - u) ^ l) (h1mu2_pow : 1 - ε₀ / 64 ≤ (1 - 2 * u) ^ l)
     (hK_sum : (1 - ε₀ / 32) / (1 - (paramQ a) ^ l) ≤
-      ∑ j ∈ Finset.range (K + 1), (paramQ a) ^ (j * l))
-    (hK_σm : (K + 1 : ℝ) / Real.sqrt (paramT a * (1 - paramT a)) ≤ Real.sqrt m)
-    (hK_u : (K + 1 : ℝ) ^ 2 / (2 * u * (Real.sqrt (paramT a * (1 - paramT a))) ^ 2) ≤ m)
+      ∑ j ∈ range (K + 1), (paramQ a) ^ (j * l))
+    (hK_σm : (K + 1 : ℝ) / √(paramT a * (1 - paramT a)) ≤ √m)
+    (hK_u : (K + 1 : ℝ) ^ 2 / (2 * u * (√(paramT a * (1 - paramT a))) ^ 2) ≤ m)
     (h1_θu : 1 / (paramT a * u) ≤ m) (hr₀_def : r₀ = ⌊paramT a * m⌋₊)
     (hN₁ : ∀ n : ℕ, N₁ ≤ n → ∀ k : ℕ,
-      |(k : ℝ) - paramT a * n| ≤ 1 * Real.sqrt (paramT a * (1 - paramT a)) * Real.sqrt n →
+      |(k : ℝ) - paramT a * n| ≤ 1 * √(paramT a * (1 - paramT a)) * √n →
       0 < k ∧ k < n ∧
-        |Real.sqrt (2 * Real.pi * n) * Real.sqrt (paramT a * (1 - paramT a)) * binomP n (paramT a) k /
-          Real.exp (-((k : ℝ) - paramT a * n) ^ 2 / (2 * n * (paramT a * (1 - paramT a)))) - 1| ≤ u)
+        |√(2 * π * n) * √(paramT a * (1 - paramT a)) * binomP n (paramT a) k /
+          exp (-((k : ℝ) - paramT a * n) ^ 2 / (2 * n * (paramT a * (1 - paramT a)))) - 1| ≤ u)
     (hN_den : ∀ r : ℕ, N_den ≤ r →
-      dist (normDen l a r * (Real.sqrt l * (Real.sqrt (2 * Real.pi * r * (paramP a * paramQ a))) ^ (l - 1))) 1 <
+      dist (normDen l a r * (√l * (√(2 * π * r * (paramP a * paramQ a))) ^ (l - 1))) 1 <
         ε₀ / 32) :
     1 - ε₀ / 2 ≤ x m l a r₀ / asymptotic m l a := by
   have hp0 := paramP_pos ha
@@ -2333,47 +2333,47 @@ private lemma main_lower_bound {m l r₀ K N₁ N_den : ℕ} {a ε₀ u : ℝ}
   let p : ℝ := paramP a
   let q : ℝ := paramQ a
   let θ : ℝ := paramT a
-  let σθ : ℝ := Real.sqrt (θ * (1 - θ))
-  have hσθ_pos : 0 < σθ := Real.sqrt_pos.mpr (mul_pos ht0 (sub_pos.mpr ht1))
+  let σθ : ℝ := √(θ * (1 - θ))
+  have hσθ_pos : 0 < σθ := sqrt_pos.mpr (mul_pos ht0 (sub_pos.mpr ht1))
   have hql_lt1 : q ^ l < 1 := pow_lt_one₀ hq0.le hq1 hl.ne'
   have h1mql_pos : 0 < 1 - q ^ l := sub_pos.mpr hql_lt1
-  let σm : ℝ := Real.sqrt (2 * Real.pi * m * (θ * (1 - θ)))
+  let σm : ℝ := √(2 * π * m * (θ * (1 - θ)))
   have hσm_pos : 0 < σm := by
     have : 0 < 1 - θ := sub_pos.mpr ht1
     positivity
   rw [x_div_asymptotic_eq hm_pos hl ha hr₀_le_m hr₀_pos]
   have hA_lb : 1 - ε₀ / 16 ≤ normNum m l a r₀ * σm ^ l * (1 - q ^ l) := by
-    have hterm_lb : ∀ j ∈ Finset.range (K + 1),
+    have hterm_lb : ∀ j ∈ range (K + 1),
         (1 - ε₀ / 32) * q ^ (j * l) ≤ (σm * binomP m θ (r₀ - j)) ^ l * q ^ (j * l) := by
       intro j hj
-      have hjk : j ≤ K := Nat.lt_succ_iff.mp (Finset.mem_range.mp hj)
+      have hjk : j ≤ K := Nat.lt_succ_iff.mp (mem_range.mp hj)
       have hjr : j ≤ r₀ := hjk.trans hK_le_r₀
-      have hdist : |((r₀ - j : ℕ) : ℝ) - θ * m| ≤ 1 * σθ * Real.sqrt m := by
+      have hdist : |((r₀ - j : ℕ) : ℝ) - θ * m| ≤ 1 * σθ * √m := by
         rw [Nat.cast_sub hjr]
         have h1 : (r₀ : ℝ) ≤ θ * m := by rw [hr₀_def]; exact Nat.floor_le (by positivity)
         have h2 : θ * m < (r₀ : ℝ) + 1 := by rw [hr₀_def]; exact Nat.lt_floor_add_one _
         have h3 : (j : ℝ) ≤ K := by exact_mod_cast hjk
-        have h4 : (K + 1 : ℝ) ≤ σθ * Real.sqrt m := by
+        have h4 : (K + 1 : ℝ) ≤ σθ * √m := by
           have := (div_le_iff₀ hσθ_pos).mp hK_σm
           linarith
         rw [abs_le]
         constructor <;> linarith
       have hst := hN₁ m hmN1 (r₀ - j) hdist
       have hst_lb : 1 - u ≤ σm * binomP m θ (r₀ - j) /
-          Real.exp (-(((r₀ - j : ℕ) : ℝ) - θ * m) ^ 2 / (2 * m * (θ * (1 - θ)))) := by
+          exp (-(((r₀ - j : ℕ) : ℝ) - θ * m) ^ 2 / (2 * m * (θ * (1 - θ)))) := by
         have := (abs_le.mp hst.2.2).1
-        have hσmeq : σm = Real.sqrt (2 * Real.pi * m) * Real.sqrt (paramT a * (1 - paramT a)) := by
+        have hσmeq : σm = √(2 * π * m) * √(paramT a * (1 - paramT a)) := by
           dsimp only [σm, θ]
-          rw [Real.sqrt_mul (by positivity)]
+          rw [sqrt_mul (by positivity)]
         rw [hσmeq]
         linarith
-      have hexp_pos : 0 < Real.exp (-(((r₀ - j : ℕ) : ℝ) - θ * m) ^ 2 / (2 * m * (θ * (1 - θ)))) :=
-        Real.exp_pos _
+      have hexp_pos : 0 < exp (-(((r₀ - j : ℕ) : ℝ) - θ * m) ^ 2 / (2 * m * (θ * (1 - θ)))) :=
+        exp_pos _
       have hst_mul : (1 - u) *
-          Real.exp (-(((r₀ - j : ℕ) : ℝ) - θ * m) ^ 2 / (2 * m * (θ * (1 - θ)))) ≤
+          exp (-(((r₀ - j : ℕ) : ℝ) - θ * m) ^ 2 / (2 * m * (θ * (1 - θ)))) ≤
           σm * binomP m θ (r₀ - j) := (le_div_iff₀ hexp_pos).mp hst_lb
       have hexp_lb : 1 - u ≤
-          Real.exp (-(((r₀ - j : ℕ) : ℝ) - θ * m) ^ 2 / (2 * m * (θ * (1 - θ)))) := by
+          exp (-(((r₀ - j : ℕ) : ℝ) - θ * m) ^ 2 / (2 * m * (θ * (1 - θ)))) := by
         have harg_le : (((r₀ - j : ℕ) : ℝ) - θ * m) ^ 2 / (2 * m * (θ * (1 - θ))) ≤ u := by
           have h1 : (r₀ : ℝ) ≤ θ * m := by rw [hr₀_def]; exact Nat.floor_le (by positivity)
           have h2 : θ * m < (r₀ : ℝ) + 1 := by rw [hr₀_def]; exact Nat.lt_floor_add_one _
@@ -2384,11 +2384,11 @@ private lemma main_lower_bound {m l r₀ K N₁ N_den : ℕ} {a ε₀ u : ℝ}
           have hsq : (((r₀ - j : ℕ) : ℝ) - θ * m) ^ 2 ≤ (K + 1 : ℝ) ^ 2 := by
             simpa [sq_abs] using pow_le_pow_left₀ (abs_nonneg _) habs 2
           have hσ2 : θ * (1 - θ) = σθ ^ 2 :=
-            (Real.sq_sqrt (mul_pos ht0 (sub_pos.mpr ht1)).le).symm
+            (sq_sqrt (mul_pos ht0 (sub_pos.mpr ht1)).le).symm
           have hku' : (K + 1 : ℝ) ^ 2 ≤ m * (2 * u * σθ ^ 2) := (div_le_iff₀ (by positivity)).mp hK_u
           rw [hσ2, div_le_iff₀ (by positivity)]
           linarith [hsq, hku']
-        have hneg := Real.add_one_le_exp
+        have hneg := add_one_le_exp
           (-((((r₀ - j : ℕ) : ℝ) - θ * m) ^ 2 / (2 * m * (θ * (1 - θ)))))
         rw [show -(((r₀ - j : ℕ) : ℝ) - θ * m) ^ 2 / (2 * m * (θ * (1 - θ))) =
             -((((r₀ - j : ℕ) : ℝ) - θ * m) ^ 2 / (2 * m * (θ * (1 - θ)))) by ring]
@@ -2396,7 +2396,7 @@ private lemma main_lower_bound {m l r₀ K N₁ N_den : ℕ} {a ε₀ u : ℝ}
       have hprod_lb : 1 - 2 * u ≤ σm * binomP m θ (r₀ - j) := by
         have h1u : 0 ≤ 1 - u := by linarith [hu_half]
         have hmul : (1 - u) * (1 - u) ≤
-            (1 - u) * Real.exp (-(((r₀ - j : ℕ) : ℝ) - θ * m) ^ 2 / (2 * m * (θ * (1 - θ)))) :=
+            (1 - u) * exp (-(((r₀ - j : ℕ) : ℝ) - θ * m) ^ 2 / (2 * m * (θ * (1 - θ)))) :=
           mul_le_mul_of_nonneg_left hexp_lb h1u
         have hsq1 : 1 - 2 * u ≤ (1 - u) * (1 - u) := by
           have : (1 - u) * (1 - u) = 1 - 2 * u + u ^ 2 := by ring
@@ -2406,40 +2406,40 @@ private lemma main_lower_bound {m l r₀ K N₁ N_den : ℕ} {a ε₀ u : ℝ}
         (by linarith [hε₀_pos] : 1 - ε₀ / 32 ≤ 1 - ε₀ / 64).trans
           (h1mu2_pow.trans (pow_le_pow_left₀ (by linarith [hu_half]) hprod_lb l))
       exact mul_le_mul_of_nonneg_right hpow_lb (pow_nonneg hq0.le _)
-    have hsub_sum : ∑ j ∈ Finset.range (K + 1), (binomP m θ (r₀ - j) ^ l * q ^ (j * l)) ≤
+    have hsub_sum : ∑ j ∈ range (K + 1), (binomP m θ (r₀ - j) ^ l * q ^ (j * l)) ≤
         normNum m l a r₀ := by
       unfold normNum
-      change ∑ j ∈ Finset.range (K + 1), binomP m θ (r₀ - j) ^ l * q ^ (j * l) ≤
-        ∑ i ∈ Finset.range (r₀ + 1), binomP m θ i ^ l * q ^ ((r₀ - i) * l)
-      have h_eq : ∑ j ∈ Finset.range (K + 1), binomP m θ (r₀ - j) ^ l * q ^ (j * l) =
-          ∑ i ∈ Finset.image (fun j => r₀ - j) (Finset.range (K + 1)),
+      change ∑ j ∈ range (K + 1), binomP m θ (r₀ - j) ^ l * q ^ (j * l) ≤
+        ∑ i ∈ range (r₀ + 1), binomP m θ i ^ l * q ^ ((r₀ - i) * l)
+      have h_eq : ∑ j ∈ range (K + 1), binomP m θ (r₀ - j) ^ l * q ^ (j * l) =
+          ∑ i ∈ image (fun j => r₀ - j) (range (K + 1)),
             binomP m θ i ^ l * q ^ ((r₀ - i) * l) := by
-        rw [Finset.sum_image]
-        · refine Finset.sum_congr rfl fun j hj => ?_
-          have hjk : j ≤ K := Nat.lt_succ_iff.mp (Finset.mem_range.mp hj)
+        rw [sum_image]
+        · refine sum_congr rfl fun j hj => ?_
+          have hjk : j ≤ K := Nat.lt_succ_iff.mp (mem_range.mp hj)
           have hjr : j ≤ r₀ := hjk.trans hK_le_r₀
           rw [Nat.sub_sub_self hjr]
         · intro x hx y hy hxy
           dsimp only at hxy
-          have hx' : x ≤ r₀ := (Nat.lt_succ_iff.mp (Finset.mem_range.mp hx)).trans hK_le_r₀
-          have hy' : y ≤ r₀ := (Nat.lt_succ_iff.mp (Finset.mem_range.mp hy)).trans hK_le_r₀
+          have hx' : x ≤ r₀ := (Nat.lt_succ_iff.mp (mem_range.mp hx)).trans hK_le_r₀
+          have hy' : y ≤ r₀ := (Nat.lt_succ_iff.mp (mem_range.mp hy)).trans hK_le_r₀
           omega
       rw [h_eq]
-      refine Finset.sum_le_sum_of_subset_of_nonneg ?_ (fun i _ _ => ?_)
+      refine sum_le_sum_of_subset_of_nonneg ?_ (fun i _ _ => ?_)
       · intro i hi
-        obtain ⟨j, hj, rfl⟩ := Finset.mem_image.mp hi
-        have hj' : j < K + 1 := Finset.mem_range.mp hj
-        exact Finset.mem_range.mpr (by omega)
+        obtain ⟨j, hj, rfl⟩ := mem_image.mp hi
+        have hj' : j < K + 1 := mem_range.mp hj
+        exact mem_range.mpr (by omega)
       · exact mul_nonneg (pow_nonneg (binomP_nonneg ht0.le ht1.le i) l) (pow_nonneg hq0.le _)
     have hsum_scaled :
-        (1 - ε₀ / 32) * ∑ j ∈ Finset.range (K + 1), q ^ (j * l) ≤ normNum m l a r₀ * σm ^ l := by
-      calc (1 - ε₀ / 32) * ∑ j ∈ Finset.range (K + 1), q ^ (j * l)
-          = ∑ j ∈ Finset.range (K + 1), (1 - ε₀ / 32) * q ^ (j * l) := Finset.mul_sum _ _ _
-        _ ≤ ∑ j ∈ Finset.range (K + 1), (σm * binomP m θ (r₀ - j)) ^ l * q ^ (j * l) :=
-            Finset.sum_le_sum hterm_lb
-        _ = (∑ j ∈ Finset.range (K + 1), binomP m θ (r₀ - j) ^ l * q ^ (j * l)) * σm ^ l := by
-            rw [Finset.sum_mul]
-            refine Finset.sum_congr rfl fun j _ => ?_
+        (1 - ε₀ / 32) * ∑ j ∈ range (K + 1), q ^ (j * l) ≤ normNum m l a r₀ * σm ^ l := by
+      calc (1 - ε₀ / 32) * ∑ j ∈ range (K + 1), q ^ (j * l)
+          = ∑ j ∈ range (K + 1), (1 - ε₀ / 32) * q ^ (j * l) := mul_sum _ _ _
+        _ ≤ ∑ j ∈ range (K + 1), (σm * binomP m θ (r₀ - j)) ^ l * q ^ (j * l) :=
+            sum_le_sum hterm_lb
+        _ = (∑ j ∈ range (K + 1), binomP m θ (r₀ - j) ^ l * q ^ (j * l)) * σm ^ l := by
+            rw [sum_mul]
+            refine sum_congr rfl fun j _ => ?_
             rw [mul_pow]; ring
         _ ≤ normNum m l a r₀ * σm ^ l := mul_le_mul_of_nonneg_right hsub_sum (by positivity)
     calc 1 - ε₀ / 16
@@ -2448,8 +2448,8 @@ private lemma main_lower_bound {m l r₀ K N₁ N_den : ℕ} {a ε₀ u : ℝ}
           linarith [sq_nonneg (ε₀ / 32)]
       _ = (1 - ε₀ / 32) * (((1 - ε₀ / 32) / (1 - q ^ l)) * (1 - q ^ l)) := by
           field_simp [h1mql_pos.ne']
-      _ ≤ ((1 - ε₀ / 32) * ∑ j ∈ Finset.range (K + 1), q ^ (j * l)) * (1 - q ^ l) := by
-          have hK_sum' : (1 - ε₀ / 32) / (1 - q ^ l) ≤ ∑ j ∈ Finset.range (K + 1), q ^ (j * l) := hK_sum
+      _ ≤ ((1 - ε₀ / 32) * ∑ j ∈ range (K + 1), q ^ (j * l)) * (1 - q ^ l) := by
+          have hK_sum' : (1 - ε₀ / 32) / (1 - q ^ l) ≤ ∑ j ∈ range (K + 1), q ^ (j * l) := hK_sum
           have h1mε32 : 0 ≤ 1 - ε₀ / 32 := by linarith [hε₀_le1]
           rw [← mul_assoc]
           exact mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_left hK_sum' h1mε32) h1mql_pos.le
@@ -2457,21 +2457,21 @@ private lemma main_lower_bound {m l r₀ K N₁ N_den : ℕ} {a ε₀ u : ℝ}
           mul_le_mul_of_nonneg_right hsum_scaled h1mql_pos.le
       _ = normNum m l a r₀ * σm ^ l * (1 - q ^ l) := by ring
   have hB_lb : 1 - ε₀ / 32 ≤
-      1 / (normDen l a r₀ * (Real.sqrt l * (Real.sqrt (2 * Real.pi * r₀ * (p * q))) ^ (l - 1))) := by
+      1 / (normDen l a r₀ * (√l * (√(2 * π * r₀ * (p * q))) ^ (l - 1))) := by
     have hnd := hN_den r₀ hNden_le_r₀
-    rw [Real.dist_eq] at hnd
-    have hnd_ub : normDen l a r₀ * (Real.sqrt l * (Real.sqrt (2 * Real.pi * r₀ * (p * q))) ^ (l - 1)) ≤
+    rw [dist_eq] at hnd
+    have hnd_ub : normDen l a r₀ * (√l * (√(2 * π * r₀ * (p * q))) ^ (l - 1)) ≤
         1 + ε₀ / 32 := by linarith [(abs_lt.mp hnd).2]
     have h1 : 1 - ε₀ / 32 ≤ 1 / (1 + ε₀ / 32) := by
       rw [le_div_iff₀ (by positivity)]
       have hsq : (1 - ε₀ / 32) * (1 + ε₀ / 32) = 1 - (ε₀ / 32) ^ 2 := by ring
       linarith [sq_nonneg (ε₀ / 32)]
     have hnd_pos : 0 < normDen l a r₀ *
-        (Real.sqrt l * (Real.sqrt (2 * Real.pi * r₀ * (p * q))) ^ (l - 1)) := by
+        (√l * (√(2 * π * r₀ * (p * q))) ^ (l - 1)) := by
       have : 0 < normDen l a r₀ := lt_of_lt_of_le (by positivity) (normDen_ge_inv_pow hl ha r₀)
       positivity
     exact h1.trans (one_div_le_one_div_of_le hnd_pos hnd_ub)
-  have hC_lb : 1 - ε₀ / 32 ≤ (Real.sqrt (r₀ / (θ * m))) ^ (l - 1) := by
+  have hC_lb : 1 - ε₀ / 32 ≤ (√(r₀ / (θ * m))) ^ (l - 1) := by
     have hr0_ub : (r₀ : ℝ) / (θ * m) ≤ 1 := by
       rw [div_le_one (mul_pos ht0 hm_rpos), hr₀_def]
       exact Nat.floor_le (by positivity)
@@ -2489,12 +2489,12 @@ private lemma main_lower_bound {m l r₀ K N₁ N_den : ℕ} {a ε₀ u : ℝ}
         rw [ge_iff_le, heq]
         exact div_le_div_of_nonneg_right (by linarith) hθm_pos.le
       linarith
-    have hsq_ge : 1 - u ≤ Real.sqrt ((r₀ : ℝ) / (θ * m)) := by
+    have hsq_ge : 1 - u ≤ √((r₀ : ℝ) / (θ * m)) := by
       have hnn : 0 ≤ (r₀ : ℝ) / (θ * m) := by positivity
       calc 1 - u ≤ (r₀ : ℝ) / (θ * m) := hr0_lb
-        _ = Real.sqrt (((r₀ : ℝ) / (θ * m)) ^ 2) := (Real.sqrt_sq hnn).symm
-        _ ≤ Real.sqrt ((r₀ : ℝ) / (θ * m)) := by
-            apply Real.sqrt_le_sqrt
+        _ = √(((r₀ : ℝ) / (θ * m)) ^ 2) := (sqrt_sq hnn).symm
+        _ ≤ √((r₀ : ℝ) / (θ * m)) := by
+            apply sqrt_le_sqrt
             rw [sq]
             exact (mul_le_mul_of_nonneg_left hr0_ub hnn).trans_eq (mul_one _)
     have h1u_le1 : 1 - u ≤ 1 := by linarith [hu_pos]
@@ -2502,18 +2502,18 @@ private lemma main_lower_bound {m l r₀ K N₁ N_den : ℕ} {a ε₀ u : ℝ}
       (pow_le_pow_left₀ (by linarith [hu_half]) hsq_ge (l - 1)))
   have hA_nn : 0 ≤ normNum m l a r₀ * σm ^ l * (1 - q ^ l) := by
     unfold normNum
-    have : 0 ≤ ∑ i ∈ Finset.range (r₀ + 1), binomP m (paramT a) i ^ l * (paramQ a) ^ ((r₀ - i) * l) :=
-      Finset.sum_nonneg fun _ _ => mul_nonneg (pow_nonneg (binomP_nonneg ht0.le ht1.le _) l)
+    have : 0 ≤ ∑ i ∈ range (r₀ + 1), binomP m (paramT a) i ^ l * (paramQ a) ^ ((r₀ - i) * l) :=
+      sum_nonneg fun _ _ => mul_nonneg (pow_nonneg (binomP_nonneg ht0.le ht1.le _) l)
         (pow_nonneg hq0.le _)
     positivity
   have h16_lb : 1 - ε₀ / 16 ≤ 1 - ε₀ / 32 := by linarith
   have hAB : (1 - ε₀ / 16) ^ 2 ≤ (normNum m l a r₀ * σm ^ l * (1 - q ^ l)) *
-      (1 / (normDen l a r₀ * (Real.sqrt l * (Real.sqrt (2 * Real.pi * r₀ * (p * q))) ^ (l - 1)))) :=
+      (1 / (normDen l a r₀ * (√l * (√(2 * π * r₀ * (p * q))) ^ (l - 1)))) :=
     by rw [sq]; exact mul_le_mul hA_lb (h16_lb.trans hB_lb) (by linarith [hε₀_le1]) hA_nn
   have hABC : (1 - ε₀ / 16) ^ 3 ≤ (normNum m l a r₀ * σm ^ l * (1 - q ^ l)) *
-      (1 / (normDen l a r₀ * (Real.sqrt l * (Real.sqrt (2 * Real.pi * r₀ * (p * q))) ^ (l - 1)))) *
-      (Real.sqrt (r₀ / (θ * m))) ^ (l - 1) := by
-    have hB_nn : 0 ≤ 1 / (normDen l a r₀ * (Real.sqrt l * (Real.sqrt (2 * Real.pi * r₀ * (p * q))) ^ (l - 1))) := by
+      (1 / (normDen l a r₀ * (√l * (√(2 * π * r₀ * (p * q))) ^ (l - 1)))) *
+      (√(r₀ / (θ * m))) ^ (l - 1) := by
+    have hB_nn : 0 ≤ 1 / (normDen l a r₀ * (√l * (√(2 * π * r₀ * (p * q))) ^ (l - 1))) := by
       have : 0 < normDen l a r₀ := lt_of_lt_of_le (by positivity) (normDen_ge_inv_pow hl ha r₀)
       positivity
     rw [show (1 - ε₀ / 16) ^ 3 = (1 - ε₀ / 16) ^ 2 * (1 - ε₀ / 16) by ring]
@@ -2533,16 +2533,16 @@ private lemma main_upper_mid {m l r K N₁ N_den : ℕ} {a ε₀ u δ : ℝ}
     (hm_pos : 0 < m) (hl : 0 < l) (ha : 0 < a) (hrm : r ≤ m) (hmN1 : N₁ ≤ m)
     (hε₀_pos : 0 < ε₀) (hε₀_le1 : ε₀ ≤ 1) (hu_pos : 0 < u) (hδ_pos : 0 < δ)
     (hδ_lt_θ : δ ≤ paramT a / 2) (hδ_θu : δ ≤ paramT a * u) (h1u_pow : (1 + u) ^ l ≤ 1 + ε₀ / 32)
-    (hK_σm : (K + 1 : ℝ) / Real.sqrt (paramT a * (1 - paramT a)) ≤ Real.sqrt m)
+    (hK_σm : (K + 1 : ℝ) / √(paramT a * (1 - paramT a)) ≤ √m)
     (hNden_m : (N_den : ℝ) / (paramT a - δ) ≤ m)
     (hmid : (paramT a - δ) * m ≤ r ∧ (r : ℝ) ≤ (paramT a + δ) * m)
     (hN₁ : ∀ n : ℕ, N₁ ≤ n → ∀ k : ℕ,
-      |(k : ℝ) - paramT a * n| ≤ 1 * Real.sqrt (paramT a * (1 - paramT a)) * Real.sqrt n →
+      |(k : ℝ) - paramT a * n| ≤ 1 * √(paramT a * (1 - paramT a)) * √n →
       0 < k ∧ k < n ∧
-        |Real.sqrt (2 * Real.pi * n) * Real.sqrt (paramT a * (1 - paramT a)) * binomP n (paramT a) k /
-          Real.exp (-((k : ℝ) - paramT a * n) ^ 2 / (2 * n * (paramT a * (1 - paramT a)))) - 1| ≤ u)
+        |√(2 * π * n) * √(paramT a * (1 - paramT a)) * binomP n (paramT a) k /
+          exp (-((k : ℝ) - paramT a * n) ^ 2 / (2 * n * (paramT a * (1 - paramT a)))) - 1| ≤ u)
     (hN_den : ∀ r : ℕ, N_den ≤ r →
-      dist (normDen l a r * (Real.sqrt l * (Real.sqrt (2 * Real.pi * r * (paramP a * paramQ a))) ^ (l - 1))) 1 <
+      dist (normDen l a r * (√l * (√(2 * π * r * (paramP a * paramQ a))) ^ (l - 1))) 1 <
         ε₀ / 32) :
     x m l a r / asymptotic m l a ≤ 1 + ε₀ / 2 := by
   have hq0 := paramQ_pos ha
@@ -2553,12 +2553,12 @@ private lemma main_upper_mid {m l r K N₁ N_den : ℕ} {a ε₀ u δ : ℝ}
   let p : ℝ := paramP a
   let q : ℝ := paramQ a
   let θ : ℝ := paramT a
-  let σθ : ℝ := Real.sqrt (θ * (1 - θ))
-  have hσθ_pos : 0 < σθ := Real.sqrt_pos.mpr (mul_pos ht0 (sub_pos.mpr ht1))
+  let σθ : ℝ := √(θ * (1 - θ))
+  have hσθ_pos : 0 < σθ := sqrt_pos.mpr (mul_pos ht0 (sub_pos.mpr ht1))
   have hql_lt1 : q ^ l < 1 := pow_lt_one₀ hq0.le hq1 hl.ne'
   have hql_pos : 0 < q ^ l := pow_pos hq0 l
   have h1mql_pos : 0 < 1 - q ^ l := sub_pos.mpr hql_lt1
-  let σm : ℝ := Real.sqrt (2 * Real.pi * m * (θ * (1 - θ)))
+  let σm : ℝ := √(2 * π * m * (θ * (1 - θ)))
   have hσm_pos : 0 < σm := by
     have : 0 < 1 - θ := sub_pos.mpr ht1
     positivity
@@ -2574,10 +2574,10 @@ private lemma main_upper_mid {m l r K N₁ N_den : ℕ} {a ε₀ u δ : ℝ}
   have hA_ub : normNum m l a r * σm ^ l * (1 - q ^ l) ≤ 1 + ε₀ / 32 := by
     let k_m : ℕ := ⌊(m + 1 : ℝ) * θ⌋₊
     have hk_mode : ∀ i : ℕ, binomP m θ i ≤ binomP m θ k_m := fun i => binomP_le_mode ht0 ht1 i
-    have hkm_dist : |(k_m : ℝ) - θ * m| ≤ 1 * σθ * Real.sqrt m := by
+    have hkm_dist : |(k_m : ℝ) - θ * m| ≤ 1 * σθ * √m := by
       have h1 : (k_m : ℝ) ≤ (m + 1 : ℝ) * θ := Nat.floor_le (by positivity)
       have h2 : (m + 1 : ℝ) * θ < (k_m : ℝ) + 1 := Nat.lt_floor_add_one _
-      have h4 : (K + 1 : ℝ) ≤ σθ * Real.sqrt m := by
+      have h4 : (K + 1 : ℝ) ≤ σθ * √m := by
         linarith [(div_le_iff₀ hσθ_pos).mp hK_σm]
       have h1K : (1 : ℝ) ≤ K + 1 := by exact_mod_cast Nat.succ_pos K
       have hm1 : (m + 1 : ℝ) * θ = θ * m + θ := by ring
@@ -2586,17 +2586,17 @@ private lemma main_upper_mid {m l r K N₁ N_den : ℕ} {a ε₀ u δ : ℝ}
     have hst := hN₁ m hmN1 k_m hkm_dist
     have hst_ub : σm * binomP m θ k_m ≤ 1 + u := by
       have h1 : σm * binomP m θ k_m /
-          Real.exp (-((k_m : ℝ) - θ * m) ^ 2 / (2 * m * (θ * (1 - θ)))) ≤ 1 + u := by
+          exp (-((k_m : ℝ) - θ * m) ^ 2 / (2 * m * (θ * (1 - θ)))) ≤ 1 + u := by
         have := (abs_le.mp hst.2.2).2
-        have hσmeq : σm = Real.sqrt (2 * Real.pi * m) * Real.sqrt (paramT a * (1 - paramT a)) := by
+        have hσmeq : σm = √(2 * π * m) * √(paramT a * (1 - paramT a)) := by
           dsimp only [σm, θ]
-          rw [Real.sqrt_mul (by positivity)]
+          rw [sqrt_mul (by positivity)]
         rw [hσmeq]
         linarith
-      have hexp_pos : 0 < Real.exp (-((k_m : ℝ) - θ * m) ^ 2 / (2 * m * (θ * (1 - θ)))) :=
-        Real.exp_pos _
-      have hexp_le1 : Real.exp (-((k_m : ℝ) - θ * m) ^ 2 / (2 * m * (θ * (1 - θ)))) ≤ 1 := by
-        apply Real.exp_le_one_iff.mpr
+      have hexp_pos : 0 < exp (-((k_m : ℝ) - θ * m) ^ 2 / (2 * m * (θ * (1 - θ)))) :=
+        exp_pos _
+      have hexp_le1 : exp (-((k_m : ℝ) - θ * m) ^ 2 / (2 * m * (θ * (1 - θ)))) ≤ 1 := by
+        apply exp_le_one_iff.mpr
         have : 0 < 2 * (m : ℝ) * (θ * (1 - θ)) := mul_pos (by positivity) (mul_pos ht0 (sub_pos.mpr ht1))
         exact div_nonpos_of_nonpos_of_nonneg (neg_nonpos.mpr (sq_nonneg _)) this.le
       have hmul := (div_le_iff₀ hexp_pos).mp h1
@@ -2605,58 +2605,58 @@ private lemma main_upper_mid {m l r K N₁ N_den : ℕ} {a ε₀ u δ : ℝ}
     have hpow_ub : (σm * binomP m θ k_m) ^ l ≤ 1 + ε₀ / 32 :=
       (pow_le_pow_left₀ (mul_nonneg hσm_pos.le (binomP_nonneg ht0.le ht1.le k_m)) hst_ub l).trans
         h1u_pow
-    have hq_sum_ub : (∑ i ∈ Finset.range (r + 1), q ^ ((r - i) * l)) * (1 - q ^ l) ≤ 1 := by
-      have hrev : ∑ i ∈ Finset.range (r + 1), q ^ ((r - i) * l) =
-          ∑ j ∈ Finset.range (r + 1), (q ^ l) ^ j := by
-        have h1 := Finset.sum_range_reflect (fun j => q ^ (j * l)) (r + 1)
-        calc ∑ i ∈ Finset.range (r + 1), q ^ ((r - i) * l)
-            = ∑ i ∈ Finset.range (r + 1), q ^ ((r + 1 - 1 - i) * l) := rfl
-          _ = ∑ j ∈ Finset.range (r + 1), q ^ (j * l) := h1
-          _ = ∑ j ∈ Finset.range (r + 1), (q ^ l) ^ j := by
-              refine Finset.sum_congr rfl fun j _ => ?_
+    have hq_sum_ub : (∑ i ∈ range (r + 1), q ^ ((r - i) * l)) * (1 - q ^ l) ≤ 1 := by
+      have hrev : ∑ i ∈ range (r + 1), q ^ ((r - i) * l) =
+          ∑ j ∈ range (r + 1), (q ^ l) ^ j := by
+        have h1 := sum_range_reflect (fun j => q ^ (j * l)) (r + 1)
+        calc ∑ i ∈ range (r + 1), q ^ ((r - i) * l)
+            = ∑ i ∈ range (r + 1), q ^ ((r + 1 - 1 - i) * l) := rfl
+          _ = ∑ j ∈ range (r + 1), q ^ (j * l) := h1
+          _ = ∑ j ∈ range (r + 1), (q ^ l) ^ j := by
+              refine sum_congr rfl fun j _ => ?_
               rw [← pow_mul, mul_comm j l]
       rw [hrev]
       have hgeo := geom_sum_mul (q ^ l) (r + 1)
-      have hsub : (∑ j ∈ Finset.range (r + 1), (q ^ l) ^ j) * (1 - q ^ l) =
+      have hsub : (∑ j ∈ range (r + 1), (q ^ l) ^ j) * (1 - q ^ l) =
           1 - (q ^ l) ^ (r + 1) := by linarith
       rw [hsub]
       have : 0 ≤ (q ^ l) ^ (r + 1) := pow_nonneg hql_pos.le _
       linarith
     have hnum_ub : normNum m l a r * σm ^ l ≤
-        (σm * binomP m θ k_m) ^ l * ∑ i ∈ Finset.range (r + 1), q ^ ((r - i) * l) := by
+        (σm * binomP m θ k_m) ^ l * ∑ i ∈ range (r + 1), q ^ ((r - i) * l) := by
       unfold normNum
-      calc (∑ i ∈ Finset.range (r + 1), binomP m (paramT a) i ^ l * (paramQ a) ^ ((r - i) * l)) * σm ^ l
-          = ∑ i ∈ Finset.range (r + 1), (σm * binomP m θ i) ^ l * q ^ ((r - i) * l) := by
-              rw [Finset.sum_mul]
-              refine Finset.sum_congr rfl fun i _ => ?_
+      calc (∑ i ∈ range (r + 1), binomP m (paramT a) i ^ l * (paramQ a) ^ ((r - i) * l)) * σm ^ l
+          = ∑ i ∈ range (r + 1), (σm * binomP m θ i) ^ l * q ^ ((r - i) * l) := by
+              rw [sum_mul]
+              refine sum_congr rfl fun i _ => ?_
               rw [mul_pow]; ring
-        _ ≤ ∑ i ∈ Finset.range (r + 1), (σm * binomP m θ k_m) ^ l * q ^ ((r - i) * l) := by
-              refine Finset.sum_le_sum fun i _ => ?_
+        _ ≤ ∑ i ∈ range (r + 1), (σm * binomP m θ k_m) ^ l * q ^ ((r - i) * l) := by
+              refine sum_le_sum fun i _ => ?_
               have h1 : σm * binomP m θ i ≤ σm * binomP m θ k_m :=
                 mul_le_mul_of_nonneg_left (hk_mode i) hσm_pos.le
               exact mul_le_mul_of_nonneg_right
                 (pow_le_pow_left₀ (mul_nonneg hσm_pos.le (binomP_nonneg ht0.le ht1.le i)) h1 l)
                 (pow_nonneg hq0.le _)
-        _ = (σm * binomP m θ k_m) ^ l * ∑ i ∈ Finset.range (r + 1), q ^ ((r - i) * l) := by
-              rw [← Finset.mul_sum]
+        _ = (σm * binomP m θ k_m) ^ l * ∑ i ∈ range (r + 1), q ^ ((r - i) * l) := by
+              rw [← mul_sum]
     calc normNum m l a r * σm ^ l * (1 - q ^ l)
-        ≤ ((σm * binomP m θ k_m) ^ l * ∑ i ∈ Finset.range (r + 1), q ^ ((r - i) * l)) *
+        ≤ ((σm * binomP m θ k_m) ^ l * ∑ i ∈ range (r + 1), q ^ ((r - i) * l)) *
             (1 - q ^ l) := mul_le_mul_of_nonneg_right hnum_ub h1mql_pos.le
       _ = (σm * binomP m θ k_m) ^ l *
-            ((∑ i ∈ Finset.range (r + 1), q ^ ((r - i) * l)) * (1 - q ^ l)) := by ring
+            ((∑ i ∈ range (r + 1), q ^ ((r - i) * l)) * (1 - q ^ l)) := by ring
       _ ≤ (σm * binomP m θ k_m) ^ l * 1 :=
             mul_le_mul_of_nonneg_left hq_sum_ub (pow_nonneg (mul_nonneg hσm_pos.le
               (binomP_nonneg ht0.le ht1.le k_m)) l)
       _ ≤ 1 + ε₀ / 32 := by linarith
-  have hB_ub : 1 / (normDen l a r * (Real.sqrt l * (Real.sqrt (2 * Real.pi * r * (p * q))) ^ (l - 1))) ≤
+  have hB_ub : 1 / (normDen l a r * (√l * (√(2 * π * r * (p * q))) ^ (l - 1))) ≤
       1 + ε₀ / 16 := by
     have hnd := hN_den r hNden_le_r
-    rw [Real.dist_eq] at hnd
+    rw [dist_eq] at hnd
     have hnd_lb : 1 - ε₀ / 32 ≤
-        normDen l a r * (Real.sqrt l * (Real.sqrt (2 * Real.pi * r * (p * q))) ^ (l - 1)) := by
+        normDen l a r * (√l * (√(2 * π * r * (p * q))) ^ (l - 1)) := by
       linarith [(abs_lt.mp hnd).1]
     have hpos_lhs : 0 < 1 - ε₀ / 32 := by linarith [hε₀_le1]
-    have h1 : 1 / (normDen l a r * (Real.sqrt l * (Real.sqrt (2 * Real.pi * r * (p * q))) ^ (l - 1))) ≤
+    have h1 : 1 / (normDen l a r * (√l * (√(2 * π * r * (p * q))) ^ (l - 1))) ≤
         1 / (1 - ε₀ / 32) := one_div_le_one_div_of_le hpos_lhs hnd_lb
     have h2 : 1 / (1 - ε₀ / 32) ≤ 1 + ε₀ / 16 := by
       rw [div_le_iff₀ hpos_lhs]
@@ -2666,35 +2666,35 @@ private lemma main_upper_mid {m l r K N₁ N_den : ℕ} {a ε₀ u δ : ℝ}
         exact (mul_le_mul_of_nonneg_left hε₀_le1 hε₀_pos.le).trans_eq (mul_one _)
       linarith
     exact h1.trans h2
-  have hC_ub : (Real.sqrt (r / (θ * m))) ^ (l - 1) ≤ 1 + ε₀ / 32 := by
+  have hC_ub : (√(r / (θ * m))) ^ (l - 1) ≤ 1 + ε₀ / 32 := by
     have hr_ub : (r : ℝ) / (θ * m) ≤ 1 + u := by
       have hδm : δ * m ≤ θ * u * m := mul_le_mul_of_nonneg_right hδ_θu hm_rpos.le
       have hru : (r : ℝ) ≤ (1 + u) * (θ * m) := by linarith [hmid.2, hδm]
       exact (div_le_iff₀ (mul_pos ht0 hm_rpos)).mpr hru
-    have hsq_le : Real.sqrt ((r : ℝ) / (θ * m)) ≤ 1 + u := by
-      calc Real.sqrt ((r : ℝ) / (θ * m)) ≤ Real.sqrt (1 + u) := Real.sqrt_le_sqrt hr_ub
-        _ ≤ Real.sqrt ((1 + u) ^ 2) := Real.sqrt_le_sqrt (by
+    have hsq_le : √((r : ℝ) / (θ * m)) ≤ 1 + u := by
+      calc √((r : ℝ) / (θ * m)) ≤ √(1 + u) := sqrt_le_sqrt hr_ub
+        _ ≤ √((1 + u) ^ 2) := sqrt_le_sqrt (by
             have : (1 + u) ^ 2 = 1 + 2 * u + u ^ 2 := by ring
             linarith [sq_nonneg u, hu_pos])
-        _ = 1 + u := Real.sqrt_sq (by linarith [hu_pos])
-    calc (Real.sqrt (r / (θ * m))) ^ (l - 1)
-        ≤ (1 + u) ^ (l - 1) := pow_le_pow_left₀ (Real.sqrt_nonneg _) hsq_le (l - 1)
+        _ = 1 + u := sqrt_sq (by linarith [hu_pos])
+    calc (√(r / (θ * m))) ^ (l - 1)
+        ≤ (1 + u) ^ (l - 1) := pow_le_pow_left₀ (sqrt_nonneg _) hsq_le (l - 1)
       _ ≤ (1 + u) ^ l := pow_le_pow_right₀ (by linarith [hu_pos]) (Nat.sub_le l 1)
       _ ≤ 1 + ε₀ / 32 := h1u_pow
   have hden_pos : 0 < normDen l a r := lt_of_lt_of_le (by positivity) (normDen_ge_inv_pow hl ha r)
-  have hB_nn : 0 ≤ 1 / (normDen l a r * (Real.sqrt l * (Real.sqrt (2 * Real.pi * r * (p * q))) ^ (l - 1))) :=
+  have hB_nn : 0 ≤ 1 / (normDen l a r * (√l * (√(2 * π * r * (p * q))) ^ (l - 1))) :=
     by positivity
   have h16_ub : 1 + ε₀ / 32 ≤ 1 + ε₀ / 16 := by linarith [hε₀_pos]
   have hAB : (normNum m l a r * σm ^ l * (1 - q ^ l)) *
-      (1 / (normDen l a r * (Real.sqrt l * (Real.sqrt (2 * Real.pi * r * (p * q))) ^ (l - 1)))) ≤
+      (1 / (normDen l a r * (√l * (√(2 * π * r * (p * q))) ^ (l - 1)))) ≤
       (1 + ε₀ / 16) ^ 2 := by
     rw [sq]
     exact mul_le_mul (hA_ub.trans h16_ub) hB_ub hB_nn (by positivity)
   have hABC : (normNum m l a r * σm ^ l * (1 - q ^ l)) *
-      (1 / (normDen l a r * (Real.sqrt l * (Real.sqrt (2 * Real.pi * r * (p * q))) ^ (l - 1)))) *
-      (Real.sqrt (r / (θ * m))) ^ (l - 1) ≤ (1 + ε₀ / 16) ^ 3 := by
+      (1 / (normDen l a r * (√l * (√(2 * π * r * (p * q))) ^ (l - 1)))) *
+      (√(r / (θ * m))) ^ (l - 1) ≤ (1 + ε₀ / 16) ^ 3 := by
     rw [show (1 + ε₀ / 16) ^ 3 = (1 + ε₀ / 16) ^ 2 * (1 + ε₀ / 16) by ring]
-    exact mul_le_mul hAB (hC_ub.trans h16_ub) (pow_nonneg (Real.sqrt_nonneg _) _) (by positivity)
+    exact mul_le_mul hAB (hC_ub.trans h16_ub) (pow_nonneg (sqrt_nonneg _) _) (by positivity)
   have hcube : (1 + ε₀ / 16) ^ 3 ≤ 1 + ε₀ / 2 := by
     have hid : (1 + ε₀ / 2) - (1 + ε₀ / 16) ^ 3 =
         (ε₀ / 16) * (5 - 3 * (ε₀ / 16) - (ε₀ / 16) ^ 2) := by ring
@@ -2712,10 +2712,10 @@ private lemma main_upper_tail {m l r : ℕ} {a ε₀ δ ρ : ℝ}
     (hρ_pos : 0 < ρ) (hmid_not : ¬ ((paramT a - δ) * m ≤ r ∧ (r : ℝ) ≤ (paramT a + δ) * m))
     (hρ₁ : ∀ m' i : ℕ, (i : ℝ) ≤ (paramT a - δ) * m' → binomP m' (paramT a) i ≤ ρ ^ m')
     (hρ₂ : ∀ m' i : ℕ, (paramT a + δ / 2) * m' ≤ i → binomP m' (paramT a) i ≤ ρ ^ m')
-    (hρ₃ : Real.exp ((δ / 2) * Real.log (paramQ a)) ≤ ρ)
+    (hρ₃ : exp ((δ / 2) * log (paramQ a)) ≤ ρ)
     (hpoly_small :
-      ((1 - (paramQ a) ^ l) * (Real.sqrt (2 * Real.pi * (paramT a * (1 - paramT a))) + 1) ^ l /
-          (Real.sqrt l * (Real.sqrt (2 * Real.pi * paramT a * (paramP a * paramQ a))) ^ (l - 1))) *
+      ((1 - (paramQ a) ^ l) * (√(2 * π * (paramT a * (1 - paramT a))) + 1) ^ l /
+          (√l * (√(2 * π * paramT a * (paramP a * paramQ a))) ^ (l - 1))) *
         (((m + 1 : ℝ) ^ (2 * l + 1)) * ρ ^ m) ≤ ε₀ / 2) :
     x m l a r / asymptotic m l a ≤ 1 + ε₀ / 2 := by
   have hp0 := paramP_pos ha
@@ -2727,21 +2727,21 @@ private lemma main_upper_tail {m l r : ℕ} {a ε₀ δ ρ : ℝ}
   let p : ℝ := paramP a
   let q : ℝ := paramQ a
   let θ : ℝ := paramT a
-  let σm : ℝ := Real.sqrt (2 * Real.pi * m * (θ * (1 - θ)))
-  let σr0 : ℝ := Real.sqrt (2 * Real.pi * (θ * m) * (p * q))
+  let σm : ℝ := √(2 * π * m * (θ * (1 - θ)))
+  let σr0 : ℝ := √(2 * π * (θ * m) * (p * q))
   have hσm_pos : 0 < σm := by
     have : 0 < 1 - θ := sub_pos.mpr ht1
     positivity
   have hql_lt1 : q ^ l < 1 := pow_lt_one₀ hq0.le hq1 hl.ne'
   have h1mql_pos : 0 < 1 - q ^ l := sub_pos.mpr hql_lt1
-  let c_asym : ℝ := Real.sqrt l * (Real.sqrt (2 * Real.pi * θ * (p * q))) ^ (l - 1)
+  let c_asym : ℝ := √l * (√(2 * π * θ * (p * q))) ^ (l - 1)
   have hc_asym_pos : 0 < c_asym := by positivity
-  let C_asym : ℝ := (1 - q ^ l) * (Real.sqrt (2 * Real.pi * (θ * (1 - θ))) + 1) ^ l / c_asym
+  let C_asym : ℝ := (1 - q ^ l) * (√(2 * π * (θ * (1 - θ))) + 1) ^ l / c_asym
   have htail_norm : normNum m l a r ≤ (m + 1 : ℝ) * ρ ^ m := by
-    have hterm_tail : ∀ i ∈ Finset.range (r + 1),
+    have hterm_tail : ∀ i ∈ range (r + 1),
         binomP m θ i ^ l * q ^ ((r - i) * l) ≤ ρ ^ m := by
       intro i hi
-      have hir : i ≤ r := Nat.lt_succ_iff.mp (Finset.mem_range.mp hi)
+      have hir : i ≤ r := Nat.lt_succ_iff.mp (mem_range.mp hi)
       rcases not_and_or.mp hmid_not with hlo | hhi
       · have hlt : (r : ℝ) < (θ - δ) * m := lt_of_not_ge hlo
         have hi_le : (i : ℝ) ≤ (θ - δ) * m := by
@@ -2768,23 +2768,23 @@ private lemma main_upper_tail {m l r : ℕ} {a ε₀ δ ρ : ℝ}
           have hq_exp : q ^ ((r - i) * l) ≤ ρ ^ m := by
             have hq_le1 : q ^ ((r - i) * l) ≤ q ^ (r - i) :=
               pow_le_pow_of_le_one hq0.le hq1.le (Nat.le_mul_of_pos_right (r - i) hl)
-            have hq_exp_eq : q ^ (r - i) = Real.exp (((r - i : ℕ) : ℝ) * Real.log q) := by
-              rw [← Real.rpow_natCast q (r - i), Real.rpow_def_of_pos hq0]
+            have hq_exp_eq : q ^ (r - i) = exp (((r - i : ℕ) : ℝ) * log q) := by
+              rw [← rpow_natCast q (r - i), rpow_def_of_pos hq0]
               dsimp only [q]
               ring_nf
-            have hρ₃_eq : (Real.exp ((δ / 2) * Real.log q)) ^ m =
-                Real.exp (((δ / 2) * m) * Real.log q) := by
-              rw [← Real.exp_nat_mul]
+            have hρ₃_eq : (exp ((δ / 2) * log q)) ^ m =
+                exp (((δ / 2) * m) * log q) := by
+              rw [← exp_nat_mul]
               ring_nf
-            have hlog_neg : Real.log q < 0 := Real.log_neg hq0 hq1
-            have hexp_le : Real.exp (((r - i : ℕ) : ℝ) * Real.log q) ≤
-                (Real.exp ((δ / 2) * Real.log q)) ^ m := by
+            have hlog_neg : log q < 0 := log_neg hq0 hq1
+            have hexp_le : exp (((r - i : ℕ) : ℝ) * log q) ≤
+                (exp ((δ / 2) * log q)) ^ m := by
               rw [hρ₃_eq]
-              exact Real.exp_le_exp.mpr (mul_le_mul_of_nonpos_right hdiff hlog_neg.le)
+              exact exp_le_exp.mpr (mul_le_mul_of_nonpos_right hdiff hlog_neg.le)
             calc q ^ ((r - i) * l) ≤ q ^ (r - i) := hq_le1
-              _ = Real.exp (((r - i : ℕ) : ℝ) * Real.log q) := hq_exp_eq
-              _ ≤ (Real.exp ((δ / 2) * Real.log q)) ^ m := hexp_le
-              _ ≤ ρ ^ m := pow_le_pow_left₀ (Real.exp_pos _).le hρ₃ m
+              _ = exp (((r - i : ℕ) : ℝ) * log q) := hq_exp_eq
+              _ ≤ (exp ((δ / 2) * log q)) ^ m := hexp_le
+              _ ≤ ρ ^ m := pow_le_pow_left₀ (exp_pos _).le hρ₃ m
           have hbi_le1 : binomP m θ i ^ l ≤ 1 :=
             pow_le_one₀ (binomP_nonneg ht0.le ht1.le i) (binomP_le_one ht0.le ht1.le i)
           calc binomP m θ i ^ l * q ^ ((r - i) * l)
@@ -2807,10 +2807,10 @@ private lemma main_upper_tail {m l r : ℕ} {a ε₀ δ ρ : ℝ}
             _ ≤ binomP m θ i := hbi_pow
             _ ≤ ρ ^ m := hbi
     unfold normNum
-    calc ∑ i ∈ Finset.range (r + 1), binomP m (paramT a) i ^ l * (paramQ a) ^ ((r - i) * l)
-        ≤ ∑ _i ∈ Finset.range (r + 1), ρ ^ m := Finset.sum_le_sum hterm_tail
+    calc ∑ i ∈ range (r + 1), binomP m (paramT a) i ^ l * (paramQ a) ^ ((r - i) * l)
+        ≤ ∑ _i ∈ range (r + 1), ρ ^ m := sum_le_sum hterm_tail
       _ = (r + 1 : ℝ) * ρ ^ m := by
-          rw [Finset.sum_const, Finset.card_range, nsmul_eq_mul]; push_cast; rfl
+          rw [sum_const, card_range, nsmul_eq_mul]; push_cast; rfl
       _ ≤ (m + 1 : ℝ) * ρ ^ m := by
           have : (r + 1 : ℝ) ≤ m + 1 := by exact_mod_cast Nat.add_le_add_right hrm 1
           exact mul_le_mul_of_nonneg_right this (pow_nonneg hρ_pos.le m)
@@ -2823,41 +2823,41 @@ private lemma main_upper_tail {m l r : ℕ} {a ε₀ δ ρ : ℝ}
       pow_le_pow_left₀ (by positivity) (by exact_mod_cast Nat.add_le_add_right hrm 1) l
     exact h1.trans h2
   have hasym_inv_ub : 1 / asymNorm m l a ≤ C_asym * (m + 1 : ℝ) ^ l := by
-    have hσm_ub : σm ≤ (Real.sqrt (2 * Real.pi * (θ * (1 - θ))) + 1) * (m + 1 : ℝ) := by
-      have hsq : Real.sqrt (m : ℝ) ≤ m + 1 := by
-        calc Real.sqrt (m : ℝ) ≤ Real.sqrt ((m + 1 : ℝ) ^ 2) :=
-              Real.sqrt_le_sqrt (by
+    have hσm_ub : σm ≤ (√(2 * π * (θ * (1 - θ))) + 1) * (m + 1 : ℝ) := by
+      have hsq : √(m : ℝ) ≤ m + 1 := by
+        calc √(m : ℝ) ≤ √((m + 1 : ℝ) ^ 2) :=
+              sqrt_le_sqrt (by
                 have : (m + 1 : ℝ) ^ 2 = (m : ℝ) ^ 2 + 2 * m + 1 := by ring
                 linarith [sq_nonneg (m : ℝ), hm_rpos])
-          _ = m + 1 := Real.sqrt_sq (by positivity)
-      have hσmeq : σm = Real.sqrt (2 * Real.pi * (θ * (1 - θ))) * Real.sqrt m := by
+          _ = m + 1 := sqrt_sq (by positivity)
+      have hσmeq : σm = √(2 * π * (θ * (1 - θ))) * √m := by
         dsimp only [σm]
-        rw [show 2 * Real.pi * m * (θ * (1 - θ)) = (2 * Real.pi * (θ * (1 - θ))) * m by ring,
-          Real.sqrt_mul (by
+        rw [show 2 * π * m * (θ * (1 - θ)) = (2 * π * (θ * (1 - θ))) * m by ring,
+          sqrt_mul (by
             have : 0 < 1 - θ := sub_pos.mpr ht1
             positivity)]
       rw [hσmeq]
-      calc Real.sqrt (2 * Real.pi * (θ * (1 - θ))) * Real.sqrt m
-          ≤ Real.sqrt (2 * Real.pi * (θ * (1 - θ))) * (m + 1 : ℝ) :=
-            mul_le_mul_of_nonneg_left hsq (Real.sqrt_nonneg _)
-        _ ≤ (Real.sqrt (2 * Real.pi * (θ * (1 - θ))) + 1) * (m + 1 : ℝ) :=
+      calc √(2 * π * (θ * (1 - θ))) * √m
+          ≤ √(2 * π * (θ * (1 - θ))) * (m + 1 : ℝ) :=
+            mul_le_mul_of_nonneg_left hsq (sqrt_nonneg _)
+        _ ≤ (√(2 * π * (θ * (1 - θ))) + 1) * (m + 1 : ℝ) :=
             mul_le_mul_of_nonneg_right (by linarith) (by positivity)
-    have hc_lb : c_asym ≤ Real.sqrt l * σr0 ^ (l - 1) := by
+    have hc_lb : c_asym ≤ √l * σr0 ^ (l - 1) := by
       dsimp only [c_asym, σr0]
-      have h1 : 2 * Real.pi * θ * (p * q) ≤ 2 * Real.pi * (θ * m) * (p * q) := by
+      have h1 : 2 * π * θ * (p * q) ≤ 2 * π * (θ * m) * (p * q) := by
         have h1m : (1 : ℝ) ≤ m := by exact_mod_cast hm_pos
-        calc 2 * Real.pi * θ * (p * q)
-            = 2 * Real.pi * θ * (p * q) * 1 := (mul_one _).symm
-          _ ≤ 2 * Real.pi * θ * (p * q) * m := mul_le_mul_of_nonneg_left h1m (by positivity)
-          _ = 2 * Real.pi * (θ * m) * (p * q) := by ring
+        calc 2 * π * θ * (p * q)
+            = 2 * π * θ * (p * q) * 1 := (mul_one _).symm
+          _ ≤ 2 * π * θ * (p * q) * m := mul_le_mul_of_nonneg_left h1m (by positivity)
+          _ = 2 * π * (θ * m) * (p * q) := by ring
       exact mul_le_mul_of_nonneg_left
-        (pow_le_pow_left₀ (Real.sqrt_nonneg _) (Real.sqrt_le_sqrt h1) (l - 1))
-        (Real.sqrt_nonneg _)
-    have h1asym : 1 / asymNorm m l a = (1 - q ^ l) * σm ^ l / (Real.sqrt l * σr0 ^ (l - 1)) := by
-      have hhl_ne : (Real.sqrt l * σr0 ^ (l - 1)) ≠ 0 := by positivity
+        (pow_le_pow_left₀ (sqrt_nonneg _) (sqrt_le_sqrt h1) (l - 1))
+        (sqrt_nonneg _)
+    have h1asym : 1 / asymNorm m l a = (1 - q ^ l) * σm ^ l / (√l * σr0 ^ (l - 1)) := by
+      have hhl_ne : (√l * σr0 ^ (l - 1)) ≠ 0 := by positivity
       dsimp only [asymNorm]
-      change 1 / (((1 / σm) ^ l * (1 / (1 - q ^ l))) / (1 / (Real.sqrt l * σr0 ^ (l - 1)))) =
-        (1 - q ^ l) * σm ^ l / (Real.sqrt l * σr0 ^ (l - 1))
+      change 1 / (((1 / σm) ^ l * (1 / (1 - q ^ l))) / (1 / (√l * σr0 ^ (l - 1)))) =
+        (1 - q ^ l) * σm ^ l / (√l * σr0 ^ (l - 1))
       rw [div_pow, one_pow, div_div_eq_mul_div, div_eq_div_iff (by positivity) hhl_ne]
       rw [one_mul, one_div_mul_cancel hhl_ne]
       calc (1 : ℝ) = 1 * 1 := (mul_one 1).symm
@@ -2866,11 +2866,11 @@ private lemma main_upper_tail {m l r : ℕ} {a ε₀ δ ρ : ℝ}
         _ = (1 - q ^ l) * σm ^ l * (1 / σm ^ l * (1 / (1 - q ^ l))) := by ring
     rw [h1asym]
     have hnum : (1 - q ^ l) * σm ^ l ≤
-        (1 - q ^ l) * ((Real.sqrt (2 * Real.pi * (θ * (1 - θ))) + 1) ^ l * (m + 1 : ℝ) ^ l) := by
+        (1 - q ^ l) * ((√(2 * π * (θ * (1 - θ))) + 1) ^ l * (m + 1 : ℝ) ^ l) := by
       rw [← mul_pow]
       exact mul_le_mul_of_nonneg_left (pow_le_pow_left₀ hσm_pos.le hσm_ub l) h1mql_pos.le
-    calc (1 - q ^ l) * σm ^ l / (Real.sqrt l * σr0 ^ (l - 1))
-        ≤ ((1 - q ^ l) * ((Real.sqrt (2 * Real.pi * (θ * (1 - θ))) + 1) ^ l *
+    calc (1 - q ^ l) * σm ^ l / (√l * σr0 ^ (l - 1))
+        ≤ ((1 - q ^ l) * ((√(2 * π * (θ * (1 - θ))) + 1) ^ l *
             (m + 1 : ℝ) ^ l)) / c_asym := div_le_div₀ (by positivity) hnum hc_asym_pos hc_lb
       _ = C_asym * (m + 1 : ℝ) ^ l := by
           dsimp only [C_asym]; ring
@@ -2881,7 +2881,7 @@ private lemma main_upper_tail {m l r : ℕ} {a ε₀ δ ρ : ℝ}
     field_simp
   have hnorm_nn : 0 ≤ normNum m l a r := by
     unfold normNum
-    exact Finset.sum_nonneg fun _ _ => mul_nonneg (pow_nonneg (binomP_nonneg ht0.le ht1.le _) l)
+    exact sum_nonneg fun _ _ => mul_nonneg (pow_nonneg (binomP_nonneg ht0.le ht1.le _) l)
       (pow_nonneg hq0.le _)
   have hden_pos : 0 < normDen l a r := lt_of_lt_of_le (by positivity) (normDen_ge_inv_pow hl ha r)
   have hden_nn : 0 ≤ 1 / normDen l a r := by positivity
@@ -2916,8 +2916,8 @@ private theorem main_proof : OMA.R_arxiv_2604_14639_R1.H4 := by
   let p : ℝ := paramP a
   let q : ℝ := paramQ a
   let θ : ℝ := paramT a
-  let σθ : ℝ := Real.sqrt (θ * (1 - θ))
-  have hσθ_pos : 0 < σθ := Real.sqrt_pos.mpr (mul_pos ht0 (sub_pos.mpr ht1))
+  let σθ : ℝ := √(θ * (1 - θ))
+  have hσθ_pos : 0 < σθ := sqrt_pos.mpr (mul_pos ht0 (sub_pos.mpr ht1))
   have hql_lt1 : q ^ l < 1 := pow_lt_one₀ hq0.le hq1 hl.ne'
   have hql_pos : 0 < q ^ l := pow_pos hq0 l
   have h1mql_pos : 0 < 1 - q ^ l := sub_pos.mpr hql_lt1
@@ -2938,10 +2938,10 @@ private theorem main_proof : OMA.R_arxiv_2604_14639_R1.H4 := by
       one_div_le_one_div_of_le (by norm_num) (by linarith)
     linarith
   have h1u_pow : (1 + u) ^ l ≤ 1 + ε₀ / 32 := by
-    have hexp1 : 1 + u ≤ Real.exp u := by linarith [Real.add_one_le_exp u]
-    have hexp2 : (1 + u) ^ l ≤ Real.exp ((l : ℝ) * u) := by
-      calc (1 + u) ^ l ≤ (Real.exp u) ^ l := pow_le_pow_left₀ (by positivity) hexp1 l
-        _ = Real.exp ((l : ℝ) * u) := by rw [← Real.exp_nat_mul]
+    have hexp1 : 1 + u ≤ exp u := by linarith [add_one_le_exp u]
+    have hexp2 : (1 + u) ^ l ≤ exp ((l : ℝ) * u) := by
+      calc (1 + u) ^ l ≤ (exp u) ^ l := pow_le_pow_left₀ (by positivity) hexp1 l
+        _ = exp ((l : ℝ) * u) := by rw [← exp_nat_mul]
     have h1 := abs_exp_sub_one_le_two_mul (by
       rw [abs_of_nonneg (show 0 ≤ (l : ℝ) * u by positivity)]; linarith [hlu16])
     rw [abs_of_nonneg (show 0 ≤ (l : ℝ) * u by positivity)] at h1
@@ -2972,34 +2972,34 @@ private theorem main_proof : OMA.R_arxiv_2604_14639_R1.H4 := by
     ((tendsto_pow_atTop_nhds_zero_of_lt_one hql_pos.le hql_lt1).eventually
       (ge_mem_nhds (by positivity : 0 < ε₀ / 32)))
   have hK_sum : (1 - ε₀ / 32) / (1 - q ^ l) ≤
-      ∑ j ∈ Finset.range (K + 1), q ^ (j * l) := by
-    have hgeo : ∑ j ∈ Finset.range (K + 1), (q ^ l) ^ j =
+      ∑ j ∈ range (K + 1), q ^ (j * l) := by
+    have hgeo : ∑ j ∈ range (K + 1), (q ^ l) ^ j =
         (1 - (q ^ l) ^ (K + 1)) / (1 - q ^ l) := by
       have := geom_sum_mul (q ^ l) (K + 1)
-      have hsub : (∑ j ∈ Finset.range (K + 1), (q ^ l) ^ j) * (1 - q ^ l) =
+      have hsub : (∑ j ∈ range (K + 1), (q ^ l) ^ j) * (1 - q ^ l) =
           1 - (q ^ l) ^ (K + 1) := by linarith
       exact eq_div_of_mul_eq h1mql_pos.ne' hsub
     have hpow_le : (q ^ l) ^ (K + 1) ≤ ε₀ / 32 := hK (K + 1) (Nat.le_succ K)
     calc (1 - ε₀ / 32) / (1 - q ^ l)
         ≤ (1 - (q ^ l) ^ (K + 1)) / (1 - q ^ l) := by gcongr
-      _ = ∑ j ∈ Finset.range (K + 1), (q ^ l) ^ j := hgeo.symm
-      _ = ∑ j ∈ Finset.range (K + 1), q ^ (j * l) := by
-          refine Finset.sum_congr rfl fun j _ => ?_
+      _ = ∑ j ∈ range (K + 1), (q ^ l) ^ j := hgeo.symm
+      _ = ∑ j ∈ range (K + 1), q ^ (j * l) := by
+          refine sum_congr rfl fun j _ => ?_
           rw [← pow_mul, mul_comm j l]
   obtain ⟨N₁, hN₁⟩ := binom_stirling_unif ht0 ht1 (M := 1) (ε := u) zero_lt_one hu_pos
   obtain ⟨N_den, hN_den⟩ := Metric.tendsto_atTop.mp (tendsto_normDen hl ha) (ε₀ / 32)
     (by positivity)
   obtain ⟨ρ₁, hρ₁_pos, hρ₁_lt1, hρ₁⟩ := binomP_lower_tail ht0 ht1 hδ_pos
   obtain ⟨ρ₂, hρ₂_pos, hρ₂_lt1, hρ₂⟩ := binomP_upper_tail ht0 ht1 (by positivity : 0 < δ / 2)
-  let ρ₃ : ℝ := Real.exp ((δ / 2) * Real.log q)
-  have hρ₃_pos : 0 < ρ₃ := Real.exp_pos _
-  have hρ₃_lt1 : ρ₃ < 1 := Real.exp_lt_one_iff.mpr
-    (mul_neg_of_pos_of_neg (by positivity) (Real.log_neg hq0 hq1))
+  let ρ₃ : ℝ := exp ((δ / 2) * log q)
+  have hρ₃_pos : 0 < ρ₃ := exp_pos _
+  have hρ₃_lt1 : ρ₃ < 1 := exp_lt_one_iff.mpr
+    (mul_neg_of_pos_of_neg (by positivity) (log_neg hq0 hq1))
   let ρ : ℝ := max ρ₁ (max ρ₂ ρ₃)
   have hρ_pos : 0 < ρ := lt_max_of_lt_left hρ₁_pos
   have hρ_lt1 : ρ < 1 := max_lt hρ₁_lt1 (max_lt hρ₂_lt1 hρ₃_lt1)
-  let c_asym : ℝ := Real.sqrt l * (Real.sqrt (2 * Real.pi * θ * (p * q))) ^ (l - 1)
-  let C_asym : ℝ := (1 - q ^ l) * (Real.sqrt (2 * Real.pi * (θ * (1 - θ))) + 1) ^ l / c_asym
+  let c_asym : ℝ := √l * (√(2 * π * θ * (p * q))) ^ (l - 1)
+  let C_asym : ℝ := (1 - q ^ l) * (√(2 * π * (θ * (1 - θ))) + 1) ^ l / c_asym
   have hpoly_tend : Tendsto (fun m : ℕ => C_asym * (((m + 1 : ℝ) ^ (2 * l + 1)) * ρ ^ m))
       atTop (𝓝 0) := by
     simpa using (tendsto_poly_mul_pow_zero (2 * l + 1) hρ_pos.le hρ_lt1).const_mul C_asym
@@ -3008,9 +3008,9 @@ private theorem main_proof : OMA.R_arxiv_2604_14639_R1.H4 := by
   let M_req : ℝ := max (max ((K + 1 : ℝ) / θ + 2) ((K + 1 : ℝ) / σθ + 2))
     (max (max ((K + 1 : ℝ) ^ 2 / (2 * u * σθ ^ 2) + 2) (1 / (θ * u) + 2))
       (max (N_den / (θ - δ) + 2) (2 / δ + 2)))
-  let B_m : ℝ := max M_req (Real.sqrt M_req + 2)
+  let B_m : ℝ := max M_req (√M_req + 2)
   obtain ⟨N_sq, hN_sq⟩ := eventually_atTop.mp
-    ((Real.tendsto_sqrt_atTop.comp tendsto_natCast_atTop_atTop).eventually_ge_atTop B_m)
+    ((tendsto_sqrt_atTop.comp tendsto_natCast_atTop_atTop).eventually_ge_atTop B_m)
   let M_cut : ℕ := max N₁ (max N_poly (max N_sq 4))
   refine ⟨M_cut, fun m hm => ?_⟩
   have hmN1 : N₁ ≤ m := (le_max_left _ _).trans hm
@@ -3025,20 +3025,20 @@ private theorem main_proof : OMA.R_arxiv_2604_14639_R1.H4 := by
     rw [asymptotic_eq_normalized hm_pos hl ha]
     have : 0 < (1 + 2 * a) / (1 + a) := by positivity
     exact mul_pos (pow_pos this _) (asymNorm_pos hm_pos hl ha)
-  have hBm : B_m ≤ Real.sqrt m := hN_sq m hmSq
-  have hMreq_sq : M_req ≤ Real.sqrt m := (le_max_left _ _).trans hBm
-  have h1_le_sqm : 1 ≤ Real.sqrt m := by
-    calc (1 : ℝ) ≤ Real.sqrt 4 := by norm_num
-      _ ≤ Real.sqrt m := Real.sqrt_le_sqrt (by exact_mod_cast hm4)
+  have hBm : B_m ≤ √m := hN_sq m hmSq
+  have hMreq_sq : M_req ≤ √m := (le_max_left _ _).trans hBm
+  have h1_le_sqm : 1 ≤ √m := by
+    calc (1 : ℝ) ≤ √4 := by norm_num
+      _ ≤ √m := sqrt_le_sqrt (by exact_mod_cast hm4)
   have hMreq_m : M_req ≤ m := by
-    calc M_req ≤ Real.sqrt m := hMreq_sq
-      _ = Real.sqrt m * 1 := (mul_one _).symm
-      _ ≤ Real.sqrt m * Real.sqrt m := mul_le_mul_of_nonneg_left h1_le_sqm (by positivity)
-      _ = m := Real.mul_self_sqrt hm_rpos.le
+    calc M_req ≤ √m := hMreq_sq
+      _ = √m * 1 := (mul_one _).symm
+      _ ≤ √m * √m := mul_le_mul_of_nonneg_left h1_le_sqm (by positivity)
+      _ = m := mul_self_sqrt hm_rpos.le
   have hK_θm : (K + 1 : ℝ) / θ ≤ m := by
     have h1 := (le_max_left _ _).trans ((le_max_left _ _).trans hMreq_m)
     linarith
-  have hK_σm : (K + 1 : ℝ) / σθ ≤ Real.sqrt m := by
+  have hK_σm : (K + 1 : ℝ) / σθ ≤ √m := by
     have h1 := (le_max_right _ _).trans ((le_max_left _ _).trans hMreq_sq)
     linarith
   have hK_u : (K + 1 : ℝ) ^ 2 / (2 * u * σθ ^ 2) ≤ m := by
@@ -3081,14 +3081,14 @@ private theorem main_proof : OMA.R_arxiv_2604_14639_R1.H4 := by
   have h_lower : 1 - ε₀ / 2 ≤ maxValue m l a / asymptotic m l a := by
     have hxr_le_max : x m l a r₀ / asymptotic m l a ≤ maxValue m l a / asymptotic m l a := by
       apply div_le_div_of_nonneg_right _ hasym_pos.le
-      exact Finset.le_sup' (x m l a) (Finset.mem_range.mpr (Nat.lt_succ_of_le hr₀_le_m))
+      exact le_sup' (x m l a) (mem_range.mpr (Nat.lt_succ_of_le hr₀_le_m))
     exact (main_lower_bound hm_pos hl ha hr₀_pos hr₀_le_m hK_le_r₀ hNden_le_r₀ hmN1
       hε₀_pos hε₀_le1 hu_pos hu_half h1mu_pow h1mu2_pow hK_sum hK_σm hK_u h1_θu rfl
       hN₁ hN_den).trans hxr_le_max
-  have h_upper_all : ∀ r ∈ Finset.range (m + 1),
+  have h_upper_all : ∀ r ∈ range (m + 1),
       x m l a r / asymptotic m l a ≤ 1 + ε₀ / 2 := by
     intro r hr
-    have hrm : r ≤ m := Nat.lt_succ_iff.mp (Finset.mem_range.mp hr)
+    have hrm : r ≤ m := Nat.lt_succ_iff.mp (mem_range.mp hr)
     by_cases hmid : (θ - δ) * m ≤ r ∧ (r : ℝ) ≤ (θ + δ) * m
     · exact main_upper_mid hm_pos hl ha hrm hmN1 hε₀_pos hε₀_le1 hu_pos hδ_pos hδ_lt_θ hδ_θu
         h1u_pow hK_σm hNden_m hmid hN₁ hN_den
@@ -3100,9 +3100,9 @@ private theorem main_proof : OMA.R_arxiv_2604_14639_R1.H4 := by
   have h_upper : maxValue m l a / asymptotic m l a ≤ 1 + ε₀ / 2 := by
     rw [div_le_iff₀ hasym_pos]
     unfold maxValue
-    refine Finset.sup'_le _ _ fun r hr => ?_
+    refine sup'_le _ _ fun r hr => ?_
     exact (div_le_iff₀ hasym_pos).mp (h_upper_all r hr)
-  rw [Real.dist_eq, abs_lt]
+  rw [dist_eq, abs_lt]
   constructor <;> linarith [hε₀_pos, hε₀_leε]
 
 end OMA.Arxiv2604H4
