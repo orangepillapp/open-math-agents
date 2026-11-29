@@ -194,26 +194,6 @@ private theorem ratio {p : ℕ → List ℕ} (next : Follows p) (seed : Ready 1 
     rw [add_mul, one_div, inv_mul_cancel₀ hp.ne']
     exact_mod_cast hhi
 
-/-- The terms tabulated in OEIS start with 1, 3, 2, 5. This version applies
-the same estimate to any continuation of that seed by the stated rule. -/
-theorem listed_ratio (p : ℕ → List ℕ) (seed : p 4 = [1,3,2,5])
-    (next : ∀ {n : ℕ}, 5 ≤ n → p n = p (n-1) ++ [if Even n then
-      (p (n-1)).getLastD 0 + 3*n/4 else sInf {m : ℕ | 1 ≤ m ∧ m ∉ p (n-1)}]) :
-    Tendsto (fun k : ℕ => ((p (2*k+2)).getLastD 0 : ℝ) / (p (2*k+1)).getLastD 0) atTop (𝓝 2) := by
-  apply ratio (p := p) next
-  rw [seed]
-  constructor
-  · intro x hp hx
-    simp
-    omega
-  · intro x hx hl
-    simp at hx
-    exact ⟨2, by omega, by omega, by omega, by omega⟩
-  · intro i lo hi
-    have : i = 2 := by omega
-    subst i
-    decide
-
 end LaymanRatio
 
 open OMA.S_oeis_a095720 LaymanRatio

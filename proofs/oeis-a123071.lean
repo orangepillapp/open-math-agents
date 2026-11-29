@@ -74,26 +74,6 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a123071.main := by
   intro n hn
   rcases Nat.even_or_odd' n with ⟨k, rfl | rfl⟩
   · obtain ⟨m, rfl⟩ : ∃ m, k = m + 4 := ⟨k - 4, by omega⟩
-    have h := OMA.P_oeis_a123071.even_case m
-    have i0 : 2 * (m + 4) = 2 * m + 8 := by ring
-    have i1 : 2 * m + 8 - 1 = 2 * m + 7 := by omega
-    have i2 : 2 * m + 8 - 2 = 2 * m + 6 := by omega
-    have i3 : 2 * m + 8 - 3 = 2 * m + 5 := by omega
-    have i4 : 2 * m + 8 - 4 = 2 * m + 4 := by omega
-    have i5 : 2 * m + 8 - 5 = 2 * m + 3 := by omega
-    have i6 : 2 * m + 8 - 6 = 2 * m + 2 := by omega
-    have i7 : 2 * m + 8 - 7 = 2 * m + 1 := by omega
-    rw [i0, i1, i2, i3, i4, i5, i6, i7]
-    exact h
+    exact OMA.P_oeis_a123071.even_case m
   · obtain ⟨m, rfl⟩ : ∃ m, k = m + 3 := ⟨k - 3, by omega⟩
-    have h := OMA.P_oeis_a123071.odd_case m
-    have i0 : 2 * (m + 3) + 1 = 2 * m + 7 := by ring
-    have i1 : 2 * m + 7 - 1 = 2 * m + 6 := by omega
-    have i2 : 2 * m + 7 - 2 = 2 * m + 5 := by omega
-    have i3 : 2 * m + 7 - 3 = 2 * m + 4 := by omega
-    have i4 : 2 * m + 7 - 4 = 2 * m + 3 := by omega
-    have i5 : 2 * m + 7 - 5 = 2 * m + 2 := by omega
-    have i6 : 2 * m + 7 - 6 = 2 * m + 1 := by omega
-    have i7 : 2 * m + 7 - 7 = 2 * m := by omega
-    rw [i0, i1, i2, i3, i4, i5, i6, i7]
-    exact h
+    exact OMA.P_oeis_a123071.odd_case m

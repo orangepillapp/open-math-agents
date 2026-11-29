@@ -40,8 +40,7 @@ lemma hD (m : ℕ) : (1 - X ^ 2 : ℤ⟦X⟧) * d⁄dX ℤ (G ^ m) = (m : ℤ⟦
     push_cast
     linear_combination ((m + 1 : ℤ⟦X⟧) * G ^ m) * hG'
 
-lemma cX (H : ℤ⟦X⟧) (j e : ℕ) : coeff (e + j) (X ^ j * H) = coeff e H := by
-  rw [coeff_X_pow_mul', if_pos (by omega), Nat.add_sub_cancel]
+lemma cX (H : ℤ⟦X⟧) (j e : ℕ) : coeff (e + j) (X ^ j * H) = coeff e H := by simp
 
 lemma cQ (m k : ℕ) : Cg (m+1) (k+2) - 2 * Cg (m+1) (k+1) + Cg (m+1) k = Cg m (k+2) + Cg m (k+1) := by
   have h := congrArg (coeff (k+2)) (hQ m)
@@ -84,8 +83,7 @@ lemma aG (N : ℕ) : (a (N+1) : ℤ) = Cg (N+1) (N+1) := by
     have h2 : I ^ (N+1) * (1 - X) ^ (2*N+1+1) = 1 := by
       rw [show 2*N+1+1 = 2*(N+1) by ring, pow_mul, ← mul_pow, mul_comm, hI, one_pow]
     linear_combination (mk fun j => (((2*N+1+j).choose (2*N+1) : ℕ) : ℤ)) * h2 - I ^ (N+1) * h1
-  have hP : (1 + X : ℤ⟦X⟧) ^ (N+1) = (((1 + Polynomial.X) ^ (N+1) : Polynomial ℤ) : ℤ⟦X⟧) := by
-    simp [Polynomial.coe_pow]
+  have hP : (1 + X : ℤ⟦X⟧) ^ (N+1) = (((1 + Polynomial.X) ^ (N+1) : Polynomial ℤ) : ℤ⟦X⟧) := by simp
   unfold Cg G
   rw [mul_pow, ← hIdef, hV, mul_comm, coeff_mul,
     Finset.Nat.sum_antidiagonal_eq_sum_range_succ (fun i j => coeff i (mk fun j => (((2*N+1+j).choose (2*N+1) : ℕ) : ℤ)) * coeff j ((1 + X : ℤ⟦X⟧) ^ (N+1)))]
@@ -118,21 +116,10 @@ lemma R2 (N : ℕ) : 4 * ((N:ℤ)+2) * (2 * ((N:ℤ)+2) - 1) * (17 * ((N:ℤ)+2)
   ring_nf at *
   linear_combination (-68*(N:ℤ)^4 - 574*(N:ℤ)^3 - 1792*(N:ℤ)^2 - 2450*(N:ℤ) - 1236) * h0 + (-136*(N:ℤ)^4 - 1080*(N:ℤ)^3 - 3146*(N:ℤ)^2 - 3984*(N:ℤ) - 1854) * h1 + (238*(N:ℤ)^4 + 1890*(N:ℤ)^3 + 5480*(N:ℤ)^2 + 6846*(N:ℤ) + 3090) * h2 + (255*(N:ℤ)^4 + 2076*(N:ℤ)^3 + 6165*(N:ℤ)^2 + 7902*(N:ℤ) + 3690) * h3 + (51*(N:ℤ)^4 + 456*(N:ℤ)^3 + 1467*(N:ℤ)^2 + 1998*(N:ℤ) + 972) * h4 + (-119*(N:ℤ)^4 - 996*(N:ℤ)^3 - 3019*(N:ℤ)^2 - 3918*(N:ℤ) - 1836) * h5 + (476*(N:ℤ)^5 + 4494*(N:ℤ)^4 + 16630*(N:ℤ)^3 + 30132*(N:ℤ)^2 + 26718*(N:ℤ) + 9270) * h6 + (-136*(N:ℤ)^5 - 1624*(N:ℤ)^4 - 7466*(N:ℤ)^3 - 16568*(N:ℤ)^2 - 17790*(N:ℤ) - 7416) * h7 + (102*(N:ℤ)^5 + 1116*(N:ℤ)^4 + 4758*(N:ℤ)^3 + 9864*(N:ℤ)^2 + 9936*(N:ℤ) + 3888) * h8 + (119*(N:ℤ)^5 + 1472*(N:ℤ)^4 + 7003*(N:ℤ)^3 + 15994*(N:ℤ)^2 + 17508*(N:ℤ) + 7344) * h9
 
-theorem solution_main :
-    (∀ n : ℕ, 4 ≤ n →
-      64 * (n : ℤ) * (2 * n - 1) * a n - 16 * (89 * (n : ℤ) ^ 2 - 134 * n + 63) * a (n - 1) +
-        4 * (661 * (n : ℤ) ^ 2 - 2619 * n + 2576) * a (n - 2) -
-        3 * (119 * (n : ℤ) ^ 2 - 713 * n + 1092) * a (n - 3) +
-        6 * (2 * (n : ℤ) - 7) * ((n : ℤ) - 4) * a (n - 4) = 0) ∧
-    (∀ n : ℕ, 3 ≤ n →
-      16 * (n : ℤ) * (782 * n + 5365) * (2 * n - 1) * a n +
-        8 * (3128 * (n : ℤ) ^ 3 - 362053 * n ^ 2 + 593930 * n - 290328) * a (n - 1) -
-        3 * (726869 * (n : ℤ) ^ 3 - 5105981 * n ^ 2 + 11667946 * n - 8715544) * a (n - 2) +
-        158 * (2 * (n : ℤ) - 5) * ((n : ℤ) - 3) * (391 * n - 764) * a (n - 3) = 0) ∧
-    (∀ n : ℕ, 2 ≤ n →
-      4 * (n : ℤ) * (2 * n - 1) * (17 * n ^ 2 - 52 * n + 39) * a n -
-        (1207 * (n : ℤ) ^ 4 - 4899 * n ^ 3 + 6692 * n ^ 2 - 3504 * n + 576) * a (n - 1) +
-        2 * ((n : ℤ) - 2) * (2 * n - 3) * (17 * n ^ 2 - 18 * n + 4) * a (n - 2) = 0) := by
+end OMA.S_oeis_a156894
+
+open OMA.S_oeis_a156894 PowerSeries in
+theorem OMA.solution : type_of% @OMA.S_oeis_a156894.main := by
   have q1 : ∀ x : ℤ, 17 * x ^ 2 - 52 * x + 39 ≠ 0 := by
     intro x; have : 0 < 17 * x ^ 2 - 52 * x + 39 := by
       rcases le_or_gt x 1 with h | h <;> nlinarith
@@ -149,7 +136,7 @@ theorem solution_main :
     have r0 := R2 (N+2)
     have r1 := R2 (N+1)
     have r2 := R2 N
-    simp only [show N + 2 + 2 = N + 4 by ring, show N + 2 + 1 = N + 3 by ring, show N + 1 + 2 = N + 3 by ring,
+    simp only [show N + 2 + 2 = N + 4 by ring, show N + 2 + 1 = N + 3 by ring,
       show N + 1 + 1 = N + 2 by ring] at r0 r1 r2
     have key : (17 * ((N:ℤ)+4) ^ 2 - 52 * ((N:ℤ)+4) + 39) * ((17 * ((N:ℤ)+4) ^ 2 - 86 * ((N:ℤ)+4) + 108) *
       (64 * ((N + 4 : ℕ) : ℤ) * (2 * ((N + 4 : ℕ) : ℤ) - 1) * a (N + 4) - 16 * (89 * ((N + 4 : ℕ) : ℤ) ^ 2 - 134 * ((N + 4 : ℕ) : ℤ) + 63) * a (N + 3) +
@@ -181,7 +168,3 @@ theorem solution_main :
     have := R2 N
     push_cast
     linear_combination this
-
-end OMA.S_oeis_a156894
-
-theorem OMA.solution : type_of% @OMA.S_oeis_a156894.main := OMA.S_oeis_a156894.solution_main

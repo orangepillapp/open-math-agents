@@ -17,7 +17,7 @@ The generating-function identity also appears in OEIS A002426 and A001006.
 This proof is a credited port of @wtho704's complete companion to statement
 PR #22674, published at commit f3539210549a45ac432700539358a0bb222c515b:
 https://github.com/wtho704/open-math-agents/blob/f3539210549a45ac432700539358a0bb222c515b/proofs/oeis-a290277.lean
-The mathematical proof below is retained unchanged. R. J. Mathar posed the
+The port was published in PR #28462. R. J. Mathar posed the
 conjecture; Alexander Burstein recorded the underlying generating-function identity.
 -/
 
@@ -94,13 +94,9 @@ theorem normalized_ode :
   let M := motzkinSeries
   let F := X * M
   let D := 1 - X - 2*X*F
-  have hc : constantCoeff M = 1 := by
-    rw [← coeff_zero_eq_constantCoeff_apply]
-    simp [M, motzkinSeries, motzkin]
-  have hM : M ≠ 0 := by
-    intro h
-    rw [h, map_zero] at hc
-    exact zero_ne_one hc
+  have hc : constantCoeff M ≠ 0 := by
+    simp [← coeff_zero_eq_constantCoeff_apply, M, motzkinSeries, motzkin]
+  have hM : M ≠ 0 := fun h => hc (by simp [h])
   have hm : M = 1 + F + F^2 := by
     dsimp only [F, M]
     calc
@@ -119,37 +115,32 @@ theorem normalized_ode :
     change (1 + X * derivative ℚ M * M⁻¹) * M = derivative ℚ (X*M)
     rw [Derivation.leibniz, derivative_X]
     simp only [smul_eq_mul, mul_one]
-    calc
-      _ = M + X * derivative ℚ M * (M⁻¹ * M) := by ring
-      _ = _ := by rw [MvPowerSeries.inv_mul_cancel M (by change constantCoeff M ≠ 0; rw [hc]; norm_num)]; ring
+    rw [add_mul, one_mul, mul_assoc (X * derivative ℚ M), MvPowerSeries.inv_mul_cancel M hc,
+      mul_one, add_comm]
   have dr : D * normalized = 1 := by
     apply mul_right_cancel₀ hM
     rw [mul_assoc, rm, df, one_mul]
-  have dd : D * derivative ℚ D = -(1 + 3*X) := by
-    have two_ne : (2 : ℚ⟦X⟧) ≠ 0 := by
-      intro h
-      have h' := congrArg (constantCoeff (R := ℚ)) h
-      rw [show (2 : ℚ⟦X⟧) = 1 + 1 by norm_num, map_add, map_one, map_zero] at h'
-      norm_num at h'
-    apply mul_left_cancel₀ two_ne
-    have he := congrArg (derivative ℚ) dsquare
-    have d2 : derivative ℚ (2 : ℚ⟦X⟧) = 0 := (derivative ℚ).map_natCast 2
-    have d3 : derivative ℚ (3 : ℚ⟦X⟧) = 0 := (derivative ℚ).map_natCast 3
-    simp only [map_sub, sq, Derivation.leibniz, derivative_one, derivative_X, d2, d3,
-      smul_eq_mul] at he
-    linear_combination he
-  have hprod := congrArg (derivative ℚ) dr
-  simp only [Derivation.leibniz, smul_eq_mul, derivative_one] at hprod
+  have hs := congrArg (derivative ℚ) dsquare
+  have d₂ : derivative ℚ (2 : ℚ⟦X⟧) = 0 := (derivative ℚ).map_natCast 2
+  have d₃ : derivative ℚ (3 : ℚ⟦X⟧) = 0 := (derivative ℚ).map_natCast 3
+  simp [sq, Derivation.leibniz, smul_eq_mul, d₂, d₃] at hs
+  have hp := congrArg (derivative ℚ) dr
+  simp only [Derivation.leibniz, smul_eq_mul, derivative_one] at hp
   rw [← dsquare]
-  linear_combination D * hprod - normalized * dd
+  apply mul_left_cancel₀ (a := (2 : ℚ⟦X⟧))
+  · intro h
+    have e := congrArg (constantCoeff (R := ℚ)) h
+    rw [map_ofNat, map_zero] at e
+    norm_num at e
+  · linear_combination 2 * D * hp - normalized * hs
 
 theorem coeff_normalized (n : ℕ) : coeff n normalized = centralTrinomial n := by
   let R := normalized
   let V := derivative ℚ R
-  have shifts :
-      V = X*V + X*V + X*(X*V) + X*(X*V) + X*(X*V) + R + X*R + X*R + X*R := by
+  have shifts : V = C 2*(X*V) + C 3*(X*(X*V)) + R + C 3*(X*R) := by
     change derivative ℚ normalized = _
     dsimp only [R, V]
+    rw [map_ofNat, map_ofNat]
     linear_combination normalized_ode
   have rzero : coeff 0 R = 1 := by
     simp [R, normalized, coeff_zero_eq_constantCoeff_apply]
@@ -157,17 +148,14 @@ theorem coeff_normalized (n : ℕ) : coeff n normalized = centralTrinomial n := 
   | zero => simpa [centralTrinomial] using rzero
   | one =>
     have eq := congrArg (coeff 0) shifts
-    simp only [map_add, coeff_zero_X_mul, rzero, zero_add, add_zero] at eq
+    simp only [map_add, coeff_C_mul, coeff_zero_X_mul, rzero, mul_zero, zero_add, add_zero] at eq
     simpa [V, coeff_derivative, R, centralTrinomial, Polynomial.coeff_one] using eq
   | more n ih0 ih1 =>
     have eq := congrArg (coeff (n+1)) shifts
-    simp only [map_add, coeff_succ_X_mul] at eq
-    have shift (m : ℕ) : (coeff m) (X * V) = (m : ℚ) * coeff m R := by
-      cases m with
-      | zero => simp [coeff_zero_X_mul]
-      | succ m => rw [coeff_succ_X_mul]; simp [V, coeff_derivative, mul_comm]
+    have shift (m : ℕ) : coeff m (X*V) = m * coeff m R := by
+      cases m <;> simp [V, coeff_zero_X_mul, coeff_succ_X_mul, coeff_derivative, mul_comm]
+    simp only [map_add, coeff_C_mul, coeff_succ_X_mul] at eq
     simp only [shift, V, coeff_derivative] at eq
-    change coeff (n+2) R = _
     change coeff n R = _ at ih0
     change coeff (n+1) R = _ at ih1
     have tri := centralTrinomial_recurrence n
@@ -189,15 +177,16 @@ theorem sum_eulerWeight (g : ℕ → ℚ) (n : ℕ) (hn : 0 < n) :
 
 end MotzkinEuler
 
+open OMA.S_oeis_a290277 MotzkinEuler in
 theorem OMA.solution : type_of% @OMA.S_oeis_a290277.main := by
   intro n hn
   have hd (m : ℕ) (hm : 0 < m) :
-      ∑ d ∈ m.divisors, OMA.S_oeis_a290277.eulerWeight OMA.S_oeis_a290277.logCoeffs d =
-        OMA.S_oeis_a290277.centralTrinomial m :=
-    (MotzkinEuler.sum_eulerWeight _ m hm).trans (MotzkinEuler.logCoeffs_eq hm)
+      ∑ d ∈ m.divisors, eulerWeight logCoeffs d =
+        centralTrinomial m :=
+    (sum_eulerWeight _ m hm).trans (logCoeffs_eq hm)
   have hi := ArithmeticFunction.sum_eq_iff_sum_mul_moebius_eq.mp hd n hn
-  rw [Nat.sum_divisorsAntidiagonal (fun u v => (ArithmeticFunction.moebius u : ℚ) * OMA.S_oeis_a290277.centralTrinomial v)] at hi
-  unfold OMA.S_oeis_a290277.a
+  rw [Nat.sum_divisorsAntidiagonal (fun u v => (ArithmeticFunction.moebius u : ℚ) * centralTrinomial v)] at hi
+  unfold a
   rw [← hi]
   field_simp
 

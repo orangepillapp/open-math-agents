@@ -10,40 +10,31 @@ formula and the primorial of that bound.
 
 open Erdos1000 Filter Finset
 
-namespace NewFractions
-
-private lemma first_prime_count (n : ℕ → ℕ) {k p : ℕ} (hp : p.Prime)
+lemma fpc (n : ℕ → ℕ) {k p : ℕ} (hp : p.Prime)
     (hpk : p ∣ n k) (hfirst : ∀ j < k, ¬ p ∣ n j) : n k - n k / p ≤ phiSeq n k := by
-  let N := n k
-  have hcount := card_filter_add_card_filter_not (s := Ioc 0 N) (fun m => p ∣ m)
-  rw [Nat.Ioc_filter_dvd_card_eq_div, Nat.card_Ioc, Nat.sub_zero] at hcount
+  have hc := card_filter_add_card_filter_not (s := Ioc 0 (n k)) (fun m => p ∣ m)
+  rw [Nat.Ioc_filter_dvd_card_eq_div, Nat.card_Ioc, Nat.sub_zero] at hc
   calc
-    N - N / p = ((Ioc 0 N).filter (fun m => ¬ p ∣ m)).card := by omega
+    n k - n k / p = ((Ioc 0 (n k)).filter (fun m => ¬ p ∣ m)).card := by omega
     _ ≤ phiSeq n k := by
       apply card_le_card
       intro m hm
       obtain ⟨hm, hmd⟩ := mem_filter.mp hm
       refine mem_filter.mpr ⟨hm, fun j hj hd => hfirst j hj ?_⟩
-      have hprod : p ∣ N / Nat.gcd m N * Nat.gcd m N := by
-        rwa [Nat.div_mul_cancel (Nat.gcd_dvd_right m N)]
-      have hgcd : ¬ p ∣ Nat.gcd m N := fun h => hmd (h.trans (Nat.gcd_dvd_left m N))
-      exact ((hp.dvd_mul.mp hprod).resolve_right hgcd).trans hd
+      have hprod : p ∣ n k / Nat.gcd m (n k) * Nat.gcd m (n k) := by
+        rwa [Nat.div_mul_cancel (Nat.gcd_dvd_right m (n k))]
+      exact ((hp.dvd_mul.mp hprod).resolve_right fun h => hmd (h.trans (Nat.gcd_dvd_left m _))).trans hd
 
-private lemma totient_primorial_bound {m B : ℕ} (h : ∀ p ∈ m.primeFactors, p ≤ B) :
-    m ≤ m.totient * primorial B := by
-  have hpos : 0 < ∏ p ∈ m.primeFactors, (p - 1) :=
-    prod_pos fun p hp => Nat.sub_pos_of_lt (Nat.prime_of_mem_primeFactors hp).one_lt
-  have hsub : m.primeFactors ⊆ Nat.primesLE B := fun p hp =>
-    Nat.mem_primesLE.mpr ⟨h p hp, Nat.prime_of_mem_primeFactors hp⟩
-  have hprod : (∏ p ∈ m.primeFactors, p) ∣ primorial B := by
-    rw [primorial_eq_prod_primesLE]
-    exact prod_dvd_prod_of_subset _ _ id hsub
+lemma tpb {m B : ℕ} (h : ∀ p ∈ m.primeFactors, p ≤ B) :
+    m ≤ m.totient * primorial B :=
   calc
-    m ≤ m * ∏ p ∈ m.primeFactors, (p - 1) := Nat.le_mul_of_pos_right _ hpos
+    m ≤ m * ∏ p ∈ m.primeFactors, (p - 1) := Nat.le_mul_of_pos_right _
+      (prod_pos fun p hp => Nat.sub_pos_of_lt (Nat.prime_of_mem_primeFactors hp).one_lt)
     _ = m.totient * ∏ p ∈ m.primeFactors, p := (Nat.totient_mul_prod_primeFactors m).symm
-    _ ≤ _ := Nat.mul_le_mul_left _ (Nat.le_of_dvd (primorial_pos B) hprod)
-
-end NewFractions
+    _ ≤ _ := Nat.mul_le_mul_left _ (Nat.le_of_dvd (primorial_pos B) (by
+      rw [primorial_eq_prod_primesLE]
+      exact prod_dvd_prod_of_subset _ _ id fun p hp =>
+        Nat.mem_primesLE.mpr ⟨h p hp, Nat.prime_of_mem_primeFactors hp⟩))
 
 theorem OMA.solution : type_of% @Erdos1000.erdos_1000.variants.limsup_eq_one := by
   classical
@@ -64,7 +55,7 @@ theorem OMA.solution : type_of% @Erdos1000.erdos_1000.variants.limsup_eq_one := 
     have lower (k : ℕ) : 1 / (primorial B : ℝ) ≤ r k := by
       change _ ≤ (phiSeq n k : ℝ) / (n k : ℝ)
       rw [div_le_div_iff₀ hpos (hnposR k), one_mul]
-      exact_mod_cast (NewFractions.totient_primorial_bound (hB k)).trans
+      exact_mod_cast (tpb (hB k)).trans
         (Nat.mul_le_mul_right _ (erdos_1000.variants.totient_le n hn hn0 k))
     have hle := le_liminf_of_le (isCoboundedUnder_ge_of_le atTop r_le) (.of_forall lower)
     rw [hlim] at hle
@@ -87,14 +78,12 @@ theorem OMA.solution : type_of% @Erdos1000.erdos_1000.variants.limsup_eq_one := 
   refine ⟨k, hk, ?_⟩
   have hpR : (0 : ℝ) < p := by exact_mod_cast hp.pos
   have hMp : (M : ℝ) < p := by exact_mod_cast (le_max_right (n K) M).trans_lt hpbig
-  have hinv : 1 / (p : ℝ) ≤ ε := (div_le_iff₀ hpR).mpr (by
-    exact ((div_lt_iff₀ hε).mp (hM.trans hMp)).le.trans_eq (mul_comm _ _))
-  have hdiv : ((n k / p : ℕ) : ℝ) ≤ (n k : ℝ) * ε := by
-    calc
-      _ ≤ (n k : ℝ) / p := Nat.cast_div_le
-      _ = (n k : ℝ) * (1 / (p : ℝ)) := by simp [div_eq_mul_inv]
-      _ ≤ _ := mul_le_mul_of_nonneg_left hinv (Nat.cast_nonneg _)
-  have hcount := NewFractions.first_prime_count n hp hpk (fun _ hj => Nat.find_min hex hj)
+  have hε' : 1 < p * ε := by
+    have := (div_lt_iff₀ hε).mp (hM.trans hMp)
+    linarith
+  have hdiv : ((n k / p : ℕ) : ℝ) ≤ (n k : ℝ) * ε :=
+    Nat.cast_div_le.trans (by rw [div_le_iff₀ hpR]; nlinarith [hnposR k])
+  have hcount := fpc n hp hpk (fun _ hj => Nat.find_min hex hj)
   have hcast : ((n k - n k / p : ℕ) : ℝ) ≤ (phiSeq n k : ℝ) := by exact_mod_cast hcount
   rw [Nat.cast_sub (Nat.div_le_self _ _)] at hcast
   change 1 - ε ≤ (phiSeq n k : ℝ) / (n k : ℝ)

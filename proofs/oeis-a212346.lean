@@ -1,846 +1,774 @@
 import OMAStatements.S_oeis_a212346
 
+/-!
+Split a 132-avoiding permutation at its maximum. The left part consists of the
+larger remaining entries, so an entry on the right has the whole left part and
+the maximum as earlier greater entries. This gives a counting recurrence with a
+smaller bound on the right. At bound four, its successive differences reduce
+to the formulas for bounds one, two and three.
+-/
+
+namespace OMA.Avoiding132
+
 open OMA.S_oeis_a212346
+open scoped List
 
-namespace A212346Proof
+def Avoid (w : List ℕ) : Prop := ∀ a b c, [a,b,c] <+ w → ¬ (a < c ∧ c < b)
 
-open Classical
+def Bounded (k : ℕ) (w : List ℕ) : Prop :=
+  ∀ p c q, w = p ++ c :: q → (p.filter (fun x => decide (c < x))).length < k
 
-/-- Number of elements strictly to the left and strictly greater than `σ j`. -/
-noncomputable def nwCount {n : ℕ} (σ : Equiv.Perm (Fin n)) (j : Fin n) : ℕ :=
-  (Finset.univ.filter fun i : Fin n => i < j ∧ σ j < σ i).card
+def Good (k : ℕ) (w : List ℕ) : Prop := Avoid w ∧ Bounded k w
 
-/-- `σ` avoids `132` and has no element with `≥ b` elements in its NW quadrant. -/
-def Good (b : ℕ) {n : ℕ} (σ : Equiv.Perm (Fin n)) : Prop :=
-  Avoids132 σ ∧ ∀ j : Fin n, nwCount σ j < b
+lemma avoid_map_add (w : List ℕ) (j : ℕ) : Avoid (w.map (·+j)) ↔ Avoid w := by
+  constructor
+  · intro h a b c sub step
+    have sub' := sub.map (·+j)
+    exact h (a+j) (b+j) (c+j) sub' ⟨by omega,by omega⟩
+  · intro h a b c sub step
+    obtain ⟨vs,sub',he⟩ := List.sublist_map_iff.mp sub
+    rcases vs with _|⟨a',vs⟩
+    · simp at he
+    rcases vs with _|⟨b',vs⟩
+    · simp at he
+    rcases vs with _|⟨c',vs⟩
+    · simp at he
+    simp only [List.map_cons,List.cons.injEq] at he
+    have ha := he.1
+    have hb := he.2.1
+    have hc := he.2.2.1
+    have e : vs = [] := List.map_eq_nil_iff.mp he.2.2.2.symm
+    subst vs a b c
+    exact h a' b' c' sub' ⟨by omega,by omega⟩
 
-/-- Number of good permutations of `Fin n` for threshold `b`. -/
-noncomputable def goodCount (b n : ℕ) : ℕ :=
-  (Finset.univ.filter (fun σ : Equiv.Perm (Fin n) => Good b σ)).card
+lemma filter_shift (w : List ℕ) (c j : ℕ) :
+    ((w.map (·+j)).filter (fun x => decide (c+j < x))).length =
+      (w.filter (fun x => decide (c < x))).length := by
+  rw [List.filter_map]
+  simp [Function.comp_def]
 
-/-! ## Step 1: Connect `A212346 n` to `goodCount 4 n` -/
+lemma bound_map_add (k : ℕ) (w : List ℕ) (j : ℕ) :
+    Bounded k (w.map (·+j)) ↔ Bounded k w := by
+  constructor
+  · intro h p c q e
+    have eq := congrArg (List.map (·+j)) e
+    simpa only [filter_shift] using
+      h (p.map (·+j)) (c+j) (q.map (·+j)) (by simpa using eq)
+  · intro h p c q e
+    have hp : p.length < w.length := by
+      have l := congrArg List.length e
+      simp at l
+      omega
+    have eq : w = w.take p.length ++ w[p.length] :: w.drop (p.length+1) := by
+      rw [← List.drop_eq_getElem_cons hp,List.take_append_drop]
+    have maps := congrArg (List.map (·+j)) eq
+    simp only [List.map_append,List.map_cons] at maps
+    have hlen : ((w.take p.length).map (·+j)).length = p.length := by simp [Nat.min_eq_left hp.le]
+    have ⟨hp',hc⟩ := List.append_eq_append_iff_of_size_eq_left hlen |>.mp (maps.symm.trans e)
+    obtain ⟨he,_⟩ := List.cons.inj hc
+    rw [←hp',←he,filter_shift]
+    exact h _ _ _ eq
 
-lemma A212346_eq_goodCount (n : ℕ) : A212346 n = goodCount 4 n := by
-  dsimp only [A212346, Q132_0400, goodCount]
-  rw [Polynomial.finset_sum_coeff]
-  have hterm : ∀ σ : Equiv.Perm (Fin n),
-      (Polynomial.X ^ mmp0400 σ : Polynomial ℕ).coeff 0 =
-        if ∀ j : Fin n, nwCount σ j < 4 then 1 else 0 := by
-    intro σ
-    rw [Polynomial.coeff_X_pow]
-    have hiff : mmp0400 σ = 0 ↔ ∀ j : Fin n, nwCount σ j < 4 := by
-      dsimp only [mmp0400, nwCount]
-      rw [Finset.card_eq_zero, Finset.filter_eq_empty_iff]
-      simp [not_le]
-    by_cases h : ∀ j : Fin n, nwCount σ j < 4
-    · rw [if_pos h, if_pos (hiff.mpr h).symm]
-    · rw [if_neg h, if_neg (fun heq => h (hiff.mp heq.symm))]
-  rw [Finset.sum_congr rfl fun σ _ => hterm σ]
-  rw [← Finset.sum_filter, Finset.sum_const, smul_eq_mul, mul_one]
-  congr 1
-  ext σ
-  rw [Finset.mem_filter, Finset.mem_filter, Finset.mem_filter]
-  simp only [Finset.mem_univ, true_and, Good]
+lemma bound_short {k : ℕ} {w : List ℕ} (hlen : w.length ≤ k) : Bounded k w := by
+  intro p c q e
+  have h := congrArg List.length e
+  simp at h
+  have hf := List.length_filter_le (p := fun x => decide (c < x)) p
+  omega
 
-/-! ## Step 2: Block decomposition of 132-avoiding permutations around the position of `n` -/
-
-/-- Glue `(α : Perm (Fin k), β : Perm (Fin (n - k)))` around `n` placed at position `k : Fin (n + 1)`. -/
-def gluePerm {n : ℕ} (k : Fin (n + 1))
-    (α : Equiv.Perm (Fin k.1)) (β : Equiv.Perm (Fin (n - k.1))) :
-    Equiv.Perm (Fin (n + 1)) where
-  toFun i :=
-    if hlt : i.1 < k.1 then
-      ⟨(n - k.1) + (α ⟨i.1, hlt⟩).1, by have := (α ⟨i.1, hlt⟩).2; omega⟩
-    else if heq : i.1 = k.1 then
-      Fin.last n
-    else
-      ⟨(β ⟨i.1 - k.1 - 1, by omega⟩).1, by have := (β ⟨i.1 - k.1 - 1, by omega⟩).2; omega⟩
-  invFun v :=
-    if hgt : n - k.1 ≤ v.1 ∧ v.1 < n then
-      ⟨(α.symm ⟨v.1 - (n - k.1), by omega⟩).1, by
-        have := (α.symm ⟨v.1 - (n - k.1), by omega⟩).2; omega⟩
-    else if heq : v.1 = n then
-      k
-    else
-      ⟨k.1 + 1 + (β.symm ⟨v.1, by omega⟩).1, by
-        have := (β.symm ⟨v.1, by omega⟩).2; omega⟩
-  left_inv i := by
-    by_cases hlt : i.1 < k.1
-    · simp only [dif_pos hlt]
-      have hcond : n - k.1 ≤ (n - k.1) + (α ⟨i.1, hlt⟩).1 ∧ (n - k.1) + (α ⟨i.1, hlt⟩).1 < n := by
-        have := (α ⟨i.1, hlt⟩).2; omega
-      rw [dif_pos hcond]
-      apply Fin.ext
-      dsimp only
-      have hsub : (⟨(n - k.1) + (α ⟨i.1, hlt⟩).1 - (n - k.1), by omega⟩ : Fin k.1) =
-          α ⟨i.1, hlt⟩ := by
-        apply Fin.ext; simp
-      rw [hsub, α.symm_apply_apply]
-    · by_cases heq : i.1 = k.1
-      · simp only [dif_neg hlt, dif_pos heq]
-        have hnc : ¬ (n - k.1 ≤ (Fin.last n).1 ∧ (Fin.last n).1 < n) := by simp
-        rw [dif_neg hnc, dif_pos (by simp)]
-        exact Fin.ext heq.symm
-      · simp only [dif_neg hlt, dif_neg heq]
-        have hβlt : (β ⟨i.1 - k.1 - 1, by omega⟩).1 < n - k.1 :=
-          (β ⟨i.1 - k.1 - 1, by omega⟩).2
-        have hnc : ¬ (n - k.1 ≤ (β ⟨i.1 - k.1 - 1, by omega⟩).1 ∧
-            (β ⟨i.1 - k.1 - 1, by omega⟩).1 < n) := by omega
-        have hne : (β ⟨i.1 - k.1 - 1, by omega⟩).1 ≠ n := by omega
-        rw [dif_neg hnc, dif_neg hne]
-        apply Fin.ext
-        dsimp only
-        have hsub : (⟨(β ⟨i.1 - k.1 - 1, by omega⟩).1, by omega⟩ : Fin (n - k.1)) =
-            β ⟨i.1 - k.1 - 1, by omega⟩ := by
-          apply Fin.ext; rfl
-        rw [hsub, β.symm_apply_apply]
-        dsimp only; omega
-  right_inv v := by
-    by_cases hgt : n - k.1 ≤ v.1 ∧ v.1 < n
-    · simp only [dif_pos hgt]
-      have hlt : (α.symm ⟨v.1 - (n - k.1), by omega⟩).1 < k.1 :=
-        (α.symm ⟨v.1 - (n - k.1), by omega⟩).2
-      rw [dif_pos hlt]
-      apply Fin.ext
-      dsimp only
-      have hsub : (⟨(α.symm ⟨v.1 - (n - k.1), by omega⟩).1, hlt⟩ : Fin k.1) =
-          α.symm ⟨v.1 - (n - k.1), by omega⟩ := by
-        apply Fin.ext; rfl
-      rw [hsub, α.apply_symm_apply]
-      dsimp only; omega
-    · by_cases heq : v.1 = n
-      · simp only [dif_neg hgt, dif_pos heq]
-        simp only [lt_irrefl, ↓reduceDIte]
-        exact Fin.ext heq.symm
-      · simp only [dif_neg hgt, dif_neg heq]
-        have h1 : ¬ k.1 + 1 + (β.symm ⟨v.1, by omega⟩).1 < k.1 := by omega
-        have h2 : ¬ k.1 + 1 + (β.symm ⟨v.1, by omega⟩).1 = k.1 := by omega
-        rw [dif_neg h1, dif_neg h2]
-        apply Fin.ext
-        dsimp only
-        have hsub : (⟨k.1 + 1 + (β.symm ⟨v.1, by omega⟩).1 - k.1 - 1, by omega⟩ : Fin (n - k.1)) =
-            β.symm ⟨v.1, by omega⟩ := by
-          apply Fin.ext; dsimp only; omega
-        rw [hsub, β.apply_symm_apply]
-
-lemma gluePerm_val_lt {n : ℕ} (k : Fin (n + 1))
-    (α : Equiv.Perm (Fin k.1)) (β : Equiv.Perm (Fin (n - k.1)))
-    (i : Fin (n + 1)) (hlt : i.1 < k.1) :
-    (gluePerm k α β i).1 = (n - k.1) + (α ⟨i.1, hlt⟩).1 := by
-  dsimp only [gluePerm, Equiv.coe_fn_mk]
-  rw [dif_pos hlt]
-
-lemma gluePerm_val_eq {n : ℕ} (k : Fin (n + 1))
-    (α : Equiv.Perm (Fin k.1)) (β : Equiv.Perm (Fin (n - k.1))) :
-    gluePerm k α β k = Fin.last n := by
-  dsimp only [gluePerm, Equiv.coe_fn_mk]
-  rw [dif_neg (lt_irrefl _), dif_pos rfl]
-
-lemma gluePerm_val_gt {n : ℕ} (k : Fin (n + 1))
-    (α : Equiv.Perm (Fin k.1)) (β : Equiv.Perm (Fin (n - k.1)))
-    (i : Fin (n + 1)) (hgt : k.1 < i.1) :
-    (gluePerm k α β i).1 = (β ⟨i.1 - k.1 - 1, by omega⟩).1 := by
-  have h1 : ¬ i.1 < k.1 := by omega
-  have h2 : i.1 ≠ k.1 := by omega
-  dsimp only [gluePerm, Equiv.coe_fn_mk]
-  rw [dif_neg h1, dif_neg h2]
-
-lemma gluePerm_avoids132_iff {n : ℕ} (k : Fin (n + 1))
-    (α : Equiv.Perm (Fin k.1)) (β : Equiv.Perm (Fin (n - k.1))) :
-    Avoids132 (gluePerm k α β) ↔ Avoids132 α ∧ Avoids132 β := by
+-- The maximum separates the permutation. If values on its left are all
+-- greater than those on its right, every 132 pattern lies in just one side.
+lemma avoid_pivot {l r : List ℕ} {m : ℕ}
+    (left : ∀ x ∈ l, x < m) (right : ∀ x ∈ r, x < m)
+    (cross : ∀ x ∈ l, ∀ y ∈ r, y < x) :
+    Avoid (l ++ m :: r) ↔ Avoid l ∧ Avoid r := by
   constructor
   · intro h
-    constructor
-    · intro i j l hij hjl ⟨h1, h2⟩
-      have hi : i.1 < n + 1 := by omega
-      have hj : j.1 < n + 1 := by omega
-      have hl : l.1 < n + 1 := by omega
-      apply h ⟨i.1, hi⟩ ⟨j.1, hj⟩ ⟨l.1, hl⟩ hij hjl
-      rw [Fin.lt_def, Fin.lt_def,
-          gluePerm_val_lt k α β ⟨i.1, hi⟩ i.2,
-          gluePerm_val_lt k α β ⟨j.1, hj⟩ j.2,
-          gluePerm_val_lt k α β ⟨l.1, hl⟩ l.2]
-      have hi' : (⟨(⟨i.1, hi⟩ : Fin (n + 1)).1, i.2⟩ : Fin k.1) = i := Fin.ext rfl
-      have hj' : (⟨(⟨j.1, hj⟩ : Fin (n + 1)).1, j.2⟩ : Fin k.1) = j := Fin.ext rfl
-      have hl' : (⟨(⟨l.1, hl⟩ : Fin (n + 1)).1, l.2⟩ : Fin k.1) = l := Fin.ext rfl
-      rw [hi', hj', hl']
-      rw [Fin.lt_def] at h1 h2
-      omega
-    · intro i j l hij hjl ⟨h1, h2⟩
-      have hi : k.1 + 1 + i.1 < n + 1 := by omega
-      have hj : k.1 + 1 + j.1 < n + 1 := by omega
-      have hl : k.1 + 1 + l.1 < n + 1 := by omega
-      apply h ⟨k.1 + 1 + i.1, hi⟩ ⟨k.1 + 1 + j.1, hj⟩ ⟨k.1 + 1 + l.1, hl⟩
-        (by rw [Fin.lt_def]; dsimp; rw [Fin.lt_def] at hij; omega)
-        (by rw [Fin.lt_def]; dsimp; rw [Fin.lt_def] at hjl; omega)
-      rw [Fin.lt_def, Fin.lt_def,
-          gluePerm_val_gt k α β _ (by dsimp; omega),
-          gluePerm_val_gt k α β _ (by dsimp; omega),
-          gluePerm_val_gt k α β _ (by dsimp; omega)]
-      have hi' : (⟨(⟨k.1 + 1 + i.1, hi⟩ : Fin (n + 1)).1 - k.1 - 1, by omega⟩ : Fin (n - k.1)) = i := Fin.ext (by dsimp; omega)
-      have hj' : (⟨(⟨k.1 + 1 + j.1, hj⟩ : Fin (n + 1)).1 - k.1 - 1, by omega⟩ : Fin (n - k.1)) = j := Fin.ext (by dsimp; omega)
-      have hl' : (⟨(⟨k.1 + 1 + l.1, hl⟩ : Fin (n + 1)).1 - k.1 - 1, by omega⟩ : Fin (n - k.1)) = l := Fin.ext (by dsimp; omega)
-      rw [hi', hj', hl']
-      exact ⟨h1, h2⟩
-  · rintro ⟨hα, hβ⟩ i j l hij hjl ⟨h1, h2⟩
-    rw [Fin.lt_def] at hij hjl h1 h2
-    by_cases hlk : l.1 < k.1
-    · have hik : i.1 < k.1 := by omega
-      have hjk : j.1 < k.1 := by omega
-      rw [gluePerm_val_lt k α β i hik, gluePerm_val_lt k α β l hlk] at h1
-      rw [gluePerm_val_lt k α β j hjk, gluePerm_val_lt k α β l hlk] at h2
-      exact hα ⟨i.1, hik⟩ ⟨j.1, hjk⟩ ⟨l.1, hlk⟩ hij hjl ⟨by omega, by omega⟩
-    · by_cases hik : k.1 < i.1
-      · have hjk : k.1 < j.1 := by omega
-        have hlk' : k.1 < l.1 := by omega
-        rw [gluePerm_val_gt k α β i hik, gluePerm_val_gt k α β l hlk'] at h1
-        rw [gluePerm_val_gt k α β j hjk, gluePerm_val_gt k α β l hlk'] at h2
-        exact hβ ⟨i.1 - k.1 - 1, by omega⟩ ⟨j.1 - k.1 - 1, by omega⟩ ⟨l.1 - k.1 - 1, by omega⟩
-          (by rw [Fin.lt_def]; dsimp; omega) (by rw [Fin.lt_def]; dsimp; omega) ⟨h1, h2⟩
-      · by_cases hi_eq : i.1 = k.1
-        · have heq : i = k := Fin.ext hi_eq
-          rw [heq, gluePerm_val_eq] at h1
-          have := (gluePerm k α β l).2
-          simp at h1; omega
-        · have hi_lt : i.1 < k.1 := by omega
-          by_cases hl_eq : l.1 = k.1
-          · have heq : l = k := Fin.ext hl_eq
-            rw [heq, gluePerm_val_eq] at h2
-            have := (gluePerm k α β j).2
-            simp at h2; omega
-          · have hl_gt : k.1 < l.1 := by omega
-            rw [gluePerm_val_lt k α β i hi_lt, gluePerm_val_gt k α β l hl_gt] at h1
-            have := (β ⟨l.1 - k.1 - 1, by omega⟩).2
+    exact ⟨fun a b c hs => h a b c (hs.trans (List.sublist_append_left _ _)),
+      fun a b c hs => h a b c ((hs.cons m).trans (List.sublist_append_right _ _))⟩
+  · rintro ⟨hl,hr⟩ a b c hs ⟨ha,hb⟩
+    obtain ⟨u,v,e,hu,hv⟩ := List.sublist_append_iff.mp hs
+    cases u with
+    | nil =>
+      simp only [List.nil_append] at e
+      subst v
+      rcases List.sublist_cons_iff.mp hv with h | ⟨vs,e,rest⟩
+      · exact hr a b c h ⟨ha,hb⟩
+      · rcases List.cons.inj e with ⟨he,rfl⟩
+        have hc := right c (rest.subset (by simp))
+        omega
+    | cons x u =>
+      simp only [List.cons_append,List.cons.injEq] at e
+      obtain ⟨rfl,e⟩ := e
+      cases u with
+      | nil =>
+        simp only [List.nil_append] at e
+        subst v
+        rcases List.sublist_cons_iff.mp hv with h | ⟨vs,e,h⟩
+        · exact (not_lt_of_ge (cross _ (hu.subset (by simp)) _ (h.subset (by simp))).le) ha
+        · have ⟨_,rfl⟩ := List.cons.inj e
+          exact (not_lt_of_ge (cross _ (hu.subset (by simp)) _ (h.subset (by simp))).le) ha
+      | cons x u =>
+        simp only [List.cons_append,List.cons.injEq] at e
+        obtain ⟨rfl,e⟩ := e
+        cases u with
+        | nil =>
+          simp only [List.nil_append] at e
+          subst v
+          rcases List.sublist_cons_iff.mp hv with h | ⟨vs,e,h⟩
+          · exact (not_lt_of_ge (cross _ (hu.subset (by simp)) _ (h.subset (by simp))).le) ha
+          · have eq := (List.cons.inj e).1
+            have hb' := left b (hu.subset (by simp))
             omega
+        | cons x u =>
+          simp only [List.cons_append,List.cons.injEq] at e
+          obtain ⟨rfl,e⟩ := e
+          obtain ⟨rfl,rfl⟩ := List.append_eq_nil_iff.mp e.symm
+          exact hl a b c hu ⟨ha,hb⟩
 
-lemma nwCount_gluePerm_lt {n : ℕ} (k : Fin (n + 1))
-    (α : Equiv.Perm (Fin k.1)) (β : Equiv.Perm (Fin (n - k.1)))
-    (j : Fin (n + 1)) (hjk : j.1 < k.1) :
-    nwCount (gluePerm k α β) j = nwCount α ⟨j.1, hjk⟩ := by
-  dsimp only [nwCount]
-  apply Finset.card_bij (fun i hi => ⟨i.1, by
-    rw [Finset.mem_filter] at hi
-    rw [Fin.lt_def] at hi
-    omega⟩)
-  · intro i hi
-    rw [Finset.mem_filter] at hi ⊢
-    refine ⟨Finset.mem_univ _, hi.2.1, ?_⟩
-    have hlt := hi.2.2
-    rw [Fin.lt_def] at hlt ⊢
-    rw [gluePerm_val_lt k α β j hjk, gluePerm_val_lt k α β i (by have := hi.2.1; rw [Fin.lt_def] at this; omega)] at hlt
+lemma cross_of_avoid {l r : List ℕ} {m : ℕ} (h : Avoid (l ++ m :: r))
+    (hm : ∀ y ∈ r, y < m) (hne : ∀ x ∈ l, ∀ y ∈ r, x≠y) :
+    ∀ x ∈ l, ∀ y ∈ r, y < x := by
+  intro x hx y hy
+  have sub₁ : [x] <+ l := List.singleton_sublist.mpr hx
+  have sub₂ : [y] <+ r := List.singleton_sublist.mpr hy
+  have sub : [x,m,y] <+ l++m::r := sub₁.append (sub₂.cons_cons m)
+  have := h x m y sub
+  have := hm y hy
+  have := hne x hx y hy
+  omega
+
+lemma bound_pivot {k m : ℕ} {l r : List ℕ}
+    (left : ∀ x ∈ l, x < m) (right : ∀ x ∈ r, x < m)
+    (cross : ∀ x ∈ l, ∀ y ∈ r, y < x) :
+    Bounded k (l ++ m :: r) ↔ Bounded k l ∧ 0 < k ∧ Bounded (k-(l.length+1)) r := by
+  have filtered (c : ℕ) (hc : c ∈ r) (p : List ℕ) :
+      ((l ++ m :: p).filter (fun x => decide (c < x))).length =
+        l.length+1+(p.filter (fun x => decide (c < x))).length := by
+    have all : l.filter (fun x => decide (c < x)) = l := List.filter_eq_self.mpr
+      (fun x hx => decide_eq_true (cross x hx c hc))
+    simp [all,right c hc]
     omega
-  · intro i1 _ i2 _ h
-    exact Fin.ext (by simpa using congrArg Fin.val h)
-  · intro i hi
-    rw [Finset.mem_filter] at hi
-    refine ⟨⟨i.1, by omega⟩, ?_, Fin.ext rfl⟩
-    rw [Finset.mem_filter]
-    refine ⟨Finset.mem_univ _, hi.2.1, ?_⟩
-    rw [Fin.lt_def, gluePerm_val_lt k α β j hjk, gluePerm_val_lt k α β _ i.2]
-    have hi' : (⟨(⟨i.1, by omega⟩ : Fin (n + 1)).1, i.2⟩ : Fin k.1) = i := Fin.ext rfl
-    rw [hi']
-    have hlt := hi.2.2
-    rw [Fin.lt_def] at hlt
-    omega
-
-lemma nwCount_gluePerm_eq {n : ℕ} (k : Fin (n + 1))
-    (α : Equiv.Perm (Fin k.1)) (β : Equiv.Perm (Fin (n - k.1))) :
-    nwCount (gluePerm k α β) k = 0 := by
-  dsimp only [nwCount]
-  rw [Finset.card_eq_zero, Finset.filter_eq_empty_iff]
-  intro i _ ⟨_, hlt⟩
-  rw [gluePerm_val_eq, Fin.lt_def] at hlt
-  have := (gluePerm k α β i).2
-  simp at hlt; omega
-
-lemma nwCount_gluePerm_gt {n : ℕ} (k : Fin (n + 1))
-    (α : Equiv.Perm (Fin k.1)) (β : Equiv.Perm (Fin (n - k.1)))
-    (j : Fin (n + 1)) (hjk : k.1 < j.1) :
-    nwCount (gluePerm k α β) j = (k.1 + 1) + nwCount β ⟨j.1 - k.1 - 1, by omega⟩ := by
-  dsimp only [nwCount]
-  set S := Finset.univ.filter (fun i : Fin (n + 1) => i < j ∧ gluePerm k α β j < gluePerm k α β i)
-  have hsplit := (Finset.card_filter_add_card_filter_not (s := S) (p := fun i : Fin (n + 1) => i.1 ≤ k.1)).symm
-  rw [hsplit]
-  congr 1
-  · -- Elements `i ≤ k`: ALL `k + 1` of them lie in `S`!
-    have hcard_le : (S.filter fun i : Fin (n + 1) => i.1 ≤ k.1).card =
-        (Finset.univ : Finset (Fin (k.1 + 1))).card := by
-      symm
-      apply Finset.card_bij (fun r _ => ⟨r.1, by omega⟩)
-      · intro r _
-        rw [Finset.mem_filter, Finset.mem_filter]
-        refine ⟨⟨Finset.mem_univ _, by rw [Fin.lt_def]; dsimp; omega, ?_⟩, by dsimp; omega⟩
-        rw [Fin.lt_def, gluePerm_val_gt k α β j hjk]
-        have hβlt := (β ⟨j.1 - k.1 - 1, by omega⟩).2
-        by_cases hr : r.1 < k.1
-        · rw [gluePerm_val_lt k α β _ hr]; omega
-        · have heq : (⟨r.1, by omega⟩ : Fin (n + 1)) = k := Fin.ext (by dsimp; omega)
-          rw [heq, gluePerm_val_eq]; simp; omega
-      · intro r1 _ r2 _ h; exact Fin.ext (by simpa using congrArg Fin.val h)
-      · intro i hi
-        rw [Finset.mem_filter] at hi
-        exact ⟨⟨i.1, by omega⟩, Finset.mem_univ _, Fin.ext rfl⟩
-    rw [hcard_le, Finset.card_univ, Fintype.card_fin]
-  · -- Elements `i > k` in `S`: biject with NW elements of `⟨j - k - 1, _⟩` in `β`!
-    apply Finset.card_bij (fun i hi => ⟨i.1 - k.1 - 1, by
-      rw [Finset.mem_filter] at hi; omega⟩)
-    · intro i hi
-      rw [Finset.mem_filter, Finset.mem_filter] at hi
-      rw [Finset.mem_filter]
-      have hik : k.1 < i.1 := by omega
-      have hij : i.1 < j.1 := hi.1.2.1
-      refine ⟨Finset.mem_univ _, by rw [Fin.lt_def]; dsimp; omega, ?_⟩
-      have hlt := hi.1.2.2
-      rw [Fin.lt_def, gluePerm_val_gt k α β j hjk, gluePerm_val_gt k α β i hik] at hlt
-      exact hlt
-    · intro i1 hi1 i2 hi2 h
-      rw [Finset.mem_filter] at hi1 hi2
-      have hv := congrArg Fin.val h
-      dsimp only at hv
-      exact Fin.ext (by omega)
-    · intro r hr
-      rw [Finset.mem_filter] at hr
-      refine ⟨⟨k.1 + 1 + r.1, by omega⟩, ?_, Fin.ext (by dsimp; omega)⟩
-      rw [Finset.mem_filter, Finset.mem_filter]
-      refine ⟨⟨Finset.mem_univ _, by rw [Fin.lt_def]; dsimp; have := hr.2.1; rw [Fin.lt_def] at this; dsimp at this; omega, ?_⟩,
-        by dsimp; omega⟩
-      rw [Fin.lt_def, gluePerm_val_gt k α β j hjk, gluePerm_val_gt k α β _ (by dsimp; omega)]
-      have hsub : (⟨(⟨k.1 + 1 + r.1, by omega⟩ : Fin (n + 1)).1 - k.1 - 1, by omega⟩ : Fin (n - k.1)) = r := Fin.ext (by dsimp; omega)
-      rw [hsub]
-      exact hr.2.2
-
-lemma gluePerm_good_iff {n b : ℕ} (hb : 1 ≤ b) (k : Fin (n + 1))
-    (α : Equiv.Perm (Fin k.1)) (β : Equiv.Perm (Fin (n - k.1))) :
-    Good b (gluePerm k α β) ↔
-      Good b α ∧ (k.1 = n ∨ (k.1 + 1 < b ∧ Good (b - (k.1 + 1)) β)) := by
-  dsimp only [Good]
-  rw [gluePerm_avoids132_iff]
+  have none : (l.filter (fun x => decide (m < x))) = [] :=
+    List.filter_eq_nil_iff.mpr fun x hx h => (not_lt_of_ge (left x hx).le) (of_decide_eq_true h)
   constructor
-  · rintro ⟨⟨hα, hβ⟩, hnw⟩
-    refine ⟨⟨hα, fun i => ?_⟩, ?_⟩
-    · have := hnw ⟨i.1, by omega⟩
-      rwa [nwCount_gluePerm_lt k α β _ i.2] at this
-    · by_cases hkn : k.1 = n
-      · left; exact hkn
-      · right
-        have hpos : 0 < n - k.1 := by omega
-        have h0 := hnw ⟨k.1 + 1, by omega⟩
-        rw [nwCount_gluePerm_gt k α β _ (by dsimp; omega)] at h0
-        refine ⟨by omega, hβ, fun r => ?_⟩
-        have hr := hnw ⟨k.1 + 1 + r.1, by omega⟩
-        rw [nwCount_gluePerm_gt k α β _ (by dsimp; omega)] at hr
-        have hsub : (⟨(⟨k.1 + 1 + r.1, by omega⟩ : Fin (n + 1)).1 - k.1 - 1, by omega⟩ : Fin (n - k.1)) = r := Fin.ext (by dsimp; omega)
-        rw [hsub] at hr
+  · intro h
+    refine ⟨fun p c q e => h p c (q++m::r) (by simp [e,List.append_assoc]),?_,?_⟩
+    · simpa [none] using h l m r rfl
+    · intro p c q e
+      have hc : c ∈ r := by simp [e]
+      have hb := h (l++m::p) c q (by simp [e,List.append_assoc])
+      rw [filtered c hc] at hb
+      omega
+  · rintro ⟨hl,hk,hr⟩ p c q e
+    rcases List.append_eq_append_iff.mp e with ⟨s,hp,hs⟩ | ⟨s,he,hs⟩
+    · cases s with
+      | nil =>
+        simp at hp
+        obtain ⟨rfl,rfl⟩ := List.cons.inj hs
+        simpa [hp,none] using hk
+      | cons b s =>
+        obtain ⟨rfl,hr'⟩ := List.cons.inj hs
+        rw [hp]
+        have hc : c ∈ r := by simp [hr']
+        have hb := hr s c q hr'
+        rw [filtered c hc]
         omega
-  · rintro ⟨⟨hα, hnwα⟩, hright⟩
-    rcases hright with hkn | ⟨hklt, hβ, hnwβ⟩
-    · refine ⟨⟨hα, ?_⟩, ?_⟩
-      · intro i; exfalso; have := i.2; omega
-      · intro j
-        by_cases hjk : j.1 < k.1
-        · rw [nwCount_gluePerm_lt k α β j hjk]; exact hnwα ⟨j.1, hjk⟩
-        · have heq : j = k := Fin.ext (by omega)
-          rw [heq, nwCount_gluePerm_eq]; omega
-    · refine ⟨⟨hα, hβ⟩, fun j => ?_⟩
-      by_cases hjk : j.1 < k.1
-      · rw [nwCount_gluePerm_lt k α β j hjk]; exact hnwα ⟨j.1, hjk⟩
-      · by_cases heq : j.1 = k.1
-        · have hj : j = k := Fin.ext heq
-          rw [hj, nwCount_gluePerm_eq]; omega
-        · rw [nwCount_gluePerm_gt k α β j (by omega)]
-          have := hnwβ ⟨j.1 - k.1 - 1, by omega⟩
+    · cases s with
+      | nil =>
+        simp at he
+        obtain ⟨rfl,rfl⟩ := List.cons.inj hs
+        simpa [←he,none] using hk
+      | cons b s =>
+        obtain ⟨rfl,_⟩ := List.cons.inj hs
+        exact hl p c s he
+
+private abbrev IsPerm (n : ℕ) (l : List ℕ) := l.Perm (List.range n)
+
+private lemma perm_size {n : ℕ} {l : List ℕ} (h : IsPerm n l) : l.length=n := by
+  simpa using h.length_eq
+
+private lemma perm_mem {n : ℕ} {l : List ℕ} (h : IsPerm n l) {x : ℕ} :
+    x ∈ l ↔ x < n := h.mem_iff.trans List.mem_range
+
+private lemma perm_of_bounds {n : ℕ} {l : List ℕ} (nd : l.Nodup) (hl : l.length=n)
+    (hh : ∀ x ∈ l, x < n) : IsPerm n l := by
+  classical
+  have hs : l.toFinset ⊆ Finset.range n := by
+    simpa [Finset.subset_iff] using hh
+  have eq : l.toFinset = Finset.range n := by
+    apply Finset.eq_of_subset_of_card_le hs
+    simp [List.toFinset_card_of_nodup nd,hl]
+  apply (List.perm_ext_iff_of_nodup nd List.nodup_range).mpr
+  intro x
+  simpa using show x ∈ l.toFinset ↔ x ∈ Finset.range n by rw [eq]
+
+private lemma parts_perm {n : ℕ} {l r : List ℕ} (hp : IsPerm (n+1) (l++n::r))
+    (cross : ∀ x ∈ l, ∀ y ∈ r, y < x) :
+    IsPerm r.length r ∧ IsPerm l.length (l.map (·-r.length)) ∧
+      l = (l.map (·-r.length)).map (·+r.length) := by
+  classical
+  have hlr : l.length+r.length=n := by
+    have eq := perm_size hp
+    simp at eq
+    omega
+  have nd : (l++n::r).Nodup := hp.nodup_iff.mpr List.nodup_range
+  have rn : r.Nodup := (List.nodup_cons.mp nd.of_append_right).2
+  have ln : l.Nodup := nd.of_append_left
+  have notMax (x : ℕ) (hx : x ∈ r) : x < n := by
+    have hb := (perm_mem hp).mp (show x ∈ l++n::r by simp [hx])
+    have hne : x≠n := fun eq => (List.nodup_cons.mp nd.of_append_right).1 (eq ▸ hx)
+    omega
+  have rlower {y : ℕ} (hy : y ∈ r) {x : ℕ} (hxy : x≤y) : x ∈ r := by
+    have hx : x ∈ l++n::r := (perm_mem hp).mpr (by have := notMax y hy; omega)
+    rcases List.mem_append.mp hx with hx | hx
+    · have := cross x hx y hy
+      omega
+    · rcases List.mem_cons.mp hx with rfl | hx
+      · have := notMax y hy
+        omega
+      · exact hx
+  have hr : IsPerm r.length r := by
+    apply perm_of_bounds rn rfl
+    intro y hy
+    have sub : Finset.range (y+1) ⊆ r.toFinset := by
+      intro x hx
+      exact List.mem_toFinset.mpr (rlower hy (by simpa using (Finset.mem_range.mp hx)))
+    have := Finset.card_le_card sub
+    simp [List.toFinset_card_of_nodup rn] at this
+    omega
+  have lb {x : ℕ} (hx : x ∈ l) : r.length≤x := by
+    by_contra! h
+    have inR := (perm_mem hr).mpr h
+    have hh := (List.disjoint_of_nodup_append nd) hx
+    exact hh (List.mem_cons_of_mem n inR)
+  have lu {x : ℕ} (hx : x ∈ l) : x < n := by
+    have h := (perm_mem hp).mp (List.mem_append_left _ hx)
+    have hne : x ≠ n := fun eq => (List.disjoint_of_nodup_append nd) hx (by simp [eq])
+    omega
+  have back : (l.map (·-r.length)).map (·+r.length) = l := by
+    rw [List.map_map]
+    conv_rhs => rw [←List.map_id l]
+    apply List.map_congr_left
+    intro x hx
+    exact Nat.sub_add_cancel (lb hx)
+  refine ⟨hr,?_,back.symm⟩
+  apply perm_of_bounds
+  · have hnd : ((l.map (·-r.length)).map (·+r.length)).Nodup := back.symm ▸ ln
+    exact List.Nodup.of_map _ hnd
+  · simp
+  · intro x hx
+    obtain ⟨y,hy,rfl⟩ := List.mem_map.mp hx
+    have := lu hy
+    have := lb hy
+    omega
+
+private lemma combine_perm {i j : ℕ} {l r : List ℕ}
+    (hl : IsPerm i l) (hr : IsPerm j r) :
+    IsPerm (i+j+1) (l.map (·+j) ++ (i+j)::r) := by
+  apply perm_of_bounds
+  · rw [List.nodup_append]
+    refine ⟨(hl.nodup_iff.mpr List.nodup_range).map (fun _ _ e => by omega),?_,?_⟩
+    · apply List.nodup_cons.mpr
+      refine ⟨fun h => ?_,hr.nodup_iff.mpr List.nodup_range⟩
+      have := (perm_mem hr).mp h
+      omega
+    · intro x hx z hz heq
+      subst z
+      obtain ⟨y,hym,rfl⟩ := List.mem_map.mp hx
+      have hyl := (perm_mem hl).mp hym
+      rcases List.mem_cons.mp hz with e | h
+      · omega
+      · have := (perm_mem hr).mp h
+        omega
+  · simp [perm_size hl,perm_size hr]; omega
+  · intro x hx
+    rcases List.mem_append.mp hx with h | h
+    · obtain ⟨y,hy,rfl⟩ := List.mem_map.mp h
+      have := (perm_mem hl).mp hy
+      omega
+    · rcases List.mem_cons.mp h with rfl | h
+      · omega
+      · have := (perm_mem hr).mp h
+        omega
+
+private lemma split_good {k n : ℕ} {l r : List ℕ}
+    (hp : IsPerm (n+1) (l++n::r)) (hg : Good k (l++n::r)) :
+    IsPerm r.length r ∧ IsPerm l.length (l.map (·-r.length)) ∧
+      Good k (l.map (·-r.length)) ∧ Good (k-(l.length+1)) r ∧
+      l = (l.map (·-r.length)).map (·+r.length) := by
+  have hd := hp.nodup_iff.mpr List.nodup_range
+  have disj {a : ℕ} (ha : a ∈ l) (hb : a ∈ n::r) : False :=
+    List.disjoint_of_nodup_append hd ha hb
+  have hN : n ∉ r := (List.nodup_cons.mp hd.of_append_right).1
+  have left (x : ℕ) (hx : x ∈ l) : x < n := by
+    have := (perm_mem hp).mp (List.mem_append_left _ hx)
+    have hne : x ≠ n := fun eq => disj hx (by simp [eq])
+    omega
+  have right (x : ℕ) (hx : x ∈ r) : x < n := by
+    have := (perm_mem hp).mp (List.mem_append_right l (List.mem_cons_of_mem n hx))
+    have hne : x ≠ n := fun eq => hN (eq ▸ hx)
+    omega
+  have hc := cross_of_avoid hg.1 right (fun x hx y hy he => disj hx
+    (List.mem_cons_of_mem n (he.symm ▸ hy)))
+  obtain ⟨rperm,lperm,back⟩ := parts_perm hp hc
+  have ⟨avl,avr⟩ := (avoid_pivot left right hc).mp hg.1
+  have ⟨bl,_,br⟩ := (bound_pivot left right hc).mp hg.2
+  refine ⟨rperm,lperm,⟨?_,?_⟩,⟨avr,br⟩,back⟩
+  · rw [back] at avl
+    exact (avoid_map_add _ _).mp avl
+  · rw [back] at bl
+    exact (bound_map_add _ _ _).mp bl
+
+private lemma combine_good {k i j : ℕ} (hk : 0 < k) {l r : List ℕ}
+    (hl : IsPerm i l) (hr : IsPerm j r) (hgl : Good k l) (hgr : Good (k-(i+1)) r) :
+    Good k (l.map (·+j) ++ (i+j)::r) := by
+  have left (x : ℕ) (hx : x ∈ l.map (·+j)) : x < i+j := by
+    obtain ⟨y,hy,rfl⟩ := List.mem_map.mp hx
+    exact Nat.add_lt_add_right ((perm_mem hl).mp hy) _
+  have right (x : ℕ) (hx : x ∈ r) : x < i+j := by
+    have := (perm_mem hr).mp hx
+    omega
+  have cross (x : ℕ) (hx : x ∈ l.map (·+j)) (y : ℕ) (hy : y ∈ r) : y < x := by
+    obtain ⟨z,_,rfl⟩ := List.mem_map.mp hx
+    have := (perm_mem hr).mp hy
+    omega
+  refine ⟨(avoid_pivot left right cross).mpr ⟨(avoid_map_add _ _).mpr hgl.1,hgr.1⟩,
+    (bound_pivot left right cross).mpr ⟨(bound_map_add _ _ _).mpr hgl.2,hk,?_⟩⟩
+  simpa [perm_size hl] using hgr.2
+
+
+
+open Classical in
+private noncomputable def valid (k n : ℕ) : Finset (List ℕ) :=
+  (List.range n).permutations.toFinset.filter (Good k)
+
+private lemma mem_valid {k n : ℕ} {l : List ℕ} :
+    l ∈ valid k n ↔ IsPerm n l ∧ Good k l := by
+  classical
+  simp [valid,List.mem_permutations]
+
+private noncomputable def count (k n : ℕ) : ℕ := (valid k n).card
+
+private lemma good_nil (k : ℕ) : Good k [] := by
+  constructor
+  · intro a b c h
+    simp at h
+  · intro p c q h
+    have := congrArg List.length h
+    simp at this
+
+private lemma count_zero (k : ℕ) : count k 0 = 1 := by
+  have eq : valid k 0 = {[]} := by
+    ext w
+    simp only [mem_valid,Finset.mem_singleton]
+    constructor
+    · intro h
+      simpa using perm_size h.1
+    · rintro rfl
+      exact ⟨List.Perm.nil,good_nil k⟩
+  simp [count,eq]
+
+private lemma count_no_budget (n : ℕ) : count 0 (n+1) = 0 := by
+  have eq : valid 0 (n+1) = ∅ := by
+    ext w
+    simp only [mem_valid,Finset.notMem_empty,iff_false]
+    rintro ⟨perm,_,h⟩
+    cases w with
+    | nil => have eq := perm_size perm; simp at eq
+    | cons x w => have hh := h [] x w rfl; omega
+  simp [count,eq]
+
+private def combine (i j : ℕ) (l r : List ℕ) : List ℕ :=
+  l.map (·+j) ++ (i+j)::r
+
+private noncomputable def tagged (k n : ℕ) : Finset (ℕ × (List ℕ × List ℕ)) :=
+  open Classical in
+  (Finset.range (n+1)).biUnion fun i =>
+    ((valid k i).product (valid (k-(i+1)) (n-i))).image (fun lr => (i,lr))
+
+private lemma mem_tagged {k n i : ℕ} {l r : List ℕ} :
+    (i,l,r) ∈ tagged k n ↔ i ≤ n ∧ l ∈ valid k i ∧ r ∈ valid (k-(i+1)) (n-i) := by
+  classical
+  simp [tagged,Prod.ext_iff]
+
+private lemma count_split {k n : ℕ} (hk : 0 < k) :
+    count k (n+1) = ∑ i ∈ Finset.range (n+1), count k i * count (k-(i+1)) (n-i) := by
+  classical
+  have htag : (tagged k n).card = ∑ i ∈ Finset.range (n+1),
+      count k i * count (k-(i+1)) (n-i) := by
+    unfold tagged
+    rw [Finset.card_biUnion]
+    · apply Finset.sum_congr rfl
+      intro i _
+      rw [Finset.card_image_of_injective _ (fun _ _ e => (Prod.mk.inj e).2)]
+      exact Finset.card_product _ _
+    · intro i _ j _ hn
+      apply Finset.disjoint_left.mpr
+      rintro v hi hj
+      obtain ⟨u,_,rfl⟩ := Finset.mem_image.mp hi
+      obtain ⟨u',_,e⟩ := Finset.mem_image.mp hj
+      exact hn (Prod.mk.inj e).1.symm
+  rw [←htag]
+  symm
+  apply Finset.card_bij (fun x _ => combine x.1 (n-x.1) x.2.1 x.2.2)
+  · rintro ⟨i,l,r⟩ h
+    obtain ⟨hi,hl,hr⟩ := mem_tagged.mp h
+    obtain ⟨hp,hgl⟩ := mem_valid.mp hl
+    obtain ⟨hq,hgr⟩ := mem_valid.mp hr
+    apply mem_valid.mpr
+    have eq : i+(n-i)=n := Nat.add_sub_of_le hi
+    exact ⟨by simpa only [combine,eq] using combine_perm hp hq,combine_good hk hp hq hgl hgr⟩
+  · rintro ⟨i,l,r⟩ h ⟨j,l',r'⟩ h' e
+    obtain ⟨hi,hl,hr⟩ := mem_tagged.mp h
+    obtain ⟨hj,hl',hr'⟩ := mem_tagged.mp h'
+    have pl := (mem_valid.mp hl).1
+    have pr := (mem_valid.mp hr).1
+    have pl' := (mem_valid.mp hl').1
+    have pr' := (mem_valid.mp hr').1
+    change combine i (n-i) l r = combine j (n-j) l' r' at e
+    simp only [combine,Nat.add_sub_of_le hi,Nat.add_sub_of_le hj] at e
+    have leftBound {a b : ℕ} {w : List ℕ} (ha : IsPerm a w) :
+        ∀ x ∈ w.map (·+b), x < a+b := by
+      intro x hx
+      obtain ⟨z,hz,rfl⟩ := List.mem_map.mp hx
+      exact Nat.add_lt_add_right ((perm_mem ha).mp hz) _
+    have line :
+        l.map (·+(n-i)) = l'.map (·+(n-j)) ∧ r=r' := by
+      rcases List.append_eq_append_iff.mp e with ⟨s,he,hs⟩ | ⟨s,he,hs⟩
+      · cases s with
+        | nil => exact ⟨by simpa using he.symm,(by simpa using hs)⟩
+        | cons x xs =>
+          have ex := (List.cons.inj hs).1
+          have hmem : x ∈ l'.map (·+(n-j)) := by simp [he]
+          have ht := leftBound pl' x hmem
           omega
+      · cases s with
+        | nil => exact ⟨by simpa using he,(by simpa using hs.symm)⟩
+        | cons x xs =>
+          have ex := (List.cons.inj hs).1
+          have hmem : x ∈ l.map (·+(n-i)) := by simp [he]
+          have ht := leftBound pl x hmem
+          omega
+    have same : i=j := by
+      have eq := congrArg List.length line.1
+      simpa [perm_size pl,perm_size pl'] using eq
+    subst j
+    have left : l=l' := by
+      simpa [List.map_map,Function.comp_def] using congrArg (List.map (·-(n-i))) line.1
+    simp only [left,line.2]
+  · intro w hw
+    obtain ⟨hp,hg⟩ := mem_valid.mp hw
+    have maxIn : n ∈ w := (perm_mem hp).mpr (by omega)
+    obtain ⟨l,r,rfl⟩ := List.append_of_mem maxIn
+    have hlr : l.length+r.length=n := by have e := perm_size hp; simp at e; omega
+    obtain ⟨hr,hl,hgl,hgr,back⟩ := split_good hp hg
+    have hi : l.length ≤ n := by omega
+    have hj : n-l.length=r.length := by omega
+    refine ⟨(l.length,l.map (·-r.length),r),mem_tagged.mpr ⟨hi,mem_valid.mpr ⟨hl,hgl⟩,?_⟩,?_⟩
+    · rw [hj]
+      exact mem_valid.mpr ⟨hr,hgr⟩
+    · change combine l.length (n-l.length) (l.map (·-r.length)) r = l++n::r
+      rw [hj,combine,hlr,←back]
 
-/-- Every 132-avoiding permutation of `Fin (n + 1)` is of the form `gluePerm k α β`. -/
-lemma exists_gluePerm_of_avoids132 {n : ℕ} (σ : Equiv.Perm (Fin (n + 1))) (hσ : Avoids132 σ) :
-    ∃ (k : Fin (n + 1)) (α : Equiv.Perm (Fin k.1)) (β : Equiv.Perm (Fin (n - k.1))),
-      σ = gluePerm k α β := by
-  let k : Fin (n + 1) := σ.symm (Fin.last n)
-  have hσk : σ k = Fin.last n := σ.apply_symm_apply (Fin.last n)
-  -- Every `i < k` and `j > k` satisfy `σ j < σ i`!
-  have hsep : ∀ i j : Fin (n + 1), i.1 < k.1 → k.1 < j.1 → (σ j).1 < (σ i).1 := by
-    intro i j hik hkj
-    by_contra hle
-    have hneq : σ i ≠ σ j := fun h => by have := congrArg Fin.val (σ.injective h); omega
-    have hlt : σ i < σ j := by
-      rw [Fin.lt_def]
-      have : (σ i).1 ≠ (σ j).1 := fun h => hneq (Fin.ext h)
-      omega
-    have hjk_lt : σ j < σ k := by
-      rw [hσk, Fin.lt_def]
-      have hne : σ j ≠ Fin.last n := fun h => by
-        have := σ.injective (h.trans hσk.symm)
-        have := congrArg Fin.val this; omega
-      have h2 := (σ j).2
-      simp only [Fin.val_last]
-      have : (σ j).1 ≠ n := fun h => hne (Fin.ext h)
-      omega
-    exact hσ i k j hik hkj ⟨hlt, hjk_lt⟩
-  -- Therefore `i < k → n - k ≤ σ i` and `j > k → σ j < n - k`!
-  have hleft_ge : ∀ i : Fin (n + 1), i.1 < k.1 → n - k.1 ≤ (σ i).1 := by
-    intro i hik
-    have hsub : (Finset.univ.filter fun j : Fin (n + 1) => k.1 < j.1).image σ ⊆
-        Finset.univ.filter fun v : Fin (n + 1) => v.1 < (σ i).1 := by
-      intro v hv
-      rw [Finset.mem_image] at hv
-      rcases hv with ⟨j, hj, rfl⟩
-      rw [Finset.mem_filter] at hj ⊢
-      exact ⟨Finset.mem_univ _, hsep i j hik hj.2⟩
-    have hcard := Finset.card_le_card hsub
-    rw [Finset.card_image_of_injective _ σ.injective] at hcard
-    have hc1 : (Finset.univ.filter fun j : Fin (n + 1) => k.1 < j.1).card = n - k.1 := by
-      rw [show n - k.1 = (Finset.univ : Finset (Fin (n - k.1))).card by simp]
-      symm
-      apply Finset.card_bij (fun r _ => ⟨k.1 + 1 + r.1, by omega⟩)
-      · intro r _; rw [Finset.mem_filter]; exact ⟨Finset.mem_univ _, by dsimp; omega⟩
-      · intro r1 _ r2 _ h; have := congrArg Fin.val h; dsimp at this; exact Fin.ext (by omega)
-      · intro j hj; rw [Finset.mem_filter] at hj
-        exact ⟨⟨j.1 - k.1 - 1, by omega⟩, Finset.mem_univ _, Fin.ext (by dsimp; omega)⟩
-    have hc2 : (Finset.univ.filter fun v : Fin (n + 1) => v.1 < (σ i).1).card = (σ i).1 := by
-      conv_rhs => rw [show (σ i).1 = (Finset.univ : Finset (Fin (σ i).1)).card by simp]
-      symm
-      apply Finset.card_bij (fun r _ => ⟨r.1, by have := (σ i).2; omega⟩)
-      · intro r _; rw [Finset.mem_filter]; exact ⟨Finset.mem_univ _, r.2⟩
-      · intro r1 _ r2 _ h; exact Fin.ext (by simpa using congrArg Fin.val h)
-      · intro v hv; rw [Finset.mem_filter] at hv
-        exact ⟨⟨v.1, hv.2⟩, Finset.mem_univ _, Fin.ext rfl⟩
-    omega
-  have hright_lt : ∀ j : Fin (n + 1), k.1 < j.1 → (σ j).1 < n - k.1 := by
-    intro j hkj
-    have hsub : (Finset.univ.filter fun i : Fin (n + 1) => i.1 ≤ k.1).image σ ⊆
-        Finset.univ.filter fun v : Fin (n + 1) => (σ j).1 < v.1 := by
-      intro v hv
-      rw [Finset.mem_image] at hv
-      rcases hv with ⟨i, hi, rfl⟩
-      rw [Finset.mem_filter] at hi ⊢
-      refine ⟨Finset.mem_univ _, ?_⟩
-      by_cases hik : i.1 < k.1
-      · exact hsep i j hik hkj
-      · have heq : i = k := Fin.ext (by omega)
-        rw [heq, hσk]
-        have hne : σ j ≠ Fin.last n := fun h => by
-          have := congrArg Fin.val (σ.injective (h.trans hσk.symm)); omega
-        have h2 := (σ j).2
-        simp only [Fin.val_last]
-        have : (σ j).1 ≠ n := fun h => hne (Fin.ext h)
-        omega
-    have hcard := Finset.card_le_card hsub
-    rw [Finset.card_image_of_injective _ σ.injective] at hcard
-    have hc1 : (Finset.univ.filter fun i : Fin (n + 1) => i.1 ≤ k.1).card = k.1 + 1 := by
-      conv_rhs => rw [show k.1 + 1 = (Finset.univ : Finset (Fin (k.1 + 1))).card by simp]
-      symm
-      apply Finset.card_bij (fun r _ => ⟨r.1, by omega⟩)
-      · intro r _; rw [Finset.mem_filter]; exact ⟨Finset.mem_univ _, by dsimp; omega⟩
-      · intro r1 _ r2 _ h; exact Fin.ext (by simpa using congrArg Fin.val h)
-      · intro i hi; rw [Finset.mem_filter] at hi
-        exact ⟨⟨i.1, by omega⟩, Finset.mem_univ _, Fin.ext rfl⟩
-    have hc2 : (Finset.univ.filter fun v : Fin (n + 1) => (σ j).1 < v.1).card = n - (σ j).1 := by
-      conv_rhs => rw [show n - (σ j).1 = (Finset.univ : Finset (Fin (n - (σ j).1))).card by simp]
-      symm
-      apply Finset.card_bij (fun r _ => ⟨(σ j).1 + 1 + r.1, by omega⟩)
-      · intro r _; rw [Finset.mem_filter]; exact ⟨Finset.mem_univ _, by dsimp; omega⟩
-      · intro r1 _ r2 _ h; have := congrArg Fin.val h; dsimp at this; exact Fin.ext (by omega)
-      · intro v hv; rw [Finset.mem_filter] at hv
-        exact ⟨⟨v.1 - (σ j).1 - 1, by omega⟩, Finset.mem_univ _, Fin.ext (by dsimp; omega)⟩
-    omega
-  -- Construct `α : Perm (Fin k.1)` and `β : Perm (Fin (n - k.1))` via `Equiv.ofBijective`!
-  have hα_lt : ∀ i : Fin k.1, (σ ⟨i.1, by omega⟩).1 < n := by
-    intro i
-    have hne : σ ⟨i.1, by omega⟩ ≠ Fin.last n := fun h => by
-      have := congrArg Fin.val (σ.injective (h.trans hσk.symm))
-      dsimp at this; omega
-    have h2 := (σ ⟨i.1, by omega⟩).2
-    have : (σ ⟨i.1, by omega⟩).1 ≠ n := fun h => hne (Fin.ext h)
-    omega
-  let αf : Fin k.1 → Fin k.1 := fun i =>
-    ⟨(σ ⟨i.1, by omega⟩).1 - (n - k.1), by
-      have := hα_lt i
-      have := hleft_ge ⟨i.1, by omega⟩ i.2
-      omega⟩
-  have hα_inj : Function.Injective αf := by
-    intro i1 i2 h
-    have hv := congrArg Fin.val h
-    dsimp only [αf] at hv
-    have hge1 := hleft_ge ⟨i1.1, by omega⟩ i1.2
-    have hge2 := hleft_ge ⟨i2.1, by omega⟩ i2.2
-    have heq : σ ⟨i1.1, by omega⟩ = σ ⟨i2.1, by omega⟩ := Fin.ext (by omega)
-    exact Fin.ext (by simpa using congrArg Fin.val (σ.injective heq))
-  let α : Equiv.Perm (Fin k.1) := Equiv.ofBijective αf (Finite.injective_iff_bijective.mp hα_inj)
-  let βf : Fin (n - k.1) → Fin (n - k.1) := fun r =>
-    ⟨(σ ⟨k.1 + 1 + r.1, by omega⟩).1, hright_lt ⟨k.1 + 1 + r.1, by omega⟩ (by dsimp; omega)⟩
-  have hβ_inj : Function.Injective βf := by
-    intro r1 r2 h
-    have hv := congrArg Fin.val h
-    dsimp only [βf] at hv
-    have heq : σ ⟨k.1 + 1 + r1.1, by omega⟩ = σ ⟨k.1 + 1 + r2.1, by omega⟩ := Fin.ext hv
-    have hval := congrArg Fin.val (σ.injective heq)
-    dsimp only at hval
-    exact Fin.ext (by omega)
-  let β : Equiv.Perm (Fin (n - k.1)) := Equiv.ofBijective βf (Finite.injective_iff_bijective.mp hβ_inj)
-  refine ⟨k, α, β, ?_⟩
+
+
+private def permWord {n : ℕ} (σ : Equiv.Perm (Fin n)) : List ℕ :=
+  List.ofFn fun i => (σ i).val
+
+private lemma perm_word_perm {n : ℕ} (σ : Equiv.Perm (Fin n)) : IsPerm n (permWord σ) := by
+  apply perm_of_bounds
+  · rw [permWord,List.ofFn_eq_map]
+    exact (List.nodup_finRange _).map (fun a b h => σ.injective (Fin.val_injective h))
+  · simp [permWord]
+  · intro x hx
+    obtain ⟨i,rfl⟩ := List.mem_ofFn.mp hx
+    exact (σ i).isLt
+
+private lemma perm_word_injective (n : ℕ) : Function.Injective (@permWord n) := by
+  intro a b h
+  have e := List.ofFn_injective h
   ext i
-  by_cases hik : i.1 < k.1
-  · rw [gluePerm_val_lt k α β i hik]
-    dsimp only [α]
-    rw [Equiv.ofBijective_apply]
-    dsimp only [αf]
-    have hge := hleft_ge i hik
-    have hi_eq : (⟨i.1, by omega⟩ : Fin (n + 1)) = i := Fin.ext rfl
-    rw [hi_eq]; omega
-  · by_cases heq : i.1 = k.1
-    · have hi : i = k := Fin.ext heq
-      rw [hi, gluePerm_val_eq, hσk]
-    · rw [gluePerm_val_gt k α β i (by omega)]
-      dsimp only [β]
-      rw [Equiv.ofBijective_apply]
-      dsimp only [βf]
-      have hi_eq : (⟨k.1 + 1 + (i.1 - k.1 - 1), by omega⟩ : Fin (n + 1)) = i := Fin.ext (by dsimp; omega)
-      rw [hi_eq]
+  exact congrFun e i
 
-lemma gluePerm_injective {n : ℕ}
-    {k1 k2 : Fin (n + 1)}
-    {α1 : Equiv.Perm (Fin k1.1)} {β1 : Equiv.Perm (Fin (n - k1.1))}
-    {α2 : Equiv.Perm (Fin k2.1)} {β2 : Equiv.Perm (Fin (n - k2.1))}
-    (h : gluePerm k1 α1 β1 = gluePerm k2 α2 β2) :
-    k1 = k2 := by
-  have h1 := gluePerm_val_eq k1 α1 β1
-  have h2 := gluePerm_val_eq k2 α2 β2
-  rw [h] at h1
-  exact (gluePerm k2 α2 β2).injective (h1.trans h2.symm)
+private lemma perm_word_exists {n : ℕ} {l : List ℕ} (hl : IsPerm n l) :
+    ∃ σ : Equiv.Perm (Fin n), permWord σ=l := by
+  classical
+  have len := perm_size hl
+  let idx (i : Fin n) : Fin l.length := Fin.cast len.symm i
+  let f (i : Fin n) : Fin n :=
+    ⟨l.get (idx i),(perm_mem hl).mp (List.get_mem _ _)⟩
+  have inject : Function.Injective f := by
+    intro i j eq
+    have h := (hl.nodup_iff.mpr List.nodup_range).get_inj_iff.mp (congrArg Fin.val eq :
+      l.get (idx i)=l.get (idx j))
+    exact Fin.val_injective (congrArg (fun x : Fin l.length => x.val) h)
+  let σ := Equiv.ofBijective f inject.bijective_of_finite
+  refine ⟨σ,?_⟩
+  apply List.ext_getElem
+  · simp [permWord,len]
+  · intro i hi hj
+    simp only [permWord,List.getElem_ofFn]
+    rfl
 
-lemma gluePerm_same_k_injective {n : ℕ} (k : Fin (n + 1))
-    {α1 α2 : Equiv.Perm (Fin k.1)} {β1 β2 : Equiv.Perm (Fin (n - k.1))}
-    (h : gluePerm k α1 β1 = gluePerm k α2 β2) :
-    α1 = α2 ∧ β1 = β2 := by
+private lemma triple_indices {n : ℕ} (f : Fin n → ℕ) (a b c : ℕ) :
+    [a,b,c] <+ List.ofFn f ↔ ∃ i j k : Fin n, i<j ∧ j<k ∧
+      f i=a ∧ f j=b ∧ f k=c := by
+  rw [List.sublist_iff_exists_fin_orderEmbedding_get_eq]
   constructor
-  · ext i
-    have hi := congrArg (fun σ => (σ ⟨i.1, by omega⟩).1) h
-    rw [gluePerm_val_lt k α1 β1 _ i.2, gluePerm_val_lt k α2 β2 _ i.2] at hi
-    have hi' : (⟨(⟨i.1, by omega⟩ : Fin (n + 1)).1, i.2⟩ : Fin k.1) = i := Fin.ext rfl
-    rw [hi'] at hi
-    omega
-  · ext r
-    have hr := congrArg (fun σ => (σ ⟨k.1 + 1 + r.1, by omega⟩).1) h
-    have hgt : k.1 < (⟨k.1 + 1 + r.1, by omega⟩ : Fin (n + 1)).1 := by dsimp; omega
-    rw [gluePerm_val_gt k α1 β1 _ hgt, gluePerm_val_gt k α2 β2 _ hgt] at hr
-    have hsub : (⟨(⟨k.1 + 1 + r.1, by omega⟩ : Fin (n + 1)).1 - k.1 - 1, by omega⟩ : Fin (n - k.1)) = r :=
-      Fin.ext (by dsimp; omega)
-    rw [hsub] at hr
-    exact hr
+  · rintro ⟨m,eq⟩
+    let cast (i : Fin (List.ofFn f).length) : Fin n :=
+      ⟨i.val, by simpa only [List.length_ofFn] using i.isLt⟩
+    exact ⟨cast (m 0),cast (m 1),cast (m 2),m.strictMono (show (0 : Fin 3) < 1 by decide),
+      m.strictMono (show (1 : Fin 3) < 2 by decide),by simpa [cast] using (eq 0).symm,
+      by simpa [cast] using (eq 1).symm,by simpa [cast] using (eq 2).symm⟩
+  · rintro ⟨i,j,k,hij,hjk,hi,hj,hk⟩
+    let v : Fin 3 → Fin n := ![i,j,k]
+    have hv : StrictMono v := Fin.strictMono_iff_lt_succ.mpr (by
+      intro a
+      fin_cases a
+      · exact hij
+      · exact hjk)
+    let cast : Fin n → Fin (List.ofFn f).length := Fin.cast (by simp)
+    have strict : StrictMono (cast ∘ v) :=
+      (Fin.cast_strictMono _).comp hv
+    refine ⟨OrderEmbedding.ofStrictMono (cast ∘ v) strict,?_⟩
+    intro a
+    fin_cases a
+    · simpa [cast,v] using hi.symm
+    · simpa [cast,v] using hj.symm
+    · simpa [cast,v] using hk.symm
 
-/-! ## Step 3: Universal Recurrence for `goodCount b n` -/
+private lemma word_avoid {n : ℕ} (σ : Equiv.Perm (Fin n)) :
+    Avoid (permWord σ) ↔ Avoids132 σ := by
+  constructor
+  · intro h i j k hij hjk bad
+    have hs : [(σ i).val,(σ j).val,(σ k).val] <+ permWord σ :=
+      (triple_indices _ _ _ _).mpr ⟨i,j,k,hij,hjk,rfl,rfl,rfl⟩
+    exact h _ _ _ hs bad
+  · intro h a b c hs bad
+    obtain ⟨i,j,k,hij,hjk,hi,hj,hk⟩ := (triple_indices _ _ _ _).mp hs
+    apply h i j k hij hjk
+    change (σ i).val < (σ k).val ∧ (σ k).val < (σ j).val
+    rwa [hi,hj,hk]
 
-lemma goodCount_zero (b : ℕ) : goodCount b 0 = 1 := by
-  dsimp only [goodCount]
-  have huniv : Finset.univ.filter (fun σ : Equiv.Perm (Fin 0) => Good b σ) = Finset.univ := by
-    ext σ
-    rw [Finset.mem_filter]
-    simp only [Finset.mem_univ, true_and, iff_true, Good, Avoids132]
-    exact ⟨fun i => Fin.elim0 i, fun j => Fin.elim0 j⟩
-  rw [huniv, Finset.card_univ, Fintype.card_perm, Fintype.card_fin, Nat.factorial_zero]
+private def before {n : ℕ} (σ : Equiv.Perm (Fin n)) (j : Fin n) : ℕ :=
+  (Finset.univ.filter fun i : Fin n => i<j ∧ σ j < σ i).card
 
-lemma goodCount_succ (b n : ℕ) (hb : 1 ≤ b) :
-    goodCount b (n + 1) =
-      goodCount b n +
-        ∑ k ∈ Finset.range (min n (b - 1)), goodCount b k * goodCount (b - (k + 1)) (n - k) := by
-  dsimp only [goodCount]
-  set S := Finset.univ.filter (fun σ : Equiv.Perm (Fin (n + 1)) => Good b σ)
-  -- Partition `S` by `k = σ.symm (Fin.last n)`!
-  have hfiber : S.card =
-      ∑ k : Fin (n + 1), (S.filter fun σ => σ.symm (Fin.last n) = k).card := by
-    rw [← Finset.card_biUnion]
-    · congr 1; ext σ; simp
-    · intro k1 _ k2 _ hne
-      change Disjoint _ _
-      rw [Finset.disjoint_left]
-      intro σ h1 h2
-      rw [Finset.mem_filter] at h1 h2
-      exact hne (h1.2.symm.trans h2.2)
-  rw [hfiber, Fin.sum_univ_castSucc]
-  -- Last term `k = Fin.last n`: equals `goodCount b n`!
-  have hlast : (S.filter fun σ => σ.symm (Fin.last n) = Fin.last n).card =
-      (Finset.univ.filter (fun α : Equiv.Perm (Fin n) => Good b α)).card := by
-    symm
-    apply Finset.card_bij (fun α _ => gluePerm (Fin.last n) α (Equiv.refl _))
-    · intro α hα
-      rw [Finset.mem_filter] at hα
-      rw [Finset.mem_filter, Finset.mem_filter]
-      refine ⟨⟨Finset.mem_univ _, (gluePerm_good_iff hb (Fin.last n) α (Equiv.refl _)).mpr
-        ⟨hα.2, Or.inl (by simp)⟩⟩, ?_⟩
-      apply (gluePerm (Fin.last n) α (Equiv.refl _)).injective
-      rw [Equiv.apply_symm_apply, gluePerm_val_eq]
-    · intro α1 _ α2 _ h
-      exact (gluePerm_same_k_injective (Fin.last n) h).1
-    · intro σ hσ
-      rw [Finset.mem_filter, Finset.mem_filter] at hσ
-      obtain ⟨k, α, β, rfl⟩ := exists_gluePerm_of_avoids132 σ hσ.1.2.1
-      have hk : k = Fin.last n := by
-        have h1 : (gluePerm k α β).symm (Fin.last n) = k := by
-          apply (gluePerm k α β).injective
-          rw [Equiv.apply_symm_apply, gluePerm_val_eq]
-        exact h1.symm.trans hσ.2
-      subst hk
-      have hβ : β = Equiv.refl _ := by ext r; exact Fin.elim0 (Fin.cast (by simp) r)
-      subst hβ
-      have hα := ((gluePerm_good_iff hb (Fin.last n) α (Equiv.refl _)).mp hσ.1.2).1
-      exact ⟨α, Finset.mem_filter.mpr ⟨Finset.mem_univ _, hα⟩, rfl⟩
-  rw [hlast, add_comm]
+private lemma prefix_count {n : ℕ} (σ : Equiv.Perm (Fin n)) (j : Fin n) :
+    (((permWord σ).take j.val).filter fun x => decide ((σ j).val < x)).length = before σ j := by
+  let cast : Fin j.val → Fin n := Fin.castLE j.isLt.le
+  let p (i : Fin j.val) : Bool := decide (σ j < σ (cast i))
+  have htake : (permWord σ).take j.val = (List.finRange j.val).map (fun i => (σ (cast i)).val) := by
+    rw [permWord,←Fin.ofFn_take_eq_take_ofFn j.isLt.le,List.ofFn_eq_map]
+    rfl
+  rw [htake,List.filter_map,List.length_map]
+  change ((List.finRange j.val).filter p).length = _
+  rw [←List.toFinset_card_of_nodup ((List.nodup_finRange _).filter p),←List.filter_toFinset,List.toFinset_finRange]
+  unfold before
+  apply Finset.card_bij (fun i _ => cast i)
+  · intro i hi
+    obtain ⟨_,h⟩ := Finset.mem_filter.mp hi
+    exact Finset.mem_filter.mpr ⟨Finset.mem_univ _, i.isLt, h⟩
+  · intro i _ k _ h
+    exact Fin.val_injective (congrArg (fun j : Fin n => j.val) h)
+  · intro i hi
+    obtain ⟨_,hl,h⟩ := Finset.mem_filter.mp hi
+    exact ⟨⟨i.val,hl⟩,Finset.mem_filter.mpr ⟨Finset.mem_univ _,h⟩,rfl⟩
+
+private lemma word_bound {n : ℕ} (σ : Equiv.Perm (Fin n)) (k : ℕ) :
+    Bounded k (permWord σ) ↔ ∀ j, before σ j < k := by
+  have atIndex (j : Fin n) :
+      permWord σ = (permWord σ).take j.val ++ (σ j).val :: (permWord σ).drop (j.val+1) := by
+    have hj : j.val < (permWord σ).length := by simp [permWord]
+    have hget : (permWord σ)[j.val] = (σ j).val := by simp [permWord]
+    rw [←hget,←List.drop_eq_getElem_cons hj,List.take_append_drop]
+  constructor
+  · intro h j
+    rw [←prefix_count]
+    exact h _ _ _ (atIndex j)
+  · intro h p c q eq
+    have hlen := congrArg List.length eq
+    simp [permWord] at hlen
+    let j : Fin n := ⟨p.length,by omega⟩
+    have pre : (permWord σ).take j.val = p := by
+      change (permWord σ).take p.length = p
+      rw [eq,List.take_left]
+    have hcons : (σ j).val = c := by
+      have e := (atIndex j).symm.trans eq
+      rw [pre] at e
+      simp only [List.append_cancel_left_eq,List.cons.injEq] at e
+      exact e.1
+    rw [←pre,←hcons,prefix_count]
+    exact h j
+
+private lemma coeff_as_count (n : ℕ) : A212346 n = count 4 n := by
+  classical
+  have hb (σ : Equiv.Perm (Fin n)) : mmp0400 σ = 0 ↔ ∀ j, before σ j < 4 := by
+    unfold mmp0400 before
+    simp
+  have eval : A212346 n =
+      ((Finset.univ : Finset (Equiv.Perm (Fin n))).filter
+        fun σ => Avoids132 σ ∧ ∀ j, before σ j < 4).card := by
+    unfold A212346 Q132_0400
+    simp only [Polynomial.finsetSum_coeff,Polynomial.coeff_X_pow,eq_comm (a := (0:ℕ))]
+    rw [← Finset.sum_filter]
+    simp only [Finset.filter_filter,Finset.sum_const,smul_eq_mul,mul_one,hb]
+  rw [eval]
+  unfold count
+  apply Finset.card_bij (fun σ _ => permWord σ)
+  · intro σ h
+    obtain ⟨_,ha,hb⟩ := Finset.mem_filter.mp h
+    exact mem_valid.mpr ⟨perm_word_perm σ,(word_avoid σ).mpr ha,(word_bound σ 4).mpr hb⟩
+  · intro a _ b _ h
+    exact perm_word_injective n h
+  · intro w hw
+    obtain ⟨hp,ha,hb⟩ := mem_valid.mp hw
+    obtain ⟨σ,rfl⟩ := perm_word_exists hp
+    exact ⟨σ,Finset.mem_filter.mpr ⟨Finset.mem_univ _,(word_avoid σ).mp ha,(word_bound σ 4).mp hb⟩,rfl⟩
+
+
+
+private lemma count_step {k n : ℕ} (hk : 0 < k) (hn : k-1 ≤ n) :
+    count k (n+1) = count k n + ∑ i ∈ Finset.range (k-1), count k i * count (k-(i+1)) (n-i) := by
+  rw [count_split hk,Finset.sum_range_succ]
+  simp only [Nat.sub_self,count_zero,mul_one]
+  rw [add_comm]
   congr 1
-  -- Remaining terms `k : Fin n` (`k.1 < n`)
-  have hterm : ∀ k : Fin n,
-      (S.filter fun σ => σ.symm (Fin.last n) = k.castSucc).card =
-        if k.1 < b - 1 then
-          (Finset.univ.filter (fun α : Equiv.Perm (Fin k.1) => Good b α)).card *
-            (Finset.univ.filter (fun β : Equiv.Perm (Fin (n - k.1)) => Good (b - (k.1 + 1)) β)).card
-        else 0 := by
-    intro k
-    by_cases hkb : k.1 < b - 1
-    · rw [if_pos hkb, ← Finset.card_product]
-      symm
-      apply Finset.card_bij (fun p _ => gluePerm k.castSucc p.1 p.2)
-      · rintro ⟨α, β⟩ hp
-        rw [Finset.mem_product, Finset.mem_filter, Finset.mem_filter] at hp
-        rw [Finset.mem_filter, Finset.mem_filter]
-        refine ⟨⟨Finset.mem_univ _, (gluePerm_good_iff hb k.castSucc α β).mpr
-          ⟨hp.1.2, Or.inr ⟨by simp; omega, hp.2.2⟩⟩⟩, ?_⟩
-        apply (gluePerm k.castSucc α β).injective
-        rw [Equiv.apply_symm_apply, gluePerm_val_eq]
-      · rintro ⟨α1, β1⟩ _ ⟨α2, β2⟩ _ h
-        obtain ⟨h1, h2⟩ := gluePerm_same_k_injective k.castSucc h
-        exact Prod.ext h1 h2
-      · intro σ hσ
-        rw [Finset.mem_filter, Finset.mem_filter] at hσ
-        obtain ⟨k', α, β, rfl⟩ := exists_gluePerm_of_avoids132 σ hσ.1.2.1
-        have hk' : k' = k.castSucc := by
-          have h1 : (gluePerm k' α β).symm (Fin.last n) = k' := by
-            apply (gluePerm k' α β).injective
-            rw [Equiv.apply_symm_apply, gluePerm_val_eq]
-          exact h1.symm.trans hσ.2
-        subst hk'
-        have hgood := (gluePerm_good_iff hb k.castSucc α β).mp hσ.1.2
-        have hne : k.castSucc.1 ≠ n := by simp; omega
-        rcases hgood.2 with hkn | ⟨_, hβ⟩
-        · exact absurd hkn hne
-        · exact ⟨⟨α, β⟩, Finset.mem_product.mpr
-            ⟨Finset.mem_filter.mpr ⟨Finset.mem_univ _, hgood.1⟩,
-             Finset.mem_filter.mpr ⟨Finset.mem_univ _, hβ⟩⟩, rfl⟩
-    · rw [if_neg hkb, Finset.card_eq_zero, Finset.filter_eq_empty_iff]
-      intro σ hσ hsym
-      rw [Finset.mem_filter] at hσ
-      obtain ⟨k', α, β, rfl⟩ := exists_gluePerm_of_avoids132 σ hσ.2.1
-      have hk' : k' = k.castSucc := by
-        have h1 : (gluePerm k' α β).symm (Fin.last n) = k' := by
-          apply (gluePerm k' α β).injective
-          rw [Equiv.apply_symm_apply, gluePerm_val_eq]
-        exact h1.symm.trans hsym
-      subst hk'
-      have hgood := (gluePerm_good_iff hb k.castSucc α β).mp hσ.2
-      rcases hgood.2 with hkn | ⟨hklt, _⟩
-      · simp at hkn; omega
-      · simp at hklt; omega
-  rw [Finset.sum_congr rfl fun k _ => hterm k, Fin.sum_univ_eq_sum_range
-    (fun k => if k < b - 1 then
-      (Finset.univ.filter (fun α : Equiv.Perm (Fin k) => Good b α)).card *
-        (Finset.univ.filter (fun β : Equiv.Perm (Fin (n - k)) => Good (b - (k + 1)) β)).card
-      else 0)]
-  rw [← Finset.sum_filter]
-  have hfilt : (Finset.range n).filter (fun k => k < b - 1) = Finset.range (min n (b - 1)) := by
-    ext k; simp only [Finset.mem_filter, Finset.mem_range]; omega
-  rw [hfilt]
+  symm
+  apply Finset.sum_subset (Finset.range_mono hn)
+  intro i hi ho
+  have hi' := Finset.mem_range.mp hi
+  have hbudget : k-(i+1)=0 := by
+    have ho' : k-1 ≤ i := by simpa using ho
+    omega
+  have hlen : n-i = (n-i-1)+1 := by omega
+  rw [hbudget,hlen,count_no_budget,mul_zero]
 
-/-! ## Step 4: Closed Forms for `b = 1, 2, 3, 4` -/
+private lemma count_single {k : ℕ} (hk : 0 < k) : count k 1 = 1 := by
+  simpa [count_zero] using count_split (n := 0) hk
 
-lemma goodCount_one (n : ℕ) : goodCount 1 n = 1 := by
+private lemma count_pair {k : ℕ} (hk : 2 ≤ k) : count k 2 = 2 := by
+  rw [count_split (n := 1) (by omega : 0<k)]
+  norm_num [Finset.sum_range_succ,count_single (by omega : 0<k),count_single (by omega : 0<k-1),count_zero]
+
+private lemma count_one (n : ℕ) : count 1 n = 1 := by
   induction n with
-  | zero => exact goodCount_zero 1
+  | zero => exact count_zero _
   | succ n ih =>
-    rw [goodCount_succ 1 n (by omega)]
-    simp [ih]
+    rw [count_step (k := 1) (by decide) (by omega)]
+    simpa using ih
 
-lemma goodCount_two (n : ℕ) (hn : 1 ≤ n) : goodCount 2 n = n := by
-  induction n, hn using Nat.le_induction with
-  | base =>
-    rw [goodCount_succ 2 0 (by omega)]
-    simp [goodCount_zero]
-  | succ n hn ih =>
-    rw [goodCount_succ 2 n (by omega)]
-    have hmin : min n (2 - 1) = 1 := by omega
-    rw [hmin, Finset.sum_range_one, ih, goodCount_zero, goodCount_one]
+private lemma count_two (n : ℕ) (hn : 1 ≤ n) : count 2 n = n := by
+  induction n with
+  | zero => omega
+  | succ n ih =>
+    cases n with
+    | zero => exact count_single (by decide)
+    | succ n =>
+      rw [count_step (k := 2) (by decide) (by omega), ih (by omega)]
+      norm_num [Finset.sum_range_succ,count_zero,count_one]
 
-lemma goodCount_three_two : goodCount 3 2 = 2 := by
-  have h1 : goodCount 3 1 = 1 := by
-    rw [goodCount_succ 3 0 (by omega)]; simp [goodCount_zero]
-  rw [goodCount_succ 3 1 (by omega)]
-  have hmin : min 1 (3 - 1) = 1 := by omega
-  rw [hmin, Finset.sum_range_one, h1, goodCount_zero, goodCount_two 1 le_rfl]
+private lemma count_three (n : ℕ) (hn : 2 ≤ n) :
+    2*(count 3 n : ℤ) = (n:ℤ)*(n+1)-2 := by
+  induction n with
+  | zero => omega
+  | succ n ih =>
+    by_cases h : n=1
+    · subst n
+      rw [count_pair (by decide : 2 ≤ 3)]
+      norm_num
+    · have hn' : 2≤n := by omega
+      rw [count_step (k := 3) (by decide) (by omega)]
+      norm_num [Finset.sum_range_succ,count_zero,count_single (by decide : 0<3),count_one,count_two n (by omega)]
+      linear_combination ih hn'
 
-lemma goodCount_three (n : ℕ) (hn : 2 ≤ n) : 2 * goodCount 3 n = n * (n + 1) - 2 := by
-  induction n, hn using Nat.le_induction with
-  | base =>
-    rw [goodCount_three_two]
-  | succ n hn ih =>
-    rw [goodCount_succ 3 n (by omega)]
-    have hmin : min n (3 - 1) = 2 := by omega
-    rw [hmin, Finset.sum_range_succ, Finset.sum_range_one]
-    have h31 : goodCount 3 1 = 1 := by
-      rw [goodCount_succ 3 0 (by omega)]; simp [goodCount_zero]
-    rw [goodCount_zero, h31, Nat.sub_zero, goodCount_two n (by omega), goodCount_one]
-    have hge : 2 ≤ n * (n + 1) := by nlinarith
-    have hge2 : 2 ≤ (n + 1) * (n + 1 + 1) := by nlinarith
-    zify [hge, hge2] at ih ⊢
-    linarith
+private lemma count_four (n : ℕ) (hn : 3 ≤ n) :
+    6*(count 4 n : ℤ) = ((n:ℤ)+3)*((n:ℤ)^2-4) := by
+  induction n with
+  | zero => omega
+  | succ n ih =>
+    by_cases h : n=2
+    · subst n
+      rw [count_split (n := 2) (by decide : 0<4)]
+      norm_num [Finset.sum_range_succ,count_zero,count_single (by decide : 0<4),
+        count_single (by decide : 0<2),count_pair (by decide : 2≤4),count_pair (by decide : 2≤3)]
+    · have hn' : 3≤n := by omega
+      rw [count_step (k := 4) (by decide) (by omega)]
+      norm_num [Finset.sum_range_succ,count_zero,count_single (by decide : 0<4),
+        count_pair (by decide : 2≤4),count_one,count_two (n-1) (by omega)]
+      rw [Nat.cast_sub (by omega : 1 ≤ n)]
+      linear_combination ih hn' + 3*count_three n (by omega)
 
-lemma goodCount_four_small :
-    goodCount 4 0 = 1 ∧ goodCount 4 1 = 1 ∧ goodCount 4 2 = 2 ∧ goodCount 4 3 = 5 := by
-  have h0 : goodCount 4 0 = 1 := goodCount_zero 4
-  have h1 : goodCount 4 1 = 1 := by
-    rw [goodCount_succ 4 0 (by omega)]; simp [h0]
-  have h2 : goodCount 4 2 = 2 := by
-    rw [goodCount_succ 4 1 (by omega)]
-    have hmin : min 1 (4 - 1) = 1 := by omega
-    have h31 : goodCount 3 1 = 1 := by
-      rw [goodCount_succ 3 0 (by omega)]; simp [goodCount_zero]
-    rw [hmin, Finset.sum_range_one, h1, h0, h31]
-  have h3 : goodCount 4 3 = 5 := by
-    rw [goodCount_succ 4 2 (by omega)]
-    have hmin : min 2 (4 - 1) = 2 := by omega
-    rw [hmin, Finset.sum_range_succ, Finset.sum_range_one, h2, h0, h1, Nat.sub_zero,
-        goodCount_three_two, goodCount_two 1 le_rfl]
-    norm_num
-  exact ⟨h0, h1, h2, h3⟩
+private lemma closedForm (n : ℕ) (hn : 3 ≤ n) :
+    A212346 n = (n+3)*(n^2-4)/6 := by
+  rw [coeff_as_count]
+  have h := count_four n hn
+  have hn' : 4 ≤ n^2 := by nlinarith
+  have e : 6*count 4 n = (n+3)*(n^2-4) := by
+    exact_mod_cast (by rw [Nat.cast_sub hn']; exact h :
+      (6 : ℤ)*(count 4 n : ℤ) = ((n:ℤ)+3)*((n^2-4:ℕ):ℤ))
+  omega
 
-lemma goodCount_four_mul_six (n : ℕ) (hn : 3 ≤ n) :
-    6 * goodCount 4 n = (n + 3) * (n ^ 2 - 4) := by
-  induction n, hn using Nat.le_induction with
-  | base =>
-    rw [goodCount_four_small.2.2.2]
-    norm_num
-  | succ n hn ih =>
-    rw [goodCount_succ 4 n (by omega)]
-    have hmin : min n (4 - 1) = 3 := by omega
-    rw [hmin, Finset.sum_range_succ, Finset.sum_range_succ, Finset.sum_range_one]
-    have hs := goodCount_four_small
-    rw [hs.1, hs.2.1, hs.2.2.1, Nat.sub_zero, goodCount_two (n - 1) (by omega), goodCount_one]
-    have h3 := goodCount_three n (by omega)
-    have hge1 : 4 ≤ n ^ 2 := by nlinarith
-    have hge2 : 4 ≤ (n + 1) ^ 2 := by nlinarith
-    have hge3 : 2 ≤ n * (n + 1) := by nlinarith
-    have hge4 : 1 ≤ n := by omega
-    zify [hge1, hge2, hge3, hge4] at ih h3 ⊢
-    linarith
+private lemma recurrence (n : ℕ) (hn : 6 < n) :
+    (A212346 n : ℤ) = 4*(A212346 (n-1):ℤ)-6*(A212346 (n-2):ℤ)+
+      4*(A212346 (n-3):ℤ)-(A212346 (n-4):ℤ) := by
+  simp only [coeff_as_count]
+  have h0 := count_four n (by omega)
+  have h1 := count_four (n-1) (by omega)
+  have h2 := count_four (n-2) (by omega)
+  have h3 := count_four (n-3) (by omega)
+  have h4 := count_four (n-4) (by omega)
+  rw [Nat.cast_sub (by omega : 1≤n)] at h1
+  rw [Nat.cast_sub (by omega : 2≤n)] at h2
+  rw [Nat.cast_sub (by omega : 3≤n)] at h3
+  rw [Nat.cast_sub (by omega : 4≤n)] at h4
+  have difference : 6 * ((count 4 n : ℤ) - 4*count 4 (n-1) + 6*count 4 (n-2) -
+      4*count 4 (n-3) + count 4 (n-4)) = 0 := by
+    linear_combination h0-4*h1+6*h2-4*h3+h4
+  omega
 
-/-! ## Step 5: All Three OEIS A212346 Conjectures -/
+open PowerSeries
 
-lemma claim_closed_form (n : ℕ) (hn : 3 ≤ n) :
-    A212346 n = (n + 3) * (n ^ 2 - 4) / 6 := by
-  rw [A212346_eq_goodCount, ← goodCount_four_mul_six n hn, Nat.mul_div_cancel_left _ (by omega)]
+private lemma generating :
+    ((X-(1:PowerSeries ℤ))^4*gfA212346) =
+      2*X^6-5*X^5+3*X^4-X^3+4*X^2-3*X+1 := by
+  have left :
+      ((X-(1:PowerSeries ℤ))^4*gfA212346) =
+        X^4*gfA212346 - PowerSeries.C 4*(X^3*gfA212346) +
+        PowerSeries.C 6*(X^2*gfA212346) - PowerSeries.C 4*(X^1*gfA212346) +
+        gfA212346 := by simp only [map_ofNat]; ring
+  have right : (2*X^6-5*X^5+3*X^4-X^3+4*X^2-3*X+1 : PowerSeries ℤ) =
+      PowerSeries.C 2*X^6-PowerSeries.C 5*X^5+PowerSeries.C 3*X^4-X^3+
+        PowerSeries.C 4*X^2-PowerSeries.C 3*X+1 := by simp only [map_ofNat]
+  rw [left,right]
+  apply PowerSeries.ext
+  intro n
+  by_cases h : 6 < n
+  · have hne : ∀ k ≤ 6, n ≠ k := by intro k hk; omega
+    simp only [map_add,map_sub,PowerSeries.coeff_X_pow_mul',if_pos (show 4≤n by omega),
+      if_pos (show 3≤n by omega),if_pos (show 2≤n by omega),if_pos (show 1≤n by omega),
+      PowerSeries.coeff_C_mul,PowerSeries.coeff_X_pow,PowerSeries.coeff_X,
+      PowerSeries.coeff_one,if_neg (hne 6 (by decide)),if_neg (hne 5 (by decide)),
+      if_neg (hne 4 (by decide)),if_neg (hne 3 (by decide)),if_neg (hne 2 (by decide)),
+      if_neg (hne 1 (by decide)),if_neg (hne 0 (by decide)),mul_zero,add_zero,sub_zero,
+      gfA212346,PowerSeries.coeff_mk]
+    rw [recurrence n h]
+    ring
+  · have a0 : A212346 0 = 1 := by rw [coeff_as_count,count_zero]
+    have a1 : A212346 1 = 1 := by rw [coeff_as_count,count_single (by decide : 0<4)]
+    have a2 : A212346 2 = 2 := by rw [coeff_as_count,count_pair (by decide : 2≤4)]
+    have a3 : A212346 3 = 5 := closedForm 3 (by decide)
+    have a4 : A212346 4 = 14 := closedForm 4 (by decide)
+    have a5 : A212346 5 = 28 := closedForm 5 (by decide)
+    have a6 : A212346 6 = 48 := closedForm 6 (by decide)
+    simp only [map_add,map_sub,PowerSeries.coeff_X_pow_mul',PowerSeries.coeff_C_mul,
+      PowerSeries.coeff_X_pow,PowerSeries.coeff_X,PowerSeries.coeff_one,
+      gfA212346,PowerSeries.coeff_mk]
+    interval_cases n <;> norm_num [a0,a1,a2,a3,a4,a5,a6]
 
-lemma A212346_val_int (n : ℕ) (hn : 3 ≤ n) :
-    6 * (A212346 n : ℤ) = ((n : ℤ) + 3) * ((n : ℤ) ^ 2 - 4) := by
-  have h := goodCount_four_mul_six n hn
-  rw [← A212346_eq_goodCount] at h
-  have hge : 4 ≤ n ^ 2 := by nlinarith
-  zify [hge] at h
-  exact h
+end OMA.Avoiding132
 
-lemma A212346_small :
-    A212346 0 = 1 ∧ A212346 1 = 1 ∧ A212346 2 = 2 ∧ A212346 3 = 5 ∧
-    A212346 4 = 14 ∧ A212346 5 = 28 ∧ A212346 6 = 48 := by
-  have hs := goodCount_four_small
-  have h0 : A212346 0 = 1 := by rw [A212346_eq_goodCount]; exact hs.1
-  have h1 : A212346 1 = 1 := by rw [A212346_eq_goodCount]; exact hs.2.1
-  have h2 : A212346 2 = 2 := by rw [A212346_eq_goodCount]; exact hs.2.2.1
-  have h3 : A212346 3 = 5 := by rw [A212346_eq_goodCount]; exact hs.2.2.2
-  have h4 : A212346 4 = 14 := by rw [claim_closed_form 4 (by omega)]; norm_num
-  have h5 : A212346 5 = 28 := by rw [claim_closed_form 5 (by omega)]; norm_num
-  have h6 : A212346 6 = 48 := by rw [claim_closed_form 6 (by omega)]; norm_num
-  exact ⟨h0, h1, h2, h3, h4, h5, h6⟩
-
-lemma claim_barker_rec (n : ℕ) (hn : 6 < n) :
-    (A212346 n : ℤ) =
-      4 * (A212346 (n - 1) : ℤ) - 6 * (A212346 (n - 2) : ℤ) +
-        4 * (A212346 (n - 3) : ℤ) - (A212346 (n - 4) : ℤ) := by
-  have h0 := A212346_val_int n (by omega)
-  have h1 := A212346_val_int (n - 1) (by omega)
-  have h2 := A212346_val_int (n - 2) (by omega)
-  have h3 := A212346_val_int (n - 3) (by omega)
-  have h4 := A212346_val_int (n - 4) (by omega)
-  have c1 : ((n - 1 : ℕ) : ℤ) = (n : ℤ) - 1 := by omega
-  have c2 : ((n - 2 : ℕ) : ℤ) = (n : ℤ) - 2 := by omega
-  have c3 : ((n - 3 : ℕ) : ℤ) = (n : ℤ) - 3 := by omega
-  have c4 : ((n - 4 : ℕ) : ℤ) = (n : ℤ) - 4 := by omega
-  rw [c1] at h1; rw [c2] at h2; rw [c3] at h3; rw [c4] at h4
-  linarith
-
-lemma claim_barker_gf :
-    (PowerSeries.X - (1 : PowerSeries ℤ)) ^ 4 * gfA212346 =
-      2 * PowerSeries.X ^ 6 - 5 * PowerSeries.X ^ 5 + 3 * PowerSeries.X ^ 4 -
-        PowerSeries.X ^ 3 + 4 * PowerSeries.X ^ 2 - 3 * PowerSeries.X + 1 := by
-  have hexp : (PowerSeries.X - (1 : PowerSeries ℤ)) ^ 4 =
-      PowerSeries.X ^ 4 - 4 * PowerSeries.X ^ 3 + 6 * PowerSeries.X ^ 2 -
-        4 * PowerSeries.X + 1 := by ring
-  rw [hexp]
-  ext n
-  have hcoeff_lhs :
-      PowerSeries.coeff n
-        ((PowerSeries.X ^ 4 - 4 * PowerSeries.X ^ 3 + 6 * PowerSeries.X ^ 2 -
-          4 * PowerSeries.X + 1) * gfA212346) =
-        (if 4 ≤ n then (A212346 (n - 4) : ℤ) else 0) -
-          4 * (if 3 ≤ n then (A212346 (n - 3) : ℤ) else 0) +
-          6 * (if 2 ≤ n then (A212346 (n - 2) : ℤ) else 0) -
-          4 * (if 1 ≤ n then (A212346 (n - 1) : ℤ) else 0) +
-          (A212346 n : ℤ) := by
-    have hmul :
-        (PowerSeries.X ^ 4 - 4 * PowerSeries.X ^ 3 + 6 * PowerSeries.X ^ 2 -
-            4 * PowerSeries.X + 1) * gfA212346 =
-          PowerSeries.X ^ 4 * gfA212346 - PowerSeries.C 4 * (PowerSeries.X ^ 3 * gfA212346) +
-            PowerSeries.C 6 * (PowerSeries.X ^ 2 * gfA212346) -
-            PowerSeries.C 4 * (PowerSeries.X ^ 1 * gfA212346) + gfA212346 := by
-      have h4 : (4 : PowerSeries ℤ) = PowerSeries.C 4 := rfl
-      have h6 : (6 : PowerSeries ℤ) = PowerSeries.C 6 := rfl
-      rw [← h4, ← h6]; ring
-    rw [hmul]
-    simp only [map_add, map_sub, PowerSeries.coeff_C_mul, PowerSeries.coeff_X_pow_mul',
-      gfA212346, PowerSeries.coeff_mk]
-  rw [hcoeff_lhs]
-  have hcoeff_rhs :
-      PowerSeries.coeff n
-        (2 * PowerSeries.X ^ 6 - 5 * PowerSeries.X ^ 5 + 3 * PowerSeries.X ^ 4 -
-          PowerSeries.X ^ 3 + 4 * PowerSeries.X ^ 2 - 3 * PowerSeries.X + (1 : PowerSeries ℤ)) =
-        2 * (if n = 6 then 1 else 0) - 5 * (if n = 5 then 1 else 0) +
-          3 * (if n = 4 then 1 else 0) - (if n = 3 then 1 else 0) +
-          4 * (if n = 2 then 1 else 0) - 3 * (if n = 1 then 1 else 0) +
-          (if n = 0 then 1 else 0) := by
-    have h2 : (2 : PowerSeries ℤ) = PowerSeries.C 2 := rfl
-    have h5 : (5 : PowerSeries ℤ) = PowerSeries.C 5 := rfl
-    have h3 : (3 : PowerSeries ℤ) = PowerSeries.C 3 := rfl
-    have h4 : (4 : PowerSeries ℤ) = PowerSeries.C 4 := rfl
-    have hX1 : (PowerSeries.X : PowerSeries ℤ) = PowerSeries.X ^ 1 := (pow_one _).symm
-    conv_lhs =>
-      rw [h2, h5, h3, h4]
-    simp only [map_add, map_sub, PowerSeries.coeff_C_mul, PowerSeries.coeff_X_pow,
-      PowerSeries.coeff_X, PowerSeries.coeff_one]
-  rw [hcoeff_rhs]
-  have hs := A212346_small
-  match n with
-  | 0 => simp [hs.1]
-  | 1 => simp [hs.1, hs.2.1]
-  | 2 => simp [hs.1, hs.2.1, hs.2.2.1]
-  | 3 => simp [hs.1, hs.2.1, hs.2.2.1, hs.2.2.2.1]
-  | 4 => simp [hs.1, hs.2.1, hs.2.2.1, hs.2.2.2.1, hs.2.2.2.2.1]
-  | 5 => simp [hs.1, hs.2.1, hs.2.2.1, hs.2.2.2.1, hs.2.2.2.2.1, hs.2.2.2.2.2.1]
-  | 6 => simp [hs.1, hs.2.1, hs.2.2.1, hs.2.2.2.1, hs.2.2.2.2.1, hs.2.2.2.2.2.1, hs.2.2.2.2.2.2]
-  | n + 7 =>
-    have hrec := claim_barker_rec (n + 7) (by omega)
-    simp only [show 4 ≤ n + 7 by omega, show 3 ≤ n + 7 by omega,
-      show 2 ≤ n + 7 by omega, show 1 ≤ n + 7 by omega, ↓reduceIte,
-      show ¬ n + 7 = 6 by omega, show ¬ n + 7 = 5 by omega,
-      show ¬ n + 7 = 4 by omega, show ¬ n + 7 = 3 by omega,
-      show ¬ n + 7 = 2 by omega, show ¬ n + 7 = 1 by omega,
-      show ¬ n + 7 = 0 by omega]
-    linarith
-
-end A212346Proof
-
+open OMA.Avoiding132 in
 theorem OMA.solution : type_of% @OMA.S_oeis_a212346.main :=
-  ⟨A212346Proof.claim_closed_form, A212346Proof.claim_barker_rec, A212346Proof.claim_barker_gf⟩
+  ⟨closedForm,recurrence,generating⟩
