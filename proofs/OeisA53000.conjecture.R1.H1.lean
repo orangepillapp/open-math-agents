@@ -28,34 +28,24 @@ lemma trialRange_sound (base : ℕ) {k d : ℕ} (ck : trialRange base k = true)
       exact Nat.dvd_of_mod_eq_zero ck.1
     · exact ih ck.2 (by omega)
 
-set_option maxRecDepth 20000 in
 lemma divisorBlock0 : trialRange 0 1000 = true := by decide +kernel
 
-set_option maxRecDepth 20000 in
 lemma divisorBlock1 : trialRange 1000 1000 = true := by decide +kernel
 
-set_option maxRecDepth 20000 in
 lemma divisorBlock2 : trialRange 2000 1000 = true := by decide +kernel
 
-set_option maxRecDepth 20000 in
 lemma divisorBlock3 : trialRange 3000 1000 = true := by decide +kernel
 
-set_option maxRecDepth 20000 in
 lemma divisorBlock4 : trialRange 4000 1000 = true := by decide +kernel
 
-set_option maxRecDepth 20000 in
 lemma divisorBlock5 : trialRange 5000 1000 = true := by decide +kernel
 
-set_option maxRecDepth 20000 in
 lemma divisorBlock6 : trialRange 6000 1000 = true := by decide +kernel
 
-set_option maxRecDepth 20000 in
 lemma divisorBlock7 : trialRange 7000 1000 = true := by decide +kernel
 
-set_option maxRecDepth 20000 in
 lemma divisorBlock8 : trialRange 8000 1000 = true := by decide +kernel
 
-set_option maxRecDepth 20000 in
 lemma divisorBlock9 : trialRange 9000 1000 = true := by decide +kernel
 
 lemma small_divides (d : ℕ) (positive : 0 < d) (bound : d ≤ 10001) : d ∣ trialMultiple := by
@@ -247,7 +237,6 @@ lemma certifyBlock (b : ℕ) {ds : List ℕ} (length_ok : ds.length = 100)
   rw [length_ok]
   omega
 
-set_option maxRecDepth 20000 in
 theorem block_00 : blockBound 0 := by
   apply certifyBlock 0 (ds := [
     1, 1, 2, 1, 4, 1, 4, 3, 2, 1, 6, 5, 4, 1, 2, 1, 4, 7, 6, 1, 2, 3, 12, 1, 6,
@@ -257,7 +246,6 @@ theorem block_00 : blockBound 0 := by
   · rfl
   · decide +kernel
 
-set_option maxRecDepth 20000 in
 theorem block_01 : blockBound 1 := by
   apply certifyBlock 1 (ds := [
     10, 23, 4, 15, 2, 3, 18, 13, 6, 1, 2, 3, 12, 5, 4, 1, 2, 7, 12, 1, 12, 3, 2, 1, 4,
@@ -267,7 +255,6 @@ theorem block_01 : blockBound 1 := by
   · rfl
   · decide +kernel
 
-set_option maxRecDepth 20000 in
 theorem block_02 : blockBound 2 := by
   apply certifyBlock 2 (ds := [
     22, 9, 4, 1, 18, 1, 4, 7, 10, 1, 10, 9, 8, 21, 4, 7, 4, 3, 2, 7, 6, 13, 10, 1, 2,
@@ -277,7 +264,6 @@ theorem block_02 : blockBound 2 := by
   · rfl
   · decide +kernel
 
-set_option maxRecDepth 20000 in
 theorem block_03 : blockBound 3 := by
   apply certifyBlock 3 (ds := [
     16, 25, 2, 3, 22, 1, 4, 9, 2, 37, 10, 23, 4, 1, 8, 3, 4, 17, 10, 7, 2, 3, 18, 11, 24,
@@ -287,7 +273,6 @@ theorem block_03 : blockBound 3 := by
   · rfl
   · decide +kernel
 
-set_option maxRecDepth 20000 in
 theorem block_04 : blockBound 4 := by
   apply certifyBlock 4 (ds := [
     6, 7, 4, 7, 14, 1, 4, 7, 28, 9, 16, 7, 10, 5, 18, 3, 2, 13, 12, 1, 16, 7, 2, 3, 4,
@@ -297,7 +282,6 @@ theorem block_04 : blockBound 4 := by
   · rfl
   · decide +kernel
 
-set_option maxRecDepth 20000 in
 theorem block_05 : blockBound 5 := by
   apply certifyBlock 5 (ds := [
     2, 9, 4, 5, 18, 13, 4, 3, 18, 11, 6, 3, 2, 15, 6, 5, 10, 19, 16, 7, 10, 23, 22, 3, 16,
@@ -307,7 +291,6 @@ theorem block_05 : blockBound 5 := by
   · rfl
   · decide +kernel
 
-set_option maxRecDepth 20000 in
 theorem block_06 : blockBound 6 := by
   apply certifyBlock 6 (ds := [
     10, 3, 2, 13, 4, 7, 4, 9, 2, 7, 6, 13, 4, 15, 4, 3, 18, 13, 10, 3, 16, 3, 4, 5, 22,
@@ -317,7 +300,6 @@ theorem block_06 : blockBound 6 := by
   · rfl
   · decide +kernel
 
-set_option maxRecDepth 20000 in
 theorem block_07 : blockBound 7 := by
   apply certifyBlock 7 (ds := [
     16, 35, 4, 1, 16, 3, 4, 7, 6, 3, 2, 19, 4, 1, 12, 1, 4, 15, 12, 11, 22, 15, 8, 13, 16,
@@ -327,7 +309,6 @@ theorem block_07 : blockBound 7 := by
   · rfl
   · decide +kernel
 
-set_option maxRecDepth 20000 in
 theorem block_08 : blockBound 8 := by
   apply certifyBlock 8 (ds := [
     22, 9, 28, 5, 4, 3, 2, 7, 10, 13, 22, 9, 4, 21, 18, 1, 12, 3, 2, 39, 16, 29, 4, 13, 8,
@@ -337,7 +318,6 @@ theorem block_08 : blockBound 8 := by
   · rfl
   · decide +kernel
 
-set_option maxRecDepth 20000 in
 theorem block_09 : blockBound 9 := by
   apply certifyBlock 9 (ds := [
     18, 9, 2, 21, 4, 1, 18, 13, 2, 1, 28, 7, 24, 3, 32, 15, 18, 5, 40, 1, 10, 9, 24, 17, 16,
@@ -347,7 +327,6 @@ theorem block_09 : blockBound 9 := by
   · rfl
   · decide +kernel
 
-set_option maxRecDepth 20000 in
 theorem block_10 : blockBound 10 := by
   apply certifyBlock 10 (ds := [
     16, 23, 12, 1, 8, 7, 12, 5, 10, 1, 2, 7, 28, 5, 16, 3, 20, 3, 22, 7, 10, 25, 28, 7, 6,
@@ -357,7 +336,6 @@ theorem block_10 : blockBound 10 := by
   · rfl
   · decide +kernel
 
-set_option maxRecDepth 20000 in
 theorem block_11 : blockBound 11 := by
   apply certifyBlock 11 (ds := [
     20, 3, 10, 5, 4, 1, 10, 19, 16, 71, 12, 9, 2, 3, 46, 23, 4, 15, 16, 27, 18, 5, 4, 1, 14,
@@ -367,7 +345,6 @@ theorem block_11 : blockBound 11 := by
   · rfl
   · decide +kernel
 
-set_option maxRecDepth 20000 in
 theorem block_12 : blockBound 12 := by
   apply certifyBlock 12 (ds := [
     10, 7, 4, 3, 22, 5, 18, 13, 2, 1, 12, 5, 28, 7, 2, 7, 10, 5, 42, 13, 2, 7, 22, 37, 18,
@@ -377,7 +354,6 @@ theorem block_12 : blockBound 12 := by
   · rfl
   · decide +kernel
 
-set_option maxRecDepth 20000 in
 theorem block_13 : blockBound 13 := by
   apply certifyBlock 13 (ds := [
     28, 5, 18, 7, 16, 1, 34, 5, 12, 3, 2, 3, 4, 1, 4, 1, 8, 37, 6, 1, 16, 15, 22, 1, 4,
@@ -387,7 +363,6 @@ theorem block_13 : blockBound 13 := by
   · rfl
   · decide +kernel
 
-set_option maxRecDepth 20000 in
 theorem block_14 : blockBound 14 := by
   apply certifyBlock 14 (ds := [
     8, 15, 18, 25, 4, 1, 34, 3, 6, 1, 6, 13, 4, 27, 4, 1, 10, 3, 28, 1, 16, 17, 4, 7, 2,
@@ -397,7 +372,6 @@ theorem block_14 : blockBound 14 := by
   · rfl
   · decide +kernel
 
-set_option maxRecDepth 20000 in
 theorem block_15 : blockBound 15 := by
   apply certifyBlock 15 (ds := [
     22, 9, 20, 1, 24, 7, 4, 25, 2, 7, 16, 5, 10, 25, 8, 37, 4, 19, 6, 21, 20, 3, 4, 1, 4,
@@ -407,7 +381,6 @@ theorem block_15 : blockBound 15 := by
   · rfl
   · decide +kernel
 
-set_option maxRecDepth 20000 in
 theorem block_16 : blockBound 16 := by
   apply certifyBlock 16 (ds := [
     6, 7, 40, 43, 8, 13, 42, 43, 12, 3, 2, 9, 4, 1, 12, 1, 2, 33, 6, 11, 16, 7, 2, 3, 18,
@@ -417,7 +390,6 @@ theorem block_16 : blockBound 16 := by
   · rfl
   · decide +kernel
 
-set_option maxRecDepth 20000 in
 theorem block_17 : blockBound 17 := by
   apply certifyBlock 17 (ds := [
     8, 9, 28, 7, 4, 13, 14, 25, 10, 11, 10, 3, 32, 21, 6, 1, 30, 13, 16, 13, 10, 5, 4, 7, 14,
@@ -427,7 +399,6 @@ theorem block_17 : blockBound 17 := by
   · rfl
   · decide +kernel
 
-set_option maxRecDepth 20000 in
 theorem block_18 : blockBound 18 := by
   apply certifyBlock 18 (ds := [
     12, 3, 2, 7, 4, 5, 82, 7, 10, 3, 16, 5, 22, 45, 8, 1, 10, 23, 16, 51, 16, 19, 70, 1, 16,
@@ -437,7 +408,6 @@ theorem block_18 : blockBound 18 := by
   · rfl
   · decide +kernel
 
-set_option maxRecDepth 20000 in
 theorem block_19 : blockBound 19 := by
   apply certifyBlock 19 (ds := [
     6, 5, 52, 13, 2, 43, 18, 7, 16, 1, 8, 3, 18, 23, 6, 13, 8, 19, 10, 1, 10, 7, 4, 3, 4,
@@ -447,7 +417,6 @@ theorem block_19 : blockBound 19 := by
   · rfl
   · decide +kernel
 
-set_option maxRecDepth 20000 in
 theorem block_20 : blockBound 20 := by
   apply certifyBlock 20 (ds := [
     8, 9, 4, 5, 6, 1, 20, 7, 10, 19, 58, 27, 4, 13, 12, 43, 12, 13, 2, 3, 76, 37, 18, 3, 2,
@@ -457,7 +426,6 @@ theorem block_20 : blockBound 20 := by
   · rfl
   · decide +kernel
 
-set_option maxRecDepth 20000 in
 theorem block_21 : blockBound 21 := by
   apply certifyBlock 21 (ds := [
     16, 13, 8, 27, 4, 1, 4, 25, 8, 31, 6, 5, 12, 31, 16, 1, 18, 7, 18, 1, 10, 3, 4, 7, 4,
@@ -467,7 +435,6 @@ theorem block_21 : blockBound 21 := by
   · rfl
   · decide +kernel
 
-set_option maxRecDepth 20000 in
 theorem block_22 : blockBound 22 := by
   apply certifyBlock 22 (ds := [
     16, 35, 34, 21, 2, 7, 12, 7, 6, 1, 2, 33, 10, 5, 4, 7, 4, 3, 6, 61, 12, 3, 2, 1, 4,
@@ -477,7 +444,6 @@ theorem block_22 : blockBound 22 := by
   · rfl
   · decide +kernel
 
-set_option maxRecDepth 20000 in
 theorem block_23 : blockBound 23 := by
   apply certifyBlock 23 (ds := [
     2, 9, 10, 1, 16, 3, 4, 25, 12, 1, 22, 15, 14, 1, 6, 5, 52, 3, 8, 1, 18, 5, 12, 3, 16,
@@ -487,7 +453,6 @@ theorem block_23 : blockBound 23 := by
   · rfl
   · decide +kernel
 
-set_option maxRecDepth 20000 in
 theorem block_24 : blockBound 24 := by
   apply certifyBlock 24 (ds := [
     16, 45, 2, 1, 22, 1, 4, 3, 2, 7, 6, 7, 4, 3, 32, 7, 18, 23, 28, 1, 8, 13, 10, 5, 4,
@@ -497,7 +462,6 @@ theorem block_24 : blockBound 24 := by
   · rfl
   · decide +kernel
 
-set_option maxRecDepth 20000 in
 theorem block_25 : blockBound 25 := by
   apply certifyBlock 25 (ds := [
     12, 13, 10, 7, 28, 3, 28, 13, 6, 3, 8, 7, 22, 23, 4, 1, 8, 19, 16, 11, 16, 19, 14, 7, 6,
@@ -507,7 +471,6 @@ theorem block_25 : blockBound 25 := by
   · rfl
   · decide +kernel
 
-set_option maxRecDepth 20000 in
 theorem block_26 : blockBound 26 := by
   apply certifyBlock 26 (ds := [
     10, 15, 18, 1, 12, 51, 4, 39, 12, 61, 10, 37, 28, 15, 16, 5, 12, 13, 8, 27, 6, 25, 12, 1, 8,
@@ -517,7 +480,6 @@ theorem block_26 : blockBound 26 := by
   · rfl
   · decide +kernel
 
-set_option maxRecDepth 20000 in
 theorem block_27 : blockBound 27 := by
   apply certifyBlock 27 (ds := [
     60, 15, 4, 43, 4, 1, 12, 15, 8, 21, 6, 29, 42, 7, 2, 3, 4, 19, 6, 3, 2, 7, 10, 5, 6,
@@ -527,7 +489,6 @@ theorem block_27 : blockBound 27 := by
   · rfl
   · decide +kernel
 
-set_option maxRecDepth 20000 in
 theorem block_28 : blockBound 28 := by
   apply certifyBlock 28 (ds := [
     10, 23, 10, 1, 2, 15, 4, 5, 22, 39, 20, 7, 22, 17, 4, 7, 2, 15, 16, 7, 6, 9, 2, 1, 4,
@@ -537,7 +498,6 @@ theorem block_28 : blockBound 28 := by
   · rfl
   · decide +kernel
 
-set_option maxRecDepth 20000 in
 theorem block_29 : blockBound 29 := by
   apply certifyBlock 29 (ds := [
     8, 15, 4, 17, 18, 15, 4, 3, 10, 23, 30, 3, 10, 13, 18, 1, 4, 19, 10, 3, 6, 23, 28, 1, 4,
@@ -547,7 +507,6 @@ theorem block_29 : blockBound 29 := by
   · rfl
   · decide +kernel
 
-set_option maxRecDepth 20000 in
 theorem block_30 : blockBound 30 := by
   apply certifyBlock 30 (ds := [
     12, 3, 2, 33, 6, 11, 4, 13, 10, 9, 10, 47, 48, 15, 4, 1, 18, 7, 16, 3, 32, 7, 4, 5, 12,
@@ -557,7 +516,6 @@ theorem block_30 : blockBound 30 := by
   · rfl
   · decide +kernel
 
-set_option maxRecDepth 20000 in
 theorem block_31 : blockBound 31 := by
   apply certifyBlock 31 (ds := [
     6, 17, 30, 3, 4, 1, 4, 47, 10, 1, 2, 13, 4, 7, 6, 21, 8, 3, 6, 11, 10, 13, 22, 25, 4,
@@ -567,7 +525,6 @@ theorem block_31 : blockBound 31 := by
   · rfl
   · decide +kernel
 
-set_option maxRecDepth 20000 in
 theorem block_32 : blockBound 32 := by
   apply certifyBlock 32 (ds := [
     2, 13, 28, 1, 18, 25, 28, 13, 6, 11, 60, 43, 2, 1, 16, 31, 24, 13, 46, 1, 12, 7, 10, 51, 14,
@@ -577,7 +534,6 @@ theorem block_32 : blockBound 32 := by
   · rfl
   · decide +kernel
 
-set_option maxRecDepth 20000 in
 theorem block_33 : blockBound 33 := by
   apply certifyBlock 33 (ds := [
     6, 25, 8, 1, 54, 1, 10, 9, 2, 31, 6, 29, 12, 1, 4, 15, 10, 13, 16, 37, 2, 13, 18, 25, 22,
@@ -587,7 +543,6 @@ theorem block_33 : blockBound 33 := by
   · rfl
   · decide +kernel
 
-set_option maxRecDepth 20000 in
 theorem block_34 : blockBound 34 := by
   apply certifyBlock 34 (ds := [
     10, 17, 10, 13, 14, 3, 4, 5, 22, 21, 46, 13, 28, 13, 4, 13, 8, 27, 10, 13, 6, 19, 4, 67, 12,
@@ -597,7 +552,6 @@ theorem block_34 : blockBound 34 := by
   · rfl
   · decide +kernel
 
-set_option maxRecDepth 20000 in
 theorem block_35 : blockBound 35 := by
   apply certifyBlock 35 (ds := [
     8, 7, 10, 1, 12, 31, 20, 73, 16, 17, 6, 7, 2, 13, 28, 1, 28, 13, 8, 1, 12, 47, 28, 3, 4,
@@ -607,7 +561,6 @@ theorem block_35 : blockBound 35 := by
   · rfl
   · decide +kernel
 
-set_option maxRecDepth 20000 in
 theorem block_36 : blockBound 36 := by
   apply certifyBlock 36 (ds := [
     18, 7, 2, 3, 18, 11, 28, 7, 8, 33, 10, 37, 22, 7, 2, 31, 22, 17, 16, 37, 2, 3, 18, 1, 24,
@@ -617,7 +570,6 @@ theorem block_36 : blockBound 36 := by
   · rfl
   · decide +kernel
 
-set_option maxRecDepth 20000 in
 theorem block_37 : blockBound 37 := by
   apply certifyBlock 37 (ds := [
     28, 25, 10, 15, 14, 7, 10, 19, 16, 9, 32, 7, 10, 7, 36, 1, 74, 7, 22, 13, 16, 9, 2, 13, 12,
@@ -627,7 +579,6 @@ theorem block_37 : blockBound 37 := by
   · rfl
   · decide +kernel
 
-set_option maxRecDepth 20000 in
 theorem block_38 : blockBound 38 := by
   apply certifyBlock 38 (ds := [
     16, 7, 4, 13, 4, 1, 2, 3, 22, 7, 16, 7, 20, 21, 12, 7, 12, 3, 2, 7, 10, 5, 18, 21, 8,
@@ -637,7 +588,6 @@ theorem block_38 : blockBound 38 := by
   · rfl
   · decide +kernel
 
-set_option maxRecDepth 20000 in
 theorem block_39 : blockBound 39 := by
   apply certifyBlock 39 (ds := [
     18, 3, 14, 7, 4, 13, 10, 7, 8, 1, 18, 5, 10, 3, 2, 3, 4, 23, 30, 57, 56, 7, 10, 1, 34,
@@ -647,7 +597,6 @@ theorem block_39 : blockBound 39 := by
   · rfl
   · decide +kernel
 
-set_option maxRecDepth 20000 in
 theorem block_40 : blockBound 40 := by
   apply certifyBlock 40 (ds := [
     10, 5, 18, 3, 28, 1, 18, 7, 12, 39, 10, 43, 28, 7, 4, 61, 8, 3, 18, 47, 6, 3, 4, 1, 4,
@@ -657,7 +606,6 @@ theorem block_40 : blockBound 40 := by
   · rfl
   · decide +kernel
 
-set_option maxRecDepth 20000 in
 theorem block_41 : blockBound 41 := by
   apply certifyBlock 41 (ds := [
     8, 13, 10, 5, 22, 3, 8, 9, 16, 19, 16, 25, 8, 1, 18, 17, 18, 25, 2, 1, 40, 5, 52, 1, 14,
@@ -667,7 +615,6 @@ theorem block_41 : blockBound 41 := by
   · rfl
   · decide +kernel
 
-set_option maxRecDepth 20000 in
 theorem block_42 : blockBound 42 := by
   apply certifyBlock 42 (ds := [
     60, 13, 4, 15, 6, 1, 10, 3, 16, 21, 10, 19, 18, 33, 2, 25, 22, 23, 6, 3, 8, 19, 4, 13, 28,
@@ -677,7 +624,6 @@ theorem block_42 : blockBound 42 := by
   · rfl
   · decide +kernel
 
-set_option maxRecDepth 20000 in
 theorem block_43 : blockBound 43 := by
   apply certifyBlock 43 (ds := [
     16, 23, 4, 7, 2, 3, 12, 7, 6, 1, 22, 19, 58, 11, 16, 7, 28, 3, 12, 11, 6, 9, 20, 7, 4,
@@ -687,7 +633,6 @@ theorem block_43 : blockBound 43 := by
   · rfl
   · decide +kernel
 
-set_option maxRecDepth 20000 in
 theorem block_44 : blockBound 44 := by
   apply certifyBlock 44 (ds := [
     20, 9, 40, 1, 6, 7, 2, 7, 36, 1, 16, 9, 8, 1, 12, 5, 10, 3, 22, 3, 6, 23, 28, 27, 8,
@@ -697,7 +642,6 @@ theorem block_44 : blockBound 44 := by
   · rfl
   · decide +kernel
 
-set_option maxRecDepth 20000 in
 theorem block_45 : blockBound 45 := by
   apply certifyBlock 45 (ds := [
     10, 7, 2, 1, 22, 13, 18, 9, 26, 1, 6, 17, 12, 3, 22, 7, 4, 25, 6, 9, 8, 27, 4, 1, 16,
@@ -707,7 +651,6 @@ theorem block_45 : blockBound 45 := by
   · rfl
   · decide +kernel
 
-set_option maxRecDepth 20000 in
 theorem block_46 : blockBound 46 := by
   apply certifyBlock 46 (ds := [
     18, 7, 10, 1, 92, 1, 30, 25, 36, 7, 16, 3, 12, 1, 16, 1, 4, 19, 12, 17, 70, 9, 4, 3, 6,
@@ -717,7 +660,6 @@ theorem block_46 : blockBound 46 := by
   · rfl
   · decide +kernel
 
-set_option maxRecDepth 20000 in
 theorem block_47 : blockBound 47 := by
   apply certifyBlock 47 (ds := [
     2, 7, 18, 1, 16, 15, 14, 7, 12, 17, 10, 15, 4, 3, 16, 1, 10, 3, 28, 7, 6, 7, 58, 21, 4,
@@ -727,7 +669,6 @@ theorem block_47 : blockBound 47 := by
   · rfl
   · decide +kernel
 
-set_option maxRecDepth 20000 in
 theorem block_48 : blockBound 48 := by
   apply certifyBlock 48 (ds := [
     12, 3, 8, 21, 46, 31, 12, 3, 2, 21, 70, 23, 18, 13, 16, 31, 4, 7, 6, 3, 26, 9, 12, 31, 12,
@@ -737,7 +678,6 @@ theorem block_48 : blockBound 48 := by
   · rfl
   · decide +kernel
 
-set_option maxRecDepth 20000 in
 theorem block_49 : blockBound 49 := by
   apply certifyBlock 49 (ds := [
     10, 5, 28, 1, 8, 7, 30, 5, 6, 1, 50, 27, 4, 17, 22, 27, 2, 25, 30, 1, 12, 3, 20, 3, 18,
@@ -747,7 +687,6 @@ theorem block_49 : blockBound 49 := by
   · rfl
   · decide +kernel
 
-set_option maxRecDepth 20000 in
 theorem block_50 : blockBound 50 := by
   apply certifyBlock 50 (ds := [
     2, 15, 4, 1, 16, 3, 8, 3, 16, 23, 10, 27, 4, 1, 58, 1, 4, 147, 32, 7, 78, 7, 18, 7, 26,
@@ -757,7 +696,6 @@ theorem block_50 : blockBound 50 := by
   · rfl
   · decide +kernel
 
-set_option maxRecDepth 20000 in
 theorem block_51 : blockBound 51 := by
   apply certifyBlock 51 (ds := [
     6, 15, 4, 25, 6, 71, 28, 7, 2, 3, 10, 5, 4, 3, 14, 7, 4, 19, 42, 1, 2, 15, 4, 5, 12,
@@ -767,7 +705,6 @@ theorem block_51 : blockBound 51 := by
   · rfl
   · decide +kernel
 
-set_option maxRecDepth 20000 in
 theorem block_52 : blockBound 52 := by
   apply certifyBlock 52 (ds := [
     30, 47, 18, 1, 2, 21, 12, 17, 12, 7, 10, 9, 4, 17, 6, 57, 4, 13, 6, 7, 12, 33, 2, 7, 6,
@@ -777,7 +714,6 @@ theorem block_52 : blockBound 52 := by
   · rfl
   · decide +kernel
 
-set_option maxRecDepth 20000 in
 theorem block_53 : blockBound 53 := by
   apply certifyBlock 53 (ds := [
     2, 15, 18, 1, 36, 3, 14, 9, 22, 17, 28, 19, 20, 1, 4, 17, 34, 27, 16, 3, 22, 5, 4, 13, 2,
@@ -787,7 +723,6 @@ theorem block_53 : blockBound 53 := by
   · rfl
   · decide +kernel
 
-set_option maxRecDepth 20000 in
 theorem block_54 : blockBound 54 := by
   apply certifyBlock 54 (ds := [
     6, 13, 2, 1, 36, 13, 10, 3, 16, 19, 16, 5, 12, 45, 14, 51, 18, 25, 10, 1, 32, 13, 28, 1, 12,
@@ -797,7 +732,6 @@ theorem block_54 : blockBound 54 := by
   · rfl
   · decide +kernel
 
-set_option maxRecDepth 20000 in
 theorem block_55 : blockBound 55 := by
   apply certifyBlock 55 (ds := [
     16, 13, 4, 7, 14, 1, 18, 7, 6, 1, 16, 7, 4, 5, 58, 15, 22, 13, 10, 49, 6, 7, 44, 1, 12,
@@ -807,7 +741,6 @@ theorem block_55 : blockBound 55 := by
   · rfl
   · decide +kernel
 
-set_option maxRecDepth 20000 in
 theorem block_56 : blockBound 56 := by
   apply certifyBlock 56 (ds := [
     2, 19, 10, 17, 6, 3, 22, 9, 36, 7, 6, 9, 14, 15, 4, 11, 10, 3, 2, 1, 12, 19, 4, 7, 34,
@@ -817,7 +750,6 @@ theorem block_56 : blockBound 56 := by
   · rfl
   · decide +kernel
 
-set_option maxRecDepth 20000 in
 theorem block_57 : blockBound 57 := by
   apply certifyBlock 57 (ds := [
     6, 3, 44, 7, 12, 7, 12, 13, 2, 1, 28, 23, 22, 43, 4, 7, 54, 5, 6, 7, 2, 13, 18, 1, 22,
@@ -827,7 +759,6 @@ theorem block_57 : blockBound 57 := by
   · rfl
   · decide +kernel
 
-set_option maxRecDepth 20000 in
 theorem block_58 : blockBound 58 := by
   apply certifyBlock 58 (ds := [
     22, 5, 22, 1, 8, 3, 4, 19, 12, 9, 22, 7, 28, 1, 4, 21, 38, 9, 6, 11, 16, 7, 2, 1, 4,
@@ -837,7 +768,6 @@ theorem block_58 : blockBound 58 := by
   · rfl
   · decide +kernel
 
-set_option maxRecDepth 20000 in
 theorem block_59 : blockBound 59 := by
   apply certifyBlock 59 (ds := [
     10, 33, 4, 17, 6, 7, 8, 9, 10, 7, 16, 3, 4, 31, 4, 23, 18, 3, 2, 21, 10, 5, 4, 27, 32,
@@ -847,7 +777,6 @@ theorem block_59 : blockBound 59 := by
   · rfl
   · decide +kernel
 
-set_option maxRecDepth 20000 in
 theorem block_60 : blockBound 60 := by
   apply certifyBlock 60 (ds := [
     16, 13, 20, 13, 22, 1, 18, 13, 98, 1, 6, 7, 10, 3, 14, 1, 10, 23, 30, 3, 26, 13, 28, 7, 54,
@@ -857,7 +786,6 @@ theorem block_60 : blockBound 60 := by
   · rfl
   · decide +kernel
 
-set_option maxRecDepth 20000 in
 theorem block_61 : blockBound 61 := by
   apply certifyBlock 61 (ds := [
     16, 5, 10, 37, 4, 7, 10, 17, 18, 1, 26, 3, 34, 11, 4, 25, 38, 9, 30, 1, 6, 27, 4, 3, 16,
@@ -867,7 +795,6 @@ theorem block_61 : blockBound 61 := by
   · rfl
   · decide +kernel
 
-set_option maxRecDepth 20000 in
 theorem block_62 : blockBound 62 := by
   apply certifyBlock 62 (ds := [
     10, 19, 4, 7, 24, 3, 20, 9, 10, 7, 16, 15, 10, 27, 18, 1, 12, 63, 22, 1, 22, 19, 4, 15, 4,
@@ -877,7 +804,6 @@ theorem block_62 : blockBound 62 := by
   · rfl
   · decide +kernel
 
-set_option maxRecDepth 20000 in
 theorem block_63 : blockBound 63 := by
   apply certifyBlock 63 (ds := [
     28, 13, 8, 7, 6, 1, 4, 25, 22, 13, 28, 49, 4, 1, 2, 33, 22, 7, 18, 39, 10, 3, 12, 11, 18,
@@ -887,7 +813,6 @@ theorem block_63 : blockBound 63 := by
   · rfl
   · decide +kernel
 
-set_option maxRecDepth 20000 in
 theorem block_64 : blockBound 64 := by
   apply certifyBlock 64 (ds := [
     6, 7, 12, 3, 16, 73, 18, 17, 18, 21, 32, 9, 40, 7, 4, 43, 2, 9, 18, 1, 36, 15, 4, 25, 22,
@@ -897,7 +822,6 @@ theorem block_64 : blockBound 64 := by
   · rfl
   · decide +kernel
 
-set_option maxRecDepth 20000 in
 theorem block_65 : blockBound 65 := by
   apply certifyBlock 65 (ds := [
     8, 7, 24, 61, 18, 13, 4, 7, 16, 19, 12, 49, 8, 1, 54, 65, 18, 7, 8, 7, 10, 5, 12, 31, 28,
@@ -907,7 +831,6 @@ theorem block_65 : blockBound 65 := by
   · rfl
   · decide +kernel
 
-set_option maxRecDepth 20000 in
 theorem block_66 : blockBound 66 := by
   apply certifyBlock 66 (ds := [
     6, 37, 4, 1, 18, 5, 12, 25, 2, 27, 36, 7, 4, 1, 4, 15, 22, 35, 16, 57, 2, 15, 30, 11, 4,
@@ -917,7 +840,6 @@ theorem block_66 : blockBound 66 := by
   · rfl
   · decide +kernel
 
-set_option maxRecDepth 20000 in
 theorem block_67 : blockBound 67 := by
   apply certifyBlock 67 (ds := [
     30, 43, 4, 1, 14, 33, 10, 47, 18, 1, 2, 3, 4, 1, 6, 15, 2, 7, 36, 11, 30, 7, 2, 1, 4,
@@ -927,7 +849,6 @@ theorem block_67 : blockBound 67 := by
   · rfl
   · decide +kernel
 
-set_option maxRecDepth 20000 in
 theorem block_68 : blockBound 68 := by
   apply certifyBlock 68 (ds := [
     28, 7, 4, 31, 22, 1, 34, 25, 28, 11, 6, 3, 14, 7, 22, 37, 4, 9, 22, 43, 6, 25, 4, 1, 32,
@@ -937,7 +858,6 @@ theorem block_68 : blockBound 68 := by
   · rfl
   · decide +kernel
 
-set_option maxRecDepth 20000 in
 theorem block_69 : blockBound 69 := by
   apply certifyBlock 69 (ds := [
     78, 33, 38, 15, 4, 11, 34, 3, 20, 1, 12, 35, 28, 13, 44, 3, 24, 7, 28, 9, 22, 15, 22, 11, 4,
@@ -947,7 +867,6 @@ theorem block_69 : blockBound 69 := by
   · rfl
   · decide +kernel
 
-set_option maxRecDepth 20000 in
 theorem block_70 : blockBound 70 := by
   apply certifyBlock 70 (ds := [
     18, 7, 24, 21, 26, 33, 4, 7, 12, 1, 8, 15, 18, 1, 28, 1, 14, 3, 16, 23, 16, 7, 2, 27, 64,
@@ -957,7 +876,6 @@ theorem block_70 : blockBound 70 := by
   · rfl
   · decide +kernel
 
-set_option maxRecDepth 20000 in
 theorem block_71 : blockBound 71 := by
   apply certifyBlock 71 (ds := [
     20, 9, 4, 23, 4, 31, 4, 9, 16, 7, 46, 3, 4, 1, 66, 13, 28, 7, 22, 21, 16, 17, 4, 15, 8,
@@ -967,7 +885,6 @@ theorem block_71 : blockBound 71 := by
   · rfl
   · decide +kernel
 
-set_option maxRecDepth 20000 in
 theorem block_72 : blockBound 72 := by
   apply certifyBlock 72 (ds := [
     16, 3, 2, 15, 28, 25, 4, 19, 2, 9, 12, 7, 10, 3, 8, 1, 30, 35, 12, 7, 10, 7, 4, 11, 16,
@@ -977,7 +894,6 @@ theorem block_72 : blockBound 72 := by
   · rfl
   · decide +kernel
 
-set_option maxRecDepth 20000 in
 theorem block_73 : blockBound 73 := by
   apply certifyBlock 73 (ds := [
     6, 19, 12, 1, 4, 43, 22, 5, 12, 9, 32, 7, 28, 61, 6, 1, 50, 3, 18, 7, 10, 13, 22, 55, 4,
@@ -987,7 +903,6 @@ theorem block_73 : blockBound 73 := by
   · rfl
   · decide +kernel
 
-set_option maxRecDepth 20000 in
 theorem block_74 : blockBound 74 := by
   apply certifyBlock 74 (ds := [
     2, 3, 10, 1, 52, 25, 2, 13, 22, 1, 22, 3, 8, 1, 18, 43, 22, 7, 26, 1, 10, 7, 4, 7, 2,
@@ -997,7 +912,6 @@ theorem block_74 : blockBound 74 := by
   · rfl
   · decide +kernel
 
-set_option maxRecDepth 20000 in
 theorem block_75 : blockBound 75 := by
   apply certifyBlock 75 (ds := [
     28, 13, 4, 1, 12, 7, 4, 9, 8, 3, 36, 5, 18, 3, 8, 1, 40, 13, 16, 1, 32, 39, 12, 1, 12,
@@ -1007,7 +921,6 @@ theorem block_75 : blockBound 75 := by
   · rfl
   · decide +kernel
 
-set_option maxRecDepth 20000 in
 theorem block_76 : blockBound 76 := by
   apply certifyBlock 76 (ds := [
     12, 19, 42, 1, 4, 15, 54, 5, 48, 3, 2, 15, 4, 35, 28, 13, 2, 33, 16, 17, 48, 7, 4, 1, 12,
@@ -1017,7 +930,6 @@ theorem block_76 : blockBound 76 := by
   · rfl
   · decide +kernel
 
-set_option maxRecDepth 20000 in
 theorem block_77 : blockBound 77 := by
   apply certifyBlock 77 (ds := [
     28, 9, 4, 7, 16, 3, 20, 7, 6, 29, 6, 9, 8, 3, 4, 1, 18, 37, 40, 1, 6, 7, 4, 27, 8,
@@ -1027,7 +939,6 @@ theorem block_77 : blockBound 77 := by
   · rfl
   · decide +kernel
 
-set_option maxRecDepth 20000 in
 theorem block_78 : blockBound 78 := by
   apply certifyBlock 78 (ds := [
     16, 15, 8, 1, 18, 1, 4, 3, 2, 1, 12, 13, 10, 57, 4, 3, 4, 5, 30, 1, 56, 3, 48, 47, 24,
@@ -1037,7 +948,6 @@ theorem block_78 : blockBound 78 := by
   · rfl
   · decide +kernel
 
-set_option maxRecDepth 20000 in
 theorem block_79 : blockBound 79 := by
   apply certifyBlock 79 (ds := [
     12, 37, 10, 43, 22, 1, 28, 13, 10, 1, 38, 7, 24, 11, 4, 21, 8, 3, 12, 7, 6, 19, 4, 27, 18,
@@ -1047,7 +957,6 @@ theorem block_79 : blockBound 79 := by
   · rfl
   · decide +kernel
 
-set_option maxRecDepth 20000 in
 theorem block_80 : blockBound 80 := by
   apply certifyBlock 80 (ds := [
     10, 49, 4, 35, 36, 75, 22, 9, 18, 13, 6, 3, 2, 1, 22, 25, 22, 37, 20, 7, 12, 5, 10, 7, 34,
@@ -1057,7 +966,6 @@ theorem block_80 : blockBound 80 := by
   · rfl
   · decide +kernel
 
-set_option maxRecDepth 20000 in
 theorem block_81 : blockBound 81 := by
   apply certifyBlock 81 (ds := [
     28, 9, 38, 7, 22, 37, 10, 9, 2, 3, 18, 17, 4, 1, 8, 1, 18, 7, 12, 13, 8, 19, 4, 7, 12,
@@ -1067,7 +975,6 @@ theorem block_81 : blockBound 81 := by
   · rfl
   · decide +kernel
 
-set_option maxRecDepth 20000 in
 theorem block_82 : blockBound 82 := by
   apply certifyBlock 82 (ds := [
     6, 23, 10, 13, 2, 1, 4, 23, 36, 1, 20, 7, 12, 7, 4, 15, 50, 3, 10, 41, 18, 25, 62, 3, 4,
@@ -1077,7 +984,6 @@ theorem block_82 : blockBound 82 := by
   · rfl
   · decide +kernel
 
-set_option maxRecDepth 20000 in
 theorem block_83 : blockBound 83 := by
   apply certifyBlock 83 (ds := [
     2, 9, 60, 1, 16, 3, 2, 3, 46, 29, 46, 13, 8, 15, 4, 41, 24, 39, 28, 3, 36, 17, 10, 1, 4,
@@ -1087,7 +993,6 @@ theorem block_83 : blockBound 83 := by
   · rfl
   · decide +kernel
 
-set_option maxRecDepth 20000 in
 theorem block_84 : blockBound 84 := by
   apply certifyBlock 84 (ds := [
     22, 13, 34, 7, 22, 5, 18, 3, 2, 7, 10, 5, 52, 3, 26, 13, 28, 7, 12, 1, 2, 3, 22, 1, 4,
@@ -1097,7 +1002,6 @@ theorem block_84 : blockBound 84 := by
   · rfl
   · decide +kernel
 
-set_option maxRecDepth 20000 in
 theorem block_85 : blockBound 85 := by
   apply certifyBlock 85 (ds := [
     22, 7, 84, 3, 2, 25, 4, 17, 6, 13, 26, 3, 12, 67, 4, 27, 14, 3, 6, 29, 12, 7, 2, 7, 24,
@@ -1107,7 +1011,6 @@ theorem block_85 : blockBound 85 := by
   · rfl
   · decide +kernel
 
-set_option maxRecDepth 20000 in
 theorem block_86 : blockBound 86 := by
   apply certifyBlock 86 (ds := [
     26, 3, 12, 11, 28, 21, 2, 7, 16, 1, 30, 27, 4, 7, 28, 47, 4, 7, 2, 3, 16, 5, 12, 31, 4,
@@ -1117,7 +1020,6 @@ theorem block_86 : blockBound 86 := by
   · rfl
   · decide +kernel
 
-set_option maxRecDepth 20000 in
 theorem block_87 : blockBound 87 := by
   apply certifyBlock 87 (ds := [
     16, 7, 8, 21, 22, 1, 10, 3, 10, 21, 6, 23, 18, 21, 8, 67, 12, 17, 48, 1, 2, 19, 24, 7, 6,
@@ -1127,7 +1029,6 @@ theorem block_87 : blockBound 87 := by
   · rfl
   · decide +kernel
 
-set_option maxRecDepth 20000 in
 theorem block_88 : blockBound 88 := by
   apply certifyBlock 88 (ds := [
     58, 23, 64, 7, 28, 3, 10, 5, 10, 7, 2, 39, 22, 7, 16, 1, 2, 27, 12, 11, 12, 19, 2, 21, 12,
@@ -1137,7 +1038,6 @@ theorem block_88 : blockBound 88 := by
   · rfl
   · decide +kernel
 
-set_option maxRecDepth 20000 in
 theorem block_89 : blockBound 89 := by
   apply certifyBlock 89 (ds := [
     8, 9, 4, 17, 12, 7, 8, 9, 12, 29, 12, 15, 4, 27, 18, 43, 18, 3, 16, 27, 10, 7, 4, 51, 2,
@@ -1147,7 +1047,6 @@ theorem block_89 : blockBound 89 := by
   · rfl
   · decide +kernel
 
-set_option maxRecDepth 20000 in
 theorem block_90 : blockBound 90 := by
   apply certifyBlock 90 (ds := [
     12, 15, 22, 13, 16, 7, 12, 19, 40, 1, 30, 55, 52, 7, 4, 1, 10, 79, 16, 1, 8, 19, 4, 1, 6,
@@ -1157,7 +1056,6 @@ theorem block_90 : blockBound 90 := by
   · rfl
   · decide +kernel
 
-set_option maxRecDepth 20000 in
 theorem block_91 : blockBound 91 := by
   apply certifyBlock 91 (ds := [
     16, 7, 22, 13, 26, 43, 4, 7, 28, 3, 20, 9, 18, 5, 4, 7, 2, 7, 30, 1, 6, 3, 2, 1, 22,
@@ -1167,7 +1065,6 @@ theorem block_91 : blockBound 91 := by
   · rfl
   · decide +kernel
 
-set_option maxRecDepth 20000 in
 theorem block_92 : blockBound 92 := by
   apply certifyBlock 92 (ds := [
     10, 13, 4, 1, 22, 3, 8, 9, 6, 7, 36, 15, 4, 1, 58, 101, 40, 43, 40, 3, 16, 25, 10, 7, 2,
@@ -1177,7 +1074,6 @@ theorem block_92 : blockBound 92 := by
   · rfl
   · decide +kernel
 
-set_option maxRecDepth 20000 in
 theorem block_93 : blockBound 93 := by
   apply certifyBlock 93 (ds := [
     6, 7, 4, 3, 28, 7, 22, 19, 40, 1, 12, 5, 58, 1, 8, 3, 4, 29, 60, 31, 22, 7, 4, 1, 16,
@@ -1187,7 +1083,6 @@ theorem block_93 : blockBound 93 := by
   · rfl
   · decide +kernel
 
-set_option maxRecDepth 20000 in
 theorem block_94 : blockBound 94 := by
   apply certifyBlock 94 (ds := [
     16, 7, 4, 55, 8, 1, 10, 47, 16, 33, 10, 3, 18, 17, 6, 7, 22, 15, 28, 11, 16, 13, 8, 1, 34,
@@ -1197,7 +1092,6 @@ theorem block_94 : blockBound 94 := by
   · rfl
   · decide +kernel
 
-set_option maxRecDepth 20000 in
 theorem block_95 : blockBound 95 := by
   apply certifyBlock 95 (ds := [
     8, 39, 18, 7, 4, 31, 32, 19, 22, 11, 18, 25, 20, 7, 4, 11, 28, 15, 32, 1, 12, 19, 10, 15, 44,
@@ -1207,7 +1101,6 @@ theorem block_95 : blockBound 95 := by
   · rfl
   · decide +kernel
 
-set_option maxRecDepth 20000 in
 theorem block_96 : blockBound 96 := by
   apply certifyBlock 96 (ds := [
     6, 13, 38, 13, 4, 11, 34, 3, 40, 21, 12, 17, 34, 13, 62, 27, 12, 5, 10, 9, 10, 3, 22, 5, 6,
@@ -1217,7 +1110,6 @@ theorem block_96 : blockBound 96 := by
   · rfl
   · decide +kernel
 
-set_option maxRecDepth 20000 in
 theorem block_97 : blockBound 97 := by
   apply certifyBlock 97 (ds := [
     16, 25, 12, 15, 28, 3, 4, 23, 10, 19, 2, 3, 4, 1, 16, 3, 4, 7, 6, 29, 6, 15, 2, 1, 4,
@@ -1227,7 +1119,6 @@ theorem block_97 : blockBound 97 := by
   · rfl
   · decide +kernel
 
-set_option maxRecDepth 20000 in
 theorem block_98 : blockBound 98 := by
   apply certifyBlock 98 (ds := [
     2, 37, 4, 1, 16, 1, 20, 7, 22, 13, 16, 7, 4, 3, 16, 11, 10, 15, 8, 7, 10, 23, 34, 51, 38,
@@ -1237,7 +1128,6 @@ theorem block_98 : blockBound 98 := by
   · rfl
   · decide +kernel
 
-set_option maxRecDepth 20000 in
 theorem block_99 : blockBound 99 := by
   apply certifyBlock 99 (ds := [
     16, 3, 20, 1, 6, 5, 42, 7, 8, 13, 10, 19, 72, 37, 16, 13, 12, 5, 12, 19, 26, 9, 34, 41, 4,

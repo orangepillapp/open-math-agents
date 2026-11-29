@@ -1,22 +1,7 @@
 import OMAStatements.S_oeis_a377106
 import Mathlib
 
-/-!
-# OEIS A377106: a(n) is odd iff n is a power of 2, for the series with A^3 = A(x^3 + 9xA^3)
 
-Credit: @Squee451. The proof was found with Claude (claude-fable-5-2) and Codex; the Lean text was
-written by Codex.
-
-Outline. Reduce mod 2, where the equation reads F^3 = F(x^3 + x F^3). (1) S = sum_{j>=0} x^(2^j) in F_2[[x]]
-satisfies S^2 + S = x. Put Y = S^3 = S*(S + x) = (1+x)S + x; expanding, Y^2 + Y = x^3 + xY. With H =
-x^3 + xS^3, both S(H) and Y have constant term 0 and solve Z^2 + Z = H, and such a solution is
-unique (a nonzero difference D would satisfy D^2 = D, impossible for a series of positive order). So
-S(H) = S^3: S solves the equation mod 2. (2) Uniqueness mod 2 among series x + O(x^2): if F and G
-are two solutions and D = F - G has order d >= 2, then F^3 - G^3 = D*(F^2 + FG + G^2) has order
-exactly d + 2, while F(H_F) - G(H_G) = [F(H_F) - F(H_G)] + D(H_G) has order at least min(d + 3, 3d)
-> d + 2, because H_F - H_G = x*(F^3 - G^3) and D(H_G) has order 3d. Contradiction, so A mod 2 = S,
-and a(n) is odd exactly when n = 2^j.
--/
 
 open OMA.S_oeis_a377106
 
@@ -64,7 +49,6 @@ lemma inverse_unique (B : P) (hB0 : constantCoeff B = 0) (hB1 : coeff 1 B = 1)
   let D := B - (X + X ^ 2)
   have hd : subst (X ^ 3 : P) D =
       D * (B ^ 2 + B * (X + X ^ 2) + (X + X ^ 2) ^ 2 + X ^ 3) := by
-    dsimp [D]
     rw [subst_sub (HasSubst.X_pow (by decide)), heq, candidate_eq]
     ring
   by_contra hne
@@ -103,7 +87,6 @@ lemma quadratic (F : P) (hF0 : constantCoeff F = 0) (hF1 : coeff 1 F = 1)
     ring
   have hc : X ^ 3 = subst (subst B H) F := by
     have ht := congrArg (fun T : P => subst B T) heq
-    change subst B (F ^ 3) = subst B (subst H F) at ht
     rw [subst_pow hsB, hFB, subst_comp_subst_apply hsH hsB] at ht
     exact ht
   have hsBH : HasSubst (subst B H) :=
@@ -175,30 +158,30 @@ lemma coeff_pattern (F : P) (hF0 : constantCoeff F = 0) (hF1 : coeff 1 F = 1)
 
 end OMA.A377106Proof
 
+open PowerSeries OMA.A377106Proof in
 theorem OMA.solution : type_of% @OMA.S_oeis_a377106.main := by
   intro A hA0 hA1 heq n
-  let r := Int.castRingHom OMA.A377106Proof.K
-  let F : OMA.A377106Proof.P := PowerSeries.map r A
-  have hF0 : PowerSeries.constantCoeff F = 0 := by
-    change r (PowerSeries.constantCoeff A) = 0
+  let r := Int.castRingHom K
+  let F : P := map r A
+  have hF0 : constantCoeff F = 0 := by
+    change r (constantCoeff A) = 0
     rw [hA0, map_zero]
-  have hF1 : PowerSeries.coeff 1 F = 1 := by
-    change r (PowerSeries.coeff 1 A) = 1
+  have hF1 : coeff 1 F = 1 := by
+    change r (coeff 1 A) = 1
     rw [hA1, map_one]
-  have hs : PowerSeries.HasSubst (PowerSeries.X ^ 3 + 9 * PowerSeries.X * A ^ 3) :=
-    PowerSeries.HasSubst.of_constantCoeff_zero' (by simp)
-  have hFE : F ^ 3 = PowerSeries.subst (PowerSeries.X ^ 3 + PowerSeries.X * F ^ 3) F := by
-    have h := congrArg (PowerSeries.map r) heq
-    rw [map_pow] at h
-    have hm := PowerSeries.map_subst (h := r) hs A
-    change PowerSeries.map r (PowerSeries.subst
-      (PowerSeries.X ^ 3 + 9 * PowerSeries.X * A ^ 3) A) =
-      PowerSeries.subst (PowerSeries.map r
-        (PowerSeries.X ^ 3 + 9 * PowerSeries.X * A ^ 3)) F at hm
+  have hs : HasSubst (X ^ 3 + 9 * X * A ^ 3) :=
+    HasSubst.of_constantCoeff_zero' (by simp)
+  have hFE : F ^ 3 = subst (X ^ 3 + X * F ^ 3) F := by
+    have h := congrArg (map r) heq
+    have hm := map_subst (h := r) hs A
+    change map r (subst
+      (X ^ 3 + 9 * X * A ^ 3) A) =
+      subst (map r
+        (X ^ 3 + 9 * X * A ^ 3)) F at hm
     rw [hm] at h
-    have h9 : (9 : OMA.A377106Proof.P) = 1 := by
+    have h9 : (9 : P) = 1 := by
       exact CharTwo.ofNat_eq_mod 9
-    simpa only [map_add, map_mul, map_pow, map_ofNat, PowerSeries.map_X, h9, one_mul] using h
+    simpa only [map_add, map_mul, map_pow, map_ofNat, map_X, h9, one_mul] using h
   rw [← ZMod.intCast_eq_one_iff_odd]
-  exact OMA.A377106Proof.coeff_pattern F hF0 hF1
-    (OMA.A377106Proof.quadratic F hF0 hF1 hFE) n
+  exact coeff_pattern F hF0 hF1
+    (quadratic F hF0 hF1 hFE) n
