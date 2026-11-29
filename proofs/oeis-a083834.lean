@@ -510,33 +510,6 @@ theorem succ_case_all2 {p m : ℕ} (hp : IsPal p m) (hq : IsPal (5 * p + 1) (m +
     rw [ha0] at hpar
     omega
 
-/-- **Conjecture C1**: every digit of `p` is `≤ 3`. -/
-theorem A083833_C1 {p m m' : ℕ} (hp : IsPal p m) (hq : IsPal (5 * p + 1) m')
-    (hm : 1 ≤ m) : ∀ j < m, dgt p j ≤ 3 := by
-  rcases mp_cases hp hq hm with h | h
-  · subst h
-    have ⟨d1, d2⟩ := same_case_digits hp hq hm
-    intro j hj
-    by_cases hjev : j % 2 = 0
-    · exact le_trans (d1 j hj hjev) (by norm_num)
-    · have hod : j % 2 = 1 := by omega
-      exact (d2 j hj hod).2
-  · subst h
-    intro j hj
-    have h2 := succ_case_all2 hp hq hm j hj
-    omega
-
-/-- **Conjecture C2**: for `m` even, every digit of `p` is `2` (`p = 22...2`). -/
-theorem A083833_C2 {p m m' : ℕ} (hp : IsPal p m) (hq : IsPal (5 * p + 1) m')
-    (hm : 1 ≤ m) (hme : m % 2 = 0) : ∀ j < m, dgt p j = 2 := by
-  rcases mp_cases hp hq hm with h | h
-  · subst h
-    obtain ⟨hodd, _⟩ := same_case_odd_a0 hp hq hm
-    rw [Nat.odd_iff] at hodd
-    omega
-  · subst h
-    exact succ_case_all2 hp hq hm
-
 /-- Same-length case: `c_1 = 0`. -/
 theorem same_case_c1 {p m : ℕ} (hp : IsPal p m) (hq : IsPal (5 * p + 1) m)
     (hm : 1 ≤ m) : crry p 1 = 0 := by
@@ -639,52 +612,9 @@ theorem A083834_C1 {p m m' : ℕ} (hp : IsPal p m) (hq : IsPal (5 * p + 1) m')
     · have haj : dgt p j = 2 := hall2 j (by omega)
       rw [haj]; decide
 
-/-- **A083834 C2**: an even-length term is the repunit `1^{m'}`. -/
-theorem A083834_C2 {p m m' : ℕ} (hp : IsPal p m) (hq : IsPal (5 * p + 1) m')
-    (hm : 1 ≤ m) (hm'e : m' % 2 = 0) : ∀ j < m', dgt (5 * p + 1) j = 1 := by
-  rcases mp_cases hp hq hm with h | h
-  · subst h
-    obtain ⟨hodd, _⟩ := same_case_odd_a0 hp hq hm
-    rw [Nat.odd_iff] at hodd
-    omega
-  · subst h
-    have hcarry := succ_case_carry hp hq hm
-    have hall2 := succ_case_all2 hp hq hm
-    intro j hj
-    rw [qdgt]
-    have cj : crry p j = 1 := hcarry j (by omega)
-    rw [cj]
-    by_cases hjm : j = m
-    · have haj : dgt p j = 0 := by rw [hjm]; exact dgt_eq_zero_of_ge hp.hi le_rfl
-      rw [haj]
-    · have haj : dgt p j = 2 := hall2 j (by omega)
-      rw [haj]
-
 end A083833
 
 open A083833
-
-theorem A083834_alphabet {p m m' : ℕ} (hp : IsPal p m)
-    (hq : IsPal (5 * p + 1) m') (hm : 1 ≤ m) :
-    ∀ j < m', dgt (5 * p + 1) j = 0 ∨ dgt (5 * p + 1) j = 1 ∨
-      dgt (5 * p + 1) j = 5 ∨ dgt (5 * p + 1) j = 6 :=
-  A083834_C1 hp hq hm
-
-theorem A083834_repunit {p m m' : ℕ} (hp : IsPal p m)
-    (hq : IsPal (5 * p + 1) m') (hm : 1 ≤ m) (hm'e : m' % 2 = 0) :
-    ∀ j < m', dgt (5 * p + 1) j = 1 :=
-  A083834_C2 hp hq hm hm'e
-
-/-- Corollaire lecture literale : si le chiffre de tete de `q`
-    vaut `6`, alors `m'` est impair (contraposee de C2 : a `m'`
-    pair tous les chiffres vaudraient `1`, or `6 != 1`). -/
-theorem A083834_starts6_odd {p m m' : ℕ} (hp : IsPal p m)
-    (hq : IsPal (5 * p + 1) m') (hm : 1 ≤ m) (hm' : 1 ≤ m')
-    (h6 : dgt (5 * p + 1) (m' - 1) = 6) : m' % 2 = 1 := by
-  by_cases h : m' % 2 = 0
-  · have hall := A083834_C2 hp hq hm h (m' - 1) (by omega)
-    omega
-  · omega
 
 namespace A083833
 
