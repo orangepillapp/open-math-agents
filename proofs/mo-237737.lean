@@ -2,19 +2,19 @@ import OMAStatements.S_mo_237737
 
 namespace OMA.S_mo_237737.Proof
 
-private lemma pellPair_pos (n : ℕ) : 1 ≤ (pellPair n).1 ∧ 0 ≤ (pellPair n).2 := by
+lemma pellPair_pos (n : ℕ) : 1 ≤ (pellPair n).1 ∧ 0 ≤ (pellPair n).2 := by
   induction n with
   | zero => simp [pellPair]
   | succ n ih =>
     simp only [pellPair]
     omega
 
-private lemma pellPair_succ_snd (n : ℕ) : (pellPair n).2 < (pellPair (n + 1)).2 := by
+lemma pellPair_succ_snd (n : ℕ) : (pellPair n).2 < (pellPair (n + 1)).2 := by
   have h := (pellPair_pos n).1
   simp only [pellPair]
   omega
 
-private lemma pellPair_eq (n : ℕ) :
+lemma pellPair_eq (n : ℕ) :
     (pellPair n).1 ^ 2 - 2 * (pellPair n).2 ^ 2 = (-1 : ℤ) ^ n := by
   induction n with
   | zero => norm_num [pellPair]
@@ -26,22 +26,14 @@ private lemma pellPair_eq (n : ℕ) :
       _ = -((-1 : ℤ) ^ n) := by rw [ih]
       _ = (-1 : ℤ) ^ (n + 1) := by ring
 
-private lemma neg_one_pow_cases (n : ℕ) : (-1 : ℤ) ^ n = 1 ∨ (-1 : ℤ) ^ n = -1 := by
-  induction n with
-  | zero => left; rfl
-  | succ n ih =>
-    rcases ih with h | h
-    · right; simp [pow_succ, h]
-    · left; simp [pow_succ, h]
-
-private lemma pellPair_odd (n : ℕ) : (pellPair n).1 % 2 = 1 := by
+lemma pellPair_odd (n : ℕ) : (pellPair n).1 % 2 = 1 := by
   induction n with
   | zero => simp [pellPair]
   | succ n ih =>
     simp only [pellPair]
     omega
 
-private lemma pell_descent :
+lemma pell_descent :
     ∀ k : ℕ, ∀ m y : ℤ, y.toNat = k → 1 ≤ m → 0 ≤ y →
       (m ^ 2 - 2 * y ^ 2 = 1 ∨ m ^ 2 - 2 * y ^ 2 = -1) →
       ∃ n : ℕ, pellPair n = (m, y) := by
@@ -78,13 +70,14 @@ private lemma pell_descent :
       simp only [pellPair, hn]
       ext <;> dsimp [m', y'] <;> omega
 
-private lemma sqrt_two_bounds : (1 : ℝ) < Real.sqrt 2 ∧ Real.sqrt 2 < 3 / 2 := by
+lemma sqrt_two_bounds : (1 : ℝ) < Real.sqrt 2 ∧ Real.sqrt 2 < 3 / 2 := by
   have hsq : Real.sqrt 2 ^ 2 = 2 := Real.sq_sqrt (by norm_num)
   have hnn : 0 ≤ Real.sqrt 2 := Real.sqrt_nonneg 2
   constructor <;> nlinarith
 
 end OMA.S_mo_237737.Proof
 
+open OMA.S_mo_237737 OMA.S_mo_237737.Proof in
 theorem OMA.solution : type_of% @OMA.S_mo_237737.main := by
   have h1 : Irrational (Real.sqrt 2 / 2) := by
     intro ⟨q, hq⟩
@@ -109,10 +102,10 @@ theorem OMA.solution : type_of% @OMA.S_mo_237737.main := by
       push_cast
       field_simp [haR]
       linarith
-  have h3 : StrictMono (fun n => (OMA.S_mo_237737.pellPair n).2) :=
-    strictMono_nat_of_lt_succ OMA.S_mo_237737.Proof.pellPair_succ_snd
-  have h4 : ∀ q : ℤ, OMA.S_mo_237737.qualifies q ↔
-      ∃ n : ℕ, (q.natAbs : ℤ) = (OMA.S_mo_237737.pellPair n).2 := by
+  have h3 : StrictMono (fun n => (pellPair n).2) :=
+    strictMono_nat_of_lt_succ pellPair_succ_snd
+  have h4 : ∀ q : ℤ, qualifies q ↔
+      ∃ n : ℕ, (q.natAbs : ℤ) = (pellPair n).2 := by
     intro q
     constructor
     · rintro ⟨k, hk⟩
@@ -149,8 +142,8 @@ theorem OMA.solution : type_of% @OMA.S_mo_237737.main := by
         rw [hq_abs, hm_eq] at hk
         have hprod : (y : ℝ) * |(m : ℝ) - (y : ℝ) * Real.sqrt 2| < 1 / 2 := by linarith
         have hyR : (1 : ℝ) ≤ (y : ℝ) := by exact_mod_cast hy1
-        have hs_lo : (1 : ℝ) < Real.sqrt 2 := OMA.S_mo_237737.Proof.sqrt_two_bounds.1
-        have hs_hi : Real.sqrt 2 < 3 / 2 := OMA.S_mo_237737.Proof.sqrt_two_bounds.2
+        have hs_lo : (1 : ℝ) < Real.sqrt 2 := sqrt_two_bounds.1
+        have hs_hi : Real.sqrt 2 < 3 / 2 := sqrt_two_bounds.2
         have hdiff_lt : |(m : ℝ) - (y : ℝ) * Real.sqrt 2| < 1 / (2 * (y : ℝ)) := by
           rw [lt_div_iff₀ (by linarith : (0 : ℝ) < 2 * (y : ℝ))]
           linarith
@@ -218,25 +211,25 @@ theorem OMA.solution : type_of% @OMA.S_mo_237737.main := by
         have hd_pm : m ^ 2 - 2 * y ^ 2 = 1 ∨ m ^ 2 - 2 * y ^ 2 = -1 := by
           rw [abs_lt] at hd_int
           omega
-        obtain ⟨n, hn⟩ := OMA.S_mo_237737.Proof.pell_descent y.toNat m y rfl hm1 (by omega) hd_pm
+        obtain ⟨n, hn⟩ := pell_descent y.toNat m y rfl hm1 (by omega) hd_pm
         exact ⟨n, by rw [hn]⟩
     · rintro ⟨n, hn⟩
       by_cases hq0 : q = 0
       · subst hq0
         refine ⟨0, ?_⟩
         norm_num
-      · set x : ℤ := (OMA.S_mo_237737.pellPair n).1
-        set y : ℤ := (OMA.S_mo_237737.pellPair n).2
-        have hx1 : 1 ≤ x := (OMA.S_mo_237737.Proof.pellPair_pos n).1
+      · set x : ℤ := (pellPair n).1
+        set y : ℤ := (pellPair n).2
+        have hx1 : 1 ≤ x := (pellPair_pos n).1
         have hy1 : 1 ≤ y := by
           have : 0 < q.natAbs := Int.natAbs_pos.mpr hq0
           omega
-        have hpel : x ^ 2 - 2 * y ^ 2 = (-1 : ℤ) ^ n := OMA.S_mo_237737.Proof.pellPair_eq n
+        have hpel : x ^ 2 - 2 * y ^ 2 = (-1 : ℤ) ^ n := pellPair_eq n
         have hx_ge_y : y ≤ x := by
           have h1 : (-1 : ℤ) ^ n ≥ -1 := by
-            rcases OMA.S_mo_237737.Proof.neg_one_pow_cases n with h | h <;> rw [h] <;> omega
+            rcases neg_one_pow_eq_or ℤ n with h | h <;> rw [h] <;> omega
           nlinarith
-        have hs_lo : (1 : ℝ) < Real.sqrt 2 := OMA.S_mo_237737.Proof.sqrt_two_bounds.1
+        have hs_lo : (1 : ℝ) < Real.sqrt 2 := sqrt_two_bounds.1
         have hsum_gt : 2 * (y : ℝ) < (x : ℝ) + (y : ℝ) * Real.sqrt 2 := by
           have hxR : (y : ℝ) ≤ (x : ℝ) := by exact_mod_cast hx_ge_y
           have hyR : (1 : ℝ) ≤ (y : ℝ) := by exact_mod_cast hy1
@@ -253,7 +246,7 @@ theorem OMA.solution : type_of% @OMA.S_mo_237737.main := by
             nlinarith
           have habs_fac : |((x : ℝ) - (y : ℝ) * Real.sqrt 2) * ((x : ℝ) + (y : ℝ) * Real.sqrt 2)| = 1 := by
             rw [hfac]
-            rcases OMA.S_mo_237737.Proof.neg_one_pow_cases n with h | h
+            rcases neg_one_pow_eq_or ℤ n with h | h
             · rw [show ((-1 : ℤ) ^ n : ℝ) = 1 from by exact_mod_cast h]; norm_num
             · rw [show ((-1 : ℤ) ^ n : ℝ) = -1 from by exact_mod_cast h]; norm_num
           rw [abs_mul, abs_of_pos hpos] at habs_fac
@@ -262,7 +255,7 @@ theorem OMA.solution : type_of% @OMA.S_mo_237737.main := by
           have hyR : (0 : ℝ) < (y : ℝ) := by exact_mod_cast (by omega : 0 < y)
           have hpos_diff : 0 ≤ |(x : ℝ) - (y : ℝ) * Real.sqrt 2| := abs_nonneg _
           nlinarith
-        have hxodd : x % 2 = 1 := OMA.S_mo_237737.Proof.pellPair_odd n
+        have hxodd : x % 2 = 1 := pellPair_odd n
         have hqy : q = y ∨ q = -y := by
           have := Int.natAbs_eq q
           omega

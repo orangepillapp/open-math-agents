@@ -1,27 +1,24 @@
 import OMAStatements.S_oeis_a269782
+import Mathlib
 
-open OMA.S_oeis_a269782 PowerSeries
+/-!
+# A269782: the conjectured package is inconsistent
 
+The denominator of the generating function expands to
+`1 - 3*X^2 + 3*X^4 - X^6`,
+which is the characteristic polynomial of the claimed recurrence.
+So the coefficient of `X ^ 10` of the generating-function identity says that
+`a 10 - 3 a 8 + 3 a 6 - a 4 = 4`,
+while the recurrence at `n = 10` says that the same expression is `0`.
+No value of the sequence has to be computed.
+-/
+
+open OMA.S_oeis_a269782 PowerSeries in
 theorem OMA.disproof : ¬ (type_of% @OMA.S_oeis_a269782.main) := by
-  intro h
-  have hg := h.2.2.2.2
-  have hp : (1 : ℤ) • (mk a * X ^ 0)
-      + (-3 : ℤ) • (mk a * X ^ 2)
-      + (3 : ℤ) • (mk a * X ^ 4)
-      + (-1 : ℤ) • (mk a * X ^ 6) =
-      (1 : ℤ) • (X ^ 0 : PowerSeries ℤ)
-      + (4 : ℤ) • (X ^ 1 : PowerSeries ℤ)
-      + (2 : ℤ) • (X ^ 2 : PowerSeries ℤ)
-      + (24 : ℤ) • (X ^ 3 : PowerSeries ℤ)
-      + (-3 : ℤ) • (X ^ 4 : PowerSeries ℤ)
-      + (4 : ℤ) • (X ^ 6 : PowerSeries ℤ)
-      + (4 : ℤ) • (X ^ 7 : PowerSeries ℤ)
-      + (-8 : ℤ) • (X ^ 8 : PowerSeries ℤ)
-      + (4 : ℤ) • (X ^ 10 : PowerSeries ℤ) := by
-    convert hg using 1 <;> simp only [zsmul_eq_mul] <;> push_cast <;> ring
-  have hc := congrArg (coeff (R := ℤ) 10) hp
-  simp only [map_add, map_zsmul, coeff_mul_X_pow', coeff_X_pow, coeff_mk] at hc
-  norm_num [zsmul_eq_mul] at hc
-  have hr := h.2.2.2.1 10 (by decide)
-  norm_num only [Nat.reduceSub, Nat.reduceMod, Nat.cast_ofNat] at hr
-  linarith
+  rintro ⟨-, -, -, r, h⟩
+  generalize a = f at h r
+  have h := congrArg (coeff 10) h
+  simp [show (1 - X) ^ 3 * (1 + X) ^ 3 = (1 - 3*X^2 + 3*X^4 - X^6 : ℤ⟦X⟧) by ring, mul_add,
+    mul_sub, ← mul_assoc, coeff_mul_X_pow', coeff_mul_C, ← map_ofNat (C : ℤ →+* _),
+    -eq_intCast] at h
+  linarith [r 10 (by norm_num)]
