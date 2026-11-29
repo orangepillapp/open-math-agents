@@ -1,5 +1,4 @@
 import OMAStatements.S_oeis_a211438
-import Mathlib
 
 /-!
 # A211438: triples (w,x,y) in {-n,...,n}^3 with w + 2x + 2y = 0
@@ -29,9 +28,9 @@ noncomputable abbrev T (n : ℕ) : Finset (ℤ × ℤ × ℤ) :=
 noncomputable abbrev fib (n : ℕ) (s : ℤ) : Finset (ℤ × ℤ × ℤ) :=
   (T n).filter (fun t => t.2.1 + t.2.2 = s)
 
-lemma fib_nonneg (n : ℕ) (s : ℤ) (h0 : 0 ≤ s) (h1 : 2 * s ≤ n) :
-    ((fib n s).card : ℤ) = 2 * n + 1 - s := by
-  have hc : (Finset.Icc (s - n) (n : ℤ)).card = (fib n s).card := by
+lemma fib_card (n : ℕ) (s : ℤ) (h0 : -(n : ℤ) ≤ 2 * s) (h1 : 2 * s ≤ n) :
+    ((fib n s).card : ℤ) = 2 * n + 1 - |s| := by
+  have hc : (Finset.Icc (max (s - n) (-n)) (min (n : ℤ) (s + n))).card = (fib n s).card := by
     apply Finset.card_nbij' (fun x => (-2 * s, x, s - x)) (fun t => t.2.1)
     · intro x hx
       simp only [Finset.mem_coe, Finset.mem_Icc, Finset.mem_filter, Finset.mem_product] at hx ⊢
@@ -45,25 +44,7 @@ lemma fib_nonneg (n : ℕ) (s : ℤ) (h0 : 0 ≤ s) (h1 : 2 * s ≤ n) :
       simp only [Finset.mem_coe, Finset.mem_Icc, Finset.mem_filter, Finset.mem_product] at ht
       ext <;> simp <;> omega
   rw [← hc, Int.card_Icc]
-  omega
-
-lemma fib_nonpos (n : ℕ) (s : ℤ) (h0 : s ≤ 0) (h1 : -(n : ℤ) ≤ 2 * s) :
-    ((fib n s).card : ℤ) = 2 * n + 1 + s := by
-  have hc : (Finset.Icc (-(n : ℤ)) (s + n)).card = (fib n s).card := by
-    apply Finset.card_nbij' (fun x => (-2 * s, x, s - x)) (fun t => t.2.1)
-    · intro x hx
-      simp only [Finset.mem_coe, Finset.mem_Icc, Finset.mem_filter, Finset.mem_product] at hx ⊢
-      omega
-    · intro t ht
-      simp only [Finset.mem_coe, Finset.mem_Icc, Finset.mem_filter, Finset.mem_product] at ht ⊢
-      omega
-    · intro x hx
-      simp
-    · intro t ht
-      simp only [Finset.mem_coe, Finset.mem_Icc, Finset.mem_filter, Finset.mem_product] at ht
-      ext <;> simp <;> omega
-  rw [← hc, Int.card_Icc]
-  omega
+  rcases abs_cases s with ⟨h, _⟩ | ⟨h, _⟩ <;> omega
 
 /-- Sorting the solutions by s = x + y, with |s| ≤ floor(n/2). -/
 lemma a_eq_sum (n : ℕ) :
@@ -80,8 +61,8 @@ lemma sum_fib (n k : ℕ) (hk : 2 * k ≤ n) :
   induction k with
   | zero =>
     simp only [Nat.cast_zero, neg_zero, Finset.Icc_self, Finset.sum_singleton]
-    rw [fib_nonneg n 0 le_rfl (by simp)]
-    ring
+    rw [fib_card n 0 (by simp) (by simp)]
+    simp
   | succ k ih =>
     have hsplit : Finset.Icc (-((k + 1 : ℕ) : ℤ)) ((k + 1 : ℕ) : ℤ) =
         insert (-((k : ℤ) + 1)) (insert ((k : ℤ) + 1) (Finset.Icc (-(k : ℤ)) k)) := by
@@ -90,8 +71,8 @@ lemma sum_fib (n k : ℕ) (hk : 2 * k ≤ n) :
       push_cast
       omega
     rw [hsplit, Finset.sum_insert, Finset.sum_insert, ih (by omega),
-      fib_nonneg n ((k : ℤ) + 1) (by omega) (by omega),
-      fib_nonpos n (-((k : ℤ) + 1)) (by omega) (by omega)]
+      fib_card n ((k : ℤ) + 1) (by omega) (by omega),
+      fib_card n (-((k : ℤ) + 1)) (by omega) (by omega), abs_neg, abs_of_nonneg (by omega)]
     · push_cast
       ring
     · simp only [Finset.mem_Icc]

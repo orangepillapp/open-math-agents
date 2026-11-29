@@ -129,22 +129,6 @@ lemma prefix_getD {l r : List ℕ} (h : l <+: r) (i : ℕ) (hi : i < l.length) :
   exact (List.getD_append l t 0 i hi).symm
 
 -- These bounds and prefixes justify the finite-prefix definitions of both sequences.
-lemma word_length_pow (k : ℕ) : 2^k ≤ (gapWord k).length := by
-  induction k with
-  | zero => simp [gapWord]
-  | succ k ih =>
-    have h := gap_length (gapWord k) (valid k)
-    simp only [gapWord, pow_succ]
-    omega
-
-lemma stewart_prefix {k j : ℕ} (h : k ≤ j) : stewartWord k <+: stewartWord j := by
-  rw [word_encode, word_encode]
-  exact (word_prefix h).flatMap encodeLetter
-
-lemma zero_count_bound (k : ℕ) : 2^k ≤ (zeroPositions (stewartWord k)).length := by
-  rw [word_encode, zeros_encode _ (valid _), starts_length]
-  exact word_length_pow k
-
 lemma sum_take (l : List ℕ) (n : ℕ) (hn : n ≤ l.length) :
     (l.take n).sum = ∑ i ∈ Finset.range n, l.getD i 0 := by
   induction n with

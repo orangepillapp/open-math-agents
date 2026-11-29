@@ -55,7 +55,7 @@ theorem s_neg : ∀ (m : ℕ) (i : ℤ), s m (-i) = -s m i := by
 
 theorem s_zero (m : ℕ) : s m 0 = 0 := by
   have h := s_neg m 0
-  simp only [neg_zero] at h
+  rw [neg_zero] at h
   omega
 
 theorem e_diff : ∀ (m : ℕ) (i : ℤ), e m (i + 1) - e m (i - 1) = 2 * s m i := by
@@ -67,13 +67,10 @@ theorem e_diff : ∀ (m : ℕ) (i : ℤ), e m (i + 1) - e m (i - 1) = 2 * s m i 
     split_ifs <;> omega
   | succ m ih =>
     intro i
-    rw [e_succ, e_succ, s_succ]
     have h1 := ih (i + 1)
     have h2 := ih i
     have h3 := ih (i - 1)
-    rw [show i + 1 - 1 = i by ring] at h1
-    rw [show i - 1 + 1 = i by ring] at h3
-    rw [show i + 1 - 1 = i by ring, show i - 1 + 1 = i by ring]
+    simp only [e_succ, s_succ, add_sub_cancel_right, sub_add_cancel] at h1 h3 ⊢
     linarith
 
 theorem e_euler : ∀ (m : ℕ) (i : ℤ),
@@ -89,13 +86,12 @@ theorem e_euler : ∀ (m : ℕ) (i : ℤ),
     have h1 := ih (i - 1)
     have h2 := ih i
     have h3 := ih (i + 1)
-    rw [show i - 1 + 1 = i by ring] at h1
-    rw [show i + 1 - 1 = i by ring] at h3
+    simp only [sub_add_cancel, add_sub_cancel_right] at h1 h3
     have a1 : s (m + 1 + 1) i = s (m + 1) (i - 1) + s (m + 1) i + s (m + 1) (i + 1) := rfl
     have a2 : s (m + 1) (i + 1) = s m i + s m (i + 1) + s m (i + 1 + 1) := by
-      rw [s_succ, show i + 1 - 1 = i by ring]
+      simp only [s_succ, add_sub_cancel_right]
     have a3 : s (m + 1) (i - 1) = s m (i - 1 - 1) + s m (i - 1) + s m i := by
-      rw [s_succ, show i - 1 + 1 = i by ring]
+      simp only [s_succ, sub_add_cancel]
     rw [e_succ, h1, h2, h3, a1]
     push_cast
     linear_combination (((m : ℤ) + 1) * (-1)) * a2 + ((m : ℤ) + 1) * a3
@@ -159,13 +155,11 @@ theorem e_zero (m : ℕ) : e m 0 = 2 * (horizontal m 0 : ℤ) := by
   | zero => simp [e, horizontal]
   | succ m =>
     have h1 := e_euler m 0
-    have h2 := s_neg m 1
     have h3 := walks_eq m 0
-    have h4 := horizontal_eq m 0
     have h5 : (horizontal (m + 1) 0 : ℤ) = ((m : ℤ) + 1) * (walks m 0 : ℤ) := by
-      exact_mod_cast h4
-    rw [show (0 : ℤ) + 1 = 1 by ring, show (0 : ℤ) - 1 = -1 by ring, h2] at h1
-    rw [show ((0 : ℕ) : ℤ) + 1 = 1 by simp] at h3
+      exact_mod_cast horizontal_eq m 0
+    rw [zero_add, zero_sub, s_neg m 1] at h1
+    rw [Nat.cast_zero, zero_add] at h3
     rw [h1, h5, h3]
     ring
 
@@ -195,9 +189,6 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a360145.main := by
   intro n k hk1 hkn
   have h1 := row_eq n (k - 1) 0 (by simp only [Int.natAbs_zero]; omega)
   rw [e_zero] at h1
-  have h2 : row n (k - 1) 0 + 2 * horizontal (k - 1) 0 = 3 ^ (k - 1) * n := by
-    have h3 : (row n (k - 1) 0 : ℤ) + 2 * (horizontal (k - 1) 0 : ℤ) = 3 ^ (k - 1) * (n : ℤ) := by
-      linarith
-    exact_mod_cast h3
-  show row n (k - 1) 0 = 3 ^ (k - 1) * n - 2 * horizontal (k - 1) 0
-  exact Nat.eq_sub_of_add_eq h2
+  refine Nat.eq_sub_of_add_eq ?_
+  exact_mod_cast (by linarith : (row n (k - 1) 0 : ℤ) + 2 * (horizontal (k - 1) 0 : ℤ) =
+    3 ^ (k - 1) * (n : ℤ))

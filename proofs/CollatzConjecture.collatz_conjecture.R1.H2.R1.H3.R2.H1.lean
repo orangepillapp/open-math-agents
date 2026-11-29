@@ -21,8 +21,6 @@ theorem f_ok (b k x) (h : f b k x) : ∃ i, collatzStep^[i] x < b := by
     · obtain ⟨i, hi⟩ := ih _ h
       exact ⟨i + 1, hi⟩
 
-set_option maxRecDepth 4096 in
-set_option maxHeartbeats 4000000 in
 theorem rows : (List.range 90).all fun q =>
     (List.range 100).all fun r => f (1000 + 100 * q + r) 132 (1000 + 100 * q + r) := by
   decide +kernel

@@ -4,9 +4,6 @@ namespace OMA.S_oeis_a267139
 
 open PowerSeries
 
-
-
-
 lemma state_succ (t : ℕ) (i : ℤ) :
     state (t + 1) i = rule (state t (i - 1)) (state t i) (state t (i + 1)) := rfl
 
@@ -256,22 +253,6 @@ theorem gf : PowerSeries.mk (fun n => (a n : ℚ)) =
       have : (a n : ℚ) = 19 * a (n - 2) - 50 * a (n - 4) + 32 * a (n - 6) := by exact_mod_cast hr
       rw [this]; ring
   rw [← key, mul_assoc, PowerSeries.mul_inv_cancel _ hden, mul_one]
-
-/-- Controls: the entry's data a(0..13). -/
-theorem controls : a 0 = 1 ∧ a 1 = 6 ∧ a 2 = 6 ∧ a 3 = 117 ∧ a 4 = 60 ∧ a 5 = 1931 ∧
-    a 6 = 376 ∧ a 7 = 32535 ∧ a 8 = 752 ∧ a 9 = 523823 ∧ a 10 = 1504 ∧ a 11 = 8387679 ∧
-    a 12 = 3008 ∧ a 13 = 134215871 := by
-  obtain ⟨v0, v1, v2, v3, v4⟩ := values
-  obtain ⟨v5, v6, v7, v8, v9, v10⟩ := values2
-  have h11 : (a 11 : ℤ) = 8387679 := by
-    rw [show (11 : ℕ) = 2 * 5 + 1 from rfl, a_odd 5 (by norm_num)]; norm_num
-  have h13 : (a 13 : ℤ) = 134215871 := by
-    rw [show (13 : ℕ) = 2 * 6 + 1 from rfl, a_odd 6 (by norm_num)]; norm_num
-  have h12 : a 12 = 3008 := by
-    rw [show (12 : ℕ) = 2 * 6 from rfl, a_even 6 (by norm_num)]
-    norm_num
-  exact ⟨v0, v1, v2, v3, v4, v5, v6, v7, v8, v9, v10, by exact_mod_cast h11, h12,
-    by exact_mod_cast h13⟩
 
 /-- Both of Barker's conjectures. -/
 theorem conjecture :

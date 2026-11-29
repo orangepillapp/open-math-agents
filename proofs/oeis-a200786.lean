@@ -131,9 +131,7 @@ theorem recurrence (n : ℕ) (hn : 5 < n) :
   have hQ : (a n : ℚ) = 5 * a (n - 1) - 10 * a (n - 2) + 10 * a (n - 3) - 5 * a (n - 4)
       + a (n - 5) := by
     obtain ⟨k, rfl⟩ : ∃ k, n = k + 6 := ⟨n - 6, by omega⟩
-    rw [show k + 6 - 1 = k + 5 by omega, show k + 6 - 2 = k + 4 by omega,
-      show k + 6 - 3 = k + 3 by omega, show k + 6 - 4 = k + 2 by omega,
-      show k + 6 - 5 = k + 1 by omega]
+    simp only [Nat.reduceSubDiff]
     rw [a_formula (k + 6), a_formula (k + 5), a_formula (k + 4), a_formula (k + 3),
       a_formula (k + 2), a_formula (k + 1)]
     push_cast
@@ -164,14 +162,9 @@ theorem gen_fun :
   by_cases hk : k < 6
   · interval_cases k <;> norm_num [a_formula]
   · obtain ⟨j, rfl⟩ : ∃ j, k = j + 6 := ⟨k - 6, by omega⟩
-    simp only [show 0 ≤ j + 6 by omega, show 1 ≤ j + 6 by omega, show 2 ≤ j + 6 by omega,
-      show 3 ≤ j + 6 by omega, show 4 ≤ j + 6 by omega, show 5 ≤ j + 6 by omega,
-      show j + 6 - 0 = j + 6 by omega, show j + 6 - 1 = j + 5 by omega,
-      show j + 6 - 2 = j + 4 by omega, show j + 6 - 3 = j + 3 by omega,
-      show j + 6 - 4 = j + 2 by omega, show j + 6 - 5 = j + 1 by omega,
-      show ¬ (j + 6 = 0) by omega, show ¬ (j + 5 = 0) by omega, show ¬ (j + 4 = 0) by omega,
+    simp only [show ¬ (j + 6 = 0) by omega, show ¬ (j + 5 = 0) by omega, show ¬ (j + 4 = 0) by omega,
       show ¬ (j + 3 = 0) by omega, show ¬ (j + 2 = 0) by omega, show ¬ (j + 1 = 0) by omega,
-      if_true, if_false]
+      if_true, if_false, Nat.reduceLeDiff, Nat.reduceSubDiff]
     rw [a_formula (j + 6), a_formula (j + 5), a_formula (j + 4), a_formula (j + 3),
       a_formula (j + 2), a_formula (j + 1)]
     push_cast

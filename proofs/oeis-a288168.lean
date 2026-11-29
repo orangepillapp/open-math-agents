@@ -90,33 +90,20 @@ lemma step_length (u : List ℕ) : u.length ≤ (step u).length := by
 /-- A pass keeps all letters in {0, 1}. -/
 lemma step_le (u : List ℕ) : (∀ x ∈ u, x ≤ 1) → ∀ x ∈ step u, x ≤ 1 := by
   refine step_rec (P := fun u => (∀ x ∈ u, x ≤ 1) → ∀ x ∈ step u, x ≤ 1) ?_ ?_ ?_ ?_ ?_ ?_ u
-  · intro _ x hx
-    exact absurd hx List.not_mem_nil
+  · simp [step]
   · intro l ih hu x hx
     change x ∈ 0 :: 0 :: 1 :: 0 :: step l at hx
     simp only [List.mem_cons] at hx
-    rcases hx with rfl | rfl | rfl | rfl | hx
-    · norm_num
-    · norm_num
-    · norm_num
-    · norm_num
-    · exact ih (fun y hy => hu y (by simp [hy])) x hx
+    rcases hx with rfl | rfl | rfl | rfl | hx <;> first | exact ih (fun y hy => hu y (by simp [hy])) x hx | norm_num
   · intro l ih hu x hx
     change x ∈ 0 :: 0 :: 0 :: step l at hx
     simp only [List.mem_cons] at hx
-    rcases hx with rfl | rfl | rfl | hx
-    · norm_num
-    · norm_num
-    · norm_num
-    · exact ih (fun y hy => hu y (by simp [hy])) x hx
-  · intro hu x hx
-    exact hu x hx
+    rcases hx with rfl | rfl | rfl | hx <;> first | exact ih (fun y hy => hu y (by simp [hy])) x hx | norm_num
+  · exact id
   · intro y l ih hu x hx
     change x ∈ 0 :: step ((y + 1) :: l) at hx
     simp only [List.mem_cons] at hx
-    rcases hx with rfl | hx
-    · norm_num
-    · exact ih (fun z hz => hu z (by simp [hz])) x hx
+    rcases hx with rfl | hx <;> first | exact ih (fun z hz => hu z (by simp [hz])) x hx | norm_num
   · intro x l ih hu z hz
     change z ∈ (x + 2) :: step l at hz
     have := hu (x + 2) (by simp)
@@ -127,42 +114,17 @@ lemma step_one (u : List ℕ) : ∀ i, (step u).getD i 0 = 1 → (step u).getD (
   refine step_rec (P := fun u => ∀ i, (step u).getD i 0 = 1 → (step u).getD (i + 1) 0 = 0)
     ?_ ?_ ?_ ?_ ?_ ?_ u
   · intro i h
-    change ([] : List ℕ).getD i 0 = 1 at h
-    simp at h
+    simp [step] at h
   · intro l ih i h
-    change (0 :: 0 :: 1 :: 0 :: step l).getD i 0 = 1 at h
-    change (0 :: 0 :: 1 :: 0 :: step l).getD (i + 1) 0 = 0
-    rcases i with _ | _ | _ | _ | j
-    · simp at h
-    · simp at h
-    · rfl
-    · simp at h
-    · exact ih j h
+    rcases i with _ | _ | _ | _ | j <;> first | exact ih j h | rfl | simp [step] at h
   · intro l ih i h
-    change (0 :: 0 :: 0 :: step l).getD i 0 = 1 at h
-    change (0 :: 0 :: 0 :: step l).getD (i + 1) 0 = 0
-    rcases i with _ | _ | _ | j
-    · simp at h
-    · simp at h
-    · simp at h
-    · exact ih j h
+    rcases i with _ | _ | _ | j <;> first | exact ih j h | rfl | simp [step] at h
   · intro i h
-    change [0].getD i 0 = 1 at h
-    rcases i with _ | j
-    · simp at h
-    · simp at h
+    rcases i with _ | j <;> first | exact ih j h | rfl | simp [step] at h
   · intro y l ih i h
-    change (0 :: step ((y + 1) :: l)).getD i 0 = 1 at h
-    change (0 :: step ((y + 1) :: l)).getD (i + 1) 0 = 0
-    rcases i with _ | j
-    · simp at h
-    · exact ih j h
+    rcases i with _ | j <;> first | exact ih j h | rfl | simp [step] at h
   · intro x l ih i h
-    change ((x + 2) :: step l).getD i 0 = 1 at h
-    change ((x + 2) :: step l).getD (i + 1) 0 = 0
-    rcases i with _ | j
-    · simp at h
-    · exact ih j h
+    rcases i with _ | j <;> first | exact ih j h | rfl | simp [step] at h
 
 /-! ### The iterates and the fixed point -/
 
